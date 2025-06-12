@@ -1,20 +1,21 @@
 // Main.js
 import { Text, View, Button, TextInput, Pressable } from 'react-native'
-import { useTheme } from '@/hooks/useThemeContext.js'
+import { useTheme } from '@/hooks/useTheme.js'
 import { useTranslation } from 'react-i18next'
 export default function Main() {
-    const { theme, setTheme } = useTheme()
+    const { theme, toggleTheme } = useTheme()
+    console.log(theme)
+
     const { t, i18n } = useTranslation()
     return (
-        <View className={`${theme === 'dark' ? 'dark' : ''} w-full`}>
-            <View className="items-center justify-center flex-1 bg-white dark:bg-black">
-                <Text className="text-black dark:text-[#fff]">
+        <View className="w-full">
+            <View className="items-center justify-center bg-[--bg-color]">
+                <Text className="text-[--color-text]">
                     {t('swaptrade_placeorder_dialog_title_theme')}：{theme}{' '}
                     {t('a11y_web_anim_btn_universal_pause')}
                 </Text>
-                <View className="w-[100px] h-[100px] bg-[#f90] dark:bg-red-500 rounded-lg justify-center items-center"></View>
                 <Button
-                    onPress={() => setTheme(theme == 'dark' ? 'light' : 'dark')}
+                    onPress={() => toggleTheme(theme == 'dark' ? 'light' : 'dark')}
                     title="切换主题"
                 />
                 <View className="flex flex-row gap-5 mt-[20px]">

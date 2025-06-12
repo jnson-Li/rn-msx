@@ -60,7 +60,7 @@ i18n.use(LngDetector)
             ja: { translation: ja },
             ko: { translation: ko },
         },
-        lng: localStorage.getItem('i18nextLng') || getLanguage(userLanguage), // 设置默认语言为本地存储中的语言或处理后的语言
+        lng: getLanguage(userLanguage), // 设置默认语言为本地存储中的语言或处理后的语言
         // fallbackLng: 'en', // 默认回退语言
         interpolation: {
             escapeValue: false, // React 默认已处理转义

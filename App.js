@@ -1,14 +1,14 @@
 import { StatusBar } from 'expo-status-bar'
-import { ThemeProvider } from '@/hooks/useThemeContext.js'
-import Main from '@/views/main.js'
+import { ThemeContextProvider } from '@/theme/theme-context.js'
+import Market from '@/views/market/index.js'
 import './global.css'
 import '@/utils/i18n.js'
 
 export default function App() {
     return (
-        <ThemeProvider>
-            <Main />
+        <ThemeContextProvider>
+            <Market />
             <StatusBar style="auto" />
-        </ThemeProvider>
+        </ThemeContextProvider>
     )
 }
