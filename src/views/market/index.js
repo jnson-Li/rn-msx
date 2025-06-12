@@ -20,17 +20,17 @@ export default function Main() {
                 />
                 <View className="flex flex-row gap-5 mt-[20px]">
                     <Pressable onPress={() => i18n.changeLanguage('zh')}>
-                        <View style={{ padding: 20, backgroundColor: 'lightblue' }}>
+                        <View>
                             <Text>zh</Text>
                         </View>
                     </Pressable>
                     <Pressable onPress={() => i18n.changeLanguage('en')}>
-                        <View style={{ padding: 20, backgroundColor: 'lightblue' }}>
+                        <View>
                             <Text>zh</Text>
                         </View>
                     </Pressable>
                     <Pressable onPress={() => i18n.changeLanguage('ko')}>
-                        <View style={{ padding: 20, backgroundColor: 'lightblue' }}>
+                        <View>
                             <Text>zh</Text>
                         </View>
                     </Pressable>
