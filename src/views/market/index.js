@@ -2,7 +2,7 @@
 import { Text, View, Button, TextInput, Pressable } from 'react-native'
 import { useTheme } from '@/hooks/useTheme.js'
 import { useTranslation } from 'react-i18next'
-export default function Main() {
+export default function Main({ navigation }) {
     const { theme, toggleTheme } = useTheme()
     console.log(theme)
 
@@ -34,6 +34,9 @@ export default function Main() {
                             <Text>zh</Text>
                         </View>
                     </Pressable>
+                    <View>
+                        <Button onPress={() => navigation.navigate('Other')} title="跳转"></Button>
+                    </View>
                 </View>
             </View>
         </View>

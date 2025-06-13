@@ -1,0 +1,25 @@
+import BottomTabs from '@/navigation/bottomtabs'
+import { View, Text } from 'react-native'
+
+const Other = () => {
+    return (
+        <View>
+            <Text>Other</Text>
+        </View>
+    )
+}
+
+export const publicRoutes = [
+    {
+        routeName: 'BottomTabs',
+        component: BottomTabs,
+        title: 'Tabs',
+        headerShown: false,
+    },
+    {
+        routeName: 'Other',
+        component: Other,
+        title: '其他',
+        headerShown: true,
+    },
+]
