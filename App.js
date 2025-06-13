@@ -4,6 +4,9 @@ import RootRouter from '@/navigation'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { appStore, persistor } from '@/store/index'
+import { NativeBaseProvider } from 'native-base'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import './global.css'
 import '@/utils/i18n.js'
 
@@ -12,8 +15,14 @@ export default function App() {
         <Provider store={appStore}>
             <PersistGate persistor={persistor}>
                 <ThemeContextProvider>
-                    <RootRouter />
-                    <StatusBar style="auto" />
+                    <SafeAreaProvider>
+                        <SafeAreaView style={{ flex: 1 }}>
+                            <NativeBaseProvider>
+                                <StatusBar style="auto" />
+                                <RootRouter />
+                            </NativeBaseProvider>
+                        </SafeAreaView>
+                    </SafeAreaProvider>
                 </ThemeContextProvider>
             </PersistGate>
         </Provider>

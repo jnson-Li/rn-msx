@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer } from '@react-navigation/native'
-import { publicRoutes } from './routerdefintions'
+import { publicRoutes } from './router-defintions'
 
 const RootNavigator = createNativeStackNavigator()
 

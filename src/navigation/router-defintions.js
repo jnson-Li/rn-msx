@@ -1,4 +1,4 @@
-import BottomTabs from '@/navigation/bottomtabs'
+import BottomTabs from '@/navigation/bottom-tabs'
 import { View, Text } from 'react-native'
 
 const Other = () => {
