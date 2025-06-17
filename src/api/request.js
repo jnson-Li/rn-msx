@@ -2,21 +2,25 @@ import axios from 'axios'
 import CryptoJS from 'crypto-js'
 import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pendingQueen'
+import { ENV } from '../utils/constants'
+import { useSelector, useDispatch } from 'react-redux'
+const user = useSelector((state) => state.user)
+
+
+console.log('ENV环境变量url',ENV.baseUrl);
 
 let service = axios.create({
-    baseURL: '',
+    baseURL: ENV.baseUrl,
     timeout: 25000,
 })
 // 请求拦截器
 service.interceptors.request.use(
     (config) => {
-        config.url = import.meta.env.DEV ? config.url : replaceUrl(config.url)
+        // config.url = import.meta.env.DEV ? config.url : replaceUrl(config.url)
         config.headers['my-stonks-lang'] = localStorage.getItem('i18nextLng') || 'en'
         try {
             config.headers['Authorization'] =
-                store.getState().auth.token ||
-                JSON.parse(JSON.parse(localStorage.getItem('persist:root'))?.auth)?.token ||
-                ''
+               user.token
         } catch (error) {
             config.headers['Authorization'] = ''
         }

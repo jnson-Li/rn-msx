@@ -45,7 +45,7 @@ const getLanguage = (userLang) => {
     if (mappedLanguage && ['en', 'zh', 'zh-TW', 'ru', 'ja', 'ko'].includes(mappedLanguage)) {
         return mappedLanguage
     }
-    return 'en' // 默认返回英语
+    return 'zh' // 默认返回英语
 }
 
 i18n.use(LngDetector)
