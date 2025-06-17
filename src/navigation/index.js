@@ -23,6 +23,10 @@ export default function RootRouter() {
                                 headerLeft: router.headerLeft,
                                 headerTitleAlign: 'center',
                                 presentation: router.presentation,
+                                headerStyle: {
+                                    // backgroundColor: '#25292e',
+                                },
+                                headerShadowVisible: false,
                             }}
                             key={router.routeName}
                             name={router.routeName}
