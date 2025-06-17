@@ -1,11 +1,20 @@
 import { Text, View, Image, Box } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { getMarketList } from '../../api/market'
+import { useEffect } from 'react'
+import { ENV } from '../../utils/constants'
+import { useSelector, useDispatch } from 'react-redux'
 
 export default function HomePage() {
     const { t, i18n } = useTranslation()
 
-
+    useEffect(() => {
+        // getMarketList().then((res) => {
+        //     console.log('请求结果', res)
+        // })
+        console.log('ENV环境变量url', ENV.baseUrl)
+    }, [])
 
     return (
         <View className="h-full w-full bg-[--bg-color] text-[--text-color]">

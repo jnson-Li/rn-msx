@@ -1,6 +1,6 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import HomePage from '@/views/tabbar/home-page'
+import HomePage from '@/views/home'
 import MarketPage from '@/views/market'
 import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
