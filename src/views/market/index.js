@@ -21,7 +21,13 @@ export default function Main({ navigation }) {
                 <View className="flex flex-row gap-5 mt-[20px]">
                     <Pressable onPress={() => i18n.changeLanguage('zh')}>
                         <View>
-                            <Text>zh</Text>
+                            <Text>zh2</Text>
+                            <Text
+                                style={{ fontFamily: 'iconfont' }}
+                                className="iconfont text-[#f90] text-[40px]"
+                            >
+                                &#xe661;
+                            </Text>
                         </View>
                     </Pressable>
                     <Pressable onPress={() => i18n.changeLanguage('en')}>
