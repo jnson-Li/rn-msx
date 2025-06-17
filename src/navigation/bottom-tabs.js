@@ -1,32 +1,53 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import Main from '@/views/market'
-import Follow from '@/views/follow'
+import HomePage from '@/views/tabbar/home-page'
+import MarketPage from '@/views/market'
+import DealPage from '@/views/tabbar/deal'
+import ContractPage from '@/views/tabbar/contract'
+import AccontPage from '@/views/tabbar/accont'
 import { Ionicons } from '@expo/vector-icons'
+import HomeIcon from '@/components/icon/custom/home'
+import MarketIcon from '@/components/icon/custom/market'
+import AccontIcon from '@/components/icon/custom/accont'
+import { Box } from 'native-base'
 
 const Tab = createBottomTabNavigator()
 
 export default function BottomTabs() {
     const tabs = [
         {
-            routename: 'Main',
-            component: Main,
+            routename: 'HomePage',
+            component: HomePage,
             title: '首页',
             headerShown: false,
-            icon: {
-                active: 'home',
-                inactive: 'home-outline',
-            },
+            // icon: {
+            //     active: 'home',
+            //     inactive: 'home-outline',
+            // },
         },
         {
-            routename: 'Follow',
-            component: Follow,
+            routename: 'MarketPage',
+            component: MarketPage,
             title: '关注',
             headerShown: false,
-            icon: {
-                active: 'heart',
-                inactive: 'heart-outline',
-            },
+        },
+        {
+            routename: 'DealPage',
+            component: DealPage,
+            title: '交易',
+            headerShown: false,
+        },
+        {
+            routename: 'ContractPage',
+            component: ContractPage,
+            title: '合约',
+            headerShown: false,
+        },
+        {
+            routename: 'AccontPage',
+            component: AccontPage,
+            title: '账户',
+            headerShown: false,
         },
     ]
     return (
@@ -35,11 +56,24 @@ export default function BottomTabs() {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
-                        const iconName = focused ? currentTab.icon.active : currentTab.icon.inactive
-                        return <Ionicons name={iconName} size={size} color={color} />
+                        // const iconName = focused ? currentTab.icon.active : currentTab.icon.inactive
+                        let TabIcon = Box
+                        if (route.name === 'HomePage') {
+                            TabIcon = HomeIcon
+                        } else if (route.name === 'MarketPage') {
+                            TabIcon = MarketIcon
+                        } else if (route.name === 'DealPage') {
+                            TabIcon = MarketIcon
+                        } else if (route.name === 'ContractPage') {
+                            TabIcon = MarketIcon
+                        } else if (route.name === 'AccontPage') {
+                            TabIcon = AccontIcon
+                        }
+
+                        return <TabIcon size={size} color={focused ? '#007aff' : '#25435F'} />
                     },
                     tabBarActiveTintColor: '#007aff',
-                    tabBarInactiveTintColor: 'gray',
+                    tabBarInactiveTintColor: '#25435F',
                 }
             }}
         >
