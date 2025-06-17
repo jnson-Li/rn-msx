@@ -1,6 +1,8 @@
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
 import store from '@/store' // 导入 store 实例
+import { PendingQueen } from './pendingQueen'
+
 let service = axios.create({
     baseURL: '',
     timeout: 25000,
@@ -18,7 +20,7 @@ service.interceptors.request.use(
         } catch (error) {
             config.headers['Authorization'] = ''
         }
-
+        PendingQueen.addPending(config)
         return config
     },
     (error) => {
@@ -38,11 +40,16 @@ function replaceUrl(configUrl) {
 //响应拦截器
 service.interceptors.response.use(
     async (response) => {
+        PendingQueen.removePending(response.config)
+
         return response.data
     },
     (error) => {
+        PendingQueen.removePending(error.config)
         return Promise.reject(error)
     }
 )
+
+
 
 export default service
