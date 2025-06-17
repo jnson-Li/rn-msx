@@ -5,7 +5,7 @@ import MarketPage from '@/views/market'
 import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
-import { Text } from 'react-native'
+import { Text, Pressable } from 'react-native'
 
 const Tab = createBottomTabNavigator()
 
@@ -67,6 +67,13 @@ export default function BottomTabs() {
                     },
                     tabBarActiveTintColor: '#007aff',
                     tabBarInactiveTintColor: '#25435F',
+                    tabBarButton: (props) => (
+                        <Pressable
+                            {...props}
+                            android_ripple={{ color: 'transparent' }}
+                            style={props.style}
+                        />
+                    ),
                 }
             }}
         >
