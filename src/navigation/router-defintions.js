@@ -15,11 +15,13 @@ export const publicRoutes = [
         component: BottomTabs,
         title: 'Tabs',
         headerShown: false,
+        presentation: 'modal',
     },
     {
         routeName: 'Other',
         component: Other,
         title: '其他',
         headerShown: true,
+        presentation: 'card',
     },
 ]
