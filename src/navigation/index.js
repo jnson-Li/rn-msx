@@ -1,13 +1,34 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { NavigationContainer } from '@react-navigation/native'
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes } from './router-defintions'
-
-const RootNavigator = createNativeStackNavigator()
+import { jsTheme as navigateTheme } from '@/theme/jstheme'
+import { useTheme } from '@/hooks/useTheme'
+import { useMemo } from 'react'
 
 export default function RootRouter() {
+    const RootNavigator = createNativeStackNavigator()
+    const isDark = useTheme().theme === 'dark'
+    const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
+    const baseTheme = isDark ? DarkTheme : DefaultTheme
+
+    const theme = useMemo(() => {
+        return {
+            ...baseTheme,
+            colors: {
+                ...baseTheme.colors,
+                background: themeVars.bgColor,
+                text: themeVars.colorText,
+            },
+        }
+    }, [isDark])
+
     return (
-        <NavigationContainer>
-            <RootNavigator.Navigator screenOptions={{ headerShown: false }}>
+        <NavigationContainer theme={theme}>
+            <RootNavigator.Navigator
+                screenOptions={{
+                    headerShown: false,
+                }}
+            >
                 {publicRoutes.map((router) => {
                     return (
                         <RootNavigator.Screen
@@ -23,9 +44,7 @@ export default function RootRouter() {
                                 headerLeft: router.headerLeft,
                                 headerTitleAlign: 'center',
                                 presentation: router.presentation,
-                                headerStyle: {
-                                    // backgroundColor: '#25292e',
-                                },
+
                                 headerShadowVisible: false,
                             }}
                             key={router.routeName}

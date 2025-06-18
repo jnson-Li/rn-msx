@@ -1,5 +1,10 @@
 import { Text, View, Button, Box } from 'native-base'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 export default function AccontPage() {
-    return <Text>这是AccontPage</Text>
+    return (
+        <SafeAreaView>
+            <Text>Accont</Text>
+        </SafeAreaView>
+    )
 }
