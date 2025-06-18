@@ -6,8 +6,9 @@ import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
 import { Text, Pressable } from 'react-native'
-import Icon from '@/components/icon'
-import { View } from 'native-base'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+
+import { t } from 'i18next'
 
 const Tab = createBottomTabNavigator()
 
@@ -50,44 +51,54 @@ export default function BottomTabs() {
         },
     ]
     return (
-        <Tab.Navigator
-            screenOptions={({ route }) => {
-                const currentTab = tabs.find((tab) => tab.routename === route.name)
-                return {
-                    tabBarIcon: ({ focused, color, size }) => {
-                        return (
-                            <Icon
-                                size={size}
-                                color={focused ? '--color-text' : '--color-text-inactive'}
-                                icon={currentTab.icon}
+        <SafeAreaProvider>
+            <Tab.Navigator
+                screenOptions={({ route }) => {
+                    const currentTab = tabs.find((tab) => tab.routename === route.name)
+                    return {
+                        tabBarIcon: ({ focused, color, size }) => {
+                            return (
+                                <Text
+                                    style={{
+                                        fontFamily: 'iconfont',
+                                        fontSize: size,
+                                        color: focused ? '#007aff' : '#25435F',
+                                    }}
+                                >
+                                    {currentTab.icon}
+                                </Text>
+                            )
+                        },
+                        tabBarActiveTintColor: '#007aff',
+                        tabBarInactiveTintColor: '#25435F',
+                        tabBarStyle: {
+                            backgroundColor: '#25292e',
+                        },
+                        tabBarButton: (props) => (
+                            <Pressable
+                                {...props}
+                                android_ripple={{ color: 'transparent' }}
+                                style={props.style}
                             />
-                        )
-                    },
-                    tabBarActiveTintColor: '--color-text',
-                    tabBarInactiveTintColor: '--color-text-inactive',
-                    tabBarBackground: () => <View className="bg-[--bg-color] w-full h-full"></View>,
-
-                    tabBarButton: (props) => (
-                        <Pressable
-                            {...props}
-                            android_ripple={{ color: 'transparent' }}
-                            style={props.style}
-                        />
-                    ),
-                }
-            }}
-        >
-            {tabs.map((tab) => (
-                <Tab.Screen
-                    key={tab.routename}
-                    name={tab.routename}
-                    component={tab.component}
-                    options={{
-                        title: tab.title,
-                        headerShown: tab.headerShown,
-                    }}
-                />
-            ))}
-        </Tab.Navigator>
+                        ),
+                    }
+                }}
+            >
+                {tabs.map((tab) => (
+                    <Tab.Screen
+                        key={tab.routename}
+                        name={tab.routename}
+                        component={tab.component}
+                        options={{
+                            title: tab.title,
+                            headerShown: tab.headerShown,
+                            tabBarStyle: {
+                                // backgroundColor: '#25292e',
+                            },
+                        }}
+                    />
+                ))}
+            </Tab.Navigator>
+        </SafeAreaProvider>
     )
 }

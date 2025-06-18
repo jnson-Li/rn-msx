@@ -1,4 +1,4 @@
-import { View, StyleSheet, Platform } from 'react-native'
+import { View, StyleSheet, Platform, Text } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/hooks/useTheme'
@@ -15,18 +15,19 @@ const Layout = ({ children, backgroundColor, barStyle = 'auto' }) => {
             style={[
                 styles.container,
                 {
-                    backgroundColor: finalBackgroundColor,
-                    paddingTop: Platform.select({
-                        ios: insets.top,
-                        android: statusBarHeight,
-                    }),
+                    backgroundColor: '#000000',
+                    // paddingTop: Platform.select({
+                    //     ios: insets.top,
+                    //     android: statusBarHeight,
+                    // }),
                     // paddingBottom: insets.bottom,
-                    paddingLeft: insets.left,
-                    paddingRight: insets.right,
+                    // paddingLeft: insets.left,
+                    // paddingRight: insets.right,
                 },
             ]}
         >
             <StatusBar barStyle={finalBarStyle} />
+            {/* <Text className="text-[#fff]">Layout</Text> */}
             {children}
         </View>
     )
