@@ -1,0 +1,8 @@
+html {
+    background-color: #ffffff;
+    color: #000000;
+}
+html.dark {
+    background-color: #000000;
+    color: #ffffff;
+}
