@@ -6,6 +6,8 @@ import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
 import { Text, Pressable } from 'react-native'
+import Icon from '@/components/icon'
+import { View } from 'native-base'
 
 const Tab = createBottomTabNavigator()
 
@@ -54,19 +56,17 @@ export default function BottomTabs() {
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
                         return (
-                            <Text
-                                style={{
-                                    fontFamily: 'iconfont',
-                                    fontSize: size,
-                                    color: focused ? '#007aff' : '#25435F',
-                                }}
-                            >
-                                {currentTab.icon}
-                            </Text>
+                            <Icon
+                                size={size}
+                                color={focused ? '--color-text' : '--color-text-inactive'}
+                                icon={currentTab.icon}
+                            />
                         )
                     },
-                    tabBarActiveTintColor: '#007aff',
-                    tabBarInactiveTintColor: '#25435F',
+                    tabBarActiveTintColor: '--color-text',
+                    tabBarInactiveTintColor: '--color-text-inactive',
+                    tabBarBackground: () => <View className="bg-[--bg-color] w-full h-full"></View>,
+
                     tabBarButton: (props) => (
                         <Pressable
                             {...props}
@@ -85,9 +85,6 @@ export default function BottomTabs() {
                     options={{
                         title: tab.title,
                         headerShown: tab.headerShown,
-                        tabBarStyle: {
-                            // backgroundColor: '#25292e',
-                        },
                     }}
                 />
             ))}

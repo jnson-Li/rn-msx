@@ -4,6 +4,7 @@ export const themes = {
     light: vars({
         '--bg-color': '#ffffff',
         '--color-text': '#000000',
+        '--color-text-inactive': '#E2E2E2',
         '--color-text-primary': '#383838',
         '--color-text-weak': '#626262',
         '--color-text-subtle': '#8d8d8d',
@@ -71,6 +72,7 @@ export const themes = {
     dark: vars({
         '--bg-color': '#000000',
         '--color-text': '#ffffff',
+        '--color-text-inactive': '#E2E2E2',
         '--color-text-primary': 'rgba(255, 255, 255, 0.9)',
         '--color-text-weak': 'rgba(255, 255, 255, 0.7)',
         '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
