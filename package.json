@@ -7,7 +7,8 @@
         "start": "expo start",
         "android": "expo start --android",
         "ios": "expo start --ios",
-        "web": "expo start --web"
+        "web": "expo start --web",
+        "dev-start": "APP_VARIANT=development npx expo start"
     },
     "dependencies": {
         "@expo/metro-runtime": "~5.0.4",
@@ -20,6 +21,9 @@
         "axios": "^1.10.0",
         "expo": "~53.0.11",
         "expo-constants": "^17.1.6",
+        "expo-dev-client": "~5.2.1",
+        "expo-font": "~13.3.1",
+        "expo-splash-screen": "~0.30.9",
         "expo-status-bar": "~2.2.3",
         "i18next": "^25.2.1",
         "i18next-browser-languagedetector": "^8.2.0",

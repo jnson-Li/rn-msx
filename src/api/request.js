@@ -3,9 +3,7 @@ import axios from 'axios'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
 import { ENV } from '../utils/constants'
-
-// console.log('ENV环境变量url', ENV.baseUrl)
-// console.log('token', user.token)
+const apiUrl = process.env.EXPO_PUBLIC_API_URL
 
 let service = axios.create({
     baseURL: 'https://test.test9527.xyz',
