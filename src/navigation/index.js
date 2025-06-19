@@ -4,6 +4,7 @@ import { publicRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
 import { useTheme } from '@/hooks/useTheme'
 import { useMemo } from 'react'
+import SafeArealayout from '@/layout/safe-area-layout'
 
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
@@ -39,6 +40,7 @@ export default function RootRouter() {
                                 headerLargeTitle: router.headerLargeTitle,
                                 headerBackTitle: '',
                                 headerBackTitleVisible: false,
+                                // headerTransparent: true,
                                 title: router.title,
                                 headerRight: router.headerRight,
                                 headerLeft: router.headerLeft,
@@ -50,8 +52,17 @@ export default function RootRouter() {
                             key={router.routeName}
                             name={router.routeName}
                             // component={withNavigationThrottle(router.component)}
-                            component={router.component}
-                        />
+                        >
+                            {(props) => {
+                                return router.useLayout ? (
+                                    <SafeArealayout>
+                                        <router.component {...props} />
+                                    </SafeArealayout>
+                                ) : (
+                                    <router.component {...props} />
+                                )
+                            }}
+                        </RootNavigator.Screen>
                     )
                 })}
             </RootNavigator.Navigator>

@@ -7,12 +7,13 @@ import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
 import { Text, Pressable } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-
+import { jsTheme } from '@/theme/jstheme'
+import { useTheme } from '@/hooks/useTheme'
 import { t } from 'i18next'
 
-const Tab = createBottomTabNavigator()
-
 export default function BottomTabs() {
+    const Tab = createBottomTabNavigator()
+    const { theme } = useTheme()
     const tabs = [
         {
             routename: 'HomePage',
@@ -50,6 +51,7 @@ export default function BottomTabs() {
             icon: '\ue63f',
         },
     ]
+
     return (
         <SafeAreaProvider>
             <Tab.Navigator
@@ -62,18 +64,21 @@ export default function BottomTabs() {
                                     style={{
                                         fontFamily: 'iconfont',
                                         fontSize: size,
-                                        color: focused ? '#007aff' : '#25435F',
+                                        color: focused
+                                            ? jsTheme[theme].tabBarActiveColor
+                                            : jsTheme[theme].tabBarInactiveColor,
+                                        // '#007aff' : '#25435F's
                                     }}
                                 >
                                     {currentTab.icon}
                                 </Text>
                             )
                         },
-                        tabBarActiveTintColor: '#007aff',
-                        tabBarInactiveTintColor: '#25435F',
-                        tabBarStyle: {
-                            backgroundColor: '#25292e',
-                        },
+                        tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
+                        tabBarInactiveTintColor: jsTheme[theme].tabBarInactiveColor,
+                        // tabBarStyle: {
+                        //     backgroundColor: '#25292e',
+                        // },
                         tabBarButton: (props) => (
                             <Pressable
                                 {...props}

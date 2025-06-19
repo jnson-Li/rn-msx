@@ -31,9 +31,7 @@ export default function App() {
             <PersistGate persistor={persistor}>
                 <ThemeContextProvider>
                     <NativeBaseProvider>
-                        <Layout>
-                            <RootRouter />
-                        </Layout>
+                        <RootRouter />
                     </NativeBaseProvider>
                 </ThemeContextProvider>
             </PersistGate>

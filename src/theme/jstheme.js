@@ -60,6 +60,8 @@ export const jsTheme = {
         colorGrayGlass002: 'rgba(0, 0, 0, 0.02)',
         colorGrayGlass005: 'rgba(0, 0, 0, 0.05)',
         tagBgColor: '#f3f3f3',
+        tabBarActiveColor: '#1C2129',
+        tabBarInactiveColor: '#E2E2E2',
     },
     dark: {
         bgColor: '#000000',
@@ -121,5 +123,7 @@ export const jsTheme = {
         colorGrayGlass002: 'rgba(255, 255, 255, 0.02)',
         colorGrayGlass005: 'rgba(255, 255, 255, 0.05)',
         tagBgColor: '#272727',
+        tabBarActiveColor: '#E2E2E2',
+        tabBarInactiveColor: '#1C2129',
     },
 }

@@ -16,6 +16,7 @@ export const publicRoutes = [
         title: 'Tabs',
         headerShown: false,
         presentation: 'modal',
+        useLayout: true,
     },
     {
         routeName: 'Other',

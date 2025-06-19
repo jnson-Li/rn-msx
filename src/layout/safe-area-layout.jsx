@@ -2,24 +2,19 @@ import { View, StyleSheet, Platform, Text } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/hooks/useTheme'
-const Layout = ({ children, backgroundColor, barStyle = 'auto' }) => {
+import { jsTheme } from '@/theme/jstheme'
+const SafeArealayout = ({ children, barStyle = 'auto', TopSafeArea = true }) => {
     const insets = useSafeAreaInsets()
     const { theme } = useTheme()
-    const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0
-    const isDark = theme === 'dark'
-    // 动态状态栏风格 & 背景
-    const finalBackgroundColor = backgroundColor ?? (isDark ? '#000000' : '#ffffff')
-    const finalBarStyle = barStyle ?? (isDark ? 'light' : 'dark')
+
+    const finalBarStyle = barStyle ?? (theme ? 'light' : 'dark')
     return (
         <View
             style={[
                 styles.container,
                 {
-                    backgroundColor: '#000000',
-                    // paddingTop: Platform.select({
-                    //     ios: insets.top,
-                    //     android: statusBarHeight,
-                    // }),
+                    backgroundColor: jsTheme[theme].bgColor,
+                    paddingTop: TopSafeArea ? insets.top : 0,
                     // paddingBottom: insets.bottom,
                     // paddingLeft: insets.left,
                     // paddingRight: insets.right,
@@ -39,4 +34,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Layout
+export default SafeArealayout
