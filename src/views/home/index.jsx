@@ -5,7 +5,7 @@ import { getMarketList } from '@/api/market'
 import { useEffect, useState } from 'react'
 import { ENV } from '../../utils/constants'
 import { useSelector, useDispatch } from 'react-redux'
-import Icon from '../../components/icon'
+import Icon from '@/components/Icon'
 import { useTheme } from '@/hooks/useTheme.js'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
@@ -23,7 +23,7 @@ export default function HomePage() {
 
     const fetchData = async () => {
         const res = await Get(`/api/v1/home/index/501/1/1`)
-        console.log('res', res.data)
+        // console.log('res', res.data)
     }
 
     return (
