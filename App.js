@@ -9,7 +9,6 @@ import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 import * as Font from 'expo-font'
-import Layout from '@/layout'
 
 export default function App() {
     useEffect(() => {
@@ -22,9 +21,7 @@ export default function App() {
             <PersistGate persistor={persistor}>
                 <ThemeContextProvider>
                     <NativeBaseProvider>
-                        <Layout>
-                            <RootRouter />
-                        </Layout>
+                        <RootRouter />
                     </NativeBaseProvider>
                 </ThemeContextProvider>
             </PersistGate>
