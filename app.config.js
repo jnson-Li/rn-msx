@@ -1,13 +1,40 @@
 const IS_DEV = process.env.APP_VARIANT === 'development'
+const IS_PREVIEW = process.env.APP_VARIANT === 'preview'
 
-export default {
-    name: IS_DEV ? 'MyApp (Dev)' : 'MyApp',
-    slug: 'my-app',
+const getUniqueIdentifier = () => {
+    if (IS_DEV) {
+        return 'com.mystks.dev'
+    }
+
+    if (IS_PREVIEW) {
+        return 'com.mystks.preview'
+    }
+
+    return 'com.mystks'
+}
+
+const getAppName = () => {
+    if (IS_DEV) {
+        return 'mystks (Dev)'
+    }
+
+    if (IS_PREVIEW) {
+        return 'mystks (Preview)'
+    }
+
+    return 'mystks: Emoji Stickers'
+}
+
+export default ({ config }) => ({
+    ...config,
+    name: getAppName(),
     ios: {
-        bundleIdentifier: IS_DEV ? 'com.myapp.dev' : 'com.myapp',
+        ...config.ios,
+        bundleIdentifier: getUniqueIdentifier(),
     },
     android: {
-        package: IS_DEV ? 'com.myapp.dev' : 'com.myapp',
+        ...config.android,
+        package: getUniqueIdentifier(),
     },
     plugins: [
         [
@@ -17,4 +44,4 @@ export default {
             },
         ],
     ],
-}
+})

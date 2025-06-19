@@ -8,7 +8,7 @@ import { NativeBaseProvider } from 'native-base'
 import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
-import Layout from '@/layout'
+// import Layout from '@/layout'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 

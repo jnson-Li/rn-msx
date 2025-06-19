@@ -5,24 +5,38 @@
     },
     "build": {
         "development": {
+            "extends": "production",
             "developmentClient": true,
             "distribution": "internal",
             "ios": {
                 "buildConfiguration": "Debug",
-                "scheme": "myapp-dev"
+                "scheme": "mystks-dev",
+                "simulator": true
+            },
+            "android": {
+                "buildType": "apk"
+            },
+            "env": {
+                "API_URL": "https://test.test9527.xyz",
+                "APP_VARIANT": "development"
             }
         },
         "preview": {
+            "extends": "production",
             "distribution": "internal",
             "android": {
                 "buildType": "apk"
+            },
+            "env": {
+                "API_URL": "https://test.test9527.xyz",
+                "APP_VARIANT": "preview"
             }
         },
         "production": {
-            "autoIncrement": true,
-            "ios": {
-                "buildConfiguration": "Release",
-                "scheme": "myapp"
+            "node": "22.16.0",
+            "env": {
+                "API_URL": "https://mystonks.org",
+                "APP_VARIANT": "production"
             }
         }
     },
