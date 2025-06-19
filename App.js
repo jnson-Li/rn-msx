@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ThemeContextProvider } from '@/theme/theme-context.js'
+import SplashScreen from '@/views/globalpage/splash-screen'
 import RootRouter from '@/navigation'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
@@ -9,7 +10,6 @@ import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 import * as Font from 'expo-font'
-
 export default function App() {
     useEffect(() => {
         Font.loadAsync({
@@ -21,7 +21,9 @@ export default function App() {
             <PersistGate persistor={persistor}>
                 <ThemeContextProvider>
                     <NativeBaseProvider>
-                        <RootRouter />
+                        <SplashScreen>
+                            <RootRouter />
+                        </SplashScreen>
                     </NativeBaseProvider>
                 </ThemeContextProvider>
             </PersistGate>
