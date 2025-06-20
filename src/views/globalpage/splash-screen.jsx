@@ -4,7 +4,7 @@ import { ImageBackground } from 'react-native'
 
 splash.preventAutoHideAsync()
 
-const SplashScreen = ({ children }) => {
+const SplashScreenPage = ({ children }) => {
     const [appIsReady, setAppIsReady] = useState(false)
 
     useEffect(() => {
@@ -44,4 +44,4 @@ const SplashScreen = ({ children }) => {
     return <>{children}</>
 }
 
-export default SplashScreen
+export default SplashScreenPage
