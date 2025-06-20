@@ -1,11 +1,12 @@
 import { View, StyleSheet, Platform, Text } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useTheme } from '@/hooks/useTheme'
 import { jsTheme } from '@/theme/jstheme'
+import { useSelector, useDispatch } from 'react-redux'
+
 const SafeArealayout = ({ children, barStyle = 'auto', TopSafeArea = true }) => {
     const insets = useSafeAreaInsets()
-    const { theme } = useTheme()
+    const theme = useSelector((state) => state.user.theme)
 
     const finalBarStyle = barStyle ?? (theme ? 'light' : 'dark')
     return (

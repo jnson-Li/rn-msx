@@ -5,15 +5,18 @@ import MarketPage from '@/views/market'
 import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
+import Follow from '../views/follow'
 import { Text, Pressable } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { jsTheme } from '@/theme/jstheme'
-import { useTheme } from '@/hooks/useTheme'
 import { t } from 'i18next'
+import { useSelector } from 'react-redux'
 
 export default function BottomTabs() {
     const Tab = createBottomTabNavigator()
-    const { theme } = useTheme()
+    const theme = useSelector((state) => state.user.theme)
+    console.log('themeAppbottomTabs', theme)
+
     const tabs = [
         {
             routename: 'HomePage',

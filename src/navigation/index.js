@@ -2,13 +2,15 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
-import { useTheme } from '@/hooks/useTheme'
 import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
+import { useSelector, useDispatch } from 'react-redux'
 
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
-    const isDark = useTheme().theme === 'dark'
+    const themeApp = useSelector((state) => state.user.theme)
+
+    const isDark = themeApp === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
     const baseTheme = isDark ? DarkTheme : DefaultTheme
 

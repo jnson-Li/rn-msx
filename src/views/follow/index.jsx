@@ -1,6 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux'
 import { setUser } from '@/store/slices/userslices'
-import { Text, View, Button, Box } from 'native-base'
+import { Text, View, Button, Box } from 'react-native'
 export default function Follow() {
     const user = useSelector((state) => state.user)
     const dispatch = useDispatch()

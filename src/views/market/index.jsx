@@ -1,12 +1,14 @@
+import React from 'react'
+
 // Main.js
-import { Text, View, Button, TextInput, Pressable } from 'react-native'
-import { useTheme } from '@/hooks/useTheme.js'
+import { Text, View, Button, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSelector, useDispatch } from 'react-redux'
+import { setTheme } from '@/store/slices/userslices'
 export default function Main({ navigation }) {
-    const { theme, toggleTheme } = useTheme()
-    console.log(theme)
-
+    const dispatch = useDispatch()
+    const theme = useSelector((state) => state.user.theme)
     const { t, i18n } = useTranslation()
     return (
         <SafeAreaView>
@@ -17,15 +19,18 @@ export default function Main({ navigation }) {
                         {t('a11y_web_anim_btn_universal_pause')}
                     </Text>
                     <Button
-                        onPress={() => toggleTheme(theme == 'dark' ? 'light' : 'dark')}
+                        onPress={() => dispatch(setTheme(theme == 'dark' ? 'light' : 'dark'))}
                         title="切换主题"
                     />
+
                     <View className="flex flex-row gap-5 mt-[20px]">
                         <Pressable onPress={() => i18n.changeLanguage('zh')}>
                             <View>
                                 <Text>zh2</Text>
                                 <Text
-                                    style={{ fontFamily: 'iconfont' }}
+                                    style={{
+                                        fontFamily: 'iconfont',
+                                    }}
                                     className="iconfont text-[#f90] text-[40px]"
                                 >
                                     &#xe661;

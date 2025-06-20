@@ -6,15 +6,14 @@ import { useEffect, useState } from 'react'
 import { ENV } from '../../utils/constants'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
-import { useTheme } from '@/hooks/useTheme.js'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import { Get } from '@/api/request'
 
 export default function HomePage() {
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
-    const { theme, toggleTheme } = useTheme()
+    const theme = useSelector((state) => state.user.theme)
+
     const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
     useEffect(() => {
