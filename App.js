@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { ThemeContextProvider } from '@/theme/theme-context.js'
-import SafeArealayout from '@/views/globalpage/splash-screen'
+import SplashScreenPage from '@/views/globalpage/splash-screen'
 import RootRouter from '@/navigation'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
@@ -32,9 +32,9 @@ export default function App() {
             <PersistGate persistor={persistor}>
                 <ThemeContextProvider>
                     <NativeBaseProvider>
-                        <SafeArealayout>
+                        <SplashScreenPage>
                             <RootRouter />
-                        </SafeArealayout>
+                        </SplashScreenPage>
                     </NativeBaseProvider>
                 </ThemeContextProvider>
             </PersistGate>
