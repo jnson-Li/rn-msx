@@ -3220,5 +3220,8 @@
     "stonks_deposit_history": "转入历史",
     "stonks_withdrawal_history": "转出历史",
     "stonks_error_upload_failed": "上传失败，请稍后重试",
-    "stonks_transaction_estimated_amount": "预计到账数量"
+    "stonks_transaction_estimated_amount": "预计到账数量",
+    "dela_cross_chain_bridge": "跨链桥",
+    "dela_spot": "现货",
+    "dela_stonks100": "STONKS100"
 }

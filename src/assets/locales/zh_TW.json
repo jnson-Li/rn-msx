@@ -3220,5 +3220,6 @@
     "stonks_deposit_history": "轉入歷史",
     "stonks_withdrawal_history": "轉出歷史",
     "stonks_error_upload_failed": "上傳失敗，請稍後重試",
-    "stonks_transaction_estimated_amount": "預計到賬數量"
+    "stonks_transaction_estimated_amount": "預計到賬數量",
+    "dela_cross_chain_bridge": "跨鏈桥"
 }
