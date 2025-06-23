@@ -6,22 +6,45 @@ import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { setTheme } from '@/store/slices/userslices'
-import { Button as GButton, ButtonText } from '@/components/ui/button'
+import { Input, InputField } from '@/components/ui'
+import Icon from '@/components/Icon'
+import TopTabs from '@/components/Toptabs'
+import TokenList from '@/components/TokenList'
 
-function Example() {
-    return (
-        <GButton className="bg-red-600" size="md" variant="solid" action="primary">
-            <ButtonText>Hello World!</ButtonText>
-        </GButton>
-    )
-}
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const { t, i18n } = useTranslation()
+    const tabs = [
+        t('swaptrade_market_item_favorites'),
+        t('commonall_enterfield_title_token'),
+        t('dela_stonks100'),
+    ]
     return (
         <SafeAreaView>
-            <View className="w-full">
+            <View className="h-full w-full bg-[--bg-color] px-4">
+                <Input
+                    className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
+                    variant="outline"
+                    size="md"
+                    isDisabled={false}
+                    isInvalid={false}
+                    isReadOnly={false}
+                >
+                    <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                    <InputField
+                        className="text-[--color-text-subtle]"
+                        placeholder={t(
+                            'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
+                        )}
+                    />
+                </Input>
+                <TopTabs tabs={tabs}>
+                    <TokenList />
+                    <TokenList />
+                    <TokenList />
+                </TopTabs>
+
                 <View className="items-center justify-center bg-[--bg-color]">
                     <Text className="text-[--color-text]">
                         {t('swaptrade_placeorder_dialog_title_theme')}：{theme}{' '}
@@ -63,7 +86,6 @@ export default function Main({ navigation }) {
                             ></Button>
                         </View>
                     </View>
-                    <Example />
                 </View>
             </View>
         </SafeAreaView>

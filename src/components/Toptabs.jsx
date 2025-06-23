@@ -1,13 +1,15 @@
 import { View, Text, Pressable, Animated } from 'react-native'
 import { useState, useRef, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 
 export const TopTabs = ({ tabs = [], children = [], onChange, ...props }) => {
     const [activeIndex, setActiveIndex] = useState(0)
+    const theme = useSelector((state) => state.user.theme)
     const [containerLayouts, setContainerLayouts] = useState([])
     const [textLayouts, setTextLayouts] = useState([])
     const underlineLeft = useRef(new Animated.Value(0)).current
     const underlineWidth = useRef(new Animated.Value(0)).current
-    console.log(props)
+    // console.log(theme)
 
     useEffect(() => {
         if (containerLayouts.length === tabs.length && textLayouts.length === tabs.length) {
@@ -31,11 +33,11 @@ export const TopTabs = ({ tabs = [], children = [], onChange, ...props }) => {
 
     return (
         <>
-            <View className={`relative flex-row ${props.className}`}>
+            <View className={`relative flex-row items-center ${props.className}`}>
                 {tabs.map((tab, index) => (
                     <Pressable
                         key={index}
-                        className="items-center px-4 pb-3"
+                        className="items-center pb-3 mr-5"
                         onLayout={(e) => {
                             const layout = e.nativeEvent.layout
                             setContainerLayouts((prev) => {
@@ -58,7 +60,7 @@ export const TopTabs = ({ tabs = [], children = [], onChange, ...props }) => {
                                     return updated
                                 })
                             }}
-                            className={`text-base ${
+                            className={`text-[18px] ${props.topTabsText} ${
                                 activeIndex === index
                                     ? 'font-bold text-[--color-text]'
                                     : 'text-[--color-text-subtle]'
@@ -77,7 +79,7 @@ export const TopTabs = ({ tabs = [], children = [], onChange, ...props }) => {
                             left: underlineLeft,
                             width: underlineWidth,
                             height: 2,
-                            backgroundColor: 'black',
+                            backgroundColor: theme == 'light' ? '#000' : '#fff',
                         }}
                     />
                 )}

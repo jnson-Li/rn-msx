@@ -67,7 +67,7 @@ export default function BottomTabs() {
                                         fontSize: size,
                                         color: focused
                                             ? jsTheme[theme].tabBarActiveColor
-                                            : jsTheme[theme].tabBarInactiveColor,
+                                            : jsTheme[theme].colorTextSubtle,
                                         // '#007aff' : '#25435F's
                                     }}
                                 >
@@ -76,7 +76,7 @@ export default function BottomTabs() {
                             )
                         },
                         tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
-                        tabBarInactiveTintColor: jsTheme[theme].tabBarInactiveColor,
+                        tabBarInactiveTintColor: jsTheme[theme].colorTextSubtle,
                         // tabBarStyle: {
                         //     backgroundColor: '#25292e',
                         // },
