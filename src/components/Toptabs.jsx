@@ -86,5 +86,10 @@ export const TopTabs = ({ tabs = [], children = [], onChange, ...props }) => {
         </>
     )
 }
-
+// 用法：
+// <TopTabs tabs={['1', '2', '3']} onChange={(index) => console.log('切换到：', index)}>
+//     <Text>1</Text>
+//     <Text>2</Text>
+//     <Text>3</Text>
+// </TopTabs>
 export default TopTabs
