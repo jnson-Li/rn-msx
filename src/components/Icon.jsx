@@ -1,10 +1,10 @@
 import React from 'react'
 import { Text } from 'react-native'
 
-const Icon = ({ className, style, icon, size = 14, color = '--color-text' }) => {
+const Icon = ({ className = 'text-[--color-text]', style, icon, size = 14 }) => {
     return (
         <Text
-            className={`iconfont ${className} text-[${color}]`}
+            className={`iconfont ${className}`}
             style={{ fontFamily: 'iconfont', fontSize: size, ...style }}
         >
             {icon}
