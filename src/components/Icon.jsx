@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text } from 'react-native'
 
-const Icon = ({ className, style, icon, size = 14, color = 'currentColor' }) => {
+const Icon = ({ className, style, icon, size = 14, color = '--color-text' }) => {
     return (
         <Text
             className={`iconfont ${className} text-[${color}]`}

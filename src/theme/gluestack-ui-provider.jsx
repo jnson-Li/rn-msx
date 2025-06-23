@@ -15,8 +15,8 @@ export function GluestackUIProvider({ mode = 'light', ...props }) {
     const age = useSelector((state) => state.user.age)
     const dispatch = useDispatch()
 
-    console.log('themeglu', theme)
-    console.log('age', age)
+    // console.log('themeglu', theme)
+    // console.log('age', age)
 
     useEffect(() => {
         // setColorScheme(theme)

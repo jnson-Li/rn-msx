@@ -3,7 +3,7 @@ import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { getMarketList } from '@/api/market'
 import { useEffect, useState } from 'react'
-import { ENV } from '../../utils/constants'
+import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
@@ -26,8 +26,8 @@ export default function HomePage() {
     }
 
     return (
-        <SafeAreaView className="h-full w-full bg-[--bg-color] text-[--color-text]">
-            <View className="flex-row items-center justify-between h-12 px-4">
+        <SafeAreaView className="h-full w-full bg-[--bg-color] text-[--color-text] px-4">
+            <View className="flex-row items-center justify-between h-12 ">
                 <Image
                     source={theme == 'light' ? logo : logoDark}
                     className="w-44"
@@ -35,24 +35,79 @@ export default function HomePage() {
                 />
                 <Icon size={20} color="--color-text" icon="&#xe625;" />
             </View>
+            <HStack className="items-center w-full gap-2 mt-2 mb-2">
+                <Text className="text-[--color-text] text-[14px]">钱包A - STONKS100</Text>
+                <Icon size={22} color="--color-text" icon="&#xe62a;" />
+                <Icon size={18} color="--color-text" icon="&#xe624;" />
+            </HStack>
+            <HStack className="w-full ">
+                <Text className="text-[--color-text] text-[32px] font-semibold">$7,158.661451</Text>
+            </HStack>
+            <HStack className="w-full gap-2 mt-2">
+                <Text className="text-[#3B8356] text-[14px]">+$3,998.01(+126.50%)</Text>
+                <Text className="text-[--color-text] text-[14px]">24H</Text>
+            </HStack>
+            {/* 中间图标 */}
+            <HStack className="justify-around w-full gap-2 my-7 ">
+                <VStack className="items-center justify-center">
+                    <View className="w-[50px] h-[50px] items-center justify-center rounded-2xl bg-[--color-background-primary100]">
+                        <Icon
+                            size={20}
+                            color="--color-text"
+                            className="rotate-90"
+                            icon="&#xe614;"
+                        />
+                    </View>
+                    <Text className="text-[--color-text]  text-[12px]">
+                        {t('commonall_button_text_send')}
+                    </Text>
+                </VStack>
+                <VStack className="items-center justify-center">
+                    <View className="w-[50px] h-[50px] items-center justify-center rounded-2xl bg-[--color-background-primary100]">
+                        <Icon
+                            size={20}
+                            color="--color-text"
+                            className="rotate-[270deg]"
+                            icon="&#xe614;"
+                        />
+                    </View>
+                    <Text className="text-[--color-text]  text-[12px]">
+                        {t('commonall_column_tab_receive')}
+                    </Text>
+                </VStack>
+                <VStack className="items-center justify-center">
+                    <View className="w-[50px] h-[50px] items-center justify-center rounded-2xl bg-[--color-background-primary100]">
+                        <Icon size={20} color="--color-text" icon="&#xe651;" />
+                    </View>
+                    <Text className="text-[--color-text]  text-[12px]">
+                        {t('commonall_filter_title_history')}
+                    </Text>
+                </VStack>
+                <VStack className="items-center justify-center">
+                    <View className="w-[50px] h-[50px] items-center justify-center rounded-2xl bg-[--color-background-primary100]">
+                        <Icon size={20} color="--color-text" icon="&#xe614;" />
+                    </View>
+                    <Text className="text-[--color-text]  text-[12px]">
+                        {t('commonall_modal_btn_more')}
+                    </Text>
+                </VStack>
+            </HStack>
             <View className="flex-1">
                 <View className="flex-row items-center justify-between w-full">
-                    <View className="flex-row justify-between w-40 px-4">
+                    <View className="flex-row justify-between w-1/2 ">
                         <TouchableOpacity onPress={() => fetchData()}>
                             <Text className="text-[--color-text] text-[18px]">
-                                {t('swaptrade_top_tab_market')}
+                                {t('swaptrade_market_tab_tokens')}
                             </Text>
                         </TouchableOpacity>
-                        <Text className="text-[--color-text] text-[18px]">
-                            {t('swaptrade_market_tab_collection')}
-                        </Text>
+                        <Text className="text-[--color-text] text-[18px]">STONKS100</Text>
                     </View>
                     <View className="flex-row items-center justify-between w-24 p-4">
                         <Icon size={20} icon="&#xe620;" />
                         <Icon size={20} icon="&#xe61e;" />
                     </View>
                 </View>
-                <View className="flex-row items-center justify-between w-full px-4">
+                <View className="flex-row items-center justify-between w-full ">
                     <View className="flex-row items-center justify-between w-44">
                         <View className="flex flex-row items-center h-6 gap-1 ">
                             <Text className="text-[12px] text-[--color-text-weak]">
@@ -98,7 +153,7 @@ export default function HomePage() {
                         />
                     </View>
                 </View>
-                <View className="flex-row w-full p-4">
+                <View className="flex-row w-full py-4">
                     <View className="flex-row items-center justify-between flex-1">
                         <Text className="text-[--color-text-subtle] text-[12px]">
                             {t('swaptrade_market_item_name')}
@@ -116,7 +171,7 @@ export default function HomePage() {
                 <FlatList
                     data={data}
                     renderItem={({ item, index }) => (
-                        <View className="flex flex-row items-center justify-between p-4">
+                        <View className="flex flex-row items-center justify-between py-4">
                             <View className="flex-row items-center justify-between flex-1">
                                 <View className="flex flex-row items-center justify-between">
                                     <View className="relative mr-2">
