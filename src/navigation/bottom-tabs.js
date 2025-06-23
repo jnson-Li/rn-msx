@@ -15,8 +15,6 @@ import { useSelector } from 'react-redux'
 export default function BottomTabs() {
     const Tab = createBottomTabNavigator()
     const theme = useSelector((state) => state.user.theme)
-    console.log('themeAppbottomTabs', theme)
-
     const tabs = [
         {
             routename: 'HomePage',

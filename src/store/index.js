@@ -1,16 +1,32 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
-import { persistStore, persistReducer } from 'redux-persist'
+import { persistStore, persistReducer, createTransform } from 'redux-persist'
 import userSlice from './slices/userslices.js'
 
 const rootReducer = combineReducers({
     user: userSlice,
 })
 
+const safePersist = createTransform(
+    (inboundState) => inboundState,
+    (outboundState) => {
+        // 首次无数据时返回初始值
+        if (outboundState === undefined) {
+            return rootReducer(undefined, {}) // 获取初始状态
+        }
+        return outboundState
+    },
+)
+
 const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
     whitelist: ['user'], // 需要持久化的模块
+    transforms: [safePersist], // 添加安全转换
+    stateReconciler: (state, inboundState) => {
+        if (!inboundState) return state // 无数据时保留初始状态
+        return { ...state, ...inboundState }
+    },
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
@@ -24,5 +40,9 @@ const appStore = configureStore({
 })
 
 const persistor = persistStore(appStore)
+
+persistor.subscribe(() => {
+    console.log('Rehydrated state:', appStore.getState())
+})
 
 export { appStore, persistor }

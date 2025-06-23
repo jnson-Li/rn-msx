@@ -18,6 +18,8 @@ export default function App() {
     })
 
     useEffect(() => {
+        // 在应用启动时调用
+        //  persistor.purge() // 清除旧缓存
         if (loaded || error) {
             SplashScreen.hideAsync()
         }

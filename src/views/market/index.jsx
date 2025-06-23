@@ -6,6 +6,15 @@ import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { setTheme } from '@/store/slices/userslices'
+import { Button as GButton, ButtonText } from '@/components/ui/button'
+
+function Example() {
+    return (
+        <GButton className="bg-red-600" size="md" variant="solid" action="primary">
+            <ButtonText>Hello World!</ButtonText>
+        </GButton>
+    )
+}
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
@@ -54,6 +63,7 @@ export default function Main({ navigation }) {
                             ></Button>
                         </View>
                     </View>
+                    <Example />
                 </View>
             </View>
         </SafeAreaView>
