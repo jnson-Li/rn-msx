@@ -3220,5 +3220,7 @@
     "stonks_deposit_history": "入金履歴（にゅうきんりれき）",
     "stonks_withdrawal_history": "出金履歴（しゅっきんりれき）",
     "stonks_error_upload_failed": "アップロードに失敗しました。後ほど再試行してください",
-    "stonks_transaction_estimated_amount": "受取予定数量"
+    "stonks_transaction_estimated_amount": "受取予定数量",
+    "dela_cross_chain_bridge": "連鎖橋です",
+    "dela_spot": "現物です"
 }

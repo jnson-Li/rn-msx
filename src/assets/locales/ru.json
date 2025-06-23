@@ -3220,5 +3220,6 @@
     "stonks_deposit_history": "История поступлений",
     "stonks_withdrawal_history": "История снятий",
     "stonks_error_upload_failed": "Ошибка загрузки, повторите попытку позже",
-    "stonks_transaction_estimated_amount": "Расчётное количество к получению"
+    "stonks_transaction_estimated_amount": "Расчётное количество к получению",
+    "dela_cross_chain_bridge": "Мост через цепь"
 }
