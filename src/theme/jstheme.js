@@ -10,7 +10,7 @@ export const jsTheme = {
         colorTextDisabled: '#d9d9d9',
         colorTextPlaceholder: '#eaeaea',
         colorTextHigh: '#ffffff',
-        colorTextUp: '#3b8356',
+        colorTextUp: '#3B8356',
         colorTextDown: '#be3437',
         colorTextWarning: '#feae2b',
         colorTextSuccess: '#00b42a',
