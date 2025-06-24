@@ -3,10 +3,11 @@ import axios from 'axios'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
 import { ENV } from '../utils/constants'
-const apiUrl = process.env.EXPO_PUBLIC_API_URL
+const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
+// console.log('apiUrl', apiUrl)
 
 let service = axios.create({
-    baseURL: 'https://test.test9527.xyz',
+    baseURL: apiUrl,
     timeout: 25000,
     headers: {
         'Content-Type': 'application/json',

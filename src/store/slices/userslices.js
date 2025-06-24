@@ -7,6 +7,7 @@ const userSlice = createSlice({
         name: '刘德华',
         theme: 'light',
         age: 18,
+        sex: '男',
     },
     reducers: {
         setSecretToken: (state, action) => {

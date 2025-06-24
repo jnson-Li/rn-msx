@@ -10,13 +10,23 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import { Get } from '@/api/request'
 import TokenList from '@/components/TokenList'
 import TopTabs from '@/components/Toptabs'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export default function HomePage() {
     const { t, i18n } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
+    const sex = useSelector((state) => state.user.sex)
 
     useEffect(() => {
+        // console.log('HomePage', sex)
+
         fetchData()
+        // 获取所有键值对
+        // AsyncStorage.getAllKeys().then((keys) => {
+        //     AsyncStorage.multiGet(keys).then((stores) => {
+        //         console.log('Storage Contents:', stores)
+        //     })
+        // })
     }, [])
 
     const fetchData = async () => {

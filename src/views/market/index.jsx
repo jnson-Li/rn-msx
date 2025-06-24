@@ -10,6 +10,7 @@ import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TopTabs from '@/components/Toptabs'
 import TokenList from '@/components/TokenList'
+import { jsTheme } from '@/theme/jstheme'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
@@ -21,7 +22,7 @@ export default function Main({ navigation }) {
         t('dela_stonks100'),
     ]
     return (
-        <SafeAreaView>
+        <SafeAreaView className="w-full h-full">
             <View className="h-full w-full bg-[--bg-color] px-4">
                 <Input
                     className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
@@ -34,6 +35,11 @@ export default function Main({ navigation }) {
                     <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                     <InputField
                         className="text-[--color-text-subtle]"
+                        placeholderTextColor={
+                            theme == 'dark'
+                                ? jsTheme.dark.colorTextSubtle
+                                : jsTheme.light.colorTextSubtle
+                        }
                         placeholder={t(
                             'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
                         )}
