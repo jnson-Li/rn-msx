@@ -3,6 +3,7 @@ export const jsTheme = {
     light: {
         bgColor: '#ffffff',
         colorText: '#000000',
+        colorTextWhite: '#ffffff',
         colorTextPrimary: '#383838',
         colorTextWeak: '#626262',
         colorTextSubtle: '#8d8d8d',
@@ -11,7 +12,7 @@ export const jsTheme = {
         colorTextPlaceholder: '#eaeaea',
         colorTextHigh: '#ffffff',
         colorTextUp: '#3B8356',
-        colorTextDown: '#be3437',
+        colorTextDown: '#BE3437',
         colorTextWarning: '#feae2b',
         colorTextSuccess: '#00b42a',
         colorTextError: '#f53f3f',
@@ -66,6 +67,7 @@ export const jsTheme = {
     dark: {
         bgColor: '#000000',
         colorText: '#ffffff',
+        colorTextWhite: 'rgba(255, 255, 255, 0.8)',
         colorTextPrimary: 'rgba(255, 255, 255, 0.9)',
         colorTextWeak: 'rgba(255, 255, 255, 0.7)',
         colorTextSubtle: 'rgba(255, 255, 255, 0.5)',

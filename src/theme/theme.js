@@ -5,6 +5,7 @@ export const themes = {
     light: vars({
         '--bg-color': jsTheme.light.bgColor,
         '--color-text': jsTheme.light.colorText,
+        '--color-text-white': jsTheme.light.colorTextWhite,
         '--color-text-primary': jsTheme.light.colorTextPrimary,
         '--color-text-weak': jsTheme.light.colorTextWeak,
         '--color-text-subtle': jsTheme.light.colorTextSubtle,
@@ -66,6 +67,7 @@ export const themes = {
     dark: vars({
         '--bg-color': jsTheme.dark.bgColor,
         '--color-text': jsTheme.dark.colorText,
+        '--color-text-white': jsTheme.dark.colorTextWhite,
         '--color-text-primary': jsTheme.dark.colorTextPrimary,
         '--color-text-weak': jsTheme.dark.colorTextWeak,
         '--color-text-subtle': jsTheme.dark.colorTextSubtle,
