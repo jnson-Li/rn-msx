@@ -3221,5 +3221,12 @@
     "stonks_withdrawal_history": "История снятий",
     "stonks_error_upload_failed": "Ошибка загрузки, повторите попытку позже",
     "stonks_transaction_estimated_amount": "Расчётное количество к получению",
-    "dela_cross_chain_bridge": "Мост через цепь"
+    "dela_cross_chain_bridge": "Мост через цепь",
+    "dela_spot": "спотов",
+    "dela_stonks100": "STONKS100",
+    "tab_bar_text_home": "Главн страниц",
+    "tab_bar_text_market": "котировк",
+    "tab_bar_text_deal": "сделк",
+    "tab_bar_text_contract": "контракт",
+    "tab_bar_text_property": "актив"
 }

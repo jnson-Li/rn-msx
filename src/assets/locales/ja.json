@@ -3222,5 +3222,11 @@
     "stonks_error_upload_failed": "アップロードに失敗しました。後ほど再試行してください",
     "stonks_transaction_estimated_amount": "受取予定数量",
     "dela_cross_chain_bridge": "連鎖橋です",
-    "dela_spot": "現物です"
+    "dela_spot": "現物です",
+    "dela_stonks100": "STONKS100",
+    "tab_bar_text_home": "トップページです",
+    "tab_bar_text_market": "相場です",
+    "tab_bar_text_deal": "取引します",
+    "tab_bar_text_contract": "契約です",
+    "tab_bar_text_property": "資産です"
 }

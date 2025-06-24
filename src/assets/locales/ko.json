@@ -3220,5 +3220,12 @@
     "stonks_withdrawal_history": "출금 내역",
     "stonks_error_upload_failed": "업로드 실패, 잠시 후 다시 시도해 주세요",
     "stonks_transaction_estimated_amount": "예상 수령 수량",
-    "dela_cross_chain_bridge": "체인브리지"
+    "dela_cross_chain_bridge": "체인브리지",
+    "dela_spot": "현물",
+    "dela_stonks100": "STONKS100",
+    "tab_bar_text_home": "홈",
+    "tab_bar_text_market": "시세",
+    "tab_bar_text_deal": "거래",
+    "tab_bar_text_contract": "계약",
+    "tab_bar_text_property": "자산"
 }

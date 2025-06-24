@@ -6,8 +6,8 @@ const userSlice = createSlice({
         token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiR3N4ZnphQmVqU0Z2RVN3eW11aXNicTVOelRmQ2g2Rm5VQzFQQlpZa3puMm4iLCJjaGFpbiI6NTAxLCJleHAiOjE3NDk2MDg0NjgsImlhdCI6MTc0OTUyMjA2OCwib3JpZ19pYXQiOjE3NDk1MjIwNjgsInVzZXJJZCI6MTAxfQ.-gS-GevSITCYB0A4ogPio1yuTB7OdbxYeY7NUvJP4k0',
         name: '刘德华',
         theme: 'light',
-        age: 18,
-        sex: '男',
+        language: 'en',
+        age: '',
     },
     reducers: {
         setSecretToken: (state, action) => {
@@ -20,8 +20,8 @@ const userSlice = createSlice({
         setTheme(state, action) {
             state.theme = action.payload
         },
-        setAge(state, action) {
-            state.age = action.payload
+        setLanguage(state, action) {
+            state.language = action.payload
         },
         clearUser(state) {
             state.name = ''
@@ -30,5 +30,5 @@ const userSlice = createSlice({
     },
 })
 
-export const { setUser, clearUser, setTheme, setAge } = userSlice.actions
+export const { setUser, clearUser, setTheme, setLanguage } = userSlice.actions
 export default userSlice.reducer

@@ -15,10 +15,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 export default function HomePage() {
     const { t, i18n } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
-    const sex = useSelector((state) => state.user.sex)
+    const language = useSelector((state) => state.user.language)
 
     useEffect(() => {
-        // console.log('HomePage', sex)
+        // console.log('HomePage', language)
 
         fetchData()
         // 获取所有键值对
@@ -60,7 +60,7 @@ export default function HomePage() {
             <HStack className="justify-around w-full gap-2 my-7 ">
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2 items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="rotate-90 text-[--color-text]" icon="&#xe614;" />
+                        <Icon size={20} className="text-[--color-text]" icon="&#xe611;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_button_text_send')}
@@ -68,11 +68,7 @@ export default function HomePage() {
                 </VStack>
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon
-                            size={20}
-                            className="rotate-[270deg] text-[--color-text]"
-                            icon="&#xe614;"
-                        />
+                        <Icon size={20} className="text-[--color-text]" icon="&#xe666;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_column_tab_receive')}
@@ -80,7 +76,7 @@ export default function HomePage() {
                 </VStack>
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe651;" />
+                        <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_filter_title_history')}
@@ -88,7 +84,7 @@ export default function HomePage() {
                 </VStack>
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe614;" />
+                        <Icon size={20} className="text-[--color-text]" icon="&#xe667;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_modal_btn_more')}

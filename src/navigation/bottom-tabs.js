@@ -5,53 +5,65 @@ import MarketPage from '@/views/market'
 import DealPage from '@/views/tabbar/deal'
 import ContractPage from '@/views/tabbar/contract'
 import AccontPage from '@/views/tabbar/accont'
-import Follow from '../views/follow'
+import { useEffect, useState, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { jsTheme } from '@/theme/jstheme'
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
 export default function BottomTabs() {
-    const Tab = createBottomTabNavigator()
-    const theme = useSelector((state) => state.user.theme)
-    const tabs = [
+    const { t, i18n } = useTranslation()
+
+    const getTabs = (t) => [
         {
             routename: 'HomePage',
             component: HomePage,
-            title: '首页',
+            title: t('tab_bar_text_home'),
             headerShown: false,
-            icon: '\ue606',
+            activeIcon: '\ue609',
+            inactiveIcon: '\ue669',
         },
         {
             routename: 'MarketPage',
             component: MarketPage,
-            title: '关注',
+            title: t('tab_bar_text_market'),
             headerShown: false,
-            icon: '\ue646',
+            activeIcon: '\ue60a',
+            inactiveIcon: '\ue60c',
         },
         {
             routename: 'DealPage',
             component: DealPage,
-            title: '交易',
+            title: t('tab_bar_text_deal'),
             headerShown: false,
-            icon: '\ue665',
+            activeIcon: '\ue60b',
+            inactiveIcon: '\ue66a',
         },
         {
             routename: 'ContractPage',
             component: ContractPage,
-            title: '合约',
+            title: t('tab_bar_text_contract'),
             headerShown: false,
-            icon: '\ue64c',
+            activeIcon: '\ue60d',
+            inactiveIcon: '\ue60e',
         },
         {
             routename: 'AccontPage',
             component: AccontPage,
-            title: '账户',
+            title: t('tab_bar_text_property'),
             headerShown: false,
-            icon: '\ue63f',
+            activeIcon: '\ue66b',
+            inactiveIcon: '\ue610',
         },
     ]
+    const tabList = useMemo(() => getTabs(t), [i18n.language])
+    const Tab = createBottomTabNavigator()
+    const theme = useSelector((state) => state.user.theme)
+    const [tabs, setTabs] = useState(() => tabList)
+    useEffect(() => {
+        setTabs(tabList)
+    }, [i18n.language])
 
     return (
         <SafeAreaProvider>
@@ -68,10 +80,9 @@ export default function BottomTabs() {
                                         color: focused
                                             ? jsTheme[theme].tabBarActiveColor
                                             : jsTheme[theme].colorTextSubtle,
-                                        // '#007aff' : '#25435F's
                                     }}
                                 >
-                                    {currentTab.icon}
+                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
                                 </Text>
                             )
                         },

@@ -5,7 +5,7 @@ import { Text, View, Button, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
-import { setTheme } from '@/store/slices/userslices'
+import { setTheme, setLanguage } from '@/store/slices/userslices'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TopTabs from '@/components/Toptabs'
@@ -62,7 +62,7 @@ export default function Main({ navigation }) {
                     />
 
                     <View className="flex flex-row gap-5 mt-[20px]">
-                        <Pressable onPress={() => i18n.changeLanguage('zh')}>
+                        <Pressable onPress={() => dispatch(setLanguage('zh'))}>
                             <View>
                                 <Text>zh2</Text>
                                 <Text
@@ -75,14 +75,14 @@ export default function Main({ navigation }) {
                                 </Text>
                             </View>
                         </Pressable>
-                        <Pressable onPress={() => i18n.changeLanguage('en')}>
+                        <Pressable onPress={() => dispatch(setLanguage('en'))}>
                             <View>
-                                <Text>zh</Text>
+                                <Text>en</Text>
                             </View>
                         </Pressable>
-                        <Pressable onPress={() => i18n.changeLanguage('ko')}>
+                        <Pressable onPress={() => dispatch(setLanguage('ko'))}>
                             <View>
-                                <Text>zh</Text>
+                                <Text>ko</Text>
                             </View>
                         </Pressable>
                         <View>

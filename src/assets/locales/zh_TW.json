@@ -3221,5 +3221,12 @@
     "stonks_withdrawal_history": "轉出歷史",
     "stonks_error_upload_failed": "上傳失敗，請稍後重試",
     "stonks_transaction_estimated_amount": "預計到賬數量",
-    "dela_cross_chain_bridge": "跨鏈桥"
+    "dela_cross_chain_bridge": "跨鏈桥",
+    "dela_spot": "現貨",
+    "dela_stonks100": "STONKS100",
+    "tab_bar_text_home": "首頁",
+    "tab_bar_text_market": "行情",
+    "tab_bar_text_deal": "交易",
+    "tab_bar_text_contract": "合約",
+    "tab_bar_text_property": "資產"
 }

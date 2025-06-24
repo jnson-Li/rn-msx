@@ -14,7 +14,7 @@ import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 
 export default function App() {
     const [loaded, error] = useFonts({
-        iconfont: require('@/assets/iconfont/iconfont.ttf'),
+        iconfont: require('@/assets/iconfont/iconfont.otf'),
     })
 
     useEffect(() => {
