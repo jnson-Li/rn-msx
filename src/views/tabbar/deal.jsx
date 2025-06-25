@@ -4,6 +4,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
 import { t } from 'i18next'
+import ButtonTabs from '@/components/ButtonTabs'
 export default function DealPage() {
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
@@ -52,14 +53,7 @@ export default function DealPage() {
                             <Text className="text-[--color-text-up] text-[12px]">+5.93%</Text>
                         </VStack>
                     </HStack>
-                    <HStack className="bg-[--color-background-primary100] mt-[12px] mb-[8px] p-2 rounded-[4]">
-                        <Pressable className="bg-[--color-text-up] py-2 w-1/2 px-3 items-center rounded-[4]">
-                            <Text className="text-[--color-text-white]">买入</Text>
-                        </Pressable>
-                        <Pressable className=" py-2 w-1/2 px-3 items-center rounded-[4]">
-                            <Text className="text-[--color-text-subtle]">卖出</Text>
-                        </Pressable>
-                    </HStack>
+                    <ButtonTabs options={['买入', '卖出']} onChange={(index) => {}} />
                     <HStack className="items-center py-3" space="md">
                         <Text className="text-[--color-text] text-[14px]">金额 (SOL)</Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />

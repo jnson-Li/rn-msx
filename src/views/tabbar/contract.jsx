@@ -3,6 +3,7 @@ import { HStack, VStack } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
+import ButtonTabs from '@/components/ButtonTabs'
 export default function ContractPage() {
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
@@ -37,14 +38,10 @@ export default function ContractPage() {
                     </HStack>
                     <TopTabs tabs={['合约交易', '详情', '摘要', '关于']} topTabsText="text-[16px]">
                         <VStack>
-                            <HStack className="bg-[--color-background-primary100] mt-[12px] mb-[8px] p-2 rounded-[4]">
-                                <Pressable className="bg-[--color-text-up] py-2 w-1/2 px-3 items-center rounded-[4]">
-                                    <Text className="text-[--color-text-white]">买入/做多</Text>
-                                </Pressable>
-                                <Pressable className=" py-2 w-1/2 px-3 items-center rounded-[4]">
-                                    <Text className="text-[--color-text-subtle]">卖出/做空</Text>
-                                </Pressable>
-                            </HStack>
+                            <ButtonTabs
+                                options={['买入/做多', '卖出/做空']}
+                                onChange={(index) => {}}
+                            />
                             <TopTabs
                                 tabs={['限价', '市价']}
                                 topTabsText="text-[16px]"
