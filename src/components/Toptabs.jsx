@@ -1,35 +1,54 @@
+import React, { useState, useRef, useEffect } from 'react'
 import { View, Text, Pressable, Animated } from 'react-native'
-import { useState, useRef, useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 
-export const TopTabs = ({ tabs = [], children = [], rightChildren, onChange, ...props }) => {
-    const [activeIndex, setActiveIndex] = useState(0)
+export const TopTabs = ({
+    tabs = [],
+    children = [],
+    initial = 0,
+    rightChildren,
+    onChange,
+    shouldAnimate = true, // 是否动画，默认true
+    ...props
+}) => {
+    const [activeIndex, setActiveIndex] = useState(initial)
     const theme = useSelector((state) => state.user.theme)
     const [containerLayouts, setContainerLayouts] = useState([])
     const [textLayouts, setTextLayouts] = useState([])
     const underlineLeft = useRef(new Animated.Value(0)).current
     const underlineWidth = useRef(new Animated.Value(0)).current
-    // console.log(theme)
 
+    const isFirstRender = useRef(true)
     useEffect(() => {
         if (containerLayouts.length === tabs.length && textLayouts.length === tabs.length) {
             const { x: containerX, width: containerWidth } = containerLayouts[activeIndex]
             const { width: textWidth } = textLayouts[activeIndex]
-
             const underlineX = containerX + (containerWidth - textWidth) / 2
 
-            Animated.parallel([
-                Animated.spring(underlineLeft, {
-                    toValue: underlineX,
-                    useNativeDriver: false,
-                }),
-                Animated.spring(underlineWidth, {
-                    toValue: textWidth,
-                    useNativeDriver: false,
-                }),
-            ]).start()
+            if (isFirstRender.current) {
+                // 只有第一次直接 set
+                underlineLeft.setValue(underlineX)
+                underlineWidth.setValue(textWidth)
+                isFirstRender.current = false
+            } else if (shouldAnimate) {
+                Animated.parallel([
+                    Animated.timing(underlineLeft, {
+                        toValue: underlineX,
+                        duration: 300,
+                        useNativeDriver: false,
+                    }),
+                    Animated.timing(underlineWidth, {
+                        toValue: textWidth,
+                        duration: 300,
+                        useNativeDriver: false,
+                    }),
+                ]).start()
+            } else {
+                underlineLeft.setValue(underlineX)
+                underlineWidth.setValue(textWidth)
+            }
         }
-    }, [activeIndex, containerLayouts, textLayouts])
+    }, [containerLayouts, textLayouts, activeIndex, shouldAnimate, tabs.length])
 
     return (
         <>
@@ -38,7 +57,7 @@ export const TopTabs = ({ tabs = [], children = [], rightChildren, onChange, ...
                     {tabs.map((tab, index) => (
                         <Pressable
                             key={index}
-                            className="items-center pb-3 mr-5 bg-red"
+                            className="items-center pb-3 mr-5"
                             onLayout={(e) => {
                                 const layout = e.nativeEvent.layout
                                 setContainerLayouts((prev) => {
@@ -61,9 +80,9 @@ export const TopTabs = ({ tabs = [], children = [], rightChildren, onChange, ...
                                         return updated
                                     })
                                 }}
-                                className={`${props.topTabsText || 'text-[18px]'} ${
+                                className={`font-bold ${props.topTabsText || 'text-[18px]'} ${
                                     activeIndex === index
-                                        ? 'font-bold text-[--color-text]'
+                                        ? 'text-[--color-text]'
                                         : 'text-[--color-text-subtle]'
                                 }`}
                             >
@@ -72,19 +91,16 @@ export const TopTabs = ({ tabs = [], children = [], rightChildren, onChange, ...
                         </Pressable>
                     ))}
 
-                    {containerLayouts.length === tabs.length &&
-                        textLayouts.length === tabs.length && (
-                            <Animated.View
-                                style={{
-                                    position: 'absolute',
-                                    bottom: 0,
-                                    left: underlineLeft,
-                                    width: underlineWidth,
-                                    height: 2,
-                                    backgroundColor: theme == 'light' ? '#000' : '#fff',
-                                }}
-                            />
-                        )}
+                    <Animated.View
+                        style={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: underlineLeft,
+                            width: underlineWidth,
+                            height: 2,
+                            backgroundColor: theme == 'light' ? '#000' : '#fff',
+                        }}
+                    />
                 </View>
                 {rightChildren && <>{rightChildren}</>}
             </View>
@@ -94,12 +110,4 @@ export const TopTabs = ({ tabs = [], children = [], rightChildren, onChange, ...
     )
 }
 
-{
-    // 用法：
-    /* <TopTabs tabs={['1', '2', '3']} onChange={(index) => console.log('切换到：', index)}>
-    <Text>1</Text>
-    <Text>2</Text>
-    <Text>3</Text>
-</TopTabs> */
-}
 export default TopTabs
