@@ -8,32 +8,18 @@ import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 // import Layout from '@/layout'
-import { useFonts } from 'expo-font'
-import * as SplashScreen from 'expo-splash-screen'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
+import WalletConnectProvider from './src/components/AppkitWallet'
 
 export default function App() {
-    const [loaded, error] = useFonts({
-        iconfont: require('@/assets/iconfont/iconfont.otf'),
-    })
-
-    useEffect(() => {
-        // 在应用启动时调用
-        //  persistor.purge() // 清除旧缓存
-        if (loaded || error) {
-            SplashScreen.hideAsync()
-        }
-    }, [loaded, error])
-
-    if (!loaded && !error) {
-        return null
-    }
     return (
         <Provider store={appStore}>
             <PersistGate persistor={persistor}>
                 <GluestackUIProvider>
                     <SplashScreenPage>
-                        <RootRouter />
+                        <WalletConnectProvider>
+                            <RootRouter />
+                        </WalletConnectProvider>
                     </SplashScreenPage>
                 </GluestackUIProvider>
             </PersistGate>

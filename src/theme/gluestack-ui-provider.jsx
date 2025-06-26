@@ -9,14 +9,14 @@ import { useTranslation } from 'react-i18next'
 
 // export type ModeType = 'light' | 'dark' | 'system';
 
-export function GluestackUIProvider({ mode = 'light', ...props }) {
+export function GluestackUIProvider(props) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
 
     // console.log('themeglu', theme)
-    // console.log('age', age)
+    // console.log('组件类型', typeof props.children)
 
     useEffect(() => {
         i18n.changeLanguage(language)

@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import * as splash from 'expo-splash-screen'
+import * as SplashScreen from 'expo-splash-screen'
 import { ImageBackground } from 'react-native'
+import { useFonts } from 'expo-font'
 
-splash.preventAutoHideAsync()
+SplashScreen.preventAutoHideAsync()
 
 const SplashScreenPage = ({ children }) => {
     const [appIsReady, setAppIsReady] = useState(false)
-
+    const [loaded, error] = useFonts({
+        iconfont: require('@/assets/iconfont/iconfont.otf'),
+    })
     useEffect(() => {
         async function prepare() {
             try {
@@ -16,7 +19,7 @@ const SplashScreenPage = ({ children }) => {
                 console.warn(e)
             } finally {
                 setAppIsReady(true)
-                await splash.hideAsync()
+                await SplashScreen.hideAsync()
             }
         }
 
