@@ -27,6 +27,10 @@ build/
 *.hprof
 .cxx/
 
+/android
+/ios
+
+
 # Metro
 .metro-health-check*
 

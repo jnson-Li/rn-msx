@@ -9,7 +9,6 @@ import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
-import WalletConnectProvider from './src/components/AppkitWallet'
 
 export default function App() {
     return (
@@ -17,9 +16,7 @@ export default function App() {
             <PersistGate persistor={persistor}>
                 <GluestackUIProvider>
                     <SplashScreenPage>
-                        <WalletConnectProvider>
-                            <RootRouter />
-                        </WalletConnectProvider>
+                        <RootRouter />
                     </SplashScreenPage>
                 </GluestackUIProvider>
             </PersistGate>

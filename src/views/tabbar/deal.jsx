@@ -5,6 +5,8 @@ import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
 import { t } from 'i18next'
 import ButtonTabs from '@/components/ButtonTabs'
+import SOL from '@/assets/images/chain-logo/SOL.png'
+
 export default function DealPage() {
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
@@ -25,7 +27,7 @@ export default function DealPage() {
                                     className="w-12 h-12 rounded-full"
                                 />
                                 <Image
-                                    source={require('@/assets/images/small-picture.png')}
+                                    source={SOL}
                                     className="absolute bottom-0 right-0 w-4 h-4"
                                     resizeMode="contain"
                                 />
