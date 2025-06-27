@@ -7,7 +7,12 @@ import ButtonTabs from '@/components/ButtonTabs'
 export default function ContractPage() {
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-            <TopTabs tabs={['STONKS100合约', '代币合约']} className="px-4">
+            <TopTabs
+                tabs={['STONKS100合约', '代币合约']}
+                topTabsText="text-[18px]"
+                className="w-full px-4"
+                initial={0}
+            >
                 <View className="flex-1 px-4">
                     <HStack className="items-center justify-between pb-4">
                         <HStack space="md" className="items-center justify-between">
@@ -36,7 +41,12 @@ export default function ContractPage() {
                             </Text>
                         </VStack>
                     </HStack>
-                    <TopTabs tabs={['合约交易', '详情', '摘要', '关于']} topTabsText="text-[16px]">
+                    <TopTabs
+                        tabs={['合约交易', '详情', '摘要', '关于']}
+                        shouldAnimate={true}
+                        topTabsText="text-[16px]"
+                        initial={0}
+                    >
                         <VStack>
                             <ButtonTabs
                                 options={['买入/做多', '卖出/做空']}
@@ -52,6 +62,7 @@ export default function ContractPage() {
                                         </Text>
                                     </View>
                                 }
+                                initial={1}
                             >
                                 <VStack>
                                     <Text className="text-[--color-text-primary] text-[14px] font-[500]">
@@ -111,7 +122,7 @@ export default function ContractPage() {
                         <Text>关于</Text>
                     </TopTabs>
                 </View>
-                <Text>合约</Text>
+                <Text className="px-4">合约</Text>
             </TopTabs>
         </ScrollView>
     )

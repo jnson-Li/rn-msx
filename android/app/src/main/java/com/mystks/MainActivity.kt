@@ -1,4 +1,4 @@
-package com.mystks.dev
+package com.mystks
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

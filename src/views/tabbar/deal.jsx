@@ -8,12 +8,14 @@ import ButtonTabs from '@/components/ButtonTabs'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 
 export default function DealPage() {
+    const tabs = [t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
             <TopTabs
-                tabs={[t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]}
-                onChange={(index) => console.log('切换到：', index)}
-                className="w-2/3 px-4"
+                tabs={tabs}
+                // onChange={(index) => console.log('切换到：', index)}
+                className="w-full px-4"
+                initial={0}
             >
                 <View className="flex-1 px-4">
                     <HStack className="items-center justify-between">
@@ -96,13 +98,13 @@ export default function DealPage() {
                         </Pressable>
                     </HStack>
                     <VStack className="py-3">
-                        <HStack className="justify-between py-4">
+                        <HStack className="items-center justify-between py-4">
                             <Text className="text-[--color-text-subtle] text-[12px]">获得</Text>
                             <Text className="text-[--color-text] font-[500] text-[12px]">
                                 1200.99 TRUMP
                             </Text>
                         </HStack>
-                        <HStack className="justify-between">
+                        <HStack className="items-center justify-between">
                             <Text className="text-[--color-text-subtle] text-[12px]">参考汇率</Text>
                             <HStack space="md">
                                 <Text className="text-[--color-text] font-[500] text-[12px]">
@@ -111,7 +113,7 @@ export default function DealPage() {
                                 <Icon size={16} color="--color-text" icon="&#xe605;" />
                             </HStack>
                         </HStack>
-                        <HStack className="justify-between py-4">
+                        <HStack className="items-center justify-between py-4">
                             <Text className="text-[--color-text-subtle] text-[12px]">
                                 预估网络费用
                             </Text>
@@ -119,7 +121,7 @@ export default function DealPage() {
                                 $0.00083
                             </Text>
                         </HStack>
-                        <HStack className="justify-between">
+                        <HStack className="items-center justify-between">
                             <HStack space="md" className="items-center">
                                 <Text className="text-[--color-text-subtle] text-[12px]">滑点</Text>
                                 <Icon size={14} color="--color-text" icon="&#xe627;" />
@@ -131,13 +133,13 @@ export default function DealPage() {
                                 <Icon size={16} color="--color-text" icon="&#xe657;" />
                             </HStack>
                         </HStack>
-                        <HStack className="justify-between py-4">
+                        <HStack className="items-center justify-between py-4">
                             <HStack space="md" className="items-center">
                                 <Text className="text-[--color-text-subtle] text-[12px]">
                                     优先费
                                 </Text>
                             </HStack>
-                            <HStack space="md">
+                            <HStack space="md" className="items-center">
                                 <View className="bg-[--color-background-primary100] rounded-[3]">
                                     <Text className="text-[--color-text-weak] px-2 py-1 text-[12px]">
                                         市价
@@ -149,7 +151,7 @@ export default function DealPage() {
                                 <Icon size={16} color="--color-text" icon="&#xe657;" />
                             </HStack>
                         </HStack>
-                        <HStack className="justify-between">
+                        <HStack className="items-center justify-between">
                             <HStack space="md" className="items-center">
                                 <Text className="text-[--color-text-subtle] text-[12px]">
                                     服务费
@@ -191,8 +193,8 @@ export default function DealPage() {
                     </TopTabs>
                 </View>
 
-                <Text>现货</Text>
-                <Text>STONKS100</Text>
+                <Text className="px-4">现货</Text>
+                <Text className="px-4">STONKS100</Text>
             </TopTabs>
         </ScrollView>
     )
