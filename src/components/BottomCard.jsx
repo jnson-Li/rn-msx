@@ -1,43 +1,63 @@
-import React, { useCallback, useRef } from 'react'
-import { View, Text, StyleSheet, Button } from 'react-native'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import React, { useCallback, useRef, useState, forwardRef, useImperativeHandle } from 'react'
+import { View, Text, StyleSheet, Pressable, TouchableOpacity } from 'react-native'
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet'
-
-export default function BottomCard({ children }) {
+import { jsTheme } from '@/theme/jstheme'
+import { useTheme } from '@/hooks/useTheme'
+const BottomCard = forwardRef(({ snapPoints = ['35%'], children }, ref) => {
     const bottomSheetRef = useRef(null)
-    // callbacks
+    const [isOpen, setIsOpen] = useState(false)
+    const { theme } = useTheme()
+
+    // console.log('theme', theme)
+
+    useImperativeHandle(ref, () => ({
+        open: () => {
+            bottomSheetRef.current?.snapToIndex(1)
+            setIsOpen(true)
+        },
+        close: () => {
+            bottomSheetRef.current?.close()
+            setIsOpen(false)
+        },
+    }))
+
     const handleSheetChanges = useCallback((index) => {
-        // console.log('handleSheetChanges', index)
+        if (index === -1) {
+            setIsOpen(false)
+        }
     }, [])
-    const openBottomSheet = () => {
-        bottomSheetRef.current?.snapToIndex(1)
+
+    // 点击遮罩关闭
+    const handleOverlayPress = () => {
+        bottomSheetRef.current?.close()
+        setIsOpen(false)
     }
+
     return (
-        <GestureHandlerRootView style={styles.container}>
-            <BottomSheet
-                ref={bottomSheetRef}
-                onChange={handleSheetChanges}
-                snapPoints={['25%', '50%']}
-                enablePanDownToClose={true}
-
-                // backgroundStyle={{ backgroundColor: '#fff', opacity: 1, borderRadius: 20 }}
-                // handleStyle={{ borderRadius: 80, height: 0.1 }}
-            >
-                <BottomSheetView className="flex-1 p-[36] items-center bg-[yellow]">
-                    <Text>Awesomesaa 🎉</Text>
-                </BottomSheetView>
-            </BottomSheet>
-            <Button title="Open BottomSheet" onPress={openBottomSheet} />
-        </GestureHandlerRootView>
+        <>
+            {isOpen && (
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={handleOverlayPress}
+                    className="absolute top-0 left-0 right-0 bottom-0 z-999 bg-[rgba(0,0,0,0.3)]"
+                >
+                    <BottomSheet
+                        ref={bottomSheetRef}
+                        onChange={handleSheetChanges}
+                        snapPoints={snapPoints}
+                        enablePanDownToClose={true}
+                        index={1}
+                        backgroundStyle={{
+                            backgroundColor: jsTheme['light'].bgColor,
+                            borderRadius: 20,
+                        }}
+                    >
+                        <BottomSheetView className="flex-1 p-[36]">{children}</BottomSheetView>
+                    </BottomSheet>
+                </TouchableOpacity>
+            )}
+        </>
     )
-}
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        position: 'absolute',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-        inset: 0,
-        zIndex: 999,
-    },
 })
+
+export default BottomCard
