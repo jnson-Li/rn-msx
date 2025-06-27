@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import SplashScreenPage from '@/views/globalpage/splash-screen'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import RootRouter from '@/navigation'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
@@ -14,11 +15,13 @@ export default function App() {
     return (
         <Provider store={appStore}>
             <PersistGate persistor={persistor}>
-                <GluestackUIProvider>
-                    <SplashScreenPage>
-                        <RootRouter />
-                    </SplashScreenPage>
-                </GluestackUIProvider>
+                <GestureHandlerRootView>
+                    <GluestackUIProvider>
+                        <SplashScreenPage>
+                            <RootRouter />
+                        </SplashScreenPage>
+                    </GluestackUIProvider>
+                </GestureHandlerRootView>
             </PersistGate>
         </Provider>
     )

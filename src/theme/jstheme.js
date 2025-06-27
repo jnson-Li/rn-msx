@@ -63,6 +63,7 @@ export const jsTheme = {
         tagBgColor: '#f3f3f3',
         tabBarActiveColor: '#1C2129',
         tabBarInactiveColor: '#E2E2E2',
+        darkModeColor: '#ffffff',
     },
     dark: {
         bgColor: '#000000',
@@ -127,5 +128,6 @@ export const jsTheme = {
         tagBgColor: '#272727',
         tabBarActiveColor: '#E2E2E2',
         tabBarInactiveColor: '#1C2129',
+        darkModeColor: 'rgba(18, 18, 18, 1)',
     },
 }
