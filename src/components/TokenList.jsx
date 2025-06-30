@@ -1,12 +1,6 @@
-import {
-    Text,
-    View,
-    Image,
-    FlatList,
-    StyleSheet,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-} from 'react-native'
+import { Text, View, FlatList } from 'react-native'
+import { Image } from 'expo-image'
+
 import Icon from '@/components/Icon'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,34 +24,22 @@ const TokenList = (props) => {
     }
 
     return (
-        <>
-            <View className="flex-row items-center justify-between w-full ">
+        <View className="flex-1">
+            <View className="flex-row items-center justify-between w-full">
                 <View className="flex-row items-center justify-between w-44">
                     <View className="flex flex-row items-center h-6 gap-1 ">
                         <Text className="text-[12px] text-[--color-text-weak]">
                             {t('swaptrade_charts_tab_24h')}
                         </Text>
-                        <Icon
-                            className="leading-7 text-[--color-text-weak]"
-                            size={14}
-                            icon="&#xe640;"
-                        />
+                        <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
                     </View>
                     <Text className="h-4 border-r border-[--color-text-weak]"></Text>
                     <View className="flex flex-row items-center h-6 gap-1">
-                        <Icon
-                            className="leading-7 text-[--color-text-weak]"
-                            size={14}
-                            icon="&#xe619;"
-                        />
+                        <Icon className="text-[--color-text-weak]" size={14} icon="&#xe619;" />
                         <Text className="text-[12px] text-[--color-text-weak]">
                             {t('swaptrade_market_segmentedctl_trending')}
                         </Text>
-                        <Icon
-                            className="leading-7 text-[--color-text-subtle]"
-                            size={14}
-                            icon="&#xe640;"
-                        />
+                        <Icon className="text-[--color-text-subtle]" size={14} icon="&#xe640;" />
                     </View>
                 </View>
 
@@ -94,12 +76,23 @@ const TokenList = (props) => {
                                 <View className="relative mr-2">
                                     <Image
                                         source={require('../assets/images/avatar.png')}
-                                        className="w-8 h-8 rounded-full"
+                                        style={{
+                                            width: 32,
+                                            height: 32,
+                                            borderRadius: 16,
+                                        }}
                                     />
                                     <Image
                                         source={SOL}
-                                        className="absolute bottom-0 right-0 w-4 h-4"
-                                        resizeMode="contain"
+                                        style={{
+                                            position: 'absolute',
+                                            bottom: 0,
+                                            right: 0,
+                                            width: 12,
+                                            height: 12,
+                                            borderRadius: 10,
+                                        }}
+                                        contentFit="contain"
                                     />
                                 </View>
                                 <View className="flex-col">
@@ -127,15 +120,6 @@ const TokenList = (props) => {
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
             />
-        </>
-    )
-}
-
-const ItemLabel = ({ imageUri, labelText }) => {
-    return (
-        <View className="flex-row items-center justify-center w-14 h-8 rounded-3xl bg-[--color-background-primary100]">
-            <Image source={imageUri} className="w-4 h-4" resizeMode="contain" />
-            <Text className="text-[--color-text] text-[12px]">{labelText}</Text>
         </View>
     )
 }

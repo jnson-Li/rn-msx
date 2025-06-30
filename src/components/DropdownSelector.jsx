@@ -26,7 +26,7 @@ const DropdownSelector = ({ onSelect, isVisible }) => {
             y: event.nativeEvent.layout.y + event.nativeEvent.layout.height + 10, // 适当调整位置
         })
     }
-    const [chainList, setItems] = useState([
+    const chainList = [
         {
             label: SOL,
             value: 'SOL',
@@ -47,12 +47,7 @@ const DropdownSelector = ({ onSelect, isVisible }) => {
             label: TRON,
             value: 'TRON',
         },
-    ])
-
-    const handleSelect = (option) => {
-        onSelect(option)
-        dropdownSelectorClose()
-    }
+    ]
 
     return (
         <View>
@@ -71,15 +66,15 @@ const DropdownSelector = ({ onSelect, isVisible }) => {
                 </View>
             </TouchableOpacity>
 
-            {isVisibleChainSelector && (
+            {/* {isVisibleChainSelector && (
                 <TouchableWithoutFeedback onPress={() => dropdownSelectorClose()}>
                     <View style={styles.overlay} />
                 </TouchableWithoutFeedback>
-            )}
+            )} */}
 
             {isVisibleChainSelector && (
                 <View
-                    className="bg-[--color-background-primary100]"
+                    className="bg-[--color-background-primary100] z-[2]"
                     style={[
                         styles.dropdownContainer,
                         {

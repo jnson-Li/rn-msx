@@ -3,7 +3,7 @@
         "version": ">= 16.9.0",
         "appVersionSource": "remote"
     },
-    "plugins": ["./queries.js"],
+    // "plugins": ["./queries.js"],
 
     "build": {
         "development": {

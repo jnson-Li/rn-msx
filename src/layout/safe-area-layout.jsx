@@ -22,7 +22,8 @@ const SafeArealayout = ({ children, barStyle = 'auto', TopSafeArea = true }) => 
                 },
             ]}
         >
-            <StatusBar barStyle={finalBarStyle} />
+            {Platform.OS !== 'ios' && <StatusBar barStyle={finalBarStyle} />}
+
             {/* <Text className="text-[#fff]">Layout</Text> */}
             {children}
         </View>

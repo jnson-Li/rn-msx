@@ -25,10 +25,6 @@ export function GluestackUIProvider(props) {
     return (
         <View style={[themes[theme], { flex: 1, height: '100%', width: '100%' }, props.style]}>
             <OverlayProvider>
-                <StatusBar
-                    style={theme === 'dark' ? 'light' : 'dark'}
-                    backgroundColor={themes[theme].bgColor}
-                />
                 <ToastProvider>{props.children}</ToastProvider>
             </OverlayProvider>
         </View>
