@@ -3,11 +3,12 @@ import { useState, useRef, useEffect } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
-import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 
 export default function DealPage() {
+    const { t, i18n } = useTranslation()
     const tabs = [t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
