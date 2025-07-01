@@ -27,7 +27,13 @@ const StepSelector = ({
     useDerivedValue(() => {
         if (onValueChange) {
             // percent: 0~1
-            const percent = (translateX.value - dotSize / 2) / (trackWidth - dotSize)
+            const percent =
+                trackWidth > dotSize && steps.length > 1
+                    ? Math.min(
+                          1,
+                          Math.max(0, (translateX.value - dotSize / 2) / (trackWidth - dotSize)),
+                      )
+                    : 0
             runOnJS(onValueChange)(percent)
         }
     }, [translateX])
@@ -66,11 +72,8 @@ const StepSelector = ({
     }))
 
     return (
-        <View
-            className="w-full mt-[32]"
-            onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-        >
-            <View className="h-[70] justify-center">
+        <View className="w-full" onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
+            <View className="h-[60] justify-center">
                 {/* 背景线 */}
                 <View
                     className={`absolute  bg-[--color-text-subtle-weak] top-[30]`}
