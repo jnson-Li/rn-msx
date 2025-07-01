@@ -1,86 +1,169 @@
-import { View, Text, Pressable, Animated, Dimensions } from 'react-native'
-import { useRef, useState } from 'react'
+import React, { useState } from 'react'
+import { View, Text, Pressable, Dimensions, StyleSheet } from 'react-native'
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    runOnJS,
+    useDerivedValue,
+    useAnimatedGestureHandler,
+} from 'react-native-reanimated'
+import { PanGestureHandler } from 'react-native-gesture-handler'
 
-export const StepSelector = ({ steps = ['1%', '25%', '50%', '75%', '100%'], onChange }) => {
-    const [activeIndex, setActiveIndex] = useState(0)
-    const progress = useRef(new Animated.Value(0)).current
+const StepSelector = ({
+    steps = ['1%', '25%', '50%', '75%', '100%'],
+    onStepChange,
+    onValueChange,
+}) => {
+    const [trackWidth, setTrackWidth] = useState(0)
+    const dotSize = 13
+    const trackHeight = 2
 
-    const screenWidth = Dimensions.get('window').width
-    const paddingHorizontal = 16 // 两侧padding
-    const circleSize = 12 // 圆圈直径
-    const totalWidth = screenWidth - paddingHorizontal * 2 - circleSize // 节点中心总宽度
-    const stepSpacing = totalWidth / (steps.length - 1)
+    const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
 
-    const handlePress = (index) => {
-        setActiveIndex(index)
-        Animated.timing(progress, {
-            toValue: index,
-            duration: 200,
-            useNativeDriver: false,
-        }).start()
+    const translateX = useSharedValue(dotSize / 2)
 
-        onChange?.(index)
+    // 实时监听滑块位置
+    useDerivedValue(() => {
+        if (onValueChange) {
+            // percent: 0~1
+            const percent = (translateX.value - dotSize / 2) / (trackWidth - dotSize)
+            runOnJS(onValueChange)(percent)
+        }
+    }, [translateX])
+
+    // 拖动手势
+    const gestureHandler = useAnimatedGestureHandler({
+        onStart: (_, ctx) => {
+            ctx.startX = translateX.value
+        },
+        onActive: (event, ctx) => {
+            // 限制滑块中心在轨道范围内
+            translateX.value = Math.min(
+                Math.max(ctx.startX + event.translationX, dotSize / 2),
+                trackWidth - dotSize / 2,
+            )
+        },
+        onEnd: () => {
+            // 吸附到最近分段点
+            const idx = Math.round((translateX.value - dotSize / 2) / stepSpacing)
+            if (onStepChange) runOnJS(onStepChange)(idx)
+        },
+    })
+
+    // 点击分段
+    const handlePress = (idx) => {
+        translateX.value = withTiming(dotSize / 2 + idx * stepSpacing)
+        if (onStepChange) onStepChange(idx)
     }
 
+    const thumbStyle = useAnimatedStyle(() => ({
+        left: translateX.value - dotSize / 2,
+    }))
+
+    const highlightStyle = useAnimatedStyle(() => ({
+        width: translateX.value,
+    }))
+
     return (
-        <View className="px-4 mt-4">
-            <View className="relative items-center justify-center h-20">
-                {/* 背景线：节点中心到中心 */}
+        <View
+            className="w-full mt-[32]"
+            onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+        >
+            <View className="h-[70] justify-center">
+                {/* 背景线 */}
                 <View
-                    className="absolute h-[2px] bg-[--sys-white]"
+                    className={`absolute  bg-[--color-text-subtle-weak] top-[30]`}
                     style={{
-                        left: circleSize / 2,
-                        right: circleSize / 2 + 1,
-                        top: 20,
+                        width: trackWidth - dotSize / 2,
+                        height: trackHeight,
+                        left: dotSize / 3,
                     }}
                 />
-
-                {/* 高亮进度线 */}
+                {/* 高亮线 */}
                 <Animated.View
-                    style={{
-                        top: 20,
-                        left: circleSize / 2,
-                        width: progress.interpolate({
-                            inputRange: [0, steps.length - 1],
-                            outputRange: [0, totalWidth - 3 * circleSize],
-                        }),
-                    }}
-                    className="absolute h-[2px] bg-[--color-text]"
+                    style={[
+                        {
+                            height: trackHeight,
+                            width: trackWidth - dotSize / 2,
+                            left: dotSize / 3,
+                        },
+                        highlightStyle,
+                    ]}
+                    className="absolute bg-[--color-text] top-[30]"
                 />
-
-                {/* 圆圈 + 文本 */}
+                {/* 分段点 */}
                 <View
-                    className="absolute left-0 right-0 flex-row items-center justify-between"
-                    style={{ top: 20 }}
+                    style={{
+                        width: trackWidth,
+                        top: 30 - dotSize / 2,
+                    }}
+                    className="absolute left-0 flex-start flex-direction-row "
                 >
-                    {steps.map((step, index) => (
+                    {steps.map((step, idx) => (
                         <Pressable
-                            key={index}
-                            className="items-center"
-                            onPress={() => handlePress(index)}
+                            key={idx}
+                            style={{
+                                position: 'absolute',
+                                left: dotSize / 2 + idx * stepSpacing - dotSize / 2,
+                            }}
+                            onPress={() => handlePress(idx)}
                         >
                             <View
-                                className={`rounded-full bg-[--bg-color] ${
-                                    activeIndex === index
-                                        ? 'border-2 border-[--color-text] font-[500]'
-                                        : 'border border-[--color-text-subtle-weak]'
-                                }`}
-                                style={{
-                                    width: circleSize,
-                                    height: circleSize,
-                                    marginTop: -circleSize / 2,
-                                }}
+                                style={[
+                                    {
+                                        width: dotSize,
+                                        height: dotSize,
+                                        borderWidth: 2,
+                                    },
+                                ]}
+                                className="border-[--color-text-subtle-weak] rounded-full border-2 bg-[#fff] flex items-center justify-center"
                             />
-                            <Text
-                                className={`text-xs mt-3 ${
-                                    activeIndex === index
-                                        ? 'text-[--color-text]'
-                                        : 'text-[--color-text-subtle-weak]'
-                                }`}
-                            >
-                                {step}
-                            </Text>
                         </Pressable>
+                    ))}
+                </View>
+                {/* 滑块 */}
+                <PanGestureHandler onGestureEvent={gestureHandler}>
+                    <Animated.View
+                        style={[
+                            {
+                                position: 'absolute',
+                                top: 30 - dotSize / 2,
+                                zIndex: 10,
+                            },
+                            thumbStyle,
+                        ]}
+                    >
+                        <View
+                            style={{
+                                width: dotSize,
+                                height: dotSize,
+                                borderRadius: dotSize / 2,
+                                borderWidth: 2,
+                            }}
+                            className=" border-[--color-text] bg-[--bg-color]"
+                        />
+                    </Animated.View>
+                </PanGestureHandler>
+                {/* 分段文本 */}
+                <View
+                    style={{
+                        width: trackWidth,
+                        top: 30 + dotSize / 2 + 8,
+                    }}
+                    className="absolute left-0 flex-row justify-start"
+                >
+                    {steps.map((step, idx) => (
+                        <Text
+                            key={idx}
+                            style={{
+                                left: dotSize / 2 + idx * stepSpacing - 16,
+                                width: 32,
+                            }}
+                            className="absolute text-[--color-text-subtle] text-[12px] font-[400] text-center"
+                        >
+                            {step}
+                        </Text>
                     ))}
                 </View>
             </View>
