@@ -10,6 +10,7 @@ import Icon from '@/components/Icon'
 import TopTabs from '@/components/Toptabs'
 import TokenList from '@/components/TokenList'
 import { jsTheme } from '@/theme/jstheme'
+import Stonks100List from '@/components/Stonks100List'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
@@ -63,55 +64,8 @@ export default function Main({ navigation }) {
                             dropdownSelectorOpen={dropdownSelectorOpen}
                             dropdownSelectorClose={dropdownSelectorClose}
                         />
-                        <TokenList
-                            isVisibleChainSelector={isVisibleChainSelector}
-                            dropdownSelectorOpen={dropdownSelectorOpen}
-                            dropdownSelectorClose={dropdownSelectorClose}
-                        />
+                        <Stonks100List />
                     </TopTabs>
-
-                    <View className="items-center justify-center bg-[--bg-color]">
-                        <Text className="text-[--color-text]">
-                            {t('swaptrade_placeorder_dialog_title_theme')}：{theme}{' '}
-                            {t('a11y_web_anim_btn_universal_pause')}
-                        </Text>
-                        <Button
-                            onPress={() => dispatch(setTheme(theme == 'dark' ? 'light' : 'dark'))}
-                            title="切换主题"
-                        />
-
-                        <View className="flex flex-row gap-5 mt-[20px]">
-                            <Pressable onPress={() => dispatch(setLanguage('zh'))}>
-                                <View>
-                                    <Text>zh2</Text>
-                                    <Text
-                                        style={{
-                                            fontFamily: 'iconfont',
-                                        }}
-                                        className="iconfont text-[#f90] text-[40px]"
-                                    >
-                                        &#xe661;
-                                    </Text>
-                                </View>
-                            </Pressable>
-                            <Pressable onPress={() => dispatch(setLanguage('en'))}>
-                                <View>
-                                    <Text>en</Text>
-                                </View>
-                            </Pressable>
-                            <Pressable onPress={() => dispatch(setLanguage('ko'))}>
-                                <View>
-                                    <Text>ko</Text>
-                                </View>
-                            </Pressable>
-                            <View>
-                                <Button
-                                    onPress={() => navigation.navigate('Other')}
-                                    title="跳转"
-                                ></Button>
-                            </View>
-                        </View>
-                    </View>
                 </View>
             </SafeAreaView>
         </TouchableWithoutFeedback>

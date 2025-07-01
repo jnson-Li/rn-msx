@@ -3,17 +3,28 @@ import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from '@gorhom/botto
 import { jsTheme } from '@/theme/jstheme'
 import { useTheme } from '@/hooks/useTheme'
 import { View } from 'react-native'
+import { useSelector, useDispatch } from 'react-redux'
+import { useNavigation } from '@react-navigation/core'
 
 const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
     const [isOpen, setIsOpen] = useState(false)
-    const { theme } = useTheme()
+    const theme = useSelector((state) => state.user.theme)
+    const navigation = useNavigation()
 
     useImperativeHandle(ref, () => ({
-        open: () => setIsOpen(true),
+        open: () => {
+            setIsOpen(true)
+            navigation.setOptions({
+                tabBarStyle: { display: 'none' },
+            })
+        },
         close: () => {
             bottomSheetRef.current?.close()
             setIsOpen(false)
+            navigation.setOptions({
+                tabBarStyle: { display: 'flex' },
+            })
         },
     }))
 
@@ -30,7 +41,10 @@ const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, child
                 pressBehavior={clickisable ? 'close' : 'none'}
                 opacity={0.3}
                 onPress={() => {
-                    // console.log('Backdrop props:', props)
+                    console.log('Backdrop props:', props)
+                    navigation.setOptions({
+                        tabBarStyle: { display: 'flex' },
+                    })
                 }}
             />
         ),
@@ -48,12 +62,12 @@ const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, child
                         enablePanDownToClose={true}
                         index={isOpen ? 0 : -1}
                         backgroundStyle={{
-                            backgroundColor: jsTheme['light'].bgColor,
-                            borderRadius: 20,
+                            backgroundColor: jsTheme[theme].bgColor,
+                            borderRadius: 10,
                         }}
                         backdropComponent={renderBackdrop}
                     >
-                        <BottomSheetView className="flex-1 p-[24]">{children}</BottomSheetView>
+                        <BottomSheetView className="flex-1">{children}</BottomSheetView>
                     </BottomSheet>
                 </View>
             )}

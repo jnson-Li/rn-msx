@@ -5,13 +5,14 @@ import {
     TouchableOpacity,
     StyleSheet,
     FlatList,
-    Button,
+    Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
+
 import * as Clipboard from 'expo-clipboard'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
@@ -22,9 +23,21 @@ import TokenList from '@/components/TokenList'
 import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
+import BottomCard from '@/components/BottomCard'
+import { Input, InputField } from '@/components/ui'
+import Separator from '../../components/Separator'
+import avatar from '@/assets/images/avatar.png'
+import SOL from '@/assets/images/chain-logo/SOL.png'
+import SearchCoinList from './components/SearchCoinList'
+import Stonks100List from '@/components/Stonks100List'
+import useCopyText from '../../hooks/useCopyText'
+import Alert from '@/components/Alert'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-
+const { height: SCREEN_HEIGHT } = Dimensions.get('window')
+import { useContext } from 'react'
+import { AlertContext } from '@/layout/AlertContext'
 export default function HomePage() {
+    const { showAlert } = useContext(AlertContext)
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
@@ -33,10 +46,9 @@ export default function HomePage() {
     const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
     const [tokenOrAddress, setTokenOrAddress] = useState('1')
     const [copiedText, setCopiedText] = useState('STONKS100')
-    const copyToClipboard = async () => {
-        await Clipboard.setStringAsync(copiedText)
-    }
-
+    const bottomCardRef = useRef(null)
+    const { copyToClipboard, isCopied, closeAlert } = useCopyText(copiedText)
+    // const [showAlert, setShowAlert] = useState(false)
     // const fetchCopiedText = async () => {
     //     const text = await Clipboard.getStringAsync()
     //     setCopiedText(text)
@@ -47,9 +59,15 @@ export default function HomePage() {
     const dropdownSelectorClose = () => {
         setIsVisibleChainSelector(false)
     }
+    const handlePressOpen = () => {
+        bottomCardRef.current?.open()
+    }
+    const handlePressclose = () => {
+        bottomCardRef.current?.close()
+    }
 
     useEffect(() => {
-        // console.log('HomePage', language)
+        // console.log('HomePage', SCREEN_HEIGHT)
 
         fetchData()
         // 获取所有键值对
@@ -58,6 +76,12 @@ export default function HomePage() {
         //         console.log('Storage Contents:', stores)
         //     })
         // })
+        return () => {
+            if (bottomCardRef.current) {
+                bottomCardRef.current.close()
+                bottomCardRef.current = null
+            }
+        }
     }, [])
 
     const fetchData = async () => {
@@ -83,7 +107,11 @@ export default function HomePage() {
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
                 <Text className="text-[--color-text] text-[14px]">钱包A - {copiedText}</Text>
                 <Icon size={22} className=" text-[--color-text]" icon="&#xe62a;" />
-                <TouchableOpacity onPress={copyToClipboard}>
+                <TouchableOpacity
+                    onPress={() => {
+                        copyToClipboard()
+                    }}
+                >
                     <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />
                 </TouchableOpacity>
             </HStack>
@@ -130,16 +158,20 @@ export default function HomePage() {
                 </VStack>
             </HStack>
             <View className="relative flex-1">
-                <View className="absolute right-0 top-1">
+                <TouchableOpacity
+                    className="absolute right-0 top-1"
+                    onPress={() => handlePressOpen(true)}
+                >
                     <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
-                </View>
+                </TouchableOpacity>
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
                     <TokenList
                         isVisibleChainSelector={isVisibleChainSelector}
                         dropdownSelectorOpen={dropdownSelectorOpen}
                         dropdownSelectorClose={dropdownSelectorClose}
                     />
-                    <View className="flex-1">
+                    <Stonks100List />
+                    {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity
                                 className={`w-16 h-8 items-center justify-center rounded-md ${tokenOrAddress == '1' ? 'bg-[--color-background-primary100]' : ''}`}
@@ -171,7 +203,7 @@ export default function HomePage() {
                         ) : (
                             <AddressList />
                         )}
-                    </View>
+                    </View> */}
                 </TopTabs>
                 {isVisibleChainSelector && (
                     <TouchableWithoutFeedback
@@ -184,6 +216,22 @@ export default function HomePage() {
                     </TouchableWithoutFeedback>
                 )}
             </View>
+            <BottomCard ref={bottomCardRef} snapPoints={['100%']}>
+                <View className="w-full" style={{ height: SCREEN_HEIGHT - 145 }}>
+                    <HStack className="items-center justify-between w-full px-4">
+                        <Text className="text-[--color-text] text-[16px] font-[500]">
+                            搜索币种名称、合约地址
+                        </Text>
+                        <TouchableOpacity onPress={() => handlePressclose()}>
+                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                        </TouchableOpacity>
+                    </HStack>
+                    <Separator />
+
+                    <SearchCoinList />
+                </View>
+            </BottomCard>
+            {/* {isCopied && <Alert message="复制成功！" type="success" onClose={() => closeAlert()} />} */}
         </View>
     )
 }

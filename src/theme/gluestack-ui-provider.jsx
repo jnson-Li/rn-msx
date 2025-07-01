@@ -6,6 +6,7 @@ import { ToastProvider } from '@gluestack-ui/toast'
 import { useSelector, useDispatch } from 'react-redux'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
+import { AlertProvider } from '@/layout/AlertContext'
 
 // export type ModeType = 'light' | 'dark' | 'system';
 
@@ -24,9 +25,11 @@ export function GluestackUIProvider(props) {
 
     return (
         <View style={[themes[theme], { flex: 1, height: '100%', width: '100%' }, props.style]}>
-            <OverlayProvider>
-                <ToastProvider>{props.children}</ToastProvider>
-            </OverlayProvider>
+            <AlertProvider>
+                <OverlayProvider>
+                    <ToastProvider>{props.children}</ToastProvider>
+                </OverlayProvider>
+            </AlertProvider>
         </View>
     )
 }
