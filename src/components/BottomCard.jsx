@@ -8,17 +8,16 @@ import { jsTheme } from '@/theme/jstheme'
 import { View } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
-import { useSelector } from 'react-redux'
 
 const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
-    const [isOpen, setIsOpen] = useState(false)
     const theme = useSelector((state) => state.user.theme)
+    const [visible, setVisible] = useState(false)
     const navigation = useNavigation()
 
     useImperativeHandle(ref, () => ({
         open: () => {
-            setIsOpen(true)
+            setVisible(true)
             navigation.setOptions({
                 tabBarStyle: { display: 'none' },
             })
