@@ -1,4 +1,4 @@
-import { Text, View, FlatList } from 'react-native'
+import { Text, View, FlatList, TouchableOpacity } from 'react-native'
 import { Image } from 'expo-image'
 
 import Icon from '@/components/Icon'
@@ -9,15 +9,15 @@ import { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import DropdownSelector from './DropdownSelector'
 import SOL from '@/assets/images/chain-logo/SOL.png'
+import SortIcon from '@/components/SortIcon'
+import useSortType from '@/hooks/useSortType'
 
 import { jsTheme } from '../theme/jstheme'
 const TokenList = (props) => {
     const { t, i18n } = useTranslation()
     const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    const [open, setOpen] = useState(false)
-    const [value, setValue] = useState('apple')
+
     const theme = useSelector((state) => state.user.theme)
-    const [isVisible, setIsVisible] = useState(false)
 
     const handleSelection = (option) => {
         console.log('Selected:', option.value)
@@ -51,21 +51,38 @@ const TokenList = (props) => {
                     <Text className="text-[--color-text-subtle] text-[12px]">
                         {t('swaptrade_market_item_name')}
                     </Text>
-                    <HStack className="items-center">
+                    {/* <TouchableOpacity
+                        onPress={() => {
+                            changeStyleStatusBar()
+                        }}
+                    >
+                        <HStack className="items-center">
+                            <Text className="text-[--color-text-subtle] text-[12px]">
+                                {t('commonall_enterfield_title_price')}
+                            </Text>
+
+                            <SortIcon themeType={styleStatusBar} />
+                        </HStack>
+                    </TouchableOpacity> */}
+                    <ListTitle title={t('commonall_enterfield_title_price')} />
+                </View>
+                {/* <TouchableOpacity
+                    onPress={() => {
+                        changeStyleStatusBar()
+                    }}
+                >
+                    <View className="flex-row items-center justify-end w-32 ">
                         <Text className="text-[--color-text-subtle] text-[12px]">
-                            {t('commonall_enterfield_title_price')}
+                            {t('ok_component_okline_common_change')}
                         </Text>
 
-                        <Icon size={16} className="text-[--color-text-subtle]" icon="&#xe66d;" />
-                    </HStack>
-                </View>
-                <View className="flex-row items-center justify-end w-32 ">
-                    <Text className="text-[--color-text-subtle] text-[12px]">
-                        {t('ok_component_okline_common_change')}
-                    </Text>
-
-                    <Icon size={16} className="text-[--color-text-subtle]" icon="&#xe66d;" />
-                </View>
+                        <SortIcon themeType={styleStatusBar} />
+                    </View>
+                </TouchableOpacity> */}
+                <ListTitle
+                    title={t('ok_component_okline_common_change')}
+                    className="justify-end w-32"
+                />
             </View>
             <FlatList
                 data={data}
@@ -121,6 +138,25 @@ const TokenList = (props) => {
                 showsVerticalScrollIndicator={false}
             />
         </View>
+    )
+}
+
+const ListTitle = ({ title, className }) => {
+    const { t, i18n } = useTranslation()
+    const { changeStyleStatusBar, styleStatusBar } = useSortType()
+
+    return (
+        <TouchableOpacity
+            onPress={() => {
+                changeStyleStatusBar()
+            }}
+        >
+            <HStack className={`items-center ${className}`}>
+                <Text className="text-[--color-text-subtle] text-[12px]">{title}</Text>
+
+                <SortIcon themeType={styleStatusBar} />
+            </HStack>
+        </TouchableOpacity>
     )
 }
 

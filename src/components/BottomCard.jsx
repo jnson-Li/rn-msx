@@ -6,21 +6,30 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
 import { View } from 'react-native'
+import { useSelector, useDispatch } from 'react-redux'
+import { useNavigation } from '@react-navigation/core'
 import { useSelector } from 'react-redux'
 
 const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
-    const [visible, setVisible] = useState(false)
-
+    const [isOpen, setIsOpen] = useState(false)
     const theme = useSelector((state) => state.user.theme)
+    const navigation = useNavigation()
+
     useImperativeHandle(ref, () => ({
         open: () => {
-            setVisible(true)
+            setIsOpen(true)
+            navigation.setOptions({
+                tabBarStyle: { display: 'none' },
+            })
         },
         close: () => {
             if (visible) {
                 bottomSheetRef.current?.close()
             }
+            navigation.setOptions({
+                tabBarStyle: { display: 'flex' },
+            })
         },
     }))
 
@@ -38,6 +47,12 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                 appearsOnIndex={0}
                 pressBehavior={clickisable ? 'close' : 'none'}
                 opacity={0.3}
+                onPress={() => {
+                    console.log('Backdrop props:', props)
+                    navigation.setOptions({
+                        tabBarStyle: { display: 'flex' },
+                    })
+                }}
             />
         ),
         [clickisable],
@@ -55,8 +70,8 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                         enableContentPanningGesture={false}
                         index={visible ? 0 : -1}
                         backgroundStyle={{
-                            backgroundColor: jsTheme[theme].colorBackgroundWindow,
-                            borderRadius: 20,
+                            backgroundColor: jsTheme[theme].bgColor,
+                            borderRadius: 10,
                         }}
                         backdropComponent={renderBackdrop}
                     >
