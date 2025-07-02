@@ -8,7 +8,7 @@ SplashScreen.preventAutoHideAsync()
 const SplashScreenPage = ({ children }) => {
     const [appIsReady, setAppIsReady] = useState(false)
     const [loaded, error] = useFonts({
-        iconfont: require('@/assets/iconfont/iconfont.otf'),
+        iconfont: require('@/assets/iconfont/iconfont.ttf'),
     })
     useEffect(() => {
         async function prepare() {

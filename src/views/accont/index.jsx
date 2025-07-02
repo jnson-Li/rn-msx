@@ -15,7 +15,7 @@ export default function AccontPage() {
 
             <Text>AccontPage</Text>
             <Text>AccontPage</Text>
-            <BottomCard ref={bottomCardRef}>
+            <BottomCard ref={bottomCardRef} snapPoints={['25%', '50%']}>
                 <Text>BottomCard</Text>
             </BottomCard>
 

@@ -1,27 +1,31 @@
 import React, { useCallback, useRef, useState, forwardRef, useImperativeHandle } from 'react'
-import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
+import BottomSheet, {
+    BottomSheetView,
+    BottomSheetBackdrop,
+    BottomSheetScrollView,
+} from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { useTheme } from '@/hooks/useTheme'
 import { View } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 
-const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, children }, ref) => {
+const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
-    const [isOpen, setIsOpen] = useState(false)
     const theme = useSelector((state) => state.user.theme)
+    const [visible, setVisible] = useState(false)
     const navigation = useNavigation()
 
     useImperativeHandle(ref, () => ({
         open: () => {
-            setIsOpen(true)
+            setVisible(true)
             navigation.setOptions({
                 tabBarStyle: { display: 'none' },
             })
         },
         close: () => {
-            bottomSheetRef.current?.close()
-            setIsOpen(false)
+            if (visible) {
+                bottomSheetRef.current?.close()
+            }
             navigation.setOptions({
                 tabBarStyle: { display: 'flex' },
             })
@@ -29,7 +33,9 @@ const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, child
     }))
 
     const handleSheetChanges = useCallback((index) => {
-        if (index === -1) setIsOpen(false)
+        if (index === -1) {
+            setTimeout(() => setVisible(false), 300)
+        }
     }, [])
 
     const renderBackdrop = useCallback(
@@ -48,26 +54,32 @@ const BottomCard = forwardRef(({ snapPoints = ['35%'], clickisable = true, child
                 }}
             />
         ),
-        [],
+        [clickisable],
     )
 
     return (
         <>
-            {isOpen && (
+            {visible && (
                 <View className="absolute top-0 bottom-0 left-0 right-0 z-[999]">
                     <BottomSheet
                         ref={bottomSheetRef}
                         onChange={handleSheetChanges}
                         snapPoints={snapPoints}
                         enablePanDownToClose={true}
-                        index={isOpen ? 0 : -1}
+                        enableContentPanningGesture={false}
+                        index={visible ? 0 : -1}
                         backgroundStyle={{
                             backgroundColor: jsTheme[theme].bgColor,
                             borderRadius: 10,
                         }}
                         backdropComponent={renderBackdrop}
                     >
-                        <BottomSheetView className="flex-1">{children}</BottomSheetView>
+                        <BottomSheetScrollView
+                            contentContainerStyle={{ paddingBottom: 20 }}
+                            className="flex-1"
+                        >
+                            {children}
+                        </BottomSheetScrollView>
                     </BottomSheet>
                 </View>
             )}
