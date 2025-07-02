@@ -24,40 +24,45 @@ import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
-import { Input, InputField } from '@/components/ui'
 import Separator from '../../components/Separator'
 import avatar from '@/assets/images/avatar.png'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import SearchCoinList from './components/SearchCoinList'
 import Stonks100List from '@/components/Stonks100List'
 import useCopyText from '../../hooks/useCopyText'
-import Alert from '@/components/Alert'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
-import { useContext } from 'react'
-import { AlertContext } from '@/layout/AlertContext'
+import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
+import { getTokenList } from '@/api/market'
+
 export default function HomePage() {
-    const { showAlert } = useContext(AlertContext)
+    const dispatch = useDispatch()
+
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
-    const [tokenOrAddress, setTokenOrAddress] = useState('1')
+    const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
+    const [tokenList, setTokenList] = useState([])
+    const [stonksList, setStonksList] = useState([])
+
     const [copiedText, setCopiedText] = useState('STONKS100')
     const bottomCardRef = useRef(null)
     const { copyToClipboard, isCopied, closeAlert } = useCopyText(copiedText)
-    // const [showAlert, setShowAlert] = useState(false)
-    // const fetchCopiedText = async () => {
-    //     const text = await Clipboard.getStringAsync()
-    //     setCopiedText(text)
-    // }
+
     const dropdownSelectorOpen = () => {
         setIsVisibleChainSelector(true)
     }
     const dropdownSelectorClose = () => {
         setIsVisibleChainSelector(false)
+    }
+    const timeSelectorOpen = () => {
+        setIsVisibleTimeSelector(true)
+    }
+    const timeSelectorClose = () => {
+        setIsVisibleTimeSelector(false)
     }
     const handlePressOpen = () => {
         bottomCardRef.current?.open()
@@ -70,6 +75,7 @@ export default function HomePage() {
         // console.log('HomePage', SCREEN_HEIGHT)
 
         fetchData()
+        queryUsStocksList()
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
@@ -85,8 +91,18 @@ export default function HomePage() {
     }, [])
 
     const fetchData = async () => {
-        const res = await Get(`/api/v1/home/index/501/1/1`)
-        // console.log('res', res.data)
+        const result = await getTokenList()
+        // console.log('result', result.data)
+        setTokenList(result.data)
+        dispatch(setTokenListStore(result.data))
+    }
+
+    const queryUsStocksList = async (data) => {
+        // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
+        let res = await Get(`/api/v1/stockhome/home/1/10`)
+        // console.log('[ res ] >', res.data)
+        setStonksList(res.data.data)
+        dispatch(setStonkListStore(res.data.data))
     }
 
     return (
@@ -166,11 +182,15 @@ export default function HomePage() {
                 </TouchableOpacity>
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
                     <TokenList
+                        data={tokenList}
                         isVisibleChainSelector={isVisibleChainSelector}
                         dropdownSelectorOpen={dropdownSelectorOpen}
                         dropdownSelectorClose={dropdownSelectorClose}
+                        isVisibleTimeSelector={isVisibleTimeSelector}
+                        timeSelectorOpen={timeSelectorOpen}
+                        timeSelectorClose={timeSelectorClose}
                     />
-                    <Stonks100List />
+                    <Stonks100List data={stonksList} />
                     {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity
@@ -205,16 +225,6 @@ export default function HomePage() {
                         )}
                     </View> */}
                 </TopTabs>
-                {isVisibleChainSelector && (
-                    <TouchableWithoutFeedback
-                        onPress={() => {
-                            setIsVisibleChainSelector(false)
-                            console.log(1111)
-                        }}
-                    >
-                        <View className="absolute top-0 bottom-0 left-0 right-0 z-[1]" />
-                    </TouchableWithoutFeedback>
-                )}
             </View>
             <BottomCard ref={bottomCardRef} snapPoints={['100%']}>
                 <View className="w-full" style={{ height: SCREEN_HEIGHT - 145 }}>
@@ -231,7 +241,17 @@ export default function HomePage() {
                     <SearchCoinList />
                 </View>
             </BottomCard>
-            {/* {isCopied && <Alert message="复制成功！" type="success" onClose={() => closeAlert()} />} */}
+            {(isVisibleChainSelector || isVisibleTimeSelector) && (
+                <TouchableWithoutFeedback
+                    onPress={() => {
+                        setIsVisibleChainSelector(false)
+                        timeSelectorClose()
+                        console.log(1111)
+                    }}
+                >
+                    <View className="absolute top-0 bottom-0 left-0 right-0 z-[1]" />
+                </TouchableWithoutFeedback>
+            )}
         </View>
     )
 }

@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard'
 import { useEffect, useState, useRef } from 'react'
 import { useContext } from 'react'
 import { AlertContext } from '@/layout/AlertContext'
-const useCopyText = (text) => {
+const useCopyText = () => {
     const { showAlert } = useContext(AlertContext)
 
     const [isCopied, setIsCopied] = useState(false)
@@ -10,7 +10,7 @@ const useCopyText = (text) => {
         setIsCopied(false)
     }
 
-    const copyToClipboard = async () => {
+    const copyToClipboard = async (text) => {
         try {
             await Clipboard.setStringAsync(text)
             setIsCopied(true)

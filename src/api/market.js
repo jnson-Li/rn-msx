@@ -1,7 +1,8 @@
 import service from '@/api/request.js'
+import { Get } from '@/api/request.js'
 
 // 请求市场列表
-export const getMarketList = (data) => {
+export const getTokenList = (data) => {
     return service({
         // url: `/api/home/index/${data.chain}/${data.page}/${data.type || 1}`,
         url: `/api/v1/home/index/501/1/1`,

@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Dimensions } from 'react-native'
 import Icon from '@/components/Icon'
 import SuccessIcon from './SuccessIcon'
-
+import { useSelector, useDispatch } from 'react-redux'
+import { jsTheme } from '@/theme/jstheme'
 const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButton = true }) => {
     const [visible, setVisible] = useState(true)
     const fadeAnim = new Animated.Value(0)
     const { width } = Dimensions.get('window')
+    const theme = useSelector((state) => state.user.theme)
 
     const alertColors = {
         info: '#3498db',
@@ -45,10 +47,10 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
 
     return (
         <Animated.View
-            className="bg-[--bg-color]"
             style={[
                 styles.container,
                 {
+                    backgroundColor: theme == 'light' ? '#000' : '#fff',
                     opacity: fadeAnim,
                     top: 100, // 距离顶部100px
                     left: width / 2 - 150, // 水平居中 (假设宽度300)
@@ -65,11 +67,15 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
         >
             <View className="flex-row items-center flex-1 gap-2">
                 <SuccessIcon />
-                <Text className="text-[--color-text]">{message}</Text>
+                <Text style={{ color: theme == 'light' ? '#fff' : '#000' }}>{message}</Text>
             </View>
             {showCloseButton && (
                 <TouchableOpacity onPress={hideAlert} style={styles.closeButton}>
-                    <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                    <Icon
+                        size={20}
+                        style={{ color: theme == 'light' ? '#fff' : '#000' }}
+                        icon="&#xe63e;"
+                    />
                 </TouchableOpacity>
             )}
         </Animated.View>

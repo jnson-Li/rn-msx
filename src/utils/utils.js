@@ -1,0 +1,212 @@
+import BigNumber from 'bignumber.js'
+// 结构请求参数
+export const objToUrl = (obj) => {
+    const tempArray = []
+    for (const item in obj) {
+        if (item) {
+            tempArray.push(`${item}=${obj[item]}`)
+        }
+    }
+    return `?${tempArray.join('&')}`
+}
+// 缩短address
+export function addressAbbreviation(address, num = 5) {
+    if (!address) return ''
+    return `${address.slice(0, num)}...${address.slice(address.length - num, address.length)}`
+}
+// 缩短address
+export function addressAbbreviationOther(address, num1 = 6, num2 = 4) {
+    if (!address) return ''
+    return `${address.slice(0, num1)}...${address.slice(address.length - num2, address.length)}`
+}
+// 格式化数字
+export function formatNumber(number, precision = 6) {
+    if (!number) return 0
+    const bn = new BigNumber(number)
+    if (number > 1000) {
+        if (bn.isGreaterThanOrEqualTo(1e12)) {
+            return (
+                bn
+                    .dividedBy(1e12)
+                    .toFixed(2)
+                    .replace(/\.?0+$/, '') + 'T'
+            )
+        } else if (bn.isGreaterThanOrEqualTo(1e9)) {
+            return (
+                bn
+                    .dividedBy(1e9)
+                    .toFixed(2)
+                    .replace(/\.?0+$/, '') + 'B'
+            )
+        } else if (bn.isGreaterThanOrEqualTo(1e6)) {
+            return (
+                bn
+                    .dividedBy(1e6)
+                    .toFixed(2)
+                    .replace(/\.?0+$/, '') + 'M'
+            )
+        } else if (bn.isGreaterThanOrEqualTo(1e3)) {
+            return (
+                bn
+                    .dividedBy(1e3)
+                    .toFixed(2)
+                    .replace(/\.?0+$/, '') + 'K'
+            )
+        } else {
+            return bn.toFixed(2).replace(/\.?0+$/, '')
+        }
+    } else {
+        return new BigNumber(number).toFormat(precision).replace(/\.?0+$/, '')
+    }
+}
+
+// 处理一个数乘以10的负n次方
+export const delWithNumber = (amount, dec) => {
+    // 创建 BigNumber 实例
+    const num = new BigNumber(amount)
+    // 计算 乘以 10 的负 n 次方
+    const result = num.multipliedBy(new BigNumber(10).pow(-dec))
+}
+
+export const delNumber = (amount, dec) =>
+    new BigNumber(amount).multipliedBy(new BigNumber(10).pow(-dec))
+
+// 计算总和
+export const totalValue = (data) => data.reduce((sum, item) => sum + parseFloat(item.value), 0)
+
+// 手动实现防抖函数
+export const debounce = (func, delay) => {
+    let timer
+    return (...args) => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+            func(...args)
+        }, delay)
+    }
+}
+
+/**
+ * 根据传入的字符串判断是否带有百分号，并返回对应的正负值
+ * @param {string} input - 输入的字符串，可能带有百分号
+ * @returns {number} - 返回解析后的正负值
+ */
+export const parsePercentage = (input) => {
+    if (!input) return 0 // 如果输入为空，返回 0
+    const isPercentage = input.includes('%') // 判断是否包含百分号
+    const value = parseFloat(input.replace('%', '')) // 去掉百分号并转换为数字
+    return isPercentage ? value / 100 : value // 如果是百分号，除以 100，否则直接返回
+}
+
+/**
+ * 获取当前URL的路径和查询参数'code'的值。
+ * @returns {object} 包含路径(path)和code码(code)的对象。
+ *                   如果URL中没有'code'参数，则code为null。
+ */
+export const getUrlPathAndCode = () => {
+    // 获取当前URL的路径部分 (例如: "/users/profile")
+    const path = window.location.pathname
+
+    // 获取当前URL的查询字符串部分 (例如: "?code=12345&state=abc")
+    const queryString = window.location.search
+
+    // 使用URLSearchParams解析查询字符串
+    const urlParams = new URLSearchParams(queryString)
+
+    // 获取'code'参数的值
+    // 如果'code'参数不存在，params.get()会返回null
+    const code = urlParams.get('code')
+
+    return {
+        path: path,
+        code: code,
+    }
+}
+/**
+ * 获取当前页面的URL查询参数值
+ * @param {string} paramName - 要查询的参数名
+ * @returns {string|null} - 参数值（不存在返回null，空值返回空字符串）
+ */
+export const getQueryParam = (paramName) => {
+    // 1. 参数校验
+    if (typeof paramName !== 'string' || paramName.trim() === '') {
+        console.warn('[getQueryParam] 参数名必须是有效字符串')
+        return null
+    }
+
+    // 2. 非浏览器环境安全降级
+    if (typeof window === 'undefined' || !window.location) {
+        console.warn('[getQueryParam] 非浏览器环境无法获取URL参数')
+        return null
+    }
+
+    // 3. 直接解析当前URL的查询参数
+    try {
+        const params = new URLSearchParams(window.location.search)
+        // 明确区分：参数不存在（null） vs 参数值为空（""）
+        return params.has(paramName) ? params.get(paramName) : null
+    } catch (e) {
+        console.warn('[getQueryParam] 参数解析失败', e)
+        return null
+    }
+}
+/**
+ * 检查给定值是否为一个"严格"的空对象
+ * @param {*} item 要检查的值
+ * @returns {boolean} 如果是空对象则返回 true，否则返回 false
+ */
+export const isEmptyObject = (item) => {
+    // 1. 必须是对象类型 (排除 null, undefined, number, string, boolean, symbol, bigint)
+    // 2. 不能是 null
+    // 3. 自身没有可枚举属性 (Object.keys 返回自身可枚举属性的键名数组)
+    // 4. (可选，更严格) 确保它直接由 Object 构造，而不是数组、Date 等其他对象
+    return (
+        typeof item === 'object' &&
+        item !== null &&
+        Object.keys(item).length === 0 &&
+        item.constructor === Object
+    ) // 如果你只想要纯粹的 {}, 加上这句
+    // 如果像 [] 这样的空数组也算"通过"检查（但不推荐），可以去掉 item.constructor === Object
+}
+
+/**
+ * Converts input to a number if possible, then formats it to a fixed number of decimal places.
+ * Returns the formatted number, or 0 if the input cannot be converted to a finite number.
+ *
+ * @param {any} num - The value to format (can be number, string, etc.).
+ * @param {number} decimals - The number of digits to appear after the decimal point. Must be a non-negative integer.
+ * @returns {number} The formatted number, or 0 if conversion fails or result is non-finite.
+ */
+export const format = (num, decimals) => {
+    // 1. Ensure decimals is a valid non-negative integer, default to 0 otherwise
+    const validDecimals =
+        typeof decimals === 'number' && Number.isInteger(decimals) && decimals >= 0 ? decimals : 0
+
+    // 2. Attempt to convert the input `num` to a number
+    let numericValue = Number(num)
+
+    // 3. Check if the conversion resulted in a finite number
+    //    Number.isFinite() correctly handles NaN, Infinity, and -Infinity
+    if (Number.isFinite(numericValue)) {
+        // 4. Format the number to the specified decimal places (returns a string)
+        let formattedString = numericValue.toFixed(validDecimals)
+        // 5. Convert the formatted string back to a number using parseFloat
+        //    This removes potential trailing zeros if desired, though toFixed handles the precision.
+        //    Crucially, it returns a number type as expected by the Progress component.
+        return parseFloat(formattedString)
+    } else {
+        // 6. If input wasn't a finite number (e.g., "abc", undefined, null converted to 0 but we check original)
+        //    Return 0 as a fallback. Note: Number(null) is 0, which is finite, so null input will result in 0.00 (if decimals=2).
+        //    If the goal was to return 0 *only* if the original input wasn't numeric-like, the check would need to be more complex,
+        //    but for this use case (accepting numeric strings), this approach is common.
+        return 0
+    }
+}
+
+export const checkImage = (url) => {
+    return new Promise((resolve) => {
+        const img = new Image()
+        img.onload = () => resolve(true)
+        img.onerror = () => resolve(false)
+        img.src = url
+    })
+}

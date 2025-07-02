@@ -4,20 +4,14 @@ import { View, ViewProps } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
 import { ToastProvider } from '@gluestack-ui/toast'
 import { useSelector, useDispatch } from 'react-redux'
-import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
-
-// export type ModeType = 'light' | 'dark' | 'system';
 
 export function GluestackUIProvider(props) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
-
-    // console.log('themeglu', theme)
-    // console.log('组件类型', typeof props.children)
 
     useEffect(() => {
         i18n.changeLanguage(language)

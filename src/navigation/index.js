@@ -5,6 +5,15 @@ import { jsTheme as navigateTheme } from '@/theme/jstheme'
 import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSelector, useDispatch } from 'react-redux'
+import {
+    Text,
+    View,
+    TouchableWithoutFeedback,
+    TouchableOpacity,
+    StyleSheet,
+    FlatList,
+    Dimensions,
+} from 'react-native'
 
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
@@ -26,48 +35,50 @@ export default function RootRouter() {
     }, [isDark])
 
     return (
-        <NavigationContainer theme={theme}>
-            <RootNavigator.Navigator
-                screenOptions={{
-                    headerShown: false,
-                }}
-            >
-                {publicRoutes.map((router) => {
-                    return (
-                        <RootNavigator.Screen
-                            options={{
-                                headerBackButtonMenuEnabled: false,
-                                headerShadowVisible: false,
-                                headerShown: router.headerShown,
-                                headerLargeTitle: router.headerLargeTitle,
-                                headerBackTitle: '',
-                                headerBackTitleVisible: false,
-                                // headerTransparent: true,
-                                title: router.title,
-                                headerRight: router.headerRight,
-                                headerLeft: router.headerLeft,
-                                headerTitleAlign: 'center',
-                                presentation: router.presentation,
+        <View className="z-[1] flex-1">
+            <NavigationContainer theme={theme}>
+                <RootNavigator.Navigator
+                    screenOptions={{
+                        headerShown: false,
+                    }}
+                >
+                    {publicRoutes.map((router) => {
+                        return (
+                            <RootNavigator.Screen
+                                options={{
+                                    headerBackButtonMenuEnabled: false,
+                                    headerShadowVisible: false,
+                                    headerShown: router.headerShown,
+                                    headerLargeTitle: router.headerLargeTitle,
+                                    headerBackTitle: '',
+                                    headerBackTitleVisible: false,
+                                    // headerTransparent: true,
+                                    title: router.title,
+                                    headerRight: router.headerRight,
+                                    headerLeft: router.headerLeft,
+                                    headerTitleAlign: 'center',
+                                    presentation: router.presentation,
 
-                                headerShadowVisible: false,
-                            }}
-                            key={router.routeName}
-                            name={router.routeName}
-                            // component={withNavigationThrottle(router.component)}
-                        >
-                            {(props) => {
-                                return router.useLayout ? (
-                                    <SafeArealayout>
+                                    headerShadowVisible: false,
+                                }}
+                                key={router.routeName}
+                                name={router.routeName}
+                                // component={withNavigationThrottle(router.component)}
+                            >
+                                {(props) => {
+                                    return router.useLayout ? (
+                                        <SafeArealayout>
+                                            <router.component {...props} />
+                                        </SafeArealayout>
+                                    ) : (
                                         <router.component {...props} />
-                                    </SafeArealayout>
-                                ) : (
-                                    <router.component {...props} />
-                                )
-                            }}
-                        </RootNavigator.Screen>
-                    )
-                })}
-            </RootNavigator.Navigator>
-        </NavigationContainer>
+                                    )
+                                }}
+                            </RootNavigator.Screen>
+                        )
+                    })}
+                </RootNavigator.Navigator>
+            </NavigationContainer>
+        </View>
     )
 }
