@@ -39,21 +39,42 @@ const StepSelector = ({
     }, [translateX, trackWidth])
 
     // 拖动手势
+    // const gestureHandler = useAnimatedGestureHandler({
+    //     onStart: (_, ctx) => {
+    //         ctx.startX = translateX.value
+    //     },
+    //     onActive: (event, ctx) => {
+    //         // 限制滑块中心在轨道范围内
+    //         translateX.value = Math.min(
+    //             Math.max(ctx.startX + event.translationX, dotSize / 2),
+    //             trackWidth - dotSize / 2,
+    //         )
+    //     },
+    //     onEnd: () => {
+    //         // 吸附到最近分段点
+    //         const idx = Math.round((translateX.value - dotSize / 2) / stepSpacing)
+    //         if (onStepChange) runOnJS(onStepChange)(idx)
+    //     },
+    // })
     const gestureHandler = useAnimatedGestureHandler({
         onStart: (_, ctx) => {
             ctx.startX = translateX.value
         },
         onActive: (event, ctx) => {
-            // 限制滑块中心在轨道范围内
             translateX.value = Math.min(
                 Math.max(ctx.startX + event.translationX, dotSize / 2),
                 trackWidth - dotSize / 2,
             )
         },
-        onEnd: () => {
-            // 吸附到最近分段点
-            const idx = Math.round((translateX.value - dotSize / 2) / stepSpacing)
-            if (onStepChange) runOnJS(onStepChange)(idx)
+        onEnd: (event) => {
+            const currentPos = translateX.value - dotSize / 2
+            const percent = currentPos / (trackWidth - dotSize)
+            const stepPercent = 1 / (steps.length - 1)
+            const closestIdx = Math.round(percent / stepPercent)
+            const safeIdx = Math.max(0, Math.min(closestIdx, steps.length - 1))
+            const targetX = dotSize / 2 + safeIdx * stepSpacing
+            translateX.value = withTiming(targetX, { duration: 200 })
+            if (onStepChange) runOnJS(onStepChange)(safeIdx)
         },
     })
 
