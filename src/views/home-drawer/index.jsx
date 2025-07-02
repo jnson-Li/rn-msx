@@ -159,7 +159,7 @@ const HomeDrawer = () => {
                         ></TouchableSwitch>
                     </View>
                 </View>
-                <BottomCard ref={bottomCardRef}>
+                <BottomCard ref={bottomCardRef} snapPoints={['100%']}>
                     <HStack className="justify-between w-full px-4">
                         <Text className="text-[--color-text] font-medium text-lg">切换语言</Text>
                         <TouchableOpacity onPress={() => handlePressclose()}>
@@ -167,32 +167,25 @@ const HomeDrawer = () => {
                         </TouchableOpacity>
                     </HStack>
                     <View className="border-b my-4 border-[--color-background-primary100]"></View>
-
-                    <FlatList
-                        data={languageList}
-                        renderItem={({ item }) => (
-                            <TouchableOpacity
-                                className="w-full h-12 flex-row justify-between items-center px-4 bg-[--bg-color] "
-                                onPress={() => {
-                                    setCurrentLanguage(item.id)
-                                    setLanguageTitle(item.id)
-                                }}
+                    {languageList.map((item) => (
+                        <TouchableOpacity
+                            className="w-full h-12 flex-row justify-between items-center px-4 bg-[--bg-color] "
+                            onPress={() => {
+                                setCurrentLanguage(item.id)
+                                setLanguageTitle(item.id)
+                            }}
+                            key={item.id}
+                        >
+                            <Text
+                                className={`${currentLanguage == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
                             >
-                                <Text
-                                    className={`${currentLanguage == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
-                                >
-                                    {item.title}
-                                </Text>
-                                {currentLanguage == item.id && (
-                                    <Icon
-                                        size={20}
-                                        className=" text-[--color-text]"
-                                        icon="&#xe65c;"
-                                    />
-                                )}
-                            </TouchableOpacity>
-                        )}
-                    />
+                                {item.title}
+                            </Text>
+                            {currentLanguage == item.id && (
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe65c;" />
+                            )}
+                        </TouchableOpacity>
+                    ))}
                 </BottomCard>
             </VStack>
         </SafeAreaView>

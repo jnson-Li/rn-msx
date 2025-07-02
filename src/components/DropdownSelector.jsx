@@ -66,12 +66,6 @@ const DropdownSelector = ({ onSelect, isVisible }) => {
                 </View>
             </TouchableOpacity>
 
-            {/* {isVisibleChainSelector && (
-                <TouchableWithoutFeedback onPress={() => dropdownSelectorClose()}>
-                    <View style={styles.overlay} />
-                </TouchableWithoutFeedback>
-            )} */}
-
             {isVisibleChainSelector && (
                 <View
                     className="bg-[--color-background-primary100] z-[2]"

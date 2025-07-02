@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { Text, View, Button, Pressable, TouchableWithoutFeedback } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -11,17 +11,56 @@ import TopTabs from '@/components/Toptabs'
 import TokenList from '@/components/TokenList'
 import { jsTheme } from '@/theme/jstheme'
 import Stonks100List from '@/components/Stonks100List'
+import { getTokenList } from '@/api/market'
+import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
+    const tokenListStore = useSelector((state) => state.home.tokenList)
+    const stonkListStore = useSelector((state) => state.home.stonkList)
+    const [tokenList, setTokenList] = useState([])
+    const [stonksList, setStonksList] = useState([])
     const { t, i18n } = useTranslation()
     const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
+    const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
+
+    useEffect(() => {
+        if (tokenListStore == []) {
+            fetchData()
+        } else {
+            setTokenList(tokenListStore)
+        }
+        if (stonkListStore == []) {
+            queryUsStocksList()
+        } else {
+            setStonksList(stonkListStore)
+        }
+    }, [])
     const dropdownSelectorOpen = () => {
         setIsVisibleChainSelector(true)
     }
     const dropdownSelectorClose = () => {
         setIsVisibleChainSelector(false)
+    }
+    const timeSelectorOpen = () => {
+        setIsVisibleTimeSelector(true)
+    }
+    const timeSelectorClose = () => {
+        setIsVisibleTimeSelector(false)
+    }
+    const fetchData = async () => {
+        const result = await getMarketList()
+        // console.log('result', result.data)
+        setTokenList(result.data)
+        dispatch(setTokenListStore(result.data))
+    }
+    const queryUsStocksList = async (data) => {
+        // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
+        let res = await Get(`/api/v1/stockhome/home/1/10`)
+        // console.log('[ res ] >', res.data)
+        setStonksList(res.data.data)
+        dispatch(setStonkListStore(res.data.data))
     }
     const tabs = [
         t('swaptrade_market_item_favorites'),
@@ -29,7 +68,12 @@ export default function Main({ navigation }) {
         t('dela_stonks100'),
     ]
     return (
-        <TouchableWithoutFeedback onPress={() => setIsVisibleChainSelector(false)}>
+        <TouchableWithoutFeedback
+            onPress={() => {
+                setIsVisibleChainSelector(false)
+                timeSelectorClose()
+            }}
+        >
             <SafeAreaView className="w-full h-full">
                 <View className="h-full w-full bg-[--bg-color] px-4">
                     <Input
@@ -55,16 +99,24 @@ export default function Main({ navigation }) {
                     </Input>
                     <TopTabs tabs={tabs}>
                         <TokenList
+                            data={tokenList}
                             isVisibleChainSelector={isVisibleChainSelector}
                             dropdownSelectorOpen={dropdownSelectorOpen}
                             dropdownSelectorClose={dropdownSelectorClose}
+                            isVisibleTimeSelector={isVisibleTimeSelector}
+                            timeSelectorOpen={timeSelectorOpen}
+                            timeSelectorClose={timeSelectorClose}
                         />
                         <TokenList
+                            data={tokenList}
                             isVisibleChainSelector={isVisibleChainSelector}
                             dropdownSelectorOpen={dropdownSelectorOpen}
                             dropdownSelectorClose={dropdownSelectorClose}
+                            isVisibleTimeSelector={isVisibleTimeSelector}
+                            timeSelectorOpen={timeSelectorOpen}
+                            timeSelectorClose={timeSelectorClose}
                         />
-                        <Stonks100List />
+                        <Stonks100List data={stonksList} />
                     </TopTabs>
                 </View>
             </SafeAreaView>

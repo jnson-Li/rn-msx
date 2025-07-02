@@ -11,28 +11,28 @@ import DropdownSelector from './DropdownSelector'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import SortIcon from '@/components/SortIcon'
 import useSortType from '@/hooks/useSortType'
+import TimeSelector from './TimeSelector'
+import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
+import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
+import useCopyText from '@/hooks/useCopyText'
 
 import { jsTheme } from '../theme/jstheme'
 const TokenList = (props) => {
     const { t, i18n } = useTranslation()
     const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    const [copiedText, setCopiedText] = useState('')
+
+    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
 
     const theme = useSelector((state) => state.user.theme)
-
-    const handleSelection = (option) => {
-        console.log('Selected:', option.value)
-    }
+    // console.log('[ props ] >', props)
+    const handleSelection = (option) => {}
 
     return (
         <View className="flex-1">
             <View className="flex-row items-center justify-between w-full">
                 <View className="flex-row items-center justify-between w-44">
-                    <View className="flex flex-row items-center h-6 gap-1 ">
-                        <Text className="text-[12px] text-[--color-text-weak]">
-                            {t('swaptrade_charts_tab_24h')}
-                        </Text>
-                        <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
-                    </View>
+                    <TimeSelector isVisible={props} />
                     <Text className="h-4 border-r border-[--color-text-weak]"></Text>
                     <View className="flex flex-row items-center h-6 gap-1">
                         <Icon className="text-[--color-text-weak]" size={14} icon="&#xe619;" />
@@ -51,48 +51,24 @@ const TokenList = (props) => {
                     <Text className="text-[--color-text-subtle] text-[12px]">
                         {t('swaptrade_market_item_name')}
                     </Text>
-                    {/* <TouchableOpacity
-                        onPress={() => {
-                            changeStyleStatusBar()
-                        }}
-                    >
-                        <HStack className="items-center">
-                            <Text className="text-[--color-text-subtle] text-[12px]">
-                                {t('commonall_enterfield_title_price')}
-                            </Text>
 
-                            <SortIcon themeType={styleStatusBar} />
-                        </HStack>
-                    </TouchableOpacity> */}
                     <ListTitle title={t('commonall_enterfield_title_price')} />
                 </View>
-                {/* <TouchableOpacity
-                    onPress={() => {
-                        changeStyleStatusBar()
-                    }}
-                >
-                    <View className="flex-row items-center justify-end w-32 ">
-                        <Text className="text-[--color-text-subtle] text-[12px]">
-                            {t('ok_component_okline_common_change')}
-                        </Text>
 
-                        <SortIcon themeType={styleStatusBar} />
-                    </View>
-                </TouchableOpacity> */}
                 <ListTitle
                     title={t('ok_component_okline_common_change')}
                     className="justify-end w-32"
                 />
             </View>
             <FlatList
-                data={data}
+                data={props.data}
                 renderItem={({ item, index }) => (
                     <View className="flex flex-row items-center justify-between py-4">
                         <View className="flex-row items-center justify-between flex-1">
                             <View className="flex flex-row items-center justify-between">
                                 <View className="relative mr-2">
                                     <Image
-                                        source={require('../assets/images/avatar.png')}
+                                        source={item.type}
                                         style={{
                                             width: 32,
                                             height: 32,
@@ -114,27 +90,47 @@ const TokenList = (props) => {
                                 </View>
                                 <View className="flex-col">
                                     <Text className="text-[14px] text-[--color-text]">
-                                        Fullsend
+                                        {item.attributes.name}
                                     </Text>
                                     <View className="flex flex-row items-center">
                                         <Text className="text-[--color-text-subtle] text-[12px]">
-                                            AshG5m...pump
+                                            {addressAbbreviationOther(item.attributes.address)}
                                         </Text>
-                                        <Icon
-                                            icon="&#xe624;"
-                                            className="text-[--color-text-subtle]"
-                                        />
+
+                                        <TouchableOpacity
+                                            onPress={() => {
+                                                copyToClipboard(item.attributes.address)
+                                            }}
+                                        >
+                                            <Icon
+                                                icon="&#xe624;"
+                                                className="text-[--color-text-subtle]"
+                                            />
+                                        </TouchableOpacity>
                                     </View>
                                 </View>
                             </View>
-                            <Text className="text-[14px] text-[--color-text]">$0.041956</Text>
+                            <Text className="text-[14px] text-[--color-text]">{`$${formatNumberCustom(
+                                item?.attributes?.base_token_price_usd,
+                            )}`}</Text>
                         </View>
                         <View className="flex-row justify-end w-32">
-                            <Text className="text-end text-[--color-text]">9,999.99%</Text>
+                            <Text
+                                className={`${
+                                    isGreaterThanZero(
+                                        item?.attributes?.price_change_percentage?.h24,
+                                    ) > 0
+                                        ? 'text-[--color-text-up]'
+                                        : 'text-[--color-text-down]'
+                                }`}
+                            >
+                                {item?.attributes?.price_change_percentage?.h24 > 0 ? '+' : ''}
+                                {formatNumber(item?.attributes?.price_change_percentage?.h24, 2)}%
+                            </Text>
                         </View>
                     </View>
                 )}
-                keyExtractor={(item, index) => index.toString()}
+                keyExtractor={(item, index) => item.id}
                 showsVerticalScrollIndicator={false}
             />
         </View>
