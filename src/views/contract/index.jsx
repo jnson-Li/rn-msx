@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, Pressable, TouchableOpacity } from 'react-native'
+import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
@@ -11,7 +11,7 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useCountDown } from '@/hooks/useCountDown'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
-
+    const closeThePositionRef = useRef(null)
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
     // console.log('days', days, hours, minutes, seconds)
@@ -36,8 +36,86 @@ export default function ContractPage() {
         setCurrentContractType(contractList[selectContractType])
     }, [selectContractType])
 
+    // console.log(targetTime, 'ssaa')
+
+    // 是否到交易时间
+    const isTradeTime = (time) => {
+        // if (Date.now() > time)
+        if (Date.now() > time) {
+            return (
+                <>
+                    <View className="py-3">
+                        <Pressable className="bg-[--color-text-up] py-5 w-full px-3 items-center rounded-full">
+                            <Text className="text-[--color-text-white] text-[16px] font-[500]">
+                                买入/做多
+                            </Text>
+                        </Pressable>
+                    </View>
+                </>
+            )
+        }
+        return (
+            <>
+                <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
+                    <VStack className="flex-row   gap-[8px]">
+                        <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
+                            <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
+                                !
+                            </Text>
+                        </View>
+                        <View className="flex-col mt-[-1px] items-start gap-[8px]">
+                            <Text className="text-[--color-text] leading-[16px] text-[14px]  font-[500]">
+                                非美国交易时段内
+                            </Text>
+                            <View className="flex-row items-center gap-[8px]">
+                                <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
+                                    开盘倒计时:
+                                </Text>
+                                <View className="flex-row items-center gap-[4px]">
+                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
+                                            {hours}
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
+                                        :
+                                    </Text>
+                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
+                                            {minutes}
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
+                                        :
+                                    </Text>
+                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
+                                            {seconds}
+                                        </Text>
+                                    </View>
+                                </View>
+                            </View>
+                            <Text className="text-[--color-text] text-[12px] font-[400]">
+                                下单的订单将在下一交易时段成交
+                            </Text>
+                        </View>
+                    </VStack>
+                </VStack>
+                <VStack className="">
+                    <Text className="text-[--color-text-weak] text-[12px]">
+                        金额均基于当前市场状况估算
+                    </Text>
+                </VStack>
+                <View className="py-3">
+                    <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
+                        <Text className="text-[--bg-color] text-[16px] font-[500]">连接钱包</Text>
+                    </Pressable>
+                </View>
+            </>
+        )
+    }
     return (
-        <View className="flex-1">
+        <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <TopTabs
                     tabs={['STONKS100合约', '代币合约']}
@@ -150,53 +228,8 @@ export default function ContractPage() {
                                                 console.log('Selected value:', value)
                                             }
                                         />
-                                        <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
-                                            <VStack className="flex-row  gap-[8px]">
-                                                <View className="flex-col items-start gap-[8px]">
-                                                    <Text className="text-[--color-text] text-[14px] font-[500]">
-                                                        非美国交易时段内
-                                                    </Text>
-                                                    <View className="flex-row items-center gap-[8px]">
-                                                        <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
-                                                            开盘倒计时:
-                                                        </Text>
-
-                                                        <View className="flex-row items-center gap-[2px]">
-                                                            <Text className="leading-[20px] bg-[--color-text] px-1 rounded-[4px] text-[--color-text-high] text-[14px] font-[500]">
-                                                                {hours}
-                                                            </Text>
-                                                            <Text className="text-[--color-text] text-[14px] font-[500]">
-                                                                :
-                                                            </Text>
-                                                            <Text className="leading-[20px] bg-[--color-text] px-1 rounded-[4px] text-[--color-text-high] text-[14px] font-[500]">
-                                                                {minutes}
-                                                            </Text>
-                                                            <Text className=" text-[--color-text] text-[14px] font-[500]">
-                                                                :
-                                                            </Text>
-                                                            <Text className="leading-[20px] bg-[--color-text] px-1 rounded-[4px] text-[--color-text-high] text-[14px] font-[500]">
-                                                                {seconds}
-                                                            </Text>
-                                                        </View>
-                                                    </View>
-                                                    <Text className="text-[--color-text] text-[12px] font-[400]">
-                                                        下单的订单将在下一交易时段成交
-                                                    </Text>
-                                                </View>
-                                            </VStack>
-                                        </VStack>
-                                        <VStack className="">
-                                            <Text className="text-[--color-text-weak] text-[12px]">
-                                                金额均基于当前市场状况估算
-                                            </Text>
-                                        </VStack>
-                                        <View className="py-3">
-                                            <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
-                                                <Text className="text-[--bg-color] text-[16px] font-[500]">
-                                                    连接钱包
-                                                </Text>
-                                            </Pressable>
-                                        </View>
+                                        {/**** 是否到交易时间 1751423677919  targetTime */}
+                                        {isTradeTime(1751423677919)}
                                         <TopTabs
                                             tabs={['我的持仓', '当前委托', '历史成交', '合约资产']}
                                             topTabsText="text-[14px]"
@@ -290,7 +323,12 @@ export default function ContractPage() {
                                                             止盈止损
                                                         </Text>
                                                     </Pressable>
-                                                    <Pressable className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3">
+                                                    <Pressable
+                                                        onPress={() =>
+                                                            closeThePositionRef.current?.open()
+                                                        }
+                                                        className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                                                    >
                                                         <Text className="text-[--color-text] text-center text-[14px]">
                                                             平仓
                                                         </Text>
@@ -766,7 +804,7 @@ export default function ContractPage() {
                         fontWeight="500"
                     />
                 </View>
-                <View className="px-3 mt-[20px]">
+                <View className="px-3 mt-[20px] ">
                     <View className="py-2 bg-[--color-background-primary50] rounded-[8px]">
                         <Input
                             variant="outline"
@@ -821,6 +859,113 @@ export default function ContractPage() {
                     })}
                 </View>
             </BottomCard>
-        </View>
+
+            <BottomCard ref={closeThePositionRef} snapPoints={['40%', '45%']}>
+                <View>
+                    <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
+                        <SettingRow
+                            leftContent="平仓"
+                            color="--color-text"
+                            rightContent={{
+                                icon: (
+                                    <Pressable onPress={() => closeThePositionRef.current?.close()}>
+                                        <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                    </Pressable>
+                                ),
+                            }}
+                            fontSize="16px"
+                            fontWeight="500"
+                        />
+                    </View>
+
+                    <View className="px-3 mt-[20px]">
+                        <View className="flex-row items-center justify-between mb-[10px]">
+                            <View className="flex-row items-center gap-[8px]">
+                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                    <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                        多
+                                    </Text>
+                                </View>
+                                <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                                    AAPLE.DUSD
+                                </Text>
+                                <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                                    永续
+                                </Text>
+                                <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                                    全仓3x
+                                </Text>
+                            </View>
+                            <Text className="text-[--color-text-up] text-[16px] font-[500] leading-[20px] ">
+                                +8.91%
+                            </Text>
+                        </View>
+                        <View className="flex-row items-center justify-between">
+                            <View className="flex-col w-[65%] gap-[8px]">
+                                <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                                    价格(USD)
+                                </Text>
+                                <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px]">
+                                    <Input
+                                        variant="outline"
+                                        isDisabled={false}
+                                        isInvalid={false}
+                                        isReadOnly={false}
+                                        className="w-full border-0 h-[20px] ml-[-8px]"
+                                    >
+                                        <InputField
+                                            placeholder="输入平仓价格"
+                                            className="text-[--color-text-subtle-weak]"
+                                        />
+                                    </Input>
+                                </View>
+                            </View>
+                            <View className="flex-col w-[30%] gap-[8px]">
+                                <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                                    委托类型
+                                </Text>
+                                <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px]">
+                                    <Text className="text-[--color-text] text-[14px] font-[500]">
+                                        限价
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+                        <View className="flex-row items-center gap-[8px]">
+                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                    多
+                                </Text>
+                            </View>
+                            <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                                AAPLE.DUSD
+                            </Text>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                                永续
+                            </Text>
+                            <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                                全仓3x
+                            </Text>
+                        </View>
+                        <View className="flex-row items-center gap-[8px]">
+                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                    多
+                                </Text>
+                            </View>
+                            <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                                AAPLE.DUSD
+                            </Text>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                                永续
+                            </Text>
+                            <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                                全仓3x
+                            </Text>
+                        </View>
+                    </View>
+                </View>
+            </BottomCard>
+        </>
     )
 }

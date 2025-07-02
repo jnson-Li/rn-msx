@@ -8,13 +8,14 @@ import { jsTheme } from '@/theme/jstheme'
 import { View } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const [visible, setVisible] = useState(false)
     const navigation = useNavigation()
-
+    const insets = useSafeAreaInsets()
     useImperativeHandle(ref, () => ({
         open: () => {
             setVisible(true)
@@ -33,6 +34,7 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
     }))
 
     const handleSheetChanges = useCallback((index) => {
+        console.log('handleSheetChanges', index)
         if (index === -1) {
             setTimeout(() => setVisible(false), 300)
         }
@@ -47,7 +49,6 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                 pressBehavior={clickisable ? 'close' : 'none'}
                 opacity={0.3}
                 onPress={() => {
-                    console.log('Backdrop props:', props)
                     navigation.setOptions({
                         tabBarStyle: { display: 'flex' },
                     })
@@ -66,7 +67,7 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                         onChange={handleSheetChanges}
                         snapPoints={snapPoints}
                         enablePanDownToClose={true}
-                        enableContentPanningGesture={false}
+                        enableContentPanningGesture={true}
                         index={visible ? 0 : -1}
                         backgroundStyle={{
                             backgroundColor: jsTheme[theme].bgColor,
@@ -75,11 +76,18 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                         backdropComponent={renderBackdrop}
                     >
                         <BottomSheetScrollView
-                            contentContainerStyle={{ paddingBottom: 20 }}
+                            contentContainerStyle={{
+                                paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
+                            }}
                             className="flex-1"
                         >
                             {children}
                         </BottomSheetScrollView>
+                        {/* {insets.bottom > 0 && (
+                            <View
+                                style={{ paddingBottom: insets.bottom, backgroundColor: 'red' }}
+                            />
+                        )} */}
                     </BottomSheet>
                 </View>
             )}

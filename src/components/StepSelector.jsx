@@ -36,7 +36,7 @@ const StepSelector = ({
                     : 0
             runOnJS(onValueChange)(percent)
         }
-    }, [translateX])
+    }, [translateX, trackWidth])
 
     // 拖动手势
     const gestureHandler = useAnimatedGestureHandler({
