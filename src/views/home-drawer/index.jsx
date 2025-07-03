@@ -8,7 +8,7 @@ import {
     FlatList,
     Button,
 } from 'react-native'
-
+import { useAppKit } from '@reown/appkit-wagmi-react-native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
@@ -48,7 +48,7 @@ const languageList = [
 ]
 const HomeDrawer = () => {
     const dispatch = useDispatch()
-
+    const { open, close } = useAppKit()
     const theme = useSelector((state) => state.user.theme)
     const navigation = useNavigation()
     const bottomCardRef = useRef(null)
@@ -124,7 +124,13 @@ const HomeDrawer = () => {
             </HStack>
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
-                <TouchableOpacity className="w-full h-12 rounded-full px-4 bg-[--color-text] items-center justify-center ">
+                <TouchableOpacity
+                    className="w-full h-12 rounded-full px-4 bg-[--color-text] items-center justify-center "
+                    onPress={() => {
+                        // open({ view: 'Account' })
+                        open({ view: 'Connect' })
+                    }}
+                >
                     <Text className="text-[--color-text-high] text-lg">连接钱包</Text>
                 </TouchableOpacity>
                 <View>

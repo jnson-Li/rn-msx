@@ -147,6 +147,9 @@ const TopTabs = ({
 const styles = StyleSheet.create({
     contentContainer: {
         padding: 8,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
     },
 })
 
