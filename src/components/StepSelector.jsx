@@ -116,20 +116,20 @@ const StepSelector = ({
                             styles.step,
                             {
                                 left: idx * stepSpacing,
-                                borderColor: jsTheme[theme].colorText,
+                                borderColor: jsTheme[theme].colorTextSubtleWeak,
                                 backgroundColor: jsTheme[theme].bgColor,
                             },
                         ]}
                     ></Pressable>
                 ))}
+                {/* 可拖动的滑块 */}
+                <PanGestureHandler onGestureEvent={gestureHandler}>
+                    <Animated.View style={[styles.thumb, thumbStyle]}>
+                        <View style={styles.thumbInner} />
+                    </Animated.View>
+                </PanGestureHandler>
             </View>
 
-            {/* 可拖动的滑块 */}
-            <PanGestureHandler onGestureEvent={gestureHandler}>
-                <Animated.View style={[styles.thumb, thumbStyle]}>
-                    <View style={styles.thumbInner} />
-                </Animated.View>
-            </PanGestureHandler>
             {/* 分段文本 */}
             <View
                 style={{
@@ -175,22 +175,24 @@ const styles = StyleSheet.create({
         // backgroundColor: '#333',
     },
     stepsContainer: {
-        position: 'absolute',
+        // position: 'absolute',
+        display: 'flex',
+        alignItems: 'center',
         width: '100%',
-        top: '50%',
-        marginTop: -6, // 居中
+        // top: '50%',
+        // marginTop: 5, // 居中
     },
     step: {
         position: 'absolute',
-        width: 13,
-        height: 13,
-        borderRadius: 6.5,
-        borderWidth: 2,
-        borderColor: '#999',
+        marginTop: 2,
+        width: 11,
+        height: 11,
+        borderRadius: 6,
+        borderWidth: 1,
     },
     thumb: {
-        width: 16,
-        height: 16,
+        width: 14,
+        height: 14,
         borderRadius: 10,
         backgroundColor: '#fff',
         borderWidth: 2,

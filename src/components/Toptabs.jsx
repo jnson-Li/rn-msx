@@ -75,7 +75,7 @@ const TopTabs = ({
 
     return (
         <>
-            <View className={`${props.className}`}>
+            <View className={`flex-row items-center justify-between ${props.className}`}>
                 <ScrollView
                     ref={scrollViewRef}
                     horizontal
@@ -137,7 +137,7 @@ const TopTabs = ({
                         }}
                     />
                 </ScrollView>
-                {rightChildren}
+                {rightChildren && <>{rightChildren}</>}
             </View>
             <View className="flex-1 mt-4">{children[activeIndex] || null}</View>
         </>
