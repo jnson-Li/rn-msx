@@ -37,6 +37,9 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
         console.log('handleSheetChanges', index)
         if (index === -1) {
             setTimeout(() => setVisible(false), 300)
+            navigation.setOptions({
+                tabBarStyle: { display: 'flex' },
+            })
         }
     }, [])
 
