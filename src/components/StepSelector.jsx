@@ -9,56 +9,38 @@ import Animated, {
     useAnimatedGestureHandler,
 } from 'react-native-reanimated'
 import { PanGestureHandler } from 'react-native-gesture-handler'
-
+import { useSelector, useDispatch } from 'react-redux'
+import { jsTheme } from '@/theme/jstheme'
 const StepSelector = ({
     steps = ['1%', '25%', '50%', '75%', '100%'],
     onStepChange,
     onValueChange,
 }) => {
+    const theme = useSelector((state) => state.user.theme)
+
     const [trackWidth, setTrackWidth] = useState(0)
     const dotSize = 13
     const trackHeight = 2
-
     const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
-
     const translateX = useSharedValue(dotSize / 2)
+    const [currentStep, setCurrentStep] = useState(null)
 
-    // 实时监听滑块位置
+    // 实时计算百分比（用于自由滑动时的回调）
     useDerivedValue(() => {
         if (onValueChange) {
-            // percent: 0~1
             const percent =
-                trackWidth > dotSize && steps.length > 1
-                    ? Math.min(
-                          1,
-                          Math.max(0, (translateX.value - dotSize / 2) / (trackWidth - dotSize)),
-                      )
-                    : 0
-            runOnJS(onValueChange)(percent)
+                trackWidth > dotSize ? (translateX.value - dotSize / 2) / (trackWidth - dotSize) : 0
+            runOnJS(onValueChange)(Math.min(1, Math.max(0, percent)))
         }
     }, [translateX, trackWidth])
 
-    // 拖动手势
-    // const gestureHandler = useAnimatedGestureHandler({
-    //     onStart: (_, ctx) => {
-    //         ctx.startX = translateX.value
-    //     },
-    //     onActive: (event, ctx) => {
-    //         // 限制滑块中心在轨道范围内
-    //         translateX.value = Math.min(
-    //             Math.max(ctx.startX + event.translationX, dotSize / 2),
-    //             trackWidth - dotSize / 2,
-    //         )
-    //     },
-    //     onEnd: () => {
-    //         // 吸附到最近分段点
-    //         const idx = Math.round((translateX.value - dotSize / 2) / stepSpacing)
-    //         if (onStepChange) runOnJS(onStepChange)(idx)
-    //     },
-    // })
+    // 自由滑动手势
     const gestureHandler = useAnimatedGestureHandler({
         onStart: (_, ctx) => {
             ctx.startX = translateX.value
+            if (currentStep !== null) {
+                runOnJS(setCurrentStep)(null)
+            }
         },
         onActive: (event, ctx) => {
             translateX.value = Math.min(
@@ -66,133 +48,155 @@ const StepSelector = ({
                 trackWidth - dotSize / 2,
             )
         },
-        onEnd: (event) => {
-            const currentPos = translateX.value - dotSize / 2
-            const percent = currentPos / (trackWidth - dotSize)
-            const stepPercent = 1 / (steps.length - 1)
-            const closestIdx = Math.round(percent / stepPercent)
-            const safeIdx = Math.max(0, Math.min(closestIdx, steps.length - 1))
-            const targetX = dotSize / 2 + safeIdx * stepSpacing
-            translateX.value = withTiming(targetX, { duration: 200 })
-            if (onStepChange) runOnJS(onStepChange)(safeIdx)
-        },
     })
 
-    // 点击分段
-    const handlePress = (idx) => {
-        translateX.value = withTiming(dotSize / 2 + idx * stepSpacing)
-        if (onStepChange) onStepChange(idx)
+    // 点击线段吸附
+    const handleTrackPress = (e) => {
+        const touchX = e.nativeEvent.locationX
+        const percent = Math.min(1, Math.max(0, touchX / trackWidth))
+        const closestIdx = Math.round(percent * (steps.length - 1))
+        const targetX = dotSize / 2 + closestIdx * stepSpacing
+        translateX.value = withTiming(targetX, { duration: 200 })
+        if (onStepChange) {
+            onStepChange(closestIdx)
+            setCurrentStep(closestIdx)
+        }
     }
 
     const thumbStyle = useAnimatedStyle(() => ({
         left: translateX.value - dotSize / 2,
+        borderColor: jsTheme[theme].colorText,
     }))
-
     const highlightStyle = useAnimatedStyle(() => ({
         width: translateX.value,
     }))
 
     return (
-        <View className="w-full" onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
-            <View className="h-[60] justify-center">
-                {/* 背景线 */}
-                <View
-                    className={`absolute  bg-[--color-text-subtle-weak] top-[30]`}
-                    style={{
-                        width: trackWidth - dotSize / 2,
+        <View style={styles.container} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
+            <View
+                className={`absolute  bg-[--color-text-subtle-weak] top-[30]`}
+                style={{
+                    width: trackWidth - dotSize / 2,
+                    height: trackHeight,
+                    left: dotSize / 3,
+                }}
+            />
+            {/* 高亮线 */}
+            <Animated.View
+                style={[
+                    {
                         height: trackHeight,
+                        width: trackWidth - dotSize / 2,
                         left: dotSize / 3,
-                    }}
-                />
-                {/* 高亮线 */}
-                <Animated.View
-                    style={[
-                        {
-                            height: trackHeight,
-                            width: trackWidth - dotSize / 2,
-                            left: dotSize / 3,
-                        },
-                        highlightStyle,
-                    ]}
-                    className="absolute bg-[--color-text] top-[30]"
-                />
-                {/* 分段点 */}
-                <View
-                    style={{
-                        width: trackWidth,
-                        top: 30 - dotSize / 2,
-                    }}
-                    className="absolute left-0 flex-start flex-direction-row "
-                >
-                    {steps.map((step, idx) => (
-                        <Pressable
-                            key={idx}
-                            style={{
-                                position: 'absolute',
-                                left: dotSize / 2 + idx * stepSpacing - dotSize / 2,
-                            }}
-                            onPress={() => handlePress(idx)}
-                        >
-                            <View
-                                style={[
-                                    {
-                                        width: dotSize,
-                                        height: dotSize,
-                                        borderWidth: 2,
-                                    },
-                                ]}
-                                className="border-[--color-text-subtle-weak] rounded-full border-2 bg-[#fff] flex items-center justify-center"
-                            />
-                        </Pressable>
-                    ))}
-                </View>
-                {/* 滑块 */}
-                <PanGestureHandler onGestureEvent={gestureHandler}>
-                    <Animated.View
+                    },
+                    highlightStyle,
+                ]}
+                className="absolute bg-[--color-text] top-[30]"
+            />
+            {/* 可点击的轨道背景 */}
+            <Pressable
+                onPress={handleTrackPress}
+                style={styles.trackPressable}
+                hitSlop={{ top: 15, bottom: 15 }} // 扩大点击区域
+            >
+                <View style={styles.track} />
+            </Pressable>
+
+            {/* 分段点 */}
+            <View style={styles.stepsContainer}>
+                {steps.map((_, idx) => (
+                    <Pressable
+                        key={idx}
+                        onPress={() => {
+                            setCurrentStep(idx)
+                            translateX.value = dotSize / 2 + idx * stepSpacing
+                            if (onStepChange) onStepChange(idx)
+                        }}
                         style={[
+                            styles.step,
                             {
-                                position: 'absolute',
-                                top: 30 - dotSize / 2,
-                                zIndex: 10,
+                                left: idx * stepSpacing,
+                                borderColor: jsTheme[theme].colorText,
+                                backgroundColor: jsTheme[theme].bgColor,
                             },
-                            thumbStyle,
                         ]}
+                    ></Pressable>
+                ))}
+            </View>
+
+            {/* 可拖动的滑块 */}
+            <PanGestureHandler onGestureEvent={gestureHandler}>
+                <Animated.View style={[styles.thumb, thumbStyle]}>
+                    <View style={styles.thumbInner} />
+                </Animated.View>
+            </PanGestureHandler>
+            {/* 分段文本 */}
+            <View
+                style={{
+                    width: trackWidth,
+                    top: 30 + dotSize / 2 + 8,
+                }}
+                className="absolute left-0 flex-row justify-start"
+            >
+                {steps.map((step, idx) => (
+                    <Text
+                        key={idx}
+                        style={{
+                            left: dotSize / 2 + idx * stepSpacing - 16,
+                            width: 32,
+                        }}
+                        className={`absolute ${idx == currentStep ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[12px] font-[400] text-center`}
                     >
-                        <View
-                            style={{
-                                width: dotSize,
-                                height: dotSize,
-                                borderRadius: dotSize / 2,
-                                borderWidth: 2,
-                            }}
-                            className=" border-[--color-text] bg-[--bg-color]"
-                        />
-                    </Animated.View>
-                </PanGestureHandler>
-                {/* 分段文本 */}
-                <View
-                    style={{
-                        width: trackWidth,
-                        top: 30 + dotSize / 2 + 8,
-                    }}
-                    className="absolute left-0 flex-row justify-start"
-                >
-                    {steps.map((step, idx) => (
-                        <Text
-                            key={idx}
-                            style={{
-                                left: dotSize / 2 + idx * stepSpacing - 16,
-                                width: 32,
-                            }}
-                            className="absolute text-[--color-text-subtle] text-[12px] font-[400] text-center"
-                        >
-                            {step}
-                        </Text>
-                    ))}
-                </View>
+                        {step}
+                    </Text>
+                ))}
             </View>
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        width: '100%',
+        height: 60,
+        justifyContent: 'center',
+        display: 'flex',
+        alignItems: 'center',
+    },
+    trackPressable: {
+        position: 'absolute',
+        top: '50%',
+        left: 4,
+        width: '100%',
+        marginTop: -1, // 居中
+    },
+    track: {
+        // height: 2,
+        // backgroundColor: '#333',
+    },
+    stepsContainer: {
+        position: 'absolute',
+        width: '100%',
+        top: '50%',
+        marginTop: -6, // 居中
+    },
+    step: {
+        position: 'absolute',
+        width: 13,
+        height: 13,
+        borderRadius: 6.5,
+        borderWidth: 2,
+        borderColor: '#999',
+    },
+    thumb: {
+        width: 16,
+        height: 16,
+        borderRadius: 10,
+        backgroundColor: '#fff',
+        borderWidth: 2,
+        zIndex: 10,
+        alignSelf: 'start',
+    },
+})
 
 export default StepSelector
