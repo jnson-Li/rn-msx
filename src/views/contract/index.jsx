@@ -1,4 +1,11 @@
-import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-native'
+import {
+    View,
+    Text,
+    ScrollView,
+    Pressable,
+    TouchableOpacity,
+    KeyboardAvoidingView,
+} from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
@@ -12,12 +19,16 @@ import { useCountDown } from '@/hooks/useCountDown'
 import { useTranslation } from 'react-i18next'
 import CrossChainBridge from '@/views/cross-chain-bridge'
 import Button from '@/views/contract/components/button'
+import DropdownMenu from '@/views/contract/components/dropdownmenu'
 
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
 
     const closeThePositionRef = useRef(null)
+    const closeThePositionBuyRef = useRef(null)
+    const closeThePositionSellRef = useRef(null)
+
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
     // console.log('days', days, hours, minutes, seconds)
@@ -43,7 +54,12 @@ export default function ContractPage() {
     }, [selectContractType])
 
     const [closeThePositionNumber, setCloseThePositionNumber] = useState('')
-
+    const options = [
+        { key: 'nowPrice', label: '现价' },
+        { key: 'marketPrice', label: '市价' },
+    ]
+    // 委托类型
+    const [entrustType, setEntrustType] = useState(options[0])
     // 是否到交易时间
     const isTradeTime = (time) => {
         // if (Date.now() > time)
@@ -61,7 +77,9 @@ export default function ContractPage() {
                             type="green"
                             isRounded
                             fontColor="--color-text-white"
-                            onPress={() => {}}
+                            onPress={() => {
+                                closeThePositionBuyRef.current?.open()
+                            }}
                         ></Button>
                     </View>
                 </>
@@ -189,7 +207,9 @@ export default function ContractPage() {
                             <VStack>
                                 <ButtonTabs
                                     options={['买入/做多', '卖出/做空']}
-                                    onChange={(index) => {}}
+                                    onChange={(index) => {
+                                        // console.log('切换到：', index)
+                                    }}
                                 />
                                 <TopTabs
                                     tabs={['限价', '市价']}
@@ -880,7 +900,7 @@ export default function ContractPage() {
                 </View>
             </BottomCard>
 
-            <BottomCard ref={closeThePositionRef} snapPoints={['50%']}>
+            <BottomCard ref={closeThePositionRef} snapPoints={['55%']}>
                 <View>
                     <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                         <SettingRow
@@ -925,31 +945,57 @@ export default function ContractPage() {
                                 <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
                                     价格(USD)
                                 </Text>
+
                                 <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px]">
-                                    <Input
-                                        variant="outline"
-                                        isDisabled={false}
-                                        isInvalid={false}
-                                        isReadOnly={false}
-                                        className="w-full border-0 h-[20px] ml-[-8px]"
-                                    >
-                                        <InputField
-                                            placeholder="输入平仓价格"
-                                            placeholderTextColor="#afafaf"
-                                            className="text-[--color-text]"
-                                        />
-                                    </Input>
+                                    {entrustType.key === 'marketPrice' ? (
+                                        <Text className="text-[--color-text-subtle-weak] text-[14px] font-[500]">
+                                            市价
+                                        </Text>
+                                    ) : (
+                                        <Input
+                                            variant="outline"
+                                            isDisabled={false}
+                                            isInvalid={false}
+                                            isReadOnly={false}
+                                            className="w-full border-0 h-[20px] ml-[-8px]"
+                                        >
+                                            <InputField
+                                                placeholder="输入平仓价格"
+                                                placeholderTextColor="#afafaf"
+                                                className="text-[--color-text]"
+                                            />
+                                        </Input>
+                                    )}
                                 </View>
                             </View>
                             <View className="flex-col w-[30%] gap-[8px]">
                                 <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
                                     委托类型
                                 </Text>
-                                <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px]">
-                                    <Text className="text-[--color-text] text-[14px] font-[500]">
-                                        限价
-                                    </Text>
-                                </View>
+                                <DropdownMenu
+                                    trigger={({ ...props }) => (
+                                        <Pressable {...props}>
+                                            <View className="flex-row items-center justify-between p-[12px] bg-[--color-background-primary50] rounded-[5px]">
+                                                <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
+                                                    {entrustType.label}
+                                                </Text>
+                                                <Icon
+                                                    size={16}
+                                                    color="--color-text"
+                                                    icon="&#xe638;"
+                                                />
+                                            </View>
+                                        </Pressable>
+                                    )}
+                                    placement="bottom left"
+                                    className="bg-[--bg-color]"
+                                    options={options}
+                                    defaultSelectedKey="nowPrice"
+                                    onSelect={(key, opction) => {
+                                        setEntrustType(opction)
+                                        // console.log('选中:', key, opction)
+                                    }}
+                                />
                             </View>
                         </View>
 
@@ -986,10 +1032,189 @@ export default function ContractPage() {
                             isDisabled={closeThePositionNumber ? false : true}
                             fontColor={closeThePositionNumber ? '--bg-color' : '--color-text'}
                             onPress={() => {
-                                console.log('确认')
+                                // console.log('确认')
+                                closeThePositionRef.current?.close()
                             }}
                         ></Button>
                     </View>
+                </View>
+            </BottomCard>
+
+            <BottomCard ref={closeThePositionBuyRef} snapPoints={['45%']}>
+                <View className="flex-col gap-[20px] px-3 mb-[20px]">
+                    <SettingRow
+                        leftContent="市价单买入"
+                        color="--color-text"
+                        rightContent={{
+                            icon: (
+                                <Pressable onPress={() => closeThePositionBuyRef.current?.close()}>
+                                    <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                </Pressable>
+                            ),
+                        }}
+                        fontSize="16px"
+                        fontWeight="500"
+                    />
+                    <View className="flex-row items-center gap-[8px]">
+                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                多
+                            </Text>
+                        </View>
+                        <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                            AAPLE.DUSD
+                        </Text>
+                        <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                            永续
+                        </Text>
+                        <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                            全仓3x
+                        </Text>
+                    </View>
+                    <View className="flex-col gap-[8px]">
+                        <SettingRow
+                            leftContent={{
+                                value: '价格',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '市价',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '700',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: '数量',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '1 AAPLE.D',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: '保证金',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '0.5 USD',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                    </View>
+                </View>
+                <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+                    <Button
+                        title="买入"
+                        type="green"
+                        isRounded
+                        fontColor={'--color-text-white'}
+                        onPress={() => {
+                            closeThePositionBuyRef.current?.close()
+                        }}
+                    ></Button>
+                </View>
+            </BottomCard>
+
+            <BottomCard ref={closeThePositionSellRef} snapPoints={['45%']}>
+                <View className="flex-col gap-[20px] px-3 mb-[20px]">
+                    <SettingRow
+                        leftContent="市价单买入"
+                        color="--color-text"
+                        rightContent={{
+                            icon: (
+                                <Pressable onPress={() => closeThePositionSellRef.current?.close()}>
+                                    <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                </Pressable>
+                            ),
+                        }}
+                        fontSize="16px"
+                        fontWeight="500"
+                    />
+                    <View className="flex-row items-center gap-[8px]">
+                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                多
+                            </Text>
+                        </View>
+                        <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                            AAPLE.DUSD
+                        </Text>
+                        <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                            永续
+                        </Text>
+                        <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                            全仓3x
+                        </Text>
+                    </View>
+                    <View className="flex-col gap-[8px]">
+                        <SettingRow
+                            leftContent={{
+                                value: '价格',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '市价',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '700',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: '数量',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '1 AAPLE.D',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: '保证金',
+                                color: '--color-text-subtle',
+                            }}
+                            rightContent={{
+                                value: '0.5 USD',
+                                color: '--color-text',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                            }}
+                            fontSize="14px"
+                            fontWeight="400"
+                        />
+                    </View>
+                </View>
+                <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+                    <Button
+                        title="卖出"
+                        type="green"
+                        isRounded
+                        fontColor={'--color-text-white'}
+                        onPress={() => {
+                            closeThePositionSellRef.current?.close()
+                        }}
+                    ></Button>
                 </View>
             </BottomCard>
         </>

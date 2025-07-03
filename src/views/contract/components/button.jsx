@@ -22,7 +22,8 @@ export default function Button({
         <UIButton
             onPress={onPress}
             isDisabled={isDisabled}
-            className={`w-full h-[${height}px] bg-[${backgroundColor}] ${isRounded ? 'rounded-full' : ''}`}
+            style={{ height }}
+            className={`w-full  bg-[${backgroundColor}] ${isRounded ? 'rounded-full' : ''}`}
         >
             <ButtonText className={`text-[${fontColor}]`}>{title}</ButtonText>
         </UIButton>

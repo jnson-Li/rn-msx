@@ -10,7 +10,6 @@ import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
-import KeyboardAvoidingComponent from '@/components/KeyboardAvoidingComponent'
 export default function App() {
     return (
         <Provider store={appStore}>
@@ -18,9 +17,7 @@ export default function App() {
                 <GestureHandlerRootView>
                     <GluestackUIProvider>
                         <SplashScreenPage>
-                            <KeyboardAvoidingComponent>
-                                <RootRouter />
-                            </KeyboardAvoidingComponent>
+                            <RootRouter />
                         </SplashScreenPage>
                     </GluestackUIProvider>
                 </GestureHandlerRootView>
