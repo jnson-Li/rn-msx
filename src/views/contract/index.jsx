@@ -9,8 +9,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import BottomCard from '@/components/BottomCard'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useCountDown } from '@/hooks/useCountDown'
+import { useTranslation } from 'react-i18next'
+import CrossChainBridge from '@/views/cross-chain-bridge'
+
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
+    const { t, i18n } = useTranslation()
 
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
@@ -40,11 +44,16 @@ export default function ContractPage() {
         <View className="flex-1">
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <TopTabs
-                    tabs={['STONKS100合约', '代币合约']}
+                    tabs={[
+                        t('swaptrade_order_swap_trade_type_bridge'),
+                        'STONKS100合约',
+                        '代币合约',
+                    ]}
                     topTabsText="text-[18px]"
                     className="w-full px-4"
                     initial={0}
                 >
+                    <CrossChainBridge />
                     <View className="flex-1 px-4">
                         <HStack className="items-center justify-between pb-4">
                             <HStack space="md" className="items-center justify-between">

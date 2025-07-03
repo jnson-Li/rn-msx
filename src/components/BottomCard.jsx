@@ -18,6 +18,7 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
     useImperativeHandle(ref, () => ({
         open: () => {
             setVisible(true)
+            // bottomSheetRef.current?.open()
             navigation.setOptions({
                 tabBarStyle: { display: 'none' },
             })
@@ -34,6 +35,9 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
 
     const handleSheetChanges = useCallback((index) => {
         if (index === -1) {
+            navigation.setOptions({
+                tabBarStyle: { display: 'flex' },
+            })
             setTimeout(() => setVisible(false), 300)
         }
     }, [])

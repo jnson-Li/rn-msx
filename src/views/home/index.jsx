@@ -9,7 +9,6 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 
-import * as Clipboard from 'expo-clipboard'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef } from 'react'
@@ -26,7 +25,6 @@ import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
 import avatar from '@/assets/images/avatar.png'
-import SOL from '@/assets/images/chain-logo/SOL.png'
 import SearchCoinList from './components/SearchCoinList'
 import Stonks100List from '@/components/Stonks100List'
 import useCopyText from '../../hooks/useCopyText'
@@ -175,8 +173,10 @@ export default function HomePage() {
             </HStack>
             <View className="relative flex-1">
                 <TouchableOpacity
-                    className="absolute right-0 top-1"
-                    onPress={() => handlePressOpen(true)}
+                    className="absolute right-0 z-10 top-1"
+                    onPress={() => {
+                        handlePressOpen()
+                    }}
                 >
                     <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
                 </TouchableOpacity>
