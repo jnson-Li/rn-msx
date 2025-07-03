@@ -1,0 +1,30 @@
+import React from 'react'
+import { Button as UIButton, ButtonText } from '@/components/ui'
+
+export default function Button({
+    onPress,
+    isDisabled = false,
+    type = 'green',
+    title,
+    isRounded = false,
+    height = 44,
+    fontColor = '--color-text',
+}) {
+    const bgColorMap = {
+        green: '--color-text-up',
+        red: '--color-text-down',
+        black: '--color-text',
+        disable: '--color-background-primary100',
+    }
+
+    const backgroundColor = bgColorMap[type]
+    return (
+        <UIButton
+            onPress={onPress}
+            isDisabled={isDisabled}
+            className={`w-full h-[${height}px] bg-[${backgroundColor}] ${isRounded ? 'rounded-full' : ''}`}
+        >
+            <ButtonText className={`text-[${fontColor}]`}>{title}</ButtonText>
+        </UIButton>
+    )
+}

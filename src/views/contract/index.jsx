@@ -11,6 +11,7 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useCountDown } from '@/hooks/useCountDown'
 import { useTranslation } from 'react-i18next'
 import CrossChainBridge from '@/views/cross-chain-bridge'
+import Button from '@/views/contract/components/button'
 
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
@@ -41,7 +42,7 @@ export default function ContractPage() {
         setCurrentContractType(contractList[selectContractType])
     }, [selectContractType])
 
-    // console.log(targetTime, 'ssaa')
+    const [closeThePositionNumber, setCloseThePositionNumber] = useState('')
 
     // 是否到交易时间
     const isTradeTime = (time) => {
@@ -50,11 +51,18 @@ export default function ContractPage() {
             return (
                 <>
                     <View className="py-3">
-                        <Pressable className="bg-[--color-text-up] py-5 w-full px-3 items-center rounded-full">
+                        {/* <Pressable className="bg-[--color-text-up] py-5 w-full px-3 items-center rounded-full">
                             <Text className="text-[--color-text-white] text-[16px] font-[500]">
                                 买入/做多
                             </Text>
-                        </Pressable>
+                        </Pressable> */}
+                        <Button
+                            title="买入/做多"
+                            type="green"
+                            isRounded
+                            fontColor="--color-text-white"
+                            onPress={() => {}}
+                        ></Button>
                     </View>
                 </>
             )
@@ -872,7 +880,7 @@ export default function ContractPage() {
                 </View>
             </BottomCard>
 
-            <BottomCard ref={closeThePositionRef} snapPoints={['40%', '45%']}>
+            <BottomCard ref={closeThePositionRef} snapPoints={['50%']}>
                 <View>
                     <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                         <SettingRow
@@ -890,8 +898,8 @@ export default function ContractPage() {
                         />
                     </View>
 
-                    <View className="px-3 mt-[20px]">
-                        <View className="flex-row items-center justify-between mb-[10px]">
+                    <View className="px-3 mt-[20px] flex-col gap-2">
+                        <View className="flex-row items-center justify-between">
                             <View className="flex-row items-center gap-[8px]">
                                 <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
                                     <Text className="text-[#fff] text-center text-[12px] font-[600]">
@@ -927,7 +935,8 @@ export default function ContractPage() {
                                     >
                                         <InputField
                                             placeholder="输入平仓价格"
-                                            className="text-[--color-text-subtle-weak]"
+                                            placeholderTextColor="#afafaf"
+                                            className="text-[--color-text]"
                                         />
                                     </Input>
                                 </View>
@@ -943,38 +952,43 @@ export default function ContractPage() {
                                 </View>
                             </View>
                         </View>
-                        <View className="flex-row items-center gap-[8px]">
-                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                    多
-                                </Text>
-                            </View>
-                            <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                                AAPLE.DUSD
-                            </Text>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
-                                永续
-                            </Text>
-                            <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                                全仓3x
-                            </Text>
+
+                        <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                            数量(USD)
+                        </Text>
+                        <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between">
+                            <Input
+                                variant="outline"
+                                isDisabled={false}
+                                isInvalid={false}
+                                isReadOnly={false}
+                                className="w-full border-0 h-[20px] ml-[-8px] flex-1"
+                            >
+                                <InputField
+                                    placeholder="输入数量"
+                                    value={closeThePositionNumber}
+                                    placeholderTextColor="#afafaf"
+                                    onChangeText={(text) => setCloseThePositionNumber(text)}
+                                    className="text-[--color-text]"
+                                />
+                            </Input>
+                            <Text className="text-[#4A99E9] text-[14px] font-[400]">全部</Text>
                         </View>
-                        <View className="flex-row items-center gap-[8px]">
-                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                    多
-                                </Text>
-                            </View>
-                            <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                                AAPLE.DUSD
-                            </Text>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
-                                永续
-                            </Text>
-                            <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                                全仓3x
-                            </Text>
-                        </View>
+                    </View>
+                    <View
+                        className={`border-b border-[--color-background-primary100] mt-[20px] mb-[20px]`}
+                    ></View>
+                    <View className="px-3 mb-[20px] ">
+                        <Button
+                            title="确认"
+                            type={closeThePositionNumber ? 'black' : 'disable'}
+                            isRounded
+                            isDisabled={closeThePositionNumber ? false : true}
+                            fontColor={closeThePositionNumber ? '--bg-color' : '--color-text'}
+                            onPress={() => {
+                                console.log('确认')
+                            }}
+                        ></Button>
                     </View>
                 </View>
             </BottomCard>

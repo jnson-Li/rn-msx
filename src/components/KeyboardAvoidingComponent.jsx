@@ -1,24 +1,14 @@
 import React from 'react'
-import {
-    KeyboardAvoidingView,
-    View,
-    Platform,
-    TouchableWithoutFeedback,
-    Keyboard,
-} from 'react-native'
-
-const KeyboardAvoidingComponent = ({ children, enabled = true, ...rest }) => {
+import { View, Keyboard, TouchableWithoutFeedback } from 'react-native'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+const KeyboardAvoidingComponent = ({ children }) => {
+    const keyboardHeight = useKeyboardHeight()
     return (
-        <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            enabled={enabled}
-            {...rest}
-        >
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-                <View style={{ flex: 1 }}>{children}</View>
-            </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={{ paddingBottom: keyboardHeight, flex: 1 }}>
+                <View style={{ flex: 1, padding: 0 }}>{children}</View>
+            </View>
+        </TouchableWithoutFeedback>
     )
 }
 

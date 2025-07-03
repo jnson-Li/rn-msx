@@ -1,21 +1,45 @@
-import React, { useCallback, useRef, useState, forwardRef, useImperativeHandle } from 'react'
+import React, {
+    useCallback,
+    useRef,
+    useState,
+    useMemo,
+    forwardRef,
+    useImperativeHandle,
+} from 'react'
 import BottomSheet, {
     BottomSheetView,
     BottomSheetBackdrop,
     BottomSheetScrollView,
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { View } from 'react-native'
+import { View, Text, Dimensions } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const [visible, setVisible] = useState(false)
     const navigation = useNavigation()
     const insets = useSafeAreaInsets()
+    const screenHeight = Dimensions.get('window').height
+    const keyboardHeight = useKeyboardHeight()
+
+    const finalSnapPoints = useMemo(() => {
+        return snapPoints.map((point) => {
+            if (typeof point === 'string' && point.includes('%')) {
+                const basePercent = parseFloat(point) / 100
+                const extraPercent = keyboardHeight / screenHeight
+                return `${(basePercent + extraPercent) * 100}%`
+            }
+            if (typeof point === 'number') {
+                return point + keyboardHeight
+            }
+            return point
+        })
+    }, [snapPoints, keyboardHeight])
+
     useImperativeHandle(ref, () => ({
         open: () => {
             setVisible(true)
@@ -72,10 +96,12 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                     <BottomSheet
                         ref={bottomSheetRef}
                         onChange={handleSheetChanges}
-                        snapPoints={snapPoints}
+                        snapPoints={finalSnapPoints}
                         enablePanDownToClose={true}
                         enableContentPanningGesture={true}
+                        enableDynamicSizing={false}
                         index={visible ? 0 : -1}
+                        keyboardBehavior="interactive"
                         backgroundStyle={{
                             backgroundColor: jsTheme[theme].bgColor,
                             borderRadius: 10,
@@ -90,11 +116,6 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                         >
                             {children}
                         </BottomSheetScrollView>
-                        {/* {insets.bottom > 0 && (
-                            <View
-                                style={{ paddingBottom: insets.bottom, backgroundColor: 'red' }}
-                            />
-                        )} */}
                     </BottomSheet>
                 </View>
             )}
