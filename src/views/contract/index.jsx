@@ -44,7 +44,7 @@ export default function ContractPage() {
         return {
             id: index,
             upLeftContent: 'AAPL.d' + index,
-            uprRightContent: '$0.12566',
+            upRightContent: '$0.12566',
             DownLeftContent: 'Apple Inc. - Dinari',
             DownRightContent: -7.42 + 0.1 * index,
         }
@@ -381,69 +381,104 @@ export default function ContractPage() {
                                                     </Text>
                                                 </View>
                                                 <SettingRow
-                                                    leftContent="未实现盈亏"
-                                                    rightContent="回报率"
-                                                    color="--color-text-subtle"
-                                                    fontSize="14px"
-                                                    fontWeight="400"
+                                                    leftContent={{
+                                                        value: '未实现盈亏',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '回报率',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <SettingRow
-                                                    leftContent="-0.15"
-                                                    rightContent="-8.91%"
-                                                    color="--color-text-up"
-                                                    fontSize="16px"
-                                                    fontWeight="500"
+                                                    leftContent={{
+                                                        value: '-0.15',
+                                                        color: 'green',
+                                                        fontSize: 'lg',
+                                                        weight: 'bold',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '-8.91%',
+                                                        color: 'green',
+                                                        fontSize: 'lg',
+                                                        weight: 'bold',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <SettingRow
-                                                    leftContent="持仓数量 (AAPLE)"
-                                                    rightContent="保证金"
-                                                    color="--color-text-subtle"
-                                                    fontSize="14px"
-                                                    fontWeight="400"
+                                                    leftContent={{
+                                                        value: '持仓数量 (AAPLE)',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '保证金',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <SettingRow
-                                                    leftContent="348.38"
-                                                    rightContent="0.88888"
-                                                    color="--color-text"
-                                                    fontSize="14px"
-                                                    fontWeight="500"
+                                                    leftContent={{
+                                                        value: '348.38',
+                                                        weight: 'bold',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '0.1289',
+                                                        weight: 'bold',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <SettingRow
-                                                    leftContent="开仓价格"
-                                                    rightContent="保证金比率"
-                                                    color="--color-text-subtle"
-                                                    fontSize="14px"
-                                                    fontWeight="400"
+                                                    leftContent={{
+                                                        value: '开仓价格',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '保证金比率',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <SettingRow
-                                                    leftContent="0.1289"
-                                                    color="--color-text"
+                                                    leftContent={{
+                                                        value: '0.1289',
+                                                        weight: 'bold',
+                                                    }}
                                                     rightContent={{
                                                         value: '0.01%',
-                                                        color: '--color-text-up',
-                                                        fontSize: '14px',
-                                                        fontWeight: '500',
+                                                        color: 'green',
+                                                        weight: 'bold',
                                                     }}
                                                 />
                                                 <SettingRow
-                                                    leftContent="标记价格"
-                                                    rightContent="强平价格"
-                                                    color="--color-text-subtle"
-                                                    fontSize="14px"
-                                                    fontWeight="400"
+                                                    leftContent={{
+                                                        value: '标记价格',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '强平价格',
+                                                        color: 'grey',
+                                                        size: 'sm',
+                                                    }}
                                                     className="py-1"
                                                 />
+
                                                 <SettingRow
-                                                    leftContent="0.80000"
-                                                    rightContent="121.929"
-                                                    color="--color-text"
-                                                    fontSize="14px"
-                                                    fontWeight="500"
+                                                    leftContent={{
+                                                        value: '0.80000',
+                                                        weight: 'bold',
+                                                    }}
+                                                    rightContent={{
+                                                        value: '121.929',
+                                                        weight: 'bold',
+                                                    }}
                                                     className="py-1"
                                                 />
                                                 <HStack className="items-center justify-between pt-2">
@@ -497,75 +532,61 @@ export default function ContractPage() {
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '价格',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: '500',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: '500',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '成交数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '1281',
-                                                            color: '--color-text-up',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'green',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '类型',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '现价委托',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '时间',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '02-16 15:15:22',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
@@ -597,75 +618,61 @@ export default function ContractPage() {
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '价格',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: '500',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: '500',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '成交数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '1281',
-                                                            color: '--color-text-up',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'green',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '类型',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '现价委托',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '时间',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '02-16 15:15:22',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
@@ -693,75 +700,62 @@ export default function ContractPage() {
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '成交均价',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '手续费',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '1281',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '已实现盈亏',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '-3.94 USD',
-                                                            color: '--color-text-down',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'red',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '时间',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '02-16 15:15:22',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'weak',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
@@ -786,75 +780,62 @@ export default function ContractPage() {
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '成交均价',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '数量 (AAPLE)',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '121.929',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '手续费',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '1281',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '已实现盈亏',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '-3.94 USD',
-                                                            color: '--color-text-down',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'red',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '时间',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '02-16 15:15:22',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            color: 'weak',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
@@ -865,45 +846,36 @@ export default function ContractPage() {
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '钱包余额',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '229.38 USD',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            weight: 'bold',
+                                                            size: 'sm',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '合约资产估值',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '21829.38 USD',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
                                                     <SettingRow
                                                         leftContent={{
                                                             value: '未实现盈亏',
-                                                            color: '--color-text-weak',
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
+                                                            color: 'weak',
                                                         }}
                                                         rightContent={{
                                                             value: '0.38 USD',
-                                                            color: '--color-text',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
+                                                            size: 'sm',
+                                                            weight: 'bold',
                                                         }}
                                                         className="py-1"
                                                     />
@@ -925,8 +897,11 @@ export default function ContractPage() {
             <BottomCard ref={bottomCardRef} snapPoints={['90%']}>
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
-                        leftContent="STONKS100"
-                        color="--color-text"
+                        leftContent={{
+                            value: 'STONKS100',
+                            size: 'lg',
+                            weight: 'bold',
+                        }}
                         rightContent={{
                             icon: (
                                 <Pressable onPress={() => bottomCardRef.current?.close()}>
@@ -934,8 +909,6 @@ export default function ContractPage() {
                                 </Pressable>
                             ),
                         }}
-                        fontSize="16px"
-                        fontWeight="500"
                     />
                 </View>
                 <View className="px-3 mt-[20px] ">
@@ -970,23 +943,24 @@ export default function ContractPage() {
                                 className={`py-2.5 px-2 bg-[${index === selectContractType ? '--color-background-primary50' : ''}] ${index === selectContractType ? 'rounded-[8px]' : ''}`}
                             >
                                 <SettingRow
-                                    leftContent={item.upLeftContent}
-                                    color="--color-text"
-                                    rightContent={item.uprRightContent}
-                                    fontSize="14px"
-                                    fontWeight="500"
+                                    leftContent={{
+                                        value: item.upLeftContent,
+                                        weight: 'bold',
+                                    }}
+                                    rightContent={{
+                                        value: item.upRightContent,
+                                        weight: 'bold',
+                                    }}
                                 />
                                 <SettingRow
                                     leftContent={{
                                         value: item.DownLeftContent,
-                                        color: '--color-text-subtle',
+                                        color: 'grey',
                                     }}
                                     rightContent={{
                                         value: item.DownRightContent,
-                                        color: '--color-text-down',
+                                        color: 'red',
                                     }}
-                                    fontSize="12px"
-                                    fontWeight="400"
                                 />
                             </Pressable>
                         )
@@ -998,8 +972,11 @@ export default function ContractPage() {
                 <View>
                     <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                         <SettingRow
-                            leftContent="平仓"
-                            color="--color-text"
+                            leftContent={{
+                                value: '平仓',
+                                size: 'lg',
+                                weight: 'bold',
+                            }}
                             rightContent={{
                                 icon: (
                                     <Pressable onPress={() => closeThePositionRef.current?.close()}>
@@ -1007,8 +984,6 @@ export default function ContractPage() {
                                     </Pressable>
                                 ),
                             }}
-                            fontSize="16px"
-                            fontWeight="500"
                         />
                     </View>
 
@@ -1139,8 +1114,11 @@ export default function ContractPage() {
             <BottomCard ref={closeThePositionBuyRef} snapPoints={['45%']}>
                 <View className="flex-col gap-[20px] px-3 mb-[20px]">
                     <SettingRow
-                        leftContent="市价单买入"
-                        color="--color-text"
+                        leftContent={{
+                            value: '市价单买入',
+                            size: 'lg',
+                            weight: 'bold',
+                        }}
                         rightContent={{
                             icon: (
                                 <Pressable onPress={() => closeThePositionBuyRef.current?.close()}>
@@ -1148,8 +1126,6 @@ export default function ContractPage() {
                                 </Pressable>
                             ),
                         }}
-                        fontSize="16px"
-                        fontWeight="500"
                     />
                     <View className="flex-row items-center gap-[8px]">
                         <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
@@ -1171,27 +1147,22 @@ export default function ContractPage() {
                         <SettingRow
                             leftContent={{
                                 value: '价格',
-                                color: '--color-text-subtle',
+                                color: 'grey',
                             }}
                             rightContent={{
                                 value: '市价',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '700',
+
+                                weight: 'bold',
                             }}
-                            fontSize="14px"
-                            fontWeight="400"
                         />
                         <SettingRow
                             leftContent={{
                                 value: '数量',
-                                color: '--color-text-subtle',
+                                color: 'grey',
                             }}
                             rightContent={{
                                 value: '1 AAPLE.D',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
+                                weight: 'bold',
                             }}
                             fontSize="14px"
                             fontWeight="400"
@@ -1199,16 +1170,12 @@ export default function ContractPage() {
                         <SettingRow
                             leftContent={{
                                 value: '保证金',
-                                color: '--color-text-subtle',
+                                color: 'grey',
                             }}
                             rightContent={{
                                 value: '0.5 USD',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
+                                weight: 'bold',
                             }}
-                            fontSize="14px"
-                            fontWeight="400"
                         />
                     </View>
                 </View>
@@ -1228,8 +1195,11 @@ export default function ContractPage() {
             <BottomCard ref={closeThePositionSellRef} snapPoints={['45%']}>
                 <View className="flex-col gap-[20px] px-3 mb-[20px]">
                     <SettingRow
-                        leftContent="市价单买入"
-                        color="--color-text"
+                        leftContent={{
+                            value: '市价单买入',
+                        }}
+                        size="lg"
+                        weight="bold"
                         rightContent={{
                             icon: (
                                 <Pressable onPress={() => closeThePositionSellRef.current?.close()}>
@@ -1237,8 +1207,6 @@ export default function ContractPage() {
                                 </Pressable>
                             ),
                         }}
-                        fontSize="16px"
-                        fontWeight="500"
                     />
                     <View className="flex-row items-center gap-[8px]">
                         <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
@@ -1258,46 +1226,16 @@ export default function ContractPage() {
                     </View>
                     <View className="flex-col gap-[8px]">
                         <SettingRow
-                            leftContent={{
-                                value: '价格',
-                                color: '--color-text-subtle',
-                            }}
-                            rightContent={{
-                                value: '市价',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '700',
-                            }}
-                            fontSize="14px"
-                            fontWeight="400"
+                            leftContent={{ value: '价格', color: 'grey' }}
+                            rightContent={{ value: '市价', weight: 'bold' }}
                         />
                         <SettingRow
-                            leftContent={{
-                                value: '数量',
-                                color: '--color-text-subtle',
-                            }}
-                            rightContent={{
-                                value: '1 AAPLE.D',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
-                            }}
-                            fontSize="14px"
-                            fontWeight="400"
+                            leftContent={{ value: '数量', color: 'grey' }}
+                            rightContent={{ value: '1 AAPLE.D', weight: 'bold' }}
                         />
                         <SettingRow
-                            leftContent={{
-                                value: '保证金',
-                                color: '--color-text-subtle',
-                            }}
-                            rightContent={{
-                                value: '0.5 USD',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
-                            }}
-                            fontSize="14px"
-                            fontWeight="400"
+                            leftContent={{ value: '保证金', color: 'grey' }}
+                            rightContent={{ value: '0.5 USD', weight: 'bold' }}
                         />
                     </View>
                 </View>
@@ -1318,8 +1256,11 @@ export default function ContractPage() {
                 <View className="px-3 pb-3 ">
                     <View className="pb-[20px]">
                         <SettingRow
-                            leftContent="止盈止损"
-                            color="--color-text"
+                            leftContent={{
+                                value: '止盈止损',
+                                size: 'lg',
+                                weight: 'bold',
+                            }}
                             rightContent={{
                                 icon: (
                                     <Pressable onPress={() => stopProfitRef.current?.close()}>
@@ -1327,8 +1268,6 @@ export default function ContractPage() {
                                     </Pressable>
                                 ),
                             }}
-                            fontSize="16px"
-                            fontWeight="500"
                         />
                     </View>
                     <View className="flex-row pb-[20px] items-center gap-[8px]">
@@ -1351,30 +1290,23 @@ export default function ContractPage() {
                         <SettingRow
                             leftContent={{
                                 value: '开仓价格 (USD)',
-                                color: '--color-text-subtle',
+                                color: 'grey',
                             }}
                             rightContent={{
                                 value: '227349.889',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
+                                weight: 'bold',
                             }}
-                            fontSize="14px"
-                            fontWeight="400"
                         />
                         <SettingRow
                             leftContent={{
                                 value: '市价 (USD)',
-                                color: '--color-text-subtle',
+                                color: 'grey',
                             }}
                             rightContent={{
                                 value: '221249.889',
-                                color: '--color-text',
-                                fontSize: '14px',
-                                fontWeight: '500',
+
+                                weight: 'bold',
                             }}
-                            fontSize="14px"
-                            fontWeight="400"
                         />
                     </View>
                     <View className="mt-[20px]">

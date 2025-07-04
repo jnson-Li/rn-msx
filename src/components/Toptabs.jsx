@@ -67,7 +67,7 @@ const TopTabs = ({
     useEffect(() => {
         if (scrollViewRef.current && containerLayouts[activeIndex]?.x) {
             scrollViewRef.current.scrollTo({
-                x: containerLayouts[activeIndex].x - 20,
+                x: containerLayouts[activeIndex].x - 10, // 减去 padding
                 animated: true,
             })
         }
@@ -96,14 +96,17 @@ const TopTabs = ({
                                     const updated = [...prev]
                                     updated[index] = {
                                         x,
-                                        width: width - 20,
+                                        width: width,
                                     }
                                     return updated
                                 })
                             }}
+                            className={`flex-row`}
                             style={{
                                 paddingBottom: 10,
-                                paddingRight: 20,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 10,
                             }}
                         >
                             <Text
@@ -147,6 +150,7 @@ const TopTabs = ({
 const styles = StyleSheet.create({
     contentContainer: {
         padding: 8,
+        paddingLeft: 0,
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',

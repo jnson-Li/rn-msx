@@ -39,7 +39,7 @@ const SplashScreenPage = ({ children }) => {
                     bottom: 0,
                 }}
                 resizeMode="cover"
-                source={require('@/assets/images/splash.jpeg')}
+                source={require('@/assets/images/splash.jpg')}
             />
         )
     }

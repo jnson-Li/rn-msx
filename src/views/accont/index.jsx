@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef, ref } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import BottomCard from '@/components/BottomCard'
-import { Menu, MenuItem, MenuItemLabel } from '@/components/ui/menu'
+import SettingRow from '@/components/SettingRow'
+import Icon from '@/components/Icon'
 export default function AccontPage() {
     const bottomCardRef = useRef(null)
 
@@ -18,32 +19,14 @@ export default function AccontPage() {
             <BottomCard ref={bottomCardRef} snapPoints={['25%', '50%']}>
                 <Text>BottomCard</Text>
             </BottomCard>
-            <Menu
-                placement="bottom"
-                offset={5}
-                disabledKeys={['Settings']}
-                trigger={({ ...triggerProps }) => {
-                    return (
-                        <Text {...triggerProps} className="text-[red] text-center">
-                            Menu
-                        </Text>
-                    )
+            <SettingRow
+                leftContent={{
+                    value: '用户名',
+                    icon: <Icon size={12} color="--color-text" icon="&#xe653;" />,
                 }}
-            >
-                <MenuItem key="Add account" textValue="Add account">
-                    <MenuItemLabel size="sm">Add account</MenuItemLabel>
-                </MenuItem>
-                <MenuItem key="Community" textValue="Community">
-                    <MenuItemLabel size="sm">Community</MenuItemLabel>
-                </MenuItem>
-                <MenuItem key="Plugins" textValue="Plugins">
-                    <MenuItemLabel size="sm">Plugins</MenuItemLabel>
-                </MenuItem>
-                <MenuItem key="Settings" textValue="Settings">
-                    <MenuItemLabel size="sm">Settings</MenuItemLabel>
-                </MenuItem>
-            </Menu>
-
+                rightContent={{ icon: <Icon size={22} color="--color-text" icon="&#xe63e;" /> }}
+                className="px-4 py-2"
+            />
             {/* <Button title="点我" onPress={handlePressOpen}></Button> */}
         </View>
     )
