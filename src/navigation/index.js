@@ -35,7 +35,7 @@ export default function RootRouter() {
     }, [isDark])
 
     return (
-        <View className="z-[1] flex-1">
+        <View className="flex-1">
             <NavigationContainer theme={theme}>
                 <RootNavigator.Navigator
                     screenOptions={{
