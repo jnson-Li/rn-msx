@@ -7,6 +7,7 @@ export default function ButtonTabs({
     children,
     initial = 0, // 初始选中
     onChange,
+    type = 'green', // 按钮类型
     className = '', // 外层自定义 class
 }) {
     const [selected, setSelected] = useState(initial)
@@ -14,6 +15,12 @@ export default function ButtonTabs({
     const tabCount = options.length
     const tabWidthPercent = 100 / tabCount
 
+    const ButtonbgColorMap = {
+        green: '--color-text-up',
+        red: '--color-text-down',
+        black: '--color-text',
+        disable: '--color-background-primary100',
+    }
     const handlePress = (i) => {
         if (selected === i) return
         setSelected(i)
@@ -32,7 +39,7 @@ export default function ButtonTabs({
             >
                 <View className="relative flex-row py-2 overflow-hidden">
                     <Animated.View
-                        className="absolute top-0 bottom-0 bg-[--color-text-up] rounded-[4] w-1/2"
+                        className={`absolute top-0 bottom-0 rounded-[4] w-1/2 bg-[${ButtonbgColorMap[type]}]`}
                         style={[
                             {
                                 width: `${tabWidthPercent}%`,
