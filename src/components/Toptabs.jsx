@@ -48,11 +48,13 @@ const TopTabs = ({
                     Animated.timing(underlineLeft, {
                         toValue: underlineX,
                         damping: 10,
+                        duration: 300,
                         useNativeDriver: false,
                     }),
                     Animated.timing(underlineWidth, {
                         toValue: textWidth,
                         damping: 10,
+                        duration: 300,
                         useNativeDriver: false,
                     }),
                 ]).start()

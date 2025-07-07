@@ -20,7 +20,9 @@ import { useTranslation } from 'react-i18next'
 import CrossChainBridge from '@/views/cross-chain-bridge'
 import Button from '@/views/contract/components/button'
 import DropdownMenu from '@/views/contract/components/dropdownmenu'
-
+import Stonk100Details from '@/views/contract/stonk100details'
+import Stonk100Abstract from '@/views/contract/stonk100abstract'
+import Stonk100About from '@/views/contract/stonk100about'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
@@ -233,6 +235,9 @@ export default function ContractPage() {
         )
     }
 
+    const handleTradePress = () => {
+        // console.log('交易按钮被点击')
+    }
     const handleSelectNowPriceAndMarketPrice = (index) => {
         if (index === 0) {
             return (
@@ -883,10 +888,10 @@ export default function ContractPage() {
                     initial={0}
                 >
                     <CrossChainBridge />
-                    <View className="flex-1 px-4">
-                        <HStack className="items-center justify-between pb-4">
-                            <HStack space="md" className="items-center justify-between">
-                                <Pressable onPress={handlePressOpen}>
+                    <View className="flex-1 ">
+                        <HStack className="items-center justify-between px-4 pb-4">
+                            <HStack className="items-center justify-between ">
+                                <Pressable onPress={handlePressOpen} className="pr-2 ">
                                     <Icon size={24} color="--color-text" icon="&#xe605;" />
                                 </Pressable>
 
@@ -915,7 +920,7 @@ export default function ContractPage() {
 
                             <VStack className="items-end">
                                 <Text className="text-[--color-text] text-[14px]">
-                                    {currentContractType.uprRightContent}
+                                    {currentContractType.upRightContent}
                                 </Text>
                                 <Text className="text-[--color-text-down] text-[12px]">
                                     {currentContractType.DownRightContent}
@@ -927,8 +932,9 @@ export default function ContractPage() {
                             shouldAnimate={true}
                             topTabsText="text-[16px]"
                             initial={0}
+                            className="px-4"
                         >
-                            <VStack>
+                            <VStack className="px-4">
                                 <ButtonTabs
                                     options={['买入/做多', '卖出/做空']}
                                     initial={buyAndSell}
@@ -956,9 +962,9 @@ export default function ContractPage() {
                                     {handleSelectNowPriceAndMarketPrice(0)}
                                 </TopTabs>
                             </VStack>
-                            <Text>详情</Text>
-                            <Text>摘要</Text>
-                            <Text>关于</Text>
+                            <Stonk100Details handleTradePress={handleTradePress} />
+                            <Stonk100Abstract handleTradePress={handleTradePress} />
+                            <Stonk100About handleTradePress={handleTradePress} />
                         </TopTabs>
                     </View>
                     <Text className="px-4">合约</Text>

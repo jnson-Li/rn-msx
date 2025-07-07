@@ -8,6 +8,7 @@ const colorMap = {
     black: '--color-text',
     grey: '--color-text-subtle',
     weak: '--color-text-weak',
+    primary: '--color-text-primary',
     disable: '--color-background-primary100',
 }
 const fontSizeMap = { sm: '12px', md: '14px', lg: '16px' }
