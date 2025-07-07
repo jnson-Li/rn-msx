@@ -20,18 +20,11 @@ import { setTheme, setLanguage } from '@/store/slices/userslices'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import TouchableSwitch from '@/components/TouchableSwitch'
-import { transact, Web3MobileWallet } from '@solana-mobile/mobile-wallet-adapter-protocol-web3js'
 import * as Linking from 'expo-linking'
 import fav from '../../../assets/icon.png'
 
 const address = '0x123...abc'
 const message = '请签名登录'
-
-export const APP_IDENTITY = {
-    name: 'mystks',
-    uri: 'https://mystonks.org',
-    icon: fav, // Full path resolves to https://yourdapp.com/favicon.ico
-}
 
 const languageList = [
     {
@@ -81,23 +74,11 @@ const HomeDrawer = () => {
     }
 
     const connectWellet = async () => {
-        // const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
-        //     message
-        // }&address=${address}`
+        const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
+            message
+        }&address=${address}`
 
-        // Linking.openURL(deepLink)
-        const authorizationResult = await transact(async (wallet) => {
-            const authorizationResult = await wallet.authorize({
-                cluster: 'solana:devnet',
-                identity: APP_IDENTITY,
-            })
-
-            /* After approval, signing requests are available in the session. */
-
-            return authorizationResult
-        })
-
-        console.log('Connected to: ' + authorizationResult.accounts[0].address)
+        Linking.openURL(deepLink)
     }
 
     const handlePressOpen = () => {

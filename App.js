@@ -11,27 +11,6 @@ import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 import WalletConnectProvider from '@/components/WalletConnectProvider'
-// index.js
-import { getRandomValues as expoCryptoGetRandomValues } from 'expo-crypto'
-import { Buffer } from 'buffer'
-global.Buffer = Buffer
-
-// getRandomValues polyfill
-class Crypto {
-    getRandomValues = expoCryptoGetRandomValues
-}
-
-const webCrypto = typeof crypto !== 'undefined' ? crypto : new Crypto()
-
-;(() => {
-    if (typeof crypto === 'undefined') {
-        Object.defineProperty(window, 'crypto', {
-            configurable: true,
-            enumerable: true,
-            get: () => webCrypto,
-        })
-    }
-})()
 
 export default function App() {
     return (
