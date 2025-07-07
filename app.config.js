@@ -39,6 +39,7 @@ export default ({ config }) => ({
     plugins: [
         [
             'expo-dev-client',
+            'expo-web-browser',
             {
                 addGeneratedScheme: !!IS_DEV,
             },
