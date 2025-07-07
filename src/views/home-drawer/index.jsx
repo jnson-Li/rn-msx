@@ -20,6 +20,19 @@ import { setTheme, setLanguage } from '@/store/slices/userslices'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import TouchableSwitch from '@/components/TouchableSwitch'
+import { transact, Web3MobileWallet } from '@solana-mobile/mobile-wallet-adapter-protocol-web3js'
+import * as Linking from 'expo-linking'
+import fav from '../../../assets/icon.png'
+
+const address = '0x123...abc'
+const message = '请签名登录'
+
+export const APP_IDENTITY = {
+    name: 'mystks',
+    uri: 'https://mystonks.org',
+    icon: fav, // Full path resolves to https://yourdapp.com/favicon.ico
+}
+
 const languageList = [
     {
         id: 'zh',
@@ -65,6 +78,26 @@ const HomeDrawer = () => {
             dispatch(setTheme('light'))
             setThemeType(false)
         }
+    }
+
+    const connectWellet = async () => {
+        // const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
+        //     message
+        // }&address=${address}`
+
+        // Linking.openURL(deepLink)
+        const authorizationResult = await transact(async (wallet) => {
+            const authorizationResult = await wallet.authorize({
+                cluster: 'solana:devnet',
+                identity: APP_IDENTITY,
+            })
+
+            /* After approval, signing requests are available in the session. */
+
+            return authorizationResult
+        })
+
+        console.log('Connected to: ' + authorizationResult.accounts[0].address)
     }
 
     const handlePressOpen = () => {
@@ -128,7 +161,8 @@ const HomeDrawer = () => {
                     className="w-full h-12 rounded-full px-4 bg-[--color-text] items-center justify-center "
                     onPress={() => {
                         // open({ view: 'Account' })
-                        open({ view: 'Connect' })
+                        // open({ view: 'Connect' })
+                        connectWellet()
                     }}
                 >
                     <Text className="text-[--color-text-high] text-lg">连接钱包</Text>

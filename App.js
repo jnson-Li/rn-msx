@@ -11,7 +11,28 @@ import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 import WalletConnectProvider from '@/components/WalletConnectProvider'
-import KeyboardAvoidingComponent from '@/components/KeyboardAvoidingComponent'
+// index.js
+import { getRandomValues as expoCryptoGetRandomValues } from 'expo-crypto'
+import { Buffer } from 'buffer'
+global.Buffer = Buffer
+
+// getRandomValues polyfill
+class Crypto {
+    getRandomValues = expoCryptoGetRandomValues
+}
+
+const webCrypto = typeof crypto !== 'undefined' ? crypto : new Crypto()
+
+;(() => {
+    if (typeof crypto === 'undefined') {
+        Object.defineProperty(window, 'crypto', {
+            configurable: true,
+            enumerable: true,
+            get: () => webCrypto,
+        })
+    }
+})()
+
 export default function App() {
     return (
         <Provider store={appStore}>
@@ -20,9 +41,7 @@ export default function App() {
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
                             <SplashScreenPage>
-                                {/* <KeyboardAvoidingComponent> */}
                                 <RootRouter />
-                                {/* </KeyboardAvoidingComponent> */}
                             </SplashScreenPage>
                         </GluestackUIProvider>
                     </GestureHandlerRootView>

@@ -12,7 +12,6 @@
             "distribution": "internal",
             "ios": {
                 "buildConfiguration": "Debug",
-                "scheme": "mystks-dev",
                 "simulator": true
             },
             "android": {

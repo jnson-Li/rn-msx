@@ -240,12 +240,12 @@ export default function ContractPage() {
                                         <View className="w-full px-4">
                                             <StepSelector
                                                 steps={['1%', '25%', '50%', '75%', '100%']}
-                                                // onStepChange={(index) =>
-                                                //     console.log('Selected step:', index)
-                                                // }
-                                                // onValueChange={(value) =>
-                                                //     console.log('Selected value:', value)
-                                                // }
+                                                onStepChange={(index) =>
+                                                    console.log('Selected step:', index)
+                                                }
+                                                onValueChange={(value) =>
+                                                    console.log('Selected value:', value)
+                                                }
                                             />
                                         </View>
                                         {/**** 是否到交易时间 1751423677919  targetTime */}
