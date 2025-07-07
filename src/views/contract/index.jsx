@@ -36,6 +36,7 @@ export default function ContractPage() {
     const [buyAndSell, setBuyAndSell] = useState(0) // 0 买入 1 卖出
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格
     const [stopLossNumber, setStopLossNumber] = useState('') // 止损价格
+    const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
     const handlePressOpen = () => {
         bottomCardRef.current?.open()
     }
@@ -83,20 +84,90 @@ export default function ContractPage() {
                                 买入/做多
                             </Text>
                         </Pressable> */}
-                        <Button
-                            title={buyAndSell === 0 ? '买入/做多' : '卖出/做空'}
-                            type={buyAndSell === 0 ? 'green' : 'red'}
-                            isRounded
-                            fontColor="--color-text-white"
-                            onPress={() => {
-                                if (buyAndSell === 0) {
-                                    closeThePositionBuyRef.current?.open()
-                                }
-                                if (buyAndSell === 1) {
-                                    closeThePositionSellRef.current?.open()
-                                }
-                            }}
-                        ></Button>
+                        {currencyTypeNumber > walletBalance && (
+                            <View className="mb-3">
+                                <VStack className="flex-row mb-3 pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]  gap-[8px]">
+                                    <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
+                                        <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
+                                            !
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[--color-text-weak] leading-[16px] text-[14px] font-[500]">
+                                        你没有足够多的{currencyTypeSelect.label}
+                                    </Text>
+                                </VStack>
+                                <Button
+                                    title={`${currencyTypeSelect.label}余额不足`}
+                                    type="disable"
+                                    isRounded
+                                    fontColor="--color-text-subtle-weak"
+                                    isDisabled
+                                ></Button>
+                            </View>
+                        )}
+                        {walletBalance > 0 && walletBalance >= currencyTypeNumber && (
+                            <>
+                                <Button
+                                    title={buyAndSell === 0 ? '买入/做多' : '卖出/做空'}
+                                    type={buyAndSell === 0 ? 'green' : 'red'}
+                                    isRounded
+                                    fontColor="--color-text-white"
+                                    onPress={() => {
+                                        if (buyAndSell === 0) {
+                                            closeThePositionBuyRef.current?.open()
+                                        }
+                                        if (buyAndSell === 1) {
+                                            closeThePositionSellRef.current?.open()
+                                        }
+                                    }}
+                                ></Button>
+                            </>
+                        )}
+
+                        <View className="py-4">
+                            <SettingRow
+                                leftContent={{
+                                    value: '开仓价格',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '151.12 USD',
+                                    size: 'sm',
+                                    weight: 'bold',
+                                }}
+                                // className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '预估强平价格',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '121.12 USD',
+                                    size: 'sm',
+                                    weight: 'bold',
+                                }}
+                                className="py-3"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '保证金',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '8319 USD',
+                                    size: 'sm',
+                                    weight: 'bold',
+                                }}
+                                // className="py-2"
+                            />
+                        </View>
+                        <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
+                            金额均基于当前市场状况估算
+                        </Text>
                     </View>
                 </>
             )
@@ -160,6 +231,643 @@ export default function ContractPage() {
                 </View>
             </>
         )
+    }
+
+    const handleSelectNowPriceAndMarketPrice = (index) => {
+        if (index === 0) {
+            return (
+                <VStack>
+                    <Text className="text-[--color-text-primary] text-[14px] font-[500]">
+                        价格 (USD)
+                    </Text>
+                    <VStack space="md" className="flex-row justify-between pt-3">
+                        <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
+                            <Input
+                                variant="outline"
+                                isDisabled={false}
+                                isInvalid={false}
+                                isReadOnly={false}
+                                className="w-full border-0 h-[25px] ml-[-10px] flex-1"
+                            >
+                                <InputField
+                                    placeholder="价格"
+                                    keyboardType="numeric"
+                                    maxLength={11}
+                                    // value={''}
+                                    placeholderTextColor="#afafaf"
+                                    onChangeText={(text) => {}}
+                                    className="text-[--color-text]"
+                                />
+                            </Input>
+                        </View>
+                        <View className="bg-[--color-background-primary100]  rounded-[6]">
+                            <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
+                                最新
+                            </Text>
+                        </View>
+                    </VStack>
+                    <HStack className="justify-between pt-5 pb-3">
+                        <Text className="text-[--color-text-subtle] text-[12px]">
+                            数量 {`(${currencyTypeSelect.label})`}
+                        </Text>
+                        <VStack className="flex-row items-center">
+                            <Icon size={12} color="--color-text" icon="&#xe653;" />
+                            <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
+                                {walletBalance} USD
+                            </Text>
+                        </VStack>
+                    </HStack>
+                    <VStack>
+                        <View className="bg-[--color-background-primary100] flex-col  py-[12px] px-[16px] rounded-[6]">
+                            <View className="flex-row items-center justify-between ">
+                                <Input
+                                    variant="outline"
+                                    isDisabled={false}
+                                    isInvalid={false}
+                                    isReadOnly={false}
+                                    className="w-full border-0 ml-[-10px] h-[25px] flex-1"
+                                >
+                                    <InputField
+                                        placeholder="数量"
+                                        keyboardType="numeric"
+                                        maxLength={11}
+                                        // value={''}
+                                        placeholderTextColor="#afafaf"
+                                        placeholderStyle={{
+                                            color: 'red',
+                                        }}
+                                        onChangeText={(text) => {
+                                            setCurrencyTypeNumber(text)
+                                        }}
+                                        className="text-[--color-text] text-[14px] font-[500]"
+                                    />
+                                </Input>
+                                <DropdownMenu
+                                    trigger={({ ...props }) => (
+                                        <Pressable {...props}>
+                                            <View className="flex-row gap-[4px] items-center">
+                                                <Text className="text-[--color-text]  text-[14px] font-[500]">
+                                                    {currencyTypeSelect.label}
+                                                </Text>
+                                                <Icon
+                                                    size={16}
+                                                    color="--color-text"
+                                                    icon="&#xe638;"
+                                                />
+                                            </View>
+                                        </Pressable>
+                                    )}
+                                    placement="bottom"
+                                    className="bg-[--bg-color]"
+                                    options={currencyTypeOptions}
+                                    // defaultSelectedKey="AAPLE.D"
+                                    onSelect={(key, opction) => {
+                                        setCurrencyTypeSelect(opction)
+                                        // console.log('选中:', key, opction)
+                                    }}
+                                />
+                            </View>
+                            {currencyTypeNumber && (
+                                <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
+                                    ${currencyTypeNumber}
+                                </Text>
+                            )}
+                        </View>
+                    </VStack>
+                    <View className="w-full px-4">
+                        <StepSelector
+                            steps={['1%', '25%', '50%', '75%', '100%']}
+                            onStepChange={(index) => console.log('Selected step:', index)}
+                            onValueChange={(value) => console.log('Selected value:', value)}
+                        />
+                    </View>
+                    {/**** 是否到交易时间 1751423677919  targetTime */}
+                    {isTradeTime(1751423677919)}
+                    <TopTabs
+                        tabs={['我的持仓', '当前委托', '历史成交', '合约资产']}
+                        topTabsText="text-[14px]"
+                    >
+                        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
+                            <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                    <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                        多
+                                    </Text>
+                                </View>
+                                <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                    AAPLE.DUSD
+                                </Text>
+                                <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                    永续
+                                </Text>
+                                <Text className="text-[--color-text-up] text-[14px] font-[500] ">
+                                    全仓3x
+                                </Text>
+                            </View>
+                            <SettingRow
+                                leftContent={{
+                                    value: '未实现盈亏',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '回报率',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '-0.15',
+                                    color: 'green',
+                                    fontSize: 'lg',
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: '-8.91%',
+                                    color: 'green',
+                                    fontSize: 'lg',
+                                    weight: 'bold',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '持仓数量 (AAPLE)',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '保证金',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '348.38',
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: '0.1289',
+                                    weight: 'bold',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '开仓价格',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '保证金比率',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '0.1289',
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: '0.01%',
+                                    color: 'green',
+                                    weight: 'bold',
+                                }}
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: '标记价格',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: '强平价格',
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+
+                            <SettingRow
+                                leftContent={{
+                                    value: '0.80000',
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: '121.929',
+                                    weight: 'bold',
+                                }}
+                                className="py-1"
+                            />
+                            <HStack className="items-center justify-between pt-2">
+                                <Pressable
+                                    onPress={() => stopProfitRef.current?.open()}
+                                    className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                                >
+                                    <Text className="text-[--color-text] text-center text-[14px]">
+                                        止盈止损
+                                    </Text>
+                                </Pressable>
+                                <Pressable
+                                    onPress={() => closeThePositionRef.current?.open()}
+                                    className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                                >
+                                    <Text className="text-[--color-text] text-center text-[14px]">
+                                        平仓
+                                    </Text>
+                                </Pressable>
+                            </HStack>
+                        </View>
+                        <View>
+                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
+                                <View className="flex-row items-center justify-between">
+                                    <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                                开多
+                                            </Text>
+                                        </View>
+                                        <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                            AAPLE.DUSD
+                                        </Text>
+                                        <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                            永续
+                                        </Text>
+                                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
+                                            全仓3x
+                                        </Text>
+                                    </View>
+                                    <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
+                                        <Text className="text-[--color-text] text-[14px] font-[500] text-center">
+                                            撤单
+                                        </Text>
+                                    </View>
+                                </View>
+                                <SettingRow
+                                    leftContent={{
+                                        value: '价格',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: '500',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: '500',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '成交数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '1281',
+                                        color: 'green',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '类型',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '现价委托',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '时间',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '02-16 15:15:22',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                            </View>
+                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+                                <View className="flex-row items-center justify-between">
+                                    <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]">
+                                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                                开多
+                                            </Text>
+                                        </View>
+                                        <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                            AAPLE.DUSD
+                                        </Text>
+                                        <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                            永续
+                                        </Text>
+                                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
+                                            全仓3x
+                                        </Text>
+                                    </View>
+                                    <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
+                                        <Text className="text-[--color-text] text-[14px] font-[500] text-center">
+                                            撤单
+                                        </Text>
+                                    </View>
+                                </View>
+                                <SettingRow
+                                    leftContent={{
+                                        value: '价格',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: '500',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: '500',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '成交数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '1281',
+                                        color: 'green',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '类型',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '现价委托',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '时间',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '02-16 15:15:22',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                            </View>
+                        </View>
+
+                        <View>
+                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
+                                <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                            开多
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                        AAPLE.DUSD
+                                    </Text>
+                                    <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                        永续
+                                    </Text>
+                                    <Text className="text-[--color-text-up] text-[14px] font-[500] ">
+                                        全仓3x
+                                    </Text>
+                                </View>
+                                <SettingRow
+                                    leftContent={{
+                                        value: '成交均价',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '手续费',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '1281',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '已实现盈亏',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '-3.94 USD',
+                                        color: 'red',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '时间',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '02-16 15:15:22',
+                                        color: 'weak',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                            </View>
+                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+                                <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]">
+                                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                            开多
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                        AAPLE.DUSD
+                                    </Text>
+                                    <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                        永续
+                                    </Text>
+                                    <Text className="text-[--color-text-up] text-[14px] font-[500] ">
+                                        全仓3x
+                                    </Text>
+                                </View>
+                                <SettingRow
+                                    leftContent={{
+                                        value: '成交均价',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '数量 (AAPLE)',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '121.929',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '手续费',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '1281',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '已实现盈亏',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '-3.94 USD',
+                                        color: 'red',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '时间',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '02-16 15:15:22',
+                                        color: 'weak',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                            </View>
+                        </View>
+                        <View>
+                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+                                <SettingRow
+                                    leftContent={{
+                                        value: '钱包余额',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '229.38 USD',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '合约资产估值',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '21829.38 USD',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: '未实现盈亏',
+                                        color: 'weak',
+                                    }}
+                                    rightContent={{
+                                        value: '0.38 USD',
+                                        size: 'sm',
+                                        weight: 'bold',
+                                    }}
+                                    className="py-1"
+                                />
+                            </View>
+                        </View>
+                    </TopTabs>
+                </VStack>
+            )
+        }
+        if (index === 1) {
+            return <Text className="text-[--color-text] text-center">详情</Text>
+        }
     }
     return (
         <>
@@ -240,650 +948,12 @@ export default function ContractPage() {
                                         </View>
                                     }
                                     initial={0}
+                                    onChange={(index) => {
+                                        console.log('index', index)
+                                    }}
                                 >
-                                    <VStack>
-                                        <Text className="text-[--color-text-primary] text-[14px] font-[500]">
-                                            价格 (USD)
-                                        </Text>
-                                        <VStack
-                                            space="md"
-                                            className="flex-row justify-between pt-3"
-                                        >
-                                            <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
-                                                <Input
-                                                    variant="outline"
-                                                    isDisabled={false}
-                                                    isInvalid={false}
-                                                    isReadOnly={false}
-                                                    className="w-full border-0 h-[25px] ml-[-10px] flex-1"
-                                                >
-                                                    <InputField
-                                                        placeholder="价格"
-                                                        keyboardType="numeric"
-                                                        maxLength={11}
-                                                        // value={''}
-                                                        placeholderTextColor="#afafaf"
-                                                        onChangeText={(text) => {}}
-                                                        className="text-[--color-text]"
-                                                    />
-                                                </Input>
-                                            </View>
-                                            <View className="bg-[--color-background-primary100]  rounded-[6]">
-                                                <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                                                    最新
-                                                </Text>
-                                            </View>
-                                        </VStack>
-                                        <HStack className="justify-between pt-5 pb-3">
-                                            <Text className="text-[--color-text-subtle] text-[12px]">
-                                                数量 (AAPLE.D)
-                                            </Text>
-                                            <VStack className="flex-row items-center">
-                                                <Icon
-                                                    size={12}
-                                                    color="--color-text"
-                                                    icon="&#xe653;"
-                                                />
-                                                <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
-                                                    0 USD
-                                                </Text>
-                                            </VStack>
-                                        </HStack>
-                                        <VStack>
-                                            <View className="bg-[--color-background-primary100] flex-col  py-[12px] px-[16px] rounded-[6]">
-                                                <View className="flex-row items-center justify-between ">
-                                                    <Input
-                                                        variant="outline"
-                                                        isDisabled={false}
-                                                        isInvalid={false}
-                                                        isReadOnly={false}
-                                                        className="w-full border-0 ml-[-10px] h-[25px] flex-1"
-                                                    >
-                                                        <InputField
-                                                            placeholder="数量"
-                                                            keyboardType="numeric"
-                                                            maxLength={11}
-                                                            // value={''}
-                                                            placeholderTextColor="#afafaf"
-                                                            placeholderStyle={{
-                                                                color: 'red',
-                                                            }}
-                                                            onChangeText={(text) => {
-                                                                setCurrencyTypeNumber(text)
-                                                            }}
-                                                            className="text-[--color-text] text-[14px] font-[500]"
-                                                        />
-                                                    </Input>
-                                                    <DropdownMenu
-                                                        trigger={({ ...props }) => (
-                                                            <Pressable {...props}>
-                                                                <View className="flex-row gap-[4px] items-center">
-                                                                    <Text className="text-[--color-text]  text-[14px] font-[500]">
-                                                                        {currencyTypeSelect.label}
-                                                                    </Text>
-                                                                    <Icon
-                                                                        size={16}
-                                                                        color="--color-text"
-                                                                        icon="&#xe638;"
-                                                                    />
-                                                                </View>
-                                                            </Pressable>
-                                                        )}
-                                                        placement="bottom"
-                                                        className="bg-[--bg-color]"
-                                                        options={currencyTypeOptions}
-                                                        // defaultSelectedKey="AAPLE.D"
-                                                        onSelect={(key, opction) => {
-                                                            setCurrencyTypeSelect(opction)
-                                                            // console.log('选中:', key, opction)
-                                                        }}
-                                                    />
-                                                </View>
-                                                {currencyTypeNumber && (
-                                                    <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
-                                                        ${currencyTypeNumber}
-                                                    </Text>
-                                                )}
-                                            </View>
-                                        </VStack>
-                                        <View className="w-full px-4">
-                                            <StepSelector
-                                                steps={['1%', '25%', '50%', '75%', '100%']}
-                                                onStepChange={(index) =>
-                                                    console.log('Selected step:', index)
-                                                }
-                                                onValueChange={(value) =>
-                                                    console.log('Selected value:', value)
-                                                }
-                                            />
-                                        </View>
-                                        {/**** 是否到交易时间 1751423677919  targetTime */}
-                                        {isTradeTime(1751423677919)}
-                                        <TopTabs
-                                            tabs={['我的持仓', '当前委托', '历史成交', '合约资产']}
-                                            topTabsText="text-[14px]"
-                                        >
-                                            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
-                                                <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                                                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                                            多
-                                                        </Text>
-                                                    </View>
-                                                    <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                                        AAPLE.DUSD
-                                                    </Text>
-                                                    <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                                        永续
-                                                    </Text>
-                                                    <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                                        全仓3x
-                                                    </Text>
-                                                </View>
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '未实现盈亏',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '回报率',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '-0.15',
-                                                        color: 'green',
-                                                        fontSize: 'lg',
-                                                        weight: 'bold',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '-8.91%',
-                                                        color: 'green',
-                                                        fontSize: 'lg',
-                                                        weight: 'bold',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '持仓数量 (AAPLE)',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '保证金',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '348.38',
-                                                        weight: 'bold',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '0.1289',
-                                                        weight: 'bold',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '开仓价格',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '保证金比率',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '0.1289',
-                                                        weight: 'bold',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '0.01%',
-                                                        color: 'green',
-                                                        weight: 'bold',
-                                                    }}
-                                                />
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '标记价格',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '强平价格',
-                                                        color: 'grey',
-                                                        size: 'sm',
-                                                    }}
-                                                    className="py-1"
-                                                />
-
-                                                <SettingRow
-                                                    leftContent={{
-                                                        value: '0.80000',
-                                                        weight: 'bold',
-                                                    }}
-                                                    rightContent={{
-                                                        value: '121.929',
-                                                        weight: 'bold',
-                                                    }}
-                                                    className="py-1"
-                                                />
-                                                <HStack className="items-center justify-between pt-2">
-                                                    <Pressable
-                                                        onPress={() =>
-                                                            stopProfitRef.current?.open()
-                                                        }
-                                                        className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                                                    >
-                                                        <Text className="text-[--color-text] text-center text-[14px]">
-                                                            止盈止损
-                                                        </Text>
-                                                    </Pressable>
-                                                    <Pressable
-                                                        onPress={() =>
-                                                            closeThePositionRef.current?.open()
-                                                        }
-                                                        className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                                                    >
-                                                        <Text className="text-[--color-text] text-center text-[14px]">
-                                                            平仓
-                                                        </Text>
-                                                    </Pressable>
-                                                </HStack>
-                                            </View>
-                                            <View>
-                                                <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
-                                                    <View className="flex-row items-center justify-between">
-                                                        <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                                                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                                                    开多
-                                                                </Text>
-                                                            </View>
-                                                            <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                                                AAPLE.DUSD
-                                                            </Text>
-                                                            <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                                                永续
-                                                            </Text>
-                                                            <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                                                全仓3x
-                                                            </Text>
-                                                        </View>
-                                                        <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
-                                                            <Text className="text-[--color-text] text-[14px] font-[500] text-center">
-                                                                撤单
-                                                            </Text>
-                                                        </View>
-                                                    </View>
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '价格',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: '500',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: '500',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '成交数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '1281',
-                                                            color: 'green',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '类型',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '现价委托',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '时间',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '02-16 15:15:22',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                </View>
-                                                <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
-                                                    <View className="flex-row items-center justify-between">
-                                                        <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                                            <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]">
-                                                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                                                    开多
-                                                                </Text>
-                                                            </View>
-                                                            <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                                                AAPLE.DUSD
-                                                            </Text>
-                                                            <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                                                永续
-                                                            </Text>
-                                                            <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                                                全仓3x
-                                                            </Text>
-                                                        </View>
-                                                        <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
-                                                            <Text className="text-[--color-text] text-[14px] font-[500] text-center">
-                                                                撤单
-                                                            </Text>
-                                                        </View>
-                                                    </View>
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '价格',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: '500',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: '500',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '成交数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '1281',
-                                                            color: 'green',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '类型',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '现价委托',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '时间',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '02-16 15:15:22',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                </View>
-                                            </View>
-
-                                            <View>
-                                                <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
-                                                    <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                                                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                                                开多
-                                                            </Text>
-                                                        </View>
-                                                        <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                                            AAPLE.DUSD
-                                                        </Text>
-                                                        <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                                            永续
-                                                        </Text>
-                                                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                                            全仓3x
-                                                        </Text>
-                                                    </View>
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '成交均价',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '手续费',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '1281',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '已实现盈亏',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '-3.94 USD',
-                                                            color: 'red',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '时间',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '02-16 15:15:22',
-                                                            color: 'weak',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                </View>
-                                                <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
-                                                    <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]">
-                                                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                                                开多
-                                                            </Text>
-                                                        </View>
-                                                        <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                                            AAPLE.DUSD
-                                                        </Text>
-                                                        <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                                            永续
-                                                        </Text>
-                                                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                                            全仓3x
-                                                        </Text>
-                                                    </View>
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '成交均价',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '数量 (AAPLE)',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '121.929',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '手续费',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '1281',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '已实现盈亏',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '-3.94 USD',
-                                                            color: 'red',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '时间',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '02-16 15:15:22',
-                                                            color: 'weak',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                </View>
-                                            </View>
-                                            <View>
-                                                <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '钱包余额',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '229.38 USD',
-                                                            weight: 'bold',
-                                                            size: 'sm',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '合约资产估值',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '21829.38 USD',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                    <SettingRow
-                                                        leftContent={{
-                                                            value: '未实现盈亏',
-                                                            color: 'weak',
-                                                        }}
-                                                        rightContent={{
-                                                            value: '0.38 USD',
-                                                            size: 'sm',
-                                                            weight: 'bold',
-                                                        }}
-                                                        className="py-1"
-                                                    />
-                                                </View>
-                                            </View>
-                                        </TopTabs>
-                                    </VStack>
-                                    <Text>市价</Text>
+                                    {handleSelectNowPriceAndMarketPrice(0)}
+                                    {handleSelectNowPriceAndMarketPrice(0)}
                                 </TopTabs>
                             </VStack>
                             <Text>详情</Text>
@@ -925,6 +995,7 @@ export default function ContractPage() {
 
                             <InputField
                                 placeholder="按名字或代码搜索"
+                                placeholderTextColor="#afafaf"
                                 className="text-[--color-text-subtle-weak]"
                             />
                         </Input>

@@ -72,7 +72,7 @@ export default function DealPage() {
                             isReadOnly={false}
                             className="w-full border-0"
                         >
-                            <InputField placeholder="请输入数量" />
+                            <InputField placeholderTextColor="#afafaf" placeholder="请输入数量" />
                         </Input>
                     </HStack>
                     <HStack className="justify-between py-3">

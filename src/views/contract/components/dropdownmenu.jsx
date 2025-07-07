@@ -55,7 +55,7 @@ export default function DropdownMenu({
                               }
                             : item.style
                     }
-                    className={`${item.className} min-w-0`}
+                    className={`${item.className} min-w-0 justify-center`}
                     textValue={item.label}
                 >
                     <MenuItemLabel style={{ color: jsTheme[theme].colorText, ...item.labelStyle }}>
