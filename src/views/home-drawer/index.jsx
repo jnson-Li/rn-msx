@@ -20,8 +20,13 @@ import { setTheme, setLanguage } from '@/store/slices/userslices'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import TouchableSwitch from '@/components/TouchableSwitch'
+
 import * as Linking from 'expo-linking'
 import fav from '../../../assets/icon.png'
+import * as Google from 'expo-auth-session/providers/google'
+import * as WebBrowser from 'expo-web-browser'
+
+WebBrowser.maybeCompleteAuthSession()
 
 const address = '0x123...abc'
 const message = '请签名登录'
@@ -62,6 +67,28 @@ const HomeDrawer = () => {
     const language = useSelector((state) => state.user.language)
     const [currentLanguage, setCurrentLanguage] = useState(language || 'en')
     const [languageTitleText, setLanguageTitleText] = useState('')
+    const [request, response, promptAsync] = Google.useAuthRequest({
+        expoClientId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
+        iosClientId: '258581475589-jsiv3puctiif422md8h943uqg0ptkmf6.apps.googleusercontent.com',
+        androidClientId: 'YOUR_ANDROID_CLIENT_ID',
+        webClientId: '258581475589-mi4mn3fiamqb0dblgu6tlr9gp1ps6s73.apps.googleusercontent.com',
+    })
+
+    useEffect(() => {
+        if (response?.type === 'success') {
+            const { authentication } = response
+            // 使用 authentication.accessToken 获取用户信息
+            fetchUserInfo(authentication.accessToken)
+        }
+    }, [response])
+
+    const fetchUserInfo = async (token) => {
+        const response = await fetch('https://www.googleapis.com/userinfo/v2/me', {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+        const userInfo = await response.json()
+        console.log(userInfo)
+    }
 
     const onSwitchChange = () => {
         if (theme == 'light') {
@@ -139,11 +166,13 @@ const HomeDrawer = () => {
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
                 <TouchableOpacity
+                    disabled={!request}
                     className="w-full h-12 rounded-full px-4 bg-[--color-text] items-center justify-center "
                     onPress={() => {
                         // open({ view: 'Account' })
                         // open({ view: 'Connect' })
-                        connectWellet()
+                        // connectWellet()
+                        promptAsync()
                     }}
                 >
                     <Text className="text-[--color-text-high] text-lg">连接钱包</Text>

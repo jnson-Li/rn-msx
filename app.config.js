@@ -37,9 +37,9 @@ export default ({ config }) => ({
         package: getUniqueIdentifier(),
     },
     plugins: [
+        'expo-web-browser',
         [
             'expo-dev-client',
-            'expo-web-browser',
             {
                 addGeneratedScheme: !!IS_DEV,
             },
