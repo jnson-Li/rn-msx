@@ -1,0 +1,82 @@
+import service from '@/api/request.js'
+
+// 合约-股票-获取合约产品列表信息(分页)
+export const getStockContractProducts = (data) => {
+    return service({
+        url: '/api/v1/co/stock/product/page',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-创建订单
+export const createStockContractOrder = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/trade',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-取消订单
+export const cancelStockContractOrder = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/cancel',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-历史订单
+export const getStockContractHistoryOrders = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/hisPage',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-限价订单列表
+export const getStockContractLimitOrders = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/limit',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-股票合约持仓列表
+export const getStockContractPositions = (data) => {
+    return service({
+        url: '/api/v1/co/stock/pos/list',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-持仓设置止盈止损订单
+export const stockContractPositionProfitLoss = (data) => {
+    return service({
+        url: '/api/v1/co/stock/pos/setProfitLoss',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-用户获取币种配置
+export const getStockContractUserConfig = (data) => {
+    return service({
+        url: '/api/v1/co/stock/user/config',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-股票-用户更新杠杆
+export const updateStockContractUserLeverage = (data) => {
+    return service({
+        url: '/api/v1/co/stock/user/updateLeverage',
+        method: 'post',
+        data,
+    })
+}

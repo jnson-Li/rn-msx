@@ -1,28 +1,22 @@
-import {
-    View,
-    Text,
-    ScrollView,
-    Pressable,
-    TouchableOpacity,
-    KeyboardAvoidingView,
-} from 'react-native'
+import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import ButtonTabs from '@/components/ButtonTabs'
 import SettingRow from '@/components/SettingRow'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { use, useEffect, useMemo, useRef, useState } from 'react'
 import BottomCard from '@/components/BottomCard'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useCountDown } from '@/hooks/useCountDown'
 import { useTranslation } from 'react-i18next'
-import CrossChainBridge from '@/views/cross-chain-bridge'
 import Button from '@/views/contract/components/button'
 import DropdownMenu from '@/views/contract/components/dropdownmenu'
 import Stonk100Details from '@/views/contract/stonk100details'
 import Stonk100Abstract from '@/views/contract/stonk100abstract'
 import Stonk100About from '@/views/contract/stonk100about'
+import { getStockContractProducts, createStockContractOrder } from '@/api/contract.js'
+import ContractHeader from '@/views/contract/components/contractheader'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
@@ -39,28 +33,13 @@ export default function ContractPage() {
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格
     const [stopLossNumber, setStopLossNumber] = useState('') // 止损价格
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
-    const handlePressOpen = () => {
-        bottomCardRef.current?.open()
-    }
-    //选择合约种类
-    const contractList = Array.from({ length: 13 }, (_, index) => {
-        return {
-            id: index,
-            upLeftContent: 'AAPL.d' + index,
-            upRightContent: '$0.12566',
-            DownLeftContent: 'Apple Inc. - Dinari',
-            DownRightContent: -7.42 + 0.1 * index,
-        }
-    })
-    const [selectContractType, setSelectContractType] = useState(0)
-    const [currentContractType, setCurrentContractType] = useState(contractList[0])
-
-    useEffect(() => {
-        setCurrentContractType(contractList[selectContractType])
-    }, [selectContractType])
-
     const [closeThePositionNumber, setCloseThePositionNumber] = useState('')
-
+    //选择合约种类
+    const [contractList, setContractList] = useState([])
+    //搜索合约列表
+    const [searchContract, setSearchContract] = useState('')
+    const [selectContractType, setSelectContractType] = useState(0)
+    const [currentContractType, setCurrentContractType] = useState(null)
     const currencyTypeOptions = [
         { key: 'AAPLE.D', label: 'AAPLE.D' },
         { key: 'USDT', label: 'USDT' },
@@ -74,6 +53,36 @@ export default function ContractPage() {
     const [currencyTypeNumber, setCurrencyTypeNumber] = useState('')
     // 委托类型
     const [entrustType, setEntrustType] = useState(options[0])
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                let params = {
+                    page: 1,
+                    pageSize: 200,
+                }
+                if (searchContract) {
+                    params = {
+                        ...params,
+                        search: searchContract,
+                    }
+                }
+                const res = await getStockContractProducts(params)
+                setContractList(res.list)
+                if (res.list.length > 0) {
+                    setCurrentContractType(res.list[0])
+                }
+            } catch (e) {
+                console.warn(e)
+            }
+        }
+        fetchData()
+    }, [searchContract])
+
+    useEffect(() => {
+        setCurrentContractType(contractList[selectContractType])
+    }, [selectContractType])
+
     // 是否到交易时间
     const isTradeTime = (time) => {
         // if (Date.now() > time)
@@ -878,55 +887,16 @@ export default function ContractPage() {
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <TopTabs
-                    tabs={[
-                        t('swaptrade_order_swap_trade_type_bridge'),
-                        'STONKS100合约',
-                        '代币合约',
-                    ]}
+                    tabs={['STONKS100合约', '代币合约']}
                     topTabsText="text-[18px]"
                     className="w-full px-4"
                     initial={0}
                 >
-                    <CrossChainBridge />
                     <View className="flex-1 ">
-                        <HStack className="items-center justify-between px-4 pb-4">
-                            <HStack className="items-center justify-between ">
-                                <Pressable onPress={handlePressOpen} className="pr-2 ">
-                                    <Icon size={24} color="--color-text" icon="&#xe605;" />
-                                </Pressable>
-
-                                <View>
-                                    <View className="flex-row items-center">
-                                        <Text className="text-[20px] font-bold text-[--color-text] px-2">
-                                            {currentContractType.upLeftContent}
-                                        </Text>
-                                    </View>
-                                    <View className="flex-row items-center">
-                                        <Text className="px-2 text-[--color-text]">
-                                            {currentContractType.DownLeftContent}
-                                        </Text>
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                useCopyToClipboard(
-                                                    currentContractType.DownLeftContent,
-                                                )
-                                            }}
-                                        >
-                                            <Icon size={16} color="--color-text" icon="&#xe624;" />
-                                        </TouchableOpacity>
-                                    </View>
-                                </View>
-                            </HStack>
-
-                            <VStack className="items-end">
-                                <Text className="text-[--color-text] text-[14px]">
-                                    {currentContractType.upRightContent}
-                                </Text>
-                                <Text className="text-[--color-text-down] text-[12px]">
-                                    {currentContractType.DownRightContent}
-                                </Text>
-                            </VStack>
-                        </HStack>
+                        <ContractHeader
+                            currentContractType={currentContractType}
+                            onPressOpen={() => bottomCardRef.current?.open()}
+                        />
                         <TopTabs
                             tabs={['合约交易', '详情', '摘要', '关于']}
                             shouldAnimate={true}
@@ -970,6 +940,7 @@ export default function ContractPage() {
                     <Text className="px-4">合约</Text>
                 </TopTabs>
             </ScrollView>
+
             <BottomCard ref={bottomCardRef} snapPoints={['90%']}>
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
@@ -1000,6 +971,10 @@ export default function ContractPage() {
                             <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
 
                             <InputField
+                                value={searchContract}
+                                onChangeText={(text) => {
+                                    setSearchContract(text)
+                                }}
                                 placeholder="按名字或代码搜索"
                                 placeholderTextColor="#afafaf"
                                 className="text-[--color-text-subtle-weak]"
@@ -1009,39 +984,40 @@ export default function ContractPage() {
                     <Text className="mt-[20px] mb-[8px] text-[--color-text] text-[12px] font-[500]">
                         选择合约种类
                     </Text>
-                    {contractList.map((item, index) => {
-                        return (
-                            <Pressable
-                                key={index.toString()}
-                                onPress={() => {
-                                    setSelectContractType(index)
-                                    bottomCardRef.current?.close()
-                                }}
-                                className={`py-2.5 px-2 bg-[${index === selectContractType ? '--color-background-primary50' : ''}] ${index === selectContractType ? 'rounded-[8px]' : ''}`}
-                            >
-                                <SettingRow
-                                    leftContent={{
-                                        value: item.upLeftContent,
-                                        weight: 'bold',
+                    {Array.isArray(contractList) &&
+                        contractList.map((item, index) => {
+                            return (
+                                <Pressable
+                                    key={index.toString()}
+                                    onPress={() => {
+                                        setSelectContractType(index)
+                                        bottomCardRef.current?.close()
                                     }}
-                                    rightContent={{
-                                        value: item.upRightContent,
-                                        weight: 'bold',
-                                    }}
-                                />
-                                <SettingRow
-                                    leftContent={{
-                                        value: item.DownLeftContent,
-                                        color: 'grey',
-                                    }}
-                                    rightContent={{
-                                        value: item.DownRightContent,
-                                        color: 'red',
-                                    }}
-                                />
-                            </Pressable>
-                        )
-                    })}
+                                    className={`py-2.5 px-2 bg-[${index === selectContractType ? '--color-background-primary50' : ''}] ${index === selectContractType ? 'rounded-[8px]' : ''}`}
+                                >
+                                    <SettingRow
+                                        leftContent={{
+                                            value: item.symbol,
+                                            weight: 'bold',
+                                        }}
+                                        rightContent={{
+                                            value: '$' + item.price,
+                                            weight: 'bold',
+                                        }}
+                                    />
+                                    <SettingRow
+                                        leftContent={{
+                                            value: item.name,
+                                            color: 'grey',
+                                        }}
+                                        rightContent={{
+                                            value: item.upDownsScope,
+                                            color: 'red',
+                                        }}
+                                    />
+                                </Pressable>
+                            )
+                        })}
                 </View>
             </BottomCard>
 

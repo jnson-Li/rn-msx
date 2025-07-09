@@ -2,11 +2,11 @@ import { View, Text, Image, Pressable, ScrollView } from 'react-native'
 import { useState, useRef, useEffect } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
+import CrossChainBridge from '@/views/cross-chain-bridge'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import SOL from '@/assets/images/chain-logo/SOL.png'
-
 export default function DealPage() {
     const { t, i18n } = useTranslation()
     const tabs = [t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]
@@ -18,6 +18,7 @@ export default function DealPage() {
                 className="w-full px-4"
                 initial={0}
             >
+                <CrossChainBridge />
                 <View className="flex-1 px-4">
                     <HStack className="items-center justify-between">
                         <HStack space="md" className="items-center justify-between">
@@ -193,8 +194,6 @@ export default function DealPage() {
                         <Text>我的仓位</Text>
                     </TopTabs>
                 </View>
-
-                <Text className="px-4">现货</Text>
                 <Text className="px-4">STONKS100</Text>
             </TopTabs>
         </ScrollView>

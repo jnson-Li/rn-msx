@@ -52,15 +52,15 @@ export default function Main({ navigation }) {
     const fetchData = async () => {
         const result = await getMarketList()
         // console.log('result', result.data)
-        setTokenList(result.data)
-        dispatch(setTokenListStore(result.data))
+        setTokenList(result)
+        dispatch(setTokenListStore(result))
     }
     const queryUsStocksList = async (data) => {
         // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
         let res = await Get(`/api/v1/stockhome/home/1/10`)
         // console.log('[ res ] >', res.data)
-        setStonksList(res.data.data)
-        dispatch(setStonkListStore(res.data.data))
+        setStonksList(res.data)
+        dispatch(setStonkListStore(res.data))
     }
     const tabs = [
         t('swaptrade_market_item_favorites'),
