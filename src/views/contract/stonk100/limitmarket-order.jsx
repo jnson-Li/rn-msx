@@ -1,0 +1,231 @@
+import { View, Text, Pressable } from 'react-native'
+import { HStack, VStack, Input, InputField } from '@/components/ui'
+import TopTabs from '@/components/Toptabs'
+import StepSelector from '@/components/StepSelector'
+import Icon from '@/components/Icon'
+import React, { use, useEffect, useMemo, useRef, useState } from 'react'
+import DropdownMenu from '@/views/contract/components/dropdownmenu'
+import MyPosition from '@/views/contract/stonk100/myposition'
+import CurrentCommission from '@/views/contract/stonk100/current-commission'
+import HistoryTrade from '@/views/contract/stonk100/history-trade'
+import ContractAsset from '@/views/contract/stonk100/contract-asset'
+import Button from '@/views/contract/components/button'
+import SettingRow from '@/components/SettingRow'
+export default function LimitMarketOrder({
+    stopProfitRef,
+    closeThePositionRef,
+    closeThePositionBuyRef,
+    closeThePositionSellRef,
+    buyAndSell,
+    orderType = 'limit',
+}) {
+    const currencyTypeOptions = [
+        { key: 'AAPLE.D', label: 'AAPLE.D' },
+        { key: 'USDT', label: 'USDT' },
+    ]
+    // 切换币种
+    const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
+    const [currencyTypeNumber, setCurrencyTypeNumber] = useState('')
+    const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
+    return (
+        <VStack>
+            <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
+            <VStack space="md" className="flex-row justify-between pt-3">
+                <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
+                    <Input
+                        variant="outline"
+                        isDisabled={false}
+                        isInvalid={false}
+                        isReadOnly={false}
+                        className="w-full border-0 h-[25px] ml-[-10px] flex-1"
+                    >
+                        <InputField
+                            placeholder="价格"
+                            keyboardType="numeric"
+                            maxLength={11}
+                            // value={''}
+                            placeholderTextColor="#afafaf"
+                            onChangeText={(text) => {}}
+                            className="text-[--color-text]"
+                        />
+                    </Input>
+                </View>
+                <View className="bg-[--color-background-primary100]  rounded-[6]">
+                    <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
+                        最新
+                    </Text>
+                </View>
+            </VStack>
+            <HStack className="justify-between pt-5 pb-3">
+                <Text className="text-[--color-text-subtle] text-[12px]">
+                    数量 {`(${currencyTypeSelect.label})`}
+                </Text>
+                <VStack className="flex-row items-center">
+                    <Icon size={12} color="--color-text" icon="&#xe653;" />
+                    <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
+                        {walletBalance} USD
+                    </Text>
+                </VStack>
+            </HStack>
+            <VStack>
+                <View className="bg-[--color-background-primary100] flex-col  py-[12px] px-[16px] rounded-[6]">
+                    <View className="flex-row items-center justify-between ">
+                        <Input
+                            variant="outline"
+                            isDisabled={false}
+                            isInvalid={false}
+                            isReadOnly={false}
+                            className="w-full border-0 ml-[-10px] h-[25px] flex-1"
+                        >
+                            <InputField
+                                placeholder="数量"
+                                keyboardType="numeric"
+                                maxLength={11}
+                                // value={''}
+                                placeholderTextColor="#afafaf"
+                                placeholderStyle={{
+                                    color: 'red',
+                                }}
+                                onChangeText={(text) => {
+                                    setCurrencyTypeNumber(text)
+                                }}
+                                className="text-[--color-text] text-[14px] font-[500]"
+                            />
+                        </Input>
+                        <DropdownMenu
+                            trigger={({ ...props }) => (
+                                <Pressable {...props}>
+                                    <View className="flex-row gap-[4px] items-center">
+                                        <Text className="text-[--color-text]  text-[14px] font-[500]">
+                                            {currencyTypeSelect.label}
+                                        </Text>
+                                        <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                    </View>
+                                </Pressable>
+                            )}
+                            placement="bottom"
+                            className="bg-[--bg-color]"
+                            options={currencyTypeOptions}
+                            // defaultSelectedKey="AAPLE.D"
+                            onSelect={(key, opction) => {
+                                setCurrencyTypeSelect(opction)
+                                // console.log('选中:', key, opction)
+                            }}
+                        />
+                    </View>
+                    {currencyTypeNumber && (
+                        <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
+                            ${currencyTypeNumber}
+                        </Text>
+                    )}
+                </View>
+            </VStack>
+            <View className="w-full px-4">
+                <StepSelector
+                    steps={['1%', '25%', '50%', '75%', '100%']}
+                    onStepChange={(index) => console.log('Selected step:', index)}
+                    onValueChange={(value) => console.log('Selected value:', value)}
+                />
+            </View>
+            {/**** 是否到交易时间 1751423677919  targetTime */}
+            <View className="py-3">
+                {currencyTypeNumber > walletBalance && (
+                    <View className="mb-3">
+                        <VStack className="flex-row mb-3 pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]  gap-[8px]">
+                            <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
+                                <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
+                                    !
+                                </Text>
+                            </View>
+                            <Text className="text-[--color-text-weak] leading-[16px] text-[14px] font-[500]">
+                                你没有足够多的{currencyTypeSelect.label}
+                            </Text>
+                        </VStack>
+                        <Button
+                            title={`${currencyTypeSelect.label}余额不足`}
+                            type="disable"
+                            isRounded
+                            fontColor="--color-text-subtle-weak"
+                            isDisabled
+                        ></Button>
+                    </View>
+                )}
+                {walletBalance > 0 && walletBalance >= currencyTypeNumber && (
+                    <>
+                        <Button
+                            title={buyAndSell === 0 ? '买入/做多' : '卖出/做空'}
+                            type={buyAndSell === 0 ? 'green' : 'red'}
+                            isRounded
+                            fontColor="--color-text-white"
+                            onPress={() => {
+                                if (buyAndSell === 0) {
+                                    closeThePositionBuyRef.current?.open()
+                                }
+                                if (buyAndSell === 1) {
+                                    closeThePositionSellRef.current?.open()
+                                }
+                            }}
+                        ></Button>
+                    </>
+                )}
+
+                <View className="py-4">
+                    <SettingRow
+                        leftContent={{
+                            value: '开仓价格',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: '151.12 USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        // className="py-1"
+                    />
+                    <SettingRow
+                        leftContent={{
+                            value: '预估强平价格',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: '121.12 USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        className="py-3"
+                    />
+                    <SettingRow
+                        leftContent={{
+                            value: '保证金',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: '8319 USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        // className="py-2"
+                    />
+                </View>
+                <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
+                    金额均基于当前市场状况估算
+                </Text>
+            </View>
+            <TopTabs
+                tabs={['我的持仓', '当前委托', '历史成交', '合约资产']}
+                topTabsText="text-[14px]"
+            >
+                <MyPosition
+                    stopProfitRef={stopProfitRef}
+                    closeThePositionRef={closeThePositionRef}
+                />
+                <CurrentCommission />
+                <HistoryTrade />
+                <ContractAsset />
+            </TopTabs>
+        </VStack>
+    )
+}

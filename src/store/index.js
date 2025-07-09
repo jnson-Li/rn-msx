@@ -3,10 +3,11 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { persistStore, persistReducer, createTransform } from 'redux-persist'
 import userSlice from './slices/userslices.js'
 import homeSlice from './slices/homeslices.js'
-
+import contractSlice from './slices/contractslices.js'
 const rootReducer = combineReducers({
     user: userSlice,
     home: homeSlice,
+    contract: contractSlice,
 })
 
 const safePersist = createTransform(
@@ -23,7 +24,7 @@ const safePersist = createTransform(
 const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['user', 'home'], // 需要持久化的模块
+    whitelist: ['user', 'home', 'contract'], // 需要持久化的模块
     transforms: [safePersist], // 添加安全转换
     stateReconciler: (state, inboundState) => {
         if (!inboundState) return state // 无数据时保留初始状态
