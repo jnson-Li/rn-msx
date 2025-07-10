@@ -16,6 +16,7 @@
                 "simulator": true
             },
             "android": {
+                "gradleCommand": ":app:assembleDebug",
                 "buildType": "apk"
             },
             "env": {

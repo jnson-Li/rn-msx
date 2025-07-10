@@ -1,4 +1,4 @@
-package com.mystks
+package com.mystks.dev
 
 import android.app.Application
 import android.content.res.Configuration
