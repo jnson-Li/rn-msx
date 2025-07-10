@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import Animated, {
     useSharedValue,
@@ -27,10 +27,17 @@ const StepSelector = ({
 
     // 实时计算百分比（用于自由滑动时的回调）
     useDerivedValue(() => {
-        if (onValueChange) {
-            const percent =
-                trackWidth > dotSize ? (translateX.value - dotSize / 2) / (trackWidth - dotSize) : 0
-            runOnJS(onValueChange)(Math.min(1, Math.max(0, percent)))
+        // if (onValueChange) {
+        //     const percent =
+        //         trackWidth > dotSize ? (translateX.value - dotSize / 2) / (trackWidth - dotSize) : 0
+        //     runOnJS(onValueChange)(Math.min(1, Math.max(0, percent)))
+        // }
+        if (onValueChange && trackWidth > dotSize) {
+            const percent = (translateX.value - dotSize / 2) / (trackWidth - dotSize)
+            const clampedPercent = Math.min(1, Math.max(0, percent))
+            let leverageValue = Math.round(clampedPercent * 100)
+            leverageValue = Math.max(1, leverageValue) // 关键修复：最小值为 1
+            runOnJS(onValueChange)(leverageValue)
         }
     }, [translateX, trackWidth])
 
@@ -41,14 +48,15 @@ const StepSelector = ({
             ctx.startX = event.x
 
             // 点击时立即吸附到最近的点
-            if (ctx.isTap) {
+            if (ctx.isTap && trackWidth > 0) {
                 const percent = Math.min(1, Math.max(0, event.x / trackWidth))
                 const closestIdx = Math.round(percent * (steps.length - 1))
                 const targetX = dotSize / 2 + closestIdx * stepSpacing
+                const leverageValue = parseInt(steps[closestIdx]) // "1%" -> 1
 
                 translateX.value = withTiming(targetX, { duration: 200 })
                 runOnJS(setCurrentStep)(closestIdx)
-                if (onStepChange) runOnJS(onStepChange)(closestIdx)
+                if (onStepChange) runOnJS(onStepChange)(leverageValue)
             }
         },
         onActive: (event, ctx) => {
@@ -76,6 +84,12 @@ const StepSelector = ({
         },
     })
 
+    // 初始化定位到 1%
+    useEffect(() => {
+        if (trackWidth > 0) {
+            translateX.value = dotSize / 2
+        }
+    }, [trackWidth])
     const thumbStyle = useAnimatedStyle(() => ({
         position: 'absolute',
         left: translateX.value - dotSize / 2,

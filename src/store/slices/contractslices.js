@@ -6,6 +6,7 @@ const contractslices = createSlice({
         stonkList: [],
         currentContract: {},
         contractOrderType: 'limit', // limit = 1, market = 2
+        contractUserInfo: {},
     },
     reducers: {
         setContractListStore: (state, action) => {
@@ -17,9 +18,16 @@ const contractslices = createSlice({
         setContractOrderType: (state, action) => {
             state.contractOrderType = action.payload
         },
+        setContractUserInfo: (state, action) => {
+            state.contractUserInfo = action.payload
+        },
     },
 })
 
-export const { setContractListStore, setCurrentContract, setContractOrderType } =
-    contractslices.actions
+export const {
+    setContractListStore,
+    setCurrentContract,
+    setContractOrderType,
+    setContractUserInfo,
+} = contractslices.actions
 export default contractslices.reducer

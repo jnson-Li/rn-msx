@@ -12,7 +12,7 @@ import ContractAsset from '@/views/contract/stonk100/contract-asset'
 import Button from '@/views/contract/components/button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch } from 'react-redux'
-import { setContractOrderType } from '@/store/slices/contractslices.js'
+import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -29,8 +29,26 @@ export default function LimitMarketOrder({
     const dispatch = useDispatch()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
-    const [currencyTypeNumber, setCurrencyTypeNumber] = useState('')
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
+    const [userInputInfo, setUserInputInfo] = useState({
+        price: '',
+        number: '',
+        leverage: '',
+    })
+    //杠杆倍数
+    const handleLeargeChange = (value) => {
+        setUserInputInfo((prev) => {
+            console.log('value', prev)
+            return {
+                ...prev,
+                leverage: value,
+            }
+        })
+    }
+
+    useEffect(() => {
+        dispatch(setContractUserInfo(userInputInfo))
+    }, [userInputInfo])
 
     useEffect(() => {
         dispatch(setContractOrderType(orderType))
@@ -52,9 +70,14 @@ export default function LimitMarketOrder({
                             placeholder="价格"
                             keyboardType="numeric"
                             maxLength={11}
-                            // value={''}
+                            value={userInputInfo.price}
                             placeholderTextColor="#afafaf"
-                            onChangeText={(text) => {}}
+                            onChangeText={(text) => {
+                                setUserInputInfo({
+                                    ...userInputInfo,
+                                    price: text,
+                                })
+                            }}
                             className="text-[--color-text]"
                         />
                     </Input>
@@ -90,13 +113,16 @@ export default function LimitMarketOrder({
                                 placeholder="数量"
                                 keyboardType="numeric"
                                 maxLength={11}
-                                // value={''}
+                                value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
                                 placeholderStyle={{
                                     color: 'red',
                                 }}
                                 onChangeText={(text) => {
-                                    setCurrencyTypeNumber(text)
+                                    setUserInputInfo({
+                                        ...userInputInfo,
+                                        number: text,
+                                    })
                                 }}
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
@@ -122,9 +148,9 @@ export default function LimitMarketOrder({
                             }}
                         />
                     </View>
-                    {currencyTypeNumber && (
+                    {userInputInfo?.number && (
                         <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
-                            ${currencyTypeNumber}
+                            ${userInputInfo?.number}
                         </Text>
                     )}
                 </View>
@@ -133,12 +159,12 @@ export default function LimitMarketOrder({
                 <StepSelector
                     steps={['1%', '25%', '50%', '75%', '100%']}
                     onStepChange={(index) => console.log('Selected step:', index)}
-                    onValueChange={(value) => console.log('Selected value:', value)}
+                    onValueChange={(value) => handleLeargeChange(value)}
                 />
             </View>
             {/**** 是否到交易时间 1751423677919  targetTime */}
             <View className="py-3">
-                {currencyTypeNumber > walletBalance && (
+                {userInputInfo?.number > walletBalance && (
                     <View className="mb-3">
                         <VStack className="flex-row mb-3 pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]  gap-[8px]">
                             <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
@@ -159,7 +185,7 @@ export default function LimitMarketOrder({
                         ></Button>
                     </View>
                 )}
-                {walletBalance > 0 && walletBalance >= currencyTypeNumber && (
+                {walletBalance > 0 && walletBalance >= userInputInfo?.number && (
                     <>
                         <Button
                             title={buyAndSell === 0 ? '买入/做多' : '卖出/做空'}

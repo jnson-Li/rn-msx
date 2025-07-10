@@ -9,7 +9,7 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
     const fadeAnim = new Animated.Value(0)
     const { width } = Dimensions.get('window')
     const theme = useSelector((state) => state.user.theme)
-
+    console.log(type)
     const alertColors = {
         info: '#3498db',
         success: '#2ecc71',

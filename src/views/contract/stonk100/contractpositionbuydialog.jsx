@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useContext, use, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
@@ -6,25 +6,37 @@ import Button from '@/views/contract/components/button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
+import { AlertContext } from '@/layout/AlertContext'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const contractOrderType = useSelector((state) => state.contract.contractOrderType)
-
+    const contract = useSelector((state) => state.contract)
+    const { showAlert } = useContext(AlertContext)
     const createBuyOrder = async () => {
-        const res = await createStockContractOrder({
-            symbol: currentContract.symbol,
-            orderType: contractOrderType === 'limit' ? 1 : 2,
+        let params = {
+            symbol: contract.currentContract.symbol,
+            orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
             marginMode: 1, // 保证金模式 1 全仓 2 逐仓
             side: 1,
-            leverage: 1, //杠杆倍数
-            amt: '12',
-            price: currentContract.price,
-        })
-        console.log('contractOrderType', contractOrderType)
+            leverage: contract.contractUserInfo.leverage, //杠杆倍数
+            amt: contract.contractUserInfo.number,
+            price: contract.contractUserInfo.price,
+        }
+        try {
+            console.log('params', params)
+            const res = await createStockContractOrder(params)
+            if (res) {
+                //成功之后做的事
+            } else {
+                showAlert('买入失败', { type: 'error' })
+            }
+        } catch (e) {
+            console.warn('买入失败', e)
+        }
+
         ref.current?.close()
     }
+
     return (
         <BottomCard ref={ref} snapPoints={['45%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
