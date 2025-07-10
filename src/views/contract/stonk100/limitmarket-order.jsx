@@ -11,6 +11,8 @@ import HistoryTrade from '@/views/contract/stonk100/history-trade'
 import ContractAsset from '@/views/contract/stonk100/contract-asset'
 import Button from '@/views/contract/components/button'
 import SettingRow from '@/components/SettingRow'
+import { useDispatch } from 'react-redux'
+import { setContractOrderType } from '@/store/slices/contractslices.js'
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -23,10 +25,17 @@ export default function LimitMarketOrder({
         { key: 'AAPLE.D', label: 'AAPLE.D' },
         { key: 'USDT', label: 'USDT' },
     ]
+
+    const dispatch = useDispatch()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
     const [currencyTypeNumber, setCurrencyTypeNumber] = useState('')
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
+
+    useEffect(() => {
+        dispatch(setContractOrderType(orderType))
+    }, [orderType])
+
     return (
         <VStack>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>

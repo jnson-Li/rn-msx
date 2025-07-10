@@ -4,7 +4,27 @@ import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/views/contract/components/button'
 import { Pressable, Text, View } from 'react-native'
+import { createStockContractOrder } from '@/api/contract.js'
+import { useSelector } from 'react-redux'
+
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const contractOrderType = useSelector((state) => state.contract.contractOrderType)
+
+    const createBuyOrder = async () => {
+        const res = await createStockContractOrder({
+            symbol: currentContract.symbol,
+            orderType: contractOrderType === 'limit' ? 1 : 2,
+            openType: 1, // 1 开仓 2 平仓
+            marginMode: 1, // 保证金模式 1 全仓 2 逐仓
+            side: 1,
+            leverage: 1, //杠杆倍数
+            amt: '12',
+            price: currentContract.price,
+        })
+        console.log('contractOrderType', contractOrderType)
+        ref.current?.close()
+    }
     return (
         <BottomCard ref={ref} snapPoints={['45%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
@@ -78,9 +98,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     type="green"
                     isRounded
                     fontColor={'--color-text-white'}
-                    onPress={() => {
-                        ref.current?.close()
-                    }}
+                    onPress={createBuyOrder}
                 ></Button>
             </View>
         </BottomCard>

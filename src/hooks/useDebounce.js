@@ -23,15 +23,12 @@ export default function useDebounce(callback, delay) {
 
     useEffect(() => {
         return () => {
-            // 使用我们自己的防抖实现不需要 cancel 方法
-            // 只需要清除定时器
             if (debouncedFnRef.current.timeout) {
                 clearTimeout(debouncedFnRef.current.timeout)
             }
         }
     }, [])
 
-    // 当依赖项变化时更新防抖函数
     useEffect(() => {
         debouncedFnRef.current = debounce(callback, delay)
     }, [callback, delay])
