@@ -167,7 +167,7 @@ const CrossChainBridge = () => {
                         transform: [{ translateX: -9 }, { translateY: -9 }],
                     }}
                     className="w-9 h-9 bg-[--bg-color] absolute top-1/2 left-1/2 rounded-full items-center justify-center"
-                    onPress={() => navigation.push('HomeDrawer')}
+                    onPress={() => console.log('[ 111] >', 222)}
                 >
                     <Icon size={18} className=" text-[--color-text]" icon="&#xe656;" />
                 </TouchableOpacity>

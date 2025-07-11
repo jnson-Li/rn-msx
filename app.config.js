@@ -22,7 +22,7 @@ const getAppName = () => {
         return 'mystks (Preview)'
     }
 
-    return 'mystks: Emoji Stickers'
+    return 'mystonks'
 }
 
 export default ({ config }) => {
@@ -30,7 +30,7 @@ export default ({ config }) => {
 
     return {
         ...config,
-        icon: './assets/icon.png',
+        icon: './assets/iconbg.png',
         name: getAppName(),
         ios: {
             ...config.ios,
@@ -39,10 +39,6 @@ export default ({ config }) => {
         android: {
             ...config.android,
             package: 'com.mystks.dev',
-            adaptiveIcon: {
-                foregroundImage: './assets/icon.png',
-                backgroundColor: '#ffffff',
-            },
         },
         plugins: [
             'expo-web-browser',
