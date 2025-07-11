@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
-import { ImageBackground } from 'react-native'
+// import { ImageBackground } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
 import { useDispatch } from 'react-redux'
+
+import { View } from 'react-native'
 SplashScreen.preventAutoHideAsync()
 
 const SplashScreenPage = ({ children }) => {
@@ -19,39 +21,32 @@ const SplashScreenPage = ({ children }) => {
     useEffect(() => {
         async function prepare() {
             try {
-                // 可以在这里处理一些初始化准备操作
-
-                await new Promise((resolve) => setTimeout(resolve, 1000))
+                // 在此加载字体、数据等
+                await new Promise((resolve) => setTimeout(resolve, 2000)) // 模拟加载
             } catch (e) {
                 console.warn(e)
             } finally {
                 setAppIsReady(true)
-                await SplashScreen.hideAsync()
             }
         }
-
-        prepare().catch(() => {
-            // 忽略异常
-        })
+        prepare()
     }, [])
 
+    const onLayoutRootView = useCallback(async () => {
+        if (appIsReady) {
+            await SplashScreen.hideAsync() // 隐藏启动页
+        }
+    }, [appIsReady])
+
     if (!appIsReady) {
-        return (
-            <ImageBackground
-                style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                }}
-                resizeMode="cover"
-                source={require('@/assets/images/splash.jpg')}
-            />
-        )
+        return null
     }
 
-    return <>{children}</>
+    return (
+        <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
+            {children}
+        </View>
+    )
 }
 
 export default SplashScreenPage

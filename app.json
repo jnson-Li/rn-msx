@@ -4,14 +4,13 @@
         "slug": "mystksreactnative",
         "version": "1.0.0",
         "orientation": "portrait",
-        "icon": "./assets/icon.png",
         "userInterfaceStyle": "automatic",
         "newArchEnabled": true,
-        // "splash": {
-        //     "image": "./assets/splash-icon.png",
-        //     "resizeMode": "contain",
-        //     "backgroundColor": "#ffffff"
-        // },
+        "splash": {
+            "image": "./assets/splash.png",
+            "resizeMode": "cover",
+            "backgroundColor": "#ffffff"
+        },
         "ios": {
             "supportsTablet": true,
             "googleServicesFile": "./assets/GoogleService-Info.plist",
@@ -20,16 +19,14 @@
             }
         },
         "android": {
-            // "adaptiveIcon": {
-            //     "foregroundImage": "./assets/adaptive-icon.png",
-            //     "backgroundColor": "#ffffff"
-            // },
+            "googleServicesFile": "./assets/google-services.json",
             "edgeToEdgeEnabled": true,
-            "package": "com.mystks.app",
-            "permissions": ["INTERNET"]
+            "permissions": ["INTERNET", "CAMERA", "ACCESS_FINE_LOCATION"],
+            "versionCode": 1,
+            "softwareKeyboardLayoutMode": "pan"
         },
         "web": {
-            "favicon": "./assets/favicon.png",
+            "favicon": "./assets/icon.png",
             "bundler": "metro"
         },
         "extra": {
