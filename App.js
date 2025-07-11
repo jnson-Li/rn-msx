@@ -10,21 +10,18 @@ import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
-import WalletConnectProvider from '@/components/WalletConnectProvider'
 
 export default function App() {
     return (
         <Provider store={appStore}>
             <PersistGate persistor={persistor}>
-                <WalletConnectProvider>
-                    <GestureHandlerRootView>
-                        <GluestackUIProvider>
-                            <SplashScreenPage>
-                                <RootRouter />
-                            </SplashScreenPage>
-                        </GluestackUIProvider>
-                    </GestureHandlerRootView>
-                </WalletConnectProvider>
+                <GestureHandlerRootView>
+                    <GluestackUIProvider>
+                        <SplashScreenPage>
+                            <RootRouter />
+                        </SplashScreenPage>
+                    </GluestackUIProvider>
+                </GestureHandlerRootView>
             </PersistGate>
         </Provider>
     )

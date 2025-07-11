@@ -1,12 +1,46 @@
 {
-    "web": {
-        "client_id": "258581475589-mi4mn3fiamqb0dblgu6tlr9gp1ps6s73.apps.googleusercontent.com",
-        "project_id": "my-stonks-465207",
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "token_uri": "https://oauth2.googleapis.com/token",
-        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-        "client_secret": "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",
-        "redirect_uris": ["https://mystonks.org"],
-        "javascript_origins": ["https://mystonks.org"]
+  "project_info": {
+    "project_number": "864872186706",
+    "project_id": "mtsyonka-dev",
+    "storage_bucket": "mtsyonka-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:864872186706:android:a00e47ffa02a7ef3cef08b",
+        "android_client_info": {
+          "package_name": "com.mystks.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "864872186706-bjh5hq3eqfd92q0cu37scechakb1eo5g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoYvai_LOdtqQ_ee5v11X5tHMfUQIjrrg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "864872186706-bjh5hq3eqfd92q0cu37scechakb1eo5g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "864872186706-ho25oo1hklbkle74afgc6na2avq0nop0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mystks.dev"
+              }
+            }
+          ]
+        }
+      }
     }
+  ],
+  "configuration_version": "1"
 }

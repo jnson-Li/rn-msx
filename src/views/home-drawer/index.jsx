@@ -8,7 +8,6 @@ import {
     FlatList,
     Button,
 } from 'react-native'
-import { useAppKit } from '@reown/appkit-wagmi-react-native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
@@ -59,7 +58,6 @@ const languageList = [
 ]
 const HomeDrawer = () => {
     const dispatch = useDispatch()
-    const { open, close } = useAppKit()
     const theme = useSelector((state) => state.user.theme)
     const navigation = useNavigation()
     const bottomCardRef = useRef(null)

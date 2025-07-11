@@ -13,7 +13,10 @@
         "ios-dev": "expo prebuild --platform ios --clean",
         "pull": "eas env:pull",
         "android-dev": "expo prebuild --platform android --clean",
-        "doctor": "npx expo-doctor@latest"
+        "doctor": "npx expo-doctor@latest",
+        "build-local": "expo build:android --local --no-publish",
+        "build-local-android-dev": "eas build --profile development --platform android --local",
+        "build-local-android-pre": "eas build --profile preview --platform android --local"
     },
     "dependencies": {
         "@expo/html-elements": "0.4.2",
@@ -56,12 +59,6 @@
         "@react-navigation/native": "^7.1.10",
         "@react-navigation/native-stack": "^7.3.14",
         "@reduxjs/toolkit": "^2.8.2",
-        "@reown/appkit-wagmi-react-native": "^1.2.5",
-        "@solana-mobile/mobile-wallet-adapter-protocol": "^2.2.2",
-        "@solana-mobile/mobile-wallet-adapter-protocol-web3js": "^2.2.2",
-        "@solana/web3.js": "^1.98.2",
-        "@tanstack/react-query": "^5.81.5",
-        "@walletconnect/react-native-compat": "^2.21.4",
         "axios": "^1.10.0",
         "bignumber.js": "^9.3.0",
         "buffer": "^6.0.3",
@@ -98,9 +95,7 @@
         "react-native-svg": "15.11.2",
         "react-native-webview": "13.13.5",
         "react-redux": "^9.2.0",
-        "redux-persist": "^6.0.0",
-        "viem": "^2.31.6",
-        "wagmi": "^2.15.6"
+        "redux-persist": "^6.0.0"
     },
     "resolutions": {
         "valtio": "1.11.2"
