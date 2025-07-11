@@ -39,6 +39,10 @@ export default ({ config }) => {
         android: {
             ...config.android,
             package: getUniqueIdentifier(),
+            adaptiveIcon: {
+                foregroundImage: './assets/icon.png',
+                backgroundColor: '#ffffff',
+            },
         },
         plugins: [
             'expo-web-browser',
