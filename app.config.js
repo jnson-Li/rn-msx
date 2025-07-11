@@ -25,24 +25,28 @@ const getAppName = () => {
     return 'mystks: Emoji Stickers'
 }
 
-export default ({ config }) => ({
-    ...config,
-    name: getAppName(),
-    ios: {
-        ...config.ios,
-        bundleIdentifier: getUniqueIdentifier(),
-    },
-    android: {
-        ...config.android,
-        package: getUniqueIdentifier(),
-    },
-    plugins: [
-        'expo-web-browser',
-        [
-            'expo-dev-client',
-            {
-                addGeneratedScheme: !!IS_DEV,
-            },
+export default ({ config }) => {
+    console.log('IS_PREVIEW', IS_PREVIEW)
+
+    return {
+        ...config,
+        name: getAppName(),
+        ios: {
+            ...config.ios,
+            bundleIdentifier: getUniqueIdentifier(),
+        },
+        android: {
+            ...config.android,
+            package: getUniqueIdentifier(),
+        },
+        plugins: [
+            'expo-web-browser',
+            [
+                'expo-dev-client',
+                {
+                    addGeneratedScheme: !!IS_DEV,
+                },
+            ],
         ],
-    ],
-})
+    }
+}
