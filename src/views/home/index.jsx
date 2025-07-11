@@ -123,7 +123,8 @@ export default function HomePage() {
                 <Icon size={22} className=" text-[--color-text]" icon="&#xe62a;" />
                 <TouchableOpacity
                     onPress={() => {
-                        copyToClipboard()
+                        // copyToClipboard()
+                        console.log('[ 111 ] >', 111)
                     }}
                 >
                     <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />

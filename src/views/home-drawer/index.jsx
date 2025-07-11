@@ -67,12 +67,13 @@ const HomeDrawer = () => {
     const [languageTitleText, setLanguageTitleText] = useState('')
     const [request, response, promptAsync] = Google.useAuthRequest({
         expoClientId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
-        iosClientId: '258581475589-jsiv3puctiif422md8h943uqg0ptkmf6.apps.googleusercontent.com',
-        androidClientId: 'YOUR_ANDROID_CLIENT_ID',
-        webClientId: '258581475589-mi4mn3fiamqb0dblgu6tlr9gp1ps6s73.apps.googleusercontent.com',
+        iosClientId: '864872186706-ho25oo1hklbkle74afgc6na2avq0nop0.apps.googleusercontent.com',
+        androidClientId: '864872186706-63p98u4a0f4l8r26u5id3nk5n7vu4h7d.apps.googleusercontent.com',
+        webClientId: '864872186706-bjh5hq3eqfd92q0cu37scechakb1eo5g.apps.googleusercontent.com',
     })
 
     useEffect(() => {
+        console.log('HomePage', request, response)
         if (response?.type === 'success') {
             const { authentication } = response
             // 使用 authentication.accessToken 获取用户信息

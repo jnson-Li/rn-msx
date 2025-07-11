@@ -95,6 +95,19 @@ const CrossChainBridge = () => {
                     <HStack className="items-center justify-end">
                         <Text className="text-[--color-text-subtle]  text-[12px]">$1268.02</Text>
                     </HStack>
+                    <TouchableOpacity
+                        style={{
+                            transform: [{ translateX: -9 }, { translateY: -9 }],
+                            position: 'absolute',
+                            bottom: -30,
+                            left: '50%',
+                            zIndex: 2,
+                        }}
+                        className="w-9 h-9 bg-[--bg-color] rounded-full items-center justify-center"
+                        onPress={() => console.log('[ 111] >', 222)}
+                    >
+                        <Icon size={18} className=" text-[--color-text]" icon="&#xe656;" />
+                    </TouchableOpacity>
                 </VStack>
                 <VStack className=" px-4 mt-4 rounded-lg bg-[--color-background-primary50]">
                     <HStack className="items-center justify-between w-full">
@@ -162,15 +175,6 @@ const CrossChainBridge = () => {
                         </TouchableOpacity>
                     </HStack>
                 </VStack>
-                <TouchableOpacity
-                    style={{
-                        transform: [{ translateX: -9 }, { translateY: -9 }],
-                    }}
-                    className="w-9 h-9 bg-[--bg-color] absolute top-1/2 left-1/2 rounded-full items-center justify-center"
-                    onPress={() => console.log('[ 111] >', 222)}
-                >
-                    <Icon size={18} className=" text-[--color-text]" icon="&#xe656;" />
-                </TouchableOpacity>
             </VStack>
             <TouchableOpacity className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center ">
                 <Text className="text-[--color-text-high] text-lg">连接钱包</Text>
@@ -241,7 +245,7 @@ const CrossChainBridge = () => {
                     </HStack>
                 </HStack>
             </VStack>
-            <SearchCoinList />
+            {/* <SearchCoinList /> */}
         </View>
     )
 }

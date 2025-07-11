@@ -1,48 +1,49 @@
 {
-    "cli": {
-        "version": ">= 16.9.0",
-        "appVersionSource": "remote"
+  "cli": {
+    "version": ">= 16.9.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "extends": "production",
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "buildConfiguration": "Debug",
+        "simulator": true
+      },
+      "android": {
+        "gradleCommand": ":app:assembleDebug",
+        "buildType": "apk"
+      },
+      "env": {
+        "API_URL": "https://test.test9527.xyz",
+        "APP_VARIANT": "development"
+      },
+      "channel": "development"
     },
-    // "plugins": ["./queries.js"],
-
-    "build": {
-        "development": {
-            "extends": "production",
-            "developmentClient": true,
-            "distribution": "internal",
-            "ios": {
-                "buildConfiguration": "Debug",
-                "simulator": true
-            },
-            "android": {
-                "gradleCommand": ":app:assembleDebug",
-                "buildType": "apk"
-            },
-            "env": {
-                "API_URL": "https://test.test9527.xyz",
-                "APP_VARIANT": "development"
-            }
-        },
-        "preview": {
-            "extends": "production",
-            "distribution": "internal",
-            "android": {
-                "buildType": "apk"
-            },
-            "env": {
-                "API_URL": "https://test.test9527.xyz",
-                "APP_VARIANT": "preview"
-            }
-        },
-        "production": {
-            "node": "22.16.0",
-            "env": {
-                "API_URL": "https://mystonks.org",
-                "APP_VARIANT": "production"
-            }
-        }
+    "preview": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "API_URL": "https://test.test9527.xyz",
+        "APP_VARIANT": "preview"
+      },
+      "channel": "preview"
     },
-    "submit": {
-        "production": {}
+    "production": {
+      "node": "22.16.0",
+      "env": {
+        "API_URL": "https://mystonks.org",
+        "APP_VARIANT": "production"
+      },
+      "channel": "production"
     }
+  },
+  "submit": {
+    "production": {}
+  }
 }

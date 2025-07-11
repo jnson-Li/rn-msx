@@ -7,7 +7,7 @@ const getUniqueIdentifier = () => {
     }
 
     if (IS_PREVIEW) {
-        return 'com.mystks.preview'
+        return 'com.mystks.dev'
     }
 
     return 'com.mystks'
@@ -26,28 +26,62 @@ const getAppName = () => {
 }
 
 export default ({ config }) => {
-    console.log('IS_PREVIEW', IS_PREVIEW)
-
     return {
         ...config,
+        name: 'mystks_react_native',
+        slug: 'mystksreactnative',
+        version: '1.0.0',
+        orientation: 'portrait',
+        userInterfaceStyle: 'automatic',
+        newArchEnabled: true,
         icon: './assets/iconbg.png',
         name: getAppName(),
+        scheme: 'com.mystks.dev',
+        splash: {
+            image: './assets/splash.png',
+            resizeMode: 'cover',
+            backgroundColor: '#ffffff',
+        },
         ios: {
             ...config.ios,
-            bundleIdentifier: 'com.mystks.dev',
+            bundleIdentifier: getUniqueIdentifier(),
+            supportsTablet: true,
+            googleServicesFile: './assets/GoogleService-Info.plist',
+            infoPlist: {
+                ITSAppUsesNonExemptEncryption: false,
+            },
         },
         android: {
             ...config.android,
-            package: 'com.mystks.dev',
+            package: getUniqueIdentifier(),
+            googleServicesFile: './assets/google-services.json',
+            edgeToEdgeEnabled: true,
+            permissions: ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION'],
+            versionCode: 1,
+            softwareKeyboardLayoutMode: 'pan',
+        },
+        web: {
+            favicon: './assets/icon.png',
+            bundler: 'metro',
         },
         plugins: [
             'expo-web-browser',
             [
                 'expo-dev-client',
                 {
-                    addGeneratedScheme: !!IS_DEV,
+                    addGeneratedScheme: false,
                 },
             ],
         ],
+        extra: {
+            eas: {
+                projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
+            },
+        },
+        updates: {
+            url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
+        },
+        runtimeVersion: '1.0.0',
+        owner: 'mystonks',
     }
 }

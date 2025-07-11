@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "864872186706-63p98u4a0f4l8r26u5id3nk5n7vu4h7d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mystks.dev",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
           "client_id": "864872186706-bjh5hq3eqfd92q0cu37scechakb1eo5g.apps.googleusercontent.com",
           "client_type": 3
         }
