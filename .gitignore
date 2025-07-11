@@ -20,15 +20,15 @@ expo-env.d.ts
 
 # Android/IntelliJ
 #
-build/
-.idea
-.gradle
-*.iml
-*.hprof
-.cxx/
+# build/
+# .idea
+# .gradle
+# *.iml
+# *.hprof
+# .cxx/
 
-/android
-/ios
+# /android
+# /ios
 
 
 # Metro

@@ -1,0 +1,48 @@
+# ========================
+# EAS Build 忽略文件配置
+# 作用：排除无需上传的文件，加速构建流程
+# ========================
+
+# 1. 排除开发依赖和缓存
+node_modules/       # EAS 会重新安装生产依赖
+.expo/              # Expo 开发缓存
+.cache/             # 各类工具缓存（如 Babel）
+*.log               # 日志文件
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 2. 排除原生构建临时文件
+/android
+/ios
+android/build/      # Android 构建缓存
+android/app/build/
+ios/build/          # iOS 构建缓存
+DerivedData/        # Xcode 生成文件
+Podfile.lock        # iOS 依赖锁文件（会重新生成）
+
+# 3. 排除测试和文档
+__tests__/          # 测试代码
+__mocks__/
+coverage/           # 测试覆盖率报告
+docs/               # 项目文档
+examples/           # 示例代码
+
+# 4. 排除设计稿和大文件
+assets/raw/         # 保留压缩后的资源，排除原始文件
+*.psd
+*.sketch
+*.ai
+*.mp4               # 视频建议放 CDN
+*.mov
+
+# 5. 排除 IDE 和工具配置
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 6. 其他无用文件
+.env.local          # 本地环境变量（使用 EAS Secrets）
+*.bak
+*.tmp

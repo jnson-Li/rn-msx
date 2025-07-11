@@ -10,7 +10,6 @@ import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
-
 export default function App() {
     return (
         <Provider store={appStore}>
