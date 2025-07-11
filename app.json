@@ -7,11 +7,11 @@
         "icon": "./assets/icon.png",
         "userInterfaceStyle": "automatic",
         "newArchEnabled": true,
-        "splash": {
-            "image": "./assets/splash-icon.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#ffffff"
-        },
+        // "splash": {
+        //     "image": "./assets/splash-icon.png",
+        //     "resizeMode": "contain",
+        //     "backgroundColor": "#ffffff"
+        // },
         "ios": {
             "supportsTablet": true,
             "googleServicesFile": "./assets/GoogleService-Info.plist",
@@ -20,10 +20,10 @@
             }
         },
         "android": {
-            "adaptiveIcon": {
-                "foregroundImage": "./assets/icon.png",
-                "backgroundColor": "#ffffff"
-            },
+            // "adaptiveIcon": {
+            //     "foregroundImage": "./assets/adaptive-icon.png",
+            //     "backgroundColor": "#ffffff"
+            // },
             "edgeToEdgeEnabled": true,
             "package": "com.mystks.app",
             "permissions": ["INTERNET"]

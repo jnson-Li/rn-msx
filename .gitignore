@@ -27,7 +27,7 @@ expo-env.d.ts
 # *.hprof
 # .cxx/
 
-# /android
+/android
 # /ios
 
 

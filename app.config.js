@@ -30,6 +30,7 @@ export default ({ config }) => {
 
     return {
         ...config,
+        icon: './assets/icon.png',
         name: getAppName(),
         ios: {
             ...config.ios,
