@@ -30,11 +30,11 @@ export default ({ config }) => ({
     name: getAppName(),
     ios: {
         ...config.ios,
-        bundleIdentifier: getUniqueIdentifier(),
+        bundleIdentifier: 'com.mystks.dev',
     },
     android: {
         ...config.android,
-        package: getUniqueIdentifier(),
+        package: 'com.mystks.dev',
     },
     plugins: [
         'expo-web-browser',
