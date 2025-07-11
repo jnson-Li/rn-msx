@@ -2,6 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
 // import { ImageBackground } from 'react-native'
 import { useFonts } from 'expo-font'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { setKeyboardHeight } from '@/store/slices/globleslices'
+import { useDispatch } from 'react-redux'
 
 import { View } from 'react-native'
 SplashScreen.preventAutoHideAsync()
@@ -11,6 +14,9 @@ const SplashScreenPage = ({ children }) => {
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
     })
+
+    const dispatch = useDispatch()
+    dispatch(setKeyboardHeight(useKeyboardHeight())) // 设置键盘高度
 
     useEffect(() => {
         async function prepare() {

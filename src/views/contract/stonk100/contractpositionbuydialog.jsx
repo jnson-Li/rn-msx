@@ -19,8 +19,8 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             marginMode: 1, // 保证金模式 1 全仓 2 逐仓
             side: 1,
             leverage: contract.contractUserInfo.leverage, //杠杆倍数
-            amt: contract.contractUserInfo.number,
-            price: contract.contractUserInfo.price,
+            amt: Number(contract.contractUserInfo.amt),
+            price: Number(contract.contractUserInfo.price),
         }
         try {
             console.log('params', params)

@@ -210,3 +210,19 @@ export const checkImage = (url) => {
         img.src = url
     })
 }
+
+export const formatTimestamp = (timestamp, format = 'YYYY-MM-DD HH:mm:ss') => {
+    const date = new Date(timestamp)
+    const pad = (num) => num.toString().padStart(2, '0')
+
+    const replacements = {
+        YYYY: date.getFullYear(),
+        MM: pad(date.getMonth() + 1),
+        DD: pad(date.getDate()),
+        HH: pad(date.getHours()),
+        mm: pad(date.getMinutes()),
+        ss: pad(date.getSeconds()),
+    }
+
+    return format.replace(/YYYY|MM|DD|HH|mm|ss/g, (match) => replacements[match])
+}
