@@ -57,9 +57,6 @@
     "@react-navigation/native": "^7.1.10",
     "@react-navigation/native-stack": "^7.3.14",
     "@reduxjs/toolkit": "^2.8.2",
-    "@reown/appkit-wagmi-react-native": "^1.2.5",
-    "@tanstack/react-query": "^5.81.5",
-    "@walletconnect/react-native-compat": "^2.21.4",
     "axios": "^1.10.0",
     "bignumber.js": "^9.3.0",
     "dayjs": "^1.11.13",
@@ -90,12 +87,7 @@
     "react-native-svg": "15.11.2",
     "react-native-webview": "13.13.5",
     "react-redux": "^9.2.0",
-    "redux-persist": "^6.0.0",
-    "viem": "^2.31.6",
-    "wagmi": "^2.15.6"
-  },
-  "resolutions": {
-    "valtio": "1.11.2"
+    "redux-persist": "^6.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
@@ -114,13 +106,10 @@
           "@gluestack-ui/*",
           "@legendapp/motion",
           "@react-navigation/core",
-          "@walletconnect/react-native-compat",
           "bignumber.js",
           "i18next-browser-languagedetector",
           "normalize-css-color",
           "react-native-css-interop",
-          "viem",
-          "wagmi",
           "redux-persist",
           "@reown/appkit-wagmi-react-native"
         ],

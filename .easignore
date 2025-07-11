@@ -13,6 +13,8 @@ yarn-debug.log*
 yarn-error.log*
 
 # 2. 排除原生构建临时文件
+/android
+/ios
 android/build/      # Android 构建缓存
 android/app/build/
 ios/build/          # iOS 构建缓存
