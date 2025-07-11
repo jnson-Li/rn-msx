@@ -1,0 +1,12 @@
+{
+    "web": {
+        "client_id": "258581475589-mi4mn3fiamqb0dblgu6tlr9gp1ps6s73.apps.googleusercontent.com",
+        "project_id": "my-stonks-465207",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_secret": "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",
+        "redirect_uris": ["https://mystonks.org"],
+        "javascript_origins": ["https://mystonks.org"]
+    }
+}
