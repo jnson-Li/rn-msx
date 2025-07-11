@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>864872186706-ho25oo1hklbkle74afgc6na2avq0nop0.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.864872186706-ho25oo1hklbkle74afgc6na2avq0nop0</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCA_idW4A0789mVleMy2OOcdZwshWkBuuk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>864872186706</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.mystks.dev</string>
+	<key>PROJECT_ID</key>
+	<string>mtsyonka-dev</string>
+	<key>STORAGE_BUCKET</key>
+	<string>mtsyonka-dev.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:864872186706:ios:f58e9fcb0bd9c609cef08b</string>
+</dict>
+</plist>

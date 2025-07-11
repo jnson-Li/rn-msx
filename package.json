@@ -97,9 +97,6 @@
         "react-redux": "^9.2.0",
         "redux-persist": "^6.0.0"
     },
-    "resolutions": {
-        "valtio": "1.11.2"
-    },
     "devDependencies": {
         "@babel/core": "^7.20.0",
         "@types/react": "~19.0.10",
