@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { persistStore, persistReducer, createTransform } from 'redux-persist'
+import globleslices from './slices/globleslices.js'
 import userSlice from './slices/userslices.js'
 import homeSlice from './slices/homeslices.js'
 import contractSlice from './slices/contractslices.js'
@@ -8,6 +9,7 @@ const rootReducer = combineReducers({
     user: userSlice,
     home: homeSlice,
     contract: contractSlice,
+    globle: globleslices,
 })
 
 const safePersist = createTransform(

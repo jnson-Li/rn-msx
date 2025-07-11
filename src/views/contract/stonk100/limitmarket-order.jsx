@@ -11,8 +11,9 @@ import HistoryTrade from '@/views/contract/stonk100/history-trade'
 import ContractAsset from '@/views/contract/stonk100/contract-asset'
 import Button from '@/views/contract/components/button'
 import SettingRow from '@/components/SettingRow'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
+import KeyboardAvoidingComponent from '@/components/KeyboardAvoidingComponent'
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -25,15 +26,15 @@ export default function LimitMarketOrder({
         { key: 'AAPLE.D', label: 'AAPLE.D' },
         { key: 'USDT', label: 'USDT' },
     ]
-
+    const contract = useSelector((state) => state.contract)
     const dispatch = useDispatch()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
     const [userInputInfo, setUserInputInfo] = useState({
-        price: '',
-        number: '',
-        leverage: '',
+        price: contract.contractUserInfo.price || '',
+        number: contract.contractUserInfo.amt || '',
+        leverage: contract.contractUserInfo.leverage || '',
     })
     //杠杆倍数
     const handleLeargeChange = (value) => {
@@ -55,7 +56,7 @@ export default function LimitMarketOrder({
     }, [orderType])
 
     return (
-        <VStack>
+        <KeyboardAvoidingComponent>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
             <VStack space="md" className="flex-row justify-between pt-3">
                 <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
@@ -212,7 +213,7 @@ export default function LimitMarketOrder({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: '151.12 USD',
+                            value: (userInputInfo?.price ? userInputInfo?.price : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}
@@ -238,7 +239,7 @@ export default function LimitMarketOrder({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: '8319 USD',
+                            value: (userInputInfo?.margin ? userInputInfo?.margin : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}
@@ -261,6 +262,6 @@ export default function LimitMarketOrder({
                 <HistoryTrade />
                 <ContractAsset />
             </TopTabs>
-        </VStack>
+        </KeyboardAvoidingComponent>
     )
 }

@@ -11,7 +11,6 @@ export const useKeyboardHeight = () => {
         const hideSub = Keyboard.addListener('keyboardDidHide', () => {
             setKeyboardHeight(0)
         })
-
         return () => {
             showSub.remove()
             hideSub.remove()
