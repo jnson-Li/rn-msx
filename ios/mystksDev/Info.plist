@@ -28,18 +28,13 @@
         <key>CFBundleURLSchemes</key>
         <array>
           <string>com.mystks.dev</string>
+          <string>com.mystks.dev</string>
         </array>
       </dict>
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
           <string>com.googleusercontent.apps.864872186706-ho25oo1hklbkle74afgc6na2avq0nop0</string>
-        </array>
-      </dict>
-      <dict>
-        <key>CFBundleURLSchemes</key>
-        <array>
-          <string>exp+mystksreactnative</string>
         </array>
       </dict>
     </array>

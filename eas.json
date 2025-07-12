@@ -1,49 +1,49 @@
 {
-  "cli": {
-    "version": ">= 16.9.0",
-    "appVersionSource": "remote"
-  },
-  "build": {
-    "development": {
-      "extends": "production",
-      "developmentClient": true,
-      "distribution": "internal",
-      "ios": {
-        "buildConfiguration": "Debug",
-        "simulator": true
-      },
-      "android": {
-        "gradleCommand": ":app:assembleDebug",
-        "buildType": "apk"
-      },
-      "env": {
-        "API_URL": "https://test.test9527.xyz",
-        "APP_VARIANT": "development"
-      },
-      "channel": "development"
+    "cli": {
+        "version": ">= 16.9.0",
+        "appVersionSource": "remote"
     },
-    "preview": {
-      "extends": "production",
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "env": {
-        "API_URL": "https://test.test9527.xyz",
-        "APP_VARIANT": "preview"
-      },
-      "channel": "preview"
+    "build": {
+        "development": {
+            "extends": "production",
+            "developmentClient": true,
+            "distribution": "internal",
+            "ios": {
+                "buildConfiguration": "Debug",
+                "simulator": true
+            },
+            "android": {
+                "gradleCommand": ":app:assembleDebug",
+                "buildType": "apk"
+            },
+            "env": {
+                "API_URL": "https://test.test9527.xyz",
+                "EXPO_PUBLIC_APP_VARIANT": "development"
+            },
+            "channel": "development"
+        },
+        "preview": {
+            "extends": "production",
+            "distribution": "internal",
+            "android": {
+                "buildType": "apk"
+            },
+            "env": {
+                "API_URL": "https://test.test9527.xyz",
+                "EXPO_PUBLIC_APP_VARIANT": "preview"
+            },
+            "channel": "preview"
+        },
+        "production": {
+            "node": "22.16.0",
+            "env": {
+                "API_URL": "https://mystonks.org",
+                "EXPO_PUBLIC_APP_VARIANT": "production"
+            },
+            "channel": "production"
+        }
     },
-    "production": {
-      "node": "22.16.0",
-      "env": {
-        "API_URL": "https://mystonks.org",
-        "APP_VARIANT": "production"
-      },
-      "channel": "production"
+    "submit": {
+        "production": {}
     }
-  },
-  "submit": {
-    "production": {}
-  }
 }

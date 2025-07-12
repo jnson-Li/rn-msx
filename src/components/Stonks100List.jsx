@@ -33,7 +33,7 @@ const Stonks100List = ({ data }) => {
                         changeStyleStatusBar()
                     }}
                 >
-                    <HStack>
+                    <HStack className="items-center gap-1">
                         <Text className="text-[--color-text-weak] text-[14px]">价格/涨跌幅</Text>
                         <SortIcon themeType={styleStatusBar} />
                     </HStack>

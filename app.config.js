@@ -1,6 +1,6 @@
-const IS_DEV = process.env.APP_VARIANT === 'development'
-const IS_PREVIEW = process.env.APP_VARIANT === 'preview'
-
+const IS_DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development'
+const IS_PREVIEW = process.env.EXPO_PUBLIC_APP_VARIANT === 'preview'
+const withCustomPrebuild = require('./prebuild-config.js')
 const getUniqueIdentifier = () => {
     if (IS_DEV) {
         return 'com.mystks.dev'
@@ -26,7 +26,7 @@ const getAppName = () => {
 }
 
 export default ({ config }) => {
-    return {
+    const finalConfig = {
         ...config,
         name: 'mystks_react_native',
         slug: 'mystksreactnative',
@@ -37,13 +37,14 @@ export default ({ config }) => {
         icon: './assets/iconbg.png',
         name: getAppName(),
         scheme: 'com.mystks.dev',
-        splash: {
-            image: './assets/splash.png',
-            resizeMode: 'cover',
-            backgroundColor: '#ffffff',
-        },
+
         ios: {
             ...config.ios,
+            splash: {
+                image: './assets/splash-ios.jpg',
+                resizeMode: 'contain',
+                backgroundColor: '#ffffff',
+            },
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
             googleServicesFile: './assets/GoogleService-Info.plist',
@@ -53,6 +54,11 @@ export default ({ config }) => {
         },
         android: {
             ...config.android,
+            splash: {
+                image: './assets/splash.png',
+                resizeMode: 'cover',
+                backgroundColor: '#ffffff',
+            },
             package: getUniqueIdentifier(),
             googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
@@ -84,4 +90,5 @@ export default ({ config }) => {
         runtimeVersion: '1.0.0',
         owner: 'mystonks',
     }
+    return withCustomPrebuild(finalConfig)
 }

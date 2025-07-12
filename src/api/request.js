@@ -3,8 +3,8 @@ import axios from 'axios'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
 import { ENV } from '../utils/constants'
-const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
-// console.log('apiUrl', apiUrl)
+const apiUrl = process.env.EXPO_PUBLIC_APP_VARIANT
+console.log('apiUrl', apiUrl)
 
 let service = axios.create({
     baseURL: apiUrl,

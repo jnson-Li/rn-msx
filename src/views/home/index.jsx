@@ -70,7 +70,7 @@ export default function HomePage() {
     }
 
     useEffect(() => {
-        // console.log('HomePage', SCREEN_HEIGHT)
+        console.log('HomePage', SCREEN_HEIGHT)
 
         fetchData()
         queryUsStocksList()
@@ -90,7 +90,7 @@ export default function HomePage() {
 
     const fetchData = async () => {
         const result = await getTokenList()
-        // console.log('result', result)
+        console.log('result', result)
         setTokenList(result)
         dispatch(setTokenListStore(result))
     }
@@ -98,7 +98,7 @@ export default function HomePage() {
     const queryUsStocksList = async (data) => {
         // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
         let res = await Get(`/api/v1/stockhome/home/1/10`)
-        // console.log('[ res ] >', res.data)
+        console.log('[ res ] >', res.data)
         setStonksList(res.data)
         dispatch(setStonkListStore(res.data))
     }
