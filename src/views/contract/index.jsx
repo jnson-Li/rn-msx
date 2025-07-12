@@ -1,4 +1,12 @@
-import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-native'
+import {
+    View,
+    Text,
+    ScrollView,
+    Pressable,
+    TouchableWithoutFeedback,
+    Keyboard,
+    Platform,
+} from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import React, { use, useEffect, useMemo, useRef, useState } from 'react'
@@ -11,6 +19,7 @@ import ContractPositionBuyDialog from '@/views/contract/stonk100/contractpositio
 import ContractPositionDialog from '@/views/contract/stonk100/contractpositiondialog'
 import ContractPositionSellDialog from '@/views/contract/stonk100/contractpositionselldialog'
 import ContractStopProfitDialog from '@/views/contract/stonk100/contractstopprofitdialog'
+import { useSelector } from 'react-redux'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
@@ -20,6 +29,7 @@ export default function ContractPage() {
 
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
+    const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
     // console.log('days', days, hours, minutes, seconds)
 
     // 是否到交易时间
@@ -88,23 +98,29 @@ export default function ContractPage() {
 
     return (
         <>
-            <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
-                <TopTabs
-                    tabs={['STONKS100合约', '代币合约']}
-                    topTabsText="text-[18px]"
-                    className="w-full px-4"
-                    initial={0}
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <ScrollView
+                    keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                    contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardHeight + 20 }}
                 >
-                    <ContractTabsContent
-                        stopProfitRef={stopProfitRef}
-                        closeThePositionRef={closeThePositionRef}
-                        closeThePositionBuyRef={closeThePositionBuyRef}
-                        closeThePositionSellRef={closeThePositionSellRef}
-                        onPressOpen={() => bottomCardRef.current?.open()}
-                    />
-                    <Text>代币合约</Text>
-                </TopTabs>
-            </ScrollView>
+                    <TopTabs
+                        tabs={['STONKS100合约', '代币合约']}
+                        topTabsText="text-[18px]"
+                        className="w-full px-4"
+                        initial={0}
+                    >
+                        <ContractTabsContent
+                            stopProfitRef={stopProfitRef}
+                            closeThePositionRef={closeThePositionRef}
+                            closeThePositionBuyRef={closeThePositionBuyRef}
+                            closeThePositionSellRef={closeThePositionSellRef}
+                            onPressOpen={() => bottomCardRef.current?.open()}
+                        />
+                        <Text>代币合约</Text>
+                    </TopTabs>
+                </ScrollView>
+            </TouchableWithoutFeedback>
+
             <ContractDialog ref={bottomCardRef} />
             <ContractPositionDialog ref={closeThePositionRef} />
             <ContractPositionBuyDialog ref={closeThePositionBuyRef} />

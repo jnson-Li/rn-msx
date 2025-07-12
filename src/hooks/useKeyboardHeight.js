@@ -1,21 +1,33 @@
 import { useEffect, useState } from 'react'
 import { Keyboard } from 'react-native'
 
+// 单例监听
+let keyboardListeners = []
+let currentKeyboardHeight = 0
+
+const keyboardDidShow = (e) => {
+    currentKeyboardHeight = e.endCoordinates.height
+    keyboardListeners.forEach((listener) => listener(currentKeyboardHeight))
+}
+
+const keyboardDidHide = () => {
+    currentKeyboardHeight = 0
+    keyboardListeners.forEach((listener) => listener(0))
+}
+
+Keyboard.addListener('keyboardDidShow', keyboardDidShow)
+Keyboard.addListener('keyboardDidHide', keyboardDidHide)
+
 export const useKeyboardHeight = () => {
-    const [keyboardHeight, setKeyboardHeight] = useState(0)
+    const [height, setHeight] = useState(currentKeyboardHeight)
 
     useEffect(() => {
-        const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
-            setKeyboardHeight(e.endCoordinates.height)
-        })
-        const hideSub = Keyboard.addListener('keyboardDidHide', () => {
-            setKeyboardHeight(0)
-        })
+        const listener = (newHeight) => setHeight(newHeight)
+        keyboardListeners.push(listener)
         return () => {
-            showSub.remove()
-            hideSub.remove()
+            keyboardListeners = keyboardListeners.filter((l) => l !== listener)
         }
     }, [])
 
-    return keyboardHeight
+    return height
 }

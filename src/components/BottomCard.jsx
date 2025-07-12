@@ -14,17 +14,14 @@ import BottomSheet, {
 import { jsTheme } from '@/theme/jstheme'
 import { View, Text, Dimensions } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
-import { useNavigation } from '@react-navigation/core'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref) => {
     const bottomSheetRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const [visible, setVisible] = useState(false)
-    const navigation = useNavigation()
     const insets = useSafeAreaInsets()
     const screenHeight = Dimensions.get('window').height
-    const keyboardHeight = useKeyboardHeight()
+    const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
 
     const finalSnapPoints = useMemo(() => {
         return snapPoints.map((point) => {
@@ -44,30 +41,18 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
         open: () => {
             setVisible(true)
             // bottomSheetRef.current?.open()
-            navigation.setOptions({
-                tabBarStyle: { display: 'none' },
-            })
         },
         close: () => {
             if (visible) {
                 bottomSheetRef.current?.close()
             }
-            navigation.setOptions({
-                tabBarStyle: { display: 'flex' },
-            })
         },
     }))
 
     const handleSheetChanges = useCallback((index) => {
         console.log('handleSheetChanges', index)
         if (index === -1) {
-            navigation.setOptions({
-                tabBarStyle: { display: 'flex' },
-            })
             setTimeout(() => setVisible(false), 300)
-            navigation.setOptions({
-                tabBarStyle: { display: 'flex' },
-            })
         }
     }, [])
 
@@ -79,11 +64,6 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
                 appearsOnIndex={0}
                 pressBehavior={clickisable ? 'close' : 'none'}
                 opacity={0.3}
-                onPress={() => {
-                    navigation.setOptions({
-                        tabBarStyle: { display: 'flex' },
-                    })
-                }}
             />
         ),
         [clickisable],

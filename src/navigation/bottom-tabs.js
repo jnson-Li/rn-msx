@@ -48,14 +48,14 @@ export default function BottomTabs() {
             activeIcon: '\ue60d',
             inactiveIcon: '\ue60e',
         },
-        // {
-        //     routename: 'AccontPage',
-        //     component: AccontPage,
-        //     title: t('tab_bar_text_property'),
-        //     headerShown: false,
-        //     activeIcon: '\ue66b',
-        //     inactiveIcon: '\ue610',
-        // },
+        {
+            routename: 'AccontPage',
+            component: AccontPage,
+            title: t('tab_bar_text_property'),
+            headerShown: false,
+            activeIcon: '\ue66b',
+            inactiveIcon: '\ue610',
+        },
     ]
     const tabList = useMemo(() => getTabs(t), [i18n.language])
     const Tab = createBottomTabNavigator()

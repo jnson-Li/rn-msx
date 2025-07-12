@@ -16,7 +16,11 @@ const SplashScreenPage = ({ children }) => {
     })
 
     const dispatch = useDispatch()
-    dispatch(setKeyboardHeight(useKeyboardHeight())) // 设置键盘高度
+    const keyboardHeight = useKeyboardHeight()
+
+    useEffect(() => {
+        dispatch(setKeyboardHeight(keyboardHeight)) // 设置键盘高度
+    }, [keyboardHeight])
 
     useEffect(() => {
         async function prepare() {

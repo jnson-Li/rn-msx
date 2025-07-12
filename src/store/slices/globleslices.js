@@ -7,8 +7,6 @@ const globleslices = createSlice({
     },
     reducers: {
         setKeyboardHeight(state, action) {
-            console.log('是否设置了高度', action.payload)
-
             state.keyboardHeight = action.payload
         },
     },
