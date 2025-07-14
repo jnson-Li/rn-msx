@@ -35,6 +35,7 @@
             "channel": "preview"
         },
         "production": {
+            "autoIncrement": true,
             "node": "22.16.0",
             "env": {
                 "API_URL": "https://mystonks.org",

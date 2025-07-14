@@ -90,19 +90,23 @@ export default function HomePage() {
 
     const fetchData = async () => {
         const result = await getTokenList()
-        console.log('result', result)
-        setTokenList(result)
-        dispatch(setTokenListStore(result))
+            .then((res) => {
+                // console.log('result', res)
+                setTokenList(res)
+                dispatch(setTokenListStore(res))
+            })
+            .catch((error) => {
+                console.log('[ error ] >', error)
+            })
     }
 
     const queryUsStocksList = async (data) => {
         // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
         let res = await Get(`/api/v1/stockhome/home/1/10`)
-        console.log('[ res ] >', res.data)
+        // console.log('[ res ] >', res.data)
         setStonksList(res.data)
         dispatch(setStonkListStore(res.data))
     }
-
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
             <View className="flex-row items-center justify-between h-12 ">
