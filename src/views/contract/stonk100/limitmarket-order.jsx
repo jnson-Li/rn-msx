@@ -13,7 +13,7 @@ import Button from '@/views/contract/components/button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
 import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
-import KeyboardAvoidingComponent from '@/components/KeyboardAvoidingComponent'
+
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -33,11 +33,12 @@ export default function LimitMarketOrder({
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
     const [userInputInfo, setUserInputInfo] = useState({
         price: contract.contractUserInfo.price || '',
-        number: contract.contractUserInfo.amt || '',
+        number: contract.contractUserInfo.number || '',
         leverage: contract.contractUserInfo.leverage || '',
     })
     //杠杆倍数
     const handleLeargeChange = (value) => {
+        console.log('触发了！！！！！！！！！')
         setUserInputInfo((prev) => {
             console.log('value', prev)
             return {
@@ -48,6 +49,7 @@ export default function LimitMarketOrder({
     }
 
     useEffect(() => {
+        console.log('userInputInfo', userInputInfo)
         dispatch(setContractUserInfo(userInputInfo))
     }, [userInputInfo])
 
@@ -56,7 +58,7 @@ export default function LimitMarketOrder({
     }, [orderType])
 
     return (
-        <KeyboardAvoidingComponent>
+        <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
             <VStack space="md" className="flex-row justify-between pt-3">
                 <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
@@ -159,7 +161,8 @@ export default function LimitMarketOrder({
             <View className="w-full px-4">
                 <StepSelector
                     steps={['1%', '25%', '50%', '75%', '100%']}
-                    onStepChange={(index) => console.log('Selected step:', index)}
+                    // defauleValue={userInputInfo.leverage}
+                    tooltip
                     onValueChange={(value) => handleLeargeChange(value)}
                 />
             </View>
@@ -262,6 +265,6 @@ export default function LimitMarketOrder({
                 <HistoryTrade />
                 <ContractAsset />
             </TopTabs>
-        </KeyboardAvoidingComponent>
+        </>
     )
 }
