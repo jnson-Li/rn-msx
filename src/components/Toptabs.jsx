@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { View, Text, Pressable, Animated, StyleSheet, ScrollView } from 'react-native'
+import {
+    View,
+    Text,
+    Pressable,
+    Animated,
+    StyleSheet,
+    ScrollView,
+    findNodeHandle,
+    UIManager,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 
 const TopTabs = ({
@@ -9,6 +18,7 @@ const TopTabs = ({
     rightChildren,
     onChange,
     shouldAnimate = true,
+    border = 'none', // 支持 'none' | 'partial' | 'full'
     ...props
 }) => {
     const theme = useSelector((state) => state.user.theme)
@@ -16,10 +26,12 @@ const TopTabs = ({
     const [containerLayouts, setContainerLayouts] = useState(
         Array(tabs.length).fill({ x: 0, width: 0 }),
     )
-    const [textLayouts, setTextLayouts] = useState(Array(tabs.length).fill({ width: 0 }))
+    const [textLayouts, setTextLayouts] = useState(Array(tabs.length).fill({ x: 0, width: 0 }))
+
     const underlineLeft = useRef(new Animated.Value(0)).current
     const underlineWidth = useRef(new Animated.Value(0)).current
     const scrollViewRef = useRef()
+    const textRefs = useRef(tabs.map(() => React.createRef()))
     const isFirstRender = useRef(true)
 
     const handlePress = useCallback(
@@ -30,46 +42,61 @@ const TopTabs = ({
         [onChange],
     )
 
-    // 更新下划线位置
+    // 计算 text 的位置相对于 scrollView，用于下划线对齐
     useEffect(() => {
-        if (containerLayouts[activeIndex]?.width && textLayouts[activeIndex]?.width) {
-            const { x: containerX, width: containerWidth } = containerLayouts[activeIndex]
+        const scrollViewNode = findNodeHandle(scrollViewRef.current)
+        if (!scrollViewNode) return
 
-            const { width: textWidth } = textLayouts[activeIndex]
-            const textStartX = containerX + (containerWidth - textWidth) / 2
-            const underlineX = textStartX
+        textRefs.current.forEach((ref, index) => {
+            const nodeHandle = findNodeHandle(ref.current)
+            if (!nodeHandle) return
+
+            UIManager.measureLayout(
+                nodeHandle,
+                scrollViewNode,
+                () => {},
+                (x, y, width, height) => {
+                    setTextLayouts((prev) => {
+                        const next = [...prev]
+                        next[index] = { x, width }
+                        return next
+                    })
+                },
+            )
+        })
+    }, [tabs])
+
+    useEffect(() => {
+        const { x, width } = textLayouts[activeIndex] || {}
+        if (x != null && width) {
             if (isFirstRender.current) {
-                // 只有第一次直接 set
-                underlineLeft.setValue(underlineX)
-                underlineWidth.setValue(textWidth)
+                underlineLeft.setValue(x)
+                underlineWidth.setValue(width)
                 isFirstRender.current = false
             } else if (shouldAnimate) {
                 Animated.parallel([
                     Animated.timing(underlineLeft, {
-                        toValue: underlineX,
-                        damping: 10,
+                        toValue: x,
                         duration: 300,
                         useNativeDriver: false,
                     }),
                     Animated.timing(underlineWidth, {
-                        toValue: textWidth,
-                        damping: 10,
+                        toValue: width,
                         duration: 300,
                         useNativeDriver: false,
                     }),
                 ]).start()
             } else {
-                underlineLeft.setValue(underlineX)
-                underlineWidth.setValue(textWidth)
+                underlineLeft.setValue(x)
+                underlineWidth.setValue(width)
             }
         }
-    }, [activeIndex, containerLayouts, textLayouts, shouldAnimate])
+    }, [activeIndex, textLayouts, shouldAnimate])
 
-    // 滚动到当前 Tab
     useEffect(() => {
-        if (scrollViewRef.current && containerLayouts[activeIndex]?.x) {
+        if (scrollViewRef.current && containerLayouts[activeIndex]) {
             scrollViewRef.current.scrollTo({
-                x: containerLayouts[activeIndex].x - 10, // 减去 padding
+                x: Math.max(containerLayouts[activeIndex].x - 40, 0),
                 animated: true,
             })
         }
@@ -77,58 +104,49 @@ const TopTabs = ({
 
     return (
         <>
-            <View className={`flex-row items-center justify-between ${props.className}`}>
+            <View
+                className={`flex-row items-center justify-between ${
+                    border === 'full' ? 'border-b border-[--color-background-primary100]' : ''
+                } ${props.className || ''}`}
+            >
                 <ScrollView
                     ref={scrollViewRef}
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.contentContainer}
+                    className={`relative ${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
                 >
                     {tabs.map((tab, index) => (
                         <Pressable
                             key={index}
-                            onPress={() => {
-                                // setActiveIndex(index)
-                                // onChange?.(index)
-                                handlePress(index)
-                            }}
+                            onPress={() => handlePress(index)}
                             onLayout={(e) => {
                                 const { x, width } = e.nativeEvent.layout
                                 setContainerLayouts((prev) => {
                                     const updated = [...prev]
-                                    updated[index] = {
-                                        x,
-                                        width: width,
-                                    }
+                                    updated[index] = { x, width }
                                     return updated
                                 })
                             }}
-                            className={`flex-row`}
                             style={{
                                 paddingBottom: 10,
+                                paddingLeft: index === 0 ? 0 : 10, //  只移除第一个的左边距
+                                paddingRight: 10,
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                paddingHorizontal: 10,
                             }}
                         >
-                            <Text
-                                onLayout={(e) => {
-                                    const { width } = e.nativeEvent.layout
-                                    setTextLayouts((prev) => {
-                                        const updated = [...prev]
-                                        updated[index] = { width }
-
-                                        return updated
-                                    })
-                                }}
-                                className={`font-bold ${props.topTabsText || 'text-[18px]'} ${
-                                    activeIndex === index
-                                        ? 'text-[--color-text]'
-                                        : 'text-[--color-text-subtle]'
-                                }`}
-                            >
-                                {tab}
-                            </Text>
+                            <View ref={textRefs.current[index]}>
+                                <Text
+                                    className={`font-bold ${props.topTabsText || 'text-[18px]'} ${
+                                        activeIndex === index
+                                            ? 'text-[--color-text]'
+                                            : 'text-[--color-text-subtle]'
+                                    }`}
+                                >
+                                    {tab}
+                                </Text>
+                            </View>
                         </Pressable>
                     ))}
                     <Animated.View
@@ -138,7 +156,7 @@ const TopTabs = ({
                             left: underlineLeft,
                             width: underlineWidth,
                             height: 2,
-                            backgroundColor: theme == 'light' ? '#000' : '#fff',
+                            backgroundColor: theme === 'light' ? '#000' : '#fff',
                         }}
                     />
                 </ScrollView>
@@ -151,9 +169,8 @@ const TopTabs = ({
 
 const styles = StyleSheet.create({
     contentContainer: {
-        padding: 8,
+        paddingVertical: 8,
         paddingLeft: 0,
-        display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
     },
