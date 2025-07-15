@@ -9,8 +9,7 @@
             "developmentClient": true,
             "distribution": "internal",
             "ios": {
-                "buildConfiguration": "Debug",
-                "simulator": true
+                "buildConfiguration": "Debug"
             },
             "android": {
                 "gradleCommand": ":app:assembleDebug",

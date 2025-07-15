@@ -78,6 +78,12 @@ export default ({ config }) => {
                     addGeneratedScheme: false,
                 },
             ],
+            [
+                'expo-local-authentication',
+                {
+                    faceIDPermission: 'Allow mystonks to use Face ID.',
+                },
+            ],
         ],
         extra: {
             eas: {

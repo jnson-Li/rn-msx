@@ -39,7 +39,7 @@ export default function LimitMarketOrder({
     //杠杆倍数
     const handleLeargeChange = (value) => {
         setUserInputInfo((prev) => {
-            console.log('value', prev)
+            // console.log('value', prev)
             return {
                 ...prev,
                 leverage: value,

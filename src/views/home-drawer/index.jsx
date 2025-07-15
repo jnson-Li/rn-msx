@@ -166,7 +166,7 @@ const HomeDrawer = () => {
             <VStack className="flex-1 px-4 mt-4">
                 <TouchableOpacity
                     disabled={!request}
-                    className="w-full h-12 rounded-full px-4 bg-[--color-text] items-center justify-center "
+                    className="items-center justify-center  border border-[--color-text] w-full h-12 px-4 rounded-full "
                     onPress={() => {
                         // open({ view: 'Account' })
                         // open({ view: 'Connect' })
@@ -174,7 +174,7 @@ const HomeDrawer = () => {
                         promptAsync()
                     }}
                 >
-                    <Text className="text-[--color-text-high] text-lg">连接钱包</Text>
+                    <Text className="text-[--color-text] text-lg">Google 登录</Text>
                 </TouchableOpacity>
                 <View>
                     <TouchableOpacity>

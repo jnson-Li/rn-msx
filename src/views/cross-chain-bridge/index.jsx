@@ -20,9 +20,11 @@ import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import SearchCoinList from '@/components/SearchCoinList'
+import { useLocalAuth } from '@/hooks/useLocalAuth'
 
 const CrossChainBridge = () => {
     const theme = useSelector((state) => state.user.theme)
+    const { authentication } = useLocalAuth()
 
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
@@ -176,7 +178,12 @@ const CrossChainBridge = () => {
                     </HStack>
                 </VStack>
             </VStack>
-            <TouchableOpacity className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center ">
+            <TouchableOpacity
+                className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center"
+                onPress={() => {
+                    authentication()
+                }}
+            >
                 <Text className="text-[--color-text-high] text-lg">连接钱包</Text>
             </TouchableOpacity>
             <VStack className="w-full rounded-2xl border-[--color-border-line] border p-4">
