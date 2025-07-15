@@ -12,6 +12,9 @@ export default function ContractTabsContent({
     closeThePositionRef,
     closeThePositionBuyRef,
     closeThePositionSellRef,
+    previewContractAssetsRef,
+    moneyRateRef,
+    switchMarginRef,
     props,
 }) {
     const handleTradePress = () => {
@@ -20,24 +23,30 @@ export default function ContractTabsContent({
 
     return (
         <View className="flex-1">
-            <ContractHeader onPressOpen={onPressOpen} />
-            <TopTabs
+            <ContractHeader
+                previewContractAssetsRef={previewContractAssetsRef}
+                moneyRateRef={moneyRateRef}
+                switchMarginRef={switchMarginRef}
+                onPressOpen={onPressOpen}
+            />
+            <ContractTrading
+                stopProfitRef={stopProfitRef}
+                closeThePositionRef={closeThePositionRef}
+                closeThePositionBuyRef={closeThePositionBuyRef}
+                closeThePositionSellRef={closeThePositionSellRef}
+            />
+            {/* <TopTabs
                 tabs={['合约交易', '详情', '摘要', '关于']}
                 shouldAnimate={true}
                 topTabsText="text-[16px]"
                 initial={0}
                 className="px-4"
-            >
-                <ContractTrading
-                    stopProfitRef={stopProfitRef}
-                    closeThePositionRef={closeThePositionRef}
-                    closeThePositionBuyRef={closeThePositionBuyRef}
-                    closeThePositionSellRef={closeThePositionSellRef}
-                />
+                border="partial"
+            >   
                 <Stonk100Details handleTradePress={handleTradePress} />
                 <Stonk100Abstract handleTradePress={handleTradePress} />
                 <Stonk100About handleTradePress={handleTradePress} />
-            </TopTabs>
+            </TopTabs> */}
         </View>
     )
 }

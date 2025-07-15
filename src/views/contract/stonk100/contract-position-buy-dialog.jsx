@@ -10,6 +10,7 @@ import { AlertContext } from '@/layout/AlertContext'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
+
     const { showAlert } = useContext(AlertContext)
     const createBuyOrder = async () => {
         let params = {
@@ -38,11 +39,11 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     }
 
     return (
-        <BottomCard ref={ref} snapPoints={['45%']}>
+        <BottomCard ref={ref} snapPoints={['40%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{
-                        value: '市价单买入',
+                        value: contract.contractOrderType === 'limit' ? '限价单买入' : '市价单买入',
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -75,8 +76,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: '市价',
-
+                            value:
+                                contract.contractOrderType === 'limit'
+                                    ? contract.contractUserInfo.price + 'USD'
+                                    : '市价',
                             weight: 'bold',
                         }}
                     />

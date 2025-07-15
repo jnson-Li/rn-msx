@@ -1,13 +1,23 @@
+import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
 import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
-
+import ContractDetails from '@/views/contract/contract-details'
 const Other = () => {
     return (
         <View>
             <Text>Other</Text>
         </View>
     )
+}
+function withSafeArea(Component) {
+    return function Wrapped() {
+        return (
+            <SafeArealayout>
+                <Component />
+            </SafeArealayout>
+        )
+    }
 }
 
 export const publicRoutes = [
@@ -30,6 +40,12 @@ export const publicRoutes = [
         routeName: 'HomeDrawer',
         component: HomeDrawer,
         title: '其他',
+        headerShown: false,
+        presentation: 'card',
+    },
+    {
+        routeName: 'ContractDetails',
+        component: withSafeArea(ContractDetails),
         headerShown: false,
         presentation: 'card',
     },

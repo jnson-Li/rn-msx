@@ -11,14 +11,15 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import React, { use, useEffect, useMemo, useRef, useState } from 'react'
 import { useCountDown } from '@/hooks/useCountDown'
-import Button from '@/views/contract/components/button'
-import { getStockContractProducts, createStockContractOrder } from '@/api/contract.js'
-import ContractDialog from '@/views/contract/stonk100/contractdialg'
+import ContractDialog from '@/views/contract/stonk100/contract-dialog'
 import ContractTabsContent from '@/views/contract/stonk100/contract-tabs-content'
-import ContractPositionBuyDialog from '@/views/contract/stonk100/contractpositionbuydialog'
-import ContractPositionDialog from '@/views/contract/stonk100/contractpositiondialog'
-import ContractPositionSellDialog from '@/views/contract/stonk100/contractpositionselldialog'
-import ContractStopProfitDialog from '@/views/contract/stonk100/contractstopprofitdialog'
+import ContractPositionBuyDialog from '@/views/contract/stonk100/contract-position-buy-dialog'
+import ContractPositionDialog from '@/views/contract/stonk100/contract-position-dialog'
+import ContractPositionSellDialog from '@/views/contract/stonk100/contract-position-sell-dialog'
+import ContractStopProfitDialog from '@/views/contract/stonk100/contract-stop-profit-dialog'
+import ContractPreviewAssetsDialog from '@/views/contract/stonk100/contract-preview-assets-dialog'
+import ContractMoneyRateDialog from '@/views/contract/stonk100/contract-money-rate-dialog'
+import ContractSwitchMarginDialog from '@/views/contract/stonk100/contract-switch-margin-dialog'
 import { useSelector } from 'react-redux'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
@@ -26,6 +27,9 @@ export default function ContractPage() {
     const closeThePositionBuyRef = useRef(null) // 买入
     const closeThePositionSellRef = useRef(null) // 卖出
     const stopProfitRef = useRef(null) // 止盈止损
+    const previewContractAssetsRef = useRef(null) //合约资产
+    const moneyRateRef = useRef(null) //资金费率
+    const switchMarginRef = useRef(null) //切换保证金
 
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
@@ -103,21 +107,26 @@ export default function ContractPage() {
                     keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
                     contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardHeight + 20 }}
                 >
-                    <TopTabs
+                    {/* 目前没有代币合约 */}
+                    {/* <TopTabs
                         tabs={['STONKS100合约', '代币合约']}
                         topTabsText="text-[18px]"
                         className="w-full px-4"
                         initial={0}
                     >
-                        <ContractTabsContent
-                            stopProfitRef={stopProfitRef}
-                            closeThePositionRef={closeThePositionRef}
-                            closeThePositionBuyRef={closeThePositionBuyRef}
-                            closeThePositionSellRef={closeThePositionSellRef}
-                            onPressOpen={() => bottomCardRef.current?.open()}
-                        />
                         <Text>代币合约</Text>
-                    </TopTabs>
+                    </TopTabs> */}
+
+                    <ContractTabsContent
+                        stopProfitRef={stopProfitRef}
+                        closeThePositionRef={closeThePositionRef}
+                        closeThePositionBuyRef={closeThePositionBuyRef}
+                        closeThePositionSellRef={closeThePositionSellRef}
+                        previewContractAssetsRef={previewContractAssetsRef}
+                        moneyRateRef={moneyRateRef}
+                        switchMarginRef={switchMarginRef}
+                        onPressOpen={() => bottomCardRef.current?.open()}
+                    />
                 </ScrollView>
             </TouchableWithoutFeedback>
 
@@ -126,6 +135,9 @@ export default function ContractPage() {
             <ContractPositionBuyDialog ref={closeThePositionBuyRef} />
             <ContractPositionSellDialog ref={closeThePositionSellRef} />
             <ContractStopProfitDialog ref={stopProfitRef} />
+            <ContractPreviewAssetsDialog ref={previewContractAssetsRef} />
+            <ContractMoneyRateDialog ref={moneyRateRef} />
+            <ContractSwitchMarginDialog ref={switchMarginRef} />
         </>
     )
 }
