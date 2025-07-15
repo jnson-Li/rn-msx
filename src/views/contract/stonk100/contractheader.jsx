@@ -3,39 +3,114 @@ import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useSelector } from 'react-redux'
-export default function ContractHeader({ onPressOpen }) {
+import { useState } from 'react'
+import navigation from '@/navigation/navigation'
+export default function ContractHeader({
+    onPressOpen,
+    previewContractAssetsRef,
+    moneyRateRef,
+    switchMarginRef,
+}) {
     const currentContract = useSelector((state) => state.contract.currentContract)
+    const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
     // console.log('currentContract', currentContract)
+    const [isCollection, setIsCollection] = useState(false)
+
     return (
-        <HStack className="items-center justify-between px-4 pb-4">
-            <HStack className="items-center justify-between">
-                <Pressable onPress={onPressOpen} className="pr-2">
+        <View className="">
+            <HStack className="items-center justify-between px-4 pt-4 pb-4">
+                {/* <Pressable onPress={onPressOpen} className="pr-2">
                     <Icon size={24} color="--color-text" icon="&#xe605;" />
-                </Pressable>
+                </Pressable> */}
 
                 <View>
-                    <View className="flex-row items-center">
-                        <Text className="text-[20px] font-bold text-[--color-text] px-2">
-                            {currentContract?.symbol}
-                        </Text>
+                    <View className="flex-row items-center justify-between w-full">
+                        <Pressable onPress={onPressOpen}>
+                            <View className="flex-row items-center gap-[4px]">
+                                <Text className="text-[20px] font-bold text-[--color-text]">
+                                    {currentContract?.symbol}
+                                </Text>
+                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
+                                    <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
+                                        永续
+                                    </Text>
+                                </View>
+                                <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            </View>
+                        </Pressable>
+                        <View className="flex-row items-center gap-[16px]">
+                            {isCollection ? (
+                                <TouchableOpacity onPress={() => setIsCollection(false)}>
+                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                        &#xe604;
+                                    </Text>
+                                </TouchableOpacity>
+                            ) : (
+                                <TouchableOpacity onPress={() => setIsCollection(true)}>
+                                    <Icon size={22} color="--color-text" icon="&#xe603;" />
+                                </TouchableOpacity>
+                            )}
+                            <TouchableOpacity
+                                onPress={() => previewContractAssetsRef.current?.open()}
+                            >
+                                <Icon size={22} color="--color-text" icon="&#xe670;" />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    navigation.navigate('ContractDetails')
+                                }}
+                            >
+                                <Text className="iconfont text-[--color-text] text-[22px]">
+                                    &#xe671;
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-                    <View className="flex-row items-center">
-                        <Text className="px-2 text-[--color-text]">{currentContract?.name}</Text>
-                        <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
+
+                    <View className="flex-row items-center gap-[4px]">
+                        {/* <Text className="text-[--color-text]">{currentContract?.name} + 111</Text> */}
+                        <Text className="text-[--color-text] text-[14px]">
+                            {'$' + currentContract?.price}
+                        </Text>
+                        <Text className="text-[--color-text-down] text-[12px]">
+                            {currentContract?.upDownsScope}
+                        </Text>
+                        {/* <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
                             <Icon size={16} color="--color-text" icon="&#xe624;" />
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
                 </View>
             </HStack>
+            <HStack className="items-center justify-between w-full gap-3 px-4">
+                <View className="flex-row items-center w-[70%] gap-2">
+                    <TouchableOpacity
+                        onPress={() => switchMarginRef.current?.open()}
+                        className="flex-row items-center justify-between w-[60%] h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
+                    >
+                        <Text className="text-[14px] text-[--color-text] font-[500]">
+                            {contractMarginMode === 1 ? '全仓' : '逐仓'}
+                        </Text>
+                        <Icon size={16} color="--color-text" icon="&#xe638;" />
+                    </TouchableOpacity>
 
-            <VStack className="items-end">
-                <Text className="text-[--color-text] text-[14px]">
-                    {'$' + currentContract?.price}
-                </Text>
-                <Text className="text-[--color-text-down] text-[12px]">
-                    {currentContract?.upDownsScope}
-                </Text>
-            </VStack>
-        </HStack>
+                    <View className="flex-row items-center justify-between w-[40%] h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4">
+                        <Text className="text-[14px] text-[--color-text] font-[500]">1X</Text>
+                        <Icon size={16} color="--color-text" icon="&#xe638;" />
+                    </View>
+                </View>
+
+                <TouchableOpacity
+                    onPress={() => moneyRateRef.current?.open()}
+                    className="flex-col items-end flex-1 overflow-hidden"
+                >
+                    <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
+                        资金费率/倒计时
+                    </Text>
+                    <Text className="text-[--color-text] text-[12px] font-[500] truncate max-w-[100px]">
+                        0.100%/05:12:10
+                    </Text>
+                </TouchableOpacity>
+            </HStack>
+        </View>
     )
 }

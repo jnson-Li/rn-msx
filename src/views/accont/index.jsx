@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Button } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
-import ContractDialog from '@/views/contract/stonk100/contractdialg'
+import ContractDialog from '@/views/contract/stonk100/contract-dialog'
 import { useSelector } from 'react-redux'
 export default function AccontPage() {
     const bottomCardRef = useRef(null)

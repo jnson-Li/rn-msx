@@ -5,6 +5,7 @@ import { jsTheme as navigateTheme } from '@/theme/jstheme'
 import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSelector, useDispatch } from 'react-redux'
+import { navigationRef } from './navigation'
 import {
     Text,
     View,
@@ -36,7 +37,7 @@ export default function RootRouter() {
 
     return (
         <View className="flex-1">
-            <NavigationContainer theme={theme}>
+            <NavigationContainer ref={navigationRef} theme={theme}>
                 <RootNavigator.Navigator
                     screenOptions={{
                         headerShown: false,

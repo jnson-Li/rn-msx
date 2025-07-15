@@ -8,7 +8,8 @@ import DropdownMenu from '@/views/contract/components/dropdownmenu'
 import MyPosition from '@/views/contract/stonk100/myposition'
 import CurrentCommission from '@/views/contract/stonk100/current-commission'
 import HistoryTrade from '@/views/contract/stonk100/history-trade'
-import ContractAsset from '@/views/contract/stonk100/contract-asset'
+import ContractMoneyRate from '@/views/contract/stonk100/contract-money-rate'
+import ContractHoldingHistory from '@/views/contract/stonk100/contract-holding-history'
 import Button from '@/views/contract/components/button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
@@ -55,42 +56,51 @@ export default function LimitMarketOrder({
 
     useEffect(() => {
         dispatch(setContractOrderType(orderType))
+        console.log('orderType', orderType)
     }, [orderType])
 
     return (
         <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
-            <VStack space="md" className="flex-row justify-between pt-3">
-                <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
-                    <Input
-                        variant="outline"
-                        isDisabled={false}
-                        isInvalid={false}
-                        isReadOnly={false}
-                        className="w-full border-0 h-[25px] ml-[-10px] flex-1"
-                    >
-                        <InputField
-                            placeholder="价格"
-                            keyboardType="numeric"
-                            maxLength={11}
-                            value={userInputInfo.price}
-                            placeholderTextColor="#afafaf"
-                            onChangeText={(text) => {
-                                setUserInputInfo({
-                                    ...userInputInfo,
-                                    price: text,
-                                })
-                            }}
-                            className="text-[--color-text]"
-                        />
-                    </Input>
+            {orderType === 'limit' && (
+                <VStack space="md" className="flex-row justify-between pt-3">
+                    <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
+                        <Input
+                            variant="outline"
+                            isDisabled={false}
+                            isInvalid={false}
+                            isReadOnly={false}
+                            className="w-full border-0 h-[25px] ml-[-10px] flex-1"
+                        >
+                            <InputField
+                                placeholder="价格"
+                                keyboardType="numeric"
+                                maxLength={11}
+                                value={userInputInfo.price}
+                                placeholderTextColor="#afafaf"
+                                onChangeText={(text) => {
+                                    setUserInputInfo({
+                                        ...userInputInfo,
+                                        price: text,
+                                    })
+                                }}
+                                className="text-[--color-text]"
+                            />
+                        </Input>
+                    </View>
+                    <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
+                        <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
+                            最新
+                        </Text>
+                    </View>
+                </VStack>
+            )}
+            {orderType === 'market' && (
+                <View className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex ">
+                    <Text className="text-[--color-text-subtle] text-[14px] font-[500]">市价</Text>
                 </View>
-                <View className="bg-[--color-background-primary100]  rounded-[6]">
-                    <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                        最新
-                    </Text>
-                </View>
-            </VStack>
+            )}
+
             <HStack className="justify-between pt-5 pb-3">
                 <Text className="text-[--color-text-subtle] text-[12px]">
                     数量 {`(${currencyTypeSelect.label})`}
@@ -118,9 +128,6 @@ export default function LimitMarketOrder({
                                 maxLength={11}
                                 value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
-                                placeholderStyle={{
-                                    color: 'red',
-                                }}
                                 onChangeText={(text) => {
                                     setUserInputInfo({
                                         ...userInputInfo,
@@ -168,7 +175,7 @@ export default function LimitMarketOrder({
             </View>
             {/**** 是否到交易时间 1751423677919  targetTime */}
             <View className="py-3">
-                {userInputInfo?.number > walletBalance && (
+                {/* {userInputInfo?.number > walletBalance && (
                     <View className="mb-3">
                         <VStack className="flex-row mb-3 pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]  gap-[8px]">
                             <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
@@ -188,26 +195,75 @@ export default function LimitMarketOrder({
                             isDisabled
                         ></Button>
                     </View>
-                )}
-                {walletBalance > 0 && walletBalance >= userInputInfo?.number && (
+                )} */}
+                {/* 钱包余额大于0 且大于用户输入的数量 */}
+                {/* {walletBalance > 0 && walletBalance >= userInputInfo?.number && (
                     <>
-                        <Button
-                            title={buyAndSell === 0 ? '买入/做多' : '卖出/做空'}
-                            type={buyAndSell === 0 ? 'green' : 'red'}
-                            isRounded
-                            fontColor="--color-text-white"
-                            onPress={() => {
-                                if (buyAndSell === 0) {
-                                    closeThePositionBuyRef.current?.open()
-                                }
-                                if (buyAndSell === 1) {
-                                    closeThePositionSellRef.current?.open()
-                                }
-                            }}
-                        ></Button>
+                        
                     </>
-                )}
+                )} */}
+                <Button
+                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect.label + '余额不足' : '买入/做多'}`}
+                    type="green"
+                    isRounded
+                    isDisabled={userInputInfo?.number > walletBalance}
+                    fontColor="--color-text-white"
+                    onPress={() => {
+                        closeThePositionBuyRef.current?.open()
+                    }}
+                ></Button>
 
+                <View className="py-4">
+                    <SettingRow
+                        leftContent={{
+                            value: '开仓价格',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: (userInputInfo?.price ? userInputInfo?.price : '--') + ' USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        // className="py-1"
+                    />
+                    <SettingRow
+                        leftContent={{
+                            value: '预估强平价格',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: '121.12 USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        className="py-3"
+                    />
+                    <SettingRow
+                        leftContent={{
+                            value: '保证金',
+                            color: 'grey',
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: (userInputInfo?.margin ? userInputInfo?.margin : '--') + ' USD',
+                            size: 'sm',
+                            weight: 'bold',
+                        }}
+                        // className="py-2"
+                    />
+                </View>
+                <Button
+                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect.label + '余额不足' : '卖出/做空'}`}
+                    type="red"
+                    isRounded
+                    isDisabled={userInputInfo?.number > walletBalance}
+                    fontColor="--color-text-white"
+                    onPress={() => {
+                        closeThePositionSellRef.current?.open()
+                    }}
+                ></Button>
                 <View className="py-4">
                     <SettingRow
                         leftContent={{
@@ -254,7 +310,7 @@ export default function LimitMarketOrder({
                 </Text>
             </View>
             <TopTabs
-                tabs={['我的持仓', '当前委托', '历史成交', '合约资产']}
+                tabs={['我的持仓', '当前委托', '持仓历史', '历史成交', '资金费率']}
                 topTabsText="text-[14px]"
             >
                 <MyPosition
@@ -262,8 +318,9 @@ export default function LimitMarketOrder({
                     closeThePositionRef={closeThePositionRef}
                 />
                 <CurrentCommission />
+                <ContractHoldingHistory />
                 <HistoryTrade />
-                <ContractAsset />
+                <ContractMoneyRate />
             </TopTabs>
         </>
     )

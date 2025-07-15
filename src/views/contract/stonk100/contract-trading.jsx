@@ -17,23 +17,19 @@ export default function ContractTrading({
 
     return (
         <VStack className="px-4">
-            <ButtonTabs
+            {/* <ButtonTabs
                 options={['买入/做多', '卖出/做空']}
                 initial={buyAndSell}
                 type={buyAndSell === 0 ? 'green' : 'red'}
                 onChange={(index) => {
                     setBuyAndSell(index)
                 }}
-            />
+            /> */}
 
             <TopTabs
                 tabs={['限价', '市价']}
                 topTabsText="text-[16px]"
-                rightChildren={
-                    <View className="px-2 py-1 border border-[--color-background-primary100] rounded-[4]">
-                        <Text className="text-[--color-text] text-[14px]">全仓 1.1x</Text>
-                    </View>
-                }
+                border="partial"
                 initial={tabIndex}
                 onChange={setTabIndex}
             >

@@ -7,14 +7,14 @@ import { Pressable, Text, View } from 'react-native'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     return (
-        <BottomCard ref={ref} snapPoints={['45%']}>
+        <BottomCard ref={ref} snapPoints={['40%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{
                         value: '市价单买入',
+                        size: 'lg',
+                        weight: 'bold',
                     }}
-                    size="lg"
-                    weight="bold"
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => ref.current?.close()}>
