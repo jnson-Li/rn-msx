@@ -23,7 +23,7 @@ export function GluestackUIProvider(props) {
                 Updates.reloadAsync()
             }
         } catch (error) {
-            console.error('OTA 更新失败:', error)
+            console.log('OTA 更新失败:', error)
         }
     }
 

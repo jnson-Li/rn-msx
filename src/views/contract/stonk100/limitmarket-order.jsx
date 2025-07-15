@@ -41,7 +41,7 @@ export default function LimitMarketOrder({
     const handleLeargeChange = (value) => {
         console.log('触发了！！！！！！！！！')
         setUserInputInfo((prev) => {
-            console.log('value', prev)
+            // console.log('value', prev)
             return {
                 ...prev,
                 leverage: value,

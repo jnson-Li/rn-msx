@@ -68,58 +68,62 @@ export default function Main({ navigation }) {
         t('dela_stonks100'),
     ]
     return (
-        <TouchableWithoutFeedback
-            onPress={() => {
-                setIsVisibleChainSelector(false)
-                timeSelectorClose()
-            }}
-        >
-            <SafeAreaView className="w-full h-full">
-                <View className="h-full w-full bg-[--bg-color] px-4">
-                    <Input
-                        className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
-                        variant="outline"
-                        size="md"
-                        isDisabled={false}
-                        isInvalid={false}
-                        isReadOnly={false}
-                    >
-                        <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
-                        <InputField
-                            className="text-[--color-text-subtle]"
-                            placeholderTextColor={
-                                theme == 'dark'
-                                    ? jsTheme.dark.colorTextSubtle
-                                    : jsTheme.light.colorTextSubtle
-                            }
-                            placeholder={t(
-                                'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
-                            )}
-                        />
-                    </Input>
-                    <TopTabs tabs={tabs}>
-                        <TokenList
-                            data={tokenList}
-                            isVisibleChainSelector={isVisibleChainSelector}
-                            dropdownSelectorOpen={dropdownSelectorOpen}
-                            dropdownSelectorClose={dropdownSelectorClose}
-                            isVisibleTimeSelector={isVisibleTimeSelector}
-                            timeSelectorOpen={timeSelectorOpen}
-                            timeSelectorClose={timeSelectorClose}
-                        />
-                        <TokenList
-                            data={tokenList}
-                            isVisibleChainSelector={isVisibleChainSelector}
-                            dropdownSelectorOpen={dropdownSelectorOpen}
-                            dropdownSelectorClose={dropdownSelectorClose}
-                            isVisibleTimeSelector={isVisibleTimeSelector}
-                            timeSelectorOpen={timeSelectorOpen}
-                            timeSelectorClose={timeSelectorClose}
-                        />
-                        <Stonks100List data={stonksList} />
-                    </TopTabs>
-                </View>
-            </SafeAreaView>
-        </TouchableWithoutFeedback>
+        <SafeAreaView className="w-full h-full">
+            <View className="h-full w-full bg-[--bg-color] px-4">
+                <Input
+                    className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
+                    variant="outline"
+                    size="md"
+                    isDisabled={false}
+                    isInvalid={false}
+                    isReadOnly={false}
+                >
+                    <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                    <InputField
+                        className="text-[--color-text-subtle]"
+                        placeholderTextColor={
+                            theme == 'dark'
+                                ? jsTheme.dark.colorTextSubtle
+                                : jsTheme.light.colorTextSubtle
+                        }
+                        placeholder={t(
+                            'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
+                        )}
+                    />
+                </Input>
+                <TopTabs tabs={tabs}>
+                    <TokenList
+                        data={tokenList}
+                        isVisibleChainSelector={isVisibleChainSelector}
+                        dropdownSelectorOpen={dropdownSelectorOpen}
+                        dropdownSelectorClose={dropdownSelectorClose}
+                        isVisibleTimeSelector={isVisibleTimeSelector}
+                        timeSelectorOpen={timeSelectorOpen}
+                        timeSelectorClose={timeSelectorClose}
+                    />
+                    <TokenList
+                        data={tokenList}
+                        isVisibleChainSelector={isVisibleChainSelector}
+                        dropdownSelectorOpen={dropdownSelectorOpen}
+                        dropdownSelectorClose={dropdownSelectorClose}
+                        isVisibleTimeSelector={isVisibleTimeSelector}
+                        timeSelectorOpen={timeSelectorOpen}
+                        timeSelectorClose={timeSelectorClose}
+                    />
+                    <Stonks100List data={stonksList} />
+                </TopTabs>
+            </View>
+            {(isVisibleChainSelector || isVisibleTimeSelector) && (
+                <TouchableWithoutFeedback
+                    onPress={() => {
+                        setIsVisibleChainSelector(false)
+                        timeSelectorClose()
+                        console.log(1111)
+                    }}
+                >
+                    <View className="absolute top-0 bottom-0 left-0 right-0 z-[1]" />
+                </TouchableWithoutFeedback>
+            )}
+        </SafeAreaView>
     )
 }
