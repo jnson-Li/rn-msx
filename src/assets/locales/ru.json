@@ -3228,5 +3228,13 @@
     "tab_bar_text_market": "котировк",
     "tab_bar_text_deal": "сделк",
     "tab_bar_text_contract": "контракт",
-    "tab_bar_text_property": "актив"
+    "tab_bar_text_property": "актив",
+    "account_overview": "Обзор активов",
+    "account_crypto": "Криптовалюта",
+    "account_stonks100": "STONKS100",
+    "account_investment": "Инвестиции",
+    "account_history": "История торгов",
+    "account_asset": "Актив",
+    "account_price": "Цена",
+    "account_balance": "Баланс"
 }

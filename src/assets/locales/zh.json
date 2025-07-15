@@ -3228,5 +3228,13 @@
     "tab_bar_text_market": "行情",
     "tab_bar_text_deal": "交易",
     "tab_bar_text_contract": "合约",
-    "tab_bar_text_property": "资产"
+    "tab_bar_text_property": "资产",
+    "account_overview": "资产总览",
+    "account_crypto": "代币",
+    "account_stonks100": "STONKS100",
+    "account_investment": "投资组合",
+    "account_history": "交易历史",
+    "account_asset": "资产",
+    "account_price": "价格",
+    "account_balance": "余额"
 }

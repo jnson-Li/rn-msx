@@ -3227,5 +3227,13 @@
     "tab_bar_text_market": "시세",
     "tab_bar_text_deal": "거래",
     "tab_bar_text_contract": "계약",
-    "tab_bar_text_property": "자산"
+    "tab_bar_text_property": "자산",
+    "account_overview": "자산 개요",
+    "account_crypto": "가상자산",
+    "account_stonks100": "STONKS100",
+    "account_investment": "투자",
+    "account_history": "거래 내역",
+    "account_asset": "자산",
+    "account_price": "가격",
+    "account_balance": "잔액"
 }

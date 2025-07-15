@@ -3228,5 +3228,13 @@
     "tab_bar_text_market": "相場です",
     "tab_bar_text_deal": "取引します",
     "tab_bar_text_contract": "契約です",
-    "tab_bar_text_property": "資産です"
+    "tab_bar_text_property": "資産です",
+    "account_overview": "資産概要",
+    "account_crypto": "暗号資産",
+    "account_stonks100": "STONKS100",
+    "account_investment": "投資",
+    "account_history": "取引履歴",
+    "account_asset": "資産",
+    "account_price": "価格",
+    "account_balance": "残高"
 }

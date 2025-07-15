@@ -3227,5 +3227,14 @@
     "tab_bar_text_market": "Market",
     "tab_bar_text_deal": "Trade",
     "tab_bar_text_contract": "Contract",
-    "tab_bar_text_property": "Assets"
+    "tab_bar_text_property": "Assets",
+    "account_overview": "Asset Overview",
+    "account_crypto": "Crypto",
+    "account_stonks100": "STONKS100",
+    "account_investment": "Investment",
+    "account_history": "History",
+    "account_asset": "Asset",
+    "account_price": "Price",
+    "account_balance": "Balance"
+
 }
