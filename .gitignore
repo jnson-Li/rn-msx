@@ -20,14 +20,17 @@ expo-env.d.ts
 
 # Android/IntelliJ
 #
-# build/
+build/
 # .idea
-# .gradle
+.gradle
 # *.iml
 # *.hprof
 # .cxx/
 
 /android
+/ios
+android/build/      # Android 构建缓存
+android/app/build/
 # /ios
 
 
