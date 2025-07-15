@@ -27,11 +27,12 @@ const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
     whitelist: ['user', 'home', 'contract'], // 需要持久化的模块
-    transforms: [safePersist], // 添加安全转换
-    stateReconciler: (state, inboundState) => {
-        if (!inboundState) return state // 无数据时保留初始状态
-        return { ...state, ...inboundState }
-    },
+    // debug: true, // 打印持久化日志
+    //transforms: [safePersist], // 添加安全转换
+    // stateReconciler: (state, inboundState) => {
+    //     if (!inboundState) return state // 无数据时保留初始状态
+    //     return { ...state, ...inboundState }
+    // },
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
@@ -45,7 +46,7 @@ const appStore = configureStore({
 })
 
 const persistor = persistStore(appStore)
-
+// persistor.purge()
 // persistor.subscribe(() => {
 //     console.log('Rehydrated state:', appStore.getState())
 // })

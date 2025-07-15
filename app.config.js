@@ -71,6 +71,7 @@ export default ({ config }) => {
             bundler: 'metro',
         },
         plugins: [
+            'expo-background-task',
             'expo-web-browser',
             [
                 'expo-dev-client',

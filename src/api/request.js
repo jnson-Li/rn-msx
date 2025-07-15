@@ -2,7 +2,7 @@ import axios from 'axios'
 // import CryptoJS from 'crypto-js'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
-import { ENV } from '../utils/constants'
+import { ENV } from '../utils/easUpdate'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 console.log('apiUrl', apiUrl)
 

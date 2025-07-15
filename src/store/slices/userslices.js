@@ -6,7 +6,7 @@ const userSlice = createSlice({
         token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiR3N4ZnphQmVqU0Z2RVN3eW11aXNicTVOelRmQ2g2Rm5VQzFQQlpZa3puMm4iLCJjaGFpbiI6NTAxLCJleHAiOjE3NDk2MDg0NjgsImlhdCI6MTc0OTUyMjA2OCwib3JpZ19pYXQiOjE3NDk1MjIwNjgsInVzZXJJZCI6MTAxfQ.-gS-GevSITCYB0A4ogPio1yuTB7OdbxYeY7NUvJP4k0',
         name: '刘德华',
         theme: 'light',
-        language: 'en',
+        language: 'zh',
         age: '',
     },
     reducers: {

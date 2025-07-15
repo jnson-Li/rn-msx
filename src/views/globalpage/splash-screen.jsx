@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
-// import { ImageBackground } from 'react-native'
+import { BackHandler, ToastAndroid } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
@@ -17,16 +17,37 @@ const SplashScreenPage = ({ children }) => {
 
     const dispatch = useDispatch()
     const keyboardHeight = useKeyboardHeight()
+    const lastBackPressTime = useRef(0)
 
     useEffect(() => {
-        dispatch(setKeyboardHeight(keyboardHeight)) // 设置键盘高度
+        const backAction = () => {
+            const currentTime = Date.now()
+            const timeDiff = currentTime - lastBackPressTime.current
+
+            if (timeDiff < 2000) {
+                BackHandler.exitApp()
+                return true
+            }
+
+            ToastAndroid.show('再按一次退出应用', ToastAndroid.SHORT)
+            lastBackPressTime.current = currentTime
+            return true
+        }
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction)
+
+        return () => backHandler.remove()
+    }, [])
+
+    useEffect(() => {
+        dispatch(setKeyboardHeight(keyboardHeight))
     }, [keyboardHeight])
 
     useEffect(() => {
         async function prepare() {
             try {
                 // 在此加载字体、数据等
-                await new Promise((resolve) => setTimeout(resolve, 2000)) // 模拟加载
+                await new Promise((resolve) => setTimeout(resolve, 2000))
             } catch (e) {
                 console.warn(e)
             } finally {

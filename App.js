@@ -8,12 +8,13 @@ import { appStore, persistor } from '@/store/index'
 import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
+import '@/utils/easUpdate.js'
 // import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 export default function App() {
     return (
         <Provider store={appStore}>
-            <PersistGate persistor={persistor}>
+            <PersistGate loading={null} persistor={persistor}>
                 <GestureHandlerRootView>
                     <GluestackUIProvider>
                         <SplashScreenPage>

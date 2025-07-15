@@ -44,7 +44,7 @@ export default function HomePage() {
     const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
     const [tokenList, setTokenList] = useState([])
     const [stonksList, setStonksList] = useState([])
-
+    const [tokenListLoading, setTokenListLoading] = useState(false)
     const [copiedText, setCopiedText] = useState('STONKS100')
     const bottomCardRef = useRef(null)
     const { copyToClipboard, isCopied, closeAlert } = useCopyText(copiedText)
@@ -69,7 +69,7 @@ export default function HomePage() {
     }
 
     useEffect(() => {
-        console.log('HomePage', SCREEN_HEIGHT)
+        // console.log('HomePage', SCREEN_HEIGHT)
 
         fetchData()
         queryUsStocksList()
@@ -88,6 +88,7 @@ export default function HomePage() {
     }, [])
 
     const fetchData = async () => {
+        setTokenListLoading(true)
         const result = await getTokenList()
             .then((res) => {
                 // console.log('result', res)
@@ -96,6 +97,9 @@ export default function HomePage() {
             })
             .catch((error) => {
                 console.log('[ error ] >', error)
+            })
+            .finally(() => {
+                setTokenListLoading(false)
             })
     }
 
@@ -187,6 +191,7 @@ export default function HomePage() {
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
                     <TokenList
                         data={tokenList}
+                        isLoading={tokenListLoading}
                         isVisibleChainSelector={isVisibleChainSelector}
                         dropdownSelectorOpen={dropdownSelectorOpen}
                         dropdownSelectorClose={dropdownSelectorClose}

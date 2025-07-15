@@ -6,12 +6,6 @@ import * as Linking from 'expo-linking'
 import { useSelector, useDispatch } from 'react-redux'
 import { AlertContext } from '@/layout/AlertContext'
 
-// export enum BiometricType {
-//   unknow,
-//   face,
-//   fingerprint,
-// }
-
 export const useLocalAuth = () => {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
@@ -45,11 +39,11 @@ export const useLocalAuth = () => {
         // 确定设备上是否提供面部或指纹扫描仪。
         const hasHardwareSupport = await LocalAuthentication.hasHardwareAsync()
         if (!hasHardwareSupport) {
-            showAlert('没有指纹/TouchID', { type: 'error' })
+            showAlert('没有可用的指纹/TouchID', { type: 'error' })
             return Promise.reject({})
         }
         const result = await LocalAuthentication.authenticateAsync({
-            disableDeviceFallback: Platform.OS === 'ios',
+            // disableDeviceFallback: Platform.OS === 'ios',
             fallbackLabel: '',
         })
         console.log('生物识别result', result)

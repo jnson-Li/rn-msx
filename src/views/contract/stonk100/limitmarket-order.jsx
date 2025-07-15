@@ -38,7 +38,7 @@ export default function LimitMarketOrder({
     })
     //杠杆倍数
     const handleLeargeChange = (value) => {
-        console.log('触发了！！！！！！！！！')
+        // console.log('触发了！！！！！！！！！')
         setUserInputInfo((prev) => {
             // console.log('value', prev)
             return {
@@ -49,7 +49,7 @@ export default function LimitMarketOrder({
     }
 
     useEffect(() => {
-        console.log('userInputInfo', userInputInfo)
+        // console.log('userInputInfo', userInputInfo)
         dispatch(setContractUserInfo(userInputInfo))
     }, [userInputInfo])
 

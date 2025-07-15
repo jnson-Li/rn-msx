@@ -20,8 +20,7 @@
         "build-local-android-pre": "eas build --profile preview --platform android --local",
         "build-local-ios-dev": "eas build --profile development --platform ios --local",
         "build-local-ios-pre": "eas build --profile preview --platform ios --local",
-        "preview": "cross-env APP_VARIANT=preview && yarn build-local-android-pre",
-        "OTA-test": "expo start --no-dev --minify"
+        "preview": "cross-env APP_VARIANT=preview && yarn build-local-android-pre"
     },
     "dependencies": {
         "@expo/html-elements": "0.4.2",
@@ -59,6 +58,7 @@
         "@legendapp/motion": "^2.4.0",
         "@react-native-async-storage/async-storage": "2.1.2",
         "@react-native-community/netinfo": "11.4.1",
+        "@react-native-masked-view/masked-view": "0.3.2",
         "@react-navigation/bottom-tabs": "^7.3.14",
         "@react-navigation/core": "^7.10.0",
         "@react-navigation/native": "^7.1.10",
@@ -72,6 +72,7 @@
         "expo": "53.0.17",
         "expo-application": "~6.1.5",
         "expo-auth-session": "~6.2.1",
+        "expo-background-task": "~0.2.8",
         "expo-clipboard": "~7.1.4",
         "expo-constants": "^17.1.6",
         "expo-crypto": "~14.1.5",
@@ -81,8 +82,10 @@
         "expo-linking": "~7.1.7",
         "expo-local-authentication": "~16.0.5",
         "expo-random": "^14.0.1",
+        "expo-skeleton-loading": "^1.1.1",
         "expo-splash-screen": "~0.30.9",
         "expo-status-bar": "~2.2.3",
+        "expo-task-manager": "~13.1.6",
         "expo-updates": "~0.28.17",
         "expo-web-browser": "~14.2.0",
         "i18next": "^25.2.1",
