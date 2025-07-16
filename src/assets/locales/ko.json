@@ -3233,7 +3233,11 @@
     "account_stonks100": "STONKS100",
     "account_investment": "투자",
     "account_history": "거래 내역",
-    "account_asset": "자산",
-    "account_price": "가격",
-    "account_balance": "잔액"
+    "account_balance":"내 잔액",
+    "account_stonksbalance": "STONKS수량",
+    "account_receive": "받기",
+    "account_send": "보내기",
+    "investment_asset": "자산",
+    "investment_price": "가격",
+    "investment_balance": "잔액"
 }

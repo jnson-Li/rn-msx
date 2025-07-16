@@ -3234,7 +3234,11 @@
     "account_stonks100": "STONKS100",
     "account_investment": "Инвестиции",
     "account_history": "История торгов",
-    "account_asset": "Актив",
-    "account_price": "Цена",
-    "account_balance": "Баланс"
+    "account_balance":"Мой баланс",
+    "account_stonksbalance": "STONKSКоличество",
+    "account_receive": "Получить",
+    "account_send": "Отправить",
+    "investment_asset": "Актив",
+    "investment_price": "Цена",
+    "investment_balance": "Баланс"
 }
