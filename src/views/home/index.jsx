@@ -18,19 +18,18 @@ import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import { Get } from '@/api/request'
-import TokenList from '@/components/TokenList'
+import TokenList from '@/views/home/components/TokenList'
 import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
 import SearchCoinList from '@/components/SearchCoinList'
-import Stonks100List from '@/components/Stonks100List'
+import Stonks100List from '@/views/home/components/Stonks100List'
 import useCopyText from '@/hooks/useCopyText'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
 import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
-import { getTokenList } from '@/api/market'
 
 export default function HomePage() {
     const dispatch = useDispatch()
@@ -44,6 +43,7 @@ export default function HomePage() {
     const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
     const [tokenList, setTokenList] = useState([])
     const [stonksList, setStonksList] = useState([])
+    const [stonksListLoading, setTonksListLoading] = useState(false)
     const [tokenListLoading, setTokenListLoading] = useState(false)
     const [copiedText, setCopiedText] = useState('STONKS100')
     const bottomCardRef = useRef(null)
@@ -71,8 +71,8 @@ export default function HomePage() {
     useEffect(() => {
         // console.log('HomePage', SCREEN_HEIGHT)
 
-        fetchData()
-        queryUsStocksList()
+        // fetchData()
+        // queryUsStocksList()
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
@@ -87,29 +87,15 @@ export default function HomePage() {
         }
     }, [])
 
-    const fetchData = async () => {
-        setTokenListLoading(true)
-        const result = await getTokenList()
-            .then((res) => {
-                // console.log('result', res)
-                setTokenList(res)
-                dispatch(setTokenListStore(res))
-            })
-            .catch((error) => {
-                console.log('[ error ] >', error)
-            })
-            .finally(() => {
-                setTokenListLoading(false)
-            })
-    }
-
-    const queryUsStocksList = async (data) => {
-        // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
-        let res = await Get(`/api/v1/stockhome/home/1/10`)
-        // console.log('[ res ] >', res.data)
-        setStonksList(res.data)
-        dispatch(setStonkListStore(res.data))
-    }
+    // const queryUsStocksList = async (data) => {
+    //     setTonksListLoading(true)
+    //     // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
+    //     let res = await Get(`/api/v1/stockhome/home/1/10`)
+    //     // console.log('[ res ] >', res.data)
+    //     setStonksList(res.data)
+    //     dispatch(setStonkListStore(res.data))
+    //     setTonksListLoading(false)
+    // }
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
             <View className="flex-row items-center justify-between h-12 ">
@@ -191,7 +177,7 @@ export default function HomePage() {
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
                     <TokenList
                         data={tokenList}
-                        isLoading={tokenListLoading}
+                        tokenListLoading={tokenListLoading}
                         isVisibleChainSelector={isVisibleChainSelector}
                         dropdownSelectorOpen={dropdownSelectorOpen}
                         dropdownSelectorClose={dropdownSelectorClose}
@@ -199,7 +185,7 @@ export default function HomePage() {
                         timeSelectorOpen={timeSelectorOpen}
                         timeSelectorClose={timeSelectorClose}
                     />
-                    <Stonks100List data={stonksList} />
+                    <Stonks100List data={stonksList} stonksListLoading={stonksListLoading} />
                     {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity

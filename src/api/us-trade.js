@@ -1,0 +1,122 @@
+import service from '@/api/request.js'
+import { objToUrl } from '@/utils/utils.js'
+// 获取美国股票列表数据
+export const queryUsStocksList = (data) => {
+    const params = { ...data }
+    delete params.page
+    delete params.pageSize
+
+    let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}`
+    // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
+    console.log('[ url ] >', url)
+    return service({
+        url: url,
+        method: 'get',
+    })
+}
+
+// encodeURIComponent
+// 获取个股详情数据
+export const queryUsStocksDetail = (data) => {
+    return service({
+        url: `/api/stockhome/detail/${data}`,
+        method: 'get',
+    })
+}
+// 美股交易
+export const stockTrade = (data) => {
+    return service({
+        url: `/api/stock/trade`,
+        method: 'post',
+        data,
+    })
+}
+// 历史订单列表
+export const stockHisOrders = (data) => {
+    return service({
+        url: `/api/stock/hisOrders`,
+        method: 'post',
+        data,
+    })
+}
+// 限价订单列表
+export const stockLimitOrders = (data) => {
+    return service({
+        url: `/api/stock/limitOrders`,
+        method: 'post',
+        data,
+    })
+}
+// 撤单
+export const stockCancel = (data) => {
+    return service({
+        url: `/api/stock/cancel`,
+        method: 'post',
+        data,
+    })
+}
+
+// 我的持仓
+export const stockMyAcctPos = (data) => {
+    return service({
+        url: `/api/stock/myAcctPos`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取用户的充币地址
+export const getDepositAddress = () => {
+    return service({
+        url: `/api/stock_wallet/chargeaddress`,
+        method: 'get',
+    })
+}
+
+// 用户提币
+export const stockWithdraw = (data) => {
+    return service({
+        url: `/api/withdraw/create`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取用户的充币和提币记录
+export const getDepositWithdrawRecord = (data) => {
+    return service({
+        url: `/api/stock_wallet/history/${data.type}`,
+        method: 'get',
+    })
+}
+
+// kyc用户认证上传接口
+export const stockKycUpload = (data) => {
+    return service({
+        url: `/api/stock_kyc/upload`,
+        method: 'post',
+        data,
+    })
+}
+
+// kyc用户认证上传接口
+export const queryKycStatus = () => {
+    return service({
+        url: `/api/stock_kyc/status`,
+        method: 'get',
+    })
+}
+// 是否可以交易
+export const isTrade = () => {
+    return service({
+        url: `/api/stock/isTrade`,
+        method: 'get',
+    })
+}
+// K线数据
+export const stockhomeKline = (data) => {
+    return service({
+        url: `/api/stockhome/kline${objToUrl(data)}`,
+        method: 'get',
+    })
+}

@@ -7,29 +7,50 @@ import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
 import { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import DropdownSelector from './DropdownSelector'
+import DropdownSelector from '@/components/DropdownSelector'
 import SOL from '@/assets/images/chain-logo/SOL.png'
-import SortIcon from '@/components/SortIcon'
+import SortIcon from '@/assets/icon/SortIcon'
 import useSortType from '@/hooks/useSortType'
-import TimeSelector from './TimeSelector'
+import TimeSelector from '@/components/TimeSelector'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
 import useCopyText from '@/hooks/useCopyText'
-import loadingImg from '@/assets/images/loading.gif'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
+import { getTokenList } from '@/api/market'
 
-import { jsTheme } from '../theme/jstheme'
 const TokenList = (props) => {
     const { t, i18n } = useTranslation()
-    const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    const [copiedText, setCopiedText] = useState('')
-
+    const [tokenList, setTokenList] = useState([])
     const { copyToClipboard, isCopied, closeAlert } = useCopyText()
+    const [tokenListLoading, setTokenListLoading] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
 
     const theme = useSelector((state) => state.user.theme)
-    // console.log('[ props ] >', props.data)
     const handleSelection = (option) => {}
 
+    useEffect(() => {
+        fetchData()
+    }, [])
+    const fetchData = () => {
+        setTokenListLoading(true)
+        getTokenList()
+            .then((res) => {
+                // console.log('result', res)
+                setTokenList(res)
+                // dispatch(setTokenListStore(res))
+            })
+            .catch((error) => {
+                console.log('[ error ] >', error)
+            })
+            .finally(() => {
+                setTokenListLoading(false)
+                setRefreshing(false)
+            })
+    }
+    const refreshData = () => {
+        setRefreshing(true)
+        getData()
+    }
     return (
         <View className="flex-1">
             <View className="flex-row items-center justify-between w-full">
@@ -61,11 +82,11 @@ const TokenList = (props) => {
                     className="justify-end w-32"
                 />
             </View>
-            {props.isLoading ? (
+            {tokenListLoading ? (
                 <FlatList
-                    data={data}
+                    data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
-                        <SkeletonLoading background={'#adadad'} highlight={'#ffffff'}>
+                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
                             <View className="flex flex-row items-center justify-between py-4">
                                 <View className="flex-row items-center justify-between flex-1">
                                     <View className="flex flex-row items-center justify-between">
@@ -88,7 +109,7 @@ const TokenList = (props) => {
                 />
             ) : (
                 <FlatList
-                    data={props.data}
+                    data={tokenList}
                     renderItem={({ item, index }) => (
                         <View className="flex flex-row items-center justify-between py-4">
                             <View className="flex-row items-center justify-between flex-1">
@@ -101,7 +122,6 @@ const TokenList = (props) => {
                                                 height: 32,
                                                 borderRadius: 16,
                                             }}
-                                            placeholder={loadingImg}
                                             contentFit="contain"
                                             transition={1000}
                                             cachePolicy={envImg == 'development' ? 'none' : 'disk'}
@@ -165,8 +185,14 @@ const TokenList = (props) => {
                             </View>
                         </View>
                     )}
+                    ListFooterComponent={() => <View style={{ height: 30 }} />}
                     keyExtractor={(item, index) => item.id}
                     showsVerticalScrollIndicator={false}
+                    initialNumToRender={10}
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                        refreshData()
+                    }}
                 />
             )}
         </View>

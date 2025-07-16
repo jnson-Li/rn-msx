@@ -3,6 +3,7 @@ import BottomTabs from '@/navigation/bottom-tabs'
 import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
+import Stonks100Details from '@/views/stonks100-details'
 const Other = () => {
     return (
         <View>
@@ -39,7 +40,12 @@ export const publicRoutes = [
     {
         routeName: 'HomeDrawer',
         component: HomeDrawer,
-        title: '其他',
+        headerShown: false,
+        presentation: 'card',
+    },
+    {
+        routeName: 'Stonks100Details',
+        component: Stonks100Details,
         headerShown: false,
         presentation: 'card',
     },
