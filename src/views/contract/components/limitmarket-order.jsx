@@ -4,17 +4,17 @@ import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import React, { use, useEffect, useMemo, useRef, useState } from 'react'
-import DropdownMenu from '@/views/contract/components/dropdownmenu'
-import MyPosition from '@/views/contract/stonk100/myposition'
-import CurrentCommission from '@/views/contract/stonk100/current-commission'
-import HistoryTrade from '@/views/contract/stonk100/history-trade'
-import ContractMoneyRate from '@/views/contract/stonk100/contract-money-rate'
-import ContractHoldingHistory from '@/views/contract/stonk100/contract-holding-history'
-import Button from '@/views/contract/components/button'
+import DropdownMenu from '@/components/DropdownMenu'
+import MyPosition from '@/views/contract/components/myposition'
+import CurrentCommission from '@/views/contract/components/current-commission'
+import HistoryTrade from '@/views/contract/components/history-trade'
+import ContractMoneyRate from '@/views/contract/components/contract-money-rate'
+import ContractHoldingHistory from '@/views/contract/components/contract-holding-history'
+import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
 import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
-
+import { useToast } from '@/hooks/useToast.jsx'
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -29,6 +29,7 @@ export default function LimitMarketOrder({
     ]
     const contract = useSelector((state) => state.contract)
     const dispatch = useDispatch()
+    const toast = useToast()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
@@ -209,6 +210,26 @@ export default function LimitMarketOrder({
                     isDisabled={userInputInfo?.number > walletBalance}
                     fontColor="--color-text-white"
                     onPress={() => {
+                        if (!userInputInfo?.price || Number(userInputInfo.price) <= 0) {
+                            toast.show({
+                                message: '请输入合约价格',
+                                type: 'warning',
+                                position: 'top',
+                                offset: -80,
+                            })
+                            return
+                        }
+
+                        if (!userInputInfo?.number || Number(userInputInfo.number) <= 0) {
+                            toast.show({
+                                message: '请输入合约数量',
+                                type: 'warning',
+                                position: 'top',
+                                offset: -80,
+                                theme: 'dark',
+                            })
+                            return
+                        }
                         closeThePositionBuyRef.current?.open()
                     }}
                 ></Button>
