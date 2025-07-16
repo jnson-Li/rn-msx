@@ -2,16 +2,16 @@ import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/views/contract/components/button'
+import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 
-const ContractMoneyRateDialog = forwardRef((props, ref) => {
+const ContractPreviewAssetsDialog = forwardRef((props, ref) => {
     return (
-        <BottomCard ref={ref} snapPoints={['45%']}>
-            <View className="flex-col gap-[12px] px-3 mb-[12px]">
+        <BottomCard ref={ref} snapPoints={['35%']}>
+            <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{
-                        value: '资金费率',
+                        value: '合约资产总览',
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -26,22 +26,17 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
 
                 <View className="flex-col gap-[8px]">
                     <SettingRow
-                        leftContent={{ value: '资金费率上限/下限', color: 'grey' }}
-                        rightContent={{ value: '0.375%/-0.375%', weight: 'bold' }}
+                        leftContent={{ value: '钱包余额', color: 'grey' }}
+                        rightContent={{ value: '229.38 USD', weight: 'bold' }}
                     />
                     <SettingRow
-                        leftContent={{ value: '资金费率', color: 'grey' }}
-                        rightContent={{ value: '0.010001%', weight: 'bold' }}
+                        leftContent={{ value: '合约资产估值', color: 'grey' }}
+                        rightContent={{ value: '21829.38 USD', weight: 'bold' }}
                     />
                     <SettingRow
-                        leftContent={{ value: '未实现盈亏', color: 'grey' }}
+                        leftContent={{ value: '保证金', color: 'grey' }}
                         rightContent={{ value: '+0.38 USD', weight: 'bold', color: 'green' }}
                     />
-                    <Text className="text-[--color-text] text-[14px] font-[400]">
-                        每 8 小时收取或支付 1 次资金费，资金费率计算基于近 8
-                        小时内每分钟的溢价得出。费率为正，持多仓者支付持空仓者；费率为负，持空仓者支付持多仓者。资金费用
-                        = 仓位价值 × 资金费率。
-                    </Text>
                 </View>
             </View>
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
@@ -59,4 +54,4 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
     )
 })
 
-export default ContractMoneyRateDialog
+export default ContractPreviewAssetsDialog

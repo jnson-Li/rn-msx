@@ -2,7 +2,7 @@ import React, { forwardRef, useContext, use, useEffect, useMemo, useRef, useStat
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/views/contract/components/button'
+import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useSelector } from 'react-redux'

@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text } from 'react-native'
-import Button from '@/views/contract/components/button'
+import Button from '@/components/Button'
 export default function Stonk100About({ handleTradePress }) {
     return (
         <View className="flex flex-col justify-between flex-1">

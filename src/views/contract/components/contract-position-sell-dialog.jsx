@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/views/contract/components/button'
+import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {

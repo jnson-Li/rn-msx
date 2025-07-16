@@ -3,7 +3,7 @@ import { View, Text } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import ButtonTabs from '@/components/ButtonTabs'
 import { VStack } from '@/components/ui'
-import LimitMarketOrder from '@/views/contract/stonk100/limitmarket-order'
+import LimitMarketOrder from '@/views/contract/components/limitmarket-order'
 
 export default function ContractTrading({
     stopProfitRef,
