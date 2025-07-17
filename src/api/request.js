@@ -20,8 +20,8 @@ service.interceptors.request.use(
         // config.headers['my-stonks-lang'] = localStorage.getItem('i18nextLng') || 'en'
         // try {
         config.headers.Authorization =
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
-        // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiR3N4ZnphQmVqU0Z2RVN3eW11aXNicTVOelRmQ2g2Rm5VQzFQQlpZa3puMm4iLCJjaGFpbiI6NTAxLCJleHAiOjE3NDk2MDg0NjgsImlhdCI6MTc0OTUyMjA2OCwib3JpZ19pYXQiOjE3NDk1MjIwNjgsInVzZXJJZCI6MTAxfQ.-gS-GevSITCYB0A4ogPio1yuTB7OdbxYeY7NUvJP4k0'
+            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI3MjM3NzMsImlhdCI6MTc1MjYzNzM3Mywib3JpZ19pYXQiOjE3NTI2MzczNzMsInVzZXJJZCI6MjM0fQ.dVYtqbNBb_1q5Oip3Rln-pn74zWfgE5h_qXoopxrMLQ'
         // } catch (error) {
         //     config.headers['Authorization'] = ''
         // }
