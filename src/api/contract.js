@@ -80,3 +80,12 @@ export const updateStockContractUserLeverage = (data) => {
         data,
     })
 }
+
+// 合约-股票-用户切换保证金
+export const updateStockContractUserMargin = (data) => {
+    return service({
+        url: '/api/v1/co/stock/user/cutMarginMode',
+        method: 'post',
+        data,
+    })
+}

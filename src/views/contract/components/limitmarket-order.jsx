@@ -15,6 +15,7 @@ import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
 import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
+import { formatDecimalInput } from '@/utils/utils'
 export default function LimitMarketOrder({
     stopProfitRef,
     closeThePositionRef,
@@ -60,6 +61,32 @@ export default function LimitMarketOrder({
         console.log('orderType', orderType)
     }, [orderType])
 
+    const verifyFunc = () => {
+        const price = Number(userInputInfo?.price)
+        const number = Number(userInputInfo?.number)
+        if (!price || price <= 0) {
+            toast.show({
+                message: '请输入有效合约价格',
+                type: 'warning',
+                position: 'top',
+                offset: -80,
+                // theme: 'dark',
+            })
+            return false
+        }
+        if (!number || number <= 0) {
+            toast.show({
+                message: '请输入有效合约数量',
+                type: 'warning',
+                position: 'top',
+                offset: -80,
+                // theme: 'dark',
+            })
+            return false
+        }
+        return true
+    }
+
     return (
         <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
@@ -82,7 +109,7 @@ export default function LimitMarketOrder({
                                 onChangeText={(text) => {
                                     setUserInputInfo({
                                         ...userInputInfo,
-                                        price: text,
+                                        price: formatDecimalInput(text, 2),
                                     })
                                 }}
                                 className="text-[--color-text]"
@@ -132,7 +159,7 @@ export default function LimitMarketOrder({
                                 onChangeText={(text) => {
                                     setUserInputInfo({
                                         ...userInputInfo,
-                                        number: text,
+                                        number: formatDecimalInput(text),
                                     })
                                 }}
                                 className="text-[--color-text] text-[14px] font-[500]"
@@ -210,27 +237,7 @@ export default function LimitMarketOrder({
                     isDisabled={userInputInfo?.number > walletBalance}
                     fontColor="--color-text-white"
                     onPress={() => {
-                        if (!userInputInfo?.price || Number(userInputInfo.price) <= 0) {
-                            toast.show({
-                                message: '请输入合约价格',
-                                type: 'warning',
-                                position: 'top',
-                                offset: -80,
-                            })
-                            return
-                        }
-
-                        if (!userInputInfo?.number || Number(userInputInfo.number) <= 0) {
-                            toast.show({
-                                message: '请输入合约数量',
-                                type: 'warning',
-                                position: 'top',
-                                offset: -80,
-                                theme: 'dark',
-                            })
-                            return
-                        }
-                        closeThePositionBuyRef.current?.open()
+                        verifyFunc() && closeThePositionBuyRef.current?.open()
                     }}
                 ></Button>
 
@@ -282,7 +289,7 @@ export default function LimitMarketOrder({
                     isDisabled={userInputInfo?.number > walletBalance}
                     fontColor="--color-text-white"
                     onPress={() => {
-                        closeThePositionSellRef.current?.open()
+                        verifyFunc() && closeThePositionSellRef.current?.open()
                     }}
                 ></Button>
                 <View className="py-4">

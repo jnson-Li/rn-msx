@@ -2,6 +2,7 @@ import axios from 'axios'
 // import CryptoJS from 'crypto-js'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
+import { handleResponseError } from '@/utils/handle-response-error'
 import { ENV } from '../utils/easUpdate'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 console.log('apiUrl', apiUrl)
@@ -47,14 +48,31 @@ service.interceptors.response.use(
     async (response) => {
         PendingQueen.removePending(response.config)
         // console.log('response', response)
-        if (response.status === 200) {
-            return response.data.data
+        const { status, data } = response
+        if (status === 200 && data && typeof data === 'object') {
+            let { code, msg, data: responseData } = data
+            responseData = data?.data ?? {}
+            if (code === 0) {
+                return {
+                    data: responseData,
+                    extra: {
+                        code,
+                        msg,
+                        raw: data,
+                    },
+                }
+            } else {
+                return handleResponseError({
+                    code,
+                    message: msg || '业务错误',
+                    raw: data,
+                })
+            }
         }
-        return response
     },
     (error) => {
         PendingQueen.removePending(error.config)
-        return Promise.reject(error)
+        return handleResponseError(error)
     },
 )
 

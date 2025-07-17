@@ -1,6 +1,6 @@
 import React from 'react'
 import { Button as UIButton, ButtonText } from '@/components/ui'
-
+import { TouchableOpacity } from 'react-native'
 export default function Button({
     onPress,
     isDisabled = false,
