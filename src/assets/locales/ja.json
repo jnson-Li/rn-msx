@@ -3234,7 +3234,11 @@
     "account_stonks100": "STONKS100",
     "account_investment": "投資",
     "account_history": "取引履歴",
-    "account_asset": "資産",
-    "account_price": "価格",
-    "account_balance": "残高"
+    "account_balance":"私の残高",
+    "account_stonksbalance": "STONKS数量",
+    "account_receive": "受け取る",
+    "account_send": "送信",
+    "investment_asset": "資産",
+    "investment_price": "価格",
+    "investment_balance": "残高"
 }

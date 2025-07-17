@@ -4,6 +4,8 @@ import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
 import Stonks100Details from '@/views/stonks100-details'
+import ReceivePage from '@/views/accont/receive'
+
 const Other = () => {
     return (
         <View>
@@ -54,5 +56,12 @@ export const publicRoutes = [
         component: withSafeArea(ContractDetails),
         headerShown: false,
         presentation: 'card',
+    },
+    {
+        routeName: 'ReceivePage',
+        component: ReceivePage,
+        headerShown: true,
+        presentation: 'card',
+        title: '转入',
     },
 ]

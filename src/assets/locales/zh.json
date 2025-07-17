@@ -3234,7 +3234,11 @@
     "account_stonks100": "STONKS100",
     "account_investment": "投资组合",
     "account_history": "交易历史",
-    "account_asset": "资产",
-    "account_price": "价格",
-    "account_balance": "余额"
+    "account_balance":"我的余额",
+    "account_stonksbalance": "STONKS余额",
+    "account_receive": "接收",
+    "account_send": "发送",
+    "investment_asset": "资产",
+    "investment_price": "价格",
+    "investment_balance": "余额"
 }

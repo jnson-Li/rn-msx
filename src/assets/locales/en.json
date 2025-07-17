@@ -3233,8 +3233,11 @@
     "account_stonks100": "STONKS100",
     "account_investment": "Investment",
     "account_history": "History",
-    "account_asset": "Asset",
-    "account_price": "Price",
-    "account_balance": "Balance"
-
+    "account_balance":"My Balance",
+    "account_stonksbalance": "STONKS Amount",
+    "account_receive": "Receive",
+    "account_send": "Send",
+    "investment_asset": "Asset",
+    "investment_price": "Price",
+    "investment_balance": "Balance"
 }

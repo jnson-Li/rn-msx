@@ -63,14 +63,14 @@ export default function AccontPage() {
                         <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />
                     </HStack>
                     <View>
-                        <Text className="text-[--color-text-subtle] text-[12px] pt-[10px]">我的余额</Text>
+                        <Text className="text-[--color-text-subtle] text-[12px] pt-[10px]">{t('account_balance')}</Text>
                     </View>
                     <View>
                         <Text className="text-[--color-text] text-[20px] font-bold pt-[10px]">$129.12</Text>
                     </View>
                     <HStack className="w-full justify-between items-center mt-6">
                         <VStack>
-                            <Text className="text-[--color-text-subtle] text-[12px]">STONKS数量</Text>
+                            <Text className="text-[--color-text-subtle] text-[12px]">{t('account_stonksbalance')}</Text>
                             <Text className="text-[--color-text] text-[20px] font-bold pt-[10px]" >22752.867732</Text>
                         </VStack>
                         <HStack>
@@ -78,7 +78,7 @@ export default function AccontPage() {
                                 className="bg-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1 mr-2"
                                 onPress={() => navigation.navigate('ReceivePage')}
                             >
-                                <Text className="text-[--color-text-high] text-sm font-bold">转入</Text>
+                                <Text className="text-[--color-text-high] text-sm font-bold">{t('account_receive')}</Text>
                                 <Ionicons
                                     name="server-outline"
                                     size={16}
@@ -87,7 +87,7 @@ export default function AccontPage() {
                             </Button>
 
                             <Button className="bg-[--color-background] border border-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1">
-                                <Text className="text-[--color-text] text-sm font-bold">转出</Text>
+                                <Text className="text-[--color-text] text-sm font-bold">{t('account_send')}</Text>
                             </Button>
                         </HStack>
                     </HStack>

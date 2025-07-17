@@ -11,9 +11,9 @@ const TokenHoldingList = ({ data = [] }) => {
     return (
         <>
             <View className="flex-row w-full py-2 px-1">
-                <Text className="flex-1 text-[12px] text-[--color-text-subtle]">{t('account_asset')}</Text>
-                <Text className="flex-[1.2] text-[12px] text-[--color-text-subtle] text-center">{t('commonall_enterfield_title_price')}</Text>
-                <Text className="flex-1 text-[12px] text-[--color-text-subtle] text-right">{t('account_balance')}</Text>
+                <Text className="flex-1 text-[12px] text-[--color-text-subtle]">{t('investment_asset')}</Text>
+                <Text className="flex-[1.2] text-[12px] text-[--color-text-subtle] text-center">{t('investment_price')}</Text>
+                <Text className="flex-1 text-[12px] text-[--color-text-subtle] text-right">{t('investment_balance')}</Text>
             </View>
 
             <FlatList
