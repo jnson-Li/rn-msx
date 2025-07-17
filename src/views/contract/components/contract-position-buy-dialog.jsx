@@ -6,12 +6,11 @@ import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
-import { AlertContext } from '@/layout/AlertContext'
+import { useToast } from '@/hooks/useToast.jsx'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
-
-    const { showAlert } = useContext(AlertContext)
+    const toast = useToast()
     const createBuyOrder = async () => {
         let params = {
             symbol: contract.currentContract.symbol,
@@ -20,7 +19,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             marginMode: 1, // 保证金模式 1 全仓 2 逐仓
             side: 1,
             leverage: contract.contractUserInfo.leverage, //杠杆倍数
-            amt: Number(contract.contractUserInfo.amt),
+            amt: Number(contract.contractUserInfo.number),
             price: Number(contract.contractUserInfo.price),
         }
         try {
@@ -28,8 +27,21 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             const res = await createStockContractOrder(params)
             if (res) {
                 //成功之后做的事
+                toast.show({
+                    message: '买入成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
             } else {
-                showAlert('买入失败', { type: 'error' })
+                toast.show({
+                    message: '买入失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
             }
         } catch (e) {
             console.warn('买入失败', e)

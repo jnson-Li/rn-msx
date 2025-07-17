@@ -2,6 +2,7 @@ import axios from 'axios'
 // import CryptoJS from 'crypto-js'
 // import store from '@/store' // 导入 store 实例
 import { PendingQueen } from './pending-queen'
+import { handleResponseError } from '@/utils/handle-response-error'
 import { ENV } from '../utils/easUpdate'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 console.log('apiUrl', apiUrl)
@@ -20,8 +21,8 @@ service.interceptors.request.use(
         // config.headers['my-stonks-lang'] = localStorage.getItem('i18nextLng') || 'en'
         // try {
         config.headers.Authorization =
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
-        // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiR3N4ZnphQmVqU0Z2RVN3eW11aXNicTVOelRmQ2g2Rm5VQzFQQlpZa3puMm4iLCJjaGFpbiI6NTAxLCJleHAiOjE3NDk2MDg0NjgsImlhdCI6MTc0OTUyMjA2OCwib3JpZ19pYXQiOjE3NDk1MjIwNjgsInVzZXJJZCI6MTAxfQ.-gS-GevSITCYB0A4ogPio1yuTB7OdbxYeY7NUvJP4k0'
+            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI3MjM3NzMsImlhdCI6MTc1MjYzNzM3Mywib3JpZ19pYXQiOjE3NTI2MzczNzMsInVzZXJJZCI6MjM0fQ.dVYtqbNBb_1q5Oip3Rln-pn74zWfgE5h_qXoopxrMLQ'
         // } catch (error) {
         //     config.headers['Authorization'] = ''
         // }
@@ -47,14 +48,31 @@ service.interceptors.response.use(
     async (response) => {
         PendingQueen.removePending(response.config)
         // console.log('response', response)
-        if (response.status === 200) {
-            return response.data.data
+        const { status, data } = response
+        if (status === 200 && data && typeof data === 'object') {
+            let { code, msg, data: responseData } = data
+            responseData = data?.data ?? {}
+            if (code === 0) {
+                return {
+                    data: responseData,
+                    extra: {
+                        code,
+                        msg,
+                        raw: data,
+                    },
+                }
+            } else {
+                return handleResponseError({
+                    code,
+                    message: msg || '业务错误',
+                    raw: data,
+                })
+            }
         }
-        return response
     },
     (error) => {
         PendingQueen.removePending(error.config)
-        return Promise.reject(error)
+        return handleResponseError(error)
     },
 )
 

@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from 'react'
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react'
 import Toast from '@/components/Toast' // 你前面写好的 Toast 组件
-
+import { setGlobalToast, setTFunction } from '@/utils/handle-response-error'
+import { useTranslation } from 'react-i18next'
 const ToastContext = createContext(null)
 
 export const ToastProvider = ({ children }) => {
@@ -12,7 +13,7 @@ export const ToastProvider = ({ children }) => {
         offset: 0,
         duration: 3000,
     })
-
+    const { t } = useTranslation()
     const show = useCallback((options) => {
         setToastState({ ...toastState, visible: true, ...options })
     }, [])
@@ -21,6 +22,20 @@ export const ToastProvider = ({ children }) => {
         setToastState((prev) => ({ ...prev, visible: false }))
     }
 
+    const toast = useRef({
+        show,
+        hide,
+    }).current
+
+    useEffect(() => {
+        setGlobalToast(toast)
+    }, [])
+
+    useEffect(() => {
+        if (t) {
+            setTFunction(t)
+        }
+    }, [t])
     return (
         <ToastContext.Provider value={{ show, hide }}>
             {children}

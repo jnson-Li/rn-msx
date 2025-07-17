@@ -226,3 +226,28 @@ export const formatTimestamp = (timestamp, format = 'YYYY-MM-DD HH:mm:ss') => {
 
     return format.replace(/YYYY|MM|DD|HH|mm|ss/g, (match) => replacements[match])
 }
+
+/**
+ * 限制输入为正浮点数（最多保留两位小数）
+ * @param text 用户输入的原始字符串
+ * @param decimalPlaces 小数位数，默认2位
+ * @returns 合法字符串
+ */
+export const formatDecimalInput = (text, decimalPlaces = 2) => {
+    if (decimalPlaces < 0) decimalPlaces = 0
+    let cleaned = text.replace(/[^0-9.]/g, '')
+    const parts = cleaned.split('.')
+    if (parts.length > 2) {
+        cleaned = parts[0] + '.' + parts.slice(1).join('')
+    }
+    // 如果是以"."开头，补0变成"0."
+    if (cleaned.startsWith('.')) {
+        cleaned = '0' + cleaned
+    }
+    // 去除前导0（保留 "0" 和 "0.xxx"）
+    cleaned = cleaned.replace(/^0+(\d)/, '$1')
+
+    const decimalRegex = new RegExp(`^(\\d*\\.?\\d{0,${decimalPlaces}}).*`)
+    cleaned = cleaned.replace(decimalRegex, '$1')
+    return cleaned
+}
