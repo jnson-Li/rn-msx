@@ -3240,5 +3240,16 @@
     "account_send": "送信",
     "investment_asset": "資産",
     "investment_price": "価格",
-    "investment_balance": "残高"
+    "investment_balance": "残高",
+    "history_trade": "取引",
+    "history_time": "取引時間",
+    "history_amount": "取引金額",
+    "receive_coin": "トークンを選択",
+    "receive_network": "ネットワークを選択",
+    "receive_detial": "受取情報",
+    "receive_address": "受取アドレス",
+    "receive_minimum": "最低受取金額",
+    "send_address": "受取人のアドレスを入力",
+    "send_estimate": "受取予定数量",
+    "send_networkfee": "Network fee"
 }

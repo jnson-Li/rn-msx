@@ -3239,5 +3239,16 @@
     "account_send": "보내기",
     "investment_asset": "자산",
     "investment_price": "가격",
-    "investment_balance": "잔액"
+    "investment_balance": "잔액",
+    "history_trade": "거래",
+    "history_time": "거래 시간",
+    "history_amount": "거래 금액",
+    "receive_coin": "토큰 선택",
+    "receive_network": "네트워크 선택",
+    "receive_detial": "수신 정보",
+    "receive_address": "수신 주소",
+    "receive_minimum": "최소 수신 금액",
+    "send_address": "수신자 주소 입력",
+    "send_estimate": "예상 수령 수량",
+    "send_networkfee": "네트워크 수수료"
 }

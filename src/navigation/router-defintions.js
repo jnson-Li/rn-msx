@@ -5,6 +5,8 @@ import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
 import Stonks100Details from '@/views/stonks100-details'
 import ReceivePage from '@/views/accont/receive'
+import SendPage from '@/views/accont/send'
+
 
 const Other = () => {
     return (
@@ -62,6 +64,13 @@ export const publicRoutes = [
         component: ReceivePage,
         headerShown: true,
         presentation: 'card',
-        title: '转入',
+        title: '接收',
+    },
+    {
+        routeName: 'SendPage',
+        component: SendPage,
+        headerShown: true,
+        presentation: 'card',
+        title: '发送',
     },
 ]
