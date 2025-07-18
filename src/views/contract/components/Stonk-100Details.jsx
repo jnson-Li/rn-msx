@@ -44,7 +44,7 @@ export default function Stonk100Details({ handleTradePress }) {
         "container_id": "tradingview_12345",
         "studies_overrides": {}
       });
-    }, 500); // 增加延迟确保tv.js完全加载
+    }, 500); //  增加延迟确保tv.js完全加载
   </script>
   <script>
   // 调试代码

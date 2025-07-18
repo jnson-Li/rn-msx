@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import Button from '@/components/Button'
 export default function Stonk100Abstract({ handleTradePress }) {

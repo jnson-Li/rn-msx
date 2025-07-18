@@ -13,7 +13,6 @@ export default function ContractHeader({
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
-    // console.log('currentContract', currentContract)
     const [isCollection, setIsCollection] = useState(false)
 
     return (
