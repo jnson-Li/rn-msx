@@ -1,13 +1,67 @@
+/**
+ * Alert 组件 - 通用提示框组件
+ *
+ * 功能描述：
+ * 这是一个可复用的提示框组件，支持多种类型的提示（成功、错误、警告、信息），
+ * 具有淡入淡出动画效果，可自动消失，也可手动关闭。
+ *
+ * 参数说明：
+ * @param {string} message - 提示信息内容，必填
+ * @param {string} type - 提示类型，可选值：'info'|'success'|'warning'|'error'，默认为 'info'
+ * @param {number} duration - 自动消失时间（毫秒），设置为 0 或 null 则不自动消失，默认为 3000ms
+ * @param {function} onClose - 关闭时的回调函数，可选
+ * @param {boolean} showCloseButton - 是否显示关闭按钮，默认为 true
+ *
+ * 使用示例：
+ * <Alert
+ *   message="操作成功！"
+ *   type="success"
+ *   duration={5000}
+ *   onClose={() => console.log('Alert closed')}
+ * />
+ *
+ * 样式特点：
+ * - 支持深色/浅色主题切换
+ * - 具有淡入淡出和滑入动画效果
+ * - 水平居中显示，距离顶部100px
+ * - 带有阴影效果，确保在最上层显示
+ */
+
 import React, { useState, useEffect } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Dimensions } from 'react-native'
 import Icon from '@/components/Icon'
-import SuccessIcon from './SuccessIcon'
 import { useSelector, useDispatch } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'
 
 // 图标
-
+const SuccessIcon = () => {
+    return (
+        <Svg
+            width="22"
+            height="22"
+            viewBox="0 0 22 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <Circle cx="11.0001" cy="10.9989" r="8.99888" fill="#3B8356" />
+            <Rect
+                width="6.30816"
+                height="1.34694"
+                rx="0.336735"
+                transform="matrix(0.707107 0.707107 0.707107 -0.707107 5.82951 10.5781)"
+                fill="white"
+            />
+            <Rect
+                width="8.62244"
+                height="1.34694"
+                rx="0.336735"
+                transform="matrix(0.707107 -0.707107 -0.707107 -0.707107 10.2907 15.0391)"
+                fill="white"
+            />
+        </Svg>
+    )
+}
 const ErrorIcon = () => {
     return (
         <Svg
@@ -126,7 +180,7 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
                 },
             ]}
         >
-            <View className="flex-row items-center flex-1 gap-2">
+            <View className="flex-row flex-1 gap-2 items-center">
                 {iconMap[type]}
                 <Text style={{ color: theme == 'light' ? '#fff' : '#000' }}>{message}</Text>
             </View>

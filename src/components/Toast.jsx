@@ -1,3 +1,38 @@
+/**
+ * Toast 通知组件
+ *
+ * 功能描述：
+ * 这是一个可复用的Toast通知组件，支持不同类型的消息提示（成功、错误、警告、信息），
+ * 具有淡入淡出动画效果，可自定义位置、持续时间和主题样式。
+ *
+ * 主要特性：
+ * - 支持多种消息类型（success、error、warning、info）
+ * - 可自定义显示位置（顶部、居中、底部）
+ * - 支持亮色和暗色主题
+ * - 自动居中显示，支持自定义偏移量
+ * - 淡入淡出动画效果
+ * - 自动隐藏功能
+ *
+ * @param {string} type - 消息类型，可选值：'success' | 'error' | 'warning' | 'info'
+ * @param {string} message - 要显示的消息文本
+ * @param {boolean} visible - 控制Toast是否显示
+ * @param {function} onHide - Toast隐藏时的回调函数
+ * @param {string} position - 显示位置，可选值：'top' | 'center' | 'bottom'，默认为'center'
+ * @param {number} offset - 位置偏移量（像素），默认为0
+ * @param {number} duration - 显示持续时间（毫秒），默认为2000ms
+ * @param {string} theme - 主题类型，可选值：'light' | 'dark'，如果不传则使用Redux中的主题设置
+ *
+ * 使用示例：
+ * <Toast
+ *   type="success"
+ *   message="操作成功！"
+ *   visible={showToast}
+ *   onHide={() => setShowToast(false)}
+ *   position="top"
+ *   duration={3000}
+ * />
+ */
+
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Text, View, StyleSheet, Dimensions, LayoutChangeEvent } from 'react-native'
 import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'

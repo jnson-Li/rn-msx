@@ -1,3 +1,35 @@
+/**
+ * LeftDrawer 组件 - 左侧抽屉组件
+ *
+ * 功能描述：
+ * 这是一个可滑动的左侧抽屉组件，支持动画效果和手势操作。
+ * 抽屉从屏幕左侧滑入，可以通过左滑手势或点击关闭按钮来关闭。
+ *
+ * @param {boolean} isOpen - 控制抽屉的开关状态
+ *   - true: 抽屉打开
+ *   - false: 抽屉关闭
+ *
+ * @param {function} onClose - 关闭抽屉的回调函数
+ *   - 当用户通过手势或点击关闭按钮关闭抽屉时触发
+ *   - 父组件需要处理这个回调来更新 isOpen 状态
+ *
+ * @param {ReactNode} children - 抽屉内显示的自定义内容
+ *   - 可以是任何 React 组件或 JSX 元素
+ *   - 内容会显示在抽屉的主体区域
+ *
+ * 使用示例：
+ * <LeftDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)}>
+ *   <Text>抽屉内容</Text>
+ * </LeftDrawer>
+ *
+ * 特性：
+ * - 支持平滑的动画过渡效果
+ * - 支持左滑手势关闭（滑动超过1/3屏幕宽度或速度够快）
+ * - 内置右上角关闭按钮
+ * - 响应式设计，适配不同屏幕宽度
+ * - 带有阴影效果，提供视觉层次感
+ */
+
 import React, { useRef, useEffect } from 'react'
 import {
     Animated,
