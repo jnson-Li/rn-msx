@@ -41,11 +41,7 @@ function removePending(response) {
     console.log(`
     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
     [request] - ${response.config.url} \n
-    [request Data] - ${
-        response.data?.code !== 0
-            ? response.config.data
-            : JSON.stringify(JSON.parse(response.config.data))
-    }\n
+    [request Data] - ${response.config.data}\n
     [response] - ${JSON.stringify(response.data)}\n
     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
     `)

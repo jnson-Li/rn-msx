@@ -45,9 +45,8 @@ service.interceptors.request.use(
 // }
 //响应拦截器
 service.interceptors.response.use(
-    async (response) => {
+    (response) => {
         PendingQueen.removePending(response)
-        // console.log('response', response)
         const { status, data } = response
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
@@ -62,15 +61,18 @@ service.interceptors.response.use(
                     },
                 }
             } else {
+                // 业务报错
                 return handleResponseError({
                     code,
                     message: msg || '业务错误',
                     raw: data,
+                    response,
                 })
             }
         }
     },
     (error) => {
+        // 接口报错
         PendingQueen.removePending(error)
         return handleResponseError(error)
     },

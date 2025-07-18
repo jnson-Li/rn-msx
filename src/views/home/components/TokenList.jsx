@@ -122,7 +122,7 @@ const TokenList = (props) => {
             .then((res) => {
                 // console.log('getTokenList', res[0])
                 // setTokenList(res)
-                dispatch(setTokenListStore(res))
+                dispatch(setTokenListStore(res.data))
             })
             .catch((error) => {
                 console.log('[ error ] >', error)
