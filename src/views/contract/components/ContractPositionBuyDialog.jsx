@@ -6,35 +6,41 @@ import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
-import { AlertContext } from '@/layout/AlertContext'
+import { useToast } from '@/hooks/useToast.jsx'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
-
-    const { showAlert } = useContext(AlertContext)
-    const createBuyOrder = async () => {
+    const toast = useToast()
+    const createBuyOrder = () => {
         let params = {
-            symbol: contract.currentContract.symbol,
+            symbol: contract.currentContract?.symbol || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
-            marginMode: 1, // 保证金模式 1 全仓 2 逐仓
+            marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
-            leverage: contract.contractUserInfo.leverage, //杠杆倍数
-            amt: Number(contract.contractUserInfo.amt),
-            price: Number(contract.contractUserInfo.price),
+            leverage: contract.contractUserInfo?.leverage, //杠杆倍数
+            amt: Number(contract.contractUserInfo?.number),
+            price: Number(contract.contractUserInfo?.price),
         }
-        try {
-            console.log('params', params)
-            const res = await createStockContractOrder(params)
-            if (res) {
-                //成功之后做的事
-            } else {
-                showAlert('买入失败', { type: 'error' })
-            }
-        } catch (e) {
-            console.warn('买入失败', e)
-        }
-
+        createStockContractOrder(params)
+            .then((res) => {
+                toast.show({
+                    message: '买入成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
+            .catch((error) => {
+                toast.show({
+                    message: '买入失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
         ref.current?.close()
     }
 
@@ -112,6 +118,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     title="买入"
                     type="green"
                     isRounded
+                    isDisabled
                     fontColor={'--color-text-white'}
                     onPress={createBuyOrder}
                 ></Button>

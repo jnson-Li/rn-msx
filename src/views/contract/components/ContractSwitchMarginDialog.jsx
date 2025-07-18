@@ -6,12 +6,38 @@ import Button from '@/components/Button'
 import { Pressable, Text, View, TouchableOpacity } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { setContractMarginMode } from '@/store/slices/contractslices.js'
+import { updateStockContractUserMargin } from '@/api/contract.js'
+import { useToast } from '@/hooks/useToast.jsx'
 const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const dispatch = useDispatch()
+    const toast = useToast()
     const [activeMarginMode, setActiveMarginMode] = useState(contractMarginMode || 1)
     const handleCurrentMarginMode = (mode) => {
         setActiveMarginMode(mode)
+    }
+    const handleConfirm = () => {
+        let params = {
+            coType: 1,
+            symbol: currentContract?.symbol || '',
+            marginMode: activeMarginMode,
+        }
+        updateStockContractUserMargin(params)
+            .then((res) => {
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: '修改保证金模式成功',
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+                dispatch(setContractMarginMode(activeMarginMode))
+            })
+            .catch((error) => {})
+        ref.current?.close()
     }
     return (
         <BottomCard ref={ref} snapPoints={['55%']}>
@@ -77,10 +103,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     type="black"
                     isRounded
                     fontColor={'--bg-color'}
-                    onPress={() => {
-                        dispatch(setContractMarginMode(activeMarginMode))
-                        ref.current?.close()
-                    }}
+                    onPress={handleConfirm}
                 ></Button>
             </View>
         </BottomCard>

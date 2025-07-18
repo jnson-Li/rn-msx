@@ -25,13 +25,13 @@ const ContractDialog = forwardRef((props, ref) => {
                 ...(searchText && { search: searchText }),
             }
             const res = await getStockContractProducts(params)
-            setContractList(res.list)
-            dispatch(setContractListStore(res.list))
-            if (res.list.length > 0) {
-                dispatch(setCurrentContract(res.list[0]))
+            setContractList(res.data.list)
+            dispatch(setContractListStore(res.data.list))
+            if (res.data.list.length > 0) {
+                dispatch(setCurrentContract(res.data.list[0]))
             }
         } catch (e) {
-            console.warn(e)
+            // console.warn(e)
         }
     }
 

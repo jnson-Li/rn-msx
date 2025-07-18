@@ -86,7 +86,9 @@ export default function AccontPage() {
                                 />
                             </Button>
 
-                            <Button className="bg-[--color-background] border border-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1">
+                            <Button className="bg-[--color-background] border border-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1"
+                            onPress={() => navigation.navigate('SendPage')}
+                            >
                                 <Text className="text-[--color-text] text-sm font-bold">{t('account_send')}</Text>
                             </Button>
                         </HStack>

@@ -1,3 +1,16 @@
+/**
+ * TopTabs 组件 - 顶部标签页组件
+ *
+ * @param {Array} tabs - 标签页标题数组，例如 ['标签1', '标签2', '标签3']
+ * @param {Array} children - 子组件数组，对应每个标签页的内容
+ * @param {number} initial - 初始激活的标签页索引，默认为 0
+ * @param {ReactNode} rightChildren - 右侧额外内容，可选
+ * @param {Function} onChange - 标签页切换时的回调函数，参数为当前激活的索引
+ * @param {boolean} shouldAnimate - 是否启用动画效果，默认为 true
+ * @param {string} border - 边框样式，支持 'none' | 'partial' | 'full'，默认为 'none'
+ * @param {string} className - 容器的自定义样式类名
+ * @param {string} topTabsText - 标签文字的样式类名，默认为 'text-[18px]'
+ */
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import {
     View,

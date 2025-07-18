@@ -1,14 +1,14 @@
 import { View, Text, TouchableOpacity, Pressable, ScrollView } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
-import Stonk100Details from '@/views/contract/components/stonk100details'
-import Stonk100Abstract from '@/views/contract/components/stonk100abstract'
-import Stonk100About from '@/views/contract/components/stonk100about'
+import Stonk100Details from '@/views/contract/components/Stonk100Details'
+import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
+import Stonk100About from '@/views/contract/components/Stonk100About'
 import Icon from '@/components/Icon'
 import { useSelector } from 'react-redux'
 import { useState } from 'react'
 import navigation from '@/navigation/navigation'
-
+import Tooltip from '@/components/Tooltip'
 export default function ContractDetails() {
     const currentContract = useSelector((state) => state.contract.currentContract)
     // console.log('currentContract', currentContract)
@@ -17,6 +17,7 @@ export default function ContractDetails() {
     const handleTradePress = () => {
         navigation.goBack()
     }
+    const [visible, setVisible] = useState(false)
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
             <HStack className="items-center w-full px-4 pt-4 pb-4">
@@ -63,6 +64,19 @@ export default function ContractDetails() {
                     </View>
                 </View>
             </HStack>
+            <Tooltip
+                content="这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息这是一个提示信息"
+                visible={visible}
+                placement="bottom"
+                backgroundColor="#4a4a4a"
+            >
+                <TouchableOpacity
+                    onPress={() => setVisible(!visible)}
+                    style={{ padding: 10, backgroundColor: '#007bff' }}
+                >
+                    <Text style={{ color: 'white' }}>点击显示Tooltip</Text>
+                </TouchableOpacity>
+            </Tooltip>
             <TopTabs
                 tabs={['详情', '摘要', '关于']}
                 shouldAnimate={true}

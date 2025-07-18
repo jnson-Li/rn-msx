@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { HStack, VStack, Input, InputField, Button } from '@/components/ui';
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon';
+import { t } from 'i18next';
+
 
 
 export default function ReceivePage() {
@@ -42,16 +44,12 @@ export default function ReceivePage() {
             name: 'Base',
             logo: require('@/assets/images/chain-logo/Base.png'),
         },
-        {
-            name: 'Sonic',
-            logo: require('@/assets/images/chain-logo/Sonic.png'),
-        },
     ]
 
     return (
         <View className="flex-1 bg-[--color-background] px-4 py-6">
             {/* 下拉选择区域 */}
-            <Text className="text-[--color-text] font-bold mb-3">选择币种</Text>
+            <Text className="text-[--color-text] font-bold mb-3">{t('receive_coin')}</Text>
             <View className="relative mb-4">
                 <Pressable
                     onPress={() => setTokenDropdownOpen(!tokendropdownOpen)}
@@ -91,7 +89,7 @@ export default function ReceivePage() {
                 )}
             </View>
 
-            <Text className="text-[--color-text] font-bold mb-3">选择网络</Text>
+            <Text className="text-[--color-text] font-bold mb-3">{t('receive_network')}</Text>
             <View className="relative mb-4">
                 <Pressable
                     onPress={() => setChainDropdownOpen(!chaindropdownOpen)}
@@ -130,7 +128,7 @@ export default function ReceivePage() {
                     </View>
                 )}
             </View>
-            <Text className="text-[--color-text] font-bold mt-3">接收详情</Text>
+            <Text className="text-[--color-text] font-bold mt-3">{t('receive_detail')}</Text>
             <View className="relative mb-4 mt-4 border border-[--color-background-w] rounded h-28 px-4 py-3">
                 <HStack className="items-center flex-1">
                     <View className="w-24 h-24 rounded-md overflow-hidden">
@@ -143,7 +141,7 @@ export default function ReceivePage() {
 
                     {/* 右边文字区域 */}
                     <View className="flex-1 ml-4 h-24 justify-between">
-                        <Text className="text-[--color-text-subtle] font-bold text-lg">接收地址</Text>
+                        <Text className="text-[--color-text-subtle] font-bold text-lg">{t('receive_address')}</Text>
                         <View className="flex-row items-center justify-between">
                             <Text className="text-[--color-text] text-sm break-all flex-shrink">
                                 CcSDDk9cfCbE7qmmpdtN4vfhqgWDvfhSUhyxF4enG6w
@@ -154,7 +152,7 @@ export default function ReceivePage() {
                 </HStack>
             </View>
             <HStack className="items-center justify-between w-full mb-3">
-                <Text className="text-[--color-text-subtle]">最小接收金额</Text>
+                <Text className="text-[--color-text-subtle]">{t('receive_minimum')}</Text>
                 <Text className="text-[--color-text]">0.01 USDT</Text>
 
             </HStack>
