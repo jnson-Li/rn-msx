@@ -1,3 +1,14 @@
+/**
+ * TouchableSwitch 组件 - 可触摸的开关组件
+ *
+ * @param {Object} props - 组件属性
+ * @param {boolean} props.isChecked - 开关状态，true为开启，false为关闭
+ * @param {Function} props.onToggle - 切换开关时的回调函数，参数为当前状态
+ * @param {number} props.containerWidth - 容器宽度，默认35
+ * @param {number} props.containerHeight - 容器高度，默认18
+ * @param {number} props.toggleSize - 开关按钮大小，默认20
+ * @param {number} props.travelDistance - 开关按钮移动距离，默认18
+ */
 import React, { useState } from 'react'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 const TouchableSwitch = (props) => {

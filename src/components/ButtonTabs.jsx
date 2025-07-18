@@ -1,3 +1,35 @@
+/**
+ * ButtonTabs 组件 - 可切换的按钮标签组件
+ *
+ * 功能描述：
+ * 这是一个带有动画效果的标签切换组件，支持自定义样式和回调函数。
+ * 当用户点击不同的标签时，会显示对应的内容并触发动画效果。
+ *
+ * @param {Array} options - 按钮文字数组，定义每个标签显示的文本
+ * @param {ReactNode} children - 子组件，可以是单个组件或组件数组
+ *                           - 如果是数组，会根据选中的标签索引显示对应内容
+ *                           - 如果是单个组件，会始终显示该组件
+ * @param {number} initial - 初始选中的标签索引，默认为 0（第一个标签）
+ * @param {Function} onChange - 标签切换时的回调函数，参数为选中的标签索引
+ * @param {string} type - 按钮类型，影响选中状态的背景颜色
+ *                      - 'green': 绿色主题（上涨色）
+ *                      - 'red': 红色主题（下跌色）
+ *                      - 'black': 黑色主题（普通文本色）
+ *                      - 'disable': 禁用主题（背景色）
+ * @param {string} className - 外层容器的自定义 CSS 类名，用于样式定制
+ *
+ * 使用示例：
+ * <ButtonTabs
+ *   options={['标签1', '标签2', '标签3']}
+ *   type="green"
+ *   onChange={(index) => console.log('选中:', index)}
+ * >
+ *   <View>内容1</View>
+ *   <View>内容2</View>
+ *   <View>内容3</View>
+ * </ButtonTabs>
+ */
+
 import React, { useState } from 'react'
 import { View, Pressable, Text } from 'react-native'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated'
@@ -35,11 +67,11 @@ export default function ButtonTabs({
     return (
         <>
             <View
-                className={`bg-[--color-background-primary100] mt-[12px] mb-[8px] p-2 rounded-[4] ${className}`}
+                className={`p-2 bg-[--color-background-primary100] mt-[12px] mb-[8px] rounded-[4] ${className}`}
             >
-                <View className="relative flex-row py-2 overflow-hidden">
+                <View className="overflow-hidden relative flex-row py-2">
                     <Animated.View
-                        className={`absolute top-0 bottom-0 rounded-[4] w-1/2 bg-[${ButtonbgColorMap[type]}]`}
+                        className={`absolute top-0 bottom-0 w-1/2 rounded-[4] bg-[${ButtonbgColorMap[type]}]`}
                         style={[
                             {
                                 width: `${tabWidthPercent}%`,
@@ -50,7 +82,7 @@ export default function ButtonTabs({
                     {options.map((text, i) => (
                         <Pressable
                             key={text}
-                            className={`'py-2 px-3 items-center rounded-[4]',
+                            className={`'items-center px-3 py-2 rounded-[4]',
                             w-[${tabWidthPercent}%],
                             selected === i ? 'z-10' : ''`}
                             onPress={() => handlePress(i)}
