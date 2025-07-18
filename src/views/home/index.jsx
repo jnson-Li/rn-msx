@@ -17,7 +17,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
-import { Get } from '@/api/request'
+import { queryUsStocksList } from '@/api/us-trade'
 import TokenList from '@/views/home/components/TokenList'
 import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
@@ -29,7 +29,7 @@ import Stonks100List from '@/views/home/components/Stonks100List'
 import useCopyText from '@/hooks/useCopyText'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
-import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
+import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 
 export default function HomePage() {
     const dispatch = useDispatch()
@@ -38,7 +38,6 @@ export default function HomePage() {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
-    const language = useSelector((state) => state.user.language)
     const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
     const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
     const [tokenList, setTokenList] = useState([])
@@ -47,20 +46,7 @@ export default function HomePage() {
     const [tokenListLoading, setTokenListLoading] = useState(false)
     const [copiedText, setCopiedText] = useState('STONKS100')
     const bottomCardRef = useRef(null)
-    const { copyToClipboard, isCopied, closeAlert } = useCopyText(copiedText)
 
-    const dropdownSelectorOpen = () => {
-        setIsVisibleChainSelector(true)
-    }
-    const dropdownSelectorClose = () => {
-        setIsVisibleChainSelector(false)
-    }
-    const timeSelectorOpen = () => {
-        setIsVisibleTimeSelector(true)
-    }
-    const timeSelectorClose = () => {
-        setIsVisibleTimeSelector(false)
-    }
     const handlePressOpen = () => {
         bottomCardRef.current?.open()
     }
@@ -69,10 +55,9 @@ export default function HomePage() {
     }
 
     useEffect(() => {
-        // console.log('HomePage', SCREEN_HEIGHT)
+        console.log('HomePage', SCREEN_HEIGHT)
 
-        // fetchData()
-        // queryUsStocksList()
+        getData()
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
@@ -87,15 +72,16 @@ export default function HomePage() {
         }
     }, [])
 
-    // const queryUsStocksList = async (data) => {
-    //     setTonksListLoading(true)
-    //     // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
-    //     let res = await Get(`/api/v1/stockhome/home/1/10`)
-    //     // console.log('[ res ] >', res.data)
-    //     setStonksList(res.data)
-    //     dispatch(setStonkListStore(res.data))
-    //     setTonksListLoading(false)
-    // }
+    const getData = () => {
+        queryUsStocksList({ page: 1, pageSize: 10 })
+            .then((res) => {
+                console.log('Stonks100List', res.data[0])
+                dispatch(setStonk100ListStore(res.data))
+            })
+            .catch((err) => {
+                console.log('Stonks100List', err)
+            })
+    }
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
             <View className="flex-row items-center justify-between h-12 ">
@@ -167,7 +153,7 @@ export default function HomePage() {
             </HStack>
             <View className="relative flex-1">
                 <TouchableOpacity
-                    className="absolute right-0 z-10 top-1"
+                    className="absolute right-0 z-10 top-3"
                     onPress={() => {
                         handlePressOpen()
                     }}
@@ -175,17 +161,8 @@ export default function HomePage() {
                     <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
                 </TouchableOpacity>
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
-                    <TokenList
-                        data={tokenList}
-                        tokenListLoading={tokenListLoading}
-                        isVisibleChainSelector={isVisibleChainSelector}
-                        dropdownSelectorOpen={dropdownSelectorOpen}
-                        dropdownSelectorClose={dropdownSelectorClose}
-                        isVisibleTimeSelector={isVisibleTimeSelector}
-                        timeSelectorOpen={timeSelectorOpen}
-                        timeSelectorClose={timeSelectorClose}
-                    />
-                    <Stonks100List data={stonksList} stonksListLoading={stonksListLoading} />
+                    <TokenList />
+                    <Stonks100List />
                     {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity
@@ -221,7 +198,7 @@ export default function HomePage() {
                     </View> */}
                 </TopTabs>
             </View>
-            <BottomCard ref={bottomCardRef} snapPoints={['100%']}>
+            <BottomCard ref={bottomCardRef} snapPoints={['93%']}>
                 <View className="w-full" style={{ height: SCREEN_HEIGHT - 145 }}>
                     <HStack className="items-center justify-between w-full px-4">
                         <Text className="text-[--color-text] text-[16px] font-[500]">
@@ -236,17 +213,6 @@ export default function HomePage() {
                     <SearchCoinList />
                 </View>
             </BottomCard>
-            {(isVisibleChainSelector || isVisibleTimeSelector) && (
-                <TouchableWithoutFeedback
-                    onPress={() => {
-                        setIsVisibleChainSelector(false)
-                        timeSelectorClose()
-                        console.log(1111)
-                    }}
-                >
-                    <View className="absolute top-0 bottom-0 left-0 right-0 z-[1]" />
-                </TouchableWithoutFeedback>
-            )}
         </View>
     )
 }

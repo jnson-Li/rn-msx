@@ -2,71 +2,277 @@ import { Text, View, FlatList, TouchableOpacity } from 'react-native'
 import { Image } from 'expo-image'
 import SkeletonLoading from 'expo-skeleton-loading'
 import Icon from '@/components/Icon'
-import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { HStack, VStack } from '@/components/ui'
-import { useEffect, useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import DropdownSelector from '@/components/DropdownSelector'
+import { HStack, VStack, Spinner } from '@/components/ui'
+import { useEffect, useState, useCallback } from 'react'
 import SOL from '@/assets/images/chain-logo/SOL.png'
+import ETH from '@/assets/images/chain-logo/ETH.png'
+import BSC from '@/assets/images/chain-logo/BSC.png'
+import Base from '@/assets/images/chain-logo/Base.png'
+import TRON from '@/assets/images/chain-logo/TRON.png'
 import SortIcon from '@/assets/icon/SortIcon'
 import useSortType from '@/hooks/useSortType'
-import TimeSelector from '@/components/TimeSelector'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
 import useCopyText from '@/hooks/useCopyText'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-import { getTokenList } from '@/api/market'
+const ITEM_HEIGHT = 60
+import { getTokenList, authAttentionList } from '@/api/market'
+import DropdownMenu from '@/components/DropdownMenu'
+import { useSelector, useDispatch } from 'react-redux'
+import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
+import { setChainId } from '@/store/slices/userslices'
+import useThrottle from '../../../hooks/useThrottle'
 
 const TokenList = (props) => {
     const { t, i18n } = useTranslation()
-    const [tokenList, setTokenList] = useState([])
+    const dispatch = useDispatch()
+
+    const timeList = [
+        {
+            label: t('swaptrade_market_dropdown_5m'),
+            key: '5m',
+        },
+        {
+            label: t('swaptrade_market_dropdown_1h'),
+            key: '1h',
+        },
+        {
+            label: t('swaptrade_market_dropdown_4h'),
+            key: '4h',
+        },
+        {
+            label: t('swaptrade_market_dropdown_24h'),
+            key: '24h',
+        },
+    ]
+    const classifyList = [
+        {
+            label: t('swaptrade_market_segmentedctl_trending'),
+            key: 'hot',
+        },
+        {
+            label: t('swaptrade_market_segmentedctl_top_searches'),
+            key: 'most',
+        },
+        {
+            label: t('chart_tooltip_triggerprice_lastprice'),
+            key: 'follow',
+        },
+    ]
+    const chainList = [
+        {
+            label: SOL,
+            key: 'SOL',
+            ChainId: '501',
+        },
+        {
+            label: BSC,
+            key: 'BSC',
+            ChainId: '56',
+        },
+        {
+            label: ETH,
+            key: 'ETH',
+            ChainId: '1',
+        },
+        {
+            label: Base,
+            key: 'Base',
+            ChainId: '8453',
+        },
+        {
+            label: TRON,
+            key: 'TRON',
+            ChainId: '195',
+        },
+    ]
+    // const [tokenList, setTokenList] = useState([])
     const { copyToClipboard, isCopied, closeAlert } = useCopyText()
-    const [tokenListLoading, setTokenListLoading] = useState(false)
+    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
+    const [dataLoading, setDataLoading] = useState(false)
+
     const [refreshing, setRefreshing] = useState(false)
+    const [entrustType, setEntrustType] = useState(timeList[3])
+    const [currentChain, setCurrentChain] = useState(chainList[0])
+    const [currentClassify, setCurrentClassify] = useState(classifyList[0])
+    const { tokenList } = useSelector((state) => state.home)
+    const { chainId } = useSelector((state) => state.user)
+    const [activeTab, setActiveTab] = useState('hot')
+    const [page, setPage] = useState(1)
 
-    const theme = useSelector((state) => state.user.theme)
     const handleSelection = (option) => {}
-
+    // useEffect(() => {
+    //     if (!tokenList || tokenList.length === 0) {
+    //         fetchData()
+    //     }
+    // }, [])
+    console.log('[ loadMoreLoading ] >', loadMoreLoading)
     useEffect(() => {
-        fetchData()
-    }, [])
+        if (activeTab === 'follow') {
+            getfollowData()
+        } else {
+            fetchData()
+        }
+    }, [activeTab, chainId])
+
     const fetchData = () => {
-        setTokenListLoading(true)
-        getTokenList()
+        setDataLoading(true)
+        getTokenList({ chain: chainId, page: 1, type: 1 })
             .then((res) => {
-                // console.log('result', res)
-                setTokenList(res)
-                // dispatch(setTokenListStore(res))
+                // console.log('getTokenList', res[0])
+                // setTokenList(res)
+                dispatch(setTokenListStore(res))
             })
             .catch((error) => {
                 console.log('[ error ] >', error)
             })
             .finally(() => {
-                setTokenListLoading(false)
                 setRefreshing(false)
+                setDataLoading(false)
             })
     }
+    const getfollowData = () => {
+        if (dataLoading) return
+        setDataLoading(true)
+        authAttentionList()
+            .then((res) => {
+                console.log('getfollowData', res)
+                if (res && res.length > 0) {
+                    dispatch(setTokenListStore(res))
+                } else {
+                    dispatch(setTokenListStore([]))
+                }
+            })
+            .catch((error) => {
+                console.log('[ error ] >', error)
+            })
+            .finally(() => {
+                // setRefreshing(false)
+                setDataLoading(false)
+            })
+    }
+
+    const loadMore = useThrottle(() => {
+        if (!loadMoreLoading) {
+            const nextPage = page + 1
+            setLoadMoreLoading(true)
+            console.log('[ 111 ] >', page)
+            getTokenList({ chain: chainId, page: nextPage, type: 1 })
+                .then((newData) => {
+                    if (newData.length && newData.length > 0) {
+                        setPage(nextPage)
+                        console.log('[ newData ] >', newData)
+                        dispatch(setTokenListStore([...tokenList, ...newData]))
+                    }
+                })
+                .catch((error) => {
+                    console.log('[ error ] >', error)
+                })
+                .finally(() => {
+                    setLoadMoreLoading(false)
+                })
+        }
+    }, 3000)
+
     const refreshData = () => {
         setRefreshing(true)
-        getData()
+        fetchData()
     }
     return (
         <View className="flex-1">
             <View className="flex-row items-center justify-between w-full">
                 <View className="flex-row items-center justify-between w-44">
-                    <TimeSelector isVisible={props} />
+                    <DropdownMenu
+                        trigger={({ ...props }) => (
+                            <TouchableOpacity {...props}>
+                                <View className="flex flex-row items-center w-16 h-6 gap-1">
+                                    <Text className="text-[12px] text-[--color-text-weak]">
+                                        {entrustType.label}
+                                    </Text>
+                                    <Icon
+                                        className=" text-[--color-text-weak]"
+                                        size={14}
+                                        icon="&#xe640;"
+                                    />
+                                </View>
+                            </TouchableOpacity>
+                        )}
+                        placement="bottom left"
+                        className="bg-[--bg-color] "
+                        options={timeList}
+                        defaultSelectedKey="nowPrice"
+                        onSelect={(key, opction) => {
+                            setEntrustType(opction)
+                            // console.log('选中:', key, opction)
+                        }}
+                    />
+
                     <Text className="h-4 border-r border-[--color-text-weak]"></Text>
-                    <View className="flex flex-row items-center h-6 gap-1">
-                        <Icon className="text-[--color-text-weak]" size={14} icon="&#xe619;" />
-                        <Text className="text-[12px] text-[--color-text-weak]">
-                            {t('swaptrade_market_segmentedctl_trending')}
-                        </Text>
-                        <Icon className="text-[--color-text-subtle]" size={14} icon="&#xe640;" />
-                    </View>
+                    <DropdownMenu
+                        trigger={({ ...props }) => (
+                            <TouchableOpacity {...props}>
+                                <View className="flex flex-row items-center w-16 h-6 gap-1">
+                                    <Icon
+                                        className="text-[--color-text-weak]"
+                                        size={14}
+                                        icon="&#xe619;"
+                                    />
+                                    <Text className="text-[12px] text-[--color-text-weak]">
+                                        {currentClassify.label}
+                                    </Text>
+                                    <Icon
+                                        className="text-[--color-text-subtle]"
+                                        size={14}
+                                        icon="&#xe640;"
+                                    />
+                                </View>
+                            </TouchableOpacity>
+                        )}
+                        placement="bottom left"
+                        className="bg-[--bg-color]"
+                        options={classifyList}
+                        defaultSelectedKey="nowPrice"
+                        onSelect={(key, opction) => {
+                            setCurrentClassify(opction)
+                            setActiveTab(opction.key)
+                            // console.log('选中:', key, opction)
+                        }}
+                    />
                 </View>
 
-                <DropdownSelector onSelect={handleSelection} isVisible={props} />
+                <DropdownMenu
+                    trigger={({ ...props }) => (
+                        <TouchableOpacity {...props}>
+                            <View className="flex-row items-center justify-center w-14 h-8 rounded-3xl bg-[--color-background-primary100]">
+                                <Image
+                                    source={currentChain.label}
+                                    style={{
+                                        width: 16,
+                                        height: 16,
+                                        borderRadius: 16,
+                                    }}
+                                    contentFit="contain"
+                                />
+                                <Icon
+                                    className="leading-7 text-[--color-text-subtle]"
+                                    size={14}
+                                    icon="&#xe62a;"
+                                />
+                            </View>
+                        </TouchableOpacity>
+                    )}
+                    placement="bottom left"
+                    className="bg-[--bg-color]"
+                    options={chainList}
+                    isChain={true}
+                    defaultSelectedKey="nowPrice"
+                    onSelect={(key, opction) => {
+                        setCurrentChain(opction)
+                        dispatch(setChainId(opction.ChainId))
+                        // console.log('选中:', key, opction)
+                    }}
+                />
             </View>
             <View className="flex-row w-full py-4">
                 <View className="flex-row items-center justify-between flex-1">
@@ -82,7 +288,7 @@ const TokenList = (props) => {
                     className="justify-end w-32"
                 />
             </View>
-            {tokenListLoading ? (
+            {!tokenList || tokenList.length === 0 || dataLoading ? (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -111,7 +317,10 @@ const TokenList = (props) => {
                 <FlatList
                     data={tokenList}
                     renderItem={({ item, index }) => (
-                        <View className="flex flex-row items-center justify-between py-4">
+                        <View
+                            className="flex flex-row items-center justify-between"
+                            style={{ height: ITEM_HEIGHT }}
+                        >
                             <View className="flex-row items-center justify-between flex-1">
                                 <View className="flex flex-row items-center justify-between">
                                     <View className="relative mr-2">
@@ -127,7 +336,7 @@ const TokenList = (props) => {
                                             cachePolicy={envImg == 'development' ? 'none' : 'disk'}
                                         />
                                         <Image
-                                            source={SOL}
+                                            source={currentChain.label}
                                             style={{
                                                 position: 'absolute',
                                                 bottom: 0,
@@ -140,7 +349,7 @@ const TokenList = (props) => {
                                         />
                                     </View>
                                     <View className="flex-col">
-                                        <Text className="text-[14px] text-[--color-text]">
+                                        <Text className="text-[14px] font-medium text-[--color-text]">
                                             {item.attributes.name}
                                         </Text>
                                         <View className="flex flex-row items-center">
@@ -161,13 +370,13 @@ const TokenList = (props) => {
                                         </View>
                                     </View>
                                 </View>
-                                <Text className="text-[14px] text-[--color-text]">{`$${formatNumberCustom(
+                                <Text className="text-[14px] font-medium text-[--color-text]">{`$${formatNumberCustom(
                                     item?.attributes?.base_token_price_usd,
                                 )}`}</Text>
                             </View>
                             <View className="flex-row justify-end w-32">
                                 <Text
-                                    className={`${
+                                    className={`font-medium ${
                                         isGreaterThanZero(
                                             item?.attributes?.price_change_percentage?.h24,
                                         ) > 0
@@ -185,11 +394,28 @@ const TokenList = (props) => {
                             </View>
                         </View>
                     )}
-                    ListFooterComponent={() => <View style={{ height: 30 }} />}
+                    ListFooterComponent={
+                        loadMoreLoading ? (
+                            <View className="items-center justify-center w-full h-10">
+                                <Spinner size="small" color="#afafaf" />
+                            </View>
+                        ) : (
+                            <View className="items-center justify-center w-full h-10">
+                                <Text className="text-[--color-text-subtle]">没有更多了</Text>
+                            </View>
+                        )
+                    }
                     keyExtractor={(item, index) => item.id}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={10}
+                    initialNumToRender={15}
                     refreshing={refreshing}
+                    onEndReached={loadMore}
+                    onEndReachedThreshold={1}
+                    getItemLayout={(data, index) => ({
+                        length: ITEM_HEIGHT,
+                        offset: ITEM_HEIGHT * index,
+                        index,
+                    })}
                     onRefresh={() => {
                         refreshData()
                     }}

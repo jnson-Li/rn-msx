@@ -92,38 +92,11 @@ export default function Main({ navigation }) {
                     />
                 </Input>
                 <TopTabs tabs={tabs}>
-                    <TokenList
-                        data={tokenList}
-                        isVisibleChainSelector={isVisibleChainSelector}
-                        dropdownSelectorOpen={dropdownSelectorOpen}
-                        dropdownSelectorClose={dropdownSelectorClose}
-                        isVisibleTimeSelector={isVisibleTimeSelector}
-                        timeSelectorOpen={timeSelectorOpen}
-                        timeSelectorClose={timeSelectorClose}
-                    />
-                    <TokenList
-                        data={tokenList}
-                        isVisibleChainSelector={isVisibleChainSelector}
-                        dropdownSelectorOpen={dropdownSelectorOpen}
-                        dropdownSelectorClose={dropdownSelectorClose}
-                        isVisibleTimeSelector={isVisibleTimeSelector}
-                        timeSelectorOpen={timeSelectorOpen}
-                        timeSelectorClose={timeSelectorClose}
-                    />
+                    <TokenList />
+                    <TokenList />
                     <Stonks100List data={stonksList} />
                 </TopTabs>
             </View>
-            {(isVisibleChainSelector || isVisibleTimeSelector) && (
-                <TouchableWithoutFeedback
-                    onPress={() => {
-                        setIsVisibleChainSelector(false)
-                        timeSelectorClose()
-                        console.log(1111)
-                    }}
-                >
-                    <View className="absolute top-0 bottom-0 left-0 right-0 z-[1]" />
-                </TouchableWithoutFeedback>
-            )}
         </SafeAreaView>
     )
 }

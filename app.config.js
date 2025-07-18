@@ -64,7 +64,7 @@ export default ({ config }) => {
             edgeToEdgeEnabled: true,
             permissions: ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION'],
             versionCode: 1,
-            softwareKeyboardLayoutMode: 'pan',
+            // softwareKeyboardLayoutMode: 'pan',
         },
         web: {
             favicon: './assets/icon.png',

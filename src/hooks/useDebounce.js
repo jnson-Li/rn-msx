@@ -18,7 +18,7 @@ function debounce(func, wait) {
  * @param {number} delay - 防抖延迟时间(毫秒)
  * @returns {Function} - 防抖后的函数
  */
-export default function useDebounce(callback, delay) {
+export default function useDebounce(callback, delay = 1000) {
     const debouncedFnRef = useRef(debounce(callback, delay))
 
     useEffect(() => {

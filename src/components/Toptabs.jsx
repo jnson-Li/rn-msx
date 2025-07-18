@@ -3,14 +3,14 @@ import {
     View,
     Text,
     Pressable,
-    Animated,
+    // Animated,
     StyleSheet,
     ScrollView,
     findNodeHandle,
     UIManager,
 } from 'react-native'
 import { useSelector } from 'react-redux'
-
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 const TopTabs = ({
     tabs = [],
     children = [],
@@ -28,8 +28,12 @@ const TopTabs = ({
     )
     const [textLayouts, setTextLayouts] = useState(Array(tabs.length).fill({ x: 0, width: 0 }))
 
-    const underlineLeft = useRef(new Animated.Value(0)).current
-    const underlineWidth = useRef(new Animated.Value(0)).current
+    // const underlineLeft = useRef(new Animated.Value(0)).current
+    // const underlineWidth = useRef(new Animated.Value(0)).current
+
+    // 替换为 shared values
+    const underlineLeft = useSharedValue(0)
+    const underlineWidth = useSharedValue(0)
     const scrollViewRef = useRef()
     const textRefs = useRef(tabs.map(() => React.createRef()))
     const isFirstRender = useRef(true)
@@ -70,25 +74,30 @@ const TopTabs = ({
         const { x, width } = textLayouts[activeIndex] || {}
         if (x != null && width) {
             if (isFirstRender.current) {
-                underlineLeft.setValue(x)
-                underlineWidth.setValue(width)
+                underlineLeft.value = x
+                underlineWidth.value = width
                 isFirstRender.current = false
-            } else if (shouldAnimate) {
-                Animated.parallel([
-                    Animated.timing(underlineLeft, {
-                        toValue: x,
-                        duration: 300,
-                        useNativeDriver: false,
-                    }),
-                    Animated.timing(underlineWidth, {
-                        toValue: width,
-                        duration: 300,
-                        useNativeDriver: false,
-                    }),
-                ]).start()
             } else {
-                underlineLeft.setValue(x)
-                underlineWidth.setValue(width)
+                // Animated.parallel([
+                //     Animated.timing(underlineLeft, {
+                //         toValue: x,
+                //         duration: 300,
+                //         useNativeDriver: false,
+                //     }),
+                //     Animated.timing(underlineWidth, {
+                //         toValue: width,
+                //         duration: 300,
+                //         useNativeDriver: false,
+                //     }),
+                // ]).start()
+                const animateUnderline = (x, width) => {
+                    underlineLeft.value = withTiming(x, { duration: 300 })
+                    underlineWidth.value = withTiming(width, { duration: 300 })
+                }
+                animateUnderline(x, width)
+                // } else {
+                //     underlineLeft.setValue(x)
+                //     underlineWidth.setValue(width)
             }
         }
     }, [activeIndex, textLayouts, shouldAnimate])
@@ -101,7 +110,14 @@ const TopTabs = ({
             })
         }
     }, [activeIndex, containerLayouts])
-
+    const underlineStyle = useAnimatedStyle(() => ({
+        position: 'absolute',
+        bottom: 0,
+        left: underlineLeft.value,
+        width: underlineWidth.value,
+        height: 2,
+        backgroundColor: theme === 'light' ? '#000' : '#fff',
+    }))
     return (
         <>
             <View
@@ -149,16 +165,7 @@ const TopTabs = ({
                             </View>
                         </Pressable>
                     ))}
-                    <Animated.View
-                        style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: underlineLeft,
-                            width: underlineWidth,
-                            height: 2,
-                            backgroundColor: theme === 'light' ? '#000' : '#fff',
-                        }}
-                    />
+                    <Animated.View style={[underlineStyle]} />
                 </ScrollView>
                 {rightChildren && <>{rightChildren}</>}
             </View>

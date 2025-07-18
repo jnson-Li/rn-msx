@@ -4,8 +4,8 @@ import { Get } from '@/api/request.js'
 // 请求市场列表
 export const getTokenList = (data) => {
     return service({
-        // url: `/api/home/index/${data.chain}/${data.page}/${data.type || 1}`,
-        url: `/api/v1/home/index/501/1/1`,
+        url: `/api/v1/home/index/${data.chain}/${data.page}/${data.type || 1}`,
+        // url: `/api/v1/home/index/501/1/1`,
         method: 'get',
     })
 }
@@ -13,7 +13,7 @@ export const getTokenList = (data) => {
 // 关注列表
 export const authAttentionList = () => {
     return service({
-        url: `/api/token/followToken`,
+        url: `/api/v1/token/followToken`,
         method: 'get',
     })
 }

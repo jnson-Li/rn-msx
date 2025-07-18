@@ -208,7 +208,7 @@ const HomeDrawer = () => {
                         ></TouchableSwitch>
                     </View>
                 </View>
-                <BottomCard ref={bottomCardRef} snapPoints={['100%']}>
+                <BottomCard ref={bottomCardRef} snapPoints={['50%']}>
                     <HStack className="justify-between w-full px-4">
                         <Text className="text-[--color-text] font-medium text-lg">切换语言</Text>
                         <TouchableOpacity onPress={() => handlePressclose()}>

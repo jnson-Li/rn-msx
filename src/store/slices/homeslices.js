@@ -10,11 +10,11 @@ const homeSlice = createSlice({
         setTokenListStore(state, action) {
             state.tokenList = action.payload
         },
-        setStonkListStore(state, action) {
+        setStonk100ListStore(state, action) {
             state.stonkList = action.payload
         },
     },
 })
 
-export const { setTokenListStore, setStonkListStore } = homeSlice.actions
+export const { setTokenListStore, setStonk100ListStore } = homeSlice.actions
 export default homeSlice.reducer
