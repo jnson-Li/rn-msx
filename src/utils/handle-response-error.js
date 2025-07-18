@@ -101,24 +101,28 @@ const errorCodeMap = {
     9003: 'no_available_cross_chain_bridge',
 }
 
-function showToast(message) {
-    const now = Date.now()
+function showToast(messageKey) {
+    translate(messageKey)
+        .then((message) => {
+            const now = Date.now()
+            if (message !== lastToastMessage || now - lastToastTime > TOAST_INTERVAL) {
+                lastToastMessage = message
+                lastToastTime = now
 
-    if (message !== lastToastMessage || now - lastToastTime > TOAST_INTERVAL) {
-        lastToastMessage = message
-        lastToastTime = now
-        if (globalToast) {
-            globalToast.show({
-                message,
-                type: 'error',
-                duration: 3000,
-                position: 'top',
-                offset: -80,
-            })
-        } else {
-            console.warn('toast 未初始化')
-        }
-    }
+                if (globalToast) {
+                    globalToast.show({
+                        message,
+                        type: 'error',
+                        duration: 3000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+            }
+        })
+        .catch((error) => {
+            console.error('Toast显示失败:', error)
+        })
 }
 
 function safeGetCode(error) {
@@ -132,7 +136,7 @@ function safeGetCode(error) {
 /**
  * 统一处理响应错误，异步返回 Promise.reject({code, message, raw})
  */
-export async function handleResponseError(error) {
+export function handleResponseError(error) {
     let code = safeGetCode(error)
     let messageKey = 'request_error' // 默认翻译 key
 
@@ -180,14 +184,15 @@ export async function handleResponseError(error) {
         messageKey = errorCodeMap[code] || 'business_error'
     }
 
-    // 异步翻译文案
-    const message = await translate(messageKey)
-
-    showToast(message)
+    showToast(messageKey)
 
     return Promise.reject({
         code,
-        message,
-        raw: error,
+        message: messageKey,
+        raw: {
+            url: error?.config?.url,
+            data: error?.config?.data,
+            message: error?.message,
+        },
     })
 }

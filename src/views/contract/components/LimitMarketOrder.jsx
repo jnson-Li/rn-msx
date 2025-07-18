@@ -5,11 +5,11 @@ import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import React, { use, useEffect, useMemo, useRef, useState } from 'react'
 import DropdownMenu from '@/components/DropdownMenu'
-import MyPosition from '@/views/contract/components/myposition'
-import CurrentCommission from '@/views/contract/components/current-commission'
-import HistoryTrade from '@/views/contract/components/history-trade'
-import ContractMoneyRate from '@/views/contract/components/contract-money-rate'
-import ContractHoldingHistory from '@/views/contract/components/contract-holding-history'
+import MyPosition from '@/views/contract/components/MyPosition'
+import CurrentCommission from '@/views/contract/components/CurrentCommission'
+import HistoryTrade from '@/views/contract/components/HistoryTrade'
+import ContractMoneyRate from '@/views/contract/components/ContractMoneyRate'
+import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
@@ -193,9 +193,9 @@ export default function LimitMarketOrder({
                     )}
                 </View>
             </VStack>
-            <View className="w-full px-4">
+            <View className="w-full px-4 pt-2">
                 <StepSelector
-                    steps={['1%', '25%', '50%', '75%', '100%']}
+                    steps={['1', '25', '50', '75', '100']}
                     // defauleValue={userInputInfo.leverage}
                     tooltip
                     onValueChange={(value) => handleLeargeChange(value)}

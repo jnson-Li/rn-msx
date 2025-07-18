@@ -17,23 +17,26 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const handleCurrentMarginMode = (mode) => {
         setActiveMarginMode(mode)
     }
-    const handleConfirm = async () => {
+    const handleConfirm = () => {
         let params = {
             coType: 1,
-            symbol: currentContract.symbol,
+            symbol: currentContract?.symbol || '',
             marginMode: activeMarginMode,
         }
-        const res = await updateStockContractUserMargin(params)
-        if (res.extra.code === 0) {
-            toast.show({
-                message: '修改保证金模式成功',
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+        updateStockContractUserMargin(params)
+            .then((res) => {
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: '修改保证金模式成功',
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+                dispatch(setContractMarginMode(activeMarginMode))
             })
-        }
-        dispatch(setContractMarginMode(activeMarginMode))
+            .catch((error) => {})
         ref.current?.close()
     }
     return (

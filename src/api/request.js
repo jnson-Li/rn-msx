@@ -46,7 +46,7 @@ service.interceptors.request.use(
 //响应拦截器
 service.interceptors.response.use(
     async (response) => {
-        PendingQueen.removePending(response.config)
+        PendingQueen.removePending(response)
         // console.log('response', response)
         const { status, data } = response
         if (status === 200 && data && typeof data === 'object') {
@@ -71,7 +71,7 @@ service.interceptors.response.use(
         }
     },
     (error) => {
-        PendingQueen.removePending(error.config)
+        PendingQueen.removePending(error)
         return handleResponseError(error)
     },
 )

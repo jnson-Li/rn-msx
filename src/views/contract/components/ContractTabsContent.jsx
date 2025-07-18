@@ -1,11 +1,11 @@
 import React from 'react'
 import { View, Text } from 'react-native'
 import TopTabs from '@/components/Toptabs'
-import Stonk100Details from '@/views/contract/components/stonk100details'
-import Stonk100Abstract from '@/views/contract/components/stonk100abstract'
-import Stonk100About from '@/views/contract/components/stonk100about'
-import ContractHeader from '@/views/contract/components/contractheader'
-import ContractTrading from '@/views/contract/components/contract-trading'
+import Stonk100Details from '@/views/contract/components/Stonk100Details'
+import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
+import Stonk100About from '@/views/contract/components/Stonk100About'
+import ContractHeader from '@/views/contract/components/ContractHeader'
+import ContractTrading from '@/views/contract/components/ContractTrading'
 export default function ContractTabsContent({
     onPressOpen,
     stopProfitRef,

@@ -11,22 +11,19 @@ import { useToast } from '@/hooks/useToast.jsx'
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
     const toast = useToast()
-    const createBuyOrder = async () => {
+    const createBuyOrder = () => {
         let params = {
-            symbol: contract.currentContract.symbol,
+            symbol: contract.currentContract?.symbol || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
-            marginMode: 1, // 保证金模式 1 全仓 2 逐仓
+            marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
-            leverage: contract.contractUserInfo.leverage, //杠杆倍数
-            amt: Number(contract.contractUserInfo.number),
-            price: Number(contract.contractUserInfo.price),
+            leverage: contract.contractUserInfo?.leverage, //杠杆倍数
+            amt: Number(contract.contractUserInfo?.number),
+            price: Number(contract.contractUserInfo?.price),
         }
-        try {
-            console.log('params', params)
-            const res = await createStockContractOrder(params)
-            if (res) {
-                //成功之后做的事
+        createStockContractOrder(params)
+            .then((res) => {
                 toast.show({
                     message: '买入成功',
                     type: 'success',
@@ -34,7 +31,8 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
-            } else {
+            })
+            .catch((error) => {
                 toast.show({
                     message: '买入失败',
                     type: 'error',
@@ -42,11 +40,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
-            }
-        } catch (e) {
-            console.warn('买入失败', e)
-        }
-
+            })
         ref.current?.close()
     }
 
@@ -124,6 +118,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     title="买入"
                     type="green"
                     isRounded
+                    isDisabled
                     fontColor={'--color-text-white'}
                     onPress={createBuyOrder}
                 ></Button>

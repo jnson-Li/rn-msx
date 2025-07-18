@@ -50,7 +50,7 @@ const BottomCard = forwardRef(({ snapPoints, clickisable = true, children }, ref
     }))
 
     const handleSheetChanges = useCallback((index) => {
-        console.log('handleSheetChanges', index)
+        // console.log('handleSheetChanges', index)
         if (index === -1) {
             setTimeout(() => setVisible(false), 300)
         }

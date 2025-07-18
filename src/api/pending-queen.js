@@ -1,5 +1,4 @@
 import axios, { AxiosRequestConfig } from 'axios'
-
 const pendingMap = new Map()
 pendingMap.clear() // 初始化清除所有请求
 
@@ -37,9 +36,19 @@ function addPending(config) {
     }
 }
 
-function removePending(config) {
-    const pendingKey = getPendingKey(config)
-    // console.log('removePending', pendingKey)
+function removePending(response) {
+    const pendingKey = getPendingKey(response.config)
+    console.log(`
+    >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+    [request] - ${response.config.url} \n
+    [request Data] - ${
+        response.data?.code !== 0
+            ? response.config.data
+            : JSON.stringify(JSON.parse(response.config.data))
+    }\n
+    [response] - ${JSON.stringify(response.data)}\n
+    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+    `)
     pendingMap.delete(pendingKey)
 }
 

@@ -31,7 +31,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 dispatch(setCurrentContract(res.data.list[0]))
             }
         } catch (e) {
-            console.warn(e)
+            // console.warn(e)
         }
     }
 

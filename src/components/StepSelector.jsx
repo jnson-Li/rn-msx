@@ -6,9 +6,8 @@ import Animated, {
     withTiming,
     runOnJS,
     useDerivedValue,
-    useAnimatedGestureHandler,
 } from 'react-native-reanimated'
-import { PanGestureHandler } from 'react-native-gesture-handler'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 
@@ -16,6 +15,8 @@ const StepSelector = ({
     steps = ['1%', '25%', '50%', '75%', '100%'],
     onStepChange,
     onValueChange,
+    value,
+    defaultValue = '1',
 }) => {
     const theme = useSelector((state) => state.user.theme)
     const [trackWidth, setTrackWidth] = useState(0)
@@ -23,77 +24,86 @@ const StepSelector = ({
     const trackHeight = 2
     const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
     const translateX = useSharedValue(dotSize / 2)
-    const [currentStep, setCurrentStep] = useState(null)
+    const [currentStep, setCurrentStep] = useState(0)
+    const [showTooltip, setShowTooltip] = useState(false)
+    const [tooltipValue, setTooltipValue] = useState('1')
 
-    // 实时计算百分比（用于自由滑动时的回调）
+    // 根据外部传入的value或defaultValue初始化
+    useEffect(() => {
+        if (trackWidth > 0) {
+            const initialValue = value || defaultValue
+            const initialIndex = steps.indexOf(initialValue)
+            if (initialIndex >= 0) {
+                const targetX = dotSize / 2 + initialIndex * stepSpacing
+                translateX.value = targetX
+                setCurrentStep(initialIndex)
+                setTooltipValue(initialValue)
+            }
+        }
+    }, [trackWidth, value, defaultValue])
+
+    // 实时计算百分比
     useDerivedValue(() => {
-        // if (onValueChange) {
-        //     const percent =
-        //         trackWidth > dotSize ? (translateX.value - dotSize / 2) / (trackWidth - dotSize) : 0
-        //     runOnJS(onValueChange)(Math.min(1, Math.max(0, percent)))
-        // }
-        if (onValueChange && trackWidth > dotSize) {
+        if (trackWidth > dotSize) {
             const percent = (translateX.value - dotSize / 2) / (trackWidth - dotSize)
             const clampedPercent = Math.min(1, Math.max(0, percent))
-            let leverageValue = Math.round(clampedPercent * 100)
-            leverageValue = Math.max(1, leverageValue) // 关键修复：最小值为 1
-            runOnJS(onValueChange)(leverageValue)
+            const leverageValue = Math.round(clampedPercent * 100)
+
+            runOnJS(setTooltipValue)(`${Math.max(1, leverageValue)}`)
+
+            if (onValueChange) {
+                runOnJS(onValueChange)(Math.max(1, leverageValue))
+            }
         }
     }, [translateX, trackWidth])
 
-    // 合并点击和拖动手势
-    const gestureHandler = useAnimatedGestureHandler({
-        onStart: (event, ctx) => {
-            ctx.isTap = true
-            ctx.startX = event.x
+    // 处理点击事件
+    const tapGesture = Gesture.Tap().onBegin((event) => {
+        if (trackWidth <= 0) return
 
-            // 点击时立即吸附到最近的点
-            if (ctx.isTap && trackWidth > 0) {
-                const percent = Math.min(1, Math.max(0, event.x / trackWidth))
-                const closestIdx = Math.round(percent * (steps.length - 1))
-                const targetX = dotSize / 2 + closestIdx * stepSpacing
-                const leverageValue = parseInt(steps[closestIdx]) // "1%" -> 1
+        // 计算点击位置对应的节点索引
+        const percent = Math.min(1, Math.max(0, event.x / trackWidth))
+        const closestIdx = Math.round(percent * (steps.length - 1))
+        const targetX = dotSize / 2 + closestIdx * stepSpacing
+        const leverageValue = steps[closestIdx]
 
-                translateX.value = withTiming(targetX, { duration: 200 })
-                runOnJS(setCurrentStep)(closestIdx)
-                if (onStepChange) runOnJS(onStepChange)(leverageValue)
-            }
-        },
-        onActive: (event, ctx) => {
-            // 检测是否有拖动（移动超过阈值）
-            if (Math.abs(event.translationX) > 5) {
-                ctx.isTap = false
+        translateX.value = withTiming(targetX, { duration: 200 })
 
-                // 拖动时平滑跟随手指
-                const newX = ctx.startX + event.translationX
-                translateX.value = Math.max(dotSize / 2, Math.min(trackWidth - dotSize / 2, newX))
-            }
-        },
-        onEnd: (event, ctx) => {
-            if (!ctx.isTap) {
-                // 拖动结束时，可以决定是否要吸附
-                // 这里保持不吸附，只更新当前步骤
-                const currentX = translateX.value
-                const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
-                const closestIdx = Math.round(percent * (steps.length - 1))
-
-                runOnJS(setCurrentStep)(closestIdx)
-                if (onStepChange) runOnJS(onStepChange)(closestIdx)
-            }
-            // 点击情况已经在onStart处理，这里不需要额外处理
-        },
+        runOnJS(setCurrentStep)(closestIdx)
+        runOnJS(setTooltipValue)(leverageValue)
+        if (onStepChange) runOnJS(onStepChange)(parseInt(leverageValue))
     })
 
-    // 初始化定位到 1%
-    useEffect(() => {
-        if (trackWidth > 0) {
-            translateX.value = dotSize / 2
-        }
-    }, [trackWidth])
+    // 处理拖动手势
+    const panGesture = Gesture.Pan()
+        .onBegin(() => {
+            runOnJS(setShowTooltip)(true)
+        })
+        .onChange((event) => {
+            const newX = Math.max(
+                dotSize / 2,
+                Math.min(trackWidth - dotSize / 2, translateX.value + event.changeX),
+            )
+            translateX.value = newX
+        })
+        .onFinalize(() => {
+            runOnJS(setShowTooltip)(false)
+
+            const currentX = translateX.value
+            const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
+            const leverageValue = Math.max(1, Math.round(percent * 100))
+
+            runOnJS(setTooltipValue)(`${leverageValue}`)
+            if (onValueChange) runOnJS(onValueChange)(leverageValue)
+        })
+
+    // 组合手势
+    const gesture = Gesture.Race(panGesture, tapGesture)
+
     const thumbStyle = useAnimatedStyle(() => ({
         position: 'absolute',
         left: translateX.value - dotSize / 2,
-        top: 30 - dotSize / 2 + trackHeight / 2, // 让滑块居中在线上
+        top: 30 - dotSize / 2 + trackHeight / 2,
         borderColor: jsTheme[theme].colorText,
     }))
 
@@ -101,9 +111,16 @@ const StepSelector = ({
         width: translateX.value,
     }))
 
+    const tooltipStyle = useAnimatedStyle(() => ({
+        position: 'absolute',
+        left: translateX.value - 15,
+        bottom: 40,
+        opacity: showTooltip ? 1 : 0,
+    }))
+
     return (
         <View style={styles.container} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
-            <PanGestureHandler onGestureEvent={gestureHandler}>
+            <GestureDetector gesture={gesture}>
                 <Animated.View style={{ width: '100%', height: 60 }}>
                     {/* 轨道背景 */}
                     <View
@@ -144,24 +161,32 @@ const StepSelector = ({
                                     height: dotSize,
                                     borderRadius: dotSize / 2,
                                     borderWidth: 1,
-                                    borderColor: jsTheme[theme].colorTextSubtleWeak,
+                                    borderColor:
+                                        idx === currentStep
+                                            ? jsTheme[theme].colorText
+                                            : jsTheme[theme].colorTextSubtleWeak,
                                     backgroundColor: jsTheme[theme].bgColor,
                                     zIndex: 2,
                                 }}
                             />
                         ))}
                         {/* 滑块 */}
-                        <Animated.View style={[styles.thumb, thumbStyle]}>
+                        <Animated.View
+                            className="bg-[--bg-color]"
+                            style={[styles.thumb, thumbStyle]}
+                        >
                             <View style={styles.thumbInner} />
                         </Animated.View>
                     </View>
+                    <Animated.View style={[styles.tooltip, tooltipStyle]}>
+                        <Text style={styles.tooltipText}>{tooltipValue}</Text>
+                    </Animated.View>
                 </Animated.View>
-            </PanGestureHandler>
-            {/* 分段文本 */}
+            </GestureDetector>
             <View
                 style={{
                     width: trackWidth,
-                    top: 30 + dotSize / 2 + 8,
+                    top: 38,
                 }}
                 className="absolute left-0 flex-row justify-start"
             >
@@ -173,9 +198,10 @@ const StepSelector = ({
                             left: idx * stepSpacing + dotSize / 2 - 16,
                             width: 35,
                             textAlign: 'center',
+                            fontSize: 12, // 添加字体大小
                         }}
                         className={
-                            idx == currentStep
+                            idx === currentStep
                                 ? 'text-[--color-text]'
                                 : 'text-[--color-text-subtle]'
                         }
@@ -191,7 +217,7 @@ const StepSelector = ({
 const styles = StyleSheet.create({
     container: {
         width: '100%',
-        height: 60,
+        // height: 85,
         justifyContent: 'center',
         display: 'flex',
         alignItems: 'center',
@@ -207,7 +233,7 @@ const styles = StyleSheet.create({
         width: 14,
         height: 14,
         borderRadius: 7,
-        backgroundColor: '#fff',
+        // backgroundColor: '#fff',
         borderWidth: 2,
         zIndex: 10,
         justifyContent: 'center',
@@ -217,6 +243,18 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
+    },
+    tooltip: {
+        backgroundColor: '#333',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 4,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    tooltipText: {
+        color: 'white',
+        fontSize: 12,
     },
 })
 
