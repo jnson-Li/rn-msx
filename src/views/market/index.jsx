@@ -19,84 +19,42 @@ export default function Main({ navigation }) {
     const theme = useSelector((state) => state.user.theme)
     const tokenListStore = useSelector((state) => state.home.tokenList)
     const stonkListStore = useSelector((state) => state.home.stonkList)
-    const [tokenList, setTokenList] = useState([])
-    const [stonksList, setStonksList] = useState([])
-    const { t, i18n } = useTranslation()
-    const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
-    const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
 
-    useEffect(() => {
-        if (tokenListStore == []) {
-            fetchData()
-        } else {
-            setTokenList(tokenListStore)
-        }
-        if (stonkListStore == []) {
-            queryUsStocksList()
-        } else {
-            setStonksList(stonkListStore)
-        }
-    }, [])
-    const dropdownSelectorOpen = () => {
-        setIsVisibleChainSelector(true)
-    }
-    const dropdownSelectorClose = () => {
-        setIsVisibleChainSelector(false)
-    }
-    const timeSelectorOpen = () => {
-        setIsVisibleTimeSelector(true)
-    }
-    const timeSelectorClose = () => {
-        setIsVisibleTimeSelector(false)
-    }
-    const fetchData = async () => {
-        const result = await getMarketList()
-        // console.log('result', result.data)
-        setTokenList(result)
-        dispatch(setTokenListStore(result))
-    }
-    const queryUsStocksList = async (data) => {
-        // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
-        let res = await Get(`/api/v1/stockhome/home/1/10`)
-        // console.log('[ res ] >', res.data)
-        setStonksList(res.data)
-        dispatch(setStonkListStore(res.data))
-    }
+    const { t, i18n } = useTranslation()
+
     const tabs = [
         t('swaptrade_market_item_favorites'),
         t('commonall_enterfield_title_token'),
         t('dela_stonks100'),
     ]
     return (
-        <SafeAreaView className="w-full h-full">
-            <View className="h-full w-full bg-[--bg-color] px-4">
-                <Input
-                    className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
-                    variant="outline"
-                    size="md"
-                    isDisabled={false}
-                    isInvalid={false}
-                    isReadOnly={false}
-                >
-                    <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
-                    <InputField
-                        className="text-[--color-text-subtle]"
-                        placeholderTextColor={
-                            theme == 'dark'
-                                ? jsTheme.dark.colorTextSubtle
-                                : jsTheme.light.colorTextSubtle
-                        }
-                        placeholder={t(
-                            'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
-                        )}
-                    />
-                </Input>
-                <TopTabs tabs={tabs}>
-                    <TokenList />
-                    <TokenList />
-                    <Stonks100List data={stonksList} />
-                </TopTabs>
-            </View>
-        </SafeAreaView>
+        <View className="h-full w-full bg-[--bg-color] px-4">
+            <Input
+                className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
+                variant="outline"
+                size="md"
+                isDisabled={false}
+                isInvalid={false}
+                isReadOnly={false}
+            >
+                <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                <InputField
+                    className="text-[--color-text-subtle]"
+                    placeholderTextColor={
+                        theme == 'dark'
+                            ? jsTheme.dark.colorTextSubtle
+                            : jsTheme.light.colorTextSubtle
+                    }
+                    placeholder={t(
+                        'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
+                    )}
+                />
+            </Input>
+            <TopTabs tabs={tabs}>
+                <TokenList />
+                <TokenList />
+                <Stonks100List classPosition="bottom start" />
+            </TopTabs>
+        </View>
     )
 }

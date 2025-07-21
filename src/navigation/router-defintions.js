@@ -7,7 +7,6 @@ import Stonks100Details from '@/views/stonks100-details'
 import ReceivePage from '@/views/accont/receive'
 import SendPage from '@/views/accont/send'
 
-
 const Other = () => {
     return (
         <View>
@@ -50,8 +49,9 @@ export const publicRoutes = [
     {
         routeName: 'Stonks100Details',
         component: Stonks100Details,
-        headerShown: false,
+        headerShown: true,
         presentation: 'card',
+        title: '',
     },
     {
         routeName: 'ContractDetails',

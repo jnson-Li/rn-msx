@@ -49,15 +49,15 @@ const TokenList = (props) => {
     const classifyList = [
         {
             label: t('swaptrade_market_segmentedctl_trending'),
-            key: 'hot',
+            key: 2,
         },
         {
             label: t('swaptrade_market_segmentedctl_top_searches'),
-            key: 'most',
+            key: 1,
         },
         {
             label: t('chart_tooltip_triggerprice_lastprice'),
-            key: 'follow',
+            key: 3,
         },
     ]
     const chainList = [
@@ -98,7 +98,7 @@ const TokenList = (props) => {
     const [currentClassify, setCurrentClassify] = useState(classifyList[0])
     const { tokenList } = useSelector((state) => state.home)
     const { chainId } = useSelector((state) => state.user)
-    const [activeTab, setActiveTab] = useState('hot')
+    const [activeTab, setActiveTab] = useState(2)
     const [page, setPage] = useState(1)
 
     const handleSelection = (option) => {}
@@ -107,25 +107,21 @@ const TokenList = (props) => {
     //         fetchData()
     //     }
     // }, [])
-    console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
     useEffect(() => {
-        if (activeTab === 'follow') {
-            getfollowData()
-        } else {
-            fetchData()
-        }
+        fetchData()
     }, [activeTab, chainId])
 
     const fetchData = () => {
         setDataLoading(true)
-        getTokenList({ chain: chainId, page: 1, type: 1 })
+        getTokenList({ chain: chainId, page: 1, type: activeTab })
             .then((res) => {
-                // console.log('getTokenList', res[0])
+                // console.log('getTokenList', res)
                 // setTokenList(res)
                 dispatch(setTokenListStore(res.data))
             })
             .catch((error) => {
-                console.log('[ error ] >', error)
+                console.log('[ getTokenListerror ] >', error)
             })
             .finally(() => {
                 setRefreshing(false)
@@ -138,14 +134,14 @@ const TokenList = (props) => {
         authAttentionList()
             .then((res) => {
                 console.log('getfollowData', res)
-                if (res && res.length > 0) {
-                    dispatch(setTokenListStore(res))
+                if (res.data && res.data.length > 0) {
+                    dispatch(setTokenListStore(res.data))
                 } else {
                     dispatch(setTokenListStore([]))
                 }
             })
             .catch((error) => {
-                console.log('[ error ] >', error)
+                console.log('[ getfollowData-error ] >', error)
             })
             .finally(() => {
                 // setRefreshing(false)
@@ -157,17 +153,24 @@ const TokenList = (props) => {
         if (!loadMoreLoading) {
             const nextPage = page + 1
             setLoadMoreLoading(true)
-            console.log('[ 111 ] >', page)
-            getTokenList({ chain: chainId, page: nextPage, type: 1 })
+            console.log('[ tokenList111 ] >', nextPage)
+            getTokenList({ chain: chainId, page: nextPage, type: activeTab })
                 .then((newData) => {
-                    if (newData.length && newData.length > 0) {
+                    if (newData.data.length && newData.data.length > 0) {
                         setPage(nextPage)
-                        console.log('[ newData ] >', newData)
-                        dispatch(setTokenListStore([...tokenList, ...newData]))
+                        // console.log('[ tokenList-tokenList ] >', tokenList[0])
+                        // console.log('[ tokenList-newData ] >', newData.data[0])
+                        const uniqueArray = Object.values(
+                            [...tokenList, ...newData.data].reduce((acc, obj) => {
+                                acc[obj.id] = obj // 以 id 为键，后出现的会覆盖前者
+                                return acc
+                            }, {}),
+                        )
+                        dispatch(setTokenListStore(uniqueArray))
                     }
                 })
                 .catch((error) => {
-                    console.log('[ error ] >', error)
+                    console.log('[ tokenListerror ] >', error)
                 })
                 .finally(() => {
                     setLoadMoreLoading(false)
@@ -262,7 +265,7 @@ const TokenList = (props) => {
                             </View>
                         </TouchableOpacity>
                     )}
-                    placement="bottom left"
+                    placement="bottom end"
                     className="bg-[--bg-color]"
                     options={chainList}
                     isChain={true}
