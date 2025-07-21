@@ -25,7 +25,7 @@ import useThrottle from '../../../hooks/useThrottle'
 import DropdownMenu from '@/components/DropdownMenu'
 import { getStockContractProducts } from '@/api/us-contact.js'
 
-const Stonks100List = () => {
+const Stonks100List = ({ classPosition }) => {
     const dispatch = useDispatch()
 
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
@@ -102,7 +102,6 @@ const Stonks100List = () => {
     const [tagsLabel, setTagsLabel] = useState(items[0])
     const [tags, setTags] = useState('')
     const [searchValue, setSearchValue] = useState('')
-
     // useEffect(() => {
     //     getData()
     // }, [])
@@ -122,6 +121,7 @@ const Stonks100List = () => {
             console.log('[ 111 ] >', page)
         } else {
             setTonksListLoading(true)
+            console.log('[444] >', page)
         }
         queryUsStocksList({
             page: isRefresh ? nextPage : 1,
@@ -131,14 +131,16 @@ const Stonks100List = () => {
             search: searchValue,
         })
             .then((res) => {
-                if (newData.length && newData.length > 0) {
+                console.log('[ res ] >', res)
+
+                if (res.data.length && res.data.length > 0) {
                     if (!isRefresh) {
                         dispatch(setStonk100ListStore(res.data))
                         setPage(nextPage)
                     } else {
-                        dispatch(setStonk100ListStore([...stonkList, ...newData]))
+                        dispatch(setStonk100ListStore([...stonkList, ...res.data]))
                     }
-                    console.log('[ newDatasetStonk100ListStore ] >', newData)
+                    // console.log('[ newDatasetStonk100ListStore ] >', newData)
                 }
             })
             .catch((err) => {
@@ -196,8 +198,8 @@ const Stonks100List = () => {
                             </HStack>
                         </TouchableOpacity>
                     )}
-                    placement="bottom left"
-                    className="bg-[--bg-color] "
+                    placement={classPosition}
+                    className="bg-[--bg-color]"
                     options={items}
                     defaultSelectedKey="nowPrice"
                     onSelect={(key, opction) => {

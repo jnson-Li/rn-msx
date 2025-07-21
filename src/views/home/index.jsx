@@ -75,11 +75,11 @@ export default function HomePage() {
     const getData = () => {
         queryUsStocksList({ page: 1, pageSize: 10 })
             .then((res) => {
-                console.log('Stonks100List', res.data[0])
-                dispatch(setStonk100ListStore(res.data))
+                // console.log('Stonks100List', res.data.data)
+                dispatch(setStonk100ListStore(res.data.data))
             })
             .catch((err) => {
-                console.log('Stonks100List', err)
+                console.log('Stonks100ListError', err)
             })
     }
     return (
@@ -162,7 +162,7 @@ export default function HomePage() {
                 </TouchableOpacity>
                 <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
                     <TokenList />
-                    <Stonks100List />
+                    <Stonks100List classPosition="right" />
                     {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity

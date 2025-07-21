@@ -5,6 +5,7 @@ const homeSlice = createSlice({
     initialState: {
         tokenList: [],
         stonkList: [],
+        allUsSharesList: [],
     },
     reducers: {
         setTokenListStore(state, action) {
@@ -13,8 +14,11 @@ const homeSlice = createSlice({
         setStonk100ListStore(state, action) {
             state.stonkList = action.payload
         },
+        setAllUsSharesList(state, action) {
+            state.allUsSharesList = action.payload
+        },
     },
 })
 
-export const { setTokenListStore, setStonk100ListStore } = homeSlice.actions
+export const { setTokenListStore, setStonk100ListStore, setAllUsSharesList } = homeSlice.actions
 export default homeSlice.reducer

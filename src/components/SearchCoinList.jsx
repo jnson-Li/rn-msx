@@ -19,7 +19,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-const SearchCoinList = () => {
+const SearchCoinList = (props) => {
     const { t, i18n } = useTranslation()
 
     const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
@@ -89,55 +89,6 @@ const SearchCoinList = () => {
                     </VStack>
                 </View>
             ))}
-            {/* <FlatList
-                data={data}
-                renderItem={({ item, index }) => (
-                    <View className="flex flex-row items-center justify-between px-5 py-4">
-                        <View className="flex-row items-center justify-between flex-1">
-                            <View className="flex flex-row items-center justify-between">
-                                <View className="relative mr-2">
-                                    <Image
-                                        source={avatar}
-                                        style={{
-                                            width: 32,
-                                            height: 32,
-                                            borderRadius: 16,
-                                        }}
-                                    />
-                                    <Image
-                                        source={SOL}
-                                        style={{
-                                            position: 'absolute',
-                                            bottom: 0,
-                                            right: 0,
-                                            width: 12,
-                                            height: 12,
-                                            borderRadius: 10,
-                                        }}
-                                        contentFit="contain"
-                                    />
-                                </View>
-                                <View className="flex-col">
-                                    <Text className="text-[14px] text-[--color-text]">
-                                        Fullsend
-                                    </Text>
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            AshG5m...pump
-                                        </Text>
-                                    </View>
-                                </View>
-                            </View>
-                        </View>
-                        <VStack className="items-center justify-end">
-                            <Text className="text-[14px] text-[--color-text]">$0.041956</Text>
-                            <Text className="text-[12px] text-[--color-text]">9,999.99%</Text>
-                        </VStack>
-                    </View>
-                )}
-                keyExtractor={(item, index) => index.toString()}
-                showsVerticalScrollIndicator={false}
-            /> */}
         </View>
     )
 }

@@ -6,7 +6,8 @@ import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import { useNavigation } from '@react-navigation/core'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
+import { Checkbox, CheckboxIndicator, CheckboxLabel, CheckboxIcon } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
@@ -15,15 +16,137 @@ import DismissKeyboard from '@/components/DismissKeyboard'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
 import USDT from '@/assets/images/chain-logo/USDT.png'
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import BottomCard from '@/components/BottomCard'
+import Separator from '@/components/Separator'
+import SearchList from './components/SearchList'
+import { setAllUsSharesList } from '@/store/slices/homeslices'
+import { useSelector, useDispatch } from 'react-redux'
+import BigNumber from 'bignumber.js'
+
 const Stonks100Details = ({ route }) => {
     const navigation = useNavigation()
+    const dispatch = useDispatch()
 
     const detailInfo = route.params
     const { t, i18n } = useTranslation()
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
+    const [isSwapped, setIsSwapped] = useState(false)
+    const { allUsSharesList } = useSelector((state) => state.home)
 
-    console.log('[ detailInfo ] >', detailInfo)
+    const topOffset = useSharedValue(0)
+    const bottomOffset = useSharedValue(0)
+    const [ExchangeDistance, setExchangeDistance] = useState(166)
+    const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
+    const [searchValue, setSearchValue] = useState(null) // 搜索的值
+    const [isExchange, setIsExchange] = useState(false) // 是否交换 false 是买 true 是卖
+    const [showRateModal, setShowRateModal] = useState(false) // 是否展示汇率弹窗
+    const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
+    const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 提供默认值
+    const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
+    const [usSharesInput, setUsSharesInput] = useState('') // 美股输入框
+    const [latestTradeInfo, setLatestTradeInfo] = useState(false)
+
+    const bottomCardRef = useRef(null)
+    // console.log('[ searchValue ] >', searchValue)
+    // console.log('[ detailInfo ] >', detailInfo)
+    // console.log('[ usSharesObj ] >', usSharesObj)
+    const getSearchValue = (val) => {
+        setUsSharesObj(val)
+    }
+    const handlePressOpen = () => {
+        bottomCardRef.current?.open()
+    }
+    const handlePressclose = () => {
+        bottomCardRef.current?.close()
+    }
+
+    const swapTexts = () => {
+        topOffset.value = withTiming(isSwapped ? 0 : ExchangeDistance, { duration: 300 })
+        bottomOffset.value = withTiming(isSwapped ? 0 : -ExchangeDistance, { duration: 300 })
+        setIsSwapped(!isSwapped)
+    }
+    const swapInit = (index) => {
+        if (isSwapped) {
+            topOffset.value = index === 0 ? 166 : 280
+            bottomOffset.value = index === 0 ? -166 : -280
+        }
+    }
+    const topStyle = useAnimatedStyle(() => ({
+        zIndex: 1,
+        transform: [{ translateY: topOffset.value }],
+    }))
+
+    const bottomStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: bottomOffset.value }],
+    }))
+
+    const getQueryUsStocksList = async () => {
+        const res = await queryUsStocksList({
+            pageSize: 200,
+            page: 1,
+        })
+        if (detailInfo.symbol) {
+            const filterData = res.data.data.filter((item) => item.symbol == detailInfo.symbol)
+            if (filterData.length > 0) {
+                // console.log('[ getQueryUsStocksList ] >', filterData)
+                setUsSharesObj(filterData[0])
+            }
+        } else {
+            setUsSharesObj(res.data.data[0])
+        }
+        dispatch(setAllUsSharesList(res.data.data))
+    }
+
+    console.log('[ usSharesInput ] >', usSharesInput)
+
+    const handlepriceLimitInput = (value) => {
+        const reg = /^\d+(\.\d{0,9})?$/
+        if (value !== '' || reg.test(value)) {
+            setPriceLimitInput(value)
+        }
+    }
+
+    const handleLegalTenderInput = (value) => {
+        console.log('[ value ] >', value)
+        const reg = /^\d+(\.\d{0,9})?$/
+        if (value === '' || reg.test(value)) {
+            setLegalTenderInput(value) // 法币输入框
+            if (value) {
+                let bigNumberSharesInput = BigNumber(value)
+                    .div(priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price)
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setUsSharesInput(bigNumberSharesInput || '')
+            } else {
+                setUsSharesInput('')
+            }
+        }
+    }
+
+    const handleUsSharesInput = (value) => {
+        const reg = /^\d+(\.\d{0,9})?$/
+        if (value === '' || reg.test(value)) {
+            setUsSharesInput(value || '') // 美股输入框
+            if (value) {
+                let bigNumberLegalTender = BigNumber(value)
+                    .times(
+                        priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price,
+                    )
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setLegalTenderInput(bigNumberLegalTender)
+            } else {
+                setLegalTenderInput('')
+            }
+        }
+    }
+
+    useEffect(() => {
+        getQueryUsStocksList()
+        // getIsTrade()
+    }, [detailInfo.symbol])
     const tabs = [
         t('commonall_enterfield_btn_trade'),
         t('commonall_resultpage_title_details'),
@@ -51,17 +174,21 @@ const Stonks100Details = ({ route }) => {
                             placeholderTextColor="#afafaf"
                             placeholder="0.0"
                             keyboardType="numeric"
+                            onChangeText={(val) => handlepriceLimitInput(val)}
+                            value={priceLimitInput}
                         />
                     </Input>
                     <Text className="text-[--color-text] font-[600] text-[18px]">USD</Text>
                 </HStack>
-                <Text className="text-[--color-text-subtle]">$128</Text>
+                <Text className="text-[--color-text-subtle]">
+                    ${priceLimitInput || usSharesObj.price}
+                </Text>
             </View>
         )
     }
-    useEffect(() => {
-        getStockMyAcctPos()
-    }, [])
+    // useEffect(() => {
+    //     getStockMyAcctPos()
+    // }, [])
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
             symbol: '',
@@ -113,7 +240,7 @@ const Stonks100Details = ({ route }) => {
         }
     }
     return (
-        <SafeAreaView style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] px-4">
+        <View style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] px-4">
             <DismissKeyboard>
                 <ScrollView>
                     <HStack className="items-center justify-between mb-4">
@@ -195,6 +322,10 @@ const Stonks100Details = ({ route }) => {
                                 ]}
                                 onChange={(index) => {
                                     setPriceType(index)
+                                    setExchangeDistance(index === 0 ? 166 : 280)
+                                    swapInit(index)
+
+                                    // swapTexts()
                                     console.log('[ 切换 ] >', index)
                                 }}
                             />
@@ -221,29 +352,26 @@ const Stonks100Details = ({ route }) => {
                                         </HStack>
                                     </HStack>
                                     <HStack className="items-center justify-between w-full">
-                                        <HStack className="items-center">
-                                            <Image
-                                                source={USDT}
-                                                style={{
-                                                    marginLeft: 5,
-                                                    marginRight: 3,
-                                                    width: 32,
-                                                    height: 32,
-                                                    borderRadius: 20,
-                                                }}
-                                                contentFit="contain"
-                                            />
-                                            <Text className="text-[--color-text] text-[20px] font-semibold">
-                                                USD
-                                            </Text>
-                                            <Icon
-                                                size={22}
-                                                className=" text-[--color-text]"
-                                                icon="&#xe62a;"
-                                            />
-                                        </HStack>
+                                        <Animated.View style={topStyle}>
+                                            <HStack className="items-center">
+                                                <Image
+                                                    source={USDT}
+                                                    style={{
+                                                        marginLeft: 5,
+                                                        marginRight: 3,
+                                                        width: 32,
+                                                        height: 32,
+                                                        borderRadius: 20,
+                                                    }}
+                                                    contentFit="contain"
+                                                />
+                                                <Text className="text-[--color-text] text-[20px] font-semibold">
+                                                    USD
+                                                </Text>
+                                            </HStack>
+                                        </Animated.View>
                                         <Input
-                                            className=" w-[220px] h-16 border-0 bg-[transparent] "
+                                            className=" flex-1 h-16 border-0 bg-[transparent] "
                                             variant="outline"
                                             size="md"
                                             isDisabled={false}
@@ -256,6 +384,10 @@ const Stonks100Details = ({ route }) => {
                                                 placeholder="0.0"
                                                 keyboardType="numeric"
                                                 textAlign="right"
+                                                value={legalTenderInput}
+                                                onChangeText={(text) =>
+                                                    handleLegalTenderInput(text)
+                                                }
                                             />
                                         </Input>
                                     </HStack>
@@ -270,7 +402,11 @@ const Stonks100Details = ({ route }) => {
                                             zIndex: 2,
                                         }}
                                         className="w-9 h-9 bg-[--bg-color] rounded-full items-center justify-center"
-                                        onPress={() => console.log('[ 111] >', 222)}
+                                        onPress={() => {
+                                            swapTexts()
+                                            setLegalTenderInput('')
+                                            setUsSharesInput('')
+                                        }}
                                     >
                                         <Icon
                                             size={18}
@@ -289,29 +425,36 @@ const Stonks100Details = ({ route }) => {
                                     </HStack>
 
                                     <HStack className="items-center justify-between w-full">
-                                        <HStack className="items-center">
-                                            <Image
-                                                source={ETH}
-                                                style={{
-                                                    marginLeft: 5,
-                                                    marginRight: 3,
-                                                    width: 32,
-                                                    height: 32,
-                                                    borderRadius: 20,
+                                        <Animated.View style={bottomStyle}>
+                                            <TouchableOpacity
+                                                className="flex-row items-center gap-1"
+                                                onPress={() => {
+                                                    handlePressOpen()
                                                 }}
-                                                contentFit="contain"
-                                            />
-                                            <Text className="text-[--color-text] text-[16px] font-semibold">
-                                                ETH
-                                            </Text>
-                                            <Icon
-                                                size={22}
-                                                className=" text-[--color-text]"
-                                                icon="&#xe62a;"
-                                            />
-                                        </HStack>
+                                            >
+                                                <Image
+                                                    source={ETH}
+                                                    style={{
+                                                        marginLeft: 5,
+                                                        marginRight: 3,
+                                                        width: 32,
+                                                        height: 32,
+                                                        borderRadius: 20,
+                                                    }}
+                                                    contentFit="contain"
+                                                />
+                                                <Text className="text-[--color-text] text-[16px] font-semibold">
+                                                    {usSharesObj.symbol + '.M'}
+                                                </Text>
+                                                <Icon
+                                                    size={22}
+                                                    className=" text-[--color-text]"
+                                                    icon="&#xe62a;"
+                                                />
+                                            </TouchableOpacity>
+                                        </Animated.View>
                                         <Input
-                                            className=" w-[220px] h-16 border-0 bg-[transparent] "
+                                            className=" flex-1 h-16 border-0 bg-[transparent] "
                                             variant="outline"
                                             size="md"
                                             isDisabled={false}
@@ -324,11 +467,63 @@ const Stonks100Details = ({ route }) => {
                                                 placeholder="0.0"
                                                 keyboardType="numeric"
                                                 textAlign="right"
+                                                value={usSharesInput}
+                                                onChangeText={(text) => handleUsSharesInput(text)}
                                             />
                                         </Input>
                                     </HStack>
                                 </VStack>
                             </VStack>
+                            {/* 报价 当有金额时展示 */}
+                            {legalTenderInput && (
+                                <View className="flex flex-col gap-[16px] py-[16px]">
+                                    <View className="flex-row justify-between items-center text-[12px]">
+                                        <Text className="text-[--color-text-subtle]">
+                                            {t('commonall_enterfield_title_to')}
+                                        </Text>
+                                        <Text className="text-[--color-text] font-[500]">
+                                            {isSwapped ? legalTenderInput : usSharesInput}{' '}
+                                            {isSwapped ? 'USD' : usSharesObj.symbol + '.M'}
+                                        </Text>
+                                    </View>
+                                    <View className="flex-row justify-between items-center text-[12px]">
+                                        <Text className="text-[--color-text-subtle]">
+                                            {t('swaptrade_order_info_label_price')}
+                                        </Text>
+                                        <View className="flex-row items-center justify-between gap-[4px]">
+                                            {showRateModal ? (
+                                                <Text>
+                                                    1 USDT ≈{' '}
+                                                    {BigNumber(1)
+                                                        .div(usSharesObj.price)
+                                                        .toFixed(4)
+                                                        .replace(/\.?0+$/, '')}{' '}
+                                                    {usSharesObj.symbol + '.M'}
+                                                </Text>
+                                            ) : (
+                                                <Text>
+                                                    1 {usSharesObj.symbol + '.M'} ≈{' '}
+                                                    {usSharesObj.price} USDT
+                                                </Text>
+                                            )}
+                                            <TouchableOpacity
+                                                className="items-center"
+                                                onPress={() => setShowRateModal(!showRateModal)}
+                                            >
+                                                <Icon
+                                                    size={18}
+                                                    className=" text-[--color-text]"
+                                                    icon="&#xe605;"
+                                                />
+                                            </TouchableOpacity>
+                                        </View>
+                                    </View>
+
+                                    <Text className="text-[--color-text-weak] text-[12px] ">
+                                        {`${t('stonks_current_market_conditions')}`}
+                                    </Text>
+                                </View>
+                            )}
                             <TouchableOpacity
                                 className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center"
                                 onPress={() => {}}
@@ -337,12 +532,41 @@ const Stonks100Details = ({ route }) => {
                                     买入 AAPL.d
                                 </Text>
                             </TouchableOpacity>
+                            <Checkbox size="md" isInvalid={false} isDisabled={false}>
+                                <CheckboxIndicator>
+                                    <CheckboxIcon as={CheckIcon} />
+                                </CheckboxIndicator>
+                                <CheckboxLabel>{t('stonks_terms_confirmation')}</CheckboxLabel>
+                            </Checkbox>
                         </VStack>
-                        <Text className="text-[--color-text] text-[16px]">123</Text>
+                        <Text>123</Text>
                     </TopTabs>
+                    <BottomCard ref={bottomCardRef} snapPoints={['80%']}>
+                        <View className="w-full">
+                            <HStack className="items-center justify-between w-full px-4">
+                                <Text className="text-[--color-text] text-[16px] font-[500]">
+                                    Stonks100
+                                </Text>
+                                <TouchableOpacity onPress={() => handlePressclose()}>
+                                    <Icon
+                                        size={20}
+                                        className=" text-[--color-text]"
+                                        icon="&#xe63e;"
+                                    />
+                                </TouchableOpacity>
+                            </HStack>
+                            <Separator />
+
+                            <SearchList
+                                data={allUsSharesList}
+                                getSearchValue={getSearchValue}
+                                handlePressclose={handlePressclose}
+                            />
+                        </View>
+                    </BottomCard>
                 </ScrollView>
             </DismissKeyboard>
-        </SafeAreaView>
+        </View>
     )
 }
 
