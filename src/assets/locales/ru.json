@@ -53,7 +53,7 @@
     "insufficient_margin": "Недостаточно маржи, измените кредитное плечо",
     "leverage_adjust_failed": "Не удалось изменить кредитное плечо",
     "margin_mode_switch_failed": "Не удалось переключить режим маржи",
-    "position_exists_cannot_switch": "Есть открытые позиции, переключение режима невозможно",
+    "position_exists_cannot_switch_mode": "По текущему контракту есть открытая позиция, изменение режима маржи не поддерживается",
     "leverage_error": "Ошибка кредитного плеча",
     "margin_mode_error": "Ошибка режима маржи",
     "add_margin_failed": "Не удалось добавить маржу",

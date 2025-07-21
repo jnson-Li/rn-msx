@@ -53,7 +53,7 @@
     "insufficient_margin": "保证金不足，请调整杠杆倍数",
     "leverage_adjust_failed": "调整杠杆失败",
     "margin_mode_switch_failed": "切换保证金模式失败",
-    "position_exists_cannot_switch": "当前存在持仓，不支持切换模式",
+    "position_exists_cannot_switch_mode": "当前合约存在持仓,不支持调正保证金模式",
     "leverage_error": "杠杆异常",
     "margin_mode_error": "保证金模式异常",
     "add_margin_failed": "追加保证金失败",

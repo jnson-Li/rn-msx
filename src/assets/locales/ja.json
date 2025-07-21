@@ -53,7 +53,7 @@
     "insufficient_margin": "証拠金不足、レバレッジを調整してください",
     "leverage_adjust_failed": "レバレッジ調整失敗",
     "margin_mode_switch_failed": "証拠金モード切替失敗",
-    "position_exists_cannot_switch": "建玉があるためモード切替不可",
+    "position_exists_cannot_switch_mode": "現在の契約にはポジションが存在するため、証拠金モードの変更はサポートされていません",
     "leverage_error": "レバレッジエラー",
     "margin_mode_error": "証拠金モードエラー",
     "add_margin_failed": "証拠金追加失敗",

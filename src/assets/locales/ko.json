@@ -53,7 +53,7 @@
      "insufficient_margin": "증거금 부족, 레버리지를 조정하세요",
      "leverage_adjust_failed": "레버리지 조정 실패",
      "margin_mode_switch_failed": "증거금 모드 전환 실패",
-     "position_exists_cannot_switch": "포지션이 있어 모드 전환 불가",
+     "position_exists_cannot_switch_mode": "현재 계약에 포지션이 존재하여 증거금 모드 전환이 불가능합니다",
      "leverage_error": "레버리지 오류",
      "margin_mode_error": "증거금 모드 오류",
      "add_margin_failed": "증거금 추가 실패",

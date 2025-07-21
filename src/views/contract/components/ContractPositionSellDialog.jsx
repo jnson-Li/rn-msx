@@ -4,14 +4,88 @@ import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
+import { useSelector } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
+import { createStockContractOrder } from '@/api/contract.js'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
+    const contract = useSelector((state) => state.contract)
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const toast = useToast()
+    const createSellOrder = () => {
+        let params = {
+            symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
+            orderType: contract.contractOrderType === 'limit' ? 1 : 2,
+            openType: 1, // 1 开仓 2 平仓
+            marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
+            side: 2,
+            leverage:
+                contract.contractOrderType === 'limit'
+                    ? contract.contractLimitOrderInfo?.leverage || '1'
+                    : contract.contractMarketOrderInfo?.leverage || '1', //杠杆倍数
+            amt:
+                contract.contractOrderType === 'limit'
+                    ? Number(contract.contractLimitOrderInfo?.number)
+                    : Number(contract.contractMarketOrderInfo?.number),
+            coType: 1,
+        }
+        if (contract.contractOrderType === 'limit') {
+            params = {
+                ...params,
+                price: Number(contract.contractLimitOrderInfo?.price),
+            }
+        }
+        if (contract.contractOrderType === 'limit') {
+            if (contract.contractLimitOrderInfo?.number < 10) {
+                toast.show({
+                    message: '最小交易量为:10USD',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                return
+            }
+        }
+        if (contract.contractOrderType === 'market') {
+            if (contract.contractMarketOrderInfo?.number < 10) {
+                toast.show({
+                    message: '最小交易量为:10USD',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                return
+            }
+        }
+        createStockContractOrder(params)
+            .then((res) => {
+                toast.show({
+                    message: '合约交易成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
+            .catch((error) => {
+                toast.show({
+                    message: '合约交易失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
+        ref.current?.close()
+    }
     return (
         <BottomCard ref={ref} snapPoints={['40%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{
-                        value: '市价单买入',
+                        value: contract.contractOrderType === 'limit' ? '限价单卖出' : '市价单卖出',
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -24,11 +98,13 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     }}
                 />
                 <View className="flex-row items-center gap-[8px]">
-                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">多</Text>
+                    <View
+                        className={`pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]`}
+                    >
+                        <Text className="text-[#fff] text-center text-[12px] font-[600]">空</Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                        AAPLE.DUSD
+                        {currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
                         永续
@@ -40,15 +116,27 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 <View className="flex-col gap-[8px]">
                     <SettingRow
                         leftContent={{ value: '价格', color: 'grey' }}
-                        rightContent={{ value: '市价', weight: 'bold' }}
+                        rightContent={{
+                            value:
+                                contract.contractOrderType === 'limit'
+                                    ? contract.contractLimitOrderInfo?.price + 'USD'
+                                    : '市价',
+                            weight: 'bold',
+                        }}
                     />
                     <SettingRow
                         leftContent={{ value: '数量', color: 'grey' }}
-                        rightContent={{ value: '1 AAPLE.D', weight: 'bold' }}
+                        rightContent={{ value: '1 ' + currentContract?.symbol, weight: 'bold' }}
                     />
                     <SettingRow
                         leftContent={{ value: '保证金', color: 'grey' }}
-                        rightContent={{ value: '0.5 USD', weight: 'bold' }}
+                        rightContent={{
+                            value:
+                                contract.contractOrderType === 'limit'
+                                    ? contract.contractLimitOrderInfo?.number + ' USD'
+                                    : contract.contractMarketOrderInfo?.number + ' USD',
+                            weight: 'bold',
+                        }}
                     />
                 </View>
             </View>
@@ -58,9 +146,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     type="red"
                     isRounded
                     fontColor={'--color-text-white'}
-                    onPress={() => {
-                        ref.current?.close()
-                    }}
+                    onPress={createSellOrder}
                 ></Button>
             </View>
         </BottomCard>

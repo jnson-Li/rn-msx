@@ -16,7 +16,7 @@ const StepSelector = ({
     onStepChange,
     onValueChange,
     value,
-    defaultValue = '1',
+    defaultValue = '10',
 }) => {
     const theme = useSelector((state) => state.user.theme)
     const [trackWidth, setTrackWidth] = useState(0)

@@ -3,8 +3,8 @@ import { View, Text } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import ButtonTabs from '@/components/ButtonTabs'
 import { VStack } from '@/components/ui'
-import LimitMarketOrder from '@/views/contract/components/LimitMarketOrder'
-
+import LimitOrder from '@/views/contract/components/LimitOrder'
+import MarketOrder from '@/views/contract/components/MarketOrder'
 export default function ContractTrading({
     stopProfitRef,
     closeThePositionRef,
@@ -33,20 +33,20 @@ export default function ContractTrading({
                 initial={tabIndex}
                 onChange={setTabIndex}
             >
-                <LimitMarketOrder
+                <LimitOrder
                     stopProfitRef={stopProfitRef}
                     closeThePositionRef={closeThePositionRef}
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
-                    buyAndSell={buyAndSell}
+                    // buyAndSell={buyAndSell}
                     orderType="limit"
                 />
-                <LimitMarketOrder
+                <MarketOrder
                     stopProfitRef={stopProfitRef}
                     closeThePositionRef={closeThePositionRef}
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
-                    buyAndSell={buyAndSell}
+                    // buyAndSell={buyAndSell}
                     orderType="market"
                 />
             </TopTabs>

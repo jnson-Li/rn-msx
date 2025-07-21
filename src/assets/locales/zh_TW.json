@@ -53,7 +53,7 @@
     "insufficient_margin": "保證金不足，請調整槓桿倍數",
     "leverage_adjust_failed": "調整槓桿失敗",
     "margin_mode_switch_failed": "切換保證金模式失敗",
-    "position_exists_cannot_switch": "當前存在持倉，不支持切換模式",
+    "position_exists_cannot_switch_mode": "當前合約存在持倉，不支援調整保證金模式",
     "leverage_error": "槓桿異常",
     "margin_mode_error": "保證金模式異常",
     "add_margin_failed": "追加保證金失敗",

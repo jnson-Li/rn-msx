@@ -25,10 +25,16 @@ const ContractDialog = forwardRef((props, ref) => {
                 ...(searchText && { search: searchText }),
             }
             const res = await getStockContractProducts(params)
-            setContractList(res.data.list)
-            dispatch(setContractListStore(res.data.list))
-            if (res.data.list.length > 0) {
-                dispatch(setCurrentContract(res.data.list[0]))
+            const modifiedData = res.data.list.map((item) => {
+                return {
+                    ...item,
+                    symbol: item.symbol + '.M-USD',
+                }
+            })
+            setContractList(modifiedData)
+            dispatch(setContractListStore(modifiedData))
+            if (modifiedData.length > 0) {
+                dispatch(setCurrentContract(modifiedData[0]))
             }
         } catch (e) {
             // console.warn(e)
@@ -116,8 +122,8 @@ const ContractDialog = forwardRef((props, ref) => {
                                         color: 'grey',
                                     }}
                                     rightContent={{
-                                        value: item.upDownsScope,
-                                        color: 'red',
+                                        value: item.upDownsScope + '%',
+                                        color: item.upDownsScope > 0 ? 'green' : 'red',
                                     }}
                                 />
                             </Pressable>

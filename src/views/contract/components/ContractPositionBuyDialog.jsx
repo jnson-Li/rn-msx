@@ -10,22 +10,59 @@ import { useToast } from '@/hooks/useToast.jsx'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
     const createBuyOrder = () => {
         let params = {
-            symbol: contract.currentContract?.symbol || '',
+            symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
-            leverage: contract.contractUserInfo?.leverage, //杠杆倍数
-            amt: Number(contract.contractUserInfo?.number),
-            price: Number(contract.contractUserInfo?.price),
+            leverage:
+                contract.contractOrderType === 'limit'
+                    ? contract.contractLimitOrderInfo?.leverage || '1'
+                    : contract.contractMarketOrderInfo?.leverage || '1', //杠杆倍数
+            amt:
+                contract.contractOrderType === 'limit'
+                    ? Number(contract.contractLimitOrderInfo?.number)
+                    : Number(contract.contractMarketOrderInfo?.number),
+            coType: 1,
+        }
+        if (contract.contractOrderType === 'limit') {
+            params = {
+                ...params,
+                price: Number(contract.contractLimitOrderInfo?.price),
+            }
+        }
+        if (contract.contractOrderType === 'limit') {
+            if (contract.contractLimitOrderInfo?.number < 10) {
+                toast.show({
+                    message: '最小交易量为:10USD',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                return
+            }
+        }
+        if (contract.contractOrderType === 'market') {
+            if (contract.contractMarketOrderInfo?.number < 10) {
+                toast.show({
+                    message: '最小交易量为:10USD',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                return
+            }
         }
         createStockContractOrder(params)
             .then((res) => {
                 toast.show({
-                    message: '买入成功',
+                    message: '合约交易成功',
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -34,7 +71,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             })
             .catch((error) => {
                 toast.show({
-                    message: '买入失败',
+                    message: '合约交易失败',
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -66,7 +103,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         <Text className="text-[#fff] text-center text-[12px] font-[600]">多</Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                        AAPLE.DUSD
+                        {currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
                         永续
@@ -84,7 +121,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
-                                    ? contract.contractUserInfo.price + 'USD'
+                                    ? contract.contractLimitOrderInfo?.price + 'USD'
                                     : '市价',
                             weight: 'bold',
                         }}
@@ -95,7 +132,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: '1 AAPLE.D',
+                            value: '1 ' + currentContract?.symbol,
                             weight: 'bold',
                         }}
                         fontSize="14px"
@@ -107,7 +144,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: '0.5 USD',
+                            value:
+                                contract.contractOrderType === 'limit'
+                                    ? contract.contractLimitOrderInfo?.number + ' USD'
+                                    : contract.contractMarketOrderInfo?.number + ' USD',
                             weight: 'bold',
                         }}
                     />
@@ -118,7 +158,6 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     title="买入"
                     type="green"
                     isRounded
-                    isDisabled
                     fontColor={'--color-text-white'}
                     onPress={createBuyOrder}
                 ></Button>

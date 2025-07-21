@@ -95,7 +95,7 @@ export default function DropdownMenu({
                               }
                             : item.style
                     }
-                    className={`${item.className} min-w-0 justify-start`}
+                    className={`${item.className} min-w-0 justify-center`}
                     textValue={item.label}
                 >
                     {!isChain ? (
@@ -105,7 +105,7 @@ export default function DropdownMenu({
                             {item.label}
                         </MenuItemLabel>
                     ) : (
-                        <View className={` flex-row gap-1 items-center justify-start`}>
+                        <View className={` flex-row gap-1 items-center justify-center`}>
                             <Image
                                 source={item.label}
                                 style={{

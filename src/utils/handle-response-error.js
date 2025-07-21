@@ -190,7 +190,7 @@ export function handleResponseError(error) {
         code,
         message: messageKey,
         raw: {
-            url: error?.config?.url,
+            url: error?.config?.url || error?.url,
             data: error?.config?.data,
             message: error?.message,
         },

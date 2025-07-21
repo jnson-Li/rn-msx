@@ -71,8 +71,15 @@ export default function ContractHeader({
                         <Text className="text-[--color-text] text-[14px]">
                             {'$' + currentContract?.price}
                         </Text>
-                        <Text className="text-[--color-text-down] text-[12px]">
-                            {currentContract?.upDownsScope}
+                        <Text
+                            className={`text-[${currentContract?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                        >
+                            {currentContract?.diffValue > 0
+                                ? '+$' +
+                                  Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)
+                                : '-$' +
+                                  Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)}{' '}
+                            {`(${currentContract?.upDownsScope}%)`}
                         </Text>
                         {/* <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
                             <Icon size={16} color="--color-text" icon="&#xe624;" />

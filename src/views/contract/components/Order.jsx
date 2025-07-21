@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native'
+import { View, Text, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
@@ -13,35 +13,35 @@ import ContractHoldingHistory from '@/views/contract/components/ContractHoldingH
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector } from 'react-redux'
-import { setContractOrderType, setContractUserInfo } from '@/store/slices/contractslices.js'
+import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
-export default function LimitMarketOrder({
+export default function Order({
     stopProfitRef,
     closeThePositionRef,
     closeThePositionBuyRef,
     closeThePositionSellRef,
-    buyAndSell,
     orderType = 'limit',
+    orderInputInfo,
+    changeOrderInputInfo,
 }) {
-    const currencyTypeOptions = [
-        { key: 'AAPLE.D', label: 'AAPLE.D' },
+    const currentContract = useSelector((state) => state.contract.currentContract)
+
+    const [options, setOptions] = useState([
+        { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
         { key: 'USDT', label: 'USDT' },
-    ]
-    const contract = useSelector((state) => state.contract)
+    ])
+
     const dispatch = useDispatch()
+
     const toast = useToast()
     // 切换币种
-    const [currencyTypeSelect, setCurrencyTypeSelect] = useState(currencyTypeOptions[0])
+    const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
     const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
-    const [userInputInfo, setUserInputInfo] = useState({
-        price: contract.contractUserInfo.price || '',
-        number: contract.contractUserInfo.number || '',
-        leverage: contract.contractUserInfo.leverage || '',
-    })
+    const [userInputInfo, setUserInputInfo] = useState(orderInputInfo || {})
     //杠杆倍数
     const handleLeargeChange = (value) => {
-        // console.log('触发了！！！！！！！！！')
+        console.log('触发了！！！！！！！！！', value)
         setUserInputInfo((prev) => {
             // console.log('value', prev)
             return {
@@ -52,27 +52,36 @@ export default function LimitMarketOrder({
     }
 
     useEffect(() => {
-        // console.log('userInputInfo', userInputInfo)
-        dispatch(setContractUserInfo(userInputInfo))
+        const newOptions = [
+            { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
+            { key: 'USDT', label: 'USDT' },
+        ]
+        setOptions(newOptions)
+        setCurrencyTypeSelect(newOptions[0])
+    }, [currentContract?.symbol])
+
+    useEffect(() => {
+        changeOrderInputInfo(userInputInfo)
     }, [userInputInfo])
 
     useEffect(() => {
         dispatch(setContractOrderType(orderType))
-        console.log('orderType', orderType)
     }, [orderType])
 
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
         if (!price || price <= 0) {
-            toast.show({
-                message: '请输入有效合约价格',
-                type: 'warning',
-                position: 'top',
-                offset: -80,
-                // theme: 'dark',
-            })
-            return false
+            if (orderType === 'limit') {
+                toast.show({
+                    message: '请输入有效合约价格',
+                    type: 'warning',
+                    position: 'top',
+                    offset: -80,
+                    // theme: 'dark',
+                })
+                return false
+            }
         }
         if (!number || number <= 0) {
             toast.show({
@@ -86,7 +95,7 @@ export default function LimitMarketOrder({
         }
         return true
     }
-
+    // console.log('opctions>>>>>>>>>>>', opctions[0])
     return (
         <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
@@ -116,11 +125,20 @@ export default function LimitMarketOrder({
                             />
                         </Input>
                     </View>
-                    <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
-                        <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                            最新
-                        </Text>
-                    </View>
+                    <TouchableOpacity
+                        onPress={() => {
+                            setUserInputInfo({
+                                ...userInputInfo,
+                                price: formatDecimalInput(currentContract?.price, 2),
+                            })
+                        }}
+                    >
+                        <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
+                            <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
+                                最新
+                            </Text>
+                        </View>
+                    </TouchableOpacity>
                 </VStack>
             )}
             {orderType === 'market' && (
@@ -131,7 +149,7 @@ export default function LimitMarketOrder({
 
             <HStack className="justify-between pt-5 pb-3">
                 <Text className="text-[--color-text-subtle] text-[12px]">
-                    数量 {`(${currencyTypeSelect.label})`}
+                    数量 {`(${currencyTypeSelect?.label})`}
                 </Text>
                 <VStack className="flex-row items-center">
                     <Icon size={12} color="--color-text" icon="&#xe653;" />
@@ -170,7 +188,7 @@ export default function LimitMarketOrder({
                                 <Pressable {...props}>
                                     <View className="flex-row gap-[4px] items-center">
                                         <Text className="text-[--color-text]  text-[14px] font-[500]">
-                                            {currencyTypeSelect.label}
+                                            {currencyTypeSelect?.label}
                                         </Text>
                                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                                     </View>
@@ -178,8 +196,8 @@ export default function LimitMarketOrder({
                             )}
                             placement="bottom"
                             className="bg-[--bg-color]"
-                            options={currencyTypeOptions}
-                            // defaultSelectedKey="AAPLE.D"
+                            options={options}
+                            defaultSelectedKey={currencyTypeSelect?.key}
                             onSelect={(key, opction) => {
                                 setCurrencyTypeSelect(opction)
                                 // console.log('选中:', key, opction)
@@ -193,14 +211,14 @@ export default function LimitMarketOrder({
                     )}
                 </View>
             </VStack>
-            <View className="w-full px-4 pt-2">
+            {/* <View className="w-full px-4 pt-2">
                 <StepSelector
                     steps={['1', '25', '50', '75', '100']}
-                    // defauleValue={userInputInfo.leverage}
+                    // defaultValue="55"
                     tooltip
                     onValueChange={(value) => handleLeargeChange(value)}
                 />
-            </View>
+            </View> */}
             {/**** 是否到交易时间 1751423677919  targetTime */}
             <View className="py-3">
                 {/* {userInputInfo?.number > walletBalance && (
@@ -231,7 +249,7 @@ export default function LimitMarketOrder({
                     </>
                 )} */}
                 <Button
-                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect.label + '余额不足' : '买入/做多'}`}
+                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect?.label + '余额不足' : '买入/做多'}`}
                     type="green"
                     isRounded
                     isDisabled={userInputInfo?.number > walletBalance}
@@ -283,7 +301,7 @@ export default function LimitMarketOrder({
                     />
                 </View>
                 <Button
-                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect.label + '余额不足' : '卖出/做空'}`}
+                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect?.label + '余额不足' : '卖出/做空'}`}
                     type="red"
                     isRounded
                     isDisabled={userInputInfo?.number > walletBalance}

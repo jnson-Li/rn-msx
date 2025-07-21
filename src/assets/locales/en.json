@@ -53,7 +53,7 @@
     "insufficient_margin": "Insufficient margin, please adjust leverage",
     "leverage_adjust_failed": "Leverage adjustment failed",
     "margin_mode_switch_failed": "Margin mode switch failed",
-    "position_exists_cannot_switch": "Open positions exist, mode switch not supported",
+    "position_exists_cannot_switch_mode": "The current contract has an open position; margin mode adjustment is not supported",
     "leverage_error": "Leverage error",
     "margin_mode_error": "Margin mode error",
     "add_margin_failed": "Add margin failed",
