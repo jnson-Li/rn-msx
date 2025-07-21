@@ -3316,7 +3316,7 @@
     "history_amount": "거래 금액",
     "receive_coin": "토큰 선택",
     "receive_network": "네트워크 선택",
-    "receive_detial": "수신 정보",
+    "receive_detail": "수신 정보",
     "receive_address": "수신 주소",
     "receive_minimum": "최소 수신 금액",
     "send_address": "수신자 주소 입력",

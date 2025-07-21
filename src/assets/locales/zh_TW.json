@@ -3317,7 +3317,7 @@
     "history_amount": "交易金額",
     "receive_coin": "選擇代幣",
     "receive_network": "選擇網路",
-    "receive_detial": "接收資訊",
+    "receive_detail": "接收資訊",
     "receive_address": "接收地址",
     "receive_minimum": "最低接收金額",
     "send_address": "輸入接收地址",

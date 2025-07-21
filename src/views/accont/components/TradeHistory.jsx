@@ -30,11 +30,11 @@ const TradeHistory = () => {
                         <View className="flex-row items-center py-3 px-1">
                             <View className="flex-1 flex-row items-center">
                                 <Image
-                                    source={require('../assets/images/avatar.png')}
+                                    source={require('@/assets/images/avatar.png')}
                                     className="w-8 h-8 rounded-full z-0"
                                 />
                                 <Image
-                                    source={require('../assets/images/avatar.png')}
+                                    source={require('@/assets/images/avatar.png')}
                                     className="w-8 h-8 rounded-full -ml-4 z-10"
                                 />
                                 <View className="flex-col">

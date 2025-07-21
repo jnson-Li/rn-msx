@@ -3317,7 +3317,7 @@
     "history_amount": "取引金額",
     "receive_coin": "トークンを選択",
     "receive_network": "ネットワークを選択",
-    "receive_detial": "受取情報",
+    "receive_detail": "受取情報",
     "receive_address": "受取アドレス",
     "receive_minimum": "最低受取金額",
     "send_address": "受取人のアドレスを入力",

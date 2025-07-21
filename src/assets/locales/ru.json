@@ -3317,7 +3317,7 @@
     "history_amount": "Сумма транзакции",
     "receive_coin": "Выберите токен",
     "receive_network": "Выберите сеть",
-    "receive_detial": "Детали получения",
+    "receive_detail": "Детали получения",
     "receive_address": "Адрес получения",
     "receive_minimum": "Минимальная сумма получения",
     "send_address": "Введите адрес получателя",

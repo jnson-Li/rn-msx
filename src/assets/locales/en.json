@@ -3316,7 +3316,7 @@
     "history_amount": "Transaction Amount",
     "receive_coin": "Select Token",
     "receive_network": "Select Network",
-    "receive_detial": "Receiving Details",
+    "receive_detail": "Receiving Details",
     "receive_address": "Receiving Address",
     "receive_minimum": "Minimum Receiving Amount",
     "send_address": "Enter recipient address",

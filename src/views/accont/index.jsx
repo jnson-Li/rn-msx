@@ -10,8 +10,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from 'i18next';
-import TokenHoldingList from '@/components/TokenHoldingList';
-import TradeHistory from '../../components/TradeHistory';
+import TokenHoldingList from '@/views/accont/components/TokenHoldingList';
+import TradeHistory from '@/views/accont/components/TradeHistory';
 
 
 
