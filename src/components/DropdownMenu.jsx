@@ -48,6 +48,7 @@ export default function DropdownMenu({
     defaultSelectedKey,
     placement = 'bottom center',
     offset = 5,
+    imageSize,
     style = { borderWidth: 0 },
     className,
     isChain,
@@ -95,7 +96,7 @@ export default function DropdownMenu({
                               }
                             : item.style
                     }
-                    className={`${item.className} min-w-0 justify-center`}
+                    className={`${item.className} min-w-0 justify-start`}
                     textValue={item.label}
                 >
                     {!isChain ? (
@@ -105,12 +106,12 @@ export default function DropdownMenu({
                             {item.label}
                         </MenuItemLabel>
                     ) : (
-                        <View className={` flex-row gap-1 items-center justify-center`}>
+                        <View className={`flex-row gap-1 items-center justify-start`}>
                             <Image
                                 source={item.label}
                                 style={{
-                                    width: 16,
-                                    height: 16,
+                                    width: imageSize,
+                                    height: imageSize,
                                     borderRadius: 16,
                                 }}
                                 contentFit="contain"

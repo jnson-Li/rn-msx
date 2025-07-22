@@ -9,7 +9,12 @@ import {
 } from 'react-native'
 
 const DismissKeyboard = ({ children }) => (
-    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
+    <TouchableWithoutFeedback
+        onPress={() => {
+            Keyboard.dismiss()
+        }}
+        accessible={false}
+    >
         {children}
     </TouchableWithoutFeedback>
 )
