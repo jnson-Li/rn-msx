@@ -3322,5 +3322,17 @@
     "receive_minimum": "最小接收金额",
     "send_address": "输入接收地址",
     "send_estimate": "预计到账数量",
-    "send_networkfee": "网络费用"
+    "send_networkfee": "网络费用",
+    "stonks_open": "开",
+    "stonks_close": "平",
+    "stonks_open_long": "多",
+    "stonks_open_short": "空",
+    "stonks_margin": "保证金",
+    "stonks_trigger_condition": "触发条件",
+    "stonks_close_all_positions": "全部平仓",
+    "stonks_latest_price": "最新价格",
+    "stonks_limit_order": "限价委托",
+    "stonks_market_order": "市价委托",
+    "stonks_realized_pnl": "已实现盈亏",
+    "stonks_total_amount": "总额"
 }

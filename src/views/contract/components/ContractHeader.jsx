@@ -1,10 +1,16 @@
 import { View, Text, TouchableOpacity, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { useSelector } from 'react-redux'
-import { useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { useEffect, useState, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
+import { getContractFundingRate, getStockContractUserConfig } from '@/api/contract'
+import { useCountDown } from '@/hooks/useCountDown'
+import {
+    setContractPublicInfo,
+    setContractUserConfig,
+    setContractMarginMode,
+} from '@/store/slices/contractslices'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -13,8 +19,45 @@ export default function ContractHeader({
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [isCollection, setIsCollection] = useState(false)
+    const [moneyRate, setMoneyRate] = useState({})
+    const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
 
+    const dispatch = useDispatch()
+    const refreshMoneyRate = useCallback(() => {
+        if (!currentContract?.symbol) return
+        getStockContractUserConfig({
+            coType: 1,
+            marginMode: contractMarginMode,
+            symbol: currentContract?.symbol.replace('.M-USD', ''),
+        }).then((res) => {
+            dispatch(setContractUserConfig(res.data))
+            dispatch(setContractMarginMode(res.data.marginMode))
+        })
+        getContractFundingRate({
+            coType: 1,
+            symbol: currentContract?.symbol.replace('.M-USD', ''),
+        }).then((res) => {
+            setMoneyRate(res.data)
+        })
+    }, [currentContract?.symbol])
+
+    useEffect(() => {
+        refreshMoneyRate()
+        // 每三十秒刷新一下 确保时间无误
+        const interval = setInterval(refreshMoneyRate, 30000)
+        return () => clearInterval(interval)
+    }, [refreshMoneyRate])
+
+    useEffect(() => {
+        dispatch(
+            setContractPublicInfo({
+                ...contractPublicInfo,
+                fundingRate: moneyRate.fundingRate,
+            }),
+        )
+    }, [moneyRate])
     return (
         <View className="">
             <HStack className="items-center justify-between px-4 pt-4 pb-4">
@@ -88,10 +131,11 @@ export default function ContractHeader({
                 </View>
             </HStack>
             <HStack className="items-center justify-between w-full gap-3 px-4">
-                <View className="flex-row items-center w-[70%] gap-2">
+                <View className="flex-row items-center gap-2" style={{ width: '65%' }}>
                     <TouchableOpacity
                         onPress={() => switchMarginRef.current?.open()}
-                        className="flex-row items-center justify-between w-[60%] h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
+                        style={{ width: '60%' }}
+                        className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                     >
                         <Text className="text-[14px] text-[--color-text] font-[500]">
                             {contractMarginMode === 1 ? '全仓' : '逐仓'}
@@ -99,7 +143,10 @@ export default function ContractHeader({
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </TouchableOpacity>
 
-                    <View className="flex-row items-center justify-between w-[40%] h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4">
+                    <View
+                        style={{ width: '40%' }}
+                        className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
+                    >
                         <Text className="text-[14px] text-[--color-text] font-[500]">1X</Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </View>
@@ -107,13 +154,13 @@ export default function ContractHeader({
 
                 <TouchableOpacity
                     onPress={() => moneyRateRef.current?.open()}
-                    className="flex-col items-end flex-1 overflow-hidden"
+                    className="flex-col items-end flex-1 flex-nowrap"
                 >
                     <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
                         资金费率/倒计时
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[500] truncate max-w-[100px]">
-                        0.100%/05:12:10
+                        {moneyRate?.fundingRate + '%'}/{hours}:{minutes}:{seconds}
                     </Text>
                 </TouchableOpacity>
             </HStack>

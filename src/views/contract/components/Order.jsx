@@ -68,6 +68,14 @@ export default function Order({
         dispatch(setContractOrderType(orderType))
     }, [orderType])
 
+    useEffect(() => {
+        if (!currentContract?.price) return
+        setUserInputInfo({
+            ...userInputInfo,
+            price: formatDecimalInput(currentContract?.price, 2),
+        })
+    }, [currentContract?.price])
+
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)

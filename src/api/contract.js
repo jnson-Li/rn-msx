@@ -89,3 +89,21 @@ export const updateStockContractUserMargin = (data) => {
         data,
     })
 }
+
+// 合约-用户资金费率记录(分页)
+export const getUserFundingRateRecords = (data) => {
+    return service({
+        url: '/api/v1/co/fund/page',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-获取资金费率
+export const getContractFundingRate = (params) => {
+    return service({
+        url: '/api/v1/co/fund/get',
+        method: 'get',
+        params,
+    })
+}

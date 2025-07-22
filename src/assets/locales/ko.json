@@ -3321,5 +3321,17 @@
     "receive_minimum": "최소 수신 금액",
     "send_address": "수신자 주소 입력",
     "send_estimate": "예상 수령 수량",
-    "send_networkfee": "네트워크 수수료"
+    "send_networkfee": "네트워크 수수료",
+    "stonks_open": "진입",
+    "stonks_close": "청산",
+    "stonks_open_long": "롱",
+    "stonks_open_short": "숏",
+    "stonks_margin": "증거금",
+    "stonks_trigger_condition": "트리거 조건",
+    "stonks_close_all_positions": "전체 청산",
+    "stonks_latest_price": "최신 가격",
+    "stonks_limit_order": "지정가 주문",
+    "stonks_market_order": "시장가 주문",
+    "stonks_realized_pnl": "실현 손익",
+    "stonks_total_amount": "총액"
 }

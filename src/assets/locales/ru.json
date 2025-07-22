@@ -3322,5 +3322,18 @@
     "receive_minimum": "Минимальная сумма получения",
     "send_address": "Введите адрес получателя",
     "send_estimate": "Расчётное количество к получению",
-    "send_networkfee": "Сетевая комиссия"
+    "send_networkfee": "Сетевая комиссия",
+    "stonks_open": "Открыть",
+    "stonks_close": "Закрыть",
+    "stonks_open_long": "Лонг",
+    "stonks_open_short": "Шорт",
+    "stonks_margin": "Маржа",
+    "stonks_trigger_condition": "Усл.сраб.",
+    "stonks_close_all_positions": "Закр.все",
+    "stonks_latest_price": "Послед. цена",
+    "stonks_limit_order": "Лимит",
+    "stonks_market_order": "Рыночная",
+    "stonks_realized_pnl": "Реализ. П&У",
+    "stonks_total_amount": "Общая сумма"
+    
 }
