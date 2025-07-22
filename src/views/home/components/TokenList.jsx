@@ -117,8 +117,11 @@ const TokenList = (props) => {
         getTokenList({ chain: chainId, page: 1, type: activeTab })
             .then((res) => {
                 // console.log('getTokenList', res)
-                // setTokenList(res)
-                dispatch(setTokenListStore(res.data))
+                if (res.data && res.data.length > 0) {
+                    dispatch(setTokenListStore(res.data))
+                } else {
+                    dispatch(setTokenListStore([]))
+                }
             })
             .catch((error) => {
                 console.log('[ getTokenListerror ] >', error)
@@ -148,7 +151,7 @@ const TokenList = (props) => {
                 setDataLoading(false)
             })
     }
-
+    console.log('[ envImg ] >', envImg)
     const loadMore = useThrottle(() => {
         if (!loadMoreLoading) {
             const nextPage = page + 1
@@ -268,6 +271,7 @@ const TokenList = (props) => {
                     placement="bottom end"
                     className="bg-[--bg-color]"
                     options={chainList}
+                    imageSize={16}
                     isChain={true}
                     defaultSelectedKey="nowPrice"
                     onSelect={(key, opction) => {

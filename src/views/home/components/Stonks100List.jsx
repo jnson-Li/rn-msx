@@ -133,12 +133,12 @@ const Stonks100List = ({ classPosition }) => {
             .then((res) => {
                 console.log('[ res ] >', res)
 
-                if (res.data.length && res.data.length > 0) {
+                if (res.data.data.length && res.data.data.length > 0) {
                     if (!isRefresh) {
-                        dispatch(setStonk100ListStore(res.data))
+                        dispatch(setStonk100ListStore(res.data.data))
                         setPage(nextPage)
                     } else {
-                        dispatch(setStonk100ListStore([...stonkList, ...res.data]))
+                        dispatch(setStonk100ListStore([...stonkList, ...res.data.data]))
                     }
                     // console.log('[ newDatasetStonk100ListStore ] >', newData)
                 }

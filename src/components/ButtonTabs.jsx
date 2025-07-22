@@ -69,7 +69,7 @@ export default function ButtonTabs({
             <View
                 className={`p-2 bg-[--color-background-primary100] mt-[12px] mb-[8px] rounded-[4] ${className}`}
             >
-                <View className="overflow-hidden relative flex-row py-2">
+                <View className="relative flex-row py-2 overflow-hidden">
                     <Animated.View
                         className={`absolute top-0 bottom-0 w-1/2 rounded-[4] bg-[${ButtonbgColorMap[type]}]`}
                         style={[
@@ -89,11 +89,11 @@ export default function ButtonTabs({
                             style={{ width: `${tabWidthPercent}%` }}
                         >
                             <Text
-                                className={
+                                className={`text-center ${
                                     selected === i
                                         ? 'text-[--color-text-white]'
                                         : 'text-[--color-text-subtle]'
-                                }
+                                }`}
                             >
                                 {text}
                             </Text>
