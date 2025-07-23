@@ -1,134 +1,221 @@
-import React, { useState } from 'react'
+import React, { use, useEffect, useState, useCallback } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
-
+import { pubSub } from '@/views/contract/utils/pubsub'
+import { getStockContractPositions } from '@/api/contract.js'
+import { useSelector, useDispatch } from 'react-redux'
+import { setContractPublicInfo } from '@/store/slices/contractslices.js'
+import { useTranslation } from 'react-i18next'
+import { truncateDecimals } from '@/utils/utils.js'
+import Icon from '../../../components/Icon'
 export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
-    return (
-        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
-            <View className="flex-row items-center gap-[8px] mb-[10px]">
-                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                    <Text className="text-[#fff] text-center text-[12px] font-[600]">多</Text>
-                </View>
-                <Text className="text-[--color-text] text-[14px] font-[500] ">AAPLE.DUSD</Text>
-                <Text className="text-[--color-text] text-[12px] font-[400] ">永续</Text>
-                <Text className="text-[--color-text-up] text-[14px] font-[500] ">全仓3x</Text>
-            </View>
-            <SettingRow
-                leftContent={{
-                    value: '未实现盈亏',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                rightContent={{
-                    value: '回报率',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                className="py-1"
-            />
-            <SettingRow
-                leftContent={{
-                    value: '-0.15',
-                    color: 'green',
-                    fontSize: 'lg',
-                    weight: 'bold',
-                }}
-                rightContent={{
-                    value: '-8.91%',
-                    color: 'green',
-                    fontSize: 'lg',
-                    weight: 'bold',
-                }}
-                className="py-1"
-            />
-            <SettingRow
-                leftContent={{
-                    value: '持仓数量 (AAPLE)',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                rightContent={{
-                    value: '保证金',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                className="py-1"
-            />
-            <SettingRow
-                leftContent={{
-                    value: '348.38',
-                    weight: 'bold',
-                }}
-                rightContent={{
-                    value: '0.1289',
-                    weight: 'bold',
-                }}
-                className="py-1"
-            />
-            <SettingRow
-                leftContent={{
-                    value: '开仓价格',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                rightContent={{
-                    value: '保证金比率',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                className="py-1"
-            />
-            <SettingRow
-                leftContent={{
-                    value: '0.1289',
-                    weight: 'bold',
-                }}
-                rightContent={{
-                    value: '0.01%',
-                    color: 'green',
-                    weight: 'bold',
-                }}
-            />
-            <SettingRow
-                leftContent={{
-                    value: '标记价格',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                rightContent={{
-                    value: '强平价格',
-                    color: 'grey',
-                    size: 'sm',
-                }}
-                className="py-1"
-            />
+    const contract = useSelector((state) => state.contract)
+    const [positions, setPositions] = useState([])
+    const dispatch = useDispatch()
+    const { t } = useTranslation()
+    const refreshContractList = useCallback(() => {
+        getStockContractPositions({
+            coType: 1,
+            PageIndex: 1,
+            PageSize: 10000,
+        })
+            .then((res) => {
+                setPositions(res.data.posList)
+                dispatch(
+                    setContractPublicInfo((prev) => {
+                        return {
+                            ...prev,
+                            balance: res.data.balance,
+                            pnlTotal: res.data.pnlTotal,
+                            myPositions: res.data.posList,
+                        }
+                    }),
+                )
+            })
+            .catch((err) => {
+                console.log('getStockContractPositions >>>> err', err)
+            })
+    }, [dispatch])
 
-            <SettingRow
-                leftContent={{
-                    value: '0.80000',
-                    weight: 'bold',
-                }}
-                rightContent={{
-                    value: '121.929',
-                    weight: 'bold',
-                }}
-                className="py-1"
-            />
-            <HStack className="items-center justify-between pt-2">
-                <Pressable
-                    onPress={() => stopProfitRef.current?.open()}
-                    className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                >
-                    <Text className="text-[--color-text] text-center text-[14px]">止盈止损</Text>
-                </Pressable>
-                <Pressable
-                    onPress={() => closeThePositionRef.current?.open()}
-                    className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                >
-                    <Text className="text-[--color-text] text-center text-[14px]">平仓</Text>
-                </Pressable>
-            </HStack>
-        </View>
+    useEffect(() => {
+        refreshContractList()
+        // const interval = setInterval(refreshContractList, 3000)
+        // return () => clearInterval(interval)
+    }, [contract.currentContract]) // 依赖稳定的回调
+
+    useEffect(() => {
+        console.log('positions>>>>>>', contract.contractPublicInfo?.myPositions)
+        setPositions(contract.contractPublicInfo?.myPositions)
+    }, [contract.contractPublicInfo?.myPositions])
+
+    return (
+        <>
+            {positions?.length > 0 &&
+                positions.map((item, index) => (
+                    <View
+                        key={item.id}
+                        className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"
+                    >
+                        <View className="flex-row items-center gap-[8px] mb-[10px]">
+                            <View
+                                className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                            >
+                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                    {item.longFlag == 1
+                                        ? `${t('stonks_open_long')}`
+                                        : `${t('stonks_open_short')}`}
+                                </Text>
+                            </View>
+                            <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                {item.symbol + '.M-USD'}
+                            </Text>
+                            <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                {t('commonall_filter_dropdown_perpetual')}
+                            </Text>
+                            <Text
+                                className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
+                            >
+                                全仓3x
+                            </Text>
+                        </View>
+                        <SettingRow
+                            leftContent={{
+                                value: t('stonks_unrealized_pnl'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            rightContent={{
+                                value: t('stonks_return_rate'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            className="py-1"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value:
+                                    item.pnl < 0
+                                        ? '-$' + Math.abs(item.pnl)
+                                        : item.pnl > 0
+                                          ? '$' + item.pnl
+                                          : '$0',
+                                color: item.pnl > 0 ? 'green' : item.pnl < 0 ? 'red' : 'grey',
+                                fontSize: 'lg',
+                                weight: 'bold',
+                            }}
+                            rightContent={{
+                                value:
+                                    item.rateReturn < 0
+                                        ? '-' + Math.abs(item.rateReturn) + '%'
+                                        : item.rateReturn > 0
+                                          ? '+' + item.rateReturn + '%'
+                                          : '0%',
+                                color:
+                                    item.rateReturn > 0
+                                        ? 'green'
+                                        : item.rateReturn < 0
+                                          ? 'red'
+                                          : 'grey',
+                                fontSize: 'lg',
+                                weight: 'bold',
+                            }}
+                            className="py-1"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: t('commonall_enterfield_text_amount_ccy'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            rightContent={{
+                                value: t('stonks_margin'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            className="py-1"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: truncateDecimals(item.nowAmtTotal, 2) + ' USD',
+                                weight: 'bold',
+                            }}
+                            rightContent={{
+                                value: item.posMargin,
+                                weight: 'bold',
+                                // icon: <Text>图标</Text>,
+                            }}
+                            className="py-1"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: t('stonks_opening_prices'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            rightContent={{
+                                value: t('stonks_mark_price'),
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            className="py-1"
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: item.avgPrice,
+                                weight: 'bold',
+                            }}
+                            rightContent={{
+                                value: item.markPrice,
+                                color: 'green',
+                                weight: 'bold',
+                            }}
+                        />
+                        <SettingRow
+                            leftContent={{
+                                value: '标记价格',
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            rightContent={{
+                                value: '强平价格',
+                                color: 'grey',
+                                size: 'sm',
+                            }}
+                            className="py-1"
+                        />
+
+                        <SettingRow
+                            leftContent={{
+                                value: '0.80000',
+                                weight: 'bold',
+                            }}
+                            rightContent={{
+                                value: item.liqPrice,
+                                weight: 'bold',
+                            }}
+                            className="py-1"
+                        />
+                        <HStack className="items-center justify-between pt-2">
+                            <Pressable
+                                onPress={() => stopProfitRef.current?.open()}
+                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                            >
+                                <Text className="text-[--color-text] text-center text-[14px]">
+                                    止盈止损
+                                </Text>
+                            </Pressable>
+                            <Pressable
+                                onPress={() => closeThePositionRef.current?.open()}
+                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                            >
+                                <Text className="text-[--color-text] text-center text-[14px]">
+                                    平仓
+                                </Text>
+                            </Pressable>
+                        </HStack>
+                    </View>
+                ))}
+        </>
     )
 }

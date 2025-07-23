@@ -251,3 +251,14 @@ export const formatDecimalInput = (text, decimalPlaces = 2) => {
     cleaned = cleaned.replace(decimalRegex, '$1')
     return cleaned
 }
+
+export const truncateDecimals = (value, decimals) => {
+    if (!value) return '0'
+
+    const strValue = String(value)
+    if (!strValue.includes('.')) return strValue
+    const [integerPart, decimalPart] = strValue.split('.')
+    if (decimalPart.length <= decimals) return strValue
+
+    return `${integerPart}.${decimalPart.substring(0, decimals)}`
+}
