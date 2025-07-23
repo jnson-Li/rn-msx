@@ -3322,5 +3322,10 @@
     "receive_minimum": "最低接收金額",
     "send_address": "輸入接收地址",
     "send_estimate": "預計到賬數量",
-    "send_networkfee": "網絡費用"
+    "send_networkfee": "網絡費用",
+    "account_stonks100_balance": "美股帳戶餘額",
+    "account_stonks100_viewdetail": "帳戶詳情",
+    "account_stonks100_favorite": "收藏",
+    "account_stonks100_dividend": "分紅"
+
 }

@@ -3321,5 +3321,10 @@
     "receive_minimum": "Minimum Receiving Amount",
     "send_address": "Enter recipient address",
     "send_estimate": "Estimated Received Amount",
-    "send_networkfee": "Network fee"
+    "send_networkfee": "Network fee",
+    "account_stonks100_balance": "STONKS100 Balance",
+    "account_stonks100_viewdetail": "Account Details",
+    "account_stonks100_favorite": "Favorites",
+    "account_stonks100_dividend": "Dividends"
+
 }

@@ -3322,5 +3322,10 @@
     "receive_minimum": "最小接收金额",
     "send_address": "输入接收地址",
     "send_estimate": "预计到账数量",
-    "send_networkfee": "网络费用"
+    "send_networkfee": "网络费用",
+    "account_stonks100_balance": "美股账户余额",
+    "account_stonks100_viewdetail": "账户详情",
+    "account_stonks100_favorite": "收藏",
+    "account_stonks100_dividend": "分红"
+
 }

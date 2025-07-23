@@ -3322,5 +3322,10 @@
     "receive_minimum": "最低受取金額",
     "send_address": "受取人のアドレスを入力",
     "send_estimate": "受取予定数量",
-    "send_networkfee": "Network fee"
+    "send_networkfee": "Network fee",
+    "account_stonks100_balance": "米国株口座残高",
+    "account_stonks100_viewdetail": "アカウントの詳細",
+    "account_stonks100_favorite": "お気に入り",
+    "account_stonks100_dividend": "配当金"
+
 }

@@ -3322,5 +3322,10 @@
     "receive_minimum": "Минимальная сумма получения",
     "send_address": "Введите адрес получателя",
     "send_estimate": "Расчётное количество к получению",
-    "send_networkfee": "Сетевая комиссия"
+    "send_networkfee": "Сетевая комиссия",
+    "account_stonks100_balance": "Баланс счёта американских акций",
+    "account_stonks100_viewdetail": "Детали аккаунта",
+    "account_stonks100_favorite": "Избранное",
+    "account_stonks100_dividend": "Дивиденды"
+
 }
