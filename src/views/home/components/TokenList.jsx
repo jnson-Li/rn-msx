@@ -151,7 +151,7 @@ const TokenList = (props) => {
                 setDataLoading(false)
             })
     }
-    console.log('[ envImg ] >', envImg)
+    // console.log('[ envImg ] >', envImg)
     const loadMore = useThrottle(() => {
         if (!loadMoreLoading) {
             const nextPage = page + 1
