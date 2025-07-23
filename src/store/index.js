@@ -5,11 +5,13 @@ import globleslices from './slices/globleslices.js'
 import userSlice from './slices/userslices.js'
 import homeSlice from './slices/homeslices.js'
 import contractSlice from './slices/contractslices.js'
+import authSlice from './slices/auth-slice.js'
 const rootReducer = combineReducers({
     user: userSlice,
     home: homeSlice,
     contract: contractSlice,
     globle: globleslices,
+    auth: authSlice,
 })
 
 const safePersist = createTransform(

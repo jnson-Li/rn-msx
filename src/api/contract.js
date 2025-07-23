@@ -48,7 +48,7 @@ export const getStockContractLimitOrders = (data) => {
 // 合约-股票-股票合约持仓列表
 export const getStockContractPositions = (data) => {
     return service({
-        url: '/api/v1/co/stock/pos/list',
+        url: '/api/v1/co/pos/list',
         method: 'post',
         data,
     })
@@ -87,5 +87,23 @@ export const updateStockContractUserMargin = (data) => {
         url: '/api/v1/co/stock/user/cutMarginMode',
         method: 'post',
         data,
+    })
+}
+
+// 合约-用户资金费率记录(分页)
+export const getUserFundingRateRecords = (data) => {
+    return service({
+        url: '/api/v1/co/fund/page',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约-获取资金费率
+export const getContractFundingRate = (params) => {
+    return service({
+        url: '/api/v1/co/fund/get',
+        method: 'get',
+        params,
     })
 }

@@ -3322,9 +3322,22 @@
     "send_address": "수신자 주소 입력",
     "send_estimate": "예상 수령 수량",
     "send_networkfee": "네트워크 수수료",
-    "account_stonks100_balance": "미국 주식 계좌 잔액",
-    "account_stonks100_viewdetail": "계좌 상세정보",
-    "account_stonks100_favorite": "즐겨찾기",
-    "account_stonks100_dividend": "배당금"
-
+    "stonks_open": "진입",
+    "stonks_close": "청산",
+    "stonks_open_long": "롱",
+    "stonks_open_short": "숏",
+    "stonks_margin": "증거금",
+    "stonks_trigger_condition": "트리거 조건",
+    "stonks_close_all_positions": "전체 청산",
+    "stonks_latest_price": "최신 가격",
+    "stonks_limit_order": "지정가 주문",
+    "stonks_market_order": "시장가 주문",
+    "stonks_realized_pnl": "실현 손익",
+    "stonks_total_amount": "총액",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "미실현 손익",
+    "stonks_position_quantity": "포지션 수량",
+    "stonks_opening_prices": "진입 가격",
+    "stonks_mark_price": "마크 가격",
+    "stonks_liquidation_price": "청산 가격"
 }

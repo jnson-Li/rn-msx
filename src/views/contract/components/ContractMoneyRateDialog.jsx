@@ -4,8 +4,9 @@ import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
-
+import { useSelector } from 'react-redux'
 const ContractMoneyRateDialog = forwardRef((props, ref) => {
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     return (
         <BottomCard ref={ref} snapPoints={['45%']}>
             <View className="flex-col gap-[12px] px-3 mb-[12px]">
@@ -31,7 +32,12 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{ value: '资金费率', color: 'grey' }}
-                        rightContent={{ value: '0.010001%', weight: 'bold' }}
+                        rightContent={{
+                            value: contractPublicInfo?.fundingRate
+                                ? contractPublicInfo?.fundingRate + '%'
+                                : '--%',
+                            weight: 'bold',
+                        }}
                     />
                     <SettingRow
                         leftContent={{ value: '未实现盈亏', color: 'grey' }}

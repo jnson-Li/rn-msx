@@ -19,14 +19,14 @@ export const queryUsStocksList = (data) => {
 // 获取个股详情数据
 export const queryUsStocksDetail = (data) => {
     return service({
-        url: `/api/stockhome/detail/${data}`,
+        url: `/api/v1/stockhome/detail/${data}`,
         method: 'get',
     })
 }
 // 美股交易
 export const stockTrade = (data) => {
     return service({
-        url: `/api/stock/trade`,
+        url: `/api/v1/stock/trade`,
         method: 'post',
         data,
     })
@@ -34,7 +34,7 @@ export const stockTrade = (data) => {
 // 历史订单列表
 export const stockHisOrders = (data) => {
     return service({
-        url: `/api/stock/hisOrders`,
+        url: `/api/v1/stock/hisOrders`,
         method: 'post',
         data,
     })
@@ -42,7 +42,7 @@ export const stockHisOrders = (data) => {
 // 限价订单列表
 export const stockLimitOrders = (data) => {
     return service({
-        url: `/api/stock/limitOrders`,
+        url: `/api/v1/stock/limitOrders`,
         method: 'post',
         data,
     })
@@ -50,7 +50,7 @@ export const stockLimitOrders = (data) => {
 // 撤单
 export const stockCancel = (data) => {
     return service({
-        url: `/api/stock/cancel`,
+        url: `/api/v1/stock/cancel`,
         method: 'post',
         data,
     })
@@ -59,7 +59,7 @@ export const stockCancel = (data) => {
 // 我的持仓
 export const stockMyAcctPos = (data) => {
     return service({
-        url: `/api/stock/myAcctPos`,
+        url: `/api/v1/stock/myAcctPos`,
         method: 'post',
         data,
     })
@@ -68,7 +68,7 @@ export const stockMyAcctPos = (data) => {
 // 获取用户的充币地址
 export const getDepositAddress = () => {
     return service({
-        url: `/api/stock_wallet/chargeaddress`,
+        url: `/api/v1/stock_wallet/chargeaddress`,
         method: 'get',
     })
 }
@@ -76,7 +76,7 @@ export const getDepositAddress = () => {
 // 用户提币
 export const stockWithdraw = (data) => {
     return service({
-        url: `/api/withdraw/create`,
+        url: `/api/v1/withdraw/create`,
         method: 'post',
         data,
     })
@@ -85,7 +85,7 @@ export const stockWithdraw = (data) => {
 // 获取用户的充币和提币记录
 export const getDepositWithdrawRecord = (data) => {
     return service({
-        url: `/api/stock_wallet/history/${data.type}`,
+        url: `/api/v1/stock_wallet/history/${data.type}`,
         method: 'get',
     })
 }
@@ -93,7 +93,7 @@ export const getDepositWithdrawRecord = (data) => {
 // kyc用户认证上传接口
 export const stockKycUpload = (data) => {
     return service({
-        url: `/api/stock_kyc/upload`,
+        url: `/api/v1/stock_kyc/upload`,
         method: 'post',
         data,
     })
@@ -102,21 +102,21 @@ export const stockKycUpload = (data) => {
 // kyc用户认证上传接口
 export const queryKycStatus = () => {
     return service({
-        url: `/api/stock_kyc/status`,
+        url: `/api/v1/stock_kyc/status`,
         method: 'get',
     })
 }
 // 是否可以交易
 export const isTrade = () => {
     return service({
-        url: `/api/stock/isTrade`,
+        url: `/api/v1/stock/isTrade`,
         method: 'get',
     })
 }
 // K线数据
 export const stockhomeKline = (data) => {
     return service({
-        url: `/api/stockhome/kline${objToUrl(data)}`,
+        url: `/api/v1/stockhome/kline${objToUrl(data)}`,
         method: 'get',
     })
 }

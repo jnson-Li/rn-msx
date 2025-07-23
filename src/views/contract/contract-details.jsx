@@ -6,7 +6,7 @@ import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
 import Stonk100About from '@/views/contract/components/Stonk100About'
 import Icon from '@/components/Icon'
 import { useSelector } from 'react-redux'
-import { useState } from 'react'
+import { use, useState, useEffect } from 'react'
 import navigation from '@/navigation/navigation'
 import Tooltip from '@/components/Tooltip'
 export default function ContractDetails() {

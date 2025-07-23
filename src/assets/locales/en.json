@@ -3322,9 +3322,22 @@
     "send_address": "Enter recipient address",
     "send_estimate": "Estimated Received Amount",
     "send_networkfee": "Network fee",
-    "account_stonks100_balance": "STONKS100 Balance",
-    "account_stonks100_viewdetail": "Account Details",
-    "account_stonks100_favorite": "Favorites",
-    "account_stonks100_dividend": "Dividends"
-
+    "stonks_open": "Open",
+    "stonks_close": "Close",
+    "stonks_open_long": "Long",
+    "stonks_open_short": "Short",
+    "stonks_margin": "Margin",
+    "stonks_trigger_condition": "Trigger Condition",
+    "stonks_close_all_positions": "Close.All.Pos",
+    "stonks_latest_price": "Latest.Price",
+    "stonks_limit_order": "Limit Order",
+    "stonks_market_order": "Market Order",
+    "stonks_realized_pnl": "Realized PnL",
+    "stonks_total_amount": "Total Amount",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "Unrealized P&L",
+    "stonks_position_quantity": "Position Quantity",
+    "stonks_opening_prices": "Entry Price",
+    "stonks_mark_price": "Mark Price",
+    "stonks_liquidation_price": "Liquidation Price"
 }

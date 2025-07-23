@@ -74,6 +74,13 @@ export default ({ config }) => {
             'expo-background-task',
             'expo-web-browser',
             [
+                'expo-image-picker',
+                {
+                    photosPermission: '允许访问相册以选择照片',
+                    cameraPermission: '允许访问相机以拍摄照片',
+                },
+            ],
+            [
                 'expo-dev-client',
                 {
                     addGeneratedScheme: false,

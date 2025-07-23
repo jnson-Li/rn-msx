@@ -3323,9 +3323,23 @@
     "send_address": "Введите адрес получателя",
     "send_estimate": "Расчётное количество к получению",
     "send_networkfee": "Сетевая комиссия",
-    "account_stonks100_balance": "Баланс счёта американских акций",
-    "account_stonks100_viewdetail": "Детали аккаунта",
-    "account_stonks100_favorite": "Избранное",
-    "account_stonks100_dividend": "Дивиденды"
-
+    "stonks_open": "Открыть",
+    "stonks_close": "Закрыть",
+    "stonks_open_long": "Лонг",
+    "stonks_open_short": "Шорт",
+    "stonks_margin": "Маржа",
+    "stonks_trigger_condition": "Усл.сраб.",
+    "stonks_close_all_positions": "Закр.все",
+    "stonks_latest_price": "Послед. цена",
+    "stonks_limit_order": "Лимит",
+    "stonks_market_order": "Рыночная",
+    "stonks_realized_pnl": "Реализ. П&У",
+    "stonks_total_amount": "Общая сумма",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "Нереализованный доход/убыток",
+    "stonks_position_quantity": "Количество позиции",
+    "stonks_opening_prices": "Цена открытия",
+    "stonks_mark_price": "Расчетная цена",
+    "stonks_liquidation_price": "Цена ликвидации"
+    
 }

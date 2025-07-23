@@ -8,10 +8,11 @@ import {
     Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
+import useCopyText from '@/hooks/useCopyText'
 
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
@@ -26,13 +27,20 @@ import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
 import SearchCoinList from '@/components/SearchCoinList'
 import Stonks100List from '@/views/home/components/Stonks100List'
-import useCopyText from '@/hooks/useCopyText'
+import { AlertContext } from '@/layout/AlertContext'
+import { getDepositAddress } from '@/api/us-trade.js'
+import { Spinner } from '@/components/ui/spinner'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-const { height: SCREEN_HEIGHT } = Dimensions.get('window')
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
+import ReceiveCommon from './components/ReceiveCommon'
+import ReceiveQuick from './components/ReceiveQuick'
+import SendModule from './components/SendModule'
 
 export default function HomePage() {
     const dispatch = useDispatch()
+    const { showAlert } = useContext(AlertContext)
+    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
 
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
@@ -45,8 +53,12 @@ export default function HomePage() {
     const [stonksListLoading, setTonksListLoading] = useState(false)
     const [tokenListLoading, setTokenListLoading] = useState(false)
     const [copiedText, setCopiedText] = useState('STONKS100')
-    const bottomCardRef = useRef(null)
+    const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
 
+    const [sendModule, setSendModule] = useState(false)
+    const bottomCardRef = useRef(null)
+    const receiveModuleRef = useRef(null)
+    const sendModuleRef = useRef(null)
     const handlePressOpen = () => {
         bottomCardRef.current?.open()
     }
@@ -55,7 +67,7 @@ export default function HomePage() {
     }
 
     useEffect(() => {
-        console.log('HomePage', SCREEN_HEIGHT)
+        // console.log('HomePage', SCREEN_HEIGHT)
 
         getData()
         // 获取所有键值对
@@ -72,6 +84,24 @@ export default function HomePage() {
         }
     }, [])
 
+    useEffect(() => {
+        getAddress()
+    }, [sendModule])
+    const getAddress = async () => {
+        try {
+            const res = await getDepositAddress()
+            if (res.extra.code == 0) {
+                setAddressConfigInfo({
+                    evm_address: res.data.evm_address,
+                    sol_address: res.data.sol_address,
+                })
+            } else {
+                showAlert(res.extra.msg, error)
+            }
+        } catch (error) {
+            // message.error('获取地址失败，请稍后重试')
+        }
+    }
     const getData = () => {
         queryUsStocksList({ page: 1, pageSize: 10 })
             .then((res) => {
@@ -118,22 +148,28 @@ export default function HomePage() {
             </HStack>
             {/* 中间图标 */}
             <HStack className="justify-around w-full gap-2 my-7 ">
-                <VStack className="items-center justify-center">
+                <TouchableOpacity
+                    onPress={() => sendModuleRef.current?.open()}
+                    className="flex-col items-center justify-center"
+                >
                     <View className="w-[48px] h-[48px] mb-2 items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe611;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_button_text_send')}
                     </Text>
-                </VStack>
-                <VStack className="items-center justify-center">
+                </TouchableOpacity>
+                <TouchableOpacity
+                    onPress={() => receiveModuleRef.current?.open()}
+                    className="flex-col items-center justify-center"
+                >
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe666;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_column_tab_receive')}
                     </Text>
-                </VStack>
+                </TouchableOpacity>
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
@@ -211,6 +247,44 @@ export default function HomePage() {
                     <Separator />
 
                     <SearchCoinList />
+                </View>
+            </BottomCard>
+            <BottomCard ref={receiveModuleRef} snapPoints={['80%']}>
+                <View className="w-full">
+                    <HStack className="items-center justify-between w-full px-4">
+                        <HStack className="items-center gap-3">
+                            <Text className="text-[--color-text] text-[20px] font-[500]">
+                                {!sendModule ? '普通接收' : '快捷接收'}
+                            </Text>
+                            <TouchableOpacity
+                                onPress={() => setSendModule(!sendModule)}
+                                className="flex-row border border-[--color-text-subtle-weak] rounded-full p-2 border-solid items-center justify-between"
+                            >
+                                <Icon size={16} className=" text-[--color-text]" icon="&#xe605;" />
+                                <Text className="text-[--color-text] text-[16px] font-[500]">
+                                    {sendModule ? '普通接收' : '快捷接收'}
+                                </Text>
+                            </TouchableOpacity>
+                        </HStack>
+                        <TouchableOpacity onPress={() => receiveModuleRef.current?.close()}>
+                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                        </TouchableOpacity>
+                    </HStack>
+                    <Separator />
+                    {!sendModule ? <ReceiveCommon /> : <ReceiveQuick />}
+                </View>
+            </BottomCard>
+            <BottomCard ref={sendModuleRef} snapPoints={['80%']}>
+                <View className="w-full">
+                    <HStack className="items-center justify-between w-full px-4">
+                        <Text className="text-[--color-text] text-[20px] font-[500]">发送 </Text>
+
+                        <TouchableOpacity onPress={() => sendModuleRef.current?.close()}>
+                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                        </TouchableOpacity>
+                    </HStack>
+                    <Separator />
+                    <SendModule />
                 </View>
             </BottomCard>
         </View>

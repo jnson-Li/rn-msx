@@ -4,20 +4,22 @@ import SettingRow from '@/components/SettingRow'
 import { getStockContractHistoryOrders } from '@/api/contract'
 import { useSelector } from 'react-redux'
 import { formatTimestamp } from '@/utils/utils.js'
+import { useTranslation } from 'react-i18next'
 export default function HistoryTrade() {
     const contract = useSelector((state) => state.contract)
     const [orderList, setOrderList] = useState([])
-
+    const { t } = useTranslation()
     const getHistoryOrder = async () => {
         const res = await getStockContractHistoryOrders({
             page: 1,
-            pageSize: 10,
-            symbol: contract.currentContract.symbol,
+            pageSize: 10000,
+            // symbol: contract.currentContract.symbol.replace('.M-USD', ''),
         })
-        if (res.count === 0) {
+
+        if (res.data.count === 0) {
             setOrderList([])
         } else {
-            setOrderList(res.list)
+            setOrderList(res.data.list)
         }
     }
     useEffect(() => {
@@ -34,16 +36,33 @@ export default function HistoryTrade() {
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-[12px]"
                         >
                             <View className="flex-row items-center gap-[8px] mb-[10px]">
-                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
+                                <View
+                                    className={`pb-[2px] pt-[1px] px-[4px] bg-[${
+                                        item.openFlag == 1
+                                            ? item.longFlag == 1
+                                                ? '--color-text-up'
+                                                : '--color-text-down'
+                                            : item.openFlag == 2
+                                              ? item.longFlag == 1
+                                                  ? '--color-text-down'
+                                                  : '--color-text-up'
+                                              : ''
+                                    }] rounded-[4px]`}
+                                >
                                     <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                        开多
+                                        {(item.openFlag == 1
+                                            ? `${t('stonks_open')}`
+                                            : `${t('stonks_close')}`) +
+                                            (item.longFlag == 1
+                                                ? `${t('stonks_open_long')}`
+                                                : `${t('stonks_open_short')}`)}
                                     </Text>
                                 </View>
                                 <Text className="text-[--color-text] text-[14px] font-[500] ">
                                     {item.symbol}.M.USD
                                 </Text>
                                 <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                    永续
+                                    {t('trade_pricelist_subtab_perpetual')}
                                 </Text>
                                 <Text className="text-[--color-text-up] text-[14px] font-[500] ">
                                     全仓3x
@@ -51,7 +70,7 @@ export default function HistoryTrade() {
                             </View>
                             <SettingRow
                                 leftContent={{
-                                    value: '成交均价',
+                                    value: t('stonks_average_fill_price'),
                                     color: 'weak',
                                 }}
                                 rightContent={{
@@ -63,7 +82,8 @@ export default function HistoryTrade() {
                             />
                             <SettingRow
                                 leftContent={{
-                                    value: '数量' + `(${item.symbol})`,
+                                    value:
+                                        t('commonall_colheader_title_amount') + `(${item.symbol})`,
                                     color: 'weak',
                                 }}
                                 rightContent={{
@@ -75,7 +95,7 @@ export default function HistoryTrade() {
                             />
                             <SettingRow
                                 leftContent={{
-                                    value: '手续费',
+                                    value: t('commonall_column_tab_fees'),
                                     color: 'weak',
                                 }}
                                 rightContent={{
@@ -87,12 +107,17 @@ export default function HistoryTrade() {
                             />
                             <SettingRow
                                 leftContent={{
-                                    value: '已实现盈亏',
+                                    value: t('stonks_realized_pnl'),
                                     color: 'weak',
                                 }}
                                 rightContent={{
                                     value: item.realPnl + ' USD',
-                                    color: 'red',
+                                    color:
+                                        item.realPnl > 0
+                                            ? 'green'
+                                            : item.realPnl == 0
+                                              ? 'grey'
+                                              : 'red',
                                     size: 'sm',
                                     weight: 'bold',
                                 }}
@@ -100,11 +125,40 @@ export default function HistoryTrade() {
                             />
                             <SettingRow
                                 leftContent={{
-                                    value: '时间',
+                                    value: t('commonall_enterfield_title_type'),
                                     color: 'weak',
                                 }}
                                 rightContent={{
-                                    value: formatTimestamp(item.ctime, 'MM-DD HH:mm:ss'),
+                                    value:
+                                        item.orderType === 1
+                                            ? t('stonks_limit_order')
+                                            : t('stonks_market_order'),
+                                    color: 'weak',
+                                    size: 'sm',
+                                    weight: 'bold',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: t('commonall_text_title_time'),
+                                    color: 'weak',
+                                }}
+                                rightContent={{
+                                    value: formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss'),
+                                    color: 'weak',
+                                    size: 'sm',
+                                    weight: 'bold',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: t('stonks_margin'),
+                                    color: 'weak',
+                                }}
+                                rightContent={{
+                                    value: item.orderMargin,
                                     color: 'weak',
                                     size: 'sm',
                                     weight: 'bold',

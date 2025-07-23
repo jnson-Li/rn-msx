@@ -16,6 +16,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
+import { calculateActualMargin } from '@/views/contract/utils'
+
 export default function Order({
     stopProfitRef,
     closeThePositionRef,
@@ -26,7 +28,7 @@ export default function Order({
     changeOrderInputInfo,
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
-
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [options, setOptions] = useState([
         { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
         { key: 'USDT', label: 'USDT' },
@@ -37,7 +39,7 @@ export default function Order({
     const toast = useToast()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
-    const [walletBalance, setWalletBalance] = useState(20) // 钱包余额
+    const [walletBalance, setWalletBalance] = useState(contractPublicInfo?.balance || 0) // 钱包余额
     const [userInputInfo, setUserInputInfo] = useState(orderInputInfo || {})
     //杠杆倍数
     const handleLeargeChange = (value) => {
@@ -50,6 +52,12 @@ export default function Order({
             }
         })
     }
+
+    useEffect(() => {
+        console.log('[ walletBalance ] >', contractPublicInfo?.balance)
+
+        setWalletBalance(contractPublicInfo?.balance || 0)
+    }, [contractPublicInfo?.balance])
 
     useEffect(() => {
         const newOptions = [
@@ -67,6 +75,14 @@ export default function Order({
     useEffect(() => {
         dispatch(setContractOrderType(orderType))
     }, [orderType])
+
+    useEffect(() => {
+        if (!currentContract?.price) return
+        setUserInputInfo({
+            ...userInputInfo,
+            price: formatDecimalInput(currentContract?.price, 2),
+        })
+    }, [currentContract?.price])
 
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
@@ -293,7 +309,11 @@ export default function Order({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: (userInputInfo?.margin ? userInputInfo?.margin : '--') + ' USD',
+                            value:
+                                (userInputInfo?.number
+                                    ? calculateActualMargin(Number(userInputInfo.number || 0), 2)
+                                          .actualMargin
+                                    : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}
@@ -344,7 +364,11 @@ export default function Order({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: (userInputInfo?.margin ? userInputInfo?.margin : '--') + ' USD',
+                            value:
+                                (userInputInfo?.number
+                                    ? calculateActualMargin(Number(userInputInfo.number || 0), 2)
+                                          .actualMargin
+                                    : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}

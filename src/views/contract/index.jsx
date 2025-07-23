@@ -99,7 +99,6 @@ export default function ContractPage() {
             </>
         )
     }
-
     return (
         <>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

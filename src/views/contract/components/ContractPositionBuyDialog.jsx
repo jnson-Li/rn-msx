@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
+import { pubSub } from '@/views/contract/utils/pubsub'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -17,7 +18,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
-            marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
+            marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
             leverage:
                 contract.contractOrderType === 'limit'
@@ -78,6 +79,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     offset: -80,
                 })
             })
+        pubSub.publish('myPosition') // 发布事件
         ref.current?.close()
     }
 

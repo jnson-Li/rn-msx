@@ -17,7 +17,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
             symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
-            marginMode: contract.contractMarginMode, // 保证金模式 1 全仓 2 逐仓
+            marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 2,
             leverage:
                 contract.contractOrderType === 'limit'
