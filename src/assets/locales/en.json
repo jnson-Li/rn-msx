@@ -3333,5 +3333,11 @@
     "stonks_limit_order": "Limit Order",
     "stonks_market_order": "Market Order",
     "stonks_realized_pnl": "Realized PnL",
-    "stonks_total_amount": "Total Amount"
+    "stonks_total_amount": "Total Amount",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "Unrealized P&L",
+    "stonks_position_quantity": "Position Quantity",
+    "stonks_opening_prices": "Entry Price",
+    "stonks_mark_price": "Mark Price",
+    "stonks_liquidation_price": "Liquidation Price"
 }

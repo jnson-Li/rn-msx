@@ -3334,5 +3334,11 @@
     "stonks_limit_order": "限價委託",
     "stonks_market_order": "市價委託",
     "stonks_realized_pnl": "已實現盈虧",
-    "stonks_total_amount": "總額"
+    "stonks_total_amount": "總額",
+    "stonks_unrealized_pnl": "未實現盈虧",
+    "stonks_return_rate": "回報率",
+    "stonks_position_quantity": "持倉數量",
+    "stonks_opening_prices": "開倉價格",
+    "stonks_mark_price": "標記價格",
+    "stonks_liquidation_price": "強平價格"
 }

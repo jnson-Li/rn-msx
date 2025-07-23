@@ -5,15 +5,15 @@ import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View, TouchableOpacity } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
-import { setContractMarginMode } from '@/store/slices/contractslices.js'
+import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserMargin } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 const ContractSwitchMarginDialog = forwardRef((props, ref) => {
-    const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
+    const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const dispatch = useDispatch()
     const toast = useToast()
-    const [activeMarginMode, setActiveMarginMode] = useState(contractMarginMode || 1)
+    const [activeMarginMode, setActiveMarginMode] = useState(contractUserConfig?.marginMode || 1)
     const handleCurrentMarginMode = (mode) => {
         setActiveMarginMode(mode)
     }
@@ -34,9 +34,18 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         offset: -80,
                     })
                 }
-                dispatch(setContractMarginMode(activeMarginMode))
+                dispatch(
+                    setContractUserConfig((prev) => {
+                        return {
+                            ...prev,
+                            marginMode: activeMarginMode,
+                        }
+                    }),
+                )
             })
             .catch((error) => {
+                // 保证金切换失败 改回状态
+                setActiveMarginMode(contractUserConfig?.marginMode)
                 // if (error.code === 8010) {
                 //     toast.show({
                 //         message: '当前合约存在持仓,不支持调正保证金模式',
@@ -49,6 +58,10 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
             })
         ref.current?.close()
     }
+    useEffect(() => {
+        setActiveMarginMode(contractUserConfig?.marginMode)
+    }, [contractUserConfig])
+
     return (
         <BottomCard ref={ref} snapPoints={['55%']}>
             <View className="flex-col gap-[12px] px-3 mb-[12px]">

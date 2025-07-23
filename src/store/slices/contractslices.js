@@ -9,13 +9,16 @@ const contractslices = createSlice({
         contractUserInfo: {},
         contractLimitOrderInfo: {},
         contractMarketOrderInfo: {},
-        contractMarginMode: 1, // 1 全仓 2 逐仓
+        contractMarginMode: 1, // 已舍弃
         contractUserConfig: {
             coType: null,
             leverage: null,
-            marginMode: null,
+            marginMode: 1, // 1 全仓 2 逐仓
         }, // 用户配置
-        contractPublicInfo: {},
+        contractPublicInfo: {
+            balance: null, //余额
+            pnlTotal: null, //总盈亏
+        },
     },
     reducers: {
         setContractListStore: (state, action) => {
@@ -40,10 +43,18 @@ const contractslices = createSlice({
             state.contractMarginMode = action.payload
         },
         setContractUserConfig: (state, action) => {
-            state.contractUserConfig = action.payload
+            if (typeof action.payload === 'function') {
+                state.contractUserConfig = action.payload(state.contractUserConfig)
+            } else {
+                state.contractUserConfig = action.payload
+            }
         },
         setContractPublicInfo: (state, action) => {
-            state.contractPublicInfo = action.payload
+            if (typeof action.payload === 'function') {
+                state.contractPublicInfo = action.payload(state.contractPublicInfo)
+            } else {
+                state.contractPublicInfo = action.payload
+            }
         },
     },
 })

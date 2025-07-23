@@ -2,15 +2,11 @@ import { View, Text, TouchableOpacity, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, use } from 'react'
 import navigation from '@/navigation/navigation'
 import { getContractFundingRate, getStockContractUserConfig } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
-import {
-    setContractPublicInfo,
-    setContractUserConfig,
-    setContractMarginMode,
-} from '@/store/slices/contractslices'
+import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/contractslices'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -18,7 +14,7 @@ export default function ContractHeader({
     switchMarginRef,
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
-    const contractMarginMode = useSelector((state) => state.contract.contractMarginMode)
+    const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [isCollection, setIsCollection] = useState(false)
     const [moneyRate, setMoneyRate] = useState({})
@@ -27,14 +23,7 @@ export default function ContractHeader({
     const dispatch = useDispatch()
     const refreshMoneyRate = useCallback(() => {
         if (!currentContract?.symbol) return
-        getStockContractUserConfig({
-            coType: 1,
-            marginMode: contractMarginMode,
-            symbol: currentContract?.symbol.replace('.M-USD', ''),
-        }).then((res) => {
-            dispatch(setContractUserConfig(res.data))
-            dispatch(setContractMarginMode(res.data.marginMode))
-        })
+
         getContractFundingRate({
             coType: 1,
             symbol: currentContract?.symbol.replace('.M-USD', ''),
@@ -49,6 +38,17 @@ export default function ContractHeader({
         const interval = setInterval(refreshMoneyRate, 30000)
         return () => clearInterval(interval)
     }, [refreshMoneyRate])
+
+    useEffect(() => {
+        if (!currentContract?.symbol) return
+        getStockContractUserConfig({
+            coType: 1,
+            marginMode: contractUserConfig?.marginMode || 1,
+            symbol: currentContract?.symbol.replace('.M-USD', ''),
+        }).then((res) => {
+            dispatch(setContractUserConfig(res.data))
+        })
+    }, [currentContract])
 
     useEffect(() => {
         dispatch(
@@ -138,7 +138,7 @@ export default function ContractHeader({
                         className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                     >
                         <Text className="text-[14px] text-[--color-text] font-[500]">
-                            {contractMarginMode === 1 ? '全仓' : '逐仓'}
+                            {contractUserConfig?.marginMode === 1 ? '全仓' : '逐仓'}
                         </Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </TouchableOpacity>

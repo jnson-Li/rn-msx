@@ -3334,6 +3334,12 @@
     "stonks_limit_order": "Лимит",
     "stonks_market_order": "Рыночная",
     "stonks_realized_pnl": "Реализ. П&У",
-    "stonks_total_amount": "Общая сумма"
+    "stonks_total_amount": "Общая сумма",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "Нереализованный доход/убыток",
+    "stonks_position_quantity": "Количество позиции",
+    "stonks_opening_prices": "Цена открытия",
+    "stonks_mark_price": "Расчетная цена",
+    "stonks_liquidation_price": "Цена ликвидации"
     
 }

@@ -3334,5 +3334,11 @@
     "stonks_limit_order": "指値注文（さしねちゅうもん）",
     "stonks_market_order": "成行注文（なりゆきちゅうもん）",
     "stonks_realized_pnl": "実現損益",
-    "stonks_total_amount": "総額"
+    "stonks_total_amount": "総額",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "未実現損益",
+    "stonks_position_quantity": "ポジション数量",
+    "stonks_opening_prices": "建値",
+    "stonks_mark_price": "マーク価格",
+    "stonks_liquidation_price": "強制決済価格"
 }

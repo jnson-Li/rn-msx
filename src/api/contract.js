@@ -48,7 +48,7 @@ export const getStockContractLimitOrders = (data) => {
 // 合约-股票-股票合约持仓列表
 export const getStockContractPositions = (data) => {
     return service({
-        url: '/api/v1/co/stock/pos/list',
+        url: '/api/v1/co/pos/list',
         method: 'post',
         data,
     })

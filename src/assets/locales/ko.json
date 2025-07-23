@@ -3333,5 +3333,11 @@
     "stonks_limit_order": "지정가 주문",
     "stonks_market_order": "시장가 주문",
     "stonks_realized_pnl": "실현 손익",
-    "stonks_total_amount": "총액"
+    "stonks_total_amount": "총액",
+    "stonks_return_rate": "ROI",
+    "stonks_unrealized_pnl": "미실현 손익",
+    "stonks_position_quantity": "포지션 수량",
+    "stonks_opening_prices": "진입 가격",
+    "stonks_mark_price": "마크 가격",
+    "stonks_liquidation_price": "청산 가격"
 }

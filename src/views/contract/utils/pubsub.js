@@ -7,16 +7,34 @@ class PubSub {
      * 订阅事件
      * @param {string} eventName - 事件名称
      * @param {Function} callback - 回调函数
+     * @param {Object} [options] - 配置选项
+     * @param {boolean} [options.once=false] - 是否只执行一次
      * @returns {Function} 取消订阅的函数
      */
-    subscribe(eventName, callback) {
+    subscribe(eventName, callback, { once = false } = {}) {
         if (!this.events.has(eventName)) {
             this.events.set(eventName, new Set())
         }
-        const eventCallbacks = this.events.get(eventName)
-        eventCallbacks.add(callback)
 
-        return () => this.unsubscribe(eventName, callback)
+        const wrapper = (...args) => {
+            try {
+                callback(...args)
+            } catch (err) {
+                console.error(`PubSub error in ${eventName}:`, err)
+            } finally {
+                if (once) this.unsubscribe(eventName, wrapper)
+            }
+        }
+
+        this.events.get(eventName).add(wrapper)
+        return () => this.unsubscribe(eventName, wrapper)
+    }
+
+    /**
+     * 一次性订阅
+     */
+    once(eventName, callback) {
+        return this.subscribe(eventName, callback, { once: true })
     }
 
     /**
@@ -53,7 +71,29 @@ class PubSub {
             })
         }
     }
+    /**
+     * 异步发布
+     */
+    publishAsync(eventName, ...args) {
+        const callbacks = this.events.get(eventName)
+        if (!callbacks) return Promise.resolve()
 
+        const promises = Array.from(callbacks).map((callback) => {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    try {
+                        const result = callback(...args)
+                        resolve(result)
+                    } catch (err) {
+                        console.error(`PubSub error in ${eventName}:`, err)
+                        resolve(null)
+                    }
+                }, 0)
+            })
+        })
+
+        return Promise.all(promises)
+    }
     /**
      * 清除所有订阅
      */
@@ -62,5 +102,4 @@ class PubSub {
     }
 }
 
-// 导出一个单例实例（推荐大多数场景使用）
 export const pubSub = new PubSub()
