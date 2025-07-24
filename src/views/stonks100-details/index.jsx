@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import { useNavigation } from '@react-navigation/core'
 import { Checkbox, CheckboxIndicator, CheckboxLabel, CheckboxIcon } from '@/components/ui/checkbox'
+import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
+import myStonks from '@/assets/images/chain-logo/iconbg.png'
+
 import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
@@ -33,6 +36,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from './components/TermsOfUseModal'
 import { setKYCstate } from '@/store/slices/homeslices'
+import CountDown from './components/CountDown'
 
 const Stonks100Details = ({ route }) => {
     const navigation = useNavigation()
@@ -59,14 +63,13 @@ const Stonks100Details = ({ route }) => {
     const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 提供默认值
     const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
     const [usSharesInput, setUsSharesInput] = useState('') // 美股输入框
-    const [countdown, setCountdown] = useState({ hours: 0, minutes: 0, seconds: 0 }) // 添加倒计时状态
+    const [countdown, setCountdown] = useState() // 添加倒计时状态
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
     const [statusKYC, setStatusKYC] = useState('')
     const [openkycModal, setOpenkycModal] = useState(false)
     const { KYCstate } = useSelector((state) => state.home)
 
     const KYCRef = useRef(null)
-    const timerRef = useRef(null) // 定时器引用
     const timerAccectRef = useRef(null) // 定时器引用
     const bottomCardRef = useRef(null)
     const termsOfUsRef = useRef(null)
@@ -114,50 +117,6 @@ const Stonks100Details = ({ route }) => {
     const bottomStyle = useAnimatedStyle(() => ({
         transform: [{ translateY: bottomOffset.value }],
     }))
-    const startCountdown = (startTime) => {
-        const padZero = (num) => {
-            return num.toString().padStart(2, '0')
-        }
-
-        const updateCountdown = () => {
-            const now = Math.floor(Date.now() / 1000)
-            const diff = startTime - now
-
-            if (diff <= 0) {
-                setCountdown({ hours: 0, minutes: 0, seconds: 0 })
-                clearInterval(timerRef.current)
-                timerRef.current = null
-
-                // 使用 setTimeout 来避免在渲染周期内连续更新状态
-                setTimeout(() => {
-                    getIsTrade()
-                }, 1000)
-                return
-            }
-
-            const hours = Math.floor(diff / 3600)
-            const minutes = Math.floor((diff % 3600) / 60)
-            const seconds = diff % 60
-
-            setCountdown({
-                hours: padZero(hours),
-                minutes: padZero(minutes),
-                seconds: padZero(seconds),
-            })
-        }
-
-        // 立即执行一次
-        updateCountdown()
-
-        // 清除之前的定时器
-        if (timerRef.current) {
-            clearInterval(timerRef.current)
-            timerRef.current = null
-        }
-
-        // 设置新的定时器
-        timerRef.current = setInterval(updateCountdown, 1000)
-    }
 
     const getIsTrade = async () => {
         const res = await isTrade()
@@ -165,7 +124,7 @@ const Stonks100Details = ({ route }) => {
         if (res.extra.code == 0) {
             setNotUsTradeTime(!res.data.isTrade)
             if (res.data.startTradeTime && !res?.data?.isTrade) {
-                startCountdown(res.data.startTradeTime)
+                setCountdown(res.data.startTradeTime)
             }
         }
     }
@@ -261,13 +220,7 @@ const Stonks100Details = ({ route }) => {
             }
         }
     }, [isAuthenticated, usSharesObj.symbol])
-    useEffect(() => {
-        return () => {
-            if (timerRef.current) {
-                clearInterval(timerRef.current)
-            }
-        }
-    }, [])
+
     useEffect(() => {
         getQueryUsStocksList()
         getIsTrade()
@@ -309,7 +262,7 @@ const Stonks100Details = ({ route }) => {
         } else {
             // 未开始审核，显示上传界面
             setBuyLoading(false)
-            setStatusKYC('')
+            setStatusKYC('home')
             KYCOpen()
             return
         }
@@ -640,7 +593,7 @@ const Stonks100Details = ({ route }) => {
                                                     }}
                                                 >
                                                     <Image
-                                                        source={syonksLogo}
+                                                        source={myStonks}
                                                         style={{
                                                             marginLeft: 5,
                                                             marginRight: 3,
@@ -748,37 +701,13 @@ const Stonks100Details = ({ route }) => {
                                                 <Text className="mr-[8px] text-[--color-text]">
                                                     {t('stonks_market_countdown_open')}:
                                                 </Text>
-                                                <View className="flex-row items-center gap-[4px] text-[14px] ">
-                                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                                                        <Text className="text-[--bg-color] ">
-                                                            {countdown.hours}
-                                                        </Text>
-                                                    </View>
-
-                                                    <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-                                                        :
-                                                    </Text>
-                                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                                                        <Text className=" text-[--bg-color]">
-                                                            {countdown.minutes}
-                                                        </Text>
-                                                    </View>
-
-                                                    <Text className="text-[18px] font-[600]  text-[--color-text] relative -top-[1px]">
-                                                        :
-                                                    </Text>
-                                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                                                        <Text className=" text-[--bg-color]">
-                                                            {countdown.seconds}
-                                                        </Text>
-                                                    </View>
-                                                </View>
+                                                <CountDown times={countdown} />
                                             </View>
                                             <Text className="text-[--color-text]">{`${t('stonks_next_trading_session')}`}</Text>
                                         </View>
                                     </View>
                                 )}
-                                <TouchableOpacity
+                                <Button
                                     className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center"
                                     onPress={() => {
                                         handlePlaceOrder()
@@ -789,7 +718,9 @@ const Stonks100Details = ({ route }) => {
                                             (priceType === 0 && notUsTradeTime))
                                     }
                                 >
-                                    <Text className="text-[--color-text-high] text-lg">
+                                    {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                                    <ButtonText className="text-[--color-text-high] text-lg">
                                         {isAuthenticated
                                             ? `${
                                                   !isSwapped
@@ -811,8 +742,8 @@ const Stonks100Details = ({ route }) => {
                                                         )
                                               }`
                                             : t('swaptrade_general_btn_connect_wallet')}
-                                    </Text>
-                                </TouchableOpacity>
+                                    </ButtonText>
+                                </Button>
                                 <HStack className="items-center gap-2">
                                     <Checkbox
                                         size="md"
@@ -905,7 +836,11 @@ const Stonks100Details = ({ route }) => {
                                 </TouchableOpacity>
                             </HStack>
                             <Separator />
-                            <IdVerificationModal />
+                            <IdVerificationModal
+                                statusKYC={statusKYC}
+                                setType={setStatusKYC}
+                                close={() => KYCRef.current?.close()}
+                            />
                         </View>
                     </BottomCard>
                 </ScrollView>
