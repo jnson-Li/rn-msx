@@ -3340,5 +3340,10 @@
     "stonks_position_quantity": "持倉數量",
     "stonks_opening_prices": "開倉價格",
     "stonks_mark_price": "標記價格",
-    "stonks_liquidation_price": "強平價格"
+    "stonks_liquidation_price": "強平價格",
+    "stonks_funding_rate": "資金費率",
+    "stonks_coundown": "倒計時",
+    "stonks_desc_text": "每 8 小時收取或支付 1 次資金費，資金費率計算基於近 8 小時內每分鐘的溢價得出。費率為正，持多倉者支付持空倉者；費率為負，持空倉者支付持多倉者。資金費用 = 倉位價值 × 資金費率",
+    "stonks_funding_rate_cap_and_floor": "資金費率上限/下限",
+    "stonks_adjust_margin_mode": "調整保證金模式"
 }

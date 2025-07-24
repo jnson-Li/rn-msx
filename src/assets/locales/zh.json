@@ -3340,5 +3340,9 @@
     "stonks_position_quantity": "持仓数量",
     "stonks_opening_prices": "开仓价格",
     "stonks_mark_price": "标记价格",
-    "stonks_liquidation_price": "强平价格"
+    "stonks_liquidation_price": "强平价格",
+    "stonks_funding_rate": "资金费率",
+    "stonks_coundown": "倒计时",
+    "stonks_desc_text": "每 8 小时收取或支付 1 次资金费，资金费率计算基于近 8 小时内每分钟的溢价得出。费率为正，持多仓者支付持空仓者；费率为负，持空仓者支付持多仓者。资金费用 = 仓位价值 × 资金费率",
+    "stonks_funding_rate_cap_and_floor": "资金费率上限/下限"
 }

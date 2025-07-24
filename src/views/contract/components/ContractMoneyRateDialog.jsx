@@ -5,14 +5,21 @@ import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { useSelector } from 'react-redux'
+import { truncateDecimals } from '@/utils/utils.js'
+import { useTranslation } from 'react-i18next'
 const ContractMoneyRateDialog = forwardRef((props, ref) => {
+    const { t } = useTranslation()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const [unrealizedPnl, setUnrealizedPnl] = useState(0)
+    useEffect(() => {
+        setUnrealizedPnl(contractPublicInfo.pnlTotal)
+    }, [contractPublicInfo.pnlTotal])
     return (
-        <BottomCard ref={ref} snapPoints={['45%']}>
+        <BottomCard ref={ref} snapPoints={['48%']}>
             <View className="flex-col gap-[12px] px-3 mb-[12px]">
                 <SettingRow
                     leftContent={{
-                        value: '资金费率',
+                        value: t('stonks_funding_rate'),
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -27,11 +34,14 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
 
                 <View className="flex-col gap-[8px]">
                     <SettingRow
-                        leftContent={{ value: '资金费率上限/下限', color: 'grey' }}
+                        leftContent={{
+                            value: t('stonks_funding_rate_cap_and_floor'),
+                            color: 'grey',
+                        }}
                         rightContent={{ value: '0.375%/-0.375%', weight: 'bold' }}
                     />
                     <SettingRow
-                        leftContent={{ value: '资金费率', color: 'grey' }}
+                        leftContent={{ value: t('stonks_funding_rate'), color: 'grey' }}
                         rightContent={{
                             value: contractPublicInfo?.fundingRate
                                 ? contractPublicInfo?.fundingRate + '%'
@@ -40,13 +50,17 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                         }}
                     />
                     <SettingRow
-                        leftContent={{ value: '未实现盈亏', color: 'grey' }}
-                        rightContent={{ value: '+0.38 USD', weight: 'bold', color: 'green' }}
+                        leftContent={{ value: t('stonks_unrealized_pnl'), color: 'grey' }}
+                        rightContent={{
+                            value: unrealizedPnl
+                                ? truncateDecimals(unrealizedPnl, 2) + ' USD' //contractPublicInfo?.pnlTotal + ' USD'
+                                : '--',
+                            weight: 'bold',
+                            color: 'green',
+                        }}
                     />
                     <Text className="text-[--color-text] text-[14px] font-[400]">
-                        每 8 小时收取或支付 1 次资金费，资金费率计算基于近 8
-                        小时内每分钟的溢价得出。费率为正，持多仓者支付持空仓者；费率为负，持空仓者支付持多仓者。资金费用
-                        = 仓位价值 × 资金费率。
+                        {t('stonks_desc_text')}
                     </Text>
                 </View>
             </View>

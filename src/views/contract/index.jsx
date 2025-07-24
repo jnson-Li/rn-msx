@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
-import React, { use, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCountDown } from '@/hooks/useCountDown'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
@@ -20,7 +20,10 @@ import ContractStopProfitDialog from '@/views/contract/components/ContractStopPr
 import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
 import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
-import { useSelector } from 'react-redux'
+import { setContractPublicInfo } from '@/store/slices/contractslices.js'
+import { getStockContractPositions } from '@/api/contract.js'
+import { useSelector, useDispatch } from 'react-redux'
+import { useIsFocused } from '@react-navigation/native'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
@@ -30,12 +33,15 @@ export default function ContractPage() {
     const previewContractAssetsRef = useRef(null) //合约资产
     const moneyRateRef = useRef(null) //资金费率
     const switchMarginRef = useRef(null) //切换保证金
-
+    const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
     const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
     // console.log('days', days, hours, minutes, seconds)
-
+    const isFocused = useIsFocused()
+    const retryCountRef = useRef(0)
+    const maxRetries = 3 // 最大重试次数
+    const baseDelay = 3000
     // 是否到交易时间
     const isTradeTime = (time) => {
         // if (Date.now() > time
@@ -99,6 +105,46 @@ export default function ContractPage() {
             </>
         )
     }
+
+    const refreshContractList = useCallback(() => {
+        getStockContractPositions({
+            coType: 1,
+            PageIndex: 1,
+            PageSize: 10000,
+        })
+            .then((res) => {
+                dispatch(
+                    setContractPublicInfo((prev) => {
+                        return {
+                            ...prev,
+                            balance: res.data.balance,
+                            pnlTotal: res.data.pnlTotal,
+                            myPositions: res.data.posList,
+                        }
+                    }),
+                )
+                retryCountRef.current = 0
+            })
+            .catch((err) => {
+                console.log('myPositions >>>> err', err)
+                if (retryCountRef.current < maxRetries) {
+                    retryCountRef.current += 1
+                    const delay = baseDelay * Math.pow(2, retryCountRef.current)
+                    setTimeout(refreshContractList, delay)
+                } else {
+                    console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
+                    retryCountRef.current = 0
+                }
+            })
+    }, [dispatch, setContractPublicInfo])
+
+    useEffect(() => {
+        if (!isFocused) return
+        refreshContractList()
+        const interval = setInterval(refreshContractList, 3000)
+        return () => clearInterval(interval)
+    }, [refreshContractList, isFocused])
+
     return (
         <>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

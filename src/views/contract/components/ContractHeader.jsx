@@ -7,6 +7,8 @@ import navigation from '@/navigation/navigation'
 import { getContractFundingRate, getStockContractUserConfig } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
 import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/contractslices'
+import { useTranslation } from 'react-i18next'
+import { useIsFocused } from '@react-navigation/native'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -19,8 +21,9 @@ export default function ContractHeader({
     const [isCollection, setIsCollection] = useState(false)
     const [moneyRate, setMoneyRate] = useState({})
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
-
+    const { t } = useTranslation()
     const dispatch = useDispatch()
+    const isFocused = useIsFocused()
     const refreshMoneyRate = useCallback(() => {
         if (!currentContract?.symbol) return
 
@@ -33,11 +36,12 @@ export default function ContractHeader({
     }, [currentContract?.symbol])
 
     useEffect(() => {
+        if (!isFocused) return
         refreshMoneyRate()
         // 每三十秒刷新一下 确保时间无误
         const interval = setInterval(refreshMoneyRate, 30000)
         return () => clearInterval(interval)
-    }, [refreshMoneyRate])
+    }, [refreshMoneyRate, isFocused])
 
     useEffect(() => {
         if (!currentContract?.symbol) return
@@ -157,7 +161,7 @@ export default function ContractHeader({
                     className="flex-col items-end flex-1 flex-nowrap"
                 >
                     <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
-                        资金费率/倒计时
+                        {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[500] truncate max-w-[100px]">
                         {moneyRate?.fundingRate + '%'}/{hours}:{minutes}:{seconds}

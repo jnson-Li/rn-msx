@@ -3339,5 +3339,10 @@
     "stonks_position_quantity": "Position Quantity",
     "stonks_opening_prices": "Entry Price",
     "stonks_mark_price": "Mark Price",
-    "stonks_liquidation_price": "Liquidation Price"
+    "stonks_liquidation_price": "Liquidation Price",
+    "stonks_funding_rate": "FR",
+    "stonks_coundown": "CD",
+    "stonks_desc_text": "A funding fee is charged or paid once every 8 hours. The funding rate is calculated based on the premium per minute over the past 8 hours. If the rate is positive, long position holders pay short position holders; if the rate is negative, short position holders pay long position holders. Funding fee = Position Value × Funding Rate.",
+    "stonks_funding_rate_cap_and_floor": "Funding Rate Cap/Floor",
+    "stonks_adjust_margin_mode": "Adjust Margin Mode"
 }

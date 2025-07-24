@@ -3340,5 +3340,10 @@
     "stonks_position_quantity": "ポジション数量",
     "stonks_opening_prices": "建値",
     "stonks_mark_price": "マーク価格",
-    "stonks_liquidation_price": "強制決済価格"
+    "stonks_liquidation_price": "強制決済価格",
+    "stonks_funding_rate": "資金レ",
+    "stonks_coundown": "カウントダ",
+    "stonks_desc_text": "資金料は8時間ごとに1回支払われ、資金料率は過去8時間の毎分プレミアムに基づいて計算されます。料金が正の場合、ロングポジション保有者はショートポジション保有者に支払い、料金が負の場合、ショートポジション保有者はロングポジション保有者に支払います。資金費用 = ポジション価値 × 資金料率",
+    "stonks_funding_rate_cap_and_floor": "資金レート上限/下限",
+    "stonks_adjust_margin_mode": "証拠金モードを調整"
 }

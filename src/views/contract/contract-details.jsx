@@ -17,6 +17,7 @@ export default function ContractDetails() {
     const handleTradePress = () => {
         navigation.goBack()
     }
+
     const [visible, setVisible] = useState(false)
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>

@@ -3339,5 +3339,10 @@
     "stonks_position_quantity": "포지션 수량",
     "stonks_opening_prices": "진입 가격",
     "stonks_mark_price": "마크 가격",
-    "stonks_liquidation_price": "청산 가격"
+    "stonks_liquidation_price": "청산 가격",
+    "stonks_funding_rate": "자금 비율",
+    "stonks_coundown": "카운트다운",
+    "stonks_desc_text": "8시간마다 1회 자금 수수료를 부과하거나 지불합니다. 자금 수수료율은 지난 8시간 동안 매분의 프리미엄을 기준으로 계산됩니다. 수수료율이 양수일 경우, 롱 포지션 보유자는 숏 포지션 보유자에게 지불하며, 수수료율이 음수일 경우, 숏 포지션 보유자는 롱 포지션 보유자에게 지불합니다. 자금 비용 = 포지션 가치 × 자금 수수료율.",
+    "stonks_funding_rate_cap_and_floor": "자금 비율 상한/하한",
+    "stonks_adjust_margin_mode": "마진 모드 조정"
 }

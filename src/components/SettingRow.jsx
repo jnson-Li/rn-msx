@@ -24,11 +24,11 @@ function getStyle({ color = 'black', size = 'md', weight = 'normal' }) {
 
 const SettingRow = ({ leftContent = {}, rightContent = {}, className = '' }) => (
     <HStack className={`items-center justify-between  ${className}`}>
-        <HStack className="flex-row items-end gap-2">
+        <HStack className="flex-row items-end gap-1">
             <Text className={getStyle(leftContent)}>{leftContent.value}</Text>
             {leftContent.icon && <View>{leftContent.icon}</View>}
         </HStack>
-        <HStack className="flex-row items-center gap-2">
+        <HStack className="flex-row items-center gap-1">
             <Text className={getStyle(rightContent)}>{rightContent.value}</Text>
             {rightContent.icon && <View>{rightContent.icon}</View>}
         </HStack>

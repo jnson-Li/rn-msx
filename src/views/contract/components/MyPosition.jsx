@@ -3,52 +3,23 @@ import { View, Text, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
-import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
-import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import Icon from '../../../components/Icon'
 export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
     const contract = useSelector((state) => state.contract)
-    const [positions, setPositions] = useState([])
-    const dispatch = useDispatch()
+    const [positions, setPositions] = useState(contract.contractPublicInfo?.myPositions || [])
     const { t } = useTranslation()
-    const refreshContractList = useCallback(() => {
-        getStockContractPositions({
-            coType: 1,
-            PageIndex: 1,
-            PageSize: 10000,
-        })
-            .then((res) => {
-                setPositions(res.data.posList)
-                dispatch(
-                    setContractPublicInfo((prev) => {
-                        return {
-                            ...prev,
-                            balance: res.data.balance,
-                            pnlTotal: res.data.pnlTotal,
-                            myPositions: res.data.posList,
-                        }
-                    }),
-                )
-            })
-            .catch((err) => {
-                console.log('getStockContractPositions >>>> err', err)
-            })
-    }, [dispatch])
 
     useEffect(() => {
-        refreshContractList()
-        // const interval = setInterval(refreshContractList, 3000)
-        // return () => clearInterval(interval)
-    }, [contract.currentContract]) // 依赖稳定的回调
-
-    useEffect(() => {
-        console.log('positions>>>>>>', contract.contractPublicInfo?.myPositions)
         setPositions(contract.contractPublicInfo?.myPositions)
     }, [contract.contractPublicInfo?.myPositions])
 
+    const handleClose = (currentPosition) => {
+        pubSub.publish('updatePosition', currentPosition)
+        closeThePositionRef.current?.open()
+    }
     return (
         <>
             {positions?.length > 0 &&
@@ -167,18 +138,21 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
                             }}
                             rightContent={{
                                 value: item.markPrice,
-                                color: 'green',
+                                // color: 'green',
                                 weight: 'bold',
                             }}
                         />
                         <SettingRow
                             leftContent={{
-                                value: '标记价格',
+                                value: t('stonks_liquidation_price'),
                                 color: 'grey',
                                 size: 'sm',
                             }}
                             rightContent={{
-                                value: '强平价格',
+                                value:
+                                    t('trade_stop_order_chart_tp_sl_quick_add_tp') +
+                                    '/' +
+                                    t('trade_stop_order_chart_tp_sl_quick_add_sl'),
                                 color: 'grey',
                                 size: 'sm',
                             }}
@@ -187,30 +161,36 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
 
                         <SettingRow
                             leftContent={{
-                                value: '0.80000',
+                                value: item.liqPrice,
                                 weight: 'bold',
                             }}
                             rightContent={{
-                                value: item.liqPrice,
+                                value: '--/--',
                                 weight: 'bold',
+                                color: 'grey',
+                                icon: (
+                                    <Pressable onPress={() => stopProfitRef.current?.open()}>
+                                        <Icon size={18} color="--color-text" icon="&#xe630;" />
+                                    </Pressable>
+                                ),
                             }}
                             className="py-1"
                         />
                         <HStack className="items-center justify-between pt-2">
                             <Pressable
-                                onPress={() => stopProfitRef.current?.open()}
-                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                            >
-                                <Text className="text-[--color-text] text-center text-[14px]">
-                                    止盈止损
-                                </Text>
-                            </Pressable>
-                            <Pressable
-                                onPress={() => closeThePositionRef.current?.open()}
+                                onPress={() => handleClose(item)}
                                 className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                             >
                                 <Text className="text-[--color-text] text-center text-[14px]">
                                     平仓
+                                </Text>
+                            </Pressable>
+                            <Pressable
+                                onPress={() => {}}
+                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                            >
+                                <Text className="text-[--color-text] text-center text-[14px]">
+                                    一键平仓
                                 </Text>
                             </Pressable>
                         </HStack>
