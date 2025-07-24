@@ -4,11 +4,11 @@ import {
     TouchableWithoutFeedback,
     TouchableOpacity,
     StyleSheet,
-    FlatList,
-    Image,
+    Modal as RNModal,
 } from 'react-native'
-import { Button, ButtonText } from '@/components/ui/button'
-import { Center } from '@/components/ui/center'
+import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
+import { Image } from 'expo-image'
+import { stockKycUpload } from '@/api/us-trade.js'
 import { Heading } from '@/components/ui/heading'
 import {
     Modal,
@@ -31,19 +31,23 @@ import NoProfilePictureLight from '@/assets/images/us-trade/NoProfilePictureLigh
 import successStatus from '@/assets/images/us-trade/success-status.png'
 import unpassBlack from '@/assets/images/us-trade/upass_black.png'
 import unpassWhite from '@/assets/images/us-trade/unpass_white.png'
-import { setKYCstate } from '@/store/slices/homeslices'
+import { setType } from '@/store/slices/homeslices'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
-const IdVerificationModal = () => {
+const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB 大小限制
+
+const IdVerificationModal = ({ close, statusKYC, setType }) => {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { t, i18n } = useTranslation()
-    const [stage, setStage] = useState('home')
     const theme = useSelector((state) => state.user.theme)
     const { KYCstate } = useSelector((state) => state.home)
     const [status, requestPermission] = ImagePicker.useMediaLibraryPermissions()
     const [showModal, setShowModal] = useState(false)
-    const [selectedImages, setSelectedImages] = useState([])
+    const [isUploading, setIsUploading] = useState(false)
+
+    const [images, setImages] = useState([])
+    const [previewIndex, setPreviewIndex] = useState(null)
     const tipConfigs = {
         driving_license: t('stonks_please_take_photo_back_your_license'),
         identity_card: t('stonks_please_upload_id_car'),
@@ -51,45 +55,125 @@ const IdVerificationModal = () => {
         passport: t('stonks_take_entire_passport_photo_page'),
     }
 
-    const handelSend = async () => {
-        console.log(status, 'requestPermission', res)
+    console.log('requestPermission', status)
+
+    const deleteImage = (index) => {
+        const newArr = images.filter((_, i) => i !== index)
+        setImages(newArr)
+    }
+
+    // 添加文件大小验证函数
+    const beforeUpload = (file) => {
+        const hasActiveUser = file.some((user) => user.fileSize > MAX_FILE_SIZE)
+        if (hasActiveUser) {
+            showAlert(`${t('stonks_picture_limite').replace('{num}', '10')}`, { type: 'error' })
+            return
+        }
+        setImages([...images, ...file])
+    }
+
+    const handelSend = () => {
+        console.log(111111)
         if (status !== 'granted') {
-            setShowModal(true)
+            // setShowModal(true)
         }
         handlePickAndUpload()
     }
     const handlePickAndUpload = async () => {
         try {
+            // 2. 上传图片
+            if (images.length == 2) {
+                const result = await handleUploadAllFile()
+                return
+            }
             // 1. 选择图片
             const uris = await pickImages()
             if (uris.length === 0) return
-
-            setSelectedImages(uris)
-
-            // 2. 上传图片
-            // const result = await uploadMultipleImages(uris)
+            console.log('[ 选中图片 ] >', uris)
+            beforeUpload(uris)
         } catch (error) {
             console.log(error)
         }
     }
 
     const pickImages = async () => {
+        let count = images.length == 0 ? 2 : 1
+
         const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: ImagePicker.MediaType,
             allowsEditing: false, // 多选时不允许裁剪单张图片
             allowsMultipleSelection: true, // 关键参数：启用多选
-            selectionLimit: 2, // 限制最多选择2张（可选）
+            selectionLimit: count,
             quality: 0.7,
         })
+        console.log('选择图片·', result)
 
         if (!result.canceled) {
-            return result.assets.map((asset) => asset.uri) // 返回选中的图片URI数组
+            return result.assets
         }
         return []
     }
+    const handleUploadAllFile = async () => {
+        setIsUploading(true)
+
+        try {
+            let formData = new FormData()
+            // 使用 switch 将 key 转换为对应的 id_type 数值
+            let idTypeValue
+            switch (statusKYC) {
+                case 'identity_card':
+                    idTypeValue = 1 // 身份证
+                    break
+                case 'passport':
+                    idTypeValue = 2 // 护照
+                    break
+                case 'driving_license':
+                    idTypeValue = 3 // 驾照
+                    break
+                case 'permanent_card':
+                    idTypeValue = 4 // 长期居留卡
+                    break
+                default:
+                    idTypeValue = 5 // 其他
+            }
+            formData.append('id_type', idTypeValue) // 使用转换后的数值
+
+            images.forEach((file, index) => {
+                formData.append(`photo${index + 1}`, {
+                    uri: file.uri,
+                    name: file.fileName || 'image.jpg',
+                    type: file.type || 'image/jpeg',
+                })
+            })
+
+            console.log('[ 照片信息 ] >', formData)
+            const res = await stockKycUpload(formData)
+            console.log('[ 上传照片返回 ] >', res)
+            if (res.extra.code == 0) {
+                showAlert(`${t('okd_upload_success_label')}`)
+                setImages([])
+                close()
+            } else {
+                showAlert(res.extra.message || t('stonks_error_upload_failed'), { type: 'error' })
+                // API返回错误处理
+                throw new Error(res.extra.message || t('stonks_error_upload_failed'))
+            }
+        } catch (error) {
+            showAlert(t('stonks_error_upload_failed', { type: 'error' }))
+        } finally {
+            setIsUploading(false)
+        }
+    }
+
+    useEffect(() => {
+        if (statusKYC === 'home') {
+            setImages([])
+        }
+    }, [statusKYC])
+
     return (
         <View>
-            {KYCstate === 'home' ? (
+            {statusKYC === 'home' && (
                 <View className="flex-1">
                     <View className="flex flex-col gap-[8px] px-4">
                         <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
@@ -102,7 +186,7 @@ const IdVerificationModal = () => {
                     <Text className="mt-[32px] px-4 mb-[16px]">{`${t('stonks_choose_following_options')}`}</Text>
                     <VStack className="px-4">
                         <TouchableOpacity
-                            onPress={() => dispatch(setKYCstate('driving_license'))}
+                            onPress={() => setType('driving_license')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
                             <HStack className="items-center gap-2">
@@ -118,7 +202,7 @@ const IdVerificationModal = () => {
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </TouchableOpacity>
                         <TouchableOpacity
-                            onPress={() => dispatch(setKYCstate('identity_card'))}
+                            onPress={() => setType('identity_card')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
                             <HStack className="items-center gap-2">
@@ -134,7 +218,7 @@ const IdVerificationModal = () => {
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </TouchableOpacity>
                         <TouchableOpacity
-                            onPress={() => dispatch(setKYCstate('permanent_card'))}
+                            onPress={() => setType('permanent_card')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
                             <HStack className="items-center gap-2">
@@ -150,7 +234,7 @@ const IdVerificationModal = () => {
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </TouchableOpacity>
                         <TouchableOpacity
-                            onPress={() => dispatch(setKYCstate('passport'))}
+                            onPress={() => setType('passport')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
                             <HStack className="items-center gap-2">
@@ -167,7 +251,9 @@ const IdVerificationModal = () => {
                         </TouchableOpacity>
                     </VStack>
                 </View>
-            ) : (
+            )}
+
+            {statusKYC != 'home' && statusKYC != 'pending' && statusKYC != 'unpass' && (
                 <VStack className="flex-1 px-4">
                     <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
                         'stonks_upload_your_document',
@@ -175,31 +261,181 @@ const IdVerificationModal = () => {
                     <Text className="text-[--color-text-weak] mt-4 mb-8">
                         {tipConfigs[KYCstate]}
                     </Text>
-                    <Image
-                        source={theme == 'light' ? NoProfilePictureLight : NoProfilePictureDark}
-                        style={{
-                            width: '100%',
-                            height: 200,
-                        }}
-                        resizeMode="contain"
-                    />
-                    <TouchableOpacity
+                    <VStack className="w-full h-60">
+                        {images.length > 0 ? (
+                            <View className="flex-row items-center justify-evenly">
+                                {images.map((item, index) => (
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            setPreviewIndex(index)
+                                        }}
+                                        key={index}
+                                        className="rounded-xl h-40 w-40 items-center justify-center  bg-[--color-background-primary100]"
+                                    >
+                                        <TouchableOpacity
+                                            style={{
+                                                position: 'absolute',
+                                                top: -10,
+                                                right: -10,
+                                                backgroundColor: '#fff',
+                                                zIndex: 1,
+                                            }}
+                                            onPress={() => deleteImage(index)}
+                                        >
+                                            <Icon
+                                                size={20}
+                                                className=" text-[#ea5c5b]"
+                                                icon="&#xe66e;"
+                                            />
+                                        </TouchableOpacity>
+                                        <Image
+                                            source={item.uri}
+                                            style={{
+                                                width: 120,
+                                                height: 120,
+                                            }}
+                                            contentFit="contain"
+                                        />
+                                    </TouchableOpacity>
+                                ))}
+                                {images.length == 1 && (
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            handelSend()
+                                        }}
+                                        className="items-center justify-center h-40 w-40 rounded-xl bg-[--color-background-primary100]"
+                                    >
+                                        <Icon
+                                            size={30}
+                                            className=" text-[--color-text]"
+                                            icon="&#xe660;"
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        ) : (
+                            <Image
+                                source={
+                                    theme == 'light' ? NoProfilePictureLight : NoProfilePictureDark
+                                }
+                                style={{
+                                    width: '100%',
+                                    height: 200,
+                                }}
+                                contentFit="contain"
+                            />
+                        )}
+                    </VStack>
+
+                    <Button
+                        isDisabled={isUploading}
                         className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
                         onPress={() => handelSend()}
                     >
-                        <Text className="text-[--color-text-high] text-lg">
-                            {t('stonks_upload_photo')}
-                        </Text>
-                    </TouchableOpacity>
+                        {isUploading && <ButtonSpinner color={'#d9d9d9'} />}
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {!images.length
+                                ? `${t('stonks_upload_photo')}`
+                                : images.length === 1
+                                  ? `${t('stonks_continue_uploading')}`
+                                  : `${t('stonks_confirm_upload')}`}
+                        </ButtonText>
+                    </Button>
                 </VStack>
             )}
 
-            {/* 预览选中的图片 */}
-            <View className="items-center justify-center ">
-                {selectedImages.map((uri, index) => (
-                    <Image key={index} source={{ uri }} />
-                ))}
-            </View>
+            {statusKYC == 'unpass' && (
+                <VStack className=" px-[16px] py-[20px] flex-1">
+                    <VStack className=" gap-[8px]">
+                        <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
+                            'stonks_unable_verify_photo',
+                        )}`}</Text>
+                        <Text className="text-[--color-text-weak]">
+                            {`${t('stonks_please_follow_verify_identity')}`}
+                        </Text>
+                    </VStack>
+                    <VStack className=" gap-[16px] justify-center items-center mt-auto mb-auto">
+                        <Image
+                            source={theme == 'light' ? unpassWhite : unpassBlack}
+                            style={{
+                                width: '100%',
+                                height: 200,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text className="text-[--color-text-weak]">
+                            {`${t('stonks_make_encoded_bottom_accurate')}`}
+                        </Text>
+                    </VStack>
+
+                    <Button
+                        className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
+                        onPress={() => setType('home')}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {`${t('stonks_reupload')}`}
+                        </ButtonText>
+                    </Button>
+                </VStack>
+            )}
+
+            {statusKYC == 'pending' && (
+                <VStack className=" justify-between px-[16px] py-[20px] flex-1">
+                    <VStack className=" gap-[8px]">
+                        <Text className="text-[16px] font-[500] text-[--color-text]">
+                            {`${t('stonks_verifying_document')}`}
+                        </Text>
+                        <Text className="text-[--color-text-weak]">{`${t(
+                            'stonks_please_may_minutes',
+                        )}`}</Text>
+                    </VStack>
+
+                    <Button
+                        className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
+                        onPress={() => close()}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {`${t('stonks_got_it')}`}
+                        </ButtonText>
+                    </Button>
+                </VStack>
+            )}
+
+            {statusKYC == 'pass' && (
+                <VStack className=" px-[16px] py-[20px] flex-1">
+                    <VStack className=" gap-[8px]">
+                        <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
+                            'stonks_verification_successful',
+                        )}`}</Text>
+                        <Text className="text-[--color-text-weak]">{`${t(
+                            'stonks_uploaded_information_verified',
+                        )}`}</Text>
+                    </VStack>
+                    <View className="flex items-center justify-center mt-auto mb-auto">
+                        <Image
+                            source={successStatus}
+                            style={{
+                                width: 200,
+                                height: 200,
+                            }}
+                            contentFit="contain"
+                        />
+                    </View>
+
+                    <Button
+                        className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
+                        onPress={() => {
+                            setType('pass')
+                            close()
+                        }}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {`${t('stonks_start_trading')}`}
+                        </ButtonText>
+                    </Button>
+                </VStack>
+            )}
+
             <Modal
                 isOpen={showModal}
                 onClose={() => {
@@ -247,8 +483,24 @@ const IdVerificationModal = () => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
+            {/* 全屏预览模态框 */}
+            <RNModal visible={previewIndex !== null} transparent={false}>
+                <TouchableOpacity
+                    className="w-16 h-16 rounded-full z-10 absolute right-4 top-32 items-center justify-center  bg-[--color-background-primary300]"
+                    onPress={() => setPreviewIndex(null)}
+                >
+                    <Icon size={24} className=" text-[#fff]" icon="&#xe66e;" />
+                </TouchableOpacity>
+                <Image
+                    source={images[previewIndex]}
+                    style={{
+                        width: '100%',
+                        height: '100%',
+                    }}
+                    contentFit="contain"
+                />
+            </RNModal>
         </View>
     )
 }
-
 export default IdVerificationModal
