@@ -1,3 +1,5 @@
+import { Buffer } from 'buffer'
+global.Buffer = Buffer
 import {
     Text,
     View,
@@ -9,7 +11,16 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
-
+// import { PublicKey } from '@solana/web3.js'
+// import {
+//     getAssociatedTokenAddress,
+//     createTransferInstruction,
+//     getAccount,
+//     createAssociatedTokenAccountInstruction,
+//     transfer,
+//     getOrCreateAssociatedTokenAccount,
+//     createAssociatedTokenAccount,
+// } from '@solana/spl-token'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
@@ -57,22 +68,76 @@ export default function ReceiveQuick() {
     const [sendModule, setSendModule] = useState(false)
     const [amount, setAmount] = useState('')
 
-    useEffect(() => {
-        getAddress()
-    }, [sendModule])
-    const getAddress = async () => {
+    const sendTransactionSOL = async () => {
+        // addressConfigInfo.evm_address
+        let mint
+        if (payInfo.symbol == 'USDT') {
+            mint = new PublicKey('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')
+        } else {
+            mint = new PublicKey('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')
+        }
+        // if (okxWalletAddress && !walletProvider?.publicKey) {
+        //     await walletProvider.connect() // 主动触发 connect
+        // }
+        // const publicKeyWalletAddress = new PublicKey(walletAddress)
+        const platformAddr = new PublicKey(addressConfigInfo.sol_address)
+        const fromTokenAccount = await getAssociatedTokenAddress(mint, publicKeyWalletAddress, true)
+        // 1. 获取接收者的 ATA 地址
+        const recipientATA = await getAssociatedTokenAddress(mint, platformAddr, true)
+        // 2. 检查 ATA 是否存在
+        let ataExists = true
         try {
-            const res = await getDepositAddress()
-            if (res.extra.code == 0) {
-                setAddressConfigInfo({
-                    evm_address: res.data.evm_address,
-                    sol_address: res.data.sol_address,
-                })
-            } else {
-                showAlert(res.extra.msg, error)
-            }
-        } catch (error) {
-            // message.error('获取地址失败，请稍后重试')
+            await getAccount(connection, recipientATA)
+        } catch (e) {
+            ataExists = false
+        }
+        let createATAIx = null
+        // 3. 如果不存在，则创建 ATA
+        if (!ataExists) {
+            createATAIx = createAssociatedTokenAccountInstruction(
+                publicKeyWalletAddress, // 资金提供者
+                recipientATA, // 创建的 ATA 地址
+                platformAddr, // 接收者
+                mint, // mint 地址
+            )
+        }
+
+        const toTokenAccount = await getAssociatedTokenAddress(mint, platformAddr, true)
+        const ix = createTransferInstruction(
+            fromTokenAccount,
+            toTokenAccount,
+            publicKeyWalletAddress,
+            Number(amount) * 10 ** 6, // 转账金额，假设amount是用户输入的USDT数量
+        )
+        let tx
+        if (createATAIx) {
+            tx = new Transaction().add(createATAIx).add(ix)
+        } else {
+            tx = new Transaction().add(ix)
+        }
+
+        tx.feePayer = publicKeyWalletAddress
+        tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash
+
+        const signed = await walletProvider.signTransaction(tx)
+        const signature = await connection.sendRawTransaction(signed.serialize())
+        console.log(signature, 'signature')
+        setOpenReceive(false)
+        message.success(t('wallet_swap_toast_swap_submitted'))
+    }
+    const handlePay = () => {
+        if (amount == '') {
+            showAlert(t('stonks_please_enter_amount_send'), { type: 'error' })
+            return
+        }
+        if (amount < 0.01) {
+            showAlert(t('stonks_receive_min_amount'), { type: 'error' })
+            return
+        }
+        if (selelctWork === 'Solana') {
+            sendTransactionSOL()
+        } else {
+            sendTransactionEVM()
         }
     }
 
@@ -113,7 +178,7 @@ export default function ReceiveQuick() {
                                 isReadOnly={false}
                             >
                                 <InputField
-                                    className="text-[--color-text-subtle] px-0 text-[24px] font-[600]"
+                                    className="text-[--color-text] px-0 text-[24px] font-[600]"
                                     placeholderTextColor="#afafaf"
                                     placeholder="0"
                                     keyboardType="numeric"
@@ -148,9 +213,9 @@ export default function ReceiveQuick() {
                 className={`bg-[--bg-color]`}
                 options={coinList}
                 imageSize={24}
-                isChain={true}
+                itemElement="chainDefault"
                 style={{ width: SCREEN_WIDTH - 32 }}
-                defaultSelectedKey="nowPrice"
+                defaultSelectedKey={currentCoinList.key}
                 onSelect={(key, opction) => {
                     setCurrentCoinList(opction)
                     // console.log('选中:', key, opction)
@@ -159,9 +224,9 @@ export default function ReceiveQuick() {
 
             <TouchableOpacity
                 className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
-                onPress={() => {}}
+                // onPress={() => handlePay()}
             >
-                <Text className="text-[--color-text-high] text-lg">支付</Text>
+                <Text className="text-[--color-text-high] text-lg">{`${t('swaptrade_orders_label_sell')}`}</Text>
             </TouchableOpacity>
         </View>
     )

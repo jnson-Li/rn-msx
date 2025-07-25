@@ -159,7 +159,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                 throw new Error(res.extra.message || t('stonks_error_upload_failed'))
             }
         } catch (error) {
-            showAlert(t('stonks_error_upload_failed', { type: 'error' }))
+            showAlert(t('stonks_error_upload_failed'), { type: 'error' })
         } finally {
             setIsUploading(false)
         }
@@ -259,7 +259,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                         'stonks_upload_your_document',
                     )}`}</Text>
                     <Text className="text-[--color-text-weak] mt-4 mb-8">
-                        {tipConfigs[KYCstate]}
+                        {tipConfigs[statusKYC]}
                     </Text>
                     <VStack className="w-full h-60">
                         {images.length > 0 ? (
@@ -380,12 +380,12 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             )}
 
             {statusKYC == 'pending' && (
-                <VStack className=" justify-between px-[16px] py-[20px] flex-1">
-                    <VStack className=" gap-[8px]">
+                <VStack className="justify-between flex-1 px-4 h-80">
+                    <VStack>
                         <Text className="text-[16px] font-[500] text-[--color-text]">
                             {`${t('stonks_verifying_document')}`}
                         </Text>
-                        <Text className="text-[--color-text-weak]">{`${t(
+                        <Text className="text-[--color-text-weak] mt-4">{`${t(
                             'stonks_please_may_minutes',
                         )}`}</Text>
                     </VStack>

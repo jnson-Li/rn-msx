@@ -303,7 +303,7 @@ const Stonks100Details = ({ route }) => {
             })
             getStockMyAcctPos()
         } else {
-            showAlert(res.msg, 'error')
+            showAlert(res.msg, { type: 'error' })
         }
         setBuyLoading(false)
     }
@@ -814,12 +814,12 @@ const Stonks100Details = ({ route }) => {
                     <BottomCard ref={KYCRef} snapPoints={['70%']}>
                         <View className="w-full">
                             <HStack className="items-center justify-between w-full px-4">
-                                {KYCstate == 'home' ? (
+                                {statusKYC == 'home' ? (
                                     <Text className="text-[16px] font-[500]">
                                         {t('stonks_identity_verification')}
                                     </Text>
                                 ) : (
-                                    <TouchableOpacity onPress={() => dispatch(setKYCstate('home'))}>
+                                    <TouchableOpacity onPress={() => setStatusKYC('home')}>
                                         <Icon
                                             size={24}
                                             className=" text-[--color-text]"

@@ -163,7 +163,7 @@ export default function ContractHeader({
                     <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
                         {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px] font-[500] truncate max-w-[100px]">
+                    <Text className="text-[--color-text] text-[12px] font-[500] truncate ">
                         {moneyRate?.fundingRate + '%'}/{hours}:{minutes}:{seconds}
                     </Text>
                 </TouchableOpacity>
