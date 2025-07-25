@@ -3344,5 +3344,17 @@
     "stonks_funding_rate": "资金费率",
     "stonks_coundown": "倒计时",
     "stonks_desc_text": "每 8 小时收取或支付 1 次资金费，资金费率计算基于近 8 小时内每分钟的溢价得出。费率为正，持多仓者支付持空仓者；费率为负，持空仓者支付持多仓者。资金费用 = 仓位价值 × 资金费率",
-    "stonks_funding_rate_cap_and_floor": "资金费率上限/下限"
+    "stonks_funding_rate_cap_and_floor": "资金费率上限/下限",
+    "stonks_un_close_position": "未平仓",
+    "stonks_frozen_position": "仓位被冻结",
+    "stonks_has_close_position": "已平仓",
+    "stonks_close_position_pnl": "平仓盈亏",
+    "stonks_closed_volume": "已平仓量",
+    "stonks_closing_price": "平仓价格",
+    "stonks_maximum_position_size": "最大持仓量",
+    "stonks_opening_time": "开仓时间",
+    "stonks_closing_time": "平仓时间",
+    "stonks_contract_asset_overview": "合约资产总览",
+    "stonks_margin_balance": "保证金余额"
+
 }

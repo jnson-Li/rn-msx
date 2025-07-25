@@ -15,10 +15,10 @@ const Other = () => {
     )
 }
 function withSafeArea(Component) {
-    return function Wrapped() {
+    return function Wrapped(props) {
         return (
             <SafeArealayout>
-                <Component />
+                <Component {...props} />
             </SafeArealayout>
         )
     }

@@ -48,7 +48,7 @@ export default function ContractMoneyRate() {
                                     color: 'weak',
                                 }}
                                 rightContent={{
-                                    value: item.settleCoin + '.M-' + item.symbol,
+                                    value: item.symbol + '.M-' + item.settleCoin,
                                     size: 'sm',
                                     weight: 'bold',
                                 }}

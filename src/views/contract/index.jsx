@@ -117,16 +117,15 @@ export default function ContractPage() {
                     setContractPublicInfo((prev) => {
                         return {
                             ...prev,
-                            balance: res.data.balance,
-                            pnlTotal: res.data.pnlTotal,
-                            myPositions: res.data.posList,
+                            balance: res?.data.balance,
+                            pnlTotal: res?.data.pnlTotal,
+                            myPositions: res?.data.posList,
                         }
                     }),
                 )
                 retryCountRef.current = 0
             })
             .catch((err) => {
-                console.log('myPositions >>>> err', err)
                 if (retryCountRef.current < maxRetries) {
                     retryCountRef.current += 1
                     const delay = baseDelay * Math.pow(2, retryCountRef.current)

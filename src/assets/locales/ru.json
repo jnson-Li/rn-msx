@@ -3345,6 +3345,17 @@
     "stonks_coundown": "ОО",
     "stonks_desc_text": "Сбор или выплата комиссии за финансирование происходит каждые 8 часов. Комиссия рассчитывается на основе премии за каждую минуту за последние 8 часов. Если ставка положительная, держатели длинных позиций платят держателям коротких позиций; если ставка отрицательная, держатели коротких позиций платят держателям длинных позиций. Финансовая комиссия = стоимость позиции × ставка финансирования.",
     "stonks_funding_rate_cap_and_floor": "Верхний/Нижний предел ставки финансирования",
-    "stonks_adjust_margin_mode": "Изменить режим маржи"
+    "stonks_adjust_margin_mode": "Изменить режим маржи",
+    "stonks_un_close_position": "Не закрыто",
+    "stonks_frozen_position": "Позиция заморожена",
+    "stonks_has_close_position": "Закрыто",
+    "stonks_close_position_pnl": "Реализ. PnL",
+    "stonks_closed_volume": "Объем закр.",
+    "stonks_closing_price": "Цен. закр.",
+    "stonks_maximum_position_size": "Макс. поз.",
+    "stonks_opening_time": "Время откр.",
+    "stonks_closing_time": "Время закр.",
+    "stonks_contract_asset_overview": "Обзор контрактных активов",
+    "stonks_margin_balance": "Баланс маржи"
     
 }

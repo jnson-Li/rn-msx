@@ -1,204 +1,159 @@
-import React from 'react'
+import React, { useState, useEffect, use } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
-import { HStack } from '@/components/ui'
+import { getStockContractHistoryPositions } from '@/api/contract'
+import { useToast } from '@/hooks/useToast.jsx'
+import { useTranslation } from 'react-i18next'
+import { truncateDecimals } from '@/utils/utils.js'
+import { formatTimestamp } from '@/utils/utils.js'
 export default function ContractHoldingHistory() {
+    const [positionHistory, setPositionHistory] = useState([])
+    const toast = useToast()
+    const { t } = useTranslation()
+    useEffect(() => {
+        getStockContractHistoryPositions({ PageSize: 10000, PageIndex: 1 })
+            .then((res) => {
+                setPositionHistory(res.data.list)
+            })
+            .catch((err) => {})
+    }, [])
     return (
         <>
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3">
-                <View className="flex-row justify-between">
-                    <View className="flex-row items-center gap-[8px] mb-[10px]">
-                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                多
-                            </Text>
+            {positionHistory.length > 0 &&
+                positionHistory.map((item, index) => {
+                    return (
+                        <View
+                            key={item.id}
+                            className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3"
+                        >
+                            <View className="flex-row justify-between">
+                                <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                    <View
+                                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                                    >
+                                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                            {item.longFlag == 1
+                                                ? `${t('stonks_open_long')}`
+                                                : `${t('stonks_open_short')}`}
+                                        </Text>
+                                    </View>
+                                    <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                        {item.symbol + '.M-USD'}
+                                    </Text>
+                                    <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                        {t('commonall_filter_dropdown_perpetual')}
+                                    </Text>
+                                    <Text
+                                        className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] `}
+                                    >
+                                        {item.marginMode == 1
+                                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                                            : t('trade_charts_subtitle_riskreward_isoposition')}
+                                    </Text>
+                                </View>
+                                <Text className="text-[--color-text-weak] text-[14px] font-[400] ">
+                                    {item.posStatus == 1
+                                        ? `${t('stonks_un_close_position')}`
+                                        : item.posStatus == 3
+                                          ? `${t('stonks_frozen_position')}`
+                                          : `${t('stonks_has_close_position')}`}
+                                </Text>
+                            </View>
+                            <SettingRow
+                                leftContent={{
+                                    value: t('stonks_close_position_pnl'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: t('stonks_closed_volume'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value:
+                                        item.realPnl > 0
+                                            ? '+' + truncateDecimals(Math.abs(item.realPnl), 2)
+                                            : item.realPnl < 0
+                                              ? '-' + truncateDecimals(Math.abs(item.realPnl), 2)
+                                              : '0',
+                                    color:
+                                        item.realPnl > 0
+                                            ? 'green'
+                                            : item.realPnl < 0
+                                              ? 'red'
+                                              : 'grey',
+                                    fontSize: 'lg',
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: `${item.sellVolTotal} ${item.symbol + '.M'}`,
+                                    color: 'black',
+                                    weight: 'bold',
+                                }}
+                                className="pt-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value:
+                                        t('stonks_opening_prices') +
+                                        '/' +
+                                        t('stonks_closing_price'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: t('stonks_maximum_position_size'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="pt-2"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: `${truncateDecimals(
+                                        item.avgPrice,
+                                        2,
+                                    )}/${truncateDecimals(item.closePrice, 2)}`,
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value: item.buyVolTotal,
+                                    weight: 'bold',
+                                }}
+                                className="pb-2"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: t('stonks_opening_time'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                className="py-1"
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: t('stonks_closing_time'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                                rightContent={{
+                                    value: formatTimestamp(item.closeTime, 'YYYY-MM-DD HH:mm:ss'),
+                                    color: 'grey',
+                                    size: 'sm',
+                                }}
+                            />
                         </View>
-                        <Text className="text-[--color-text] text-[14px] font-[500] ">
-                            AAPLE.DUSD
-                        </Text>
-                        <Text className="text-[--color-text] text-[12px] font-[400] ">永续</Text>
-                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                            全仓3x
-                        </Text>
-                    </View>
-                    <Text className="text-[--color-text-weak] text-[14px] font-[400] ">
-                        完全平仓
-                    </Text>
-                </View>
-                <SettingRow
-                    leftContent={{
-                        value: '平仓盈亏',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '已平仓量',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '0.15',
-                        color: 'green',
-                        fontSize: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: '348.38 AAPLE.D',
-                        color: 'black',
-                        weight: 'bold',
-                    }}
-                    className="pt-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '开仓价格/平仓价格',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '最大持仓量',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="pt-2"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '348.38/0.800000',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: '0.1289',
-                        weight: 'bold',
-                    }}
-                    className="pb-2"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '开仓时间',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '2025/03/39 14:58:56',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '全部平仓时间',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '2025/03/39 14:58:56',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                />
-            </View>
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3">
-                <View className="flex-row justify-between">
-                    <View className="flex-row items-center gap-[8px] mb-[10px]">
-                        <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                多
-                            </Text>
-                        </View>
-                        <Text className="text-[--color-text] text-[14px] font-[500] ">
-                            AAPLE.DUSD
-                        </Text>
-                        <Text className="text-[--color-text] text-[12px] font-[400] ">永续</Text>
-                        <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                            全仓3x
-                        </Text>
-                    </View>
-                    <Text className="text-[--color-text-weak] text-[14px] font-[400] ">
-                        完全平仓
-                    </Text>
-                </View>
-                <SettingRow
-                    leftContent={{
-                        value: '平仓盈亏',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '已平仓量',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '0.15',
-                        color: 'green',
-                        fontSize: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: '348.38 AAPLE.D',
-                        color: 'black',
-                        weight: 'bold',
-                    }}
-                    className="pt-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '开仓价格/平仓价格',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '最大持仓量',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="pt-2"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '348.38/0.800000',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: '0.1289',
-                        weight: 'bold',
-                    }}
-                    className="pb-2"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '开仓时间',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '2025/03/39 14:58:56',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: '全部平仓时间',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '2025/03/39 14:58:56',
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                />
-            </View>
+                    )
+                })}
         </>
     )
 }

@@ -107,3 +107,27 @@ export const getContractFundingRate = (params) => {
         params,
     })
 }
+
+// 合约-股票-历史仓位列表
+export const getStockContractHistoryPositions = (data) => {
+    return service({
+        url: '/api/v1/co/pos/his',
+        method: 'post',
+        data,
+    })
+}
+
+// 添加收藏
+export const favoriteAdd = (params) => {
+    return service({
+        url: `/api/v1/favorite/${params.symbol}/${params.type}`,
+        method: 'post',
+    })
+}
+// 删除收藏
+export const favoriteDelete = (params) => {
+    return service({
+        url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
+        method: 'post',
+    })
+}

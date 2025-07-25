@@ -7,11 +7,13 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import Icon from '../../../components/Icon'
+import { createStockContractOrder } from '@/api/contract.js'
+import { useToast } from '@/hooks/useToast.jsx'
 export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
     const contract = useSelector((state) => state.contract)
     const [positions, setPositions] = useState(contract.contractPublicInfo?.myPositions || [])
     const { t } = useTranslation()
-
+    const toast = useToast()
     useEffect(() => {
         setPositions(contract.contractPublicInfo?.myPositions)
     }, [contract.contractPublicInfo?.myPositions])
@@ -19,6 +21,38 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
     const handleClose = (currentPosition) => {
         pubSub.publish('updatePosition', currentPosition)
         closeThePositionRef.current?.open()
+    }
+
+    const handleClosePosition = (currentPosition) => {
+        let params = {
+            symbol: currentPosition?.symbol,
+            posId: currentPosition?.id,
+            orderType: 2, // 2 市价
+            openType: 2, // 1 开仓 2 平仓
+            side: currentPosition.longFlag,
+            vol: currentPosition.nowVolTotal,
+            coType: 1,
+        }
+        createStockContractOrder(params)
+            .then((res) => {
+                toast.show({
+                    message: '平仓成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
+            .catch(() => {
+                toast.show({
+                    message: '平仓失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
+            .finally(() => {})
     }
     return (
         <>
@@ -186,7 +220,7 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
                                 </Text>
                             </Pressable>
                             <Pressable
-                                onPress={() => {}}
+                                onPress={() => handleClosePosition(item)}
                                 className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                             >
                                 <Text className="text-[--color-text] text-center text-[14px]">

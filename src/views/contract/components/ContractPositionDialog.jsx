@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import React, { forwardRef, useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
@@ -84,12 +84,19 @@ const ContractPositionDialog = forwardRef((props, ref) => {
 
     const handleBottomChanges = useCallback(
         (visible) => {
-            // 弹窗打开时，更新限价单的 closePrice
             if (visible) {
+                // 更新价格，保留已有数量
                 setlimitClosePosition((prev) => ({
-                    ...prev,
-                    closePrice: currentPosition.markPrice || '', // 使用最新市价
+                    closePrice: currentPosition.markPrice || '',
+                    closeQuantity: prev.closeQuantity || '',
                 }))
+            } else {
+                // 重置所有状态
+                setlimitClosePosition({
+                    closePrice: '',
+                    closeQuantity: '',
+                })
+                setmarketClosePosition('')
             }
         },
         [entrustType.key, currentPosition.markPrice],
@@ -140,6 +147,10 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             })
     }
 
+    useEffect(() => {
+        setlimitClosePosition(limitClosePosition)
+        setmarketClosePosition(marketClosePosition)
+    }, [limitClosePosition, marketClosePosition])
     return (
         <BottomCard ref={ref} snapPoints={['55%']} handleChanges={handleBottomChanges}>
             <View>
@@ -270,7 +281,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         <VStack className="flex-row items-center">
                             <Icon size={14} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
-                                {currentPosition.buyVolTotal} 最大
+                                {currentPosition.nowVolTotal} 最大
                             </Text>
                         </VStack>
                     </HStack>
@@ -313,9 +324,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             onPress={() => {
                                 setlimitClosePosition({
                                     ...limitClosePosition,
-                                    closeQuantity: currentPosition.buyVolTotal,
+                                    closeQuantity: currentPosition.nowVolTotal,
                                 })
-                                setmarketClosePosition(currentPosition.buyVolTotal)
+                                setmarketClosePosition(currentPosition.nowVolTotal)
                             }}
                         >
                             <Text className="text-[#4A99E9] text-[14px] font-[400]">全部</Text>

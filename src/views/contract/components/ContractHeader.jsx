@@ -4,11 +4,17 @@ import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { useEffect, useState, useCallback, use } from 'react'
 import navigation from '@/navigation/navigation'
-import { getContractFundingRate, getStockContractUserConfig } from '@/api/contract'
+import {
+    getContractFundingRate,
+    getStockContractUserConfig,
+    favoriteAdd,
+    favoriteDelete,
+} from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
 import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/contractslices'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
+import { useToast } from '@/hooks/useToast.jsx'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -18,11 +24,12 @@ export default function ContractHeader({
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const [isCollection, setIsCollection] = useState(false)
+    const [isCollection, setIsCollection] = useState(currentContract?.is_favorite)
     const [moneyRate, setMoneyRate] = useState({})
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
     const { t } = useTranslation()
     const dispatch = useDispatch()
+    const toast = useToast()
     const isFocused = useIsFocused()
     const refreshMoneyRate = useCallback(() => {
         if (!currentContract?.symbol) return
@@ -45,6 +52,7 @@ export default function ContractHeader({
 
     useEffect(() => {
         if (!currentContract?.symbol) return
+
         getStockContractUserConfig({
             coType: 1,
             marginMode: contractUserConfig?.marginMode || 1,
@@ -55,6 +63,10 @@ export default function ContractHeader({
     }, [currentContract])
 
     useEffect(() => {
+        setIsCollection(currentContract?.is_favorite) // 1 收藏  0 未收藏
+    }, [currentContract])
+
+    useEffect(() => {
         dispatch(
             setContractPublicInfo({
                 ...contractPublicInfo,
@@ -62,6 +74,39 @@ export default function ContractHeader({
             }),
         )
     }, [moneyRate])
+
+    const handleAddFavoriteOrCancel = () => {
+        if (isCollection) {
+            favoriteDelete({
+                symbol: currentContract?.symbol.replace('.M-USD', ''),
+                type: 2,
+            }).then((res) => {
+                toast.show({
+                    message: '取消地址',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                setIsCollection(false)
+            })
+        } else {
+            favoriteAdd({
+                symbol: currentContract?.symbol.replace('.M-USD', ''),
+                type: 2,
+            }).then((res) => {
+                toast.show({
+                    message: '添加收藏地址',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                setIsCollection(true)
+            })
+        }
+    }
+
     return (
         <View className="">
             <HStack className="items-center justify-between px-4 pt-4 pb-4">
@@ -86,13 +131,13 @@ export default function ContractHeader({
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
                             {isCollection ? (
-                                <TouchableOpacity onPress={() => setIsCollection(false)}>
+                                <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
                                         &#xe604;
                                     </Text>
                                 </TouchableOpacity>
                             ) : (
-                                <TouchableOpacity onPress={() => setIsCollection(true)}>
+                                <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
                                     <Icon size={22} color="--color-text" icon="&#xe603;" />
                                 </TouchableOpacity>
                             )}
@@ -103,7 +148,9 @@ export default function ContractHeader({
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
-                                    navigation.navigate('ContractDetails')
+                                    navigation.navigate('ContractDetails', {
+                                        currentContract: currentContract,
+                                    })
                                 }}
                             >
                                 <Text className="iconfont text-[--color-text] text-[22px]">

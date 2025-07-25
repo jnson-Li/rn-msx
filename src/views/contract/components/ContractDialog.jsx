@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef } from 'react'
+import React, { useState, useEffect, forwardRef, useCallback, useRef } from 'react'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
@@ -6,53 +6,72 @@ import { Pressable, View } from 'react-native'
 import { Input, InputField } from '@/components/ui'
 import { Text } from 'react-native'
 import { getStockContractProducts } from '@/api/contract.js'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { setContractListStore, setCurrentContract } from '@/store/slices/contractslices.js'
 import useDebounce from '@/hooks/useDebounce.js'
 
 const ContractDialog = forwardRef((props, ref) => {
     const [contractList, setContractList] = useState([])
+    const contractSelected = useSelector((state) => state.contract.contractSelected)
     //搜索合约列表
     const [searchContract, setSearchContract] = useState('')
-    const [selectContractType, setSelectContractType] = useState(0)
+    const [selectContractType, setSelectContractType] = useState(contractSelected || 0)
     const dispatch = useDispatch()
-
-    const fetchData = async (searchText) => {
+    const fetchData = async (searchText = '') => {
         try {
             let params = {
                 page: 1,
                 pageSize: 200,
+                favorite: 2,
                 ...(searchText && { search: searchText }),
             }
             const res = await getStockContractProducts(params)
-            const modifiedData = res.data.list.map((item) => {
-                return {
-                    ...item,
-                    symbol: item.symbol + '.M-USD',
-                }
-            })
-            setContractList(modifiedData)
-            dispatch(setContractListStore(modifiedData))
-            if (modifiedData.length > 0) {
-                dispatch(setCurrentContract(modifiedData[0]))
+            if (res.data.count !== 0) {
+                const modifiedData = res.data.list.map((item) => {
+                    return {
+                        ...item,
+                        symbol: item.symbol + '.M-USD',
+                    }
+                })
+                setContractList(modifiedData)
+            } else {
+                setContractList([])
             }
         } catch (e) {
             // console.warn(e)
         }
     }
 
-    const debouncedFetchData = useDebounce(fetchData, 500)
+    const debouncedFetchData = useDebounce(fetchData, 300)
+
+    useEffect(() => {
+        fetchData()
+    }, [])
+
+    const handleBottomChanges = useCallback((visible) => {
+        if (visible) {
+            fetchData()
+        }
+    }, [])
+
+    useEffect(() => {
+        if (contractSelected !== selectContractType) {
+            setSelectContractType(contractSelected)
+        }
+    }, [contractSelected])
 
     useEffect(() => {
         debouncedFetchData(searchContract)
     }, [searchContract])
 
     useEffect(() => {
-        dispatch(setCurrentContract(contractList[selectContractType]))
-    }, [selectContractType])
+        if (contractList[selectContractType] && contractList.length > 0) {
+            dispatch(setCurrentContract(contractList[selectContractType]))
+        }
+    }, [selectContractType, contractList])
 
     return (
-        <BottomCard ref={ref} snapPoints={['90%']}>
+        <BottomCard ref={ref} snapPoints={['90%']} handleChanges={handleBottomChanges}>
             <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                 <SettingRow
                     leftContent={{

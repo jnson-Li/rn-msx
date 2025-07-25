@@ -19,6 +19,7 @@ const contractslices = createSlice({
             balance: null, //余额
             pnlTotal: null, //总盈亏
         },
+        contractSelected: null,
     },
     reducers: {
         setContractListStore: (state, action) => {
@@ -56,6 +57,9 @@ const contractslices = createSlice({
                 state.contractPublicInfo = action.payload
             }
         },
+        setContractSelected: (state, action) => {
+            state.contractSelected = action.payload
+        },
     },
 })
 
@@ -69,5 +73,6 @@ export const {
     setContractMarginMode,
     setContractPublicInfo,
     setContractUserConfig,
+    setContractSelected,
 } = contractslices.actions
 export default contractslices.reducer
