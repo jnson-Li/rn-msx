@@ -10,7 +10,7 @@ import {
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
 import { PublicKey } from '@solana/web3.js'
-
+import { stockMyAcctPos } from '@/api/us-trade.js'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
@@ -23,7 +23,7 @@ import { getDepositAddress } from '@/api/us-trade.js'
 import { stockWithdraw } from '@/api/us-trade.js'
 import BigNumber from 'bignumber.js'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/homeslices'
 import DropdownMenu from '@/components/DropdownMenu'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
@@ -34,20 +34,6 @@ import USDT from '@/assets/images/chain-logo/USDT.png'
 import USDC from '@/assets/images/chain-logo/USDC.png'
 import USD1 from '@/assets/images/chain-logo/USD1.png'
 import myStonks from '@/assets/images/chain-logo/iconbg.png'
-const coinList = [
-    {
-        label: USDT,
-        key: 'USDT',
-    },
-    {
-        label: USDC,
-        key: 'USDC',
-    },
-    {
-        label: myStonks,
-        key: 'Stonks100',
-    },
-]
 const chainList = [
     {
         label: SOL,
@@ -91,7 +77,14 @@ export default function SendModule() {
     const [stonksList, setStonksList] = useState([])
     const [stonksListLoading, setTonksListLoading] = useState(false)
     const [tokenListLoading, setTokenListLoading] = useState(false)
-    const [copiedText, setCopiedText] = useState('STONKS100')
+    const [coinList, setCoinList] = useState([
+        {
+            label: USDT,
+            key: 'USDT',
+            balance: '0.00',
+            price: '0.00',
+        },
+    ])
     const [currentCoinList, setCurrentCoinList] = useState(coinList[0])
     const [currentChain, setCurrentChain] = useState(chainList[0])
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
@@ -102,11 +95,11 @@ export default function SendModule() {
         icon: '',
         symbol: '',
         availableAssets: '',
-    }) // 当前可使用的资产值
-
-    useEffect(() => {
-        getAddress()
-    }, [])
+    }) // 当前可使用的资产值·
+    console.log('[ 我的持仓 ] >', myAcctPosList)
+    // useEffect(() => {
+    //     getAddress()
+    // }, [])
     const getAddress = async () => {
         try {
             const res = await getDepositAddress()
@@ -116,12 +109,34 @@ export default function SendModule() {
                     sol_address: res.data.sol_address,
                 })
             } else {
-                showAlert(res.extra.msg, error)
+                showAlert(res.extra.msg, { type: 'error' })
             }
         } catch (error) {
             // message.error('获取地址失败，请稍后重试')
         }
     }
+
+    const getStockMyAcctPos = async () => {
+        const res = await stockMyAcctPos({
+            symbol: '',
+            userId: 1,
+        })
+        if (res.extra.code == 0) {
+            dispatch(setMyAcctPosList(res.data.items))
+        }
+    }
+
+    useEffect(() => {
+        if (myAcctPosList.length > 0) {
+            myAcctPosList.map((item) => {
+                if (item.symbol == 'USDT') {
+                    setCoinList([{ ...coinList[0], ...item }])
+                }
+            })
+        } else {
+            getStockMyAcctPos()
+        }
+    }, [myAcctPosList])
     const handleSendIptValue = (value) => {
         const reg = /^\d+(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
@@ -146,11 +161,15 @@ export default function SendModule() {
             return false
         }
     }
-
+    const handleMaxAmount = () => {
+        if (currentCoinList?.balance) {
+            handleSendIptValue(currentCoinList?.balance)
+        }
+    }
     const handelSend = async () => {
         try {
             if (iptValue.trim() == '')
-                return showAlert(t('stonks_please_enter_recipient_address'), 'warning')
+                return showAlert(t('stonks_please_enter_recipient_address'), { type: 'warning' })
 
             // 根据选择的链验证地址
             let isValidAddress = false
@@ -159,18 +178,19 @@ export default function SendModule() {
                 case 'Base':
                     isValidAddress = isEthAddress(iptValue)
                     if (!isValidAddress)
-                        showAlert(t('stonks_please_enter_ethereum_address'), 'warning')
+                        showAlert(t('stonks_please_enter_ethereum_address'), { type: 'warning' })
                     return
                     break
                 case 'Solana':
                     isValidAddress = isSolanaAddress(iptValue)
                     if (!isValidAddress)
-                        showAlert(t('stonks_please_enter_solana_address'), 'warning')
+                        showAlert(t('stonks_please_enter_solana_address'), { type: 'warning' })
 
                     return
                 case 'BNB':
                     isValidAddress = isBnbAddress(iptValue)
-                    if (!isValidAddress) showAlert(t('stonks_please_enter_bnb_address'), 'warning')
+                    if (!isValidAddress)
+                        showAlert(t('stonks_please_enter_bnb_address'), { type: 'warning' })
 
                     return
                 default:
@@ -178,13 +198,13 @@ export default function SendModule() {
             }
 
             if (!sendIptValue || Number(sendIptValue) <= 0)
-                return showAlert(t('stonks_please_enter_amount_send'), 'warning')
+                return showAlert(t('stonks_please_enter_amount_send'), { type: 'warning' })
 
             if (Number(sendIptValue) > Number(currentSelectInfo.availableAssets))
-                return showAlert(t('stonks_insufficient_balance'), 'warning')
+                return showAlert(t('stonks_insufficient_balance'), { type: 'warning' })
 
             if (sendIptValue - networkTransactionFee < 0) {
-                return showAlert(t('stonks_error_insufficient_reserve'), 'warning')
+                return showAlert(t('stonks_error_insufficient_reserve'), { type: 'warning' })
             }
             const coin =
                 currentSelectInfo.symbol === 'USDT'
@@ -242,7 +262,7 @@ export default function SendModule() {
                 className={`bg-[--bg-color]`}
                 options={chainList}
                 imageSize={24}
-                isChain={true}
+                itemElement="chainDefault"
                 style={{ width: SCREEN_WIDTH - 32 }}
                 defaultSelectedKey="nowPrice"
                 onSelect={(key, opction) => {
@@ -315,7 +335,7 @@ export default function SendModule() {
                     className={`bg-[--bg-color]`}
                     options={coinList}
                     imageSize={24}
-                    isChain={true}
+                    itemElement="chainAsset"
                     style={{ width: SCREEN_WIDTH - 32 }}
                     defaultSelectedKey="nowPrice"
                     onSelect={(key, opction) => {
@@ -333,11 +353,7 @@ export default function SendModule() {
                             {/* {Number(currentSelectInfo.availableAssets).toLocaleString()} */}
                             0.0
                         </Text>
-                        <TouchableOpacity
-                            onPress={() => {
-                                // handleMaxAmount()
-                            }}
-                        >
+                        <TouchableOpacity onPress={() => handleMaxAmount()}>
                             <Text className="text-[--sys-tertiary-tertiary-500] text-[14px]">
                                 {t('commonall_enterfield_btn_max')}
                             </Text>

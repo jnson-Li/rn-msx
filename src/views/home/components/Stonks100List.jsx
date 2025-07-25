@@ -201,7 +201,7 @@ const Stonks100List = ({ classPosition }) => {
                     placement={classPosition}
                     className="bg-[--bg-color]"
                     options={items}
-                    defaultSelectedKey="nowPrice"
+                    defaultSelectedKey={tagsLabel.key}
                     onSelect={(key, opction) => {
                         setTagsLabel(opction)
                         setTags(key)

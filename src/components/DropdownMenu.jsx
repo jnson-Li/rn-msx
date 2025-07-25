@@ -34,12 +34,13 @@
  * />
  */
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Menu, MenuItem, MenuItemLabel } from '@/components/ui/menu'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 import { View, Text } from 'react-native'
 import { Image } from 'expo-image'
+import { HStack, VStack } from '@/components/ui'
 
 export default function DropdownMenu({
     trigger,
@@ -51,7 +52,7 @@ export default function DropdownMenu({
     imageSize,
     style = { borderWidth: 0 },
     className,
-    isChain,
+    itemElement = 'Text',
     highlightColor = '', // 可自定义高亮色
     ...rest
 }) {
@@ -65,6 +66,11 @@ export default function DropdownMenu({
         const selectedOption = options.find((item) => item.key === key)
         onSelect && onSelect(key, selectedOption)
     }
+    useEffect(() => {
+        if (defaultSelectedKey) {
+            setSelectedKey(defaultSelectedKey)
+        }
+    }, [defaultSelectedKey])
 
     return (
         <Menu
@@ -99,13 +105,14 @@ export default function DropdownMenu({
                     className={`${item.className} min-w-0 justify-start`}
                     textValue={item.label}
                 >
-                    {!isChain ? (
+                    {itemElement === 'text' && (
                         <MenuItemLabel
                             style={{ color: jsTheme[theme].colorText, ...item.labelStyle }}
                         >
                             {item.label}
                         </MenuItemLabel>
-                    ) : (
+                    )}
+                    {itemElement === 'chainDefault' && (
                         <View className={`flex-row gap-1 items-center justify-start`}>
                             <Image
                                 source={item.label}
@@ -118,6 +125,30 @@ export default function DropdownMenu({
                             />
                             <Text className="text-[--color-text] text-[12px]">{item.key}</Text>
                         </View>
+                    )}
+                    {itemElement === 'chainAsset' && (
+                        <HStack className="items-center justify-between w-full h-11">
+                            <View className={`flex-row gap-1 items-center justify-start`}>
+                                <Image
+                                    source={item.label}
+                                    style={{
+                                        width: imageSize,
+                                        height: imageSize,
+                                        borderRadius: 16,
+                                    }}
+                                    contentFit="contain"
+                                />
+                                <Text className="text-[--color-text] text-[12px]">{item.key}</Text>
+                            </View>
+                            <VStack className="items-end justify-center gap-4">
+                                <Text className="text-[--color-text] text-[12px]">
+                                    {item.balance}
+                                </Text>
+                                <Text className="text-[--color-text]  text-[12px]">
+                                    $ {item.price}
+                                </Text>
+                            </VStack>
+                        </HStack>
                     )}
                 </MenuItem>
             ))}

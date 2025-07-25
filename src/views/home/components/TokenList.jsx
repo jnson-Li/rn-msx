@@ -116,7 +116,7 @@ const TokenList = (props) => {
         setDataLoading(true)
         getTokenList({ chain: chainId, page: 1, type: activeTab })
             .then((res) => {
-                // console.log('getTokenList', res)
+                console.log('getTokenList', res.data[5])
                 if (res.data && res.data.length > 0) {
                     dispatch(setTokenListStore(res.data))
                 } else {
@@ -238,7 +238,7 @@ const TokenList = (props) => {
                         placement="bottom left"
                         className="bg-[--bg-color]"
                         options={classifyList}
-                        defaultSelectedKey="nowPrice"
+                        defaultSelectedKey={currentClassify.key}
                         onSelect={(key, opction) => {
                             setCurrentClassify(opction)
                             setActiveTab(opction.key)
@@ -272,8 +272,8 @@ const TokenList = (props) => {
                     className="bg-[--bg-color]"
                     options={chainList}
                     imageSize={16}
-                    isChain={true}
-                    defaultSelectedKey="nowPrice"
+                    itemElement="chainDefault"
+                    defaultSelectedKey={currentChain.key}
                     onSelect={(key, opction) => {
                         setCurrentChain(opction)
                         dispatch(setChainId(opction.ChainId))

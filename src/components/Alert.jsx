@@ -118,7 +118,6 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
     const fadeAnim = new Animated.Value(0)
     const { width } = Dimensions.get('window')
     const theme = useSelector((state) => state.user.theme)
-    console.log(type)
     const alertColors = {
         info: '#3498db',
         success: '#2ecc71',
@@ -180,7 +179,7 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
                 },
             ]}
         >
-            <View className="flex-row flex-1 gap-2 items-center">
+            <View className="flex-row items-center flex-1 gap-2">
                 {iconMap[type]}
                 <Text style={{ color: theme == 'light' ? '#fff' : '#000' }}>{message}</Text>
             </View>

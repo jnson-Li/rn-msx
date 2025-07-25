@@ -1,4 +1,9 @@
-import { useEffect } from 'react'
+import { Buffer } from 'buffer'
+global.Buffer = Buffer
+if (typeof global.process === 'undefined') {
+    global.process = require('process')
+}
+global.process.browser = true
 import SplashScreenPage from '@/views/globalpage/splash-screen'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import RootRouter from '@/navigation'
@@ -9,7 +14,6 @@ import './global.css'
 import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 import '@/utils/easUpdate.js'
-// import Layout from '@/layout'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 export default function App() {
     return (

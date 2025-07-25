@@ -18,7 +18,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
-import { queryUsStocksList } from '@/api/us-trade'
+import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import TokenList from '@/views/home/components/TokenList'
 import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
@@ -32,7 +32,7 @@ import { getDepositAddress } from '@/api/us-trade.js'
 import { Spinner } from '@/components/ui/spinner'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
+import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
 import ReceiveCommon from './components/ReceiveCommon'
 import ReceiveQuick from './components/ReceiveQuick'
 import SendModule from './components/SendModule'
@@ -40,18 +40,13 @@ import SendModule from './components/SendModule'
 export default function HomePage() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
-    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
+    const { myAcctPosList, currentAmount } = useSelector((state) => state.home)
 
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
-    const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
-    const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
-    const [tokenList, setTokenList] = useState([])
-    const [stonksList, setStonksList] = useState([])
-    const [stonksListLoading, setTonksListLoading] = useState(false)
-    const [tokenListLoading, setTokenListLoading] = useState(false)
+    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [copiedText, setCopiedText] = useState('STONKS100')
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
 
@@ -65,10 +60,9 @@ export default function HomePage() {
     const handlePressclose = () => {
         bottomCardRef.current?.close()
     }
-
+    // console.log('[ currentAmount ] >', currentAmount)
     useEffect(() => {
-        // console.log('HomePage', SCREEN_HEIGHT)
-
+        getStockMyAcctPos()
         getData()
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
@@ -76,12 +70,6 @@ export default function HomePage() {
         //         console.log('Storage Contents:', stores)
         //     })
         // })
-        return () => {
-            if (bottomCardRef.current) {
-                bottomCardRef.current.close()
-                bottomCardRef.current = null
-            }
-        }
     }, [])
 
     useEffect(() => {
@@ -96,10 +84,29 @@ export default function HomePage() {
                     sol_address: res.data.sol_address,
                 })
             } else {
-                showAlert(res.extra.msg, error)
+                showAlert(res.extra.msg, { type: 'error' })
             }
         } catch (error) {
             // message.error('获取地址失败，请稍后重试')
+        }
+    }
+
+    const getStockMyAcctPos = async () => {
+        const res = await stockMyAcctPos({
+            symbol: '',
+            userId: 1,
+        })
+        console.log('[ 我的持仓首页 ] >', res.data.items)
+
+        if (res.extra.code == 0) {
+            dispatch(setMyAcctPosList(res.data.items))
+            dispatch(
+                setCurrentAmount({
+                    nowAmtTotal: res.data.nowAmtTotal,
+                    pnlRate: res.data.pnlRate,
+                    pnlTotal: res.data.pnlTotal,
+                }),
+            )
         }
     }
     const getData = () => {
@@ -140,10 +147,48 @@ export default function HomePage() {
                 </TouchableOpacity>
             </HStack>
             <HStack className="w-full my-2">
-                <Text className="text-[--color-text] text-[32px] font-semibold">$7,158.661451</Text>
+                <Text className="text-[--color-text] text-[32px] font-semibold">
+                    {'$' + (myAcctPosList[0]?.balance || currentAmount?.nowAmtTotal || 0)}
+                </Text>
             </HStack>
             <HStack className="w-full gap-2 mt-2">
-                <Text className="text-[#3B8356] text-[14px]">+$3,998.01(+126.50%)</Text>
+                <HStack className="items-center gap-1">
+                    {isAuthenticated ? (
+                        <>
+                            <Text className="text-[--color-text-weak]">$0</Text>
+                            <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">(0%)</Text>
+                        </>
+                    ) : (
+                        <>
+                            <Text
+                                className={`${
+                                    Number(currentAmount?.pnlTotal) < 0
+                                        ? 'text-[--color-text-down]'
+                                        : Number(currentAmount?.pnlTotal) > 0
+                                          ? 'text-[--color-text-up]'
+                                          : 'text-[--color-text-weak]'
+                                }`}
+                            >
+                                {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                    : Number(currentAmount?.pnlTotal) > 0
+                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                      : '$' + Number(currentAmount?.pnlTotal)}
+                            </Text>
+                            <Text
+                                className={`ml-[4px] mr-[8px] ${
+                                    Number(currentAmount?.pnlRate) < 0
+                                        ? 'text-[--color-text-down]'
+                                        : Number(currentAmount?.pnlRate) > 0
+                                          ? 'text-[--color-text-up]'
+                                          : 'text-[--color-text-weak]'
+                                }`}
+                            >
+                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                            </Text>
+                        </>
+                    )}
+                </HStack>
                 <Text className="text-[--color-text] text-[14px]">24H</Text>
             </HStack>
             {/* 中间图标 */}

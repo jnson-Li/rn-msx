@@ -10,9 +10,6 @@ console.log('apiUrl', apiUrl)
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 })
 // 请求拦截器
 service.interceptors.request.use(

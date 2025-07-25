@@ -14,6 +14,7 @@ export const AlertProvider = ({ children }) => {
     const hideAlert = () => {
         setAlert(null)
     }
+    console.log('alert信息', alert)
 
     return (
         <AlertContext.Provider value={{ showAlert, hideAlert }}>
