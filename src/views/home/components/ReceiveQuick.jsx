@@ -1,5 +1,3 @@
-import { Buffer } from 'buffer'
-global.Buffer = Buffer
 import {
     Text,
     View,
@@ -11,16 +9,16 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
-// import { PublicKey } from '@solana/web3.js'
-// import {
-//     getAssociatedTokenAddress,
-//     createTransferInstruction,
-//     getAccount,
-//     createAssociatedTokenAccountInstruction,
-//     transfer,
-//     getOrCreateAssociatedTokenAccount,
-//     createAssociatedTokenAccount,
-// } from '@solana/spl-token'
+import { PublicKey } from '@solana/web3.js'
+import {
+    getAssociatedTokenAddress,
+    createTransferInstruction,
+    getAccount,
+    createAssociatedTokenAccountInstruction,
+    transfer,
+    getOrCreateAssociatedTokenAccount,
+    createAssociatedTokenAccount,
+} from '@solana/spl-token'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
@@ -67,7 +65,7 @@ export default function ReceiveQuick() {
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
     const [sendModule, setSendModule] = useState(false)
     const [amount, setAmount] = useState('')
-
+    console.log('lllllll', Buffer.from('hello').toString('base64')) // 应输出 "aGVsbG8="
     const sendTransactionSOL = async () => {
         // addressConfigInfo.evm_address
         let mint
