@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useCallback, useRef } from 'react'
+import React, { useState, useEffect, forwardRef, useCallback, useRef, use } from 'react'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
@@ -7,7 +7,8 @@ import { Input, InputField } from '@/components/ui'
 import { Text } from 'react-native'
 import { getStockContractProducts } from '@/api/contract.js'
 import { useDispatch, useSelector } from 'react-redux'
-import { setContractListStore, setCurrentContract } from '@/store/slices/contractslices.js'
+import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
+import { useIsFocused } from '@react-navigation/native'
 import useDebounce from '@/hooks/useDebounce.js'
 
 const ContractDialog = forwardRef((props, ref) => {
@@ -17,6 +18,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const [searchContract, setSearchContract] = useState('')
     const [selectContractType, setSelectContractType] = useState(contractSelected || 0)
     const dispatch = useDispatch()
+    const isFocused = useIsFocused()
     const fetchData = async (searchText = '') => {
         try {
             let params = {
@@ -45,20 +47,10 @@ const ContractDialog = forwardRef((props, ref) => {
     const debouncedFetchData = useDebounce(fetchData, 300)
 
     useEffect(() => {
+        if (!isFocused) return
         fetchData()
-    }, [])
-
-    const handleBottomChanges = useCallback((visible) => {
-        if (visible) {
-            fetchData()
-        }
-    }, [])
-
-    useEffect(() => {
-        if (contractSelected !== selectContractType) {
-            setSelectContractType(contractSelected)
-        }
-    }, [contractSelected])
+        setSelectContractType(contractSelected)
+    }, [isFocused, contractSelected])
 
     useEffect(() => {
         debouncedFetchData(searchContract)
@@ -71,7 +63,7 @@ const ContractDialog = forwardRef((props, ref) => {
     }, [selectContractType, contractList])
 
     return (
-        <BottomCard ref={ref} snapPoints={['90%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={ref} snapPoints={['90%']}>
             <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                 <SettingRow
                     leftContent={{
@@ -121,6 +113,7 @@ const ContractDialog = forwardRef((props, ref) => {
                                 key={index.toString()}
                                 onPress={() => {
                                     setSelectContractType(index)
+                                    dispatch(setContractSelected(index))
                                     ref.current?.close()
                                 }}
                                 className={`py-2.5 px-2 bg-[${index === selectContractType ? '--color-background-primary50' : ''}] ${index === selectContractType ? 'rounded-[8px]' : ''}`}

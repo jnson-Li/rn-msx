@@ -6,40 +6,34 @@ import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
 import Stonk100About from '@/views/contract/components/Stonk100About'
 import Icon from '@/components/Icon'
 import { useSelector } from 'react-redux'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, use } from 'react'
 import navigation from '@/navigation/navigation'
 import Tooltip from '@/components/Tooltip'
 import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
+import { useToast } from '@/hooks/useToast'
 export default function ContractDetails({ route }) {
-    const currentContract = route.params.currentContract
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const bottomCardRef = useRef(null)
-    const [isCollection, setIsCollection] = useState(currentContract?.is_favorite)
+    const toast = useToast()
+    const [isCollection, setIsCollection] = useState(false)
 
     const handleTradePress = () => {
         navigation.goBack()
     }
 
     useEffect(() => {
-        setIsCollection(currentContract?.is_favorite)
-    }, [currentContract])
+        setIsCollection(currentContract?.is_favorite == 0 ? false : true)
+    }, [currentContract?.is_favorite])
 
     const handleAddFavoriteOrCancel = () => {
-        // console.log(
-        //     'isCollection',
-        //     isCollection,
-        //     currentContract?.symbol.replace('.M-USD', ''),
-        //     currentContract,
-        //     route,
-        // )
-
         if (isCollection) {
             favoriteDelete({
                 symbol: currentContract?.symbol.replace('.M-USD', ''),
                 type: 2,
             }).then((res) => {
                 toast.show({
-                    message: '取消地址',
+                    message: '取消收藏',
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -51,16 +45,20 @@ export default function ContractDetails({ route }) {
             favoriteAdd({
                 symbol: currentContract?.symbol.replace('.M-USD', ''),
                 type: 2,
-            }).then((res) => {
-                toast.show({
-                    message: '添加收藏地址',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                setIsCollection(true)
             })
+                .then((res) => {
+                    toast.show({
+                        message: '添加收藏地址',
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    setIsCollection(true)
+                })
+                .catch((error) => {
+                    console.log('error', error)
+                })
         }
     }
     return (
@@ -68,8 +66,11 @@ export default function ContractDetails({ route }) {
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <HStack className="items-center w-full px-4 pt-4 pb-4">
                     <Pressable className="pr-2 font-bold" onPress={handleTradePress}>
-                        {/* <Icon size={24} color="--color-text" icon="&#xe623;" /> */}
-                        <Text className="iconfont text-[--color-text] text-[24px] font-[800]">
+                        {/* <Icon size={24} color="--color-text" icon="&#xe672;" /> */}
+                        <Text
+                            style={{ fontFamily: 'iconfont' }}
+                            className="iconfont text-[--color-text] text-[24px]"
+                        >
                             &#xe672;
                         </Text>
                     </Pressable>
