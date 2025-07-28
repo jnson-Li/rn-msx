@@ -120,83 +120,9 @@ export default function AccontPage() {
                 </View>
 
                 {/* STONKS100 Tab 内容 */}
-                <VStack px={4} mb={2} space={2} style={{ flex: 1 }}>
-                    <View className="bg-[--color-background-primary50] px-4 py-3 rounded-xl">
-                        <View>
-                            <HStack className="items-center justify-between pt-[10px]">
-                                <Text className="text-[--color-text-subtle] text-[12px]">
-                                    {t('account_stonks100_balance')}
-                                </Text>
-                                <Pressable
-                                    onPress={() => console.log('account_stonks100_viewdetail')}
-                                >
-                                    <HStack className="items-center space-x-1">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {t('account_stonks100_viewdetail')}
-                                        </Text>
-                                        <Ionicons name="chevron-down" size={14} color="#999" />
-                                    </HStack>
-                                </Pressable>
-                            </HStack>
-                        </View>
-                        <HStack className="w-full justify-between items-start mt-2">
-                            <VStack>
-                                <Text className="text-[--color-text] text-[30px] font-bold pt-[10px]">
-                                    $2819.28
-                                </Text>
-                                <HStack className="gap-2 mt-2">
-                                    <Text className="text-[#3B8356] text-[14px]">
-                                        +$29.22 (2.19%)
-                                    </Text>
-                                    <Text className="text-[--color-text] text-[14px]">(24H)</Text>
-                                </HStack>
-                            </VStack>
-                            <HStack space={4} className="items-center mt-4">
-                                <VStack className="items-center justify-center">
-                                    <Pressable
-                                        className="w-[36px] h-[36px] mb-2 items-center justify-center rounded-full bg-[--color-background-primary100]"
-                                        onPress={() => navigation.navigate('ReceivePage')}
-                                    >
-                                        <Icon
-                                            size={25}
-                                            className="text-[--color-text]"
-                                            icon="&#xe666;"
-                                        />
-                                    </Pressable>
-                                    <Text className="text-[--color-text] text-[12px]">
-                                        {t('account_receive')}
-                                    </Text>
-                                </VStack>
-                                <VStack className="items-center justify-center ml-6">
-                                    <Pressable
-                                        className="w-[36px] h-[36px] mb-2 items-center justify-center rounded-full bg-[--color-background-primary100]"
-                                        onPress={() => navigation.navigate('SendPage')}
-                                    >
-                                        <Icon
-                                            size={25}
-                                            className="text-[--color-text]"
-                                            icon="&#xe611;"
-                                        />
-                                    </Pressable>
-                                    <Text className="text-[--color-text] text-[12px]">
-                                        {t('account_send')}
-                                    </Text>
-                                </VStack>
-                            </HStack>
-                        </HStack>
-                    </View>
-                    <TopTabs
-                        className="mt-6 border-b border-gray-200"
-                        tabs={[t('STONKS100'), t('account_stonks100_favorite'), t('account_stonks100_dividend')]}
-                    >
-                        <View style={{ flex: 1 }}>
-                            <TokenHoldingList data={tokenHoldingList} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <TradeHistory />
-                        </View>
-                    </TopTabs>
-                </VStack>
+                <View style={{ flex: 1 }}>
+                    <Text>STONKS100</Text>
+                </View>
             </TopTabs>
         </SafeAreaView>
     )

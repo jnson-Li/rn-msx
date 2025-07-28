@@ -3358,5 +3358,10 @@
     "stonks_contract_asset_overview": "合約資產總覽",
     "stonks_add_to_favorites": "添加收藏",
 
-    "stonks_margin_balance": "保證金餘額"
+    "stonks_margin_balance": "保證金餘額",
+    "trade_stonks_balance": "美股帳戶餘額",
+    "trade_stonks_viewdetail": "帳戶詳情",
+    "trade_stonks_favorite": "收藏",
+    "trade_stonks_dividend": "股息"
+
 }

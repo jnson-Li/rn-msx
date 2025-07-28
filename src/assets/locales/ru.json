@@ -3358,5 +3358,9 @@
     "stonks_contract_asset_overview": "Обзор контрактных активов",
     "stonks_add_to_favorites": "Добавить в избранное",
 
-    "stonks_margin_balance": "Баланс маржи"
+    "stonks_margin_balance": "Баланс маржи",
+    "trade_stonks_balance": "Баланс счёта акций США",
+    "trade_stonks_viewdetail": "Детали счёта",
+    "trade_stonks_favorite": "Избранное",
+    "trade_stonks_dividend": "Дивиденды"
 }

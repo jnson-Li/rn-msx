@@ -3358,5 +3358,9 @@
     "stonks_contract_asset_overview": "契約資産一覧",
     "stonks_add_to_favorites": "お気に入りに追加",
 
-    "stonks_margin_balance": "証拠金残高"
+    "stonks_margin_balance": "証拠金残高",
+    "trade_stonks_balance": "米国株口座残高",
+    "trade_stonks_viewdetail": "口座詳細",
+    "trade_stonks_favorite": "お気に入り",
+    "trade_stonks_dividend": "配当"
 }

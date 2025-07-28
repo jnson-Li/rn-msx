@@ -3357,5 +3357,9 @@
     "stonks_contract_asset_overview": "Contract Asset Overview",
     "stonks_add_to_favorites": "Agregar a favoritos",
 
-    "stonks_margin_balance": "Margin Balance"
+    "stonks_margin_balance": "Margin Balance",
+    "trade_stonks_balance": "Account Balance",
+    "trade_stonks_viewdetail": "Account Details",
+    "trade_stonks_favorite": "Favorites",
+    "trade_stonks_dividend": "Dividends"
 }

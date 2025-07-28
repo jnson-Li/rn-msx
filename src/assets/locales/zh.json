@@ -3357,5 +3357,9 @@
     "stonks_contract_asset_overview": "合约资产总览",
     "stonks_add_to_favorites": "添加收藏",
 
-    "stonks_margin_balance": "保证金余额"
+    "stonks_margin_balance": "保证金余额",
+    "trade_stonks_balance": "美股账户余额",
+    "trade_stonks_viewdetail": "账户详情",
+    "trade_stonks_favorite": "收藏",
+    "trade_stonks_dividend": "分红"
 }
