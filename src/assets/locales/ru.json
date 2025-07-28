@@ -3305,7 +3305,7 @@
     "account_stonks100": "STONKS100",
     "account_investment": "Инвестиции",
     "account_history": "История торгов",
-    "account_balance":"Мой баланс",
+    "account_balance": "Мой баланс",
     "account_stonksbalance": "STONKSКоличество",
     "account_receive": "Получить",
     "account_send": "Отправить",
@@ -3356,6 +3356,7 @@
     "stonks_opening_time": "Время откр.",
     "stonks_closing_time": "Время закр.",
     "stonks_contract_asset_overview": "Обзор контрактных активов",
+    "stonks_add_to_favorites": "Добавить в избранное",
+
     "stonks_margin_balance": "Баланс маржи"
-    
 }

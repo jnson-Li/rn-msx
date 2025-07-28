@@ -19,7 +19,7 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
 import USDT from '@/assets/images/chain-logo/USDT.png'
-import SearchCoinList from '@/components/SearchCoinList'
+// import SearchCoinList from '@/components/SearchCoinList'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 
 const CrossChainBridge = () => {

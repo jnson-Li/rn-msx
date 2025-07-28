@@ -1,4 +1,4 @@
-{   
+{
     "unknown_error": "不明なエラー",
     "system_error": "システムエラー",
     "database_error": "データベースエラー",
@@ -3305,7 +3305,7 @@
     "account_stonks100": "STONKS100",
     "account_investment": "投資",
     "account_history": "取引履歴",
-    "account_balance":"私の残高",
+    "account_balance": "私の残高",
     "account_stonksbalance": "STONKS数量",
     "account_receive": "受け取る",
     "account_send": "送信",
@@ -3356,5 +3356,7 @@
     "stonks_opening_time": "開始時間",
     "stonks_closing_time": "決済時間",
     "stonks_contract_asset_overview": "契約資産一覧",
+    "stonks_add_to_favorites": "お気に入りに追加",
+
     "stonks_margin_balance": "証拠金残高"
 }

@@ -9,7 +9,7 @@ import { useNavigation } from '@react-navigation/core'
 import { Checkbox, CheckboxIndicator, CheckboxLabel, CheckboxIcon } from '@/components/ui/checkbox'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import myStonks from '@/assets/images/chain-logo/iconbg.png'
-
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
@@ -22,6 +22,10 @@ import {
     queryUsStocksList,
     isTrade,
     queryKycStatus,
+    queryUsStocksDetail,
+    favoriteAdd,
+    favoriteDelete,
+    favoriteCheck,
 } from '@/api/us-trade.js'
 import DismissKeyboard from '@/components/DismissKeyboard'
 import USDT from '@/assets/images/chain-logo/USDT.png'
@@ -54,6 +58,7 @@ const Stonks100Details = ({ route }) => {
     const bottomOffset = useSharedValue(0)
     const [ExchangeDistance, setExchangeDistance] = useState(166)
     const [isAuthenticated, setisAuthenticated] = useState(true)
+    const [isLoading, setIsLoading] = useState(false)
 
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
     const [searchValue, setSearchValue] = useState(null) // 搜索的值
@@ -66,15 +71,16 @@ const Stonks100Details = ({ route }) => {
     const [countdown, setCountdown] = useState() // 添加倒计时状态
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
     const [statusKYC, setStatusKYC] = useState('')
-    const [openkycModal, setOpenkycModal] = useState(false)
+    const [isFavorite, setIsFavorite] = useState(detailInfo?.is_favorite || false)
     const { KYCstate } = useSelector((state) => state.home)
+    const [detailInfoNew, setDetailInfoNew] = useState({})
 
     const KYCRef = useRef(null)
     const timerAccectRef = useRef(null) // 定时器引用
     const bottomCardRef = useRef(null)
     const termsOfUsRef = useRef(null)
     // console.log('[ searchValue ] >', searchValue)
-    // console.log('[ detailInfo ] >', detailInfo)
+    console.log('[ detailInfo ] >', detailInfo)
     // console.log('[ usSharesObj ] >', usSharesObj)
     const getSearchValue = (val) => {
         setUsSharesObj(val)
@@ -137,7 +143,7 @@ const Stonks100Details = ({ route }) => {
         if (detailInfo.symbol) {
             const filterData = res.data.data.filter((item) => item.symbol == detailInfo.symbol)
             if (filterData.length > 0) {
-                // console.log('[ getQueryUsStocksList ] >', filterData)
+                console.log('[ getQueryUsStocksList ] >', filterData)
                 setUsSharesObj(filterData[0])
             }
         } else {
@@ -308,6 +314,63 @@ const Stonks100Details = ({ route }) => {
         setBuyLoading(false)
     }
 
+    const handleFollow = async () => {
+        if (!isAuthenticated) {
+            return showAlert(`${t('swaptrade_selecttoken_toast_connect_wallet')}`, {
+                type: 'error',
+            })
+        }
+        if (isLoading) return
+        setIsLoading(true)
+        if (isFavorite && detailInfo.symbol) {
+            setIsFavorite(false)
+
+            const params = {
+                symbol: detailInfo.symbol,
+                type: 1,
+            }
+            const res = await favoriteDelete(params)
+            showAlert(`${t('trade_tutorials_tooltips_remove_from_favorites')}`, { type: 'success' })
+        } else {
+            setIsFavorite(true)
+
+            const params = {
+                symbol: detailInfo.symbol,
+                type: 1,
+            }
+            await favoriteAdd(params)
+            showAlert(t('stonks_add_to_favorites'), { type: 'success' })
+        }
+        getFavoriteCheck()
+        setIsLoading(false)
+    }
+
+    const getStockDetail = async () => {
+        try {
+            const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
+            if (res.code == 0) {
+                setDetailInfo(res.data)
+                getFavoriteCheck()
+            }
+            setBaseTotalSupply(await getBaseTotalSupply(res.data.contract))
+        } catch (error) {
+            console.error('Error fetching stock details:', error)
+        } finally {
+        }
+    }
+
+    const getFavoriteCheck = async () => {
+        let params = {
+            symbol: detailInfo.symbol,
+            type: 1,
+        }
+
+        const res = await favoriteCheck(params)
+        if (res.extra.code == 0) {
+            setIsFavorite(res.data.is_favorite)
+        }
+    }
+
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
             symbol: '',
@@ -368,9 +431,15 @@ const Stonks100Details = ({ route }) => {
                     <View className="w-full px-4">
                         <HStack className="items-center justify-between mb-4">
                             <HStack className="items-center justify-between gap-1">
-                                <View className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid">
-                                    <Icon size={18} color="--color-text" icon="&#xe603;" />
-                                </View>
+                                <TouchableOpacity
+                                    onPress={() => handleFollow()}
+                                    className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid"
+                                >
+                                    <FavoriteIcon
+                                        borderColor={isFavorite ? '#FEAE2B' : '#afafaf'}
+                                        fillColor={isFavorite ? '#FEAE2B' : '#fff'}
+                                    />
+                                </TouchableOpacity>
                                 {detailInfo.name && detailInfo.symbol ? (
                                     <VStack className="items-start gap-2">
                                         <View className="flex-row items-center">

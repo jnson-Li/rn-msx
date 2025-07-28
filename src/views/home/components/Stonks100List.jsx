@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react'
+import React, { useMemo, useEffect, useState } from 'react'
 import {
     Text,
     View,
@@ -8,6 +8,9 @@ import {
     FlatList,
     Dimensions,
 } from 'react-native'
+import { throttle } from 'lodash-es'
+import { Image } from 'expo-image'
+
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
@@ -21,10 +24,9 @@ import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/homeslices'
 const ITEM_HEIGHT = 80
-import useThrottle from '../../../hooks/useThrottle'
 import DropdownMenu from '@/components/DropdownMenu'
 import { getStockContractProducts } from '@/api/us-contact.js'
-
+const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const Stonks100List = ({ classPosition }) => {
     const dispatch = useDispatch()
 
@@ -41,62 +43,50 @@ const Stonks100List = ({ classPosition }) => {
         {
             key: 'ALL',
             label: t('commonall_column_tab_all'),
-            onClick: () => handleSelect('', t('commonall_column_tab_all')),
         },
         {
             key: 'ETF',
             label: t('stonks_us_tag_etf'),
-            onClick: () => handleSelect('ETF', t('stonks_us_tag_etf')),
         },
         {
             key: 'CCS',
             label: t('stonks_us_tag_ccs'),
-            onClick: () => handleSelect('CCS', t('stonks_us_tag_ccs')),
         },
         {
             key: 'Pharmaceuticals',
             label: t('stonks_us_tag_pharmaceuticals'),
-            onClick: () => handleSelect('Pharmaceuticals', t('stonks_us_tag_pharmaceuticals')),
         },
         {
             key: 'Semiconductors',
             label: t('stonks_us_tag_semiconductors'),
-            onClick: () => handleSelect('Semiconductors', t('stonks_us_tag_semiconductors')),
         },
         {
             key: 'Crypto',
             label: t('stonks_us_tag_crypto'),
-            onClick: () => handleSelect('Crypto', t('stonks_us_tag_crypto')),
         },
         {
             key: 'Consumer',
             label: t('stonks_us_tag_consumer'),
-            onClick: () => handleSelect('Consumer', t('stonks_us_tag_consumer')),
         },
         {
             key: 'Gaming',
             label: t('stonks_us_tag_gaming'),
-            onClick: () => handleSelect('Gaming', t('stonks_us_tag_gaming')),
         },
         {
             key: 'Technology',
             label: t('stonks_us_tag_technology'),
-            onClick: () => handleSelect('Technology', t('stonks_us_tag_technology')),
         },
         {
             key: 'Energy',
             label: t('stonks_us_tag_energy'),
-            onClick: () => handleSelect('Energy', t('stonks_us_tag_energy')),
         },
         {
             key: 'Aviation',
             label: t('stonks_us_tag_aviation'),
-            onClick: () => handleSelect('Aviation', t('stonks_us_tag_aviation')),
         },
         {
             key: 'Finance',
             label: t('stonks_us_tag_finance'),
-            onClick: () => handleSelect('Finance', t('stonks_us_tag_finance')),
         },
     ]
     const [tagsLabel, setTagsLabel] = useState(items[0])
@@ -109,34 +99,50 @@ const Stonks100List = ({ classPosition }) => {
     useEffect(() => {
         if (searchValue !== '' || tags !== '' || styleStatusBar !== '') {
             getData(false)
-            console.log('[ 333 ] >', 333)
+        }
+        return () => {
+            loadMoreThrottled.cancel()
         }
     }, [searchValue, tags, styleStatusBar])
+    console.log('[ styleStatusBar ] >', styleStatusBar)
+    console.log('[ tags ] >', tags)
+    console.log('[ stonksListLoading ] >', stonksListLoading)
+    console.log('[ loadMoreLoading ] >', loadMoreLoading)
 
-    const getData = useThrottle((isRefresh) => {
-        if (stonksListLoading || loadMoreLoading) return
+    const loadMoreThrottled = useMemo(
+        () =>
+            throttle(
+                () => {
+                    if (loadMoreLoading) return
+                    setLoadMoreLoading(true)
+                    getData(true)
+                },
+                3000,
+                { leading: true },
+            ), // 禁用首次立即执行
+        [loadMoreLoading],
+    )
+    const getData = (isRefresh) => {
         const nextPage = page + 1
-        if (isRefresh) {
-            setLoadMoreLoading(true)
-            console.log('[ 111 ] >', page)
-        } else {
+        if (!isRefresh) {
+            if (stonksListLoading) return
             setTonksListLoading(true)
-            console.log('[444] >', page)
+            console.log('[第一] >', page)
         }
         queryUsStocksList({
             page: isRefresh ? nextPage : 1,
             pageSize: 20,
-            rank: styleStatusBar,
+            rank: styleStatusBar == 'defauil' ? '' : styleStatusBar,
             tags: tags || '',
             search: searchValue,
         })
             .then((res) => {
-                console.log('[ res ] >', res)
+                console.log('[ queryUsStocksList ] >', res.data.data[1])
 
                 if (res.data.data.length && res.data.data.length > 0) {
                     if (!isRefresh) {
                         dispatch(setStonk100ListStore(res.data.data))
-                        setPage(nextPage)
+                        setPage(page + 1)
                     } else {
                         dispatch(setStonk100ListStore([...stonkList, ...res.data.data]))
                     }
@@ -151,7 +157,7 @@ const Stonks100List = ({ classPosition }) => {
                 setRefreshing(false)
                 setLoadMoreLoading(false)
             })
-    }, 3000)
+    }
 
     // const loadMore = useThrottle(() => {
     //     if (!loadMoreLoading) {
@@ -177,6 +183,7 @@ const Stonks100List = ({ classPosition }) => {
 
     const refreshData = () => {
         console.log('[ 222 ] >', 222)
+        setPage(1)
         setRefreshing(true)
         getData(false)
     }
@@ -202,6 +209,7 @@ const Stonks100List = ({ classPosition }) => {
                     className="bg-[--bg-color]"
                     options={items}
                     defaultSelectedKey={tagsLabel.key}
+                    itemElement="text"
                     onSelect={(key, opction) => {
                         setTagsLabel(opction)
                         setTags(key)
@@ -214,7 +222,9 @@ const Stonks100List = ({ classPosition }) => {
                     }}
                 >
                     <HStack className="items-center gap-1">
-                        <Text className="text-[--color-text-weak] text-[14px]">价格/涨跌幅</Text>
+                        <Text className="text-[--color-text-weak] text-[14px]">
+                            {t('swaptrade_market_price_24hchange')}
+                        </Text>
                         <SortIcon themeType={styleStatusBar} />
                     </HStack>
                 </TouchableOpacity>
@@ -258,7 +268,18 @@ const Stonks100List = ({ classPosition }) => {
                                 navigation.push('Stonks100Details', item)
                             }}
                         >
-                            <View className="flex-row items-center justify-between w-1/2 ">
+                            <View className="flex-row items-center w-1/2 gap-1 ">
+                                <Image
+                                    source={item.icon}
+                                    style={{
+                                        width: 32,
+                                        height: 32,
+                                        borderRadius: 16,
+                                    }}
+                                    contentFit="contain"
+                                    transition={1000}
+                                    cachePolicy={envImg == 'development' ? 'none' : 'disk'}
+                                />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
                                         {item.symbol + '.D'}
@@ -303,7 +324,7 @@ const Stonks100List = ({ classPosition }) => {
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={15}
                     refreshing={refreshing}
-                    onEndReached={() => getData(true)}
+                    onEndReached={() => loadMoreThrottled()}
                     onEndReachedThreshold={1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,

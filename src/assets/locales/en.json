@@ -1,4 +1,4 @@
-{   
+{
     "unknown_error": "Unknown error",
     "system_error": "System error",
     "database_error": "Database error",
@@ -3304,7 +3304,7 @@
     "account_stonks100": "STONKS100",
     "account_investment": "Investment",
     "account_history": "History",
-    "account_balance":"My Balance",
+    "account_balance": "My Balance",
     "account_stonksbalance": "STONKS Amount",
     "account_receive": "Receive",
     "account_send": "Send",
@@ -3355,5 +3355,7 @@
     "stonks_opening_time": "Open.Time",
     "stonks_closing_time": "Close.Time",
     "stonks_contract_asset_overview": "Contract Asset Overview",
+    "stonks_add_to_favorites": "Agregar a favoritos",
+
     "stonks_margin_balance": "Margin Balance"
 }

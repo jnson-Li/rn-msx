@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 
 const useSortType = () => {
-    const styleTypes = ['default', 'asc', 'desc']
+    const styleTypes = ['defauil', 'asc', 'desc']
     const [styleStatusBar, setStyleStatusBar] = useState(styleTypes[0])
 
     const changeStyleStatusBar = () => {

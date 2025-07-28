@@ -25,7 +25,7 @@ import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
-import SearchCoinList from '@/components/SearchCoinList'
+import SearchStonksList from './components/SearchStonksList'
 import Stonks100List from '@/views/home/components/Stonks100List'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
@@ -36,11 +36,21 @@ import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/stor
 import ReceiveCommon from './components/ReceiveCommon'
 import ReceiveQuick from './components/ReceiveQuick'
 import SendModule from './components/SendModule'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetItem,
+    ActionsheetItemText,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
 
 export default function HomePage() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { myAcctPosList, currentAmount } = useSelector((state) => state.home)
+    const { stonkList } = useSelector((state) => state.home)
 
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
@@ -49,7 +59,8 @@ export default function HomePage() {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [copiedText, setCopiedText] = useState('STONKS100')
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
-
+    const [showActionsheet, setShowActionsheet] = useState(false)
+    const handleClose = () => setShowActionsheet(false)
     const [sendModule, setSendModule] = useState(false)
     const bottomCardRef = useRef(null)
     const receiveModuleRef = useRef(null)
@@ -63,7 +74,9 @@ export default function HomePage() {
     // console.log('[ currentAmount ] >', currentAmount)
     useEffect(() => {
         getStockMyAcctPos()
-        getData()
+        if (stonkList.length === 0) {
+            getData()
+        }
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
@@ -112,7 +125,7 @@ export default function HomePage() {
     const getData = () => {
         queryUsStocksList({ page: 1, pageSize: 10 })
             .then((res) => {
-                // console.log('Stonks100List', res.data.data)
+                console.log('Stonks100Listhome', res.data.data)
                 dispatch(setStonk100ListStore(res.data.data))
             })
             .catch((err) => {
@@ -234,9 +247,9 @@ export default function HomePage() {
             </HStack>
             <View className="relative flex-1">
                 <TouchableOpacity
-                    className="absolute right-0 z-10 top-3"
+                    className="absolute right-0 z-10 w-10 h-10 rounded-full top-3"
                     onPress={() => {
-                        handlePressOpen()
+                        setShowActionsheet(true)
                     }}
                 >
                     <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
@@ -291,9 +304,31 @@ export default function HomePage() {
                     </HStack>
                     <Separator />
 
-                    <SearchCoinList />
+                    <SearchStonksList />
                 </View>
             </BottomCard>
+            <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[#fff]">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text]" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="items-center justify-between w-full px-4">
+                            <Text className="text-[--color-text] text-[16px] font-[500]">
+                                搜索币种名称、合约地址
+                            </Text>
+                            <TouchableOpacity onPress={() => handlePressclose()}>
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                            </TouchableOpacity>
+                        </HStack>
+                        <Separator />
+
+                        <SearchStonksList navigation={navigation} />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
+
             <BottomCard ref={receiveModuleRef} snapPoints={['80%']}>
                 <View className="w-full">
                     <HStack className="items-center justify-between w-full px-4">

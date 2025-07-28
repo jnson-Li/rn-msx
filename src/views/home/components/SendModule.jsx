@@ -370,7 +370,7 @@ export default function SendModule() {
             </VStack>
             {networkTransactionFee !== -1 ? (
                 <View className="flex-row justify-between text-[--color-text-subtle] text-[12px] mt-[14px]">
-                    <Text className="flex-row gap-[5px]">
+                    <Text className="flex-row gap-[5px] w-5/12">
                         {t('stonks_transaction_estimated_amount')}
                         <Text className="text-[--color-text]">
                             {sendIptValue &&

@@ -1,4 +1,4 @@
-{    
+{
     "unknown_error": "未知錯誤",
     "system_error": "系統錯誤",
     "database_error": "資料庫錯誤",
@@ -3305,7 +3305,7 @@
     "account_stonks100": "STONKS100",
     "account_investment": "投資",
     "account_history": "交易紀錄",
-    "account_balance":"我的餘額",
+    "account_balance": "我的餘額",
     "account_stonksbalance": "STONKS數量",
     "account_receive": "接收",
     "account_send": "發送",
@@ -3356,5 +3356,7 @@
     "stonks_opening_time": "開倉時間",
     "stonks_closing_time": "平倉時間",
     "stonks_contract_asset_overview": "合約資產總覽",
+    "stonks_add_to_favorites": "添加收藏",
+
     "stonks_margin_balance": "保證金餘額"
 }

@@ -65,7 +65,6 @@ export default function ReceiveQuick() {
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
     const [sendModule, setSendModule] = useState(false)
     const [amount, setAmount] = useState('')
-    console.log('lllllll', Buffer.from('hello').toString('base64')) // 应输出 "aGVsbG8="
     const sendTransactionSOL = async () => {
         // addressConfigInfo.evm_address
         let mint

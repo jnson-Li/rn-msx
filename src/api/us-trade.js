@@ -6,8 +6,8 @@ export const queryUsStocksList = (data) => {
     delete params.page
     delete params.pageSize
 
-    let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}`
-    // let url = `/api/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
+    // let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}`
+    let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
     console.log('[ url ] >', url)
     return service({
         url: url,
@@ -117,6 +117,34 @@ export const isTrade = () => {
 export const stockhomeKline = (data) => {
     return service({
         url: `/api/v1/stockhome/kline${objToUrl(data)}`,
+        method: 'get',
+    })
+}
+// 添加收藏
+export const favoriteAdd = (params) => {
+    return service({
+        url: `/api/v1/favorite/${params.symbol}/${params.type}`,
+        method: 'post',
+    })
+}
+// 删除收藏
+export const favoriteDelete = (params) => {
+    return service({
+        url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
+        method: 'post',
+    })
+}
+// 获取收藏列表
+export const favoriteList = (data) => {
+    return service({
+        url: `/api/v1/favorite/list`,
+        method: 'get',
+    })
+}
+// 检查指定股票是否在用户的收藏列表中
+export const favoriteCheck = (params) => {
+    return service({
+        url: `/api/v1/favorite/check/${params.symbol}/${params.type}`,
         method: 'get',
     })
 }

@@ -7,6 +7,7 @@ export const objToUrl = (obj) => {
             tempArray.push(`${item}=${obj[item]}`)
         }
     }
+    if (tempArray.length === 0) return ''
     return `?${tempArray.join('&')}`
 }
 // 缩短address

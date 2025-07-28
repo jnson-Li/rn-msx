@@ -1,4 +1,4 @@
-{   
+{
     "unknown_error": "未知错误",
     "system_error": "系统错误",
     "database_error": "数据库错误",
@@ -3305,7 +3305,7 @@
     "account_stonks100": "STONKS100",
     "account_investment": "投资组合",
     "account_history": "交易历史",
-    "account_balance":"我的余额",
+    "account_balance": "我的余额",
     "account_stonksbalance": "STONKS余额",
     "account_receive": "接收",
     "account_send": "发送",
@@ -3355,6 +3355,7 @@
     "stonks_opening_time": "开仓时间",
     "stonks_closing_time": "平仓时间",
     "stonks_contract_asset_overview": "合约资产总览",
-    "stonks_margin_balance": "保证金余额"
+    "stonks_add_to_favorites": "添加收藏",
 
+    "stonks_margin_balance": "保证金余额"
 }
