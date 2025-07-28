@@ -1,9 +1,3 @@
-import { Buffer } from 'buffer'
-global.Buffer = Buffer
-if (typeof global.process === 'undefined') {
-    global.process = require('process')
-}
-global.process.browser = true
 import SplashScreenPage from '@/views/globalpage/splash-screen'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import RootRouter from '@/navigation'
