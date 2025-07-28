@@ -18,9 +18,14 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
         setPositions(contract.contractPublicInfo?.myPositions)
     }, [contract.contractPublicInfo?.myPositions])
 
-    const handleClose = (currentPosition) => {
+    const handleClose = (currentPosition, modelType) => {
         pubSub.publish('updatePosition', currentPosition)
-        closeThePositionRef.current?.open()
+        if (modelType === 'setStopProfit') {
+            stopProfitRef.current?.open()
+        }
+        if (modelType === 'stopLoss') {
+            closeThePositionRef.current?.open()
+        }
     }
 
     const handleClosePosition = (currentPosition) => {
@@ -54,6 +59,7 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
             })
             .finally(() => {})
     }
+
     return (
         <>
             {positions?.length > 0 &&
@@ -199,11 +205,14 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
                                 weight: 'bold',
                             }}
                             rightContent={{
-                                value: '--/--',
+                                value:
+                                    (item.profitPrice == 0 ? '--' : item.profitPrice) +
+                                    ' / ' +
+                                    (item.lossPrice == 0 ? '--' : item.lossPrice),
                                 weight: 'bold',
                                 color: 'grey',
                                 icon: (
-                                    <Pressable onPress={() => stopProfitRef.current?.open()}>
+                                    <Pressable onPress={() => handleClose(item, 'setStopProfit')}>
                                         <Icon size={18} color="--color-text" icon="&#xe630;" />
                                     </Pressable>
                                 ),
@@ -212,7 +221,7 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef }) {
                         />
                         <HStack className="items-center justify-between pt-2">
                             <Pressable
-                                onPress={() => handleClose(item)}
+                                onPress={() => handleClose(item, 'stopLoss')}
                                 className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                             >
                                 <Text className="text-[--color-text] text-center text-[14px]">

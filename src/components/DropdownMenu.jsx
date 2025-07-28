@@ -105,7 +105,7 @@ export default function DropdownMenu({
                     className={`${item.className} min-w-0 justify-start`}
                     textValue={item.label}
                 >
-                    {itemElement === 'text' && (
+                    {itemElement === 'Text' && (
                         <MenuItemLabel
                             style={{ color: jsTheme[theme].colorText, ...item.labelStyle }}
                         >

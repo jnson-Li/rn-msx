@@ -19,7 +19,7 @@ const contractslices = createSlice({
             balance: null, //余额
             pnlTotal: null, //总盈亏
         },
-        contractSelected: null,
+        contractSelected: 0,
     },
     reducers: {
         setContractListStore: (state, action) => {

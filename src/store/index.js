@@ -48,7 +48,7 @@ const appStore = configureStore({
 })
 
 const persistor = persistStore(appStore)
-persistor.purge()
+// persistor.purge()
 // persistor.subscribe(() => {
 //     console.log('Rehydrated state:', appStore.getState())
 // })

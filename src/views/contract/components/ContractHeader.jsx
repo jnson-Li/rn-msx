@@ -24,7 +24,7 @@ export default function ContractHeader({
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const [isCollection, setIsCollection] = useState(currentContract?.is_favorite)
+    const [isCollection, setIsCollection] = useState(false)
     const [moneyRate, setMoneyRate] = useState({})
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
     const { t } = useTranslation()
@@ -63,8 +63,8 @@ export default function ContractHeader({
     }, [currentContract])
 
     useEffect(() => {
-        setIsCollection(currentContract?.is_favorite) // 1 收藏  0 未收藏
-    }, [currentContract])
+        setIsCollection(currentContract?.is_favorite == 0 ? false : true) // 1 收藏  0 未收藏
+    }, [currentContract?.is_favorite])
 
     useEffect(() => {
         dispatch(
@@ -82,7 +82,7 @@ export default function ContractHeader({
                 type: 2,
             }).then((res) => {
                 toast.show({
-                    message: '取消地址',
+                    message: '取消收藏',
                     type: 'success',
                     duration: 2000,
                     position: 'top',

@@ -6,40 +6,39 @@ import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
 import Stonk100About from '@/views/contract/components/Stonk100About'
 import Icon from '@/components/Icon'
 import { useSelector } from 'react-redux'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, use } from 'react'
 import navigation from '@/navigation/navigation'
 import Tooltip from '@/components/Tooltip'
-import { favoriteAdd, favoriteDelete } from '@/api/contract'
+import { favoriteAdd, favoriteDelete, queryContractDetail } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
+import { useToast } from '@/hooks/useToast'
+import { useTranslation } from 'react-i18next'
 export default function ContractDetails({ route }) {
-    const currentContract = route.params.currentContract
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const language = useSelector((state) => state.user.language)
     const bottomCardRef = useRef(null)
-    const [isCollection, setIsCollection] = useState(currentContract?.is_favorite)
+    const toast = useToast()
+    const { t } = useTranslation()
+    const [isCollection, setIsCollection] = useState(false)
+    const [contractSummary, setContractSummary] = useState({})
+    const [constractDetail, setConstractDetail] = useState({})
 
     const handleTradePress = () => {
         navigation.goBack()
     }
 
     useEffect(() => {
-        setIsCollection(currentContract?.is_favorite)
-    }, [currentContract])
+        setIsCollection(currentContract?.is_favorite == 0 ? false : true)
+    }, [currentContract?.is_favorite])
 
     const handleAddFavoriteOrCancel = () => {
-        // console.log(
-        //     'isCollection',
-        //     isCollection,
-        //     currentContract?.symbol.replace('.M-USD', ''),
-        //     currentContract,
-        //     route,
-        // )
-
         if (isCollection) {
             favoriteDelete({
                 symbol: currentContract?.symbol.replace('.M-USD', ''),
                 type: 2,
             }).then((res) => {
                 toast.show({
-                    message: '取消地址',
+                    message: '取消收藏',
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -51,25 +50,41 @@ export default function ContractDetails({ route }) {
             favoriteAdd({
                 symbol: currentContract?.symbol.replace('.M-USD', ''),
                 type: 2,
-            }).then((res) => {
-                toast.show({
-                    message: '添加收藏地址',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                setIsCollection(true)
             })
+                .then((res) => {
+                    toast.show({
+                        message: '添加收藏地址',
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    setIsCollection(true)
+                })
+                .catch((error) => {
+                    console.log('error', error)
+                })
         }
     }
+
+    useEffect(() => {
+        queryContractDetail(currentContract?.symbol.replace('.M-USD', ''), {
+            lang: language,
+        }).then((res) => {
+            setContractSummary(res.data)
+            setConstractDetail(res.data.intro)
+        })
+    }, [currentContract])
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <HStack className="items-center w-full px-4 pt-4 pb-4">
                     <Pressable className="pr-2 font-bold" onPress={handleTradePress}>
-                        {/* <Icon size={24} color="--color-text" icon="&#xe623;" /> */}
-                        <Text className="iconfont text-[--color-text] text-[24px] font-[800]">
+                        {/* <Icon size={24} color="--color-text" icon="&#xe672;" /> */}
+                        <Text
+                            style={{ fontFamily: 'iconfont' }}
+                            className="iconfont text-[--color-text] text-[24px]"
+                        >
                             &#xe672;
                         </Text>
                     </Pressable>
@@ -124,7 +139,11 @@ export default function ContractDetails({ route }) {
                 </HStack>
 
                 <TopTabs
-                    tabs={['详情', '摘要', '关于']}
+                    tabs={[
+                        t('commonall_resultpage_title_details'),
+                        t('stonks_summary'),
+                        t('stonks_about'),
+                    ]}
                     shouldAnimate={true}
                     topTabsText="text-[16px]"
                     initial={0}
@@ -132,8 +151,14 @@ export default function ContractDetails({ route }) {
                     border="partial"
                 >
                     <Stonk100Details handleTradePress={handleTradePress} />
-                    <Stonk100Abstract handleTradePress={handleTradePress} />
-                    <Stonk100About handleTradePress={handleTradePress} />
+                    <Stonk100Abstract
+                        handleTradePress={handleTradePress}
+                        summary={contractSummary}
+                    />
+                    <Stonk100About
+                        handleTradePress={handleTradePress}
+                        detailinfo={constractDetail}
+                    />
                 </TopTabs>
             </ScrollView>
             <ContractDialog ref={bottomCardRef} />

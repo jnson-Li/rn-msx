@@ -31,8 +31,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const toast = useToast()
     useEffect(() => {
         pubSub.subscribe('updatePosition', (data) => {
-            console.log('[ updatePosition ] >', data)
-
             setCurrentPosition(data)
         })
     }, [])
