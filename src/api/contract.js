@@ -57,7 +57,7 @@ export const getStockContractPositions = (data) => {
 // 合约-股票-持仓设置止盈止损订单
 export const stockContractPositionProfitLoss = (data) => {
     return service({
-        url: '/api/v1/co/stock/pos/setProfitLoss',
+        url: '/api/v1/co/pos/setProfitLoss',
         method: 'post',
         data,
     })
@@ -129,5 +129,13 @@ export const favoriteDelete = (params) => {
     return service({
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
+    })
+}
+// 获取合约详情
+export const queryContractDetail = (data, params) => {
+    return service({
+        url: `/api/v1/stockhome/detail/${data}`,
+        method: 'get',
+        params: params,
     })
 }

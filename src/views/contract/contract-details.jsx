@@ -9,14 +9,19 @@ import { useSelector } from 'react-redux'
 import { useRef, useState, useEffect, use } from 'react'
 import navigation from '@/navigation/navigation'
 import Tooltip from '@/components/Tooltip'
-import { favoriteAdd, favoriteDelete } from '@/api/contract'
+import { favoriteAdd, favoriteDelete, queryContractDetail } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import { useToast } from '@/hooks/useToast'
+import { useTranslation } from 'react-i18next'
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
+    const language = useSelector((state) => state.user.language)
     const bottomCardRef = useRef(null)
     const toast = useToast()
+    const { t } = useTranslation()
     const [isCollection, setIsCollection] = useState(false)
+    const [contractSummary, setContractSummary] = useState({})
+    const [constractDetail, setConstractDetail] = useState({})
 
     const handleTradePress = () => {
         navigation.goBack()
@@ -61,6 +66,15 @@ export default function ContractDetails({ route }) {
                 })
         }
     }
+
+    useEffect(() => {
+        queryContractDetail(currentContract?.symbol.replace('.M-USD', ''), {
+            lang: language,
+        }).then((res) => {
+            setContractSummary(res.data)
+            setConstractDetail(res.data.intro)
+        })
+    }, [currentContract])
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
@@ -125,7 +139,11 @@ export default function ContractDetails({ route }) {
                 </HStack>
 
                 <TopTabs
-                    tabs={['详情', '摘要', '关于']}
+                    tabs={[
+                        t('commonall_resultpage_title_details'),
+                        t('stonks_summary'),
+                        t('stonks_about'),
+                    ]}
                     shouldAnimate={true}
                     topTabsText="text-[16px]"
                     initial={0}
@@ -133,8 +151,14 @@ export default function ContractDetails({ route }) {
                     border="partial"
                 >
                     <Stonk100Details handleTradePress={handleTradePress} />
-                    <Stonk100Abstract handleTradePress={handleTradePress} />
-                    <Stonk100About handleTradePress={handleTradePress} />
+                    <Stonk100Abstract
+                        handleTradePress={handleTradePress}
+                        summary={contractSummary}
+                    />
+                    <Stonk100About
+                        handleTradePress={handleTradePress}
+                        detailinfo={constractDetail}
+                    />
                 </TopTabs>
             </ScrollView>
             <ContractDialog ref={bottomCardRef} />

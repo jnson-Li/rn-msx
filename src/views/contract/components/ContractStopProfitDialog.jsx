@@ -1,14 +1,148 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { Input, InputField } from '@/components/ui'
-
+import { pubSub } from '@/views/contract/utils/pubsub'
+import { useTranslation } from 'react-i18next'
+import { truncateDecimals } from '@/utils/utils.js'
+import { useToast } from '@/hooks/useToast.jsx'
+import { stockContractPositionProfitLoss } from '@/api/contract.js'
 const ContractStopProfitDialog = forwardRef((props, ref) => {
+    const [currentPosition, setCurrentPosition] = useState({})
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格
     const [stopLossNumber, setStopLossNumber] = useState('') // 止损价格
+    const { t } = useTranslation()
+    const toast = useToast()
+    useEffect(() => {
+        pubSub.subscribe('updatePosition', (data) => {
+            console.log('[ setCurrentPosition ] >', data)
+
+            setCurrentPosition(data)
+        })
+    }, [])
+    // 止盈价格计算
+    const handleStopProfitNumber = useCallback(
+        (currentPosition) => {
+            const { avgPrice, nowVolTotal, longFlag, pricePrecision } = currentPosition
+            if (!stopProfitNumber || !avgPrice || !nowVolTotal) return '--'
+
+            const priceDiff =
+                (parseFloat(stopProfitNumber) - parseFloat(avgPrice)) * (longFlag === 1 ? 1 : -1)
+
+            const profit = priceDiff * parseFloat(nowVolTotal)
+
+            return truncateDecimals(profit, pricePrecision || 2)
+        },
+        [stopProfitNumber],
+    )
+    // 止损价格计算
+    const handleStopLossNumber = useCallback(
+        (currentPosition) => {
+            const { avgPrice, nowVolTotal, longFlag, pricePrecision } = currentPosition
+            if (!stopLossNumber || !avgPrice || !nowVolTotal) return '--'
+
+            const priceDiff =
+                (parseFloat(stopLossNumber) - parseFloat(avgPrice)) * (longFlag === 1 ? 1 : -1)
+
+            const loss = priceDiff * parseFloat(nowVolTotal)
+
+            return truncateDecimals(loss, pricePrecision || 2)
+        },
+        [stopLossNumber],
+    )
+
+    const handleConfirm = () => {
+        const openPrice = parseFloat(currentPosition.avgPrice)
+
+        if (stopProfitNumber) {
+            const tpPrice = parseFloat(stopProfitNumber)
+            if (currentPosition.longFlag == 1) {
+                // 多头止盈价格必须高于开仓价格
+                if (tpPrice <= openPrice) {
+                    toast.show({
+                        message: '设置做多止盈价格时，止盈价格必须高于开仓价格',
+                        type: 'warning',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    return false
+                }
+            } else if (currentPosition.longFlag == 2) {
+                // 空头止盈价格必须低于开仓价格
+                if (tpPrice >= openPrice) {
+                    toast.show({
+                        message: '设置做空止盈价格时，止盈价格必须低于开仓价格',
+                        type: 'warning',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    return false
+                }
+            }
+        }
+
+        if (stopLossNumber) {
+            const slPrice = parseFloat(stopLossNumber)
+
+            if (currentPosition.longFlag == 1) {
+                // 多头止损价格必须低于开仓价格
+                if (slPrice >= openPrice) {
+                    toast.show({
+                        message: '设置做多止损价格时，止损价格必须低于开仓价格',
+                        type: 'warning',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    return false
+                }
+            } else if (currentPosition.longFlag == 2) {
+                // 空头止损价格必须高于开仓价格
+                if (slPrice <= openPrice) {
+                    toast.show({
+                        message: '设置做空止损价格时，止损价格必须高于开仓价格',
+                        type: 'warning',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    return false
+                }
+            }
+        }
+
+        setStopProfit(stopProfitNumber, stopLossNumber)
+    }
+
+    const setStopProfit = (tpPrice, slPrice) => {
+        let params = {
+            posId: currentPosition.id,
+        }
+        if (tpPrice) {
+            params.stopProfitPrice = tpPrice
+        }
+        if (slPrice) {
+            params.stopLossPrice = slPrice
+        }
+        console.log('[ params ] >', params)
+
+        stockContractPositionProfitLoss(params).then((res) => {
+            toast.show({
+                message: '设置止盈止损成功',
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+            ref.current?.close()
+        })
+    }
+
     return (
         <BottomCard ref={ref} snapPoints={['65%']}>
             <View className="px-3 pb-3 ">
@@ -29,16 +163,24 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     />
                 </View>
                 <View className="flex-row pb-[20px] items-center gap-[8px]">
-                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">多</Text>
+                    <View
+                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                    >
+                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                            {currentPosition.longFlag == 1
+                                ? `${t('stonks_open_long')}`
+                                : `${t('stonks_open_short')}`}
+                        </Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                        AAPLE.DUSD
+                        {currentPosition.symbol + '.M-USD'}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
-                        永续
+                        {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                    <Text
+                        className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] leading-[20px] `}
+                    >
                         全仓3x
                     </Text>
                 </View>
@@ -49,7 +191,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: '227349.889',
+                            value: currentPosition.avgPrice,
                             weight: 'bold',
                         }}
                     />
@@ -59,7 +201,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: '221249.889',
+                            value: truncateDecimals(currentPosition.markPrice, 2),
 
                             weight: 'bold',
                         }}
@@ -96,7 +238,11 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             {stopProfitNumber ? stopProfitNumber : '--时'}
                         </Text>
                         ，将触发市价止盈委托平仓当前仓位，预期盈亏
-                        <Text className="text-[--color-text-up] text-[12px] font-[500]">--USD</Text>
+                        <Text
+                            className={`text-[${handleStopProfitNumber(currentPosition) > 0 ? '--color-text-up' : stopProfitNumber == '' ? '--color-text-subtle' : '--color-text-down'}] text-[12px] font-[500]`}
+                        >
+                            {handleStopProfitNumber(currentPosition)} USD
+                        </Text>
                     </Text>
                 </View>
                 <View className="mt-[20px] pb-[20px]">
@@ -130,23 +276,23 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             {stopLossNumber ? stopLossNumber : '--时'}
                         </Text>
                         ，将触发市价止损委托平仓当前仓位，预期盈亏
-                        <Text className="text-[--color-text-down] text-[12px] font-[500]">
-                            --USD
+                        <Text
+                            className={`text-[${handleStopLossNumber(currentPosition) > 0 ? '--color-text-up' : stopLossNumber == '' ? '--color-text-subtle' : '--color-text-down'}] text-[12px] font-[500]`}
+                        >
+                            {handleStopLossNumber(currentPosition)} USD
                         </Text>
                     </Text>
                 </View>
                 <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                     <Button
                         title="确认"
-                        type={stopProfitNumber && stopLossNumber ? 'black' : 'disable'}
-                        isDisabled={stopProfitNumber && stopLossNumber ? false : true}
+                        type={stopProfitNumber || stopLossNumber ? 'black' : 'disable'}
+                        isDisabled={!stopProfitNumber && !stopLossNumber} // 禁用
                         isRounded
                         fontColor={
-                            stopProfitNumber && stopLossNumber ? '--bg-color' : '--color-text'
+                            stopProfitNumber || stopLossNumber ? '--bg-color' : '--color-text'
                         }
-                        onPress={() => {
-                            ref.current?.close()
-                        }}
+                        onPress={() => handleConfirm()}
                     ></Button>
                 </View>
             </View>
