@@ -9,16 +9,16 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
-import { PublicKey } from '@solana/web3.js'
-import {
-    getAssociatedTokenAddress,
-    createTransferInstruction,
-    getAccount,
-    createAssociatedTokenAccountInstruction,
-    transfer,
-    getOrCreateAssociatedTokenAccount,
-    createAssociatedTokenAccount,
-} from '@solana/spl-token'
+// import { PublicKey } from '@solana/web3.js'
+// import {
+//     getAssociatedTokenAddress,
+//     createTransferInstruction,
+//     getAccount,
+//     createAssociatedTokenAccountInstruction,
+//     transfer,
+//     getOrCreateAssociatedTokenAccount,
+//     createAssociatedTokenAccount,
+// } from '@solana/spl-token'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
