@@ -208,7 +208,7 @@ const TokenList = (props) => {
                         className="bg-[--bg-color] "
                         options={timeList}
                         defaultSelectedKey={entrustType.key}
-                        itemElement="text"
+                        itemElement="Text"
                         onSelect={(key, opction) => {
                             setEntrustType(opction)
                             // console.log('选中:', key, opction)
@@ -240,7 +240,7 @@ const TokenList = (props) => {
                         className="bg-[--bg-color]"
                         options={classifyList}
                         defaultSelectedKey={currentClassify.key}
-                        itemElement="text"
+                        itemElement="Text"
                         onSelect={(key, opction) => {
                             setCurrentClassify(opction)
                             setActiveTab(opction.key)

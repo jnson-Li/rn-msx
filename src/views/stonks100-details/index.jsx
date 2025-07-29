@@ -275,13 +275,12 @@ const Stonks100Details = ({ route }) => {
 
         if (!usSharesInput) {
             setBuyLoading(false)
-            showAlert(t('stonks_trade_input_us_stock_quantity'))
+            showAlert(t('stonks_trade_input_us_stock_quantity'), { type: 'error' })
             return
         }
         if (priceType === 1 && !priceLimitInput) {
             setBuyLoading(false)
-            message.error(t('stonks_trade_input_price'))
-            showAlert(t('stonks_trade_input_price'))
+            showAlert(t('stonks_trade_input_price'), { type: 'error' })
 
             return
         }
@@ -302,11 +301,7 @@ const Stonks100Details = ({ route }) => {
 
             showAlert(t('swaptrade_orders_text_details_success'))
 
-            handleLegalTenderInput({
-                target: {
-                    value: '',
-                },
-            })
+            handleLegalTenderInput('')
             getStockMyAcctPos()
         } else {
             showAlert(res.msg, { type: 'error' })
@@ -657,6 +652,7 @@ const Stonks100Details = ({ route }) => {
                                             <HStack className="items-center justify-between w-full">
                                                 <TouchableOpacity
                                                     className="flex-row items-center gap-1"
+                                                    disabled={isSwapped}
                                                     onPress={() => {
                                                         handlePressOpen()
                                                     }}
@@ -672,12 +668,14 @@ const Stonks100Details = ({ route }) => {
                                                         }}
                                                         contentFit="contain"
                                                     />
-                                                    <Text className="text-[--color-text] text-[16px] font-semibold">
+                                                    <Text
+                                                        className={`${isSwapped ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[18px] font-semibold`}
+                                                    >
                                                         {usSharesObj.symbol + '.M'}
                                                     </Text>
                                                     <Icon
                                                         size={22}
-                                                        className=" text-[--color-text]"
+                                                        className={`${isSwapped ? 'text-[--color-text-subtle]' : 'text-[--color-text]'}`}
                                                         icon="&#xe62a;"
                                                     />
                                                 </TouchableOpacity>

@@ -23,7 +23,7 @@ const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 import { queryUsStocksList } from '@/api/us-trade'
 import { debounce } from 'lodash-es'
 
-const SearchStonksList = ({ navigation }) => {
+const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
     const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
     const { stonkList } = useSelector((state) => state.home)
@@ -32,6 +32,7 @@ const SearchStonksList = ({ navigation }) => {
     const [data, setData] = useState(stonkList)
     const theme = useSelector((state) => state.user.theme)
     const [page, setPage] = useState(1)
+    const [isFocus, setIsFocus] = useState(false)
 
     const debouncedSearch = useMemo(
         () =>
@@ -85,12 +86,14 @@ const SearchStonksList = ({ navigation }) => {
     return (
         <View>
             <Input
-                className=" mb-4 mx-4 rounded-3xl bg-[--color-background-primary100]"
+                className={`mb-4 rounded-3xl h-12 bg-[--color-background-primary100] ${isFocus ? '' : 'border-0'} `}
                 variant="outline"
                 size="md"
                 isDisabled={false}
                 isInvalid={false}
                 isReadOnly={false}
+                onFocus={() => setIsFocus(true)}
+                onBlur={() => setIsFocus(false)}
             >
                 <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                 <InputField
@@ -105,9 +108,10 @@ const SearchStonksList = ({ navigation }) => {
                     onChangeText={(text) => handleTextChange(text)}
                 />
             </Input>
-            <Text className="text-[--color-text] text-[12px] my-4 font-[500] ml-4">热门搜索</Text>
             {loadMoreLoading ? (
-                <Spinner size="small" color="#afafaf" />
+                <View className="flex flex-row items-center justify-center w-full h-44 ">
+                    <Spinner size="small" color="#afafaf" />
+                </View>
             ) : (
                 <FlatList
                     data={data}
@@ -116,6 +120,7 @@ const SearchStonksList = ({ navigation }) => {
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
+                                close()
                                 navigation.push('Stonks100Details', item)
                             }}
                         >

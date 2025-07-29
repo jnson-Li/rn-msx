@@ -209,7 +209,7 @@ const Stonks100List = ({ classPosition }) => {
                     className="bg-[--bg-color]"
                     options={items}
                     defaultSelectedKey={tagsLabel.key}
-                    itemElement="text"
+                    itemElement="Text"
                     onSelect={(key, opction) => {
                         setTagsLabel(opction)
                         setTags(key)

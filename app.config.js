@@ -37,7 +37,7 @@ export default ({ config }) => {
         icon: './assets/iconbg.png',
         name: getAppName(),
         scheme: 'com.mystks.dev',
-
+        installer: 'yarn',
         ios: {
             ...config.ios,
             splash: {

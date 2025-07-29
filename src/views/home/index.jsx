@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
-
+import { useIsFocused } from '@react-navigation/native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
@@ -45,13 +45,13 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-
+import TabViewExample from '../../components/TabView'
 export default function HomePage() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { myAcctPosList, currentAmount } = useSelector((state) => state.home)
     const { stonkList } = useSelector((state) => state.home)
-
+    const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
@@ -62,18 +62,20 @@ export default function HomePage() {
     const [showActionsheet, setShowActionsheet] = useState(false)
     const handleClose = () => setShowActionsheet(false)
     const [sendModule, setSendModule] = useState(false)
-    const bottomCardRef = useRef(null)
     const receiveModuleRef = useRef(null)
     const sendModuleRef = useRef(null)
-    const handlePressOpen = () => {
-        bottomCardRef.current?.open()
-    }
-    const handlePressclose = () => {
-        bottomCardRef.current?.close()
-    }
-    // console.log('[ currentAmount ] >', currentAmount)
+
+    console.log(
+        '[ currentAmount ] >',
+        myAcctPosList[0]?.balance,
+        currentAmount?.nowAmtTotal,
+        isFocused,
+    )
+
     useEffect(() => {
-        getStockMyAcctPos()
+        if (isFocused) {
+            getStockMyAcctPos()
+        }
         if (stonkList.length === 0) {
             getData()
         }
@@ -83,7 +85,7 @@ export default function HomePage() {
         //         console.log('Storage Contents:', stores)
         //     })
         // })
-    }, [])
+    }, [isFocused])
 
     useEffect(() => {
         getAddress()
@@ -245,6 +247,7 @@ export default function HomePage() {
                     </Text>
                 </VStack>
             </HStack>
+            {/* <TabViewExample /> */}
             <View className="relative flex-1">
                 <TouchableOpacity
                     className="absolute right-0 z-10 w-10 h-10 rounded-full top-3"
@@ -292,39 +295,24 @@ export default function HomePage() {
                     </View> */}
                 </TopTabs>
             </View>
-            <BottomCard ref={bottomCardRef} snapPoints={['93%']}>
-                <View className="w-full" style={{ height: SCREEN_HEIGHT - 145 }}>
-                    <HStack className="items-center justify-between w-full px-4">
-                        <Text className="text-[--color-text] text-[16px] font-[500]">
-                            搜索币种名称、合约地址
-                        </Text>
-                        <TouchableOpacity onPress={() => handlePressclose()}>
-                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                        </TouchableOpacity>
-                    </HStack>
-                    <Separator />
-
-                    <SearchStonksList />
-                </View>
-            </BottomCard>
             <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
                 <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[#fff]">
+                <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text]" />
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10" />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full px-4">
+                        <HStack className="items-center justify-between w-full">
                             <Text className="text-[--color-text] text-[16px] font-[500]">
-                                搜索币种名称、合约地址
+                                {t('swaptrade_navigator_input_search_market')}
                             </Text>
-                            <TouchableOpacity onPress={() => handlePressclose()}>
+                            <TouchableOpacity onPress={() => setShowActionsheet(false)}>
                                 <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                             </TouchableOpacity>
                         </HStack>
                         <Separator />
 
-                        <SearchStonksList navigation={navigation} />
+                        <SearchStonksList navigation={navigation} close={handleClose} />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
