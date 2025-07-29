@@ -10,6 +10,7 @@ export default function ContractTrading({
     closeThePositionRef,
     closeThePositionBuyRef,
     closeThePositionSellRef,
+    adjustMarginRef,
 }) {
     const [tabIndex, setTabIndex] = useState(0)
     const [buyAndSell, setBuyAndSell] = useState(0) // 0 买入 1 卖出
@@ -38,6 +39,7 @@ export default function ContractTrading({
                     closeThePositionRef={closeThePositionRef}
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
+                    adjustMarginRef={adjustMarginRef}
                     // buyAndSell={buyAndSell}
                     orderType="limit"
                 />
@@ -46,6 +48,7 @@ export default function ContractTrading({
                     closeThePositionRef={closeThePositionRef}
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
+                    adjustMarginRef={adjustMarginRef}
                     // buyAndSell={buyAndSell}
                     orderType="market"
                 />

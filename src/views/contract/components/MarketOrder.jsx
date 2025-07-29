@@ -7,6 +7,7 @@ export default function MarketOrder({
     closeThePositionRef,
     closeThePositionBuyRef,
     closeThePositionSellRef,
+    adjustMarginRef,
 }) {
     const contractMarketOrderInfo = useSelector((state) => state.contract.contractMarketOrderInfo)
     const currentContract = useSelector((state) => state.contract.currentContract)
@@ -32,6 +33,7 @@ export default function MarketOrder({
                 closeThePositionRef={closeThePositionRef}
                 closeThePositionBuyRef={closeThePositionBuyRef}
                 closeThePositionSellRef={closeThePositionSellRef}
+                adjustMarginRef={adjustMarginRef}
                 orderType="market"
                 orderInputInfo={marketOrderInfo}
                 changeOrderInputInfo={handleChangeOrderInputInfo}

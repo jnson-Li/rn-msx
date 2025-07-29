@@ -53,6 +53,7 @@ export default function DropdownMenu({
     style = { borderWidth: 0 },
     className,
     itemElement = 'Text',
+    disabledKeys = [],
     highlightColor = '', // 可自定义高亮色
     ...rest
 }) {
@@ -85,6 +86,7 @@ export default function DropdownMenu({
                         : 'rgba(255, 255, 255, 0.04)',
                 ...style,
             }}
+            disabledKeys={disabledKeys}
             className={className}
             onAction={handleSelect}
             {...rest}

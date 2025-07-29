@@ -263,3 +263,17 @@ export const truncateDecimals = (value, decimals) => {
 
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
+
+/**
+ * 用 BigNumber 计算：num1 的绝对值 - num2 的绝对值（保留顺序）
+ * @param {string} num1
+ * @param {string} num2
+ * @returns {string} 运算结果字符串
+ */
+export const subtractAbsInOrder = (num1, num2) => {
+    const abs1 = new BigNumber(num1).abs()
+    const abs2 = new BigNumber(num2).abs()
+
+    const result = abs1.minus(abs2)
+    return result.toString()
+}
