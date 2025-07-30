@@ -15,6 +15,7 @@ import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/con
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
+import SkeletonLoading from 'expo-skeleton-loading'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -110,76 +111,100 @@ export default function ContractHeader({
     return (
         <View className="">
             <HStack className="items-center justify-between px-4 pt-4 pb-4">
-                {/* <Pressable onPress={onPressOpen} className="pr-2">
-                    <Icon size={24} color="--color-text" icon="&#xe605;" />
-                </Pressable> */}
-
-                <View>
-                    <View className="flex-row items-center justify-between w-full">
-                        <Pressable onPress={onPressOpen}>
-                            <View className="flex-row items-center gap-[4px]">
-                                <Text className="text-[20px] font-bold text-[--color-text]">
-                                    {currentContract?.symbol}
-                                </Text>
-                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
-                                    <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
-                                        永续
-                                    </Text>
+                {currentContract &&
+                typeof currentContract === 'object' &&
+                Object.keys(currentContract).length === 0 ? (
+                    <SkeletonLoading background="#adadad" highlight="#ffffff">
+                        <View className="gap-[8px]">
+                            <View className="flex-row items-center justify-between w-full">
+                                <View className="flex-row items-center gap-[4px]">
+                                    <View className="w-[60px] h-[24px] rounded-[4px] bg-[#adadad]" />
+                                    <View className="w-[32px] h-[18px] rounded-[4px] bg-[#adadad]" />
+                                    <View className="w-[16px] h-[16px] rounded-full bg-[#adadad]" />
                                 </View>
-                                <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                <View className="flex-row items-center gap-[16px]">
+                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
+                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
+                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
+                                </View>
                             </View>
-                        </Pressable>
-                        <View className="flex-row items-center gap-[16px]">
-                            {isCollection ? (
-                                <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
-                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                        &#xe604;
+
+                            <View className="flex-row items-center gap-[4px]">
+                                <View className="w-[80px] h-[16px] rounded-[4px] bg-[#adadad]" />
+                                <View className="w-[100px] h-[14px] rounded-[4px] bg-[#adadad]" />
+                            </View>
+                        </View>
+                    </SkeletonLoading>
+                ) : (
+                    <View>
+                        <View className="flex-row items-center justify-between w-full">
+                            <Pressable onPress={onPressOpen}>
+                                <View className="flex-row items-center gap-[4px]">
+                                    <Text className="text-[20px] font-bold text-[--color-text]">
+                                        {currentContract?.symbol}
+                                    </Text>
+                                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
+                                        <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
+                                            永续
+                                        </Text>
+                                    </View>
+                                    <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                </View>
+                            </Pressable>
+                            <View className="flex-row items-center gap-[16px]">
+                                {isCollection ? (
+                                    <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
+                                        <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                            &#xe604;
+                                        </Text>
+                                    </TouchableOpacity>
+                                ) : (
+                                    <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
+                                        <Icon size={22} color="--color-text" icon="&#xe603;" />
+                                    </TouchableOpacity>
+                                )}
+                                <TouchableOpacity
+                                    onPress={() => previewContractAssetsRef.current?.open()}
+                                >
+                                    <Icon size={22} color="--color-text" icon="&#xe670;" />
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        navigation.navigate('ContractDetails', {
+                                            currentContract: currentContract,
+                                        })
+                                    }}
+                                >
+                                    <Text className="iconfont text-[--color-text] text-[22px]">
+                                        &#xe671;
                                     </Text>
                                 </TouchableOpacity>
-                            ) : (
-                                <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
-                                    <Icon size={22} color="--color-text" icon="&#xe603;" />
-                                </TouchableOpacity>
-                            )}
-                            <TouchableOpacity
-                                onPress={() => previewContractAssetsRef.current?.open()}
-                            >
-                                <Icon size={22} color="--color-text" icon="&#xe670;" />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={() => {
-                                    navigation.navigate('ContractDetails', {
-                                        currentContract: currentContract,
-                                    })
-                                }}
-                            >
-                                <Text className="iconfont text-[--color-text] text-[22px]">
-                                    &#xe671;
-                                </Text>
-                            </TouchableOpacity>
+                            </View>
                         </View>
-                    </View>
 
-                    <View className="flex-row items-center gap-[4px]">
-                        {/* <Text className="text-[--color-text]">{currentContract?.name} + 111</Text> */}
-                        <Text className="text-[--color-text] text-[14px]">
-                            {'$' + currentContract?.price}
-                        </Text>
-                        <Text
-                            className={`text-[${currentContract?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
-                        >
-                            {currentContract?.diffValue > 0
-                                ? '+$' +
-                                  Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)
-                                : '-$' +
-                                  Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)}{' '}
-                            {`(${currentContract?.upDownsScope}%)`}
-                        </Text>
-                        {/* <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
+                        <View className="flex-row items-center gap-[4px]">
+                            {/* <Text className="text-[--color-text]">{currentContract?.name} + 111</Text> */}
+                            <Text className="text-[--color-text] text-[14px]">
+                                {'$' + currentContract?.price}
+                            </Text>
+                            <Text
+                                className={`text-[${currentContract?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                            >
+                                {currentContract?.diffValue > 0
+                                    ? '+$' +
+                                      Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)
+                                    : '-$' +
+                                      Number(Math.abs(currentContract?.diffValue || 0)).toFixed(
+                                          2,
+                                      )}{' '}
+                                {`(${currentContract?.upDownsScope}%)`}
+                            </Text>
+                            {/* <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
                             <Icon size={16} color="--color-text" icon="&#xe624;" />
                         </TouchableOpacity> */}
+                        </View>
                     </View>
-                </View>
+                )}
             </HStack>
             <HStack className="items-center justify-between w-full gap-3 px-4">
                 <View className="flex-row items-center gap-2" style={{ width: '65%' }}>
