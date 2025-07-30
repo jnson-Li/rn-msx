@@ -9,10 +9,12 @@ import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TopTabs from '@/components/Toptabs'
 import TokenList from '@/views/home/components/TokenList'
+import FavoriteList from '@/views/home/components/FavoriteList'
 import { jsTheme } from '@/theme/jstheme'
 import Stonks100List from '@/views/home/components/Stonks100List'
 import { getTokenList } from '@/api/market'
 import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
+import TabView from '@/components/TabView'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
@@ -26,6 +28,15 @@ export default function Main({ navigation }) {
         t('swaptrade_market_item_favorites'),
         t('commonall_enterfield_title_token'),
         t('dela_stonks100'),
+    ]
+    const routes = [
+        { title: t('swaptrade_market_item_favorites'), component: FavoriteList },
+        { title: t('commonall_enterfield_title_token'), component: TokenList },
+        {
+            title: t('dela_stonks100'),
+            component: Stonks100List,
+            customProps: { categoryPosition: 'bottom start' },
+        },
     ]
     return (
         <View className="h-full w-full bg-[--bg-color] px-4">
@@ -50,11 +61,12 @@ export default function Main({ navigation }) {
                     )}
                 />
             </Input>
-            <TopTabs tabs={tabs}>
+
+            <TabView tabs={routes} />
+            {/* <TokenList />
                 <TokenList />
-                <TokenList />
-                <Stonks100List classPosition="bottom start" />
-            </TopTabs>
+                <Stonks100List classPosition="bottom start" /> */}
+            {/* </TabViewTest> */}
         </View>
     )
 }

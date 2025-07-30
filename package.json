@@ -62,6 +62,7 @@
         "@react-native-masked-view/masked-view": "0.3.2",
         "@react-navigation/bottom-tabs": "^7.3.14",
         "@react-navigation/core": "^7.10.0",
+        "@react-navigation/material-top-tabs": "^7.3.4",
         "@react-navigation/native": "^7.1.10",
         "@react-navigation/native-stack": "^7.3.14",
         "@reduxjs/toolkit": "^2.8.2",
@@ -113,7 +114,6 @@
         "react-native-safe-area-context": "5.4.0",
         "react-native-screens": "^4.11.1",
         "react-native-svg": "15.11.2",
-        "react-native-tab-view": "^4.1.2",
         "react-native-webview": "13.13.5",
         "react-redux": "^9.2.0",
         "redux-persist": "^6.0.0"
@@ -125,6 +125,7 @@
         "babel-plugin-module-resolver": "^5.0.2",
         "expo-atlas": "^0.4.0",
         "jscodeshift": "0.15.2",
+        "only-allow": "^1.2.1",
         "prettier": "^3.5.3",
         "prettier-plugin-tailwindcss": "^0.5.11",
         "tailwindcss": "3.4.17"
