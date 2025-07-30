@@ -18,8 +18,6 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     const toast = useToast()
     useEffect(() => {
         pubSub.subscribe('updatePosition', (data) => {
-            console.log('[ setCurrentPosition ] >', data)
-
             setCurrentPosition(data)
         })
     }, [])
@@ -143,8 +141,18 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
         })
     }
 
+    const handleBottomChanges = (visible) => {
+        if (visible) {
+            setStopProfitNumber(currentPosition.profitPrice != 0 ? currentPosition.profitPrice : '')
+            setStopLossNumber(currentPosition.lossPrice != 0 ? currentPosition.lossPrice : '')
+        } else {
+            setStopProfitNumber('')
+            setStopLossNumber('')
+        }
+    }
+
     return (
-        <BottomCard ref={ref} snapPoints={['65%']}>
+        <BottomCard ref={ref} snapPoints={['65%']} handleChanges={handleBottomChanges}>
             <View className="px-3 pb-3 ">
                 <View className="pb-[20px]">
                     <SettingRow

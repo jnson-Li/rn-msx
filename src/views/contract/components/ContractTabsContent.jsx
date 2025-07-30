@@ -15,6 +15,7 @@ export default function ContractTabsContent({
     previewContractAssetsRef,
     moneyRateRef,
     switchMarginRef,
+    adjustMarginRef,
     props,
 }) {
     const handleTradePress = () => {
@@ -34,6 +35,7 @@ export default function ContractTabsContent({
                 closeThePositionRef={closeThePositionRef}
                 closeThePositionBuyRef={closeThePositionBuyRef}
                 closeThePositionSellRef={closeThePositionSellRef}
+                adjustMarginRef={adjustMarginRef}
             />
             {/* <TopTabs
                 tabs={['合约交易', '详情', '摘要', '关于']}

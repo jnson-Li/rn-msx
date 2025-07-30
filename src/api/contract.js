@@ -139,3 +139,12 @@ export const queryContractDetail = (data, params) => {
         params: params,
     })
 }
+
+// 合约-逐仓追加保证金
+export const addMarginToIsolatedPosition = (data) => {
+    return service({
+        url: '/api/v1/co/pos/addMargin',
+        method: 'post',
+        data,
+    })
+}

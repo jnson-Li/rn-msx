@@ -20,6 +20,7 @@ import ContractStopProfitDialog from '@/views/contract/components/ContractStopPr
 import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
 import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
+import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
@@ -33,6 +34,8 @@ export default function ContractPage() {
     const previewContractAssetsRef = useRef(null) //合约资产
     const moneyRateRef = useRef(null) //资金费率
     const switchMarginRef = useRef(null) //切换保证金
+    const adjustMarginRef = useRef(null) //调整保证金
+
     const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
@@ -169,6 +172,7 @@ export default function ContractPage() {
                         previewContractAssetsRef={previewContractAssetsRef}
                         moneyRateRef={moneyRateRef}
                         switchMarginRef={switchMarginRef}
+                        adjustMarginRef={adjustMarginRef}
                         onPressOpen={() => bottomCardRef.current?.open()}
                     />
                 </ScrollView>
@@ -182,6 +186,7 @@ export default function ContractPage() {
             <ContractPreviewAssetsDialog ref={previewContractAssetsRef} />
             <ContractMoneyRateDialog ref={moneyRateRef} />
             <ContractSwitchMarginDialog ref={switchMarginRef} />
+            <ContractAdjustMarginDialog ref={adjustMarginRef} />
         </>
     )
 }

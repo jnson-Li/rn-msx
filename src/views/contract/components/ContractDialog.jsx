@@ -7,7 +7,11 @@ import { Input, InputField } from '@/components/ui'
 import { Text } from 'react-native'
 import { getStockContractProducts } from '@/api/contract.js'
 import { useDispatch, useSelector } from 'react-redux'
-import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
+import {
+    setContractSelected,
+    setCurrentContract,
+    setContractListStore,
+} from '@/store/slices/contractslices.js'
 import { useIsFocused } from '@react-navigation/native'
 import useDebounce from '@/hooks/useDebounce.js'
 
@@ -36,6 +40,7 @@ const ContractDialog = forwardRef((props, ref) => {
                     }
                 })
                 setContractList(modifiedData)
+                dispatch(setContractListStore(res.data.list)) // 保存合约列表
             } else {
                 setContractList([])
             }

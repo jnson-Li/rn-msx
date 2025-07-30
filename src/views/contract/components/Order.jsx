@@ -23,6 +23,7 @@ export default function Order({
     closeThePositionRef,
     closeThePositionBuyRef,
     closeThePositionSellRef,
+    adjustMarginRef,
     orderType = 'limit',
     orderInputInfo,
     changeOrderInputInfo,
@@ -386,6 +387,7 @@ export default function Order({
                 <MyPosition
                     stopProfitRef={stopProfitRef}
                     closeThePositionRef={closeThePositionRef}
+                    adjustMarginRef={adjustMarginRef}
                 />
                 <CurrentCommission />
                 <ContractHoldingHistory />
