@@ -4,11 +4,10 @@ import {
     TouchableWithoutFeedback,
     TouchableOpacity,
     StyleSheet,
-    FlatList,
+    useWindowDimensions,
     Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
-import useCopyText from '@/hooks/useCopyText'
 import { useIsFocused } from '@react-navigation/native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -20,13 +19,13 @@ import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import TokenList from '@/views/home/components/TokenList'
+import Stonks100List from '@/views/home/components/Stonks100List'
 import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
-import Stonks100List from '@/views/home/components/Stonks100List'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
 import { Spinner } from '@/components/ui/spinner'
@@ -45,7 +44,7 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-import TabViewExample from '../../components/TabView'
+import TabView from '@/components/TabView'
 export default function HomePage() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
@@ -64,6 +63,15 @@ export default function HomePage() {
     const [sendModule, setSendModule] = useState(false)
     const receiveModuleRef = useRef(null)
     const sendModuleRef = useRef(null)
+
+    const routes = [
+        { title: t('swaptrade_market_tab_tokens'), component: TokenList },
+        {
+            title: t('dela_stonks100'),
+            component: Stonks100List,
+            customProps: { categoryPosition: 'right' },
+        },
+    ]
 
     console.log(
         '[ currentAmount ] >',
@@ -247,20 +255,20 @@ export default function HomePage() {
                     </Text>
                 </VStack>
             </HStack>
-            {/* <TabViewExample /> */}
             <View className="relative flex-1">
+                <TabView tabs={routes} />
                 <TouchableOpacity
-                    className="absolute right-0 z-10 w-10 h-10 rounded-full top-3"
+                    className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
                     onPress={() => {
                         setShowActionsheet(true)
                     }}
                 >
                     <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
                 </TouchableOpacity>
-                <TopTabs tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}>
-                    <TokenList />
-                    <Stonks100List classPosition="right" />
-                    {/* <View className="flex-1">
+                {/* <TabViewTest tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}> */}
+                {/* <TokenList /> */}
+                {/* <Stonks100List classPosition="right" /> */}
+                {/* <View className="flex-1">
                         <HStack className="items-center justify-between w-32 my-4">
                             <TouchableOpacity
                                 className={`w-16 h-8 items-center justify-center rounded-md ${tokenOrAddress == '1' ? 'bg-[--color-background-primary100]' : ''}`}
@@ -293,22 +301,19 @@ export default function HomePage() {
                             <AddressList />
                         )}
                     </View> */}
-                </TopTabs>
+                {/* </TabViewTest> */}
             </View>
             <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10" />
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
                             <Text className="text-[--color-text] text-[16px] font-[500]">
                                 {t('swaptrade_navigator_input_search_market')}
                             </Text>
-                            <TouchableOpacity onPress={() => setShowActionsheet(false)}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                            </TouchableOpacity>
                         </HStack>
                         <Separator />
 

@@ -27,7 +27,7 @@ const ITEM_HEIGHT = 80
 import DropdownMenu from '@/components/DropdownMenu'
 import { getStockContractProducts } from '@/api/us-contact.js'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ classPosition }) => {
+const Stonks100List = ({ categoryPosition }) => {
     const dispatch = useDispatch()
 
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
@@ -205,7 +205,7 @@ const Stonks100List = ({ classPosition }) => {
                             </HStack>
                         </TouchableOpacity>
                     )}
-                    placement={classPosition}
+                    placement={categoryPosition}
                     className="bg-[--bg-color]"
                     options={items}
                     defaultSelectedKey={tagsLabel.key}
