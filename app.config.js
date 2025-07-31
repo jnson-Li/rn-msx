@@ -99,6 +99,8 @@ export default ({ config }) => {
             },
         },
         updates: {
+            fallbackToCacheTimeout: 0,
+            enabled: true,
             url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
         },
         runtimeVersion: '1.0.0',

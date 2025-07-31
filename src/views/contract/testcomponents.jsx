@@ -9,7 +9,7 @@ export default function TestComponents() {
                     {/* 页面1内容，不用内层ScrollView */}
                     <View>
                         {Array.from({ length: 60 }).map((_, i) => (
-                            <Text key={i}>页面1项目 {i + 1}</Text>
+                            <Text key={i}>页面1项目啊 {i + 1}</Text>
                         ))}
                     </View>
 
