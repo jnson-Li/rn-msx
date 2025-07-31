@@ -3361,5 +3361,7 @@
     "trade_stonks_balance": "미국 주식 계좌 잔액",
     "trade_stonks_viewdetail": "계좌 상세 정보",
     "trade_stonks_favorite": "즐겨찾기",
+    "stonks_filled_quantity": "체결 수량",
+
     "trade_stonks_dividend": "배당금"
 }

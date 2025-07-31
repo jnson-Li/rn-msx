@@ -3361,5 +3361,8 @@
     "trade_stonks_balance": "Account Balance",
     "trade_stonks_viewdetail": "Account Details",
     "trade_stonks_favorite": "Favorites",
+    "terms_and_conditions_notice": "Please read and agree to the terms of use first.",
+    "stonks_filled_quantity": "Filled Quantity",
+
     "trade_stonks_dividend": "Dividends"
 }

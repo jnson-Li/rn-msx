@@ -3362,5 +3362,7 @@
     "trade_stonks_balance": "Баланс счёта акций США",
     "trade_stonks_viewdetail": "Детали счёта",
     "trade_stonks_favorite": "Избранное",
+    "stonks_filled_quantity": "Объём сделки",
+
     "trade_stonks_dividend": "Дивиденды"
 }

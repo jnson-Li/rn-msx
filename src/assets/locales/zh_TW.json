@@ -3362,6 +3362,7 @@
     "trade_stonks_balance": "美股帳戶餘額",
     "trade_stonks_viewdetail": "帳戶詳情",
     "trade_stonks_favorite": "收藏",
-    "trade_stonks_dividend": "股息"
+    "stonks_filled_quantity": "成交数量",
 
+    "trade_stonks_dividend": "股息"
 }
