@@ -5,55 +5,78 @@
 //     { title: 'B', component: MyTabB, customProps: { someData: 'hello' } },
 //   ]}
 // />
-import * as React from 'react'
-
+// 或者:
+{
+    /* <TabView tabs={['A', 'B']}>
+    <View>Tab A</View>
+    <View>Tab B</View>
+</TabView> */
+}
+import React, { useState } from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs'
 import {
     Animated,
     View,
     TouchableOpacity,
-    Platform,
     Dimensions,
     Text,
     StyleSheet,
+    ScrollView,
 } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
+
 const Tab = createMaterialTopTabNavigator()
-const { width } = Dimensions.get('window')
-export default function TabView({ tabs }) {
+const { width, height } = Dimensions.get('window')
+
+export default function TabView({ tabs, children, border = 'none', disabledScroll = false }) {
+    const isObjectTabList = (tabs) => {
+        return (
+            Array.isArray(tabs) &&
+            typeof tabs[0] === 'object' &&
+            tabs[0] !== null &&
+            'title' in tabs[0]
+        )
+    }
+
     return (
         <View
             style={{
                 flex: 1,
-                width: width - 32,
+                width: width - 32, // 如果是嵌套的，使用全宽
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
         >
-            <Tab.Navigator tabBar={(props) => <MyTabBar {...props} />}>
-                {tabs && tabs.length > 0 ? (
-                    tabs.map((item, index) => (
-                        <Tab.Screen
-                            name={item.title}
-                            key={index}
-                            children={(navProps) => (
-                                <item.component {...navProps} {...(item.customProps || {})} />
-                            )}
-                        />
-                    ))
-                ) : (
-                    <>
-                        <Tab.Screen name="Tab1" component={Tab1} />
-                        <Tab.Screen name="Tab2" component={Tab2} />
-                    </>
-                )}
+            <Tab.Navigator
+                sceneContainerStyle={{ flex: 1 }}
+                tabBar={(props) => <MyTabBar border={border} {...props} />}
+            >
+                {isObjectTabList(tabs)
+                    ? tabs.map((item, index) => (
+                          <Tab.Screen
+                              name={item.title}
+                              key={index}
+                              children={(navProps) => (
+                                  <View style={{ flex: 1 }}>
+                                      <item.component {...navProps} {...(item.customProps || {})} />
+                                  </View>
+                              )}
+                          />
+                      ))
+                    : tabs.map((title, index) => (
+                          <Tab.Screen
+                              name={title}
+                              key={index}
+                              children={() => <View style={{ flex: 1 }}>{children[index]}</View>}
+                          />
+                      ))}
             </Tab.Navigator>
         </View>
     )
 }
 
-function MyTabBar({ state, descriptors, navigation, position }) {
+function MyTabBar({ state, descriptors, navigation, position, border }) {
     const [textWidths, setTextWidths] = React.useState({})
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
@@ -69,7 +92,7 @@ function MyTabBar({ state, descriptors, navigation, position }) {
                 width: routeWidth,
                 center: left + routeWidth / 2,
             }
-            left += routeWidth + 30
+            left += routeWidth + 30 // 嵌套的Tab间距小一些
         })
         return layouts
     }, [state.routes, textWidths])
@@ -89,7 +112,6 @@ function MyTabBar({ state, descriptors, navigation, position }) {
         }).start()
     }, [state.index, tabLayouts])
 
-    // 获取文字宽度
     const onTextLayout =
         (routeName) =>
         ({ nativeEvent }) => {
@@ -102,7 +124,7 @@ function MyTabBar({ state, descriptors, navigation, position }) {
     const styles = StyleSheet.create({
         tabBarContainer: {
             backgroundColor: jsTheme[theme].bgColor,
-            marginBottom: 10,
+            marginBottom: 10, // 嵌套的Tab不需要底部间距
         },
         tabsWrapper: {
             flexDirection: 'row',
@@ -133,7 +155,10 @@ function MyTabBar({ state, descriptors, navigation, position }) {
     })
 
     return (
-        <View style={styles.tabBarContainer}>
+        <View
+            style={styles.tabBarContainer}
+            className={`${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
+        >
             <View style={styles.tabsWrapper}>
                 {state.routes.map((route, index) => {
                     const { options } = descriptors[route.key]
@@ -185,21 +210,6 @@ function MyTabBar({ state, descriptors, navigation, position }) {
                     ]}
                 />
             )}
-        </View>
-    )
-}
-
-const Tab1 = () => {
-    return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text style={{ fontSize: 20 }}>Tab 1</Text>
-        </View>
-    )
-}
-const Tab2 = () => {
-    return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text style={{ fontSize: 20 }}>Tab 2</Text>
         </View>
     )
 }

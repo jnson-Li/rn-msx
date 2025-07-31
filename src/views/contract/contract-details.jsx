@@ -21,10 +21,11 @@ export default function ContractDetails({ route }) {
     const { t } = useTranslation()
     const [isCollection, setIsCollection] = useState(false)
     const [contractSummary, setContractSummary] = useState({})
-    const [constractDetail, setConstractDetail] = useState({})
+    const [constractDetail, setConstractDetail] = useState('')
 
     const handleTradePress = () => {
-        navigation.goBack()
+        // navigation.goBack()
+        navigation.navigate('TestComponents')
     }
 
     useEffect(() => {
@@ -153,12 +154,14 @@ export default function ContractDetails({ route }) {
                     <Stonk100Details handleTradePress={handleTradePress} />
                     <Stonk100Abstract
                         handleTradePress={handleTradePress}
-                        summary={contractSummary}
+                        summary={contractSummary || {}}
                     />
-                    <Stonk100About
-                        handleTradePress={handleTradePress}
-                        detailinfo={constractDetail}
-                    />
+                    {constractDetail && (
+                        <Stonk100About
+                            handleTradePress={handleTradePress}
+                            detailinfo={constractDetail}
+                        />
+                    )}
                 </TopTabs>
             </ScrollView>
             <ContractDialog ref={bottomCardRef} />

@@ -4,7 +4,7 @@ import SettingRow from '@/components/SettingRow'
 import Button from '@/components/Button'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/utils/utils'
-export default function Stonk100Abstract({ handleTradePress, summary }) {
+export default function Stonk100Abstract({ handleTradePress, summary = {} }) {
     const { t } = useTranslation()
     return (
         <View className="flex flex-col justify-between flex-1">
@@ -17,7 +17,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: '$' + summary.open,
+                            value: '$' + summary?.open,
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -30,7 +30,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: '$' + summary.preclose,
+                            value: '$' + summary?.preclose,
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -43,7 +43,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: '$' + summary.open + ' - ' + '$' + summary.preclose,
+                            value: '$' + summary?.open + ' - ' + '$' + summary?.preclose,
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -63,7 +63,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: '$' + formatNumber(summary.marketcap),
+                            value: '$' + formatNumber(summary?.marketcap),
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -76,7 +76,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: formatNumber(summary.share),
+                            value: formatNumber(summary?.share),
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -89,7 +89,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: '$' + formatNumber(summary.volume),
+                            value: '$' + formatNumber(summary?.volume),
                             weight: 'bold',
                             color: 'primary',
                         }}
@@ -102,7 +102,7 @@ export default function Stonk100Abstract({ handleTradePress, summary }) {
                             color: 'primary',
                         }}
                         rightContent={{
-                            value: formatNumber(Math.abs(summary.todaysChange, 2)),
+                            value: formatNumber(Math.abs(summary?.todaysChange, 2)),
                             weight: 'bold',
                             color: 'primary',
                         }}

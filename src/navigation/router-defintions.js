@@ -6,7 +6,7 @@ import ContractDetails from '@/views/contract/contract-details'
 import Stonks100Details from '@/views/stonks100-details'
 import ReceivePage from '@/views/accont/receive'
 import SendPage from '@/views/accont/send'
-
+import TestComponents from '@/views/contract/testcomponents'
 const Other = () => {
     return (
         <View>
@@ -72,5 +72,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '发送',
+    },
+    {
+        routeName: 'TestComponents',
+        component: TestComponents,
+        headerShown: true,
+        presentation: 'card',
+        title: '组件测试',
     },
 ]

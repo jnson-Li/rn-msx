@@ -17,7 +17,7 @@ export default function ContractTrading({
     // console.log('stopProfitRefsss', stopProfitRef)
 
     return (
-        <VStack className="px-4">
+        <VStack className="flex-1 px-4">
             {/* <ButtonTabs
                 options={['买入/做多', '卖出/做空']}
                 initial={buyAndSell}
