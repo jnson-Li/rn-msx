@@ -4,6 +4,7 @@ import TabView from '@/components/TabView'
 export default function TestComponents() {
     return (
         <View style={{ flex: 1, paddingHorizontal: 20 }}>
+            <Text>asda</Text>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <TabView tabs={['页面1', '页面2']}>
                     {/* 页面1内容，不用内层ScrollView */}

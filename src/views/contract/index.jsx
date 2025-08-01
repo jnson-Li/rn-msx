@@ -110,6 +110,11 @@ export default function ContractPage() {
     }
 
     const refreshContractList = useCallback(() => {
+        if (retryCountRef.current >= maxRetries) {
+            console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询l`)
+            return
+        }
+
         getStockContractPositions({
             coType: 1,
             PageIndex: 1,
@@ -129,19 +134,17 @@ export default function ContractPage() {
                 retryCountRef.current = 0
             })
             .catch((err) => {
-                if (retryCountRef.current < maxRetries) {
-                    retryCountRef.current += 1
-                    const delay = baseDelay * Math.pow(2, retryCountRef.current)
-                    setTimeout(refreshContractList, delay)
-                } else {
-                    console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
-                    retryCountRef.current = 0
-                }
+                retryCountRef.current += 1
+                const delay = baseDelay * Math.pow(2, retryCountRef.current)
+                setTimeout(refreshContractList, delay)
             })
     }, [dispatch, setContractPublicInfo])
 
     useEffect(() => {
-        if (!isFocused) return
+        if (!isFocused) {
+            retryCountRef.current = 0
+            return
+        }
         refreshContractList()
         const interval = setInterval(refreshContractList, 3000)
         return () => clearInterval(interval)
