@@ -8,10 +8,25 @@ import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import { Ionicons } from '@expo/vector-icons'
+import { useNavigation } from '@react-navigation/native'
+import DividendList from '@/views/deal/components/DividendList'
+import Stonks100List from '@/views/home/components/Stonks100List'
 
 export default function DealPage() {
     const { t, i18n } = useTranslation()
     const tabs = [t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]
+    const navigation = useNavigation()
+    const getData = () => {
+        queryUsStocksList({ page: 1, pageSize: 10 })
+            .then((res) => {
+                console.log('Stonks100Listhome', res.data.data)
+                dispatch(setStonk100ListStore(res.data.data))
+            })
+            .catch((err) => {
+                console.log('Stonks100ListError', err)
+            })
+    }
+
     return (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
             <TopTabs
@@ -268,12 +283,20 @@ export default function DealPage() {
                         <TopTabs
                             className="mt-6 border-b border-gray-200"
                             tabs={[
-                                t('STONKS100'),
+                                t('dela_stonks100'),
                                 t('trade_stonks_favorite'),
                                 t('trade_stonks_dividend'),
                             ]}
                         >
-                            
+                            <View>
+                                <Stonks100List classPosition="right" />
+                            </View>
+                            <View>
+                                <Text>收藏</Text>
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <DividendList />
+                            </View>
                         </TopTabs>
                     </VStack>
                 </View>

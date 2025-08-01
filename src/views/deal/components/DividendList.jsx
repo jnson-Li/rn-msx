@@ -1,0 +1,131 @@
+import React, { useState } from 'react'
+import { View, Text, FlatList, ScrollView, TouchableOpacity } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+
+const months = [
+    '1月',
+    '2月',
+    '3月',
+    '4月',
+    '5月',
+    '6月',
+    '7月',
+    '8月',
+    '9月',
+    '10月',
+    '11月',
+    '12月',
+]
+
+// 模拟分红数据（所有月份相同）
+const sharedDividends = [
+    {
+        id: '1',
+        symbol: 'AAPLE.DUSD',
+        code: 'AAPL.d',
+        dividend: '$217.82/—',
+        position: '$29.22',
+        expected: '+$3618.98',
+        recordDate: '2025/03/39 14:58:56',
+        executeDate: '2025/03/39 14:58:56',
+    },
+    {
+        id: '2',
+        symbol: 'AAPLE.DUSD',
+        code: 'AAPL.d',
+        dividend: '—/30%',
+        position: '$29.22',
+        expected: '+$3618.98',
+        recordDate: '2025/03/39 14:58:56',
+        executeDate: '2025/03/39 14:58:56',
+    },
+]
+
+const mockDividendData = Object.fromEntries(
+    Array.from({ length: 12 }, (_, i) => [i + 1, sharedDividends]),
+)
+
+const DividendList = () => {
+    const [selectedMonth, setSelectedMonth] = useState(6)
+
+    const renderMonthItem = ({ item, index }) => (
+        <TouchableOpacity
+            onPress={() => setSelectedMonth(index + 1)}
+            className={`px-3 py-2 rounded-xl mx-1 ${
+                selectedMonth === index + 1 ? 'bg-[#007AFF]' : ''
+            }`}
+        >
+            <Text
+                className={`text-[--text-color-text] text-[16px] ${
+                    selectedMonth === index + 1 ? 'text-white font-bold' : ''
+                }`}
+            >
+                {item}
+            </Text>
+        </TouchableOpacity>
+    )
+
+    const renderDividendItem = ({ item }) => (
+        <View className="bg-white rounded-xl p-4 mb-3 shadow-sm">
+            {/* 股票名称 */}
+            <View className="flex-row items-center mb-2">
+                <Ionicons name="logo-apple" size={20} color="#000" />
+                <Text className="ml-2 font-bold text-[--text-color-text] text-[16px]">
+                    {item.symbol}
+                </Text>
+            </View>
+
+            <View className="flex-row justify-between">
+                <View className="flex-1">
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-1">代码</Text>
+                    <Text className="text-[--text-color-text] text-[14px]">{item.code}</Text>
+
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-2">我的仓位</Text>
+                    <Text className="text-[--text-color-text] text-[14px]">{item.position}</Text>
+
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-2">登记日</Text>
+                    <Text className="text-[--text-color-text] text-[12px]">{item.recordDate}</Text>
+                </View>
+
+                <View className="flex-1 items-end">
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-1">
+                        每股派息/分割比例
+                    </Text>
+                    <Text className="text-green-600 font-bold text-[14px]">{item.dividend}</Text>
+
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-2">预计收益</Text>
+                    <Text className="text-green-600 font-bold text-[14px]">{item.expected}</Text>
+
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-2">执行日</Text>
+                    <Text className="text-[--text-color-text] text-[12px]">{item.executeDate}</Text>
+                </View>
+            </View>
+        </View>
+    )
+
+    return (
+        <ScrollView className="bg-white">
+            {/* 月份选择卡片区域 */}
+            <FlatList
+                data={months}
+                renderItem={renderMonthItem}
+                keyExtractor={(_, index) => index.toString()}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16 }}
+            />
+
+            {/* 分红记录 */}
+            <View className="px-4 mt-2 pb-4">
+                <FlatList
+                    data={mockDividendData[selectedMonth]}
+                    renderItem={renderDividendItem}
+                    keyExtractor={(item) => item.id}
+                    scrollEnabled={false}
+                />
+            </View>
+        </ScrollView>
+    )
+}
+
+export default DividendList
