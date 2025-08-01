@@ -331,7 +331,7 @@ export default function HomePage() {
                         <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="flex-1">
-                        <HStack className="items-center justify-between w-full px-4">
+                        <HStack className="items-center justify-between w-full">
                             <HStack className="items-center gap-3">
                                 <Text className="text-[--color-text] text-[20px] font-[500]">
                                     {ReceivingType ? '普通接收' : '快捷接收'}
@@ -367,7 +367,7 @@ export default function HomePage() {
                         <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="flex-1">
-                        <HStack className="items-center justify-between w-full px-4">
+                        <HStack className="items-center justify-between w-full">
                             <Text className="text-[--color-text] text-[20px] font-[500]">
                                 {t('account_send')}
                             </Text>

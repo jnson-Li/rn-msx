@@ -1,7 +1,6 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
@@ -18,11 +17,10 @@ import {
 import { Checkbox, CheckboxIndicator, CheckboxLabel, CheckboxIcon } from '@/components/ui/checkbox'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import myStonks from '@/assets/images/chain-logo/iconbg.png'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
-import TabView from '@/components/TabView'
+import SearchStonksList from '@/views/home/components/SearchStonksList'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import {
@@ -36,12 +34,9 @@ import {
     favoriteDelete,
     favoriteCheck,
 } from '@/api/us-trade.js'
-import DismissKeyboard from '@/components/DismissKeyboard'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
-import BottomCard from '@/components/BottomCard'
 import Separator from '@/components/Separator'
-import SearchList from '@/views/stonks100-details/components/SearchList'
 import { setMyAcctPosList, setAllUsSharesList, setCurrentAmount } from '@/store/slices/homeslices'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
@@ -68,6 +63,8 @@ const Transaction = ({ detailInfo }) => {
 
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
     const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
+    const [termsOfUsModel, setTermsOfUsModel] = useState(false)
+    const [searchListModel, setSearchListModel] = useState(false)
     const [showRateModal, setShowRateModal] = useState(false) // 是否展示汇率弹窗
     const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
     const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 提供默认值
@@ -77,30 +74,28 @@ const Transaction = ({ detailInfo }) => {
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
     const [statusKYC, setStatusKYC] = useState('')
 
-    const KYCRef = useRef(null)
     const timerAccectRef = useRef(null) // 定时器引用
-    const bottomCardRef = useRef(null)
-    const termsOfUsRef = useRef(null)
     // console.log('[ searchValue ] >', searchValue)
-    console.log('[ detailInfo ] >', detailInfo)
-    // console.log('[ usSharesObj ] >', usSharesObj)
-    const getSearchValue = (val) => {
-        setUsSharesObj(val)
-    }
-    const handlePressOpen = () => {
-        bottomCardRef.current?.open()
-    }
-    const handlePressclose = () => {
-        bottomCardRef.current?.close()
-    }
-    const termsOfUsRefOpen = () => {
-        termsOfUsRef.current?.open()
-    }
+    console.log('[ 当前持仓USDT ] >', legalTenderObj)
+    console.log('[ 当前持仓数据 ] >', usSharesObj)
+
     const KYCOpen = useCallback(() => {
         setShowActionsheetKYC(true)
     }, [])
     const KYCOClose = useCallback(() => {
         setShowActionsheetKYC(false)
+    }, [])
+    const termsOfUsModelOpen = useCallback(() => {
+        setTermsOfUsModel(true)
+    }, [])
+    const termsOfUsModelClose = useCallback(() => {
+        setTermsOfUsModel(false)
+    }, [])
+    const searchListModelOpen = useCallback(() => {
+        setSearchListModel(true)
+    }, [])
+    const searchListModelClose = useCallback(() => {
+        setSearchListModel(false)
     }, [])
 
     const swapTexts = () => {
@@ -135,26 +130,25 @@ const Transaction = ({ detailInfo }) => {
     }
 
     const getQueryUsStocksList = async () => {
+        setUsSharesInput('')
+        setLegalTenderInput('')
+
+        if (detailInfo.symbol) {
+            setUsSharesObj(detailInfo)
+            return
+        }
         const res = await queryUsStocksList({
-            pageSize: 200,
+            pageSize: 10,
             page: 1,
         })
-        if (detailInfo.symbol) {
-            const filterData = res.data.data.filter((item) => item.symbol == detailInfo.symbol)
-            if (filterData.length > 0) {
-                // console.log('[ getQueryUsStocksList ] >', filterData)
-                setUsSharesObj(filterData[0])
-            }
-        } else {
-            setUsSharesObj(res.data.data[0])
-        }
+        setUsSharesObj(res.data.data[0])
         dispatch(setAllUsSharesList(res.data.data))
     }
 
     // console.log('[ usSharesInput ] >', usSharesInput)
 
     const handlepriceLimitInput = (value) => {
-        const reg = /^\d+(\.\d{0,9})?$/
+        const reg = /^\d*(\.\d{0,9})?$/
         if (value !== '' || reg.test(value)) {
             setPriceLimitInput(value)
         }
@@ -162,7 +156,7 @@ const Transaction = ({ detailInfo }) => {
 
     const handleLegalTenderInput = (value) => {
         // console.log('[ value ] >', value)
-        const reg = /^\d+(\.\d{0,9})?$/
+        const reg = /^\d*(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
             if (value) {
@@ -178,7 +172,7 @@ const Transaction = ({ detailInfo }) => {
     }
 
     const handleUsSharesInput = (value) => {
-        const reg = /^\d+(\.\d{0,9})?$/
+        const reg = /^\d*(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
             setUsSharesInput(value || '') // 美股输入框
             if (value) {
@@ -208,6 +202,25 @@ const Transaction = ({ detailInfo }) => {
             setUsSharesInput(bigNumberSharesInput || '')
         } else {
             setUsSharesInput('')
+        }
+    }
+
+    const handleMaxUSAmount = () => {
+        // 卖出最大美股
+        if (!usSharesObj.price) {
+            return
+        }
+        setUsSharesInput(usSharesObj.useBalance || '')
+        if (usSharesObj.useBalance > 0) {
+            let bigNumberSharesInput = BigNumber(usSharesObj.useBalance)
+                .multipliedBy(
+                    priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price,
+                )
+                .toFixed(9)
+                .replace(/\.?0+$/, '')
+            setLegalTenderInput(bigNumberSharesInput)
+        } else {
+            setLegalTenderInput('')
         }
     }
 
@@ -244,74 +257,79 @@ const Transaction = ({ detailInfo }) => {
             setBuyLoading(false)
             return
         }
-        setBuyLoading(true)
-        // 登录
-        // const result = await handleWalletAuth()
-        // if (!result) {
-        //     setBuyLoading(false)
-        //     return
-        // }
-        const resKYC = await queryKycStatus()
-        // console.log('[ resKYC ] >', resKYC)
+        try {
+            setBuyLoading(true)
+            // 登录
+            // const result = await handleWalletAuth()
+            // if (!result) {
+            //     setBuyLoading(false)
+            //     return
+            // }
+            const resKYC = await queryKycStatus()
+            // console.log('[ resKYC ] >', resKYC)
 
-        if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
-            switch (resKYC.data) {
-                case 1:
-                    setBuyLoading(false)
-                    setStatusKYC('pending')
-                    KYCOpen()
-                    return // 添加return阻止后续代码执行
-                case 3:
-                    setBuyLoading(false)
-                    setStatusKYC('unpass')
-                    KYCOpen()
-                    return // 添加return阻止后续代码执行
-                default:
-                    break
+            if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+                switch (resKYC.data) {
+                    case 1:
+                        setBuyLoading(false)
+                        setStatusKYC('pending')
+                        KYCOpen()
+                        return // 添加return阻止后续代码执行
+                    case 3:
+                        setBuyLoading(false)
+                        setStatusKYC('unpass')
+                        KYCOpen()
+                        return // 添加return阻止后续代码执行
+                    default:
+                        break
+                }
+            } else {
+                // 未开始审核，显示上传界面
+                setBuyLoading(false)
+                setStatusKYC('home')
+                KYCOpen()
+                return
             }
-        } else {
-            // 未开始审核，显示上传界面
+
+            if (!usSharesInput) {
+                setBuyLoading(false)
+                showAlert(t('stonks_trade_input_us_stock_quantity'), { type: 'error' })
+                return
+            }
+            if (priceType === 1 && !priceLimitInput) {
+                setBuyLoading(false)
+                showAlert(t('stonks_trade_input_price'), { type: 'error' })
+
+                return
+            }
+            const res = await stockTrade({
+                symbol: usSharesObj.symbol,
+                side: isSwapped ? 'SELL' : 'BUY',
+                price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
+                vol: isSwapped ? usSharesInput : 0,
+                amt: isSwapped ? 0 : Number(legalTenderInput),
+                entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
+            })
+            console.log('[ 现货交易返回 ] >', res)
+            if (res.extra.code == 0) {
+                // eventBus.emit('US_TRADE_SUCCESS', {
+                //     side: isSwapped ? 'SELL' : 'BUY',
+                //     symbol: usSharesObj.symbol,
+                //     entrustType: priceType === 1 ? 1 : 2, // 委托类型：1 limit，2 market
+                // })
+
+                showAlert(t('swaptrade_orders_text_details_success'))
+
+                handleLegalTenderInput('')
+                getStockMyAcctPos()
+            } else {
+                showAlert(res.msg, { type: 'error' })
+            }
+        } catch (error) {
+            logger.error('股票交易错误', error)
+        } finally {
             setBuyLoading(false)
-            setStatusKYC('home')
-            KYCOpen()
-            return
         }
-
-        if (!usSharesInput) {
-            setBuyLoading(false)
-            showAlert(t('stonks_trade_input_us_stock_quantity'), { type: 'error' })
-            return
-        }
-        if (priceType === 1 && !priceLimitInput) {
-            setBuyLoading(false)
-            showAlert(t('stonks_trade_input_price'), { type: 'error' })
-
-            return
-        }
-        const res = await stockTrade({
-            symbol: usSharesObj.symbol,
-            side: isSwapped ? 'SELL' : 'BUY',
-            price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
-            vol: isSwapped ? usSharesInput : 0,
-            amt: isSwapped ? 0 : Number(legalTenderInput),
-            entrustType: priceType === 0 ? 1 : 2, // 委托类型：1 limit，2 market
-        })
-        console.log('[ 现货交易返回 ] >', res)
-        if (res.extra.code == 0) {
-            // eventBus.emit('US_TRADE_SUCCESS', {
-            //     side: isSwapped ? 'SELL' : 'BUY',
-            //     symbol: usSharesObj.symbol,
-            //     entrustType: priceType === 1 ? 1 : 2, // 委托类型：1 limit，2 market
-            // })
-
-            showAlert(t('swaptrade_orders_text_details_success'))
-
-            handleLegalTenderInput('')
-            getStockMyAcctPos()
-        } else {
-            showAlert(res.msg, { type: 'error' })
-        }
-        setBuyLoading(false)
     }
 
     // const getStockDetail = async () => {
@@ -412,12 +430,14 @@ const Transaction = ({ detailInfo }) => {
                                         icon="&#xe610;"
                                     />
                                     <Text className="text-[--color-text-subtle] text-[14px]">
-                                        {legalTenderObj?.useBalance || 0.0}
+                                        {(isSwapped
+                                            ? usSharesObj?.balance
+                                            : legalTenderObj?.useBalance) || 0.0}
                                     </Text>
                                     <TouchableOpacity
-                                        onPress={() => {
-                                            handleMaxAmount()
-                                        }}
+                                        onPress={() =>
+                                            isSwapped ? handleMaxUSAmount() : handleMaxAmount()
+                                        }
                                     >
                                         <Text className="text-[--sys-tertiary-tertiary-500] text-[14px]">
                                             {t('commonall_enterfield_btn_max')}
@@ -452,7 +472,7 @@ const Transaction = ({ detailInfo }) => {
                                         isReadOnly={false}
                                     >
                                         <InputField
-                                            className="text-[--color-text-subtle] px-0 text-[24px] font-[600]"
+                                            className="text-[--color-text] px-0 text-[24px] font-[600]"
                                             placeholderTextColor="#afafaf"
                                             placeholder="0.0"
                                             keyboardType="numeric"
@@ -478,7 +498,7 @@ const Transaction = ({ detailInfo }) => {
                                             isReadOnly={false}
                                         >
                                             <InputField
-                                                className="text-[--color-text-subtle] px-0 text-[24px] font-[600]"
+                                                className="text-[--color-text] px-0 text-[24px] font-[600]"
                                                 placeholderTextColor="#afafaf"
                                                 placeholder="0.0"
                                                 keyboardType="numeric"
@@ -529,7 +549,7 @@ const Transaction = ({ detailInfo }) => {
                                         className="flex-row items-center gap-1"
                                         disabled={isSwapped}
                                         onPress={() => {
-                                            handlePressOpen()
+                                            searchListModelOpen()
                                         }}
                                     >
                                         <Image
@@ -563,7 +583,7 @@ const Transaction = ({ detailInfo }) => {
                                         isReadOnly={false}
                                     >
                                         <InputField
-                                            className="text-[--color-text-subtle] px-0 text-[24px] font-[600]"
+                                            className="text-[--color-text] px-0 text-[24px] font-[600]"
                                             placeholderTextColor="#afafaf"
                                             placeholder="0.0"
                                             keyboardType="numeric"
@@ -688,7 +708,7 @@ const Transaction = ({ detailInfo }) => {
                                 <CheckboxIcon as={CheckIcon} />
                             </CheckboxIndicator>
                         </Checkbox>
-                        <TouchableOpacity onPress={() => termsOfUsRefOpen()}>
+                        <TouchableOpacity onPress={() => termsOfUsModelOpen()}>
                             <Text className="text-[--color-text]">
                                 {t('stonks_terms_confirmation')}
                             </Text>
@@ -698,42 +718,57 @@ const Transaction = ({ detailInfo }) => {
                 <View className="w-full h-20"></View>
             </ScrollView>
 
-            <BottomCard ref={bottomCardRef} snapPoints={['80%']}>
-                <View className="w-full">
-                    <HStack className="items-center justify-between w-full px-4">
-                        <Text className="text-[--color-text] text-[16px] font-[500]">
-                            Stonks100
-                        </Text>
-                        <TouchableOpacity onPress={() => handlePressclose()}>
-                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                        </TouchableOpacity>
-                    </HStack>
-                    <Separator />
+            <Actionsheet
+                isOpen={searchListModel}
+                snapPoints={[80]}
+                onClose={() => searchListModelClose()}
+            >
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="items-center justify-between w-full">
+                            <Text className="text-[--color-text] text-[16px] font-[500]">
+                                Stonks100
+                            </Text>
+                        </HStack>
 
-                    <SearchList
-                        data={allUsSharesList}
-                        getSearchValue={getSearchValue}
-                        handlePressclose={handlePressclose}
-                    />
-                </View>
-            </BottomCard>
-            <BottomCard ref={termsOfUsRef} snapPoints={['70%']}>
-                <View className="w-full">
-                    <HStack className="items-center justify-between w-full px-4">
-                        <Text className="text-[16px] font-[500]">{t('stonks_terms_title')}</Text>
-                        {/* <TouchableOpacity onPress={() => termsOfUsRefClose()}>
+                        <Separator />
+
+                        <SearchStonksList navigation={navigation} close={searchListModelClose} />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
+            <Actionsheet
+                isOpen={termsOfUsModel}
+                snapPoints={[80]}
+                onClose={() => termsOfUsModelClose()}
+            >
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="items-center justify-between w-full px-4">
+                            <Text className="text-[16px] font-[500]">
+                                {t('stonks_terms_title')}
+                            </Text>
+                            {/* <TouchableOpacity onPress={() => termsOfUsRefClose()}>
                                     <Icon
                                         size={20}
                                         className=" text-[--color-text]"
                                         icon="&#xe63e;"
                                     />
                                 </TouchableOpacity> */}
-                    </HStack>
-                    <Separator />
-                    <TermsOfUseModal />
-                </View>
-            </BottomCard>
-            <BottomCard ref={KYCRef} snapPoints={['70%']}></BottomCard>
+                        </HStack>
+                        <Separator />
+                        <TermsOfUseModal />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
             <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">

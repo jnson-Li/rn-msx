@@ -29,6 +29,8 @@ import USDT from '@/assets/images/chain-logo/USDT.png'
 import USDC from '@/assets/images/chain-logo/USDC.png'
 import USD1 from '@/assets/images/chain-logo/USD1.png'
 import myStonks from '@/assets/images/chain-logo/iconbg.png'
+import DropdownSelector from '@/components/DropdownSelector'
+
 const coinList = [
     {
         label: USDT,
@@ -96,46 +98,57 @@ export default function ReceiveCommon() {
             })
     }
     return (
-        <View className="flex-1 px-4">
+        <View className="flex-1">
             <HStack className="items-center justify-between w-full mb-3">
                 <Text className=" text-[--color-text]">
                     {t('swaptrade_modal_select_crypto_title')}
                 </Text>
                 <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
             </HStack>
-            <DropdownMenu
-                trigger={({ ...props }) => (
-                    <TouchableOpacity {...props}>
-                        <View className="flex-row items-center justify-between w-full h-14 px-4 rounded bg-[--color-background-primary100]">
-                            <HStack className="items-center justify-center gap-2">
-                                <Image
-                                    source={currentCoinList.label}
-                                    style={{
-                                        width: 24,
-                                        height: 24,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                />
-                                <Text className="text-[--color-text] text-[14px] font-[500]">
-                                    {currentCoinList.key}
-                                </Text>
-                            </HStack>
-                            <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
-                        </View>
-                    </TouchableOpacity>
+            <DropdownSelector
+                renderTrigger={() => (
+                    <View className="w-full h-14 rounded-md px-4 gap-2 flex-row justify-between items-center bg-[--color-background-primary100] ">
+                        <HStack className="items-center justify-center gap-2">
+                            <Image
+                                source={currentCoinList.label}
+                                style={{
+                                    width: 24,
+                                    height: 24,
+                                    borderRadius: 16,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text className="text-[--color-text] text-[14px] font-[500]">
+                                {currentCoinList.key}
+                            </Text>
+                        </HStack>
+                        <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
+                    </View>
                 )}
-                placement="bottom"
-                className={`bg-[--bg-color]`}
+                renderItem={(item) => (
+                    <View className="flex-row items-center px-4 h-14">
+                        <Image
+                            source={item.label}
+                            style={{
+                                width: 24,
+                                height: 24,
+                                borderRadius: 16,
+                                marginRight: 8,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text className={`text-[--color-text] text-[14px] font-[500]`}>
+                            {item.key}
+                        </Text>
+                    </View>
+                )}
                 options={coinList}
-                imageSize={24}
-                itemElement="chainDefault"
-                style={{ width: SCREEN_WIDTH - 32 }}
+                // isDisable={networkTransactionFee < 0}
                 defaultSelectedKey={currentCoinList.key}
-                onSelect={(key, opction) => {
+                onSelect={(opction) => {
                     setCurrentCoinList(opction)
                     // console.log('选中:', key, opction)
-                    if (key === 'Stonks100') {
+                    if (opction.key === 'Stonks100') {
                         setCurrentChain(chainList[0])
                         setDisablChain(true)
                     } else {
@@ -143,47 +156,64 @@ export default function ReceiveCommon() {
                     }
                 }}
             />
+
             <HStack className="items-center justify-between w-full mt-6 mb-4">
                 <Text className=" text-[--color-text]">
                     {t('commonall_title_placeholder_select_network')}
                 </Text>
             </HStack>
-            <DropdownMenu
-                trigger={({ ...props }) => (
-                    <TouchableOpacity {...props} disabled={disablChain}>
-                        <View className="flex-row items-center justify-between w-full h-14 px-4 rounded bg-[--color-background-primary100]">
-                            <HStack className="items-center justify-center gap-2">
-                                <Image
-                                    source={currentChain.label}
-                                    style={{
-                                        width: 24,
-                                        height: 24,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                />
-                                <Text
-                                    className={`${disablChain ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[14px] font-[500]`}
-                                >
-                                    {currentChain.key}
-                                </Text>
-                            </HStack>
-                            <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
-                        </View>
-                    </TouchableOpacity>
+
+            <DropdownSelector
+                renderTrigger={() => (
+                    <View className="w-full h-14 rounded-md px-4 gap-2 flex-row justify-between items-center bg-[--color-background-primary100] ">
+                        <HStack className="items-center justify-center gap-2">
+                            <Image
+                                source={currentChain.label}
+                                style={{
+                                    width: 24,
+                                    height: 24,
+                                    borderRadius: 16,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text
+                                className={`${disablChain ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[14px] font-[500]`}
+                            >
+                                {currentChain.key}
+                            </Text>
+                        </HStack>
+                        <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
+                    </View>
                 )}
-                placement="bottom"
-                className={`bg-[--bg-color]`}
+                renderItem={(item) => (
+                    <View className="flex-row items-center px-4 h-14">
+                        <Image
+                            source={item.label}
+                            style={{
+                                width: 24,
+                                height: 24,
+                                borderRadius: 16,
+                                marginRight: 8,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text
+                            className={`${disablChain ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[14px] font-[500]`}
+                        >
+                            {item.key}
+                        </Text>
+                    </View>
+                )}
                 options={chainList}
-                imageSize={24}
-                itemElement="chainDefault"
-                style={{ width: SCREEN_WIDTH - 32 }}
+                isDisable={disablChain}
                 defaultSelectedKey={currentChain.key}
-                onSelect={(key, opction) => {
+                onSelect={(opction) => {
                     setCurrentChain(opction)
-                    // console.log('选中:', key, opction)
+
+                    // console.log('选中:', opction)
                 }}
             />
+
             <Text className="flex-row w-full py-4">{t('stonks_receiving_details')}</Text>
             <HStack className="border-2 border-[--color-text] rounded-xl p-2 border-solid items-center justify-between">
                 <View className="w-[96px] h-[96px] rounded-[4px] flex justify-center items-center bg-white border border-[--color-background-primary100] mr-4 relative">

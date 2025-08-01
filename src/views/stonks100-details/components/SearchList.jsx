@@ -25,6 +25,7 @@ const SearchList = (props) => {
     // const [data, setData] = useState([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     const theme = useSelector((state) => state.user.theme)
     const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
+    const [isFocus, setIsFocus] = useState(false)
 
     // 过滤数据：name 或 symbol 包含搜索文本（不区分大小写）
     const filteredData = props.data.filter((item) => {
@@ -38,12 +39,14 @@ const SearchList = (props) => {
     return (
         <View>
             <Input
-                className=" mb-4 mx-4 rounded-3xl bg-[--color-background-primary100]"
+                className={`mb-4 rounded-3xl h-12 bg-[--color-background-primary100] ${isFocus ? '' : 'border-0'} `}
                 variant="outline"
                 size="md"
                 isDisabled={false}
                 isInvalid={false}
                 isReadOnly={false}
+                onFocus={() => setIsFocus(true)}
+                onBlur={() => setIsFocus(false)}
             >
                 <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                 <InputField
@@ -64,7 +67,7 @@ const SearchList = (props) => {
                 filteredData.map((item, index) => (
                     <TouchableOpacity
                         key={index}
-                        className="flex-col gap-2 px-5 py-4"
+                        className="flex-col gap-2 py-4"
                         onPress={() => {
                             props.getSearchValue(item)
                             props.handlePressclose()
