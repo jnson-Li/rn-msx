@@ -25,6 +25,7 @@ import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
+import { pubSub } from '@/views/contract/utils/pubsub'
 export default function ContractPage() {
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
@@ -147,7 +148,10 @@ export default function ContractPage() {
         }
         refreshContractList()
         const interval = setInterval(refreshContractList, 3000)
-        return () => clearInterval(interval)
+        return () => {
+            clearInterval(interval)
+            pubSub.clear() // 清除所有订阅
+        }
     }, [refreshContractList, isFocused])
 
     return (

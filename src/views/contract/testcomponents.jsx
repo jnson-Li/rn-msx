@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Text, ScrollView } from 'react-native'
 import TabView from '@/components/TabView'
-import StepSelector from '@/components/StepSelector2'
+import StepSelector from '@/components/StepSelector'
 import Tooltip from '@/components/Tooltip'
 export default function TestComponents() {
     return (

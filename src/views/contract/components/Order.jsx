@@ -231,7 +231,6 @@ export default function Order({
             {/* <View className="w-full px-4 pt-2">
                 <StepSelector
                     steps={['1', '25', '50', '75', '100']}
-                    // defaultValue="55"
                     tooltip
                     onValueChange={(value) => handleLeargeChange(value)}
                 />
