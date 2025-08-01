@@ -11,6 +11,7 @@ import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
+import { useIsFocused } from '@react-navigation/native'
 
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
@@ -19,14 +20,13 @@ const CurrentEntrustment = ({ times }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
+    const isFocused = useIsFocused()
 
     useEffect(() => {
-        if (isAuthenticated) {
+        if (isAuthenticated && isFocused) {
             getStockLimitOrders()
-        } else {
-            setLoading(false)
         }
-    }, [isAuthenticated])
+    }, [isAuthenticated, isFocused])
 
     const getStockLimitOrders = async () => {
         setLoading(true)
@@ -40,7 +40,7 @@ const CurrentEntrustment = ({ times }) => {
                 setCurrentOrderList(res.data)
             }
         } catch (error) {
-            console.log('[ getStockLimitOrders-error ] >', error)
+            console.error('[ getStockLimitOrders-error ] >', error)
         } finally {
             setLoading(false)
         }
@@ -154,12 +154,12 @@ const CurrentEntrustment = ({ times }) => {
                         }}
                     />
                 ) : (
-                    <View className="flex h-[325px] flex-col items-center justify-center">
+                    <View className="flex-col items-center justify-center flex-1">
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
                             style={{
-                                width: 100,
-                                height: 100,
+                                width: 200,
+                                height: 200,
                             }}
                             contentFit="contain"
                         />

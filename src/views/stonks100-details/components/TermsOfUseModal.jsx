@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, TouchableOpacity, StyleSheet, FlatList, Dimensions } from 'react-native'
+import { Text, View, TouchableOpacity, StyleSheet, FlatList, ScrollView } from 'react-native'
 const TermsOfUseModal = (props) => {
     const { openTermsOfUseModal, setOpenTermsOfUseModal } = props
     const content = {
@@ -663,13 +663,8 @@ const TermsOfUseModal = (props) => {
     const data = content[i18n.language || 'en']
 
     return (
-        <View
-            className="flex flex-col gap-[24px] pt-[20px] px-[16px] overflow-y-auto"
-            style={{
-                scrollbarWidth: 'none',
-            }}
-        >
-            <View className="mx-auto">
+        <View className="pt-4 ">
+            <ScrollView nestedScrollEnabled>
                 {data.map((section, index) => (
                     <View key={index}>
                         {section.isMainTitle ? (
@@ -700,7 +695,8 @@ const TermsOfUseModal = (props) => {
                         )}
                     </View>
                 ))}
-            </View>
+                <View className="flex items-center justify-center w-full h-32"></View>
+            </ScrollView>
         </View>
     )
 }

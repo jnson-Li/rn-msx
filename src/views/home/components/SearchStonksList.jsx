@@ -40,7 +40,7 @@ const SearchStonksList = ({ navigation, close }) => {
                 console.log('实际搜索:', text)
                 // API调用等操作
                 fetchResults(text)
-            }, 300),
+            }, 1000),
         [], // 空依赖确保只创建一次
     )
 
@@ -121,7 +121,7 @@ const SearchStonksList = ({ navigation, close }) => {
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
                                 close()
-                                navigation.push('Stonks100Details', item)
+                                navigation.navigate('Stonks100Details', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-1 ">

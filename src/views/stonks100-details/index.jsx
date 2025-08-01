@@ -160,7 +160,7 @@ const Stonks100Details = ({ route }) => {
                             {detailInfo.todaysChange !== undefined &&
                             detailInfo.todaysChangePerc !== undefined ? (
                                 <Text
-                                    className={`font-[500] ${
+                                    className={`font-[500] text-right ${
                                         detailInfo.todaysChange !== undefined &&
                                         detailInfo.todaysChange < 0
                                             ? 'text-[--color-text-down]'
