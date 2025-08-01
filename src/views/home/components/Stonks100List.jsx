@@ -104,10 +104,10 @@ const Stonks100List = ({ categoryPosition }) => {
             loadMoreThrottled.cancel()
         }
     }, [searchValue, tags, styleStatusBar])
-    console.log('[ styleStatusBar ] >', styleStatusBar)
-    console.log('[ tags ] >', tags)
-    console.log('[ stonksListLoading ] >', stonksListLoading)
-    console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    // console.log('[ styleStatusBar ] >', styleStatusBar)
+    // console.log('[ tags ] >', tags)
+    // console.log('[ stonksListLoading ] >', stonksListLoading)
+    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
 
     const loadMoreThrottled = useMemo(
         () =>
@@ -137,7 +137,7 @@ const Stonks100List = ({ categoryPosition }) => {
             search: searchValue,
         })
             .then((res) => {
-                console.log('[ queryUsStocksList ] >', res.data.data[1])
+                // console.log('[ queryUsStocksList ] >', res.data.data[1])
 
                 if (res.data.data.length && res.data.data.length > 0) {
                     if (!isRefresh) {

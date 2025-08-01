@@ -3362,5 +3362,7 @@
     "trade_stonks_balance": "米国株口座残高",
     "trade_stonks_viewdetail": "口座詳細",
     "trade_stonks_favorite": "お気に入り",
+    "stonks_filled_quantity": "約定数量（やくていすうりょう）",
+
     "trade_stonks_dividend": "配当"
 }

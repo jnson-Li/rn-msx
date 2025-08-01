@@ -43,7 +43,7 @@ export default function TabView({ tabs, children, border = 'none', disabledScrol
         <View
             style={{
                 flex: 1,
-                width: width - 32, // 如果是嵌套的，使用全宽
+                width: width - 28,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}

@@ -8,7 +8,6 @@ import {
     Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
-import useCopyText from '@/hooks/useCopyText'
 // import { PublicKey } from '@solana/web3.js'
 // import {
 //     getAssociatedTokenAddress,
@@ -19,17 +18,13 @@ import useCopyText from '@/hooks/useCopyText'
 //     getOrCreateAssociatedTokenAccount,
 //     createAssociatedTokenAccount,
 // } from '@solana/spl-token'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
-import { queryUsStocksList } from '@/api/us-trade'
-import { useNavigation } from '@react-navigation/core'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 import DropdownMenu from '@/components/DropdownMenu'
@@ -52,18 +47,11 @@ const coinList = [
 export default function ReceiveQuick() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
-    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
 
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
-    const navigation = useNavigation()
-    const theme = useSelector((state) => state.user.theme)
 
-    const [stonksListLoading, setTonksListLoading] = useState(false)
-    const [tokenListLoading, setTokenListLoading] = useState(false)
     const [currentCoinList, setCurrentCoinList] = useState(coinList[0])
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
-    const [sendModule, setSendModule] = useState(false)
     const [amount, setAmount] = useState('')
     const sendTransactionSOL = async () => {
         // addressConfigInfo.evm_address

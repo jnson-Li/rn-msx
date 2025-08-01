@@ -20,7 +20,6 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
-import TopTabs from '@/components/Toptabs'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import BottomCard from '@/components/BottomCard'
@@ -59,10 +58,15 @@ export default function HomePage() {
     const [copiedText, setCopiedText] = useState('STONKS100')
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
     const [showActionsheet, setShowActionsheet] = useState(false)
-    const handleClose = () => setShowActionsheet(false)
     const [sendModule, setSendModule] = useState(false)
-    const receiveModuleRef = useRef(null)
-    const sendModuleRef = useRef(null)
+    const [receiveModule, setReceiveModule] = useState(false)
+    const [ReceivingType, setReceivingType] = useState(true)
+
+    const handleClose = () => setShowActionsheet(false)
+    const sendModuleOpen = () => setSendModule(true)
+    const receiveModuleOpen = () => setReceiveModule(true)
+    const sendModuleClose = () => setSendModule(false)
+    const receiveModuleClose = () => setReceiveModule(false)
 
     const routes = [
         { title: t('swaptrade_market_tab_tokens'), component: TokenList },
@@ -73,12 +77,7 @@ export default function HomePage() {
         },
     ]
 
-    console.log(
-        '[ currentAmount ] >',
-        myAcctPosList[0]?.balance,
-        currentAmount?.nowAmtTotal,
-        isFocused,
-    )
+    console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
 
     useEffect(() => {
         if (isFocused) {
@@ -97,7 +96,7 @@ export default function HomePage() {
 
     useEffect(() => {
         getAddress()
-    }, [sendModule])
+    }, [receiveModule])
     const getAddress = async () => {
         try {
             const res = await getDepositAddress()
@@ -119,10 +118,8 @@ export default function HomePage() {
             symbol: '',
             userId: 1,
         })
-        console.log('[ 我的持仓首页 ] >', res.data.items)
-
+        console.log('[ 我的持仓首页 ] >', res.data)
         if (res.extra.code == 0) {
-            dispatch(setMyAcctPosList(res.data.items))
             dispatch(
                 setCurrentAmount({
                     nowAmtTotal: res.data.nowAmtTotal,
@@ -130,12 +127,17 @@ export default function HomePage() {
                     pnlTotal: res.data.pnlTotal,
                 }),
             )
+            if (res.data.items == null) {
+                dispatch(setMyAcctPosList([]))
+            } else {
+                dispatch(setMyAcctPosList(res.data.items))
+            }
         }
     }
     const getData = () => {
         queryUsStocksList({ page: 1, pageSize: 10 })
             .then((res) => {
-                console.log('Stonks100Listhome', res.data.data)
+                // console.log('Stonks100Listhome', res.data.data)
                 dispatch(setStonk100ListStore(res.data.data))
             })
             .catch((err) => {
@@ -171,7 +173,7 @@ export default function HomePage() {
             </HStack>
             <HStack className="w-full my-2">
                 <Text className="text-[--color-text] text-[32px] font-semibold">
-                    {'$' + (myAcctPosList[0]?.balance || currentAmount?.nowAmtTotal || 0)}
+                    {'$' + (currentAmount?.nowAmtTotal || 0)}
                 </Text>
             </HStack>
             <HStack className="w-full gap-2 mt-2">
@@ -217,7 +219,7 @@ export default function HomePage() {
             {/* 中间图标 */}
             <HStack className="justify-around w-full gap-2 my-7 ">
                 <TouchableOpacity
-                    onPress={() => sendModuleRef.current?.open()}
+                    onPress={() => sendModuleOpen()}
                     className="flex-col items-center justify-center"
                 >
                     <View className="w-[48px] h-[48px] mb-2 items-center justify-center rounded-2xl bg-[--color-background-primary100]">
@@ -228,7 +230,7 @@ export default function HomePage() {
                     </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                    onPress={() => receiveModuleRef.current?.open()}
+                    onPress={() => receiveModuleOpen()}
                     className="flex-col items-center justify-center"
                 >
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
@@ -315,51 +317,70 @@ export default function HomePage() {
                                 {t('swaptrade_navigator_input_search_market')}
                             </Text>
                         </HStack>
+
                         <Separator />
 
                         <SearchStonksList navigation={navigation} close={handleClose} />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
-
-            <BottomCard ref={receiveModuleRef} snapPoints={['80%']}>
-                <View className="w-full">
-                    <HStack className="items-center justify-between w-full px-4">
-                        <HStack className="items-center gap-3">
-                            <Text className="text-[--color-text] text-[20px] font-[500]">
-                                {!sendModule ? '普通接收' : '快捷接收'}
-                            </Text>
-                            <TouchableOpacity
-                                onPress={() => setSendModule(!sendModule)}
-                                className="flex-row border border-[--color-text-subtle-weak] rounded-full p-2 border-solid items-center justify-between"
-                            >
-                                <Icon size={16} className=" text-[--color-text]" icon="&#xe605;" />
-                                <Text className="text-[--color-text] text-[16px] font-[500]">
-                                    {sendModule ? '普通接收' : '快捷接收'}
+            <Actionsheet isOpen={receiveModule} snapPoints={[80]} onClose={receiveModuleClose}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="flex-1">
+                        <HStack className="items-center justify-between w-full px-4">
+                            <HStack className="items-center gap-3">
+                                <Text className="text-[--color-text] text-[20px] font-[500]">
+                                    {ReceivingType ? '普通接收' : '快捷接收'}
                                 </Text>
+                                <TouchableOpacity
+                                    onPress={() => setReceivingType(!ReceivingType)}
+                                    className="flex-row border border-[--color-text-subtle-weak] rounded-full p-2 border-solid items-center justify-between"
+                                >
+                                    <Icon
+                                        size={16}
+                                        className=" text-[--color-text]"
+                                        icon="&#xe605;"
+                                    />
+                                    <Text className="text-[--color-text] text-[16px] font-[500]">
+                                        {!ReceivingType ? '普通接收' : '快捷接收'}
+                                    </Text>
+                                </TouchableOpacity>
+                            </HStack>
+                            <TouchableOpacity onPress={() => receiveModuleClose()}>
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                             </TouchableOpacity>
                         </HStack>
-                        <TouchableOpacity onPress={() => receiveModuleRef.current?.close()}>
-                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                        </TouchableOpacity>
-                    </HStack>
-                    <Separator />
-                    {!sendModule ? <ReceiveCommon /> : <ReceiveQuick />}
-                </View>
-            </BottomCard>
-            <BottomCard ref={sendModuleRef} snapPoints={['80%']}>
-                <View className="w-full">
-                    <HStack className="items-center justify-between w-full px-4">
-                        <Text className="text-[--color-text] text-[20px] font-[500]">发送 </Text>
+                        <Separator />
+                        {ReceivingType ? <ReceiveCommon /> : <ReceiveQuick />}
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
 
-                        <TouchableOpacity onPress={() => sendModuleRef.current?.close()}>
-                            <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                        </TouchableOpacity>
-                    </HStack>
-                    <Separator />
-                    <SendModule />
-                </View>
-            </BottomCard>
+            <Actionsheet isOpen={sendModule} snapPoints={[80]} onClose={sendModuleClose}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="flex-1">
+                        <HStack className="items-center justify-between w-full px-4">
+                            <Text className="text-[--color-text] text-[20px] font-[500]">
+                                {t('account_send')}
+                            </Text>
+
+                            <TouchableOpacity onPress={() => sendModuleClose()}>
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                            </TouchableOpacity>
+                        </HStack>
+                        <Separator />
+                        <SendModule navigation={navigation} isFocused={isFocused} />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
         </View>
     )
 }

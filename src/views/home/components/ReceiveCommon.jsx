@@ -9,21 +9,15 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import useCopyText from '@/hooks/useCopyText'
-
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
-import { queryUsStocksList } from '@/api/us-trade'
-import { useNavigation } from '@react-navigation/core'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
 import { Spinner } from '@/components/ui/spinner'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 import QRCode from 'react-native-qrcode-svg'
 import DropdownMenu from '@/components/DropdownMenu'
 import SOL from '@/assets/images/chain-logo/SOL.png'
@@ -75,11 +69,7 @@ export default function ReceiveCommon() {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { copyToClipboard, isCopied, closeAlert } = useCopyText()
-
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
-    const navigation = useNavigation()
-    const theme = useSelector((state) => state.user.theme)
     const [disablChain, setDisablChain] = useState(false)
     const [currentCoinList, setCurrentCoinList] = useState(coinList[0])
     const [currentChain, setCurrentChain] = useState(chainList[0])
@@ -90,21 +80,20 @@ export default function ReceiveCommon() {
         getAddress()
     }, [sendModule])
     const getAddress = async () => {
-        try {
-            const res = await getDepositAddress()
-            console.log('[ addressConfigInfo ] >', res)
-
-            if (res.extra.code == 0) {
-                setAddressConfigInfo({
-                    evm_address: res.data.evm_address,
-                    sol_address: res.data.sol_address,
-                })
-            } else {
-                showAlert(res.extra.msg, { type: 'error' })
-            }
-        } catch (error) {
-            showAlert(error, { type: 'error' })
-        }
+        getDepositAddress()
+            .then((res) => {
+                if (res.extra.code == 0) {
+                    setAddressConfigInfo({
+                        evm_address: res.data.evm_address,
+                        sol_address: res.data.sol_address,
+                    })
+                } else {
+                    showAlert(res.extra.msg, { type: 'error' })
+                }
+            })
+            .catch((error) => {
+                console.error('[ getDepositAddresserror ] >', error)
+            })
     }
     return (
         <View className="flex-1 px-4">

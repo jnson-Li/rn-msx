@@ -8,16 +8,13 @@ import {
     Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
-import useCopyText from '@/hooks/useCopyText'
 import { PublicKey } from '@solana/web3.js'
 import { stockMyAcctPos } from '@/api/us-trade.js'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
-import { useNavigation } from '@react-navigation/core'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
 import { stockWithdraw } from '@/api/us-trade.js'
@@ -37,7 +34,7 @@ import myStonks from '@/assets/images/chain-logo/iconbg.png'
 const chainList = [
     {
         label: SOL,
-        key: 'SOL',
+        key: 'Solana',
         ChainId: '501',
     },
     {
@@ -47,7 +44,7 @@ const chainList = [
     },
     {
         label: ETH,
-        key: 'ETH',
+        key: 'Ethereum',
         ChainId: '1',
     },
     {
@@ -61,22 +58,13 @@ const chainList = [
         ChainId: '195',
     },
 ]
-export default function SendModule() {
+export default function SendModule({ isFocused }) {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
-    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
     const { myAcctPosList } = useSelector((state) => state.home)
 
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
-    const navigation = useNavigation()
-    const theme = useSelector((state) => state.user.theme)
-    const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
-    const [isVisibleTimeSelector, setIsVisibleTimeSelector] = useState(false)
-    const [tokenList, setTokenList] = useState([])
-    const [stonksList, setStonksList] = useState([])
-    const [stonksListLoading, setTonksListLoading] = useState(false)
-    const [tokenListLoading, setTokenListLoading] = useState(false)
+
     const [coinList, setCoinList] = useState([
         {
             label: USDT,
@@ -122,21 +110,55 @@ export default function SendModule() {
             userId: 1,
         })
         if (res.extra.code == 0) {
-            dispatch(setMyAcctPosList(res.data.items))
+            if (res.data.items == null) {
+                dispatch(setMyAcctPosList([]))
+            } else {
+                dispatch(setMyAcctPosList(res.data.items))
+            }
+        }
+    }
+
+    const handleSelectChange = (value) => {
+        if (value === 'Ethereum') {
+            setNetworkTransactionFee(3)
+        } else {
+            setNetworkTransactionFee(0.5)
+        }
+    }
+
+    const handleSelectTokenInfo = (item) => {
+        setSendIptValue('')
+        if (item.symbol !== 'USDT' && item.symbol !== 'USDC') {
+            setCurrentChain(chainList[3])
+            setNetworkTransactionFee(-1)
+        } else {
+            setNetworkTransactionFee(0.5)
         }
     }
 
     useEffect(() => {
         if (myAcctPosList.length > 0) {
-            myAcctPosList.map((item) => {
-                if (item.symbol == 'USDT') {
-                    setCoinList([{ ...coinList[0], ...item }])
+            const resultArray = myAcctPosList.map((item) => {
+                if (item.symbol === 'USDT') {
+                    return {
+                        label: USDT,
+                        key: item.symbol,
+                        ...item,
+                    }
+                } else {
+                    return {
+                        label: myStonks,
+                        key: item.symbol,
+                        ...item,
+                    }
                 }
             })
+            setCoinList(resultArray)
+            setCurrentCoinList(resultArray.find((item) => item.symbol === 'USDT'))
         } else {
             getStockMyAcctPos()
         }
-    }, [myAcctPosList])
+    }, [isFocused])
     const handleSendIptValue = (value) => {
         const reg = /^\d+(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
@@ -219,13 +241,14 @@ export default function SendModule() {
 
             const res = await stockWithdraw({ ...params })
             if (res.code == 0) {
-                message.success(`${t('stonks_withdrawal_successful')}`)
+                showAlert(`${t('stonks_withdrawal_successful')}`)
                 setOpenSend(false)
             } else {
-                message.error(res.msg || '发送失败')
+                showAlert(res.msg || '发送失败', { type: 'error' })
             }
         } catch (error) {
-            message.error('发送失败，请稍后重试')
+            // message.error('发送失败，请稍后重试')
+            console.error('[ 发送error ] >', error)
         }
     }
 
@@ -238,7 +261,7 @@ export default function SendModule() {
 
             <DropdownMenu
                 trigger={({ ...props }) => (
-                    <TouchableOpacity {...props}>
+                    <TouchableOpacity {...props} disabled={networkTransactionFee < 0}>
                         <View className="flex-row items-center justify-between w-full h-14 px-4 rounded bg-[--color-background-primary100]">
                             <HStack className="items-center justify-center gap-2">
                                 <Image
@@ -250,7 +273,9 @@ export default function SendModule() {
                                     }}
                                     contentFit="contain"
                                 />
-                                <Text className="text-[--color-text] text-[14px] font-[500]">
+                                <Text
+                                    className={`${networkTransactionFee < 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[14px] font-[500]`}
+                                >
                                     {currentChain.key}
                                 </Text>
                             </HStack>
@@ -264,14 +289,15 @@ export default function SendModule() {
                 imageSize={24}
                 itemElement="chainDefault"
                 style={{ width: SCREEN_WIDTH - 32 }}
-                defaultSelectedKey="nowPrice"
+                defaultSelectedKey={currentChain.key}
                 onSelect={(key, opction) => {
                     setCurrentChain(opction)
+                    handleSelectChange(key)
                     // console.log('选中:', key, opction)
                 }}
             />
             <Input
-                className=" flex-1 h-14 mt-2 border-0 w-full rounded bg-[--color-background-primary50]"
+                className="h-14 mt-2 border-0 w-full rounded bg-[--color-background-primary50]"
                 variant="outline"
                 size="md"
                 isDisabled={false}
@@ -286,7 +312,7 @@ export default function SendModule() {
                     onChangeText={(text) => setIptValue(text)}
                 />
             </Input>
-            <VStack className="px-4 rounded mt-8 bg-[--color-background-primary100]">
+            <VStack className="p-4 rounded mt-8 bg-[--color-background-primary100]">
                 <DropdownMenu
                     trigger={({ ...props }) => (
                         <TouchableOpacity {...props}>
@@ -300,7 +326,7 @@ export default function SendModule() {
                                     isReadOnly={false}
                                 >
                                     <InputField
-                                        className="text-[--color-text-subtle] px-0 text-[24px] font-[600]"
+                                        className="text-[--color-text] px-0 text-[24px] font-[600]"
                                         placeholderTextColor="#afafaf"
                                         placeholder="0"
                                         keyboardType="numeric"
@@ -337,21 +363,25 @@ export default function SendModule() {
                     imageSize={24}
                     itemElement="chainAsset"
                     style={{ width: SCREEN_WIDTH - 32 }}
-                    defaultSelectedKey="nowPrice"
+                    defaultSelectedKey={currentCoinList.key}
                     onSelect={(key, opction) => {
                         setCurrentCoinList(opction)
+                        handleSelectTokenInfo(opction)
                         // console.log('选中:', key, opction)
                     }}
                 />
                 <HStack className="items-center justify-between w-full mt-2 mb-4">
-                    <Text className=" text-[--color-text]">
-                        {sendIptValue ? '$' + sendIptValue : '$0'}
-                    </Text>
+                    {networkTransactionFee > 0 ? (
+                        <Text className=" text-[--color-text]">
+                            {sendIptValue ? '$' + sendIptValue : '$0'}
+                        </Text>
+                    ) : (
+                        <View></View>
+                    )}
                     <HStack className="items-center gap-1">
                         <Icon size={16} className=" text-[--color-text-subtle]" icon="&#xe610;" />
                         <Text className="text-[--color-text-subtle] text-[14px]">
-                            {/* {Number(currentSelectInfo.availableAssets).toLocaleString()} */}
-                            0.0
+                            {Number(currentCoinList.balance).toLocaleString() || 0.0}
                         </Text>
                         <TouchableOpacity onPress={() => handleMaxAmount()}>
                             <Text className="text-[--sys-tertiary-tertiary-500] text-[14px]">
@@ -361,17 +391,19 @@ export default function SendModule() {
                     </HStack>
                 </HStack>
                 {sendIptValue &&
-                    currentSelectInfo.availableAssets &&
-                    Number(sendIptValue) > Number(currentSelectInfo.availableAssets) && (
+                    currentCoinList.balance &&
+                    Number(sendIptValue) > Number(currentCoinList.balance) && (
                         <Text className="text-[12px] text-[--color-text-error]">
                             {`${t('stonks_invalid_token_amount')}`}
                         </Text>
                     )}
             </VStack>
-            {networkTransactionFee !== -1 ? (
-                <View className="flex-row justify-between text-[--color-text-subtle] text-[12px] mt-[14px]">
-                    <Text className="flex-row gap-[5px] w-5/12">
-                        {t('stonks_transaction_estimated_amount')}
+            {networkTransactionFee > 0 ? (
+                <View className="flex-row justify-between items-center text-[--color-text-subtle] text-[12px] mt-[14px]">
+                    <VStack className=" gap-[5px] w-5/12">
+                        <Text className="text-[--color-text]">
+                            {t('stonks_transaction_estimated_amount')}:
+                        </Text>
                         <Text className="text-[--color-text]">
                             {sendIptValue &&
                             new BigNumber(sendIptValue)
@@ -383,7 +415,7 @@ export default function SendModule() {
                                 : '0'}{' '}
                             USDT
                         </Text>
-                    </Text>
+                    </VStack>
                     <Text className="flex-row gap-[5px]">
                         {t('commonall_column_tab_network_fee')}
                         <Text className="text-[--color-text]">{networkTransactionFee} USDT</Text>
