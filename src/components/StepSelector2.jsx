@@ -15,7 +15,7 @@ import { jsTheme } from '@/theme/jstheme'
 const StepSelector = ({
     steps = ['1%', '25%', '50%', '75%', '100%'],
     value,
-    defaultValue = 1,
+    defaultValue = '1',
     onStepChange,
     onValueChange,
     disabled = false,
@@ -54,19 +54,33 @@ const StepSelector = ({
         runOnJS(onValueChange)(leverageValue)
     }, [translateX, trackWidth])
 
+    // 是否到达当前节点位置
+    const activeIndex = useDerivedValue(() => {
+        const currentX = translateX.value
+        const exactIndex = steps.findIndex((_, idx) => {
+            const expectedX = dotSize / 2 + idx * stepSpacing
+            return Math.abs(currentX - expectedX) < 1 // 1px容差
+        })
+        return exactIndex
+    })
+
     // 初始化定位
     useEffect(() => {
         if (trackWidth > 0) {
+            // 计算每个步骤的实际百分比值
             const stepValues = steps.map((step) => {
-                const value =
-                    typeof step === 'string' ? parseInt(step.replace('%', ''), 10) : step.value
-                return value
+                return typeof step === 'string' ? parseInt(step.replace('%', ''), 10) : step.value
             })
 
+            // 获取初始值（优先使用外部传入的value）
             const initialValue = value !== undefined ? value : defaultValue
 
-            // 找到最接近的步骤
-            let closestIdx = stepValues.reduce(
+            // 计算该值对应的精确位置（按比例计算，不强制吸附到节点）
+            const percentage = Math.min(1, Math.max(0, initialValue / 100))
+            const targetX = dotSize / 2 + percentage * (trackWidth - dotSize)
+
+            // 找到最近的节点索引（仅用于设置currentStep）
+            const closestIdx = stepValues.reduce(
                 (prev, curr, i) =>
                     Math.abs(curr - initialValue) < Math.abs(stepValues[prev] - initialValue)
                         ? i
@@ -75,9 +89,7 @@ const StepSelector = ({
             )
 
             setCurrentStep(closestIdx)
-            const targetX = dotSize / 2 + closestIdx * stepSpacing
             translateX.value = withTiming(targetX, { duration: 200 })
-
             isInitializing.current = false
         }
     }, [trackWidth, value, defaultValue])
@@ -88,30 +100,22 @@ const StepSelector = ({
             'worklet'
             if (disabled || trackWidth === 0) return
 
-            // 立即更新到触摸位置（即时反馈）
+            // 立即移动滑块到手指位置（即时反馈）
             const rawX = Math.max(dotSize / 2, Math.min(trackWidth - dotSize / 2, event.x))
-            translateX.value = rawX
+            translateX.value = withTiming(rawX, { duration: 200 })
 
             // 记录初始状态
             ctx.startX = rawX
             ctx.startTime = Date.now()
-            ctx.shouldSnap = true // 默认需要吸附
-
-            // 立即计算并高亮最近节点
-            const percent = (rawX - dotSize / 2) / (trackWidth - dotSize)
-            const closestIdx = Math.round(percent * (steps.length - 1))
-            runOnJS(setCurrentStep)(closestIdx)
+            ctx.isClick = true // 初始假设是点击
         },
         onActive: (event, ctx) => {
             'worklet'
             if (disabled || trackWidth === 0) return
 
-            // 如果移动超过8px或时间超过300ms，取消吸附
-            if (
-                ctx.shouldSnap &&
-                (Math.abs(event.translationX) > 8 || Date.now() - ctx.startTime > 300)
-            ) {
-                ctx.shouldSnap = false
+            // 如果有移动，则标记为不是点击
+            if (Math.abs(event.translationX) > 5) {
+                ctx.isClick = false
             }
 
             // 自由拖动
@@ -123,27 +127,42 @@ const StepSelector = ({
             if (disabled || trackWidth === 0) return
 
             const currentX = translateX.value
-            const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
-            const closestIdx = Math.round(percent * (steps.length - 1))
+            const closestIdx = Math.round((currentX - dotSize / 2) / stepSpacing)
+            const targetX = dotSize / 2 + closestIdx * stepSpacing
 
-            if (ctx.shouldSnap) {
-                // 点击吸附处理
-                const targetX = dotSize / 2 + closestIdx * stepSpacing
-                translateX.value = withTiming(targetX, {
-                    duration: 200,
-                })
+            if (ctx.isClick) {
+                // 点击处理 - 直接吸附到最近的节点（不需要动画）
+                translateX.value = withTiming(targetX, { duration: 300 })
 
-                // 触发回调
                 if (onStepChange) {
                     const step = steps[closestIdx]
                     const value =
                         typeof step === 'string' ? parseInt(step.replace('%', ''), 10) : step.value
                     runOnJS(onStepChange)(value)
                 }
+                runOnJS(setCurrentStep)(closestIdx)
             } else {
-                // 拖动结束处理
+                // 拖动处理 - 保持当前位置
                 runOnJS(setCurrentStep)(closestIdx)
             }
+        },
+        // 添加fail事件处理确保点击总能触发
+        onFail: (event, ctx) => {
+            'worklet'
+            if (disabled || trackWidth === 0) return
+
+            const closestIdx = Math.round((event.x - dotSize / 2) / stepSpacing)
+            const targetX = dotSize / 2 + closestIdx * stepSpacing
+
+            translateX.value = withTiming(targetX, { duration: 300 })
+
+            if (onStepChange) {
+                const step = steps[closestIdx]
+                const value =
+                    typeof step === 'string' ? parseInt(step.replace('%', ''), 10) : step.value
+                runOnJS(onStepChange)(value)
+            }
+            runOnJS(setCurrentStep)(closestIdx)
         },
     })
     // 动画样式
@@ -173,7 +192,11 @@ const StepSelector = ({
             onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
             accessibilityLabel={accessibilityLabel}
         >
-            <PanGestureHandler onGestureEvent={gestureHandler} enabled={!disabled}>
+            <PanGestureHandler
+                onGestureEvent={gestureHandler}
+                shouldCancelWhenOutside={false}
+                enabled={!disabled}
+            >
                 <Animated.View style={{ width: '100%', height: 60 }}>
                     {/* 轨道背景 */}
                     <View
@@ -239,7 +262,7 @@ const StepSelector = ({
                 className="absolute left-0 flex-row justify-start"
             >
                 {steps.map((step, idx) => (
-                    <Text
+                    <Animated.Text
                         key={idx}
                         style={[
                             {
@@ -247,14 +270,16 @@ const StepSelector = ({
                                 left: idx * stepSpacing + dotSize / 2 - 16,
                                 width: 35,
                                 textAlign: 'center',
-                                color: idx === currentStep ? colors.active : colors.inactive,
                                 opacity: disabled ? 0.6 : 1,
                             },
                             textStyle,
+                            useAnimatedStyle(() => ({
+                                color: activeIndex.value === idx ? colors.active : colors.inactive,
+                            })),
                         ]}
                     >
                         {typeof step === 'string' ? step : step.label}
-                    </Text>
+                    </Animated.Text>
                 ))}
             </View>
         </View>

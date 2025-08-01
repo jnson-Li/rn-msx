@@ -147,6 +147,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     setContractDetail(item)
                 }
             })
+            setChangeSelected(adjustOpctions[0])
         } else {
             setMarginNumber('') //清空
         }

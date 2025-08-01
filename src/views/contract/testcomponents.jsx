@@ -1,9 +1,27 @@
 import React from 'react'
 import { View, Text, ScrollView } from 'react-native'
 import TabView from '@/components/TabView'
+import StepSelector from '@/components/StepSelector2'
+import Tooltip from '@/components/Tooltip'
 export default function TestComponents() {
     return (
         <View style={{ flex: 1, paddingHorizontal: 20 }}>
+            <Text>asda</Text>
+            <Tooltip
+                content="精确居中提示"
+                placement="top" // 自动居中
+                offset={0}
+                visible
+                showArrow={false}
+            >
+                <Text className="text-center">目标元素</Text>
+            </Tooltip>
+            <StepSelector
+                steps={['1', '25', '50', '75', '100']}
+                // defaultValue="90"
+                tooltip
+                onValueChange={(value) => console.log('value', value)}
+            />
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <TabView tabs={['页面1', '页面2']}>
                     {/* 页面1内容，不用内层ScrollView */}
