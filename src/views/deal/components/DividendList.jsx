@@ -39,6 +39,26 @@ const sharedDividends = [
         recordDate: '2025/03/39 14:58:56',
         executeDate: '2025/03/39 14:58:56',
     },
+    {
+        id: '3',
+        symbol: 'AAPLE.DUSD',
+        code: 'AAPL.d',
+        dividend: '—/30%',
+        position: '$29.22',
+        expected: '+$3618.98',
+        recordDate: '2025/03/39 14:58:56',
+        executeDate: '2025/03/39 14:58:56',
+    },
+    {
+        id: '4',
+        symbol: 'AAPLE.DUSD',
+        code: 'AAPL.d',
+        dividend: '—/30%',
+        position: '$29.22',
+        expected: '+$3618.98',
+        recordDate: '2025/03/39 14:58:56',
+        executeDate: '2025/03/39 14:58:56',
+    },
 ]
 
 const mockDividendData = Object.fromEntries(
@@ -51,13 +71,14 @@ const DividendList = () => {
     const renderMonthItem = ({ item, index }) => (
         <TouchableOpacity
             onPress={() => setSelectedMonth(index + 1)}
-            className={`px-3 py-2 rounded-xl mx-1 ${
-                selectedMonth === index + 1 ? 'bg-[#007AFF]' : ''
+            style={{ marginRight: index === months.length - 1 ? 0 : 15 }}
+            className={`px-5 py-2 rounded-xl mx-1 ${
+                selectedMonth === index + 1 ? 'bg-[--color-background-primary50]' : ''
             }`}
         >
             <Text
-                className={`text-[--text-color-text] text-[16px] ${
-                    selectedMonth === index + 1 ? 'text-white font-bold' : ''
+                className={`text-[--color-text] text-[16px] ${
+                    selectedMonth === index + 1 ? 'text-[--color-text] font-bold' : ''
                 }`}
             >
                 {item}
@@ -66,11 +87,14 @@ const DividendList = () => {
     )
 
     const renderDividendItem = ({ item }) => (
-        <View className="bg-white rounded-xl p-4 mb-3 shadow-sm">
+        
+        <View className="rounded-xl p-4 mb-3 shadow-sm">
             {/* 股票名称 */}
             <View className="flex-row items-center mb-2">
+                <View className="w-[27px] h-[27px] rounded-full  items-center justify-center bg-[--color-background-w]">
                 <Ionicons name="logo-apple" size={20} color="#000" />
-                <Text className="ml-2 font-bold text-[--text-color-text] text-[16px]">
+                </View>
+                <Text className="ml-2 font-bold text-[--color-text] text-[16px]">
                     {item.symbol}
                 </Text>
             </View>
@@ -78,45 +102,45 @@ const DividendList = () => {
             <View className="flex-row justify-between">
                 <View className="flex-1">
                     <Text className="text-[--color-text-subtle] text-[12px] mt-1">代码</Text>
-                    <Text className="text-[--text-color-text] text-[14px]">{item.code}</Text>
+                    <Text className="text-[--color-text] text-[14px] mt-1">{item.code}</Text>
 
                     <Text className="text-[--color-text-subtle] text-[12px] mt-2">我的仓位</Text>
-                    <Text className="text-[--text-color-text] text-[14px]">{item.position}</Text>
+                    <Text className="text-[--color-text] text-[14px] mt-1">{item.position}</Text>
 
                     <Text className="text-[--color-text-subtle] text-[12px] mt-2">登记日</Text>
-                    <Text className="text-[--text-color-text] text-[12px]">{item.recordDate}</Text>
+                    <Text className="text-[--color-text] text-[12px] mt-1">{item.recordDate}</Text>
                 </View>
 
                 <View className="flex-1 items-end">
-                    <Text className="text-[--color-text-subtle] text-[12px] mt-1">
-                        每股派息/分割比例
-                    </Text>
-                    <Text className="text-green-600 font-bold text-[14px]">{item.dividend}</Text>
+                    <Text className="text-[--color-text-subtle] text-[12px] mt-1">每股派息/分割比例</Text>
+                    <Text className="text-green-600 font-bold text-[14px] mt-1">{item.dividend}</Text>
 
                     <Text className="text-[--color-text-subtle] text-[12px] mt-2">预计收益</Text>
-                    <Text className="text-green-600 font-bold text-[14px]">{item.expected}</Text>
+                    <Text className="text-green-600 font-bold text-[14px] mt-1">{item.expected}</Text>
 
                     <Text className="text-[--color-text-subtle] text-[12px] mt-2">执行日</Text>
-                    <Text className="text-[--text-color-text] text-[12px]">{item.executeDate}</Text>
+                    <Text className="text-[--color-text] text-[12px] mt-1">{item.executeDate}</Text>
                 </View>
             </View>
         </View>
     )
 
     return (
-        <ScrollView className="bg-white">
+        <ScrollView className="bg-[--bg-color]">
             {/* 月份选择卡片区域 */}
-            <FlatList
-                data={months}
-                renderItem={renderMonthItem}
-                keyExtractor={(_, index) => index.toString()}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16 }}
-            />
+            <View className="border-[--color-border-line] border rounded-xl ">
+                <FlatList
+                    data={months}
+                    renderItem={renderMonthItem}
+                    keyExtractor={(_, index) => index.toString()}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8 }}
+                />
+            </View>
 
             {/* 分红记录 */}
-            <View className="px-4 mt-2 pb-4">
+            <View className="border border-[--color-border-line] rounded-xl mt-3">
                 <FlatList
                     data={mockDividendData[selectedMonth]}
                     renderItem={renderDividendItem}
