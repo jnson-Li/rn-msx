@@ -1,16 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 
 const useSortType = () => {
-    const styleTypes = ['defauil', 'asc', 'desc']
+    const styleTypes = ['default', 'asc', 'desc']
     const [styleStatusBar, setStyleStatusBar] = useState(styleTypes[0])
 
     const changeStyleStatusBar = () => {
-        const styleId = styleTypes.indexOf(styleStatusBar) + 1
-
-        if (styleId === styleTypes.length) {
-            return setStyleStatusBar(styleTypes[0])
-        }
-        return setStyleStatusBar(styleTypes[styleId])
+        const currentIndex = styleTypes.indexOf(styleStatusBar)
+        const nextIndex = (currentIndex + 1) % styleTypes.length
+        setStyleStatusBar(styleTypes[nextIndex])
     }
 
     return { styleStatusBar, changeStyleStatusBar }

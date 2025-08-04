@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState } from 'react'
+import React, { useMemo, useEffect, useState, useRef } from 'react'
 import {
     Text,
     View,
@@ -8,11 +8,11 @@ import {
     FlatList,
     Dimensions,
 } from 'react-native'
-import { throttle } from 'lodash-es'
+import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
+import { useIsFocused } from '@react-navigation/native'
 
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
@@ -23,21 +23,20 @@ import SortIcon from '@/assets/icon/SortIcon'
 import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/homeslices'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import DropdownMenu from '@/components/DropdownMenu'
-import { getStockContractProducts } from '@/api/us-contact.js'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const Stonks100List = ({ categoryPosition }) => {
     const dispatch = useDispatch()
-
+    const theme = useSelector((state) => state.user.theme)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { stonkList } = useSelector((state) => state.home)
+    const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
     const [stonksListLoading, setTonksListLoading] = useState(false)
-    const [data, setData] = useState([])
-    const [page, setPage] = useState(1)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = [
         {
@@ -91,62 +90,70 @@ const Stonks100List = ({ categoryPosition }) => {
     ]
     const [tagsLabel, setTagsLabel] = useState(items[0])
     const [tags, setTags] = useState('')
-    const [searchValue, setSearchValue] = useState('')
-    // useEffect(() => {
-    //     getData()
-    // }, [])
-    // console.log('[ 111 ] >', stonkList)
+    const [page, setPage] = useState(1)
+    const [hasMore, setHasMore] = useState(false)
+    const pageRef = useRef(1)
     useEffect(() => {
-        if (searchValue !== '' || tags !== '' || styleStatusBar !== '') {
-            getData(false)
+        if (tags !== '' || styleStatusBar !== '' || stonkFavoriteChange) {
+            pageRef.current = 1
+            getData(false) // 在 page 更新后执行
+            console.log('[ 1111111 ] >', pageRef.current)
         }
         return () => {
             loadMoreThrottled.cancel()
+            pageRef.current = 1
         }
-    }, [searchValue, tags, styleStatusBar])
-    // console.log('[ styleStatusBar ] >', styleStatusBar)
+    }, [tags, styleStatusBar, stonkFavoriteChange])
+
+    console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
-    // console.log('[ stonksListLoading ] >', stonksListLoading)
-    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    console.log('[ stonksListLoading ] >', stonksListLoading)
+    console.log('[ pageRef.current] >', pageRef.current)
+    console.log('[ 页码] >', page)
 
     const loadMoreThrottled = useMemo(
         () =>
             throttle(
                 () => {
-                    if (loadMoreLoading) return
+                    if (loadMoreLoading || pageRef.current <= 1) return
                     setLoadMoreLoading(true)
                     getData(true)
                 },
                 3000,
                 { leading: true },
             ), // 禁用首次立即执行
-        [loadMoreLoading],
+        [loadMoreLoading, pageRef.current],
     )
-    const getData = (isRefresh) => {
-        const nextPage = page + 1
-        if (!isRefresh) {
+    const getData = (isMore) => {
+        if (!isMore) {
             if (stonksListLoading) return
             setTonksListLoading(true)
-            console.log('[第一] >', page)
         }
         queryUsStocksList({
-            page: isRefresh ? nextPage : 1,
+            page: pageRef.current,
             pageSize: 20,
-            rank: styleStatusBar == 'defauil' ? '' : styleStatusBar,
-            tags: tags || '',
-            search: searchValue,
+            rank: styleStatusBar == 'default' ? '' : styleStatusBar,
+            tags: tags == 'ALL' ? '' : tags,
+            search: '',
+            key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                // console.log('[ queryUsStocksList ] >', res.data.data[1])
+                console.log('[ queryUsStocksList100 ] >', isMore)
 
                 if (res.data.data.length && res.data.data.length > 0) {
-                    if (!isRefresh) {
+                    if (res.data.page == 1) {
                         dispatch(setStonk100ListStore(res.data.data))
-                        setPage(page + 1)
                     } else {
-                        dispatch(setStonk100ListStore([...stonkList, ...res.data.data]))
+                        const data = [...stonkList, ...res.data.data]
+                        const uniqueData = uniqBy(data, 'symbol')
+                        dispatch(setStonk100ListStore(uniqueData))
                     }
-                    // console.log('[ newDatasetStonk100ListStore ] >', newData)
+                } else {
+                    dispatch(setStonk100ListStore([]))
+                }
+
+                if (res.data.total >= 20) {
+                    pageRef.current = pageRef.current + 1
                 }
             })
             .catch((err) => {
@@ -183,7 +190,7 @@ const Stonks100List = ({ categoryPosition }) => {
 
     const refreshData = () => {
         console.log('[ 222 ] >', 222)
-        setPage(1)
+        pageRef.current = 1
         setRefreshing(true)
         getData(false)
     }
@@ -229,7 +236,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     </HStack>
                 </TouchableOpacity>
             </HStack>
-            {stonkList.length === 0 || stonksListLoading ? (
+            {stonksListLoading ? (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -312,20 +319,39 @@ const Stonks100List = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center justify-center w-full h-28">
+                        <View className="items-center justify-center w-full pb-10 h-28">
                             {loadMoreLoading ? (
                                 <Spinner size="small" color="#afafaf" />
                             ) : (
-                                <Text className="text-[--color-text-subtle]">没有更多了</Text>
+                                stonkList.length !== 0 && (
+                                    <Text className="text-[--color-text-subtle]">没有更多了</Text>
+                                )
                             )}
+                        </View>
+                    }
+                    ListEmptyComponent={
+                        <View className="flex-col items-center justify-center flex-1">
+                            <Image
+                                source={theme == 'light' ? frameLightPic : frameDarkPic}
+                                style={{
+                                    width: 200,
+                                    height: 200,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                {t('colisting_list_text_nodata')}
+                            </Text>
                         </View>
                     }
                     keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={15}
                     refreshing={refreshing}
-                    onEndReached={() => loadMoreThrottled()}
-                    onEndReachedThreshold={1}
+                    onEndReached={() => {
+                        loadMoreThrottled()
+                    }}
+                    onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,

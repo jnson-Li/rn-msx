@@ -24,17 +24,17 @@ import {
     favoriteDelete,
     favoriteCheck,
 } from '@/api/us-trade.js'
-import DismissKeyboard from '@/components/DismissKeyboard'
+import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
 import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
 import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
 const Stonks100Details = ({ route }) => {
-    const navigation = useNavigation()
-    const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const detailInfo = route.params
     const { t, i18n } = useTranslation()
+    const { stonkFavoriteChange } = useSelector((state) => state.home)
+    const dispatch = useDispatch()
 
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
@@ -102,6 +102,7 @@ const Stonks100Details = ({ route }) => {
         const res = await favoriteCheck(params)
         if (res.extra.code == 0) {
             setIsFavorite(res.data.is_favorite)
+            dispatch(setStonkFavoriteChangeStore(stonkFavoriteChange + 1))
         }
     }
 

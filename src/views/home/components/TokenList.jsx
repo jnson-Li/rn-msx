@@ -49,15 +49,15 @@ const TokenList = (props) => {
     const classifyList = [
         {
             label: t('swaptrade_market_segmentedctl_trending'),
-            key: 2,
+            key: '2',
         },
         {
             label: t('swaptrade_market_segmentedctl_top_searches'),
-            key: 1,
+            key: '1',
         },
         {
             label: t('chart_tooltip_triggerprice_lastprice'),
-            key: 3,
+            key: '3',
         },
     ]
     const chainList = [
@@ -107,7 +107,7 @@ const TokenList = (props) => {
     //         fetchData()
     //     }
     // }, [])
-    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    console.log('[ currentClassify ] >', currentClassify)
     useEffect(() => {
         fetchData()
     }, [activeTab, chainId])

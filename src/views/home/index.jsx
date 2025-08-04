@@ -1,7 +1,6 @@
 import {
     Text,
     View,
-    TouchableWithoutFeedback,
     TouchableOpacity,
     StyleSheet,
     useWindowDimensions,
@@ -9,7 +8,6 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack } from '@/components/ui'
@@ -22,12 +20,10 @@ import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
 import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
-import BottomCard from '@/components/BottomCard'
 import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
-import { Spinner } from '@/components/ui/spinner'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
@@ -46,12 +42,11 @@ import {
 import TabView from '@/components/TabView'
 export default function HomePage() {
     const dispatch = useDispatch()
-    const { showAlert } = useContext(AlertContext)
+    // const { showAlert } = useContext(AlertContext)
     const { myAcctPosList, currentAmount } = useSelector((state) => state.home)
     const { stonkList } = useSelector((state) => state.home)
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const [isAuthenticated, setisAuthenticated] = useState(true)
@@ -106,10 +101,10 @@ export default function HomePage() {
                     sol_address: res.data.sol_address,
                 })
             } else {
-                showAlert(res.extra.msg, { type: 'error' })
+                // showAlert(res.extra.msg, { type: 'error' })
             }
         } catch (error) {
-            // message.error('获取地址失败，请稍后重试')
+            console.error('获取地址失败，请稍后重试', error)
         }
     }
 

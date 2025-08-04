@@ -5,6 +5,8 @@ const homeSlice = createSlice({
     initialState: {
         tokenList: [],
         stonkList: [],
+        stonkFavoriteList: [],
+        stonkFavoriteChange: 0,
         allUsSharesList: [],
         myAcctPosList: [],
         allUsSharesList: [],
@@ -20,6 +22,12 @@ const homeSlice = createSlice({
         },
         setStonk100ListStore(state, action) {
             state.stonkList = action.payload
+        },
+        setStonkFavoriteListStore(state, action) {
+            state.stonkFavoriteList = action.payload
+        },
+        setStonkFavoriteChangeStore(state, action) {
+            state.stonkFavoriteChange = action.payload
         },
         setAllUsSharesList(state, action) {
             state.allUsSharesList = action.payload
@@ -46,5 +54,7 @@ export const {
     setAllUsSharesList,
     setCurrentAmount,
     setKYCstate,
+    setStonkFavoriteListStore,
+    setStonkFavoriteChangeStore,
 } = homeSlice.actions
 export default homeSlice.reducer

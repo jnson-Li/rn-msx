@@ -1,303 +1,216 @@
-import { Text, View, FlatList, TouchableOpacity } from 'react-native'
+import React, { useMemo, useEffect, useState, useRef } from 'react'
+import {
+    Text,
+    View,
+    TouchableWithoutFeedback,
+    TouchableOpacity,
+    StyleSheet,
+    FlatList,
+    Dimensions,
+} from 'react-native'
+import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
-import SkeletonLoading from 'expo-skeleton-loading'
-import Icon from '@/components/Icon'
-import { useTranslation } from 'react-i18next'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
+import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
-import { useEffect, useState, useCallback } from 'react'
-import SOL from '@/assets/images/chain-logo/SOL.png'
-import ETH from '@/assets/images/chain-logo/ETH.png'
-import BSC from '@/assets/images/chain-logo/BSC.png'
-import Base from '@/assets/images/chain-logo/Base.png'
-import TRON from '@/assets/images/chain-logo/TRON.png'
+import Icon from '@/components/Icon'
+import { useNavigation } from '@react-navigation/core'
+import { useTranslation } from 'react-i18next'
+import SkeletonLoading from 'expo-skeleton-loading'
+import { queryUsStocksList } from '@/api/us-trade'
 import SortIcon from '@/assets/icon/SortIcon'
 import useSortType from '@/hooks/useSortType'
-import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import { isGreaterThanZero, formatNumberCustom } from '@/utils/data.js'
-import useCopyText from '@/hooks/useCopyText'
-const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const ITEM_HEIGHT = 60
-import { getTokenList, authAttentionList } from '@/api/market'
-import DropdownMenu from '@/components/DropdownMenu'
 import { useSelector, useDispatch } from 'react-redux'
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
-import { setChainId } from '@/store/slices/userslices'
-import useThrottle from '../../../hooks/useThrottle'
-
-const TokenList = (props) => {
-    const { t, i18n } = useTranslation()
+import { setStonkFavoriteListStore } from '@/store/slices/homeslices'
+const ITEM_HEIGHT = 80
+import DropdownMenu from '@/components/DropdownMenu'
+const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
+const FavoriteList = ({ categoryPosition }) => {
     const dispatch = useDispatch()
+    const theme = useSelector((state) => state.user.theme)
 
-    const timeList = [
-        {
-            label: t('swaptrade_market_dropdown_5m'),
-            key: '5m',
-        },
-        {
-            label: t('swaptrade_market_dropdown_1h'),
-            key: '1h',
-        },
-        {
-            label: t('swaptrade_market_dropdown_4h'),
-            key: '4h',
-        },
-        {
-            label: t('swaptrade_market_dropdown_24h'),
-            key: '24h',
-        },
-    ]
-    const classifyList = [
-        {
-            label: t('swaptrade_market_segmentedctl_trending'),
-            key: 2,
-        },
-        {
-            label: t('swaptrade_market_segmentedctl_top_searches'),
-            key: 1,
-        },
-        {
-            label: t('chart_tooltip_triggerprice_lastprice'),
-            key: 3,
-        },
-    ]
-    const chainList = [
-        {
-            label: SOL,
-            key: 'SOL',
-            ChainId: '501',
-        },
-        {
-            label: BSC,
-            key: 'BSC',
-            ChainId: '56',
-        },
-        {
-            label: ETH,
-            key: 'ETH',
-            ChainId: '1',
-        },
-        {
-            label: Base,
-            key: 'Base',
-            ChainId: '8453',
-        },
-        {
-            label: TRON,
-            key: 'TRON',
-            ChainId: '195',
-        },
-    ]
-    // const [tokenList, setTokenList] = useState([])
-    const { copyToClipboard, isCopied, closeAlert } = useCopyText()
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-    const [dataLoading, setDataLoading] = useState(false)
-
+    const { changeStyleStatusBar, styleStatusBar } = useSortType()
+    const { stonkFavoriteList, stonkFavoriteChange } = useSelector((state) => state.home)
     const [refreshing, setRefreshing] = useState(false)
-    const [entrustType, setEntrustType] = useState(timeList[3])
-    const [currentChain, setCurrentChain] = useState(chainList[0])
-    const [currentClassify, setCurrentClassify] = useState(classifyList[0])
-    const { tokenList } = useSelector((state) => state.home)
-    const { chainId } = useSelector((state) => state.user)
-    const [activeTab, setActiveTab] = useState(2)
+    const navigation = useNavigation()
+    const { t } = useTranslation()
+    const [stonksListLoading, setTonksListLoading] = useState(false)
     const [page, setPage] = useState(1)
-
-    const handleSelection = (option) => {}
-    // useEffect(() => {
-    //     if (!tokenList || tokenList.length === 0) {
-    //         fetchData()
-    //     }
-    // }, [])
-    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
+    const items = [
+        {
+            key: 'ALL',
+            label: t('commonall_column_tab_all'),
+        },
+        {
+            key: 'ETF',
+            label: t('stonks_us_tag_etf'),
+        },
+        {
+            key: 'CCS',
+            label: t('stonks_us_tag_ccs'),
+        },
+        {
+            key: 'Pharmaceuticals',
+            label: t('stonks_us_tag_pharmaceuticals'),
+        },
+        {
+            key: 'Semiconductors',
+            label: t('stonks_us_tag_semiconductors'),
+        },
+        {
+            key: 'Crypto',
+            label: t('stonks_us_tag_crypto'),
+        },
+        {
+            key: 'Consumer',
+            label: t('stonks_us_tag_consumer'),
+        },
+        {
+            key: 'Gaming',
+            label: t('stonks_us_tag_gaming'),
+        },
+        {
+            key: 'Technology',
+            label: t('stonks_us_tag_technology'),
+        },
+        {
+            key: 'Energy',
+            label: t('stonks_us_tag_energy'),
+        },
+        {
+            key: 'Aviation',
+            label: t('stonks_us_tag_aviation'),
+        },
+        {
+            key: 'Finance',
+            label: t('stonks_us_tag_finance'),
+        },
+    ]
+    const [tagsLabel, setTagsLabel] = useState(items[0])
+    const [tags, setTags] = useState('')
+    const pageRef = useRef(1)
     useEffect(() => {
-        fetchData()
-    }, [activeTab, chainId])
-
-    const fetchData = () => {
-        setDataLoading(true)
-        getTokenList({ chain: chainId, page: 1, type: activeTab })
-            .then((res) => {
-                console.log('getTokenList', res.data[5])
-                if (res.data && res.data.length > 0) {
-                    dispatch(setTokenListStore(res.data))
-                } else {
-                    dispatch(setTokenListStore([]))
-                }
-            })
-            .catch((error) => {
-                console.log('[ getTokenListerror ] >', error)
-            })
-            .finally(() => {
-                setRefreshing(false)
-                setDataLoading(false)
-            })
-    }
-    const getfollowData = () => {
-        if (dataLoading) return
-        setDataLoading(true)
-        authAttentionList()
-            .then((res) => {
-                console.log('getfollowData', res)
-                if (res.data && res.data.length > 0) {
-                    dispatch(setTokenListStore(res.data))
-                } else {
-                    dispatch(setTokenListStore([]))
-                }
-            })
-            .catch((error) => {
-                console.log('[ getfollowData-error ] >', error)
-            })
-            .finally(() => {
-                // setRefreshing(false)
-                setDataLoading(false)
-            })
-    }
-    // console.log('[ envImg ] >', envImg)
-    const loadMore = useThrottle(() => {
-        if (!loadMoreLoading) {
-            const nextPage = page + 1
-            setLoadMoreLoading(true)
-            console.log('[ tokenList111 ] >', nextPage)
-            getTokenList({ chain: chainId, page: nextPage, type: activeTab })
-                .then((newData) => {
-                    if (newData.data.length && newData.data.length > 0) {
-                        setPage(nextPage)
-                        // console.log('[ tokenList-tokenList ] >', tokenList[0])
-                        // console.log('[ tokenList-newData ] >', newData.data[0])
-                        const uniqueArray = Object.values(
-                            [...tokenList, ...newData.data].reduce((acc, obj) => {
-                                acc[obj.id] = obj // 以 id 为键，后出现的会覆盖前者
-                                return acc
-                            }, {}),
-                        )
-                        dispatch(setTokenListStore(uniqueArray))
-                    }
-                })
-                .catch((error) => {
-                    console.log('[ tokenListerror ] >', error)
-                })
-                .finally(() => {
-                    setLoadMoreLoading(false)
-                })
+        if (tags !== '' || styleStatusBar !== '') {
+            pageRef.current = 1
+            getData(false)
         }
-    }, 3000)
+        return () => {
+            loadMoreThrottled.cancel()
+            pageRef.current = 1
+        }
+    }, [tags, styleStatusBar, stonkFavoriteChange])
+
+    // console.log('[ styleStatusBar ] >', styleStatusBar)
+    // console.log('[ tags ] >', tags)
+    console.log('[ stonkFavorite-store1111 ] >', stonkFavoriteList)
+    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
+
+    const loadMoreThrottled = useMemo(
+        () =>
+            throttle(
+                () => {
+                    if (loadMoreLoading || pageRef.current <= 1) return
+                    setLoadMoreLoading(true)
+                    getData(true)
+                },
+                3000,
+                { leading: true },
+            ),
+        [loadMoreLoading, page],
+    )
+    const getData = (isMore) => {
+        if (!isMore) {
+            if (stonksListLoading) return
+            setTonksListLoading(true)
+        }
+        queryUsStocksList({
+            page: pageRef.current,
+            pageSize: 20,
+            rank: styleStatusBar == 'default' ? '' : styleStatusBar,
+            tags: tags == 'ALL' ? '' : tags,
+            search: '',
+            is_favorite: 1,
+            key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
+        })
+            .then((res) => {
+                if (res.data?.data.length && res.data?.data.length > 0) {
+                    if (res.data.page == 1) {
+                        dispatch(setStonkFavoriteListStore(res.data.data))
+                    } else {
+                        console.log('[ stonkFavoriteList ] >', isMore, res.data)
+                        const data = [...stonkFavoriteList, ...res.data.data]
+                        const uniqueData = uniqBy(data, 'symbol')
+                        dispatch(setStonkFavoriteListStore(uniqueData))
+                    }
+                } else {
+                    dispatch(setStonkFavoriteListStore([]))
+                }
+
+                if (res.data.total >= 20) {
+                    pageRef.current = pageRef.current + 1
+                }
+                // console.log('[ newDatasetStonk100ListStore ] >', newData)
+            })
+            .catch((err) => {
+                console.error('Stonks100FavoriteList', err)
+            })
+            .finally(() => {
+                setTonksListLoading(false)
+                setRefreshing(false)
+                setLoadMoreLoading(false)
+            })
+    }
 
     const refreshData = () => {
+        pageRef.current = 1
         setRefreshing(true)
-        fetchData()
+        getData(false)
     }
     return (
         <View className="flex-1">
-            <View className="flex-row items-center justify-between w-full">
-                <View className="flex-row items-center justify-between w-44">
-                    <DropdownMenu
-                        trigger={({ ...props }) => (
-                            <TouchableOpacity {...props}>
-                                <View className="flex flex-row items-center w-16 h-6 gap-1">
-                                    <Text className="text-[12px] text-[--color-text-weak]">
-                                        {entrustType.label}
-                                    </Text>
-                                    <Icon
-                                        className=" text-[--color-text-weak]"
-                                        size={14}
-                                        icon="&#xe640;"
-                                    />
-                                </View>
-                            </TouchableOpacity>
-                        )}
-                        placement="bottom left"
-                        className="bg-[--bg-color] "
-                        options={timeList}
-                        defaultSelectedKey={entrustType.key}
-                        itemElement="Text"
-                        onSelect={(key, opction) => {
-                            setEntrustType(opction)
-                            // console.log('选中:', key, opction)
-                        }}
-                    />
-
-                    <Text className="h-4 border-r border-[--color-text-weak]"></Text>
-                    <DropdownMenu
-                        trigger={({ ...props }) => (
-                            <TouchableOpacity {...props}>
-                                <View className="flex flex-row items-center w-16 h-6 gap-1">
-                                    <Icon
-                                        className="text-[--color-text-weak]"
-                                        size={14}
-                                        icon="&#xe619;"
-                                    />
-                                    <Text className="text-[12px] text-[--color-text-weak]">
-                                        {currentClassify.label}
-                                    </Text>
-                                    <Icon
-                                        className="text-[--color-text-subtle]"
-                                        size={14}
-                                        icon="&#xe640;"
-                                    />
-                                </View>
-                            </TouchableOpacity>
-                        )}
-                        placement="bottom left"
-                        className="bg-[--bg-color]"
-                        options={classifyList}
-                        defaultSelectedKey={currentClassify.key}
-                        itemElement="Text"
-                        onSelect={(key, opction) => {
-                            setCurrentClassify(opction)
-                            setActiveTab(opction.key)
-                            // console.log('选中:', key, opction)
-                        }}
-                    />
-                </View>
-
+            <HStack className="items-center justify-between w-full my-4">
                 <DropdownMenu
                     trigger={({ ...props }) => (
                         <TouchableOpacity {...props}>
-                            <View className="flex-row items-center justify-center w-14 h-8 rounded-3xl bg-[--color-background-primary100]">
-                                <Image
-                                    source={currentChain.label}
-                                    style={{
-                                        width: 16,
-                                        height: 16,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                />
+                            <HStack className="items-center gap-1">
+                                <Text className="text-[--color-text-weak] text-[14px]">
+                                    {tagsLabel.label}
+                                </Text>
                                 <Icon
-                                    className="leading-7 text-[--color-text-subtle]"
+                                    className=" text-[--color-text-weak]"
                                     size={14}
-                                    icon="&#xe62a;"
+                                    icon="&#xe640;"
                                 />
-                            </View>
+                            </HStack>
                         </TouchableOpacity>
                     )}
-                    placement="bottom end"
+                    placement={categoryPosition}
                     className="bg-[--bg-color]"
-                    options={chainList}
-                    imageSize={16}
-                    itemElement="chainDefault"
-                    defaultSelectedKey={currentChain.key}
+                    options={items}
+                    defaultSelectedKey={tagsLabel.key}
+                    itemElement="Text"
                     onSelect={(key, opction) => {
-                        setCurrentChain(opction)
-                        dispatch(setChainId(opction.ChainId))
+                        setTagsLabel(opction)
+                        setTags(key)
                         // console.log('选中:', key, opction)
                     }}
                 />
-            </View>
-            <View className="flex-row w-full py-4">
-                <View className="flex-row items-center justify-between flex-1">
-                    <Text className="text-[--color-text-subtle] text-[12px]">
-                        {t('swaptrade_market_item_name')}
-                    </Text>
-
-                    <ListTitle title={t('commonall_enterfield_title_price')} />
-                </View>
-
-                <ListTitle
-                    title={t('ok_component_okline_common_change')}
-                    className="justify-end w-32"
-                />
-            </View>
-            {!tokenList || tokenList.length === 0 || dataLoading ? (
+                <TouchableOpacity
+                    onPress={() => {
+                        changeStyleStatusBar()
+                    }}
+                >
+                    <HStack className="items-center gap-1">
+                        <Text className="text-[--color-text-weak] text-[14px]">
+                            {t('swaptrade_market_price_24hchange')}
+                        </Text>
+                        <SortIcon themeType={styleStatusBar} />
+                    </HStack>
+                </TouchableOpacity>
+            </HStack>
+            {stonksListLoading ? (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -305,121 +218,112 @@ const TokenList = (props) => {
                             <View className="flex flex-row items-center justify-between py-4">
                                 <View className="flex-row items-center justify-between flex-1">
                                     <View className="flex flex-row items-center justify-between">
-                                        <View className="relative mr-2 w-10 h-10 bg-[--color-background-primary100] rounded-full "></View>
-                                        <View className="flex-col gap-1">
+                                        <View className="flex-col gap-2">
                                             <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                                            <View className="w-28 h-3 bg-[--color-background-primary100] rounded"></View>
+                                            <View className="w-48 h-3 bg-[--color-background-primary100] rounded"></View>
                                         </View>
                                     </View>
-                                    <View className="h-4 w-20 bg-[--color-background-primary100] rounded"></View>
-                                </View>
-                                <View className="items-end w-32 h-4">
-                                    <View className="w-12 h-4 bg-[--color-background-primary100] rounded"></View>
+                                    <View className="flex-col items-end gap-2">
+                                        <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
+                                        <View className="w-28 h-3 bg-[--color-background-primary100] rounded"></View>
+                                    </View>
                                 </View>
                             </View>
                         </SkeletonLoading>
                     )}
                     keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                        refreshData()
+                    }}
                 />
             ) : (
                 <FlatList
-                    data={tokenList}
+                    data={stonkFavoriteList}
                     renderItem={({ item, index }) => (
-                        <View
+                        <TouchableOpacity
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
+                            onPress={() => {
+                                navigation.push('Stonks100Details', item)
+                            }}
                         >
-                            <View className="flex-row items-center justify-between flex-1">
-                                <View className="flex flex-row items-center justify-between">
-                                    <View className="relative mr-2">
-                                        <Image
-                                            source={item.type}
-                                            style={{
-                                                width: 32,
-                                                height: 32,
-                                                borderRadius: 16,
-                                            }}
-                                            contentFit="contain"
-                                            transition={1000}
-                                            cachePolicy={envImg == 'development' ? 'none' : 'disk'}
-                                        />
-                                        <Image
-                                            source={currentChain.label}
-                                            style={{
-                                                position: 'absolute',
-                                                bottom: 0,
-                                                right: 0,
-                                                width: 12,
-                                                height: 12,
-                                                borderRadius: 10,
-                                            }}
-                                            contentFit="contain"
-                                        />
-                                    </View>
-                                    <View className="flex-col">
-                                        <Text className="text-[14px] font-medium text-[--color-text]">
-                                            {item.attributes.name}
+                            <View className="flex-row items-center w-1/2 gap-1 ">
+                                <Image
+                                    source={item.icon}
+                                    style={{
+                                        width: 32,
+                                        height: 32,
+                                        borderRadius: 16,
+                                    }}
+                                    contentFit="contain"
+                                    transition={1000}
+                                    cachePolicy={envImg == 'development' ? 'none' : 'disk'}
+                                />
+                                <View className="flex-col gap-2 ">
+                                    <Text className="text-[14px] font-medium  text-[--color-text]">
+                                        {item.symbol + '.D'}
+                                    </Text>
+                                    <View className="flex flex-row items-center">
+                                        <Text className="text-[--color-text-subtle] text-[12px]">
+                                            {item.name + ' - DINARI'}
                                         </Text>
-                                        <View className="flex flex-row items-center">
-                                            <Text className="text-[--color-text-subtle] text-[12px]">
-                                                {addressAbbreviationOther(item.attributes.address)}
-                                            </Text>
-
-                                            <TouchableOpacity
-                                                onPress={() => {
-                                                    copyToClipboard(item.attributes.address)
-                                                }}
-                                            >
-                                                <Icon
-                                                    icon="&#xe624;"
-                                                    className="text-[--color-text-subtle]"
-                                                />
-                                            </TouchableOpacity>
-                                        </View>
                                     </View>
                                 </View>
-                                <Text className="text-[14px] font-medium text-[--color-text]">{`$${formatNumberCustom(
-                                    item?.attributes?.base_token_price_usd,
-                                )}`}</Text>
                             </View>
-                            <View className="flex-row justify-end w-32">
+                            <VStack className="items-end justify-center gap-2 ">
+                                <Text className="text-[14px] font-medium  text-[--color-text]">
+                                    {'$' + item.price}
+                                </Text>
                                 <Text
-                                    className={`font-medium ${
-                                        isGreaterThanZero(
-                                            item?.attributes?.price_change_percentage?.h24,
-                                        ) > 0
-                                            ? 'text-[--color-text-up]'
-                                            : 'text-[--color-text-down]'
+                                    className={`font-medium  ${
+                                        item.todaysChange < 0
+                                            ? 'text-[--color-text-down] text-[12px]'
+                                            : 'text-[--color-text-up] text-[12px]'
                                     }`}
                                 >
-                                    {item?.attributes?.price_change_percentage?.h24 > 0 ? '+' : ''}
-                                    {formatNumber(
-                                        item?.attributes?.price_change_percentage?.h24,
-                                        2,
-                                    )}
-                                    %
+                                    {`${
+                                        item.todaysChange < 0
+                                            ? '-$' + formatNumber(Math.abs(item.todaysChange))
+                                            : '+$' + formatNumber(item.todaysChange)
+                                    } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
                                 </Text>
-                            </View>
-                        </View>
+                            </VStack>
+                        </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        loadMoreLoading ? (
-                            <View className="items-center justify-center w-full h-10">
+                        <View className="items-center justify-center w-full h-28">
+                            {loadMoreLoading ? (
                                 <Spinner size="small" color="#afafaf" />
-                            </View>
-                        ) : (
-                            <View className="items-center justify-center w-full h-10">
-                                <Text className="text-[--color-text-subtle]">没有更多了</Text>
-                            </View>
-                        )
+                            ) : (
+                                stonkFavoriteList.length !== 0 && (
+                                    <Text className="text-[--color-text-subtle]">没有更多了</Text>
+                                )
+                            )}
+                        </View>
                     }
-                    keyExtractor={(item, index) => item.id}
+                    ListEmptyComponent={
+                        <View className="flex-col items-center justify-center flex-1">
+                            <Image
+                                source={theme == 'light' ? frameLightPic : frameDarkPic}
+                                style={{
+                                    width: 200,
+                                    height: 200,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                {t('colisting_list_text_nodata')}
+                            </Text>
+                        </View>
+                    }
+                    keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={15}
                     refreshing={refreshing}
-                    onEndReached={loadMore}
-                    onEndReachedThreshold={1}
+                    onEndReached={() => loadMoreThrottled()}
+                    onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,
@@ -434,23 +338,4 @@ const TokenList = (props) => {
     )
 }
 
-const ListTitle = ({ title, className }) => {
-    const { t, i18n } = useTranslation()
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
-
-    return (
-        <TouchableOpacity
-            onPress={() => {
-                changeStyleStatusBar()
-            }}
-        >
-            <HStack className={`items-center ${className}`}>
-                <Text className="text-[--color-text-subtle] text-[12px]">{title}</Text>
-
-                <SortIcon themeType={styleStatusBar} />
-            </HStack>
-        </TouchableOpacity>
-    )
-}
-
-export default TokenList
+export default FavoriteList
