@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback, useImperativeHandle, forwardRef } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
@@ -6,46 +6,57 @@ import { useSelector } from 'react-redux'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useLoadMore } from '@/hooks/useLoadMore.js'
 //当前委托
-export default function CurrentCommission() {
-    const [currentCommissionList, setCurrentCommissionList] = useState([])
+function CurrentCommission({ loadingMoreState }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const toast = useToast()
+    const symbol = contract.currentContract?.symbol
 
-    const refreshLimitOrders = () => {
-        getStockContractLimitOrders({
-            // Symbol: contract.currentContract?.symbol.replace('.M-USD', ''),
-            PageIndex: 1,
-            PageSize: 10000,
-        }).then((res) => {
-            setCurrentCommissionList(res.data)
-        })
-    }
+    const {
+        data: currentCommissionList,
+        loadMore,
+        refreshing,
+        onRefresh,
+        loadingMore,
+    } = useLoadMore(getStockContractLimitOrders, {
+        initialPageSize: 1, // 设置每页数据量
+        formatter: (res) => res.data,
+    })
+
+    useImperativeHandle(ref, () => ({
+        loadMore: () => {
+            loadMore()
+        },
+    }))
+
+    // 处理加载更多
     useEffect(() => {
-        refreshLimitOrders()
-    }, [contract.currentContract])
-    const cancelOrder = (orderId) => {
-        cancelStockContractOrder({
-            orderId: orderId,
-        }).then((res) => {
-            toast.show({
-                message: '撤单成功',
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+        loadingMoreState(loadingMore)
+    }, [loadingMore])
+    const cancelOrder = useCallback(
+        (orderId) => {
+            cancelStockContractOrder({ orderId }).then(() => {
+                toast.show({
+                    message: '撤单成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                onRefresh()
             })
-            refreshLimitOrders()
-        })
-    }
+        },
+        [onRefresh],
+    )
     return (
         <View>
             {currentCommissionList?.length > 0 &&
-                currentCommissionList.map((item) => {
+                currentCommissionList.map((item, index) => {
                     return (
                         <View
-                            key={item.id}
+                            key={`${item.orderId}-${item.ctime}-${index}`}
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"
                         >
                             <View className="flex-row items-center justify-between">
@@ -211,3 +222,5 @@ export default function CurrentCommission() {
         </View>
     )
 }
+
+export default forwardRef(CurrentCommission)

@@ -21,6 +21,7 @@ export default function ContractHeader({
     previewContractAssetsRef,
     moneyRateRef,
     switchMarginRef,
+    leverageRef,
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
@@ -219,13 +220,14 @@ export default function ContractHeader({
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </TouchableOpacity>
 
-                    <View
+                    <TouchableOpacity
+                        onPress={() => leverageRef.current?.open()}
                         style={{ width: '40%' }}
                         className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                     >
                         <Text className="text-[14px] text-[--color-text] font-[500]">1X</Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
-                    </View>
+                    </TouchableOpacity>
                 </View>
 
                 <TouchableOpacity

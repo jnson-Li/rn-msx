@@ -228,13 +228,13 @@ export default function Order({
                     )}
                 </View>
             </VStack>
-            {/* <View className="w-full px-4 pt-2">
+            <View className="w-full px-4 pt-2">
                 <StepSelector
                     steps={['1', '25', '50', '75', '100']}
-                    tooltip
+                    disableSliding={false}
                     onValueChange={(value) => handleLeargeChange(value)}
                 />
-            </View> */}
+            </View>
             {/**** 是否到交易时间 1751423677919  targetTime */}
             <View className="py-3">
                 {/* {userInputInfo?.number > walletBalance && (
@@ -379,20 +379,6 @@ export default function Order({
                     金额均基于当前市场状况估算
                 </Text>
             </View>
-            <TopTabs
-                tabs={['我的持仓', '当前委托', '持仓历史', '历史成交', '资金费率']}
-                topTabsText="text-[14px]"
-            >
-                <MyPosition
-                    stopProfitRef={stopProfitRef}
-                    closeThePositionRef={closeThePositionRef}
-                    adjustMarginRef={adjustMarginRef}
-                />
-                <CurrentCommission />
-                <ContractHoldingHistory />
-                <HistoryTrade />
-                <ContractMoneyRate />
-            </TopTabs>
         </>
     )
 }

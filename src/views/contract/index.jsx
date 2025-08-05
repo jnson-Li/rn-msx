@@ -6,6 +6,7 @@ import {
     TouchableWithoutFeedback,
     Keyboard,
     Platform,
+    FlatList,
 } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
@@ -21,6 +22,7 @@ import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPre
 import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
+import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
@@ -36,6 +38,7 @@ export default function ContractPage() {
     const moneyRateRef = useRef(null) //资金费率
     const switchMarginRef = useRef(null) //切换保证金
     const adjustMarginRef = useRef(null) //调整保证金
+    const leverageRef = useRef(null) //杠杆倍数
 
     const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
@@ -156,33 +159,22 @@ export default function ContractPage() {
 
     return (
         <>
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                <ScrollView
-                    keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-                    contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardHeight + 20 }}
-                >
-                    {/* 目前没有代币合约 */}
-                    {/* <TopTabs
-                        tabs={['STONKS100合约', '代币合约']}
-                        topTabsText="text-[18px]"
-                        className="w-full px-4"
-                        initial={0}
-                    >
-                        <Text>代币合约</Text>
-                    </TopTabs> */}
-
-                    <ContractTabsContent
-                        stopProfitRef={stopProfitRef}
-                        closeThePositionRef={closeThePositionRef}
-                        closeThePositionBuyRef={closeThePositionBuyRef}
-                        closeThePositionSellRef={closeThePositionSellRef}
-                        previewContractAssetsRef={previewContractAssetsRef}
-                        moneyRateRef={moneyRateRef}
-                        switchMarginRef={switchMarginRef}
-                        adjustMarginRef={adjustMarginRef}
-                        onPressOpen={() => bottomCardRef.current?.open()}
-                    />
-                </ScrollView>
+            <TouchableWithoutFeedback
+                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                onPress={Keyboard.dismiss}
+            >
+                <ContractTabsContent
+                    stopProfitRef={stopProfitRef}
+                    closeThePositionRef={closeThePositionRef}
+                    closeThePositionBuyRef={closeThePositionBuyRef}
+                    closeThePositionSellRef={closeThePositionSellRef}
+                    previewContractAssetsRef={previewContractAssetsRef}
+                    moneyRateRef={moneyRateRef}
+                    switchMarginRef={switchMarginRef}
+                    adjustMarginRef={adjustMarginRef}
+                    leverageRef={leverageRef}
+                    onPressOpen={() => bottomCardRef.current?.open()}
+                />
             </TouchableWithoutFeedback>
 
             <ContractDialog ref={bottomCardRef} />
@@ -194,6 +186,7 @@ export default function ContractPage() {
             <ContractMoneyRateDialog ref={moneyRateRef} />
             <ContractSwitchMarginDialog ref={switchMarginRef} />
             <ContractAdjustMarginDialog ref={adjustMarginRef} />
+            <ContractLeverageDialog ref={leverageRef} />
         </>
     )
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, use } from 'react'
+import React, { useRef, useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { getStockContractHistoryPositions } from '@/api/contract'
@@ -6,24 +6,48 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { formatTimestamp } from '@/utils/utils.js'
-export default function ContractHoldingHistory() {
-    const [positionHistory, setPositionHistory] = useState([])
+import { useLoadMore } from '@/hooks/useLoadMore.js'
+function ContractHoldingHistory({ loadingMoreState }, ref) {
+    // const [positionHistory, setPositionHistory] = useState([])
     const toast = useToast()
     const { t } = useTranslation()
+    const {
+        data: positionHistory,
+        loadMore,
+        refreshing,
+        onRefresh,
+        loadingMore,
+    } = useLoadMore(getStockContractHistoryPositions, {
+        initialPageSize: 10, // 设置每页数据量
+        formatter: (res) => res.data?.list,
+    })
+    // useEffect(() => {
+    //     getStockContractHistoryPositions({ PageSize: 10000, PageIndex: 1 })
+    //         .then((res) => {
+    //             setPositionHistory(res.data.list)
+    //         })
+    //         .catch((err) => {})
+    //     setPositionHistory(data)
+    // }, [data])
+
+    useImperativeHandle(ref, () => ({
+        loadMore: () => {
+            loadMore()
+        },
+    }))
+
+    // 处理加载更多
     useEffect(() => {
-        getStockContractHistoryPositions({ PageSize: 10000, PageIndex: 1 })
-            .then((res) => {
-                setPositionHistory(res.data.list)
-            })
-            .catch((err) => {})
-    }, [])
+        loadingMoreState(loadingMore)
+    }, [loadingMore])
+
     return (
         <>
             {positionHistory.length > 0 &&
                 positionHistory.map((item, index) => {
                     return (
                         <View
-                            key={item.id}
+                            key={`${item.id}-${item.ctime}-${index}`}
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3"
                         >
                             <View className="flex-row justify-between">
@@ -157,3 +181,5 @@ export default function ContractHoldingHistory() {
         </>
     )
 }
+
+export default forwardRef(ContractHoldingHistory)
