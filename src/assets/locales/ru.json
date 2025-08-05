@@ -3364,5 +3364,6 @@
     "trade_stonks_favorite": "Избранное",
     "stonks_filled_quantity": "Объём сделки",
 
-    "trade_stonks_dividend": "Дивиденды"
+    "trade_stonks_dividend": "Дивиденды",
+    "toptabs_search": "Поиск"
 }

@@ -1,9 +1,12 @@
 import { View, Text, Image, Pressable, ScrollView } from 'react-native'
 import { useState, useRef, useEffect } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
+import TopTabsWithSearch from '@/views/deal/components/Toptabswithsearch'
 import CrossChainBridge from '@/views/cross-chain-bridge'
+import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
+import { useSelector, useDispatch } from 'react-redux'
+import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import ButtonTabs from '@/components/ButtonTabs'
 import SOL from '@/assets/images/chain-logo/SOL.png'
@@ -16,6 +19,7 @@ export default function DealPage() {
     const { t, i18n } = useTranslation()
     const tabs = [t('dela_cross_chain_bridge'), t('dela_spot'), t('dela_stonks100')]
     const navigation = useNavigation()
+    const theme = useSelector((state) => state.user.theme)
     const getData = () => {
         queryUsStocksList({ page: 1, pageSize: 10 })
             .then((res) => {
@@ -280,13 +284,38 @@ export default function DealPage() {
                                 </HStack>
                             </HStack>
                         </View>
-                        <TopTabs
+                        <TopTabsWithSearch
                             className="mt-6 border-b border-gray-200"
                             tabs={[
                                 t('dela_stonks100'),
                                 t('trade_stonks_favorite'),
                                 t('trade_stonks_dividend'),
                             ]}
+                            headerRight={
+                                <Input
+                                    className="w-[80px] border-0 mb-4 rounded-3xl bg-[--color-background-primary100] flex-row items-center px-2"
+                                    variant="outline"
+                                    size="md"
+                                    isDisabled={false}
+                                    isInvalid={false}
+                                    isReadOnly={false}
+                                >
+                                    <Icon
+                                        size={18}
+                                        className="text-[--color-text]"
+                                        icon="&#xe620;"
+                                    />
+                                    <InputField
+                                        className="text-[--color-text-subtle]"
+                                        placeholderTextColor={
+                                            theme == 'dark'
+                                                ? jsTheme.dark.colorTextSubtle
+                                                : jsTheme.light.colorTextSubtle
+                                        }
+                                        placeholder={t('toptabs_search')}
+                                    />
+                                </Input>
+                            }
                         >
                             <View>
                                 <Stonks100List classPosition="right" />
@@ -297,7 +326,7 @@ export default function DealPage() {
                             <View style={{ flex: 1 }}>
                                 <DividendList />
                             </View>
-                        </TopTabs>
+                        </TopTabsWithSearch>
                     </VStack>
                 </View>
             </TopTabs>

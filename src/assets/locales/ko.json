@@ -3363,5 +3363,6 @@
     "trade_stonks_favorite": "즐겨찾기",
     "stonks_filled_quantity": "체결 수량",
 
-    "trade_stonks_dividend": "배당금"
+    "trade_stonks_dividend": "배당금",
+    "toptabs_search": "검색"
 }

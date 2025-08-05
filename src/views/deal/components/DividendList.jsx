@@ -92,7 +92,7 @@ const DividendList = () => {
             {/* 股票名称 */}
             <View className="flex-row items-center mb-2">
                 <View className="w-[27px] h-[27px] rounded-full  items-center justify-center bg-[--color-background-w]">
-                <Ionicons name="logo-apple" size={20} color="#000" />
+                <Ionicons name="logo-apple" size={20} color="white" />
                 </View>
                 <Text className="ml-2 font-bold text-[--color-text] text-[16px]">
                     {item.symbol}

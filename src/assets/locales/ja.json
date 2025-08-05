@@ -3364,5 +3364,6 @@
     "trade_stonks_favorite": "お気に入り",
     "stonks_filled_quantity": "約定数量（やくていすうりょう）",
 
-    "trade_stonks_dividend": "配当"
+    "trade_stonks_dividend": "配当",
+    "toptabs_search": "検索"
 }
