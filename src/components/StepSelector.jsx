@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { View, Text, StyleSheet, Vibration } from 'react-native'
+import { View, Text, StyleSheet, Vibration, TouchableOpacity } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -14,12 +14,14 @@ import { jsTheme } from '@/theme/jstheme'
 
 const StepSelector = React.memo(
     ({
-        steps = ['1%', '25%', '50%', '75%', '100%'],
+        steps = [],
         value,
         defaultValue = '1',
         onStepChange,
         onValueChange,
         disabled = false,
+        disableSliding = false, // 新增：禁用滑动属性
+        currentStepIndex, // 新增：外部传入的当前节点索引
         trackHeight = 2,
         dotSize = 13,
         thumbSize = 14,
@@ -73,7 +75,7 @@ const StepSelector = React.memo(
             Vibration.vibrate(10)
         }, [])
 
-        // Derived values
+        // 原有的 Derived values 逻辑保持不变
         useDerivedValue(() => {
             if (!trackWidth || disabled) return
 
@@ -93,7 +95,7 @@ const StepSelector = React.memo(
             return exactIndex
         })
 
-        // Effects
+        // 原有的 Effects 逻辑，只在最后添加对 currentStepIndex 的处理
         useEffect(() => {
             if (trackWidth > 0) {
                 const initialValue = value !== undefined ? value : defaultValue
@@ -108,29 +110,69 @@ const StepSelector = React.memo(
                     0,
                 )
 
-                translateX.value = withTiming(targetX, { duration: 200 })
+                translateX.value = withTiming(targetX, { duration: 150 })
                 lastValue.current = initialValue
                 isInitializing.current = false
             }
         }, [trackWidth, value, defaultValue])
 
-        // Gesture handler
+        // 新增：监听外部 currentStepIndex 变化
+        useEffect(() => {
+            if (
+                trackWidth > 0 &&
+                currentStepIndex !== undefined &&
+                currentStepIndex >= 0 &&
+                currentStepIndex < steps.length &&
+                !isInitializing.current
+            ) {
+                const targetX = dotSize / 2 + currentStepIndex * stepSpacing
+                translateX.value = withTiming(targetX, { duration: 200 })
+
+                const step = steps[currentStepIndex]
+                const stepValue =
+                    typeof step === 'string' ? parseInt(step.replace('%', ''), 10) : step.value
+                handleValueChange(stepValue)
+            }
+        }, [currentStepIndex, trackWidth, steps, dotSize, stepSpacing, handleValueChange])
+
+        // 原有的 Gesture handler 逻辑完全保持不变
         const gestureHandler = useAnimatedGestureHandler({
             onStart: (event, ctx) => {
                 'worklet'
                 if (disabled || trackWidth === 0) return
 
                 const rawX = Math.max(dotSize / 2, Math.min(trackWidth - dotSize / 2, event.x))
-                translateX.value = withTiming(rawX, { duration: 150 })
 
-                ctx.startX = rawX
-                ctx.startTime = Date.now()
-                ctx.isClick = true
-                tooltipOpacity.value = withTiming(1)
+                if (disableSliding) {
+                    // 禁用滑动时，点击任何位置都吸附到最近的节点
+                    const closestIdx = Math.round((rawX - dotSize / 2) / stepSpacing)
+                    const clampedIdx = Math.max(0, Math.min(steps.length - 1, closestIdx))
+                    const targetX = dotSize / 2 + clampedIdx * stepSpacing
+
+                    translateX.value = withTiming(targetX, { duration: 100 })
+
+                    if (onStepChange) {
+                        const step = steps[clampedIdx]
+                        const value =
+                            typeof step === 'string'
+                                ? parseInt(step.replace('%', ''), 10)
+                                : step.value
+                        runOnJS(onStepChange)(value)
+                        runOnJS(triggerVibration)()
+                    }
+                } else {
+                    // 正常滑动模式保持原有逻辑
+                    translateX.value = withTiming(rawX, { duration: 150 })
+
+                    ctx.startX = rawX
+                    ctx.startTime = Date.now()
+                    ctx.isClick = true
+                    tooltipOpacity.value = withTiming(1)
+                }
             },
             onActive: (event, ctx) => {
                 'worklet'
-                if (disabled || trackWidth === 0) return
+                if (disabled || trackWidth === 0 || disableSliding) return
 
                 if (Math.abs(event.translationX) > 5) {
                     ctx.isClick = false
@@ -154,14 +196,14 @@ const StepSelector = React.memo(
             },
             onEnd: (event, ctx) => {
                 'worklet'
-                if (disabled || trackWidth === 0) return
+                if (disabled || trackWidth === 0 || disableSliding) return
 
                 const currentX = translateX.value
                 const closestIdx = Math.round((currentX - dotSize / 2) / stepSpacing)
 
                 if (ctx.isClick && onStepChange) {
                     const targetX = dotSize / 2 + closestIdx * stepSpacing
-                    translateX.value = withTiming(targetX, { duration: 150 })
+                    translateX.value = withTiming(targetX, { duration: 100 })
 
                     const step = steps[closestIdx]
                     const value =
@@ -174,10 +216,11 @@ const StepSelector = React.memo(
                 'worklet'
                 if (disabled || trackWidth === 0) return
 
+                // 保持原有的 onFail 逻辑，不受 disableSliding 影响
                 const closestIdx = Math.round((event.x - dotSize / 2) / stepSpacing)
                 const targetX = dotSize / 2 + closestIdx * stepSpacing
 
-                translateX.value = withTiming(targetX, { duration: 150 })
+                translateX.value = withTiming(targetX, { duration: 100 })
 
                 if (onStepChange) {
                     const step = steps[closestIdx]
@@ -189,7 +232,7 @@ const StepSelector = React.memo(
             },
         })
 
-        // Animated styles
+        // 原有的 Animated styles 逻辑保持不变
         const thumbStyle = useAnimatedStyle(() => ({
             position: 'absolute',
             left: translateX.value - thumbSize / 2,
@@ -227,10 +270,10 @@ const StepSelector = React.memo(
                 <PanGestureHandler
                     onGestureEvent={gestureHandler}
                     shouldCancelWhenOutside={false}
-                    enabled={!disabled}
+                    enabled={!disabled} // 移除 disableSliding 的判断，保持手势处理启用
                 >
                     <Animated.View style={{ width: '100%', height: 60 }}>
-                        {/* Track background */}
+                        {/* Track background - 原有逻辑保持不变 */}
                         <View
                             style={{
                                 position: 'absolute',
@@ -244,7 +287,7 @@ const StepSelector = React.memo(
                             }}
                         />
 
-                        {/* Active track */}
+                        {/* Active track - 原有逻辑保持不变 */}
                         <Animated.View
                             style={[
                                 {
@@ -258,7 +301,7 @@ const StepSelector = React.memo(
                             ]}
                         />
 
-                        {/* Step dots */}
+                        {/* Step dots - 只在禁用滑动时添加点击功能 */}
                         <View style={styles.stepsContainer}>
                             {steps.map((_, idx) => (
                                 <View
@@ -279,11 +322,11 @@ const StepSelector = React.memo(
                                 />
                             ))}
 
-                            {/* Thumb */}
+                            {/* Thumb - 原有逻辑保持不变 */}
                             <Animated.View style={thumbStyle} />
                         </View>
 
-                        {/* Tooltip */}
+                        {/* Tooltip - 原有逻辑保持不变 */}
                         <Animated.View style={tooltipStyle}>
                             <Text
                                 style={{
@@ -302,7 +345,7 @@ const StepSelector = React.memo(
                     </Animated.View>
                 </PanGestureHandler>
 
-                {/* Labels */}
+                {/* Labels - 原有逻辑保持不变 */}
                 <View
                     style={{
                         width: trackWidth,

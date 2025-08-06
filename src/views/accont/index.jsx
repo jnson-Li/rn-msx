@@ -45,6 +45,7 @@ export default function AccontPage() {
                 tabs={[t('account_overview'), t('account_crypto'), t('dela_stonks100')]}
                 onChange={(index) => console.log('切换到：', index)}
                 className="w-full"
+                shouldAnimate={true}
             >
                 {/* 跨链桥 Tab 内容 */}
                 <VStack px={4} mb={2} space={2} style={{ flex: 1 }}>
@@ -104,6 +105,7 @@ export default function AccontPage() {
                     <TopTabs
                         className="mt-6 border-b border-gray-200"
                         tabs={[t('account_investment'), t('account_history')]}
+                        shouldAnimate={true}
                     >
                         <View style={{ flex: 1 }}>
                             <TokenHoldingList data={tokenHoldingList} />

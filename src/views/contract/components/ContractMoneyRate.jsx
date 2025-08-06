@@ -1,32 +1,42 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 import { View } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { getUserFundingRateRecords } from '@/api/contract'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
-export default function ContractMoneyRate() {
-    const [moneyRate, setMoneyRate] = useState([])
+import { useLoadMore } from '@/hooks/useLoadMore.js'
+function ContractMoneyRate({ loadingMoreState }, ref) {
     const { t } = useTranslation()
-    const refreshMoneyRate = () => {
-        getUserFundingRateRecords({
-            coType: 1,
-            PageIndex: 1,
-            PageSize: 10000,
-        }).then((res) => {
-            setMoneyRate(res.data.list)
-        })
-    }
+    const {
+        data: moneyRate,
+        loadMore,
+        refreshing,
+        onRefresh,
+        loadingMore,
+    } = useLoadMore(getUserFundingRateRecords, {
+        initialPageSize: 10,
+        formatter: (res) => res.data?.list,
+        initialParams: { coType: 1 }, // 美股
+    })
 
+    useImperativeHandle(ref, () => ({
+        loadMore: () => {
+            loadMore()
+        },
+    }))
+
+    // 处理加载更多
     useEffect(() => {
-        refreshMoneyRate()
-    }, [])
+        loadingMoreState(loadingMore)
+    }, [loadingMore])
+
     return (
         <View>
             {moneyRate?.length > 0 &&
                 moneyRate.map((item, index) => {
                     return (
                         <View
-                            key={item.settleTime}
+                            key={`${item.id}-${item.ctime}-${index}`}
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"
                         >
                             <SettingRow
@@ -73,3 +83,5 @@ export default function ContractMoneyRate() {
         </View>
     )
 }
+
+export default forwardRef(ContractMoneyRate)

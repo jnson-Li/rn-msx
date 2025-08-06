@@ -21,8 +21,8 @@ service.interceptors.request.use(
             // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
             // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI3MjM3NzMsImlhdCI6MTc1MjYzNzM3Mywib3JpZ19pYXQiOjE3NTI2MzczNzMsInVzZXJJZCI6MjM0fQ.dVYtqbNBb_1q5Oip3Rln-pn74zWfgE5h_qXoopxrMLQ'
             // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMHhhNjFlZjhkZTYwNjA3ZmY1MjhhM2VhMzIzY2E3MmMzNGUzNTBiYzYxIiwiY2hhaW4iOjg0NTMsImV4cCI6MTc1MzMzODk2NiwiaWF0IjoxNzUzMjUyNTY2LCJvcmlnX2lhdCI6MTc1MzI1MjU2NiwidXNlcklkIjoyNDF9.44QR3_jCR56ACzivraAgppp2ECXjVQGSHzFTeXvGd0A'
-            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI4MDMwMzksImlhdCI6MTc1MjcxNjYzOSwib3JpZ19pYXQiOjE3NTI3MTY2MzksInVzZXJJZCI6MjEwfQ.K3GIfNqUHyyDeuEvpFXv3oN0Whw2M56hEZlvzDQFHrg'
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI4MDMwMzksImlhdCI6MTc1MjcxNjYzOSwib3JpZ19pYXQiOjE3NTI3MTY2MzksInVzZXJJZCI6MjEwfQ.K3GIfNqUHyyDeuEvpFXv3oN0Whw2M56hEZlvzDQFHrg'
+        // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
         // } catch (error) {
         //     config.headers['Authorization'] = ''
         // }
@@ -48,13 +48,13 @@ service.interceptors.response.use(
     (response) => {
         // PendingQueen.removePending(response)
         const { status, data } = response
-        console.log(`
-            >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            [request] - ${response.config.url} \n
-            [request Data] - ${response.config.data}\n
-            [response] - ${JSON.stringify(response.data)}\n
-            <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            `)
+        // console.log(`
+        //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+        //     [request] - ${response.config.url} \n
+        //     [request Data] - ${response.config.data}\n
+        //     [response] - ${JSON.stringify(response.data)}\n
+        //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+        //     `)
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}

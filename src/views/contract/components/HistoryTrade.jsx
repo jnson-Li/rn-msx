@@ -1,38 +1,41 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 import { View, Text } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { getStockContractHistoryOrders } from '@/api/contract'
 import { useSelector } from 'react-redux'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
-export default function HistoryTrade() {
+import { useLoadMore } from '@/hooks/useLoadMore.js'
+function HistoryTrade({ loadingMoreState }, ref) {
     const contract = useSelector((state) => state.contract)
-    const [orderList, setOrderList] = useState([])
     const { t } = useTranslation()
-    const getHistoryOrder = async () => {
-        const res = await getStockContractHistoryOrders({
-            page: 1,
-            pageSize: 10000,
-            // symbol: contract.currentContract.symbol.replace('.M-USD', ''),
-        })
+    const {
+        data: orderList,
+        loadMore,
+        refreshing,
+        onRefresh,
+        loadingMore,
+    } = useLoadMore(getStockContractHistoryOrders, {
+        initialPageSize: 10,
+        formatter: (res) => res.data?.list,
+    })
+    useImperativeHandle(ref, () => ({
+        loadMore: () => {
+            loadMore()
+        },
+    }))
 
-        if (res.data.count === 0) {
-            setOrderList([])
-        } else {
-            setOrderList(res.data.list)
-        }
-    }
     useEffect(() => {
-        getHistoryOrder()
-    }, [contract.currentContract])
+        loadingMoreState(loadingMore)
+    }, [loadingMore])
     return (
         <View>
             {/* --color-text-down */}
             {orderList?.length > 0 &&
-                orderList.map((item) => {
+                orderList.map((item, index) => {
                     return (
                         <View
-                            key={item.id}
+                            key={`${item.id}-${item.ctime}-${index}`}
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-[12px]"
                         >
                             <View className="flex-row items-center gap-[8px] mb-[10px]">
@@ -171,3 +174,5 @@ export default function HistoryTrade() {
         </View>
     )
 }
+
+export default forwardRef(HistoryTrade)

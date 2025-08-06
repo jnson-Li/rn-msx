@@ -3365,5 +3365,6 @@
     "stonks_filled_quantity": "約定数量（やくていすうりょう）",
     "no_more_data": "これ以上ありません",
 
-    "trade_stonks_dividend": "配当"
+    "trade_stonks_dividend": "配当",
+    "toptabs_search": "検索"
 }

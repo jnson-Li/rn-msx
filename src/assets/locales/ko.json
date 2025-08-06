@@ -3364,5 +3364,6 @@
     "stonks_filled_quantity": "체결 수량",
     "no_more_data": "더 이상은 없습니다",
 
-    "trade_stonks_dividend": "배당금"
+    "trade_stonks_dividend": "배당금",
+    "toptabs_search": "검색"
 }

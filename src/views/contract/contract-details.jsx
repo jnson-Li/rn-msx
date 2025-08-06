@@ -24,8 +24,8 @@ export default function ContractDetails({ route }) {
     const [constractDetail, setConstractDetail] = useState('')
 
     const handleTradePress = () => {
-        // navigation.goBack()
-        navigation.navigate('TestComponents')
+        navigation.goBack()
+        // navigation.navigate('TestComponents')
     }
 
     useEffect(() => {

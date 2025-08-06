@@ -32,6 +32,7 @@ export default function ContractTrading({
                 topTabsText="text-[16px]"
                 border="partial"
                 initial={tabIndex}
+                shouldAnimate={true}
                 onChange={setTabIndex}
             >
                 <LimitOrder
