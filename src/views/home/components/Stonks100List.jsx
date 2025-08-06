@@ -26,7 +26,7 @@ import { setStonk100ListStore } from '@/store/slices/homeslices'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
-import DropdownMenu from '@/components/DropdownMenu'
+import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const Stonks100List = ({ categoryPosition }) => {
     const dispatch = useDispatch()
@@ -91,12 +91,12 @@ const Stonks100List = ({ categoryPosition }) => {
     const [tagsLabel, setTagsLabel] = useState(items[0])
     const [tags, setTags] = useState('')
     const [page, setPage] = useState(1)
-    const [hasMore, setHasMore] = useState(false)
+    const [hasMore, setHasMore] = useState(true)
     const pageRef = useRef(1)
     useEffect(() => {
         if (tags !== '' || styleStatusBar !== '' || stonkFavoriteChange) {
             pageRef.current = 1
-            getData(false) // 在 page 更新后执行
+            getData(false)
             console.log('[ 1111111 ] >', pageRef.current)
         }
         return () => {
@@ -126,11 +126,11 @@ const Stonks100List = ({ categoryPosition }) => {
     )
     const getData = (isMore) => {
         if (!isMore) {
-            if (stonksListLoading) return
-            setTonksListLoading(true)
+            if (refreshing) return
+            setRefreshing(true)
         }
         queryUsStocksList({
-            page: pageRef.current,
+            page: isMore ? pageRef.current : 1,
             pageSize: 20,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
             tags: tags == 'ALL' ? '' : tags,
@@ -139,7 +139,7 @@ const Stonks100List = ({ categoryPosition }) => {
         })
             .then((res) => {
                 console.log('[ queryUsStocksList100 ] >', isMore)
-
+                setHasMore(false)
                 if (res.data.data.length && res.data.data.length > 0) {
                     if (res.data.page == 1) {
                         dispatch(setStonk100ListStore(res.data.data))
@@ -166,61 +166,40 @@ const Stonks100List = ({ categoryPosition }) => {
             })
     }
 
-    // const loadMore = useThrottle(() => {
-    //     if (!loadMoreLoading) {
-    //         const nextPage = page + 1
-    //         setLoadMoreLoading(true)
-    //         console.log('[ 111 ] >', page)
-    //         queryUsStocksList({ page: nextPage, pageSize: 20 })
-    //             .then((newData) => {
-    //                 if (newData.length && newData.length > 0) {
-    //                     setPage(nextPage)
-    //                     console.log('[ newDatasetStonk100ListStore ] >', newData)
-    //                     dispatch(setStonk100ListStore([...stonkList, ...newData]))
-    //                 }
-    //             })
-    //             .catch((error) => {
-    //                 console.log('[ error ] >', error)
-    //             })
-    //             .finally(() => {
-    //                 setLoadMoreLoading(false)
-    //             })
-    //     }
-    // }, 3000)
-
     const refreshData = () => {
         console.log('[ 222 ] >', 222)
         pageRef.current = 1
-        setRefreshing(true)
         getData(false)
     }
     return (
         <View>
             <HStack className="items-center justify-between w-full my-4">
-                <DropdownMenu
-                    trigger={({ ...props }) => (
-                        <TouchableOpacity {...props}>
-                            <HStack className="items-center gap-1">
-                                <Text className="text-[--color-text-weak] text-[14px]">
-                                    {tagsLabel.label}
-                                </Text>
-                                <Icon
-                                    className=" text-[--color-text-weak]"
-                                    size={14}
-                                    icon="&#xe640;"
-                                />
-                            </HStack>
-                        </TouchableOpacity>
+                <DropdownSelector
+                    renderTrigger={() => (
+                        <View className="flex-row items-center justify-center px-2 gap-1 min-w-20 h-8 rounded-3xl bg-[--color-background-primary100]">
+                            <Text className="text-[--color-text-weak] text-[12px]">
+                                {tagsLabel.label}
+                            </Text>
+                            <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
+                        </View>
                     )}
-                    placement={categoryPosition}
-                    className="bg-[--bg-color]"
+                    renderItem={(item) => (
+                        <HStack className="items-center justify-center w-full h-12">
+                            <Text className="text-[12px] text-[--color-text]">{item.label}</Text>
+                        </HStack>
+                    )}
                     options={items}
                     defaultSelectedKey={tagsLabel.key}
-                    itemElement="Text"
-                    onSelect={(key, opction) => {
+                    dropdownStyle={{
+                        top: 40,
+                        left: 10,
+                        width: '100%',
+                        minWidth: 120,
+                        maxHeight: 300,
+                    }}
+                    onSelect={(opction) => {
                         setTagsLabel(opction)
-                        setTags(key)
-                        // console.log('选中:', key, opction)
+                        setTags(opction.key)
                     }}
                 />
                 <TouchableOpacity
@@ -236,7 +215,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     </HStack>
                 </TouchableOpacity>
             </HStack>
-            {stonksListLoading ? (
+            {refreshing && hasMore && (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -264,72 +243,75 @@ const Stonks100List = ({ categoryPosition }) => {
                         refreshData()
                     }}
                 />
-            ) : (
-                <FlatList
-                    data={stonkList}
-                    renderItem={({ item, index }) => (
-                        <TouchableOpacity
-                            className="flex flex-row items-center justify-between"
-                            style={{ height: ITEM_HEIGHT }}
-                            onPress={() => {
-                                navigation.push('Stonks100Details', item)
-                            }}
-                        >
-                            <View className="flex-row items-center w-1/2 gap-1 ">
-                                <Image
-                                    source={item.icon}
-                                    style={{
-                                        width: 32,
-                                        height: 32,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                    transition={1000}
-                                    cachePolicy={envImg == 'development' ? 'none' : 'disk'}
-                                />
-                                <View className="flex-col gap-2 ">
-                                    <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol + '.D'}
+            )}
+            <FlatList
+                data={stonkList}
+                renderItem={({ item, index }) => (
+                    <TouchableOpacity
+                        className="flex flex-row items-center justify-between"
+                        style={{ height: ITEM_HEIGHT }}
+                        onPress={() => {
+                            navigation.push('Stonks100Details', item)
+                        }}
+                    >
+                        <View className="flex-row items-center w-1/2 gap-1 ">
+                            <Image
+                                source={item.icon}
+                                style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 16,
+                                }}
+                                contentFit="contain"
+                                transition={1000}
+                                cachePolicy={envImg == 'development' ? 'none' : 'disk'}
+                            />
+                            <View className="flex-col gap-2 ">
+                                <Text className="text-[14px] font-medium  text-[--color-text]">
+                                    {item.symbol + '.D'}
+                                </Text>
+                                <View className="flex flex-row items-center">
+                                    <Text className="text-[--color-text-subtle] text-[12px]">
+                                        {item.name + ' - DINARI'}
                                     </Text>
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {item.name + ' - DINARI'}
-                                        </Text>
-                                    </View>
                                 </View>
                             </View>
-                            <VStack className="items-end justify-center gap-2 ">
-                                <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {'$' + item.price}
-                                </Text>
-                                <Text
-                                    className={`font-medium  ${
-                                        item.todaysChange < 0
-                                            ? 'text-[--color-text-down] text-[12px]'
-                                            : 'text-[--color-text-up] text-[12px]'
-                                    }`}
-                                >
-                                    {`${
-                                        item.todaysChange < 0
-                                            ? '-$' + formatNumber(Math.abs(item.todaysChange))
-                                            : '+$' + formatNumber(item.todaysChange)
-                                    } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
-                                </Text>
-                            </VStack>
-                        </TouchableOpacity>
-                    )}
-                    ListFooterComponent={
-                        <View className="items-center justify-center w-full pb-10 h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : (
-                                stonkList.length !== 0 && (
-                                    <Text className="text-[--color-text-subtle]">没有更多了</Text>
-                                )
-                            )}
                         </View>
-                    }
-                    ListEmptyComponent={
+                        <VStack className="items-end justify-center gap-2 ">
+                            <Text className="text-[14px] font-medium  text-[--color-text]">
+                                {'$' + item.price}
+                            </Text>
+                            <Text
+                                className={`font-medium  ${
+                                    item.todaysChange < 0
+                                        ? 'text-[--color-text-down] text-[12px]'
+                                        : 'text-[--color-text-up] text-[12px]'
+                                }`}
+                            >
+                                {`${
+                                    item.todaysChange < 0
+                                        ? '-$' + formatNumber(Math.abs(item.todaysChange))
+                                        : '+$' + formatNumber(item.todaysChange)
+                                } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
+                            </Text>
+                        </VStack>
+                    </TouchableOpacity>
+                )}
+                ListFooterComponent={
+                    <View className="items-center justify-center w-full pb-10 h-28">
+                        {loadMoreLoading ? (
+                            <Spinner size="small" color="#afafaf" />
+                        ) : (
+                            stonkList.length !== 0 && (
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
+                            )
+                        )}
+                    </View>
+                }
+                ListEmptyComponent={
+                    !refreshing && (
                         <View className="flex-col items-center justify-center flex-1">
                             <Image
                                 source={theme == 'light' ? frameLightPic : frameDarkPic}
@@ -343,25 +325,25 @@ const Stonks100List = ({ categoryPosition }) => {
                                 {t('colisting_list_text_nodata')}
                             </Text>
                         </View>
-                    }
-                    keyExtractor={(item, index) => index.toString()}
-                    showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
-                    refreshing={refreshing}
-                    onEndReached={() => {
-                        loadMoreThrottled()
-                    }}
-                    onEndReachedThreshold={0.1}
-                    getItemLayout={(data, index) => ({
-                        length: ITEM_HEIGHT,
-                        offset: ITEM_HEIGHT * index,
-                        index,
-                    })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
-                />
-            )}
+                    )
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                initialNumToRender={15}
+                refreshing={refreshing}
+                onEndReached={() => {
+                    loadMoreThrottled()
+                }}
+                onEndReachedThreshold={0.1}
+                getItemLayout={(data, index) => ({
+                    length: ITEM_HEIGHT,
+                    offset: ITEM_HEIGHT * index,
+                    index,
+                })}
+                onRefresh={() => {
+                    refreshData()
+                }}
+            />
         </View>
     )
 }

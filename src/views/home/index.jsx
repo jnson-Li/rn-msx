@@ -18,23 +18,21 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
-import AddressList from '@/components/AddressList'
+// import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
-import { AlertContext } from '@/layout/AlertContext'
+// import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
+// import AsyncStorage from '@react-native-async-storage/async-storage'
+// const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
 import ReceiveCommon from './components/ReceiveCommon'
-import ReceiveQuick from './components/ReceiveQuick'
+// import ReceiveQuick from './components/ReceiveQuick'
 import SendModule from './components/SendModule'
 import {
     Actionsheet,
     ActionsheetContent,
-    ActionsheetItem,
-    ActionsheetItemText,
     ActionsheetDragIndicator,
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
@@ -43,7 +41,7 @@ import TabView from '@/components/TabView'
 export default function HomePage() {
     const dispatch = useDispatch()
     // const { showAlert } = useContext(AlertContext)
-    const { myAcctPosList, currentAmount } = useSelector((state) => state.home)
+    const { stonkTransactionChanges, currentAmount } = useSelector((state) => state.home)
     const { stonkList } = useSelector((state) => state.home)
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
@@ -75,9 +73,7 @@ export default function HomePage() {
     console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
 
     useEffect(() => {
-        if (isFocused) {
-            getStockMyAcctPos()
-        }
+        getStockMyAcctPos()
         if (stonkList.length === 0) {
             getData()
         }
@@ -87,7 +83,7 @@ export default function HomePage() {
         //         console.log('Storage Contents:', stores)
         //     })
         // })
-    }, [isFocused])
+    }, [isFocused, stonkTransactionChanges])
 
     useEffect(() => {
         getAddress()
@@ -329,9 +325,10 @@ export default function HomePage() {
                         <HStack className="items-center justify-between w-full">
                             <HStack className="items-center gap-3">
                                 <Text className="text-[--color-text] text-[20px] font-[500]">
-                                    {ReceivingType ? '普通接收' : '快捷接收'}
+                                    {/* {ReceivingType ? '普通接收' : '快捷接收'} */}
+                                    {t('commonall_column_tab_receive')}
                                 </Text>
-                                <TouchableOpacity
+                                {/* <TouchableOpacity
                                     onPress={() => setReceivingType(!ReceivingType)}
                                     className="flex-row border border-[--color-text-subtle-weak] rounded-full p-2 border-solid items-center justify-between"
                                 >
@@ -343,14 +340,14 @@ export default function HomePage() {
                                     <Text className="text-[--color-text] text-[16px] font-[500]">
                                         {!ReceivingType ? '普通接收' : '快捷接收'}
                                     </Text>
-                                </TouchableOpacity>
+                                </TouchableOpacity> */}
                             </HStack>
                             <TouchableOpacity onPress={() => receiveModuleClose()}>
                                 <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                             </TouchableOpacity>
                         </HStack>
                         <Separator />
-                        {ReceivingType ? <ReceiveCommon /> : <ReceiveQuick />}
+                        <ReceiveCommon />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>

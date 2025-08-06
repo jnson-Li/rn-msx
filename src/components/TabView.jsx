@@ -12,7 +12,7 @@
     <View>Tab B</View>
 </TabView> */
 }
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs'
 import {
     Animated,
@@ -77,10 +77,10 @@ export default function TabView({ tabs, children, border = 'none', disabledScrol
 }
 
 function MyTabBar({ state, descriptors, navigation, position, border }) {
-    const [textWidths, setTextWidths] = React.useState({})
+    const [textWidths, setTextWidths] = useState({})
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
-
+    const scrollViewRef = useRef(null)
     // 计算每个tab的位置和宽度
     const tabLayouts = React.useMemo(() => {
         let layouts = {}
@@ -96,6 +96,16 @@ function MyTabBar({ state, descriptors, navigation, position, border }) {
         })
         return layouts
     }, [state.routes, textWidths])
+
+    // 滚动到当前Tab
+    useEffect(() => {
+        if (!scrollViewRef.current || !tabLayouts[state.routes[state.index]?.key]) return
+        const { left } = tabLayouts[state.routes[state.index].key]
+        scrollViewRef.current.scrollTo({
+            x: left - 20,
+            animated: true,
+        })
+    }, [state.index, tabLayouts])
 
     React.useEffect(() => {
         const route = state.routes[state.index]
@@ -159,7 +169,12 @@ function MyTabBar({ state, descriptors, navigation, position, border }) {
             style={styles.tabBarContainer}
             className={`${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
         >
-            <View style={styles.tabsWrapper}>
+            <ScrollView
+                ref={scrollViewRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.tabsWrapper}
+            >
                 {state.routes.map((route, index) => {
                     const { options } = descriptors[route.key]
                     const label = options.tabBarLabel ?? options.title ?? route.name
@@ -196,20 +211,19 @@ function MyTabBar({ state, descriptors, navigation, position, border }) {
                         </TouchableOpacity>
                     )
                 })}
-            </View>
-
-            {/* 下划线指示器 */}
-            {state.routes[state.index] && (
-                <Animated.View
-                    style={[
-                        styles.indicator,
-                        {
-                            width: textWidths[state.routes[state.index].name] || 0,
-                            transform: [{ translateX }],
-                        },
-                    ]}
-                />
-            )}
+                {/* 下划线指示器 */}
+                {state.routes[state.index] && (
+                    <Animated.View
+                        style={[
+                            styles.indicator,
+                            {
+                                width: textWidths[state.routes[state.index].name] || 0,
+                                transform: [{ translateX }],
+                            },
+                        ]}
+                    />
+                )}
+            </ScrollView>
         </View>
     )
 }

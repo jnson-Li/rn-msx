@@ -269,7 +269,7 @@ export default function SendModule({ isFocused }) {
                         </View>
                     )}
                     renderItem={(item) => (
-                        <View className="flex-row items-center px-4 h-14">
+                        <View className="flex-row items-center w-full px-4 h-14">
                             <Image
                                 source={item.label}
                                 style={{
@@ -287,6 +287,10 @@ export default function SendModule({ isFocused }) {
                     )}
                     options={chainList}
                     isDisable={networkTransactionFee < 0}
+                    dropdownStyle={{
+                        top: 50,
+                        maxHeight: 350,
+                    }}
                     defaultSelectedKey={currentChain.key}
                     onSelect={(opction) => {
                         setCurrentChain(opction)
@@ -355,7 +359,7 @@ export default function SendModule({ isFocused }) {
                             </View>
                         )}
                         renderItem={(item) => (
-                            <View className="flex-1">
+                            <View className="flex-row items-center w-full px-4 h-14">
                                 <HStack className="items-center justify-between w-full px-2 h-14">
                                     <View className={`flex-row gap-1 items-center justify-start`}>
                                         <Image
@@ -385,6 +389,10 @@ export default function SendModule({ isFocused }) {
                         )}
                         options={coinList}
                         defaultSelectedKey={currentCoinList.key}
+                        dropdownStyle={{
+                            top: 50,
+                            maxHeight: 350,
+                        }}
                         onSelect={(opction) => {
                             setCurrentCoinList(opction)
                             handleSelectTokenInfo(opction)

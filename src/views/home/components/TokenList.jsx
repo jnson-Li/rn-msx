@@ -23,6 +23,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 import { setChainId } from '@/store/slices/userslices'
 import useThrottle from '../../../hooks/useThrottle'
+import DropdownSelector from '@/components/DropdownSelector'
 
 const TokenList = (props) => {
     const { t, i18n } = useTranslation()
@@ -189,97 +190,113 @@ const TokenList = (props) => {
         <View className="flex-1">
             <View className="flex-row items-center justify-between w-full">
                 <View className="flex-row items-center justify-between w-44">
-                    <DropdownMenu
-                        trigger={({ ...props }) => (
-                            <TouchableOpacity {...props}>
-                                <View className="flex flex-row items-center w-16 h-6 gap-1">
-                                    <Text className="text-[12px] text-[--color-text-weak]">
-                                        {entrustType.label}
-                                    </Text>
-                                    <Icon
-                                        className=" text-[--color-text-weak]"
-                                        size={14}
-                                        icon="&#xe640;"
-                                    />
-                                </View>
-                            </TouchableOpacity>
+                    <DropdownSelector
+                        renderTrigger={() => (
+                            <View className="flex-row items-center justify-between gap-2 px-4 rounded-md h-14 ">
+                                <Text className="text-[12px] text-[--color-text-weak]">
+                                    {entrustType.label}
+                                </Text>
+                                <Icon
+                                    className=" text-[--color-text-weak]"
+                                    size={14}
+                                    icon="&#xe640;"
+                                />
+                            </View>
                         )}
-                        placement="bottom left"
-                        className="bg-[--bg-color] "
+                        renderItem={(item) => (
+                            <HStack className="items-center justify-center w-full h-12">
+                                <Text className="text-[12px] text-[--color-text]">
+                                    {item.label}
+                                </Text>
+                            </HStack>
+                        )}
                         options={timeList}
                         defaultSelectedKey={entrustType.key}
-                        itemElement="Text"
-                        onSelect={(key, opction) => {
+                        dropdownStyle={{ top: 40, left: 10, width: 80 }}
+                        onSelect={(opction) => {
                             setEntrustType(opction)
-                            // console.log('选中:', key, opction)
+                            // console.log('选中:', opction)
                         }}
                     />
 
                     <Text className="h-4 border-r border-[--color-text-weak]"></Text>
-                    <DropdownMenu
-                        trigger={({ ...props }) => (
-                            <TouchableOpacity {...props}>
-                                <View className="flex flex-row items-center w-16 h-6 gap-1">
-                                    <Icon
-                                        className="text-[--color-text-weak]"
-                                        size={14}
-                                        icon="&#xe619;"
-                                    />
-                                    <Text className="text-[12px] text-[--color-text-weak]">
-                                        {currentClassify.label}
-                                    </Text>
-                                    <Icon
-                                        className="text-[--color-text-subtle]"
-                                        size={14}
-                                        icon="&#xe640;"
-                                    />
-                                </View>
-                            </TouchableOpacity>
+
+                    <DropdownSelector
+                        renderTrigger={() => (
+                            <View className="flex-row items-center justify-between gap-2 px-4 rounded-md h-14 ">
+                                <Icon
+                                    className="text-[--color-text-weak]"
+                                    size={14}
+                                    icon="&#xe619;"
+                                />
+                                <Text className="text-[12px] text-[--color-text-weak]">
+                                    {currentClassify.label}
+                                </Text>
+                                <Icon
+                                    className="text-[--color-text-subtle]"
+                                    size={14}
+                                    icon="&#xe640;"
+                                />
+                            </View>
                         )}
-                        placement="bottom left"
-                        className="bg-[--bg-color]"
+                        renderItem={(item) => (
+                            <HStack className="items-center justify-center w-full h-12">
+                                <Text className="text-[12px] text-[--color-text]">
+                                    {item.label}
+                                </Text>
+                            </HStack>
+                        )}
                         options={classifyList}
                         defaultSelectedKey={currentClassify.key}
-                        itemElement="Text"
-                        onSelect={(key, opction) => {
+                        onSelect={(opction) => {
                             setCurrentClassify(opction)
                             setActiveTab(opction.key)
-                            // console.log('选中:', key, opction)
                         }}
                     />
                 </View>
 
-                <DropdownMenu
-                    trigger={({ ...props }) => (
-                        <TouchableOpacity {...props}>
-                            <View className="flex-row items-center justify-center w-14 h-8 rounded-3xl bg-[--color-background-primary100]">
-                                <Image
-                                    source={currentChain.label}
-                                    style={{
-                                        width: 16,
-                                        height: 16,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                />
-                                <Icon
-                                    className="leading-7 text-[--color-text-subtle]"
-                                    size={14}
-                                    icon="&#xe62a;"
-                                />
-                            </View>
-                        </TouchableOpacity>
+                <DropdownSelector
+                    renderTrigger={() => (
+                        <View className="flex-row items-center justify-center w-14 h-8 rounded-3xl bg-[--color-background-primary100]">
+                            <Image
+                                source={currentChain.label}
+                                style={{
+                                    width: 16,
+                                    height: 16,
+                                    borderRadius: 16,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Icon
+                                className="text-[--color-text-subtle]"
+                                size={14}
+                                icon="&#xe62a;"
+                            />
+                        </View>
                     )}
-                    placement="bottom end"
-                    className="bg-[--bg-color]"
+                    renderItem={(item) => (
+                        <HStack className="items-center justify-center h-10 pl-2">
+                            <Image
+                                source={item.label}
+                                style={{
+                                    width: 16,
+                                    height: 16,
+                                    borderRadius: 16,
+                                    marginRight: 8,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text className={`text-[--color-text] text-[14px] font-[500]`}>
+                                {item.key}
+                            </Text>
+                        </HStack>
+                    )}
                     options={chainList}
-                    imageSize={16}
-                    itemElement="chainDefault"
                     defaultSelectedKey={currentChain.key}
-                    onSelect={(key, opction) => {
+                    dropdownStyle={{ top: 40, right: 10, width: 100 }}
+                    onSelect={(opction) => {
                         setCurrentChain(opction)
                         dispatch(setChainId(opction.ChainId))
-                        // console.log('选中:', key, opction)
                     }}
                 />
             </View>
@@ -410,7 +427,9 @@ const TokenList = (props) => {
                             </View>
                         ) : (
                             <View className="items-center justify-center w-full h-10">
-                                <Text className="text-[--color-text-subtle]">没有更多了</Text>
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
                             </View>
                         )
                     }

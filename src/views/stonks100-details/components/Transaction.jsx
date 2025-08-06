@@ -21,8 +21,6 @@ import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
-import SkeletonLoading from 'expo-skeleton-loading'
-import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import {
     stockTrade,
     stockMyAcctPos,
@@ -30,14 +28,16 @@ import {
     isTrade,
     queryKycStatus,
     queryUsStocksDetail,
-    favoriteAdd,
-    favoriteDelete,
-    favoriteCheck,
 } from '@/api/us-trade.js'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
-import { setMyAcctPosList, setAllUsSharesList, setCurrentAmount } from '@/store/slices/homeslices'
+import {
+    setMyAcctPosList,
+    setAllUsSharesList,
+    setCurrentAmount,
+    setStonkTransactionChangeStore,
+} from '@/store/slices/homeslices'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { useSelector, useDispatch } from 'react-redux'
@@ -53,7 +53,7 @@ const Transaction = ({ detailInfo }) => {
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
-    const { allUsSharesList } = useSelector((state) => state.home)
+    const { stonkTransactionChanges } = useSelector((state) => state.home)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
 
     const topOffset = useSharedValue(0)
@@ -319,7 +319,7 @@ const Transaction = ({ detailInfo }) => {
                 // })
 
                 showAlert(t('swaptrade_orders_text_details_success'))
-
+                dispatch(setStonkTransactionChangeStore(stonkTransactionChanges + 1))
                 handleLegalTenderInput('')
                 getStockMyAcctPos()
             } else {
@@ -652,7 +652,7 @@ const Transaction = ({ detailInfo }) => {
                             <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
                             <View className="text-[--color-text-weak]">
                                 <Text className="font-[500] text-[--color-text]">{`${t('stonks_outside_trading_hours')}`}</Text>
-                                <View className="font-[500] flex-row flex-wrap items-center">
+                                <View className="font-[500] flex-row flex-wrap items-center w-[90%]">
                                     <Text className="mr-[8px] text-[--color-text]">
                                         {t('stonks_market_countdown_open')}:
                                     </Text>

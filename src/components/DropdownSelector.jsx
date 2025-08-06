@@ -22,6 +22,7 @@ const DropdownSelector = ({
     renderTrigger,
     renderItem,
     isDisable,
+    dropdownStyle = { top: 50, left: 0, width: '100%' },
     disabledKeys = [],
 }) => {
     const [isVisibleChainSelector, setIsVisibleChainSelector] = useState(false)
@@ -156,7 +157,6 @@ const DropdownSelector = ({
         },
         dropdown: {
             position: 'absolute',
-            maxHeight: 200,
             padding: 8,
             backgroundColor: jsTheme[theme].bgColor,
             borderRadius: 8,
@@ -212,9 +212,7 @@ const DropdownSelector = ({
                         style={[
                             styles.dropdown,
                             {
-                                top: 50,
-                                left: 0,
-                                width: '100%',
+                                ...(dropdownStyle || {}),
                                 opacity: fadeAnim,
                                 transform: [
                                     {
