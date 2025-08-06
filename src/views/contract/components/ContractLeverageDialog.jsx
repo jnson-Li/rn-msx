@@ -7,23 +7,73 @@ import Icon from '@/components/Icon'
 import { Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Button from '@/components/Button'
-
+import { useSelector, useDispatch } from 'react-redux'
+import { setContractUserConfig } from '@/store/slices/contractslices.js'
+import { updateStockContractUserLeverage } from '@/api/contract.js'
+import { useToast } from '@/hooks/useToast.jsx'
 function ContractLeverageDialog(props, ref) {
     const [leverage, setLeverage] = useState(1)
+    const contractLeverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
+    const contract = useSelector((state) => state.contract.contractUserConfig)
+    const dispatch = useDispatch()
+    const { t } = useTranslation()
+    const toast = useToast()
+    const steps = [1, 10, 20, 30, 40, 50] // 可根据需要调整杠杆倍数的选项
 
-    const handleBottomChanges = (value) => {
-        console.log('Bottom changes:', value)
+    const handleBottomChanges = (visible) => {
+        if (visible) {
+            // Handle bottom sheet open
+            setLeverage(Number(contractLeverage || 1)) // 初始化杠杆倍数
+        }
     }
 
     const leverageAdd = () => {
         // Handle leverage increase logic here
+        if (leverage >= Math.max(...steps)) return
         setLeverage(leverage + 1)
-        console.log('Increase leverage')
     }
 
     const leverageReduce = () => {
         // Handle leverage decrease logic here
-        console.log('Decrease leverage')
+        if (leverage <= Math.min(...steps)) return
+        setLeverage(leverage - 1)
+    }
+
+    const handleConfirm = () => {
+        // 确认修改杠杆倍数
+        updateStockContractUserLeverage({
+            leverage: leverage,
+            symbol: contract.symbol.replace('.M-USD', ''),
+            marginMode: contract.marginMode,
+            coType: 1,
+        })
+            .then((res) => {
+                toast.show({
+                    message: '调整成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                dispatch(
+                    setContractUserConfig((prev) => {
+                        return {
+                            ...prev,
+                            leverage: leverage,
+                        }
+                    }),
+                )
+                ref.current?.close()
+            })
+            .catch((error) => {
+                toast.show({
+                    message: '调整失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            })
     }
     return (
         <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
@@ -47,9 +97,9 @@ function ContractLeverageDialog(props, ref) {
                 <TouchableOpacity
                     className="flex items-center justify-center px-4"
                     // style={{ backgroundColor: 'red' }}
-                    onPress={leverageAdd}
+                    onPress={leverageReduce}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">+</Text>
+                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">-</Text>
                 </TouchableOpacity>
                 <Text className="text-[--color-text-subtle] text-[14px] font-[400] mb-[9px]">
                     {leverage}X
@@ -57,14 +107,14 @@ function ContractLeverageDialog(props, ref) {
                 <TouchableOpacity
                     className="flex items-center justify-center px-4"
                     // style={{ backgroundColor: 'red' }}
-                    onPress={leverageReduce}
+                    onPress={leverageAdd}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">-</Text>
+                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">+</Text>
                 </TouchableOpacity>
             </View>
             <View className="px-3">
                 <StepSelector
-                    steps={[1, 2, 3, 4, 5]}
+                    steps={steps}
                     value={leverage}
                     onValueChange={(value) => {
                         console.log('点击按钮时还是触发了', value)
@@ -80,7 +130,7 @@ function ContractLeverageDialog(props, ref) {
                         size: 'sm',
                     }}
                     rightContent={{
-                        value: 49,
+                        value: `${leverage}X`,
                         size: 'sm',
                         weight: 'bold',
                     }}
@@ -93,7 +143,7 @@ function ContractLeverageDialog(props, ref) {
                         size: 'sm',
                     }}
                     rightContent={{
-                        value: 6,
+                        value: `${contractLeverage}X`,
                         size: 'sm',
                         weight: 'bold',
                     }}
@@ -121,7 +171,7 @@ function ContractLeverageDialog(props, ref) {
                     isRounded
                     fontColor="--bg-color"
                     onPress={() => {
-                        // handleCorfirm()
+                        handleConfirm()
                     }}
                 ></Button>
             </View>

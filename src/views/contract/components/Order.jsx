@@ -30,6 +30,7 @@ export default function Order({
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const [options, setOptions] = useState([
         { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
         { key: 'USDT', label: 'USDT' },
@@ -46,17 +47,14 @@ export default function Order({
     const handleLeargeChange = (value) => {
         console.log('触发了！！！！！！！！！', value)
         setUserInputInfo((prev) => {
-            // console.log('value', prev)
             return {
                 ...prev,
-                leverage: value,
+                number: (walletBalance * (value / 100)).toFixed(2), // 更新数量为钱包余额的百分比
             }
         })
     }
 
     useEffect(() => {
-        console.log('[ walletBalance ] >', contractPublicInfo?.balance)
-
         setWalletBalance(contractPublicInfo?.balance || 0)
     }, [contractPublicInfo?.balance])
 
@@ -112,7 +110,8 @@ export default function Order({
         }
         return true
     }
-    // console.log('opctions>>>>>>>>>>>', opctions[0])
+
+    // console.log('leverage>>>>>>>>>>>', leverage)
     return (
         <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
@@ -230,9 +229,10 @@ export default function Order({
             </VStack>
             <View className="w-full px-4 pt-2">
                 <StepSelector
-                    steps={['1', '25', '50', '75', '100']}
+                    steps={[0, 25, 50, 75, 100]}
                     disableSliding={false}
                     onValueChange={(value) => handleLeargeChange(value)}
+                    customSymbol="%"
                 />
             </View>
             {/**** 是否到交易时间 1751423677919  targetTime */}
@@ -265,10 +265,10 @@ export default function Order({
                     </>
                 )} */}
                 <Button
-                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect?.label + '余额不足' : '买入/做多'}`}
+                    title={`${Number(userInputInfo.number) > Number(walletBalance) ? currencyTypeSelect?.label + '余额不足' : '买入/做多'}`}
                     type="green"
                     isRounded
-                    isDisabled={userInputInfo?.number > walletBalance}
+                    isDisabled={Number(userInputInfo.number) > Number(walletBalance)}
                     fontColor="--color-text-white"
                     onPress={() => {
                         verifyFunc() && closeThePositionBuyRef.current?.open()
@@ -311,8 +311,10 @@ export default function Order({
                         rightContent={{
                             value:
                                 (userInputInfo?.number
-                                    ? calculateActualMargin(Number(userInputInfo.number || 0), 2)
-                                          .actualMargin
+                                    ? calculateActualMargin(
+                                          Number(userInputInfo.number || 0),
+                                          Number(leverage),
+                                      ).actualMargin
                                     : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
@@ -321,10 +323,10 @@ export default function Order({
                     />
                 </View>
                 <Button
-                    title={`${userInputInfo?.number > walletBalance ? currencyTypeSelect?.label + '余额不足' : '卖出/做空'}`}
+                    title={`${Number(userInputInfo.number) > Number(walletBalance) ? currencyTypeSelect?.label + '余额不足' : '卖出/做空'}`}
                     type="red"
                     isRounded
-                    isDisabled={userInputInfo?.number > walletBalance}
+                    isDisabled={Number(userInputInfo.number) > Number(walletBalance)}
                     fontColor="--color-text-white"
                     onPress={() => {
                         verifyFunc() && closeThePositionSellRef.current?.open()
@@ -366,8 +368,10 @@ export default function Order({
                         rightContent={{
                             value:
                                 (userInputInfo?.number
-                                    ? calculateActualMargin(Number(userInputInfo.number || 0), 2)
-                                          .actualMargin
+                                    ? calculateActualMargin(
+                                          Number(userInputInfo.number || 0),
+                                          Number(leverage),
+                                      ).actualMargin
                                     : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
