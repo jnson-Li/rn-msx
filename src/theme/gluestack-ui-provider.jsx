@@ -2,35 +2,28 @@ import React, { useEffect } from 'react'
 import { themes } from '@/theme/theme.js'
 import { View, Platform } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
-// import { ToastProvider } from '@gluestack-ui/toast'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
-import * as Updates from 'expo-updates'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast'
+import * as MediaLibrary from 'expo-media-library'
+
 export function GluestackUIProvider(props) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
-    async function checkForUpdates() {
-        try {
-            const update = await Updates.checkForUpdateAsync()
-            console.log('OTA update information:', update)
+    const [status, requestPermission] = MediaLibrary.usePermissions()
 
-            // if (update.isAvailable) {
-            //     await Updates.fetchUpdateAsync()
-            //     // 提示用户重启应用（或强制重启）Updates.downloadAsync()
-            //     Updates.reloadAsync()
-            // }
-        } catch (error) {
-            console.log('OTA 更新失败:', error)
+    const checkHandle = () => {
+        if (status === null) {
+            requestPermission()
         }
     }
-    // useEffect(() => {
-    //     checkForUpdates()
-    // }, [])
+    useEffect(() => {
+        checkHandle()
+    }, [])
 
     useEffect(() => {
         i18n.changeLanguage(language)

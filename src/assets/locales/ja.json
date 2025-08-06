@@ -3363,6 +3363,7 @@
     "trade_stonks_viewdetail": "口座詳細",
     "trade_stonks_favorite": "お気に入り",
     "stonks_filled_quantity": "約定数量（やくていすうりょう）",
+    "no_more_data": "これ以上ありません",
 
     "trade_stonks_dividend": "配当"
 }

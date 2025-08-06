@@ -12,7 +12,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
-
+import { setStonkTransactionChangeStore } from '@/store/slices/homeslices'
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
@@ -20,13 +20,14 @@ const CurrentEntrustment = ({ times }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
-    const isFocused = useIsFocused()
+    const dispatch = useDispatch()
+    const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     useEffect(() => {
-        if (isAuthenticated && isFocused) {
+        if (isAuthenticated) {
             getStockLimitOrders()
         }
-    }, [isAuthenticated, isFocused])
+    }, [isAuthenticated, stonkTransactionChanges])
 
     const getStockLimitOrders = async () => {
         setLoading(true)
@@ -52,7 +53,7 @@ const CurrentEntrustment = ({ times }) => {
             orderId: item.id,
         })
         if (res.extra.code == 0) {
-            getStockLimitOrders()
+            dispatch(setStonkTransactionChangeStore(stonkTransactionChanges + 1))
             showAlert(t('swaptrade_orders_text_details_canceled'))
         } else {
             showAlert(res.msg, { type: 'error' })
@@ -85,7 +86,7 @@ const CurrentEntrustment = ({ times }) => {
                                         </Text>
                                     </HStack>
                                     <TouchableOpacity
-                                        className="bg-[--color-background-primary100] w-12 rounded-md h-6 flex-row items-center justify-center "
+                                        className="bg-[--color-background-primary100] px-2 rounded-md h-6 flex-row items-center justify-center "
                                         onPress={() => handleCancelOrder(item)}
                                     >
                                         <Text className="text-[12px]  font-[500]">
@@ -154,7 +155,7 @@ const CurrentEntrustment = ({ times }) => {
                         }}
                     />
                 ) : (
-                    <View className="flex-col items-center justify-center flex-1">
+                    <View className="flex-col items-center justify-center">
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
                             style={{

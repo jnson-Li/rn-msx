@@ -63,8 +63,10 @@
     <string>Allow mystonks to use Face ID.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to access your microphone</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Allow mtstonks to save photos.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>允许访问相册以选择照片</string>
+    <string>Allow mtstonks to access your photos.</string>
     <key>UIBackgroundModes</key>
     <array>
       <string>processing</string>

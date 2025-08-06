@@ -73,11 +73,13 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
     }
 
     const handelSend = () => {
-        console.log(111111)
-        if (status !== 'granted') {
-            // setShowModal(true)
+        if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
+            requestPermission()
+        } else if (!status?.granted) {
+            setShowModal(true)
+        } else if (status?.granted) {
+            handlePickAndUpload()
         }
-        handlePickAndUpload()
     }
     const handlePickAndUpload = async () => {
         try {

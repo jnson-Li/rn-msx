@@ -13,22 +13,13 @@ import { AlertContext } from '@/layout/AlertContext'
 import TabView from '@/components/TabView'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import {
-    stockTrade,
-    stockMyAcctPos,
-    queryUsStocksList,
-    isTrade,
-    queryKycStatus,
-    queryUsStocksDetail,
-    favoriteAdd,
-    favoriteDelete,
-    favoriteCheck,
-} from '@/api/us-trade.js'
+import { favoriteAdd, favoriteDelete, favoriteCheck } from '@/api/us-trade.js'
 import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
 import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
 import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
+import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
 const Stonks100Details = ({ route }) => {
     const { showAlert } = useContext(AlertContext)
     const detailInfo = route.params
@@ -51,6 +42,10 @@ const Stonks100Details = ({ route }) => {
             title: t('commonall_enterfield_btn_trade'),
             component: Transaction,
             customProps: { detailInfo },
+        },
+        {
+            title: t('stonks_my_token'),
+            component: CurrentHoldings,
         },
         {
             title: t('ok_component_okline_trade_settings_show_order_line'),

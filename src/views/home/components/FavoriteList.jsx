@@ -24,7 +24,7 @@ import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonkFavoriteListStore } from '@/store/slices/homeslices'
 const ITEM_HEIGHT = 80
-import DropdownMenu from '@/components/DropdownMenu'
+import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const FavoriteList = ({ categoryPosition }) => {
     const dispatch = useDispatch()
@@ -38,6 +38,8 @@ const FavoriteList = ({ categoryPosition }) => {
     const [stonksListLoading, setTonksListLoading] = useState(false)
     const [page, setPage] = useState(1)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
+    const [hasMore, setHasMore] = useState(true)
+
     const items = [
         {
             key: 'ALL',
@@ -121,12 +123,11 @@ const FavoriteList = ({ categoryPosition }) => {
         [loadMoreLoading, page],
     )
     const getData = (isMore) => {
-        if (!isMore) {
-            if (stonksListLoading) return
-            setTonksListLoading(true)
-        }
+        if (refreshing) return
+        setRefreshing(true)
+
         queryUsStocksList({
-            page: pageRef.current,
+            page: isMore ? pageRef.current : 1,
             pageSize: 20,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
             tags: tags == 'ALL' ? '' : tags,
@@ -135,6 +136,7 @@ const FavoriteList = ({ categoryPosition }) => {
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
+                console.log('[ 关注列表 ] >', isMore)
                 if (res.data?.data.length && res.data?.data.length > 0) {
                     if (res.data.page == 1) {
                         dispatch(setStonkFavoriteListStore(res.data.data))
@@ -147,6 +149,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 } else {
                     dispatch(setStonkFavoriteListStore([]))
                 }
+                setHasMore(false)
 
                 if (res.data.total >= 20) {
                     pageRef.current = pageRef.current + 1
@@ -165,36 +168,37 @@ const FavoriteList = ({ categoryPosition }) => {
 
     const refreshData = () => {
         pageRef.current = 1
-        setRefreshing(true)
         getData(false)
     }
     return (
         <View className="flex-1">
             <HStack className="items-center justify-between w-full my-4">
-                <DropdownMenu
-                    trigger={({ ...props }) => (
-                        <TouchableOpacity {...props}>
-                            <HStack className="items-center gap-1">
-                                <Text className="text-[--color-text-weak] text-[14px]">
-                                    {tagsLabel.label}
-                                </Text>
-                                <Icon
-                                    className=" text-[--color-text-weak]"
-                                    size={14}
-                                    icon="&#xe640;"
-                                />
-                            </HStack>
-                        </TouchableOpacity>
+                <DropdownSelector
+                    renderTrigger={() => (
+                        <View className="flex-row items-center justify-center px-2 gap-1 min-w-20 h-8 rounded-3xl bg-[--color-background-primary100]">
+                            <Text className="text-[--color-text-weak] text-[12px]">
+                                {tagsLabel.label}
+                            </Text>
+                            <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
+                        </View>
                     )}
-                    placement={categoryPosition}
-                    className="bg-[--bg-color]"
+                    renderItem={(item) => (
+                        <HStack className="items-center justify-center w-full h-12">
+                            <Text className="text-[12px] text-[--color-text]">{item.label}</Text>
+                        </HStack>
+                    )}
                     options={items}
                     defaultSelectedKey={tagsLabel.key}
-                    itemElement="Text"
-                    onSelect={(key, opction) => {
+                    dropdownStyle={{
+                        top: 40,
+                        left: 10,
+                        width: '100%',
+                        minWidth: 120,
+                        maxHeight: 350,
+                    }}
+                    onSelect={(opction) => {
                         setTagsLabel(opction)
-                        setTags(key)
-                        // console.log('选中:', key, opction)
+                        setTags(opction.key)
                     }}
                 />
                 <TouchableOpacity
@@ -210,7 +214,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     </HStack>
                 </TouchableOpacity>
             </HStack>
-            {stonksListLoading ? (
+            {refreshing && hasMore && stonkFavoriteList.length == 0 && (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -238,72 +242,75 @@ const FavoriteList = ({ categoryPosition }) => {
                         refreshData()
                     }}
                 />
-            ) : (
-                <FlatList
-                    data={stonkFavoriteList}
-                    renderItem={({ item, index }) => (
-                        <TouchableOpacity
-                            className="flex flex-row items-center justify-between"
-                            style={{ height: ITEM_HEIGHT }}
-                            onPress={() => {
-                                navigation.push('Stonks100Details', item)
-                            }}
-                        >
-                            <View className="flex-row items-center w-1/2 gap-1 ">
-                                <Image
-                                    source={item.icon}
-                                    style={{
-                                        width: 32,
-                                        height: 32,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                    transition={1000}
-                                    cachePolicy={envImg == 'development' ? 'none' : 'disk'}
-                                />
-                                <View className="flex-col gap-2 ">
-                                    <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol + '.D'}
+            )}
+            <FlatList
+                data={stonkFavoriteList}
+                renderItem={({ item, index }) => (
+                    <TouchableOpacity
+                        className="flex flex-row items-center justify-between"
+                        style={{ height: ITEM_HEIGHT }}
+                        onPress={() => {
+                            navigation.push('Stonks100Details', item)
+                        }}
+                    >
+                        <View className="flex-row items-center w-1/2 gap-1 ">
+                            <Image
+                                source={item.icon}
+                                style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 16,
+                                }}
+                                contentFit="contain"
+                                transition={1000}
+                                cachePolicy={envImg == 'development' ? 'none' : 'disk'}
+                            />
+                            <View className="flex-col gap-2 ">
+                                <Text className="text-[14px] font-medium  text-[--color-text]">
+                                    {item.symbol + '.D'}
+                                </Text>
+                                <View className="flex flex-row items-center">
+                                    <Text className="text-[--color-text-subtle] text-[12px]">
+                                        {item.name + ' - DINARI'}
                                     </Text>
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {item.name + ' - DINARI'}
-                                        </Text>
-                                    </View>
                                 </View>
                             </View>
-                            <VStack className="items-end justify-center gap-2 ">
-                                <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {'$' + item.price}
-                                </Text>
-                                <Text
-                                    className={`font-medium  ${
-                                        item.todaysChange < 0
-                                            ? 'text-[--color-text-down] text-[12px]'
-                                            : 'text-[--color-text-up] text-[12px]'
-                                    }`}
-                                >
-                                    {`${
-                                        item.todaysChange < 0
-                                            ? '-$' + formatNumber(Math.abs(item.todaysChange))
-                                            : '+$' + formatNumber(item.todaysChange)
-                                    } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
-                                </Text>
-                            </VStack>
-                        </TouchableOpacity>
-                    )}
-                    ListFooterComponent={
-                        <View className="items-center justify-center w-full h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : (
-                                stonkFavoriteList.length !== 0 && (
-                                    <Text className="text-[--color-text-subtle]">没有更多了</Text>
-                                )
-                            )}
                         </View>
-                    }
-                    ListEmptyComponent={
+                        <VStack className="items-end justify-center gap-2 ">
+                            <Text className="text-[14px] font-medium  text-[--color-text]">
+                                {'$' + item.price}
+                            </Text>
+                            <Text
+                                className={`font-medium  ${
+                                    item.todaysChange < 0
+                                        ? 'text-[--color-text-down] text-[12px]'
+                                        : 'text-[--color-text-up] text-[12px]'
+                                }`}
+                            >
+                                {`${
+                                    item.todaysChange < 0
+                                        ? '-$' + formatNumber(Math.abs(item.todaysChange))
+                                        : '+$' + formatNumber(item.todaysChange)
+                                } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
+                            </Text>
+                        </VStack>
+                    </TouchableOpacity>
+                )}
+                ListFooterComponent={
+                    <View className="items-center justify-center w-full h-28">
+                        {loadMoreLoading ? (
+                            <Spinner size="small" color="#afafaf" />
+                        ) : (
+                            stonkFavoriteList.length !== 0 && (
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
+                            )
+                        )}
+                    </View>
+                }
+                ListEmptyComponent={
+                    !refreshing && (
                         <View className="flex-col items-center justify-center flex-1">
                             <Image
                                 source={theme == 'light' ? frameLightPic : frameDarkPic}
@@ -317,23 +324,23 @@ const FavoriteList = ({ categoryPosition }) => {
                                 {t('colisting_list_text_nodata')}
                             </Text>
                         </View>
-                    }
-                    keyExtractor={(item, index) => index.toString()}
-                    showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
-                    refreshing={refreshing}
-                    onEndReached={() => loadMoreThrottled()}
-                    onEndReachedThreshold={0.1}
-                    getItemLayout={(data, index) => ({
-                        length: ITEM_HEIGHT,
-                        offset: ITEM_HEIGHT * index,
-                        index,
-                    })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
-                />
-            )}
+                    )
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                initialNumToRender={15}
+                refreshing={refreshing}
+                onEndReached={() => loadMoreThrottled()}
+                onEndReachedThreshold={0.1}
+                getItemLayout={(data, index) => ({
+                    length: ITEM_HEIGHT,
+                    offset: ITEM_HEIGHT * index,
+                    index,
+                })}
+                onRefresh={() => {
+                    refreshData()
+                }}
+            />
         </View>
     )
 }

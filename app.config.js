@@ -76,7 +76,7 @@ export default ({ config }) => {
             [
                 'expo-image-picker',
                 {
-                    photosPermission: '允许访问相册以选择照片',
+                    photosPermission: 'Allow mtstonks to access your photos.',
                     cameraPermission: '允许访问相机以拍摄照片',
                 },
             ],
@@ -90,6 +90,14 @@ export default ({ config }) => {
                 'expo-local-authentication',
                 {
                     faceIDPermission: 'Allow mystonks to use Face ID.',
+                },
+            ],
+            [
+                'expo-media-library',
+                {
+                    photosPermission: 'Allow mtstonks to access your photos.',
+                    savePhotosPermission: 'Allow mtstonks to save photos.',
+                    isAccessMediaLocationEnabled: true,
                 },
             ],
         ],

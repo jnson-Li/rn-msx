@@ -20,12 +20,13 @@ const OrderHistory = ({ times }) => {
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const isFocused = useIsFocused()
+    const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     useEffect(() => {
-        if (isAuthenticated && isFocused) {
+        if (isAuthenticated) {
             getStockHisOrders()
         }
-    }, [isAuthenticated, isFocused])
+    }, [isAuthenticated, stonkTransactionChanges])
     const getStockHisOrders = async () => {
         setLoading(true)
         try {
@@ -149,7 +150,7 @@ const OrderHistory = ({ times }) => {
                     }}
                 />
             ) : (
-                <View className="flex-col items-center justify-center flex-1">
+                <View className="flex-col items-center justify-center">
                     <Image
                         source={theme == 'light' ? frameLightPic : frameDarkPic}
                         style={{

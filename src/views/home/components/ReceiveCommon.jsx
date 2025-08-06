@@ -17,9 +17,7 @@ import Icon from '@/components/Icon'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
 import { Spinner } from '@/components/ui/spinner'
-const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import QRCode from 'react-native-qrcode-svg'
-import DropdownMenu from '@/components/DropdownMenu'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
 import BSC from '@/assets/images/chain-logo/BSC.png'
@@ -126,7 +124,7 @@ export default function ReceiveCommon() {
                     </View>
                 )}
                 renderItem={(item) => (
-                    <View className="flex-row items-center px-4 h-14">
+                    <View className="flex-row items-center w-full px-4 h-14">
                         <Image
                             source={item.label}
                             style={{
@@ -145,6 +143,10 @@ export default function ReceiveCommon() {
                 options={coinList}
                 // isDisable={networkTransactionFee < 0}
                 defaultSelectedKey={currentCoinList.key}
+                dropdownStyle={{
+                    top: 50,
+                    maxHeight: 350,
+                }}
                 onSelect={(opction) => {
                     setCurrentCoinList(opction)
                     // console.log('选中:', key, opction)
@@ -186,7 +188,7 @@ export default function ReceiveCommon() {
                     </View>
                 )}
                 renderItem={(item) => (
-                    <View className="flex-row items-center px-4 h-14">
+                    <View className="flex-row items-center w-full px-4 h-14">
                         <Image
                             source={item.label}
                             style={{
@@ -206,6 +208,10 @@ export default function ReceiveCommon() {
                 )}
                 options={chainList}
                 isDisable={disablChain}
+                dropdownStyle={{
+                    top: 50,
+                    maxHeight: 350,
+                }}
                 defaultSelectedKey={currentChain.key}
                 onSelect={(opction) => {
                     setCurrentChain(opction)

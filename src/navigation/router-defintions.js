@@ -7,6 +7,7 @@ import Stonks100Details from '@/views/stonks100-details'
 import ReceivePage from '@/views/accont/receive'
 import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
+import ShareModal from '@/views/stonks100-details/components/ShareModal'
 const Other = () => {
     return (
         <View>
@@ -52,6 +53,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'ShareModal',
+        component: ShareModal,
+        headerShown: true,
+        presentation: 'card',
+        title: '分享',
     },
     {
         routeName: 'ContractDetails',
