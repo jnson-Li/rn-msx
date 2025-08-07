@@ -1,4 +1,4 @@
-import React, { useState, forwardRef } from 'react'
+import React, { useState, forwardRef, useEffect } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import StepSelector from '@/components/StepSelector'
 import BottomCard from '@/components/BottomCard'
@@ -15,10 +15,12 @@ function ContractLeverageDialog(props, ref) {
     const [leverage, setLeverage] = useState(1)
     const contractLeverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const contract = useSelector((state) => state.contract.contractUserConfig)
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const toast = useToast()
     const steps = [1, 10, 20, 30, 40, 50] // 可根据需要调整杠杆倍数的选项
+    const [marks, setMarks] = useState([])
 
     const handleBottomChanges = (visible) => {
         if (visible) {
@@ -29,13 +31,13 @@ function ContractLeverageDialog(props, ref) {
 
     const leverageAdd = () => {
         // Handle leverage increase logic here
-        if (leverage >= Math.max(...steps)) return
+        if (leverage >= Math.max(...marks)) return
         setLeverage(leverage + 1)
     }
 
     const leverageReduce = () => {
         // Handle leverage decrease logic here
-        if (leverage <= Math.min(...steps)) return
+        if (leverage <= Math.min(...marks)) return
         setLeverage(leverage - 1)
     }
 
@@ -75,6 +77,80 @@ function ContractLeverageDialog(props, ref) {
                 })
             })
     }
+
+    useEffect(() => {
+        // 设置默认值
+        let minLeverage = 5
+        let maxLeverage = 100
+
+        // 从详情信息中解析杠杆类型
+        if (currentContract?.leverTypes) {
+            const levels = currentContract.leverTypes.split(',').map(Number)
+            minLeverage = Math.min(...levels)
+            maxLeverage = Math.max(...levels)
+        }
+
+        // 生成标记点数组
+        let newMarks = []
+        const range = maxLeverage - minLeverage
+
+        // 根据不同范围生成特定的分段点
+        if (minLeverage === 1 && maxLeverage === 5) {
+            // 1-5: 显示每个整数
+            newMarks = [1, 2, 3, 4, 5]
+        } else if (minLeverage === 1 && maxLeverage === 50) {
+            // 1-50: 6个均匀分布的点
+            newMarks = [1, 10, 20, 30, 40, 50]
+        } else if (minLeverage === 1 && maxLeverage === 100) {
+            // 1-100: 5个均匀分布的点
+            newMarks = [1, 25, 50, 75, 100]
+        } else if (minLeverage === 1 && maxLeverage === 125) {
+            // 1-125: 6个均匀分布的点
+            newMarks = [1, 25, 50, 75, 100, 125]
+        } else if (range <= 10) {
+            // 小范围: 显示所有整数
+            newMarks = []
+            for (let i = minLeverage; i <= maxLeverage; i++) {
+                newMarks.push(i)
+            }
+        } else {
+            // 其他范围: 动态生成分段
+            newMarks = [minLeverage]
+
+            if (range > 100) {
+                // 大范围: 按25单位分段
+                const step = 25
+                for (let point = minLeverage + step; point < maxLeverage; point += step) {
+                    newMarks.push(point)
+                }
+            } else if (range > 20) {
+                // 中等范围: 动态计算步长(4段)
+                const segments = 4
+                const step = Math.floor(range / segments)
+                for (let i = 1; i < segments; i++) {
+                    const point = minLeverage + i * step
+                    newMarks.push(point)
+                }
+            } else {
+                // 较小范围: 分为4段
+                const step = Math.floor(range / 4)
+                for (let i = 1; i < 4; i++) {
+                    const point = minLeverage + i * step
+                    newMarks.push(point)
+                }
+            }
+
+            // 添加最大值
+            newMarks.push(maxLeverage)
+        }
+
+        setMarks(newMarks)
+    }, [currentContract?.leverTypes])
+
+    useEffect(() => {
+        console.log('Marks updated:', marks)
+    }, [marks])
+
     return (
         <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
             <View className="px-3">
@@ -114,12 +190,13 @@ function ContractLeverageDialog(props, ref) {
             </View>
             <View className="px-3">
                 <StepSelector
-                    steps={steps}
+                    steps={marks}
                     value={leverage}
                     onValueChange={(value) => {
                         console.log('点击按钮时还是触发了', value)
                         setLeverage(value)
                     }}
+                    customSymbol="X"
                 />
             </View>
             <View className="mt-[20px] px-3">

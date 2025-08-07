@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Vibration } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
+    useAnimatedProps,
     withTiming,
     runOnJS,
     useDerivedValue,
@@ -41,8 +42,9 @@ const StepSelector = React.memo(
 
         const minStepValue = Math.min(...steps)
         const maxStepValue = Math.max(...steps)
-        const [currentValue, setCurrentValue] = useState(value || defaultValue)
-
+        // const [currentValue, setCurrentValue] = useState(value || defaultValue)
+        const currentValue = useSharedValue(value || defaultValue)
+        const [tooltipValue, setTooltipValue] = useState(value || defaultValue)
         const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
 
         // 修复样式颜色
@@ -71,9 +73,8 @@ const StepSelector = React.memo(
         const updateValue = useCallback(
             (newValue, triggerCallback = true) => {
                 const clampedValue = Math.max(minStepValue, Math.min(maxStepValue, newValue))
-
                 if (currentValue !== clampedValue) {
-                    setCurrentValue(clampedValue)
+                    // setCurrentValue(clampedValue)
 
                     if (triggerCallback) {
                         onValueChange?.(clampedValue)
@@ -113,7 +114,8 @@ const StepSelector = React.memo(
 
                 if (!isUserInteracting.value) {
                     translateX.value = withTiming(targetX, { duration: 150 })
-                    setCurrentValue(clampedValue)
+                    // setCurrentValue(clampedValue)
+                    currentValue.value = clampedValue
                 }
             }
         }, [value, defaultValue, trackWidth, getPositionFromValue, minStepValue, maxStepValue])
@@ -159,17 +161,16 @@ const StepSelector = React.memo(
             const targetX = dotSize / 2 + clampedIdx * stepSpacing
             const finalValue = steps[clampedIdx]
 
-            // 显示提示
-            tooltipOpacity.value = withTiming(1, { duration: 100 })
+            currentValue.value = finalValue
+            // tooltipOpacity.value = withTiming(1, { duration: 100 })
 
-            // 移动到目标位置
-            translateX.value = withTiming(targetX, { duration: 150 }, () => {
-                tooltipOpacity.value = withTiming(0)
+            translateX.value = withTiming(targetX, { duration: 150, useNativeDriver: true }, () => {
+                // tooltipOpacity.value = withTiming(0)
             })
 
             // 更新值
             runOnJS(updateValue)(finalValue, true)
-            runOnJS(triggerVibration)()
+            // runOnJS(triggerVibration)()
         })
 
         // 拖拽手势
@@ -198,7 +199,8 @@ const StepSelector = React.memo(
                 )
 
                 // 更新tooltip显示值
-                runOnJS(setCurrentValue)(currentVal)
+                // runOnJS(setCurrentValue)(currentVal)
+                currentValue.value = currentVal
 
                 // 震动反馈 - 只在经过预设步骤值时震动
                 if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {
@@ -211,15 +213,15 @@ const StepSelector = React.memo(
                 if (disabled || trackWidth === 0) return
 
                 const currentX = translateX.value
-                const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
-                const clampedPercent = Math.min(1, Math.max(0, percent))
-                const rangeValue = minStepValue + (maxStepValue - minStepValue) * clampedPercent
-                const currentVal = Math.max(
-                    minStepValue,
-                    Math.min(maxStepValue, Math.round(rangeValue)),
-                )
+                // const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
+                // const clampedPercent = Math.min(1, Math.max(0, percent))
+                // const rangeValue = minStepValue + (maxStepValue - minStepValue) * clampedPercent
+                // const currentVal = Math.max(
+                //     minStepValue,
+                //     Math.min(maxStepValue, Math.round(rangeValue)),
+                // )
 
-                let finalValue = currentVal
+                let finalValue = currentValue.value
 
                 // 根据是否等差数列决定是否吸附
                 if (isConsecutiveSteps) {
@@ -248,6 +250,11 @@ const StepSelector = React.memo(
 
         // 组合手势
         const combinedGesture = Gesture.Race(tapGesture, panGesture)
+
+        // tooltip
+        useDerivedValue(() => {
+            runOnJS(setTooltipValue)(currentValue.value)
+        }, [currentValue])
 
         // 样式
         const thumbStyle = useAnimatedStyle(() => ({
@@ -342,17 +349,19 @@ const StepSelector = React.memo(
                         {/* Tooltip */}
                         <Animated.View style={tooltipStyle}>
                             <Text
-                                style={{
-                                    backgroundColor: '#333',
-                                    color: 'white',
-                                    paddingHorizontal: 6,
-                                    paddingVertical: 2,
-                                    fontSize: 12,
-                                    borderRadius: 4,
-                                    textAlign: 'center',
-                                }}
+                                style={[
+                                    {
+                                        backgroundColor: '#333',
+                                        color: 'white',
+                                        paddingHorizontal: 6,
+                                        paddingVertical: 2,
+                                        fontSize: 12,
+                                        borderRadius: 4,
+                                        textAlign: 'center',
+                                    },
+                                ]}
                             >
-                                {currentValue}
+                                {tooltipValue}
                             </Text>
                         </Animated.View>
                     </Animated.View>
