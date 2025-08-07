@@ -382,7 +382,7 @@ const StepSelector = React.memo(
                                 {
                                     position: 'absolute',
                                     left: idx * stepSpacing + dotSize / 2 - 16,
-                                    width: 35,
+                                    width: 38,
                                     textAlign: 'center',
                                     opacity: disabled ? 0.6 : 1,
                                 },
