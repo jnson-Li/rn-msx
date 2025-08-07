@@ -20,7 +20,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const handleConfirm = () => {
         let params = {
             coType: 1,
-            symbol: currentContract?.symbol.replace('.M-USD', '') || '',
+            symbol: (currentContract?.symbol || '').replace('.M-USD', ''),
             marginMode: activeMarginMode,
         }
         updateStockContractUserMargin(params)

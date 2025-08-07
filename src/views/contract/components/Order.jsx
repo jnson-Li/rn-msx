@@ -213,7 +213,7 @@ export default function Order({
                         onPress={() => {
                             setUserInputInfo({
                                 ...userInputInfo,
-                                price: formatDecimalInput(currentContract?.price || 0, 2),
+                                price: formatDecimalInput(currentContract?.price || '0', 2),
                             })
                         }}
                     >
