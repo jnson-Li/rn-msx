@@ -10,7 +10,6 @@ import {
 } from 'react-native'
 import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
-import { useIsFocused } from '@react-navigation/native'
 
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'

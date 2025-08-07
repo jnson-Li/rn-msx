@@ -347,7 +347,7 @@ export default function HomePage() {
                             </TouchableOpacity>
                         </HStack>
                         <Separator />
-                        <ReceiveCommon />
+                        <ReceiveCommon navigation={navigation} close={receiveModuleClose} />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
@@ -369,7 +369,11 @@ export default function HomePage() {
                             </TouchableOpacity>
                         </HStack>
                         <Separator />
-                        <SendModule navigation={navigation} isFocused={isFocused} />
+                        <SendModule
+                            navigation={navigation}
+                            isFocused={isFocused}
+                            close={sendModuleClose}
+                        />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>

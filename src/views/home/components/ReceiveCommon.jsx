@@ -65,7 +65,7 @@ const chainList = [
         ChainId: '8453',
     },
 ]
-export default function ReceiveCommon() {
+export default function ReceiveCommon({ navigation, close }) {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { copyToClipboard, isCopied, closeAlert } = useCopyText()
@@ -101,7 +101,17 @@ export default function ReceiveCommon() {
                 <Text className=" text-[--color-text]">
                     {t('swaptrade_modal_select_crypto_title')}
                 </Text>
-                <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
+                <TouchableOpacity
+                    onPress={() => {
+                        close()
+                        navigation.push('HistoryPop', {
+                            name: t('stonks_receive_history'),
+                            type: 'receive',
+                        })
+                    }}
+                >
+                    <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
+                </TouchableOpacity>
             </HStack>
             <DropdownSelector
                 renderTrigger={() => (
@@ -256,7 +266,7 @@ export default function ReceiveCommon() {
                         'swaptrade_extension_wallet_address_receive_address',
                     )}`}</Text>
                     <View className="flex-row items-center justify-between ">
-                        <Text className="flex-1 mr-2 break-all">
+                        <Text className="flex-1 mr-2 text-[--color-text]">
                             {currentChain.key === 'Solana'
                                 ? addressConfigInfo.sol_address
                                 : addressConfigInfo.evm_address}
