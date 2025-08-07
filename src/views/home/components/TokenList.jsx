@@ -476,11 +476,13 @@ const TokenList = (props) => {
                                 <Spinner size="small" color="#afafaf" />
                             </View>
                         ) : (
-                            <View className="items-center justify-center w-full h-10">
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            </View>
+                            tokenList.length != 0 && (
+                                <View className="items-center justify-center w-full h-10">
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('no_more_data')}
+                                    </Text>
+                                </View>
+                            )
                         )
                     }
                     ListEmptyComponent={

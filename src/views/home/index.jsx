@@ -38,6 +38,8 @@ import {
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
 import TabView from '@/components/TabView'
+import * as MediaLibrary from 'expo-media-library'
+
 export default function HomePage() {
     const dispatch = useDispatch()
     // const { showAlert } = useContext(AlertContext)
@@ -55,6 +57,16 @@ export default function HomePage() {
     const [receiveModule, setReceiveModule] = useState(false)
     const [ReceivingType, setReceivingType] = useState(true)
 
+    const [status, requestPermission] = MediaLibrary.usePermissions()
+
+    const checkHandle = () => {
+        if (status === null) {
+            requestPermission()
+        }
+    }
+    useEffect(() => {
+        checkHandle()
+    }, [])
     const handleClose = () => setShowActionsheet(false)
     const sendModuleOpen = () => setSendModule(true)
     const receiveModuleOpen = () => setReceiveModule(true)
