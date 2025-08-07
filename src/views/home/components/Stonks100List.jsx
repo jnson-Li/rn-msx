@@ -10,7 +10,6 @@ import {
 } from 'react-native'
 import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
-import { useIsFocused } from '@react-navigation/native'
 
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
@@ -107,7 +106,6 @@ const Stonks100List = ({ categoryPosition }) => {
 
     console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
-    console.log('[ stonksListLoading ] >', stonksListLoading)
     console.log('[ pageRef.current] >', pageRef.current)
     console.log('[ 页码] >', page)
 
@@ -127,6 +125,8 @@ const Stonks100List = ({ categoryPosition }) => {
     const getData = (isMore) => {
         if (!isMore) {
             if (refreshing) return
+        }
+        if (!hasMore) {
             setRefreshing(true)
         }
         queryUsStocksList({
@@ -139,7 +139,6 @@ const Stonks100List = ({ categoryPosition }) => {
         })
             .then((res) => {
                 console.log('[ queryUsStocksList100 ] >', isMore)
-                setHasMore(false)
                 if (res.data.data.length && res.data.data.length > 0) {
                     if (res.data.page == 1) {
                         dispatch(setStonk100ListStore(res.data.data))
@@ -160,9 +159,9 @@ const Stonks100List = ({ categoryPosition }) => {
                 console.log('Stonks100List', err)
             })
             .finally(() => {
-                setTonksListLoading(false)
                 setRefreshing(false)
                 setLoadMoreLoading(false)
+                setHasMore(false)
             })
     }
 
@@ -215,7 +214,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     </HStack>
                 </TouchableOpacity>
             </HStack>
-            {refreshing && hasMore && (
+            {hasMore && (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (

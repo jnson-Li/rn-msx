@@ -60,7 +60,7 @@ const chainList = [
         ChainId: '195',
     },
 ]
-export default function SendModule({ isFocused }) {
+export default function SendModule({ isFocused, navigation, close }) {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { myAcctPosList } = useSelector((state) => state.home)
@@ -244,7 +244,17 @@ export default function SendModule({ isFocused }) {
             <View className="flex-1">
                 <HStack className="items-center justify-between w-full mb-3">
                     <Text className="text-[--color-text-weak]">{t('stonks_send_to')}</Text>
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
+                    <TouchableOpacity
+                        onPress={() => {
+                            close()
+                            navigation.push('HistoryPop', {
+                                name: t('stonks_send_history'),
+                                type: 'send',
+                            })
+                        }}
+                    >
+                        <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
+                    </TouchableOpacity>
                 </HStack>
                 <DropdownSelector
                     renderTrigger={() => (
