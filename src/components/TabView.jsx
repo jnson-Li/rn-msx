@@ -29,7 +29,13 @@ import { useSelector } from 'react-redux'
 const Tab = createMaterialTopTabNavigator()
 const { width, height } = Dimensions.get('window')
 
-export default function TabView({ tabs, children, border = 'none', disabledScroll = false }) {
+export default function TabView({
+    tabs,
+    children,
+    border = 'none',
+    textSize = 'lg',
+    disabledScroll = false,
+}) {
     const isObjectTabList = (tabs) => {
         return (
             Array.isArray(tabs) &&
@@ -50,7 +56,7 @@ export default function TabView({ tabs, children, border = 'none', disabledScrol
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => <MyTabBar border={border} {...props} />}
+                tabBar={(props) => <MyTabBar textSize={textSize} border={border} {...props} />}
             >
                 {isObjectTabList(tabs)
                     ? tabs.map((item, index) => (
@@ -76,11 +82,13 @@ export default function TabView({ tabs, children, border = 'none', disabledScrol
     )
 }
 
-function MyTabBar({ state, descriptors, navigation, position, border }) {
+function MyTabBar({ state, descriptors, navigation, position, border, textSize }) {
     const [textWidths, setTextWidths] = useState({})
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
+
+    const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     // 计算每个tab的位置和宽度
     const tabLayouts = React.useMemo(() => {
         let layouts = {}
@@ -148,7 +156,7 @@ function MyTabBar({ state, descriptors, navigation, position, border }) {
             alignItems: 'center',
         },
         tabLabel: {
-            fontSize: 18,
+            fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,
             fontWeight: '600',
         },
