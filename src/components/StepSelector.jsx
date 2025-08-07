@@ -205,7 +205,7 @@ const StepSelector = React.memo(
                 // 震动反馈 - 只在经过预设步骤值时震动
                 if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {
                     lastVibratedValue.value = currentVal
-                    runOnJS(triggerVibration)()
+                    // runOnJS(triggerVibration)()
                 }
             })
             .onEnd(() => {
