@@ -7,9 +7,11 @@ import { Pressable, Text, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
+import { calculateActualMargin } from '@/views/contract/utils'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
+    const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
     const createSellOrder = () => {
@@ -19,14 +21,17 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 2,
-            leverage:
-                contract.contractOrderType === 'limit'
-                    ? contract.contractLimitOrderInfo?.leverage || '1'
-                    : contract.contractMarketOrderInfo?.leverage || '1', //杠杆倍数
+            leverage: leverage || 1,
             amt:
                 contract.contractOrderType === 'limit'
-                    ? Number(contract.contractLimitOrderInfo?.number)
-                    : Number(contract.contractMarketOrderInfo?.number),
+                    ? calculateActualMargin(
+                          Number(contract.contractLimitOrderInfo?.number),
+                          Number(leverage) || 1,
+                      ).actualMargin
+                    : calculateActualMargin(
+                          Number(contract.contractMarketOrderInfo?.number),
+                          Number(leverage) || 1,
+                      ).actualMargin,
             coType: 1,
         }
         if (contract.contractOrderType === 'limit') {
@@ -59,6 +64,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 return
             }
         }
+
         createStockContractOrder(params)
             .then((res) => {
                 toast.show({
@@ -126,15 +132,28 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{ value: '数量', color: 'grey' }}
-                        rightContent={{ value: '1 ' + currentContract?.symbol, weight: 'bold' }}
+                        rightContent={{
+                            value:
+                                (contract.contractOrderType === 'limit'
+                                    ? contract.contractLimitOrderInfo?.number
+                                    : contract.contractMarketOrderInfo?.number) +
+                                currentContract?.symbol,
+                            weight: 'bold',
+                        }}
                     />
                     <SettingRow
                         leftContent={{ value: '保证金', color: 'grey' }}
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.number + ' USD'
-                                    : contract.contractMarketOrderInfo?.number + ' USD',
+                                    ? calculateActualMargin(
+                                          Number(contract.contractLimitOrderInfo?.number),
+                                          Number(leverage) || 1,
+                                      ).actualMargin + ' USD'
+                                    : calculateActualMargin(
+                                          Number(contract.contractMarketOrderInfo?.number),
+                                          Number(leverage) || 1,
+                                      ).actualMargin + ' USD',
                             weight: 'bold',
                         }}
                     />

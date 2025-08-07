@@ -225,7 +225,9 @@ export default function ContractHeader({
                         style={{ width: '40%' }}
                         className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                     >
-                        <Text className="text-[14px] text-[--color-text] font-[500]">1X</Text>
+                        <Text className="text-[14px] text-[--color-text] font-[500]">
+                            {contractUserConfig?.leverage}X
+                        </Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </TouchableOpacity>
                 </View>
