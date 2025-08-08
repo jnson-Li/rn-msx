@@ -25,6 +25,7 @@
         "preview": "cross-env APP_VARIANT=preview && yarn build-local-android-pre"
     },
     "dependencies": {
+        "@expo/config-plugins": "^10.1.2",
         "@expo/html-elements": "0.4.2",
         "@expo/metro-runtime": "~5.0.4",
         "@gluestack-ui/accordion": "^1.0.14",
