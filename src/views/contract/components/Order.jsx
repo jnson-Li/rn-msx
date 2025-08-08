@@ -3,8 +3,8 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { use, useEffect, useMemo, useRef, useState } from 'react'
-import DropdownMenu from '@/components/DropdownMenu'
+import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import DropdownSelector from '@/components/DropdownSelector'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
 import HistoryTrade from '@/views/contract/components/HistoryTrade'
@@ -17,7 +17,6 @@ import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
-
 export default function Order({
     stopProfitRef,
     closeThePositionRef,
@@ -33,8 +32,8 @@ export default function Order({
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const marginMode = useSelector((state) => state.contract.contractUserConfig?.marginMode)
     const [options, setOptions] = useState([
-        { key: 'USDT', label: 'USDT' },
-        { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
+        { key: 'amount', label: 'USDT' },
+        { key: 'number', label: currentContract?.symbol },
     ])
 
     const dispatch = useDispatch()
@@ -46,20 +45,39 @@ export default function Order({
     const [userInputInfo, setUserInputInfo] = useState(orderInputInfo || {})
 
     const [scroolValue, setScroolValue] = useState(0)
+    const [totalAmount, setTotalAmount] = useState(0)
+    const [userSelectMode, setUserSelectMode] = useState('amount')
     //杠杆倍数
-    const handleLeargeChange = (value) => {
-        console.log('触发了！！！！！！！！！', value)
+    const handleLeargeChange = (number) => {
+        console.log('触发了！！！！！！！！！', number)
         setUserInputInfo((prev) => {
             return {
                 ...prev,
-                number: (walletBalance * (value / 100) * leverage).toFixed(2), // 更新数量为钱包余额的百分比
+                number: number,
             }
         })
     }
-
     useEffect(() => {
-        handleLeargeChange(scroolValue)
-    }, [scroolValue, walletBalance, leverage])
+        // 计算总金额
+        const newTotalAmount = (walletBalance * (scroolValue / 100) * leverage).toFixed(2)
+        setTotalAmount(newTotalAmount)
+        // 计算数量
+        const caculateNumber = (newTotalAmount / currentContract?.price).toFixed(2)
+        console.log('newTotalAmount', newTotalAmount)
+
+        // 判断当前所处模式并执行相应操作
+        if (currencyTypeSelect.key === 'amount') {
+            setUserSelectMode('amount')
+            handleLeargeChange(newTotalAmount)
+        }
+
+        if (currencyTypeSelect.key === 'number') {
+            setUserSelectMode('number')
+            handleLeargeChange(caculateNumber)
+        }
+
+        console.log('aaaaaaaaaaaaaabs', currencyTypeSelect, scroolValue)
+    }, [scroolValue, walletBalance, leverage, currencyTypeSelect])
 
     useEffect(() => {
         setWalletBalance(contractPublicInfo?.balance || 0)
@@ -67,8 +85,8 @@ export default function Order({
 
     useEffect(() => {
         const newOptions = [
-            { key: 'USDT', label: 'USDT' },
-            { key: currentContract?.symbol + orderType, label: currentContract?.symbol },
+            { key: 'amount', label: 'USDT' },
+            { key: 'number', label: currentContract?.symbol },
         ]
         setOptions(newOptions)
         setCurrencyTypeSelect(newOptions[0])
@@ -211,6 +229,8 @@ export default function Order({
                     </View>
                     <TouchableOpacity
                         onPress={() => {
+                            console.log('正常打印a')
+
                             setUserInputInfo({
                                 ...userInputInfo,
                                 price: formatDecimalInput(currentContract?.price || '0', 2),
@@ -267,30 +287,39 @@ export default function Order({
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
                         </Input>
-                        <DropdownMenu
-                            trigger={({ ...props }) => (
-                                <Pressable {...props}>
-                                    <View className="flex-row gap-[4px] items-center">
-                                        <Text className="text-[--color-text]  text-[14px] font-[500]">
-                                            {currencyTypeSelect?.label}
-                                        </Text>
-                                        <Icon size={16} color="--color-text" icon="&#xe638;" />
-                                    </View>
-                                </Pressable>
+                        <DropdownSelector
+                            renderTrigger={() => (
+                                <View className="flex-row gap-[4px] items-center">
+                                    <Text className="text-[--color-text]  text-[14px] font-[500]">
+                                        {currencyTypeSelect?.label}
+                                    </Text>
+                                    <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                </View>
                             )}
-                            placement="bottom"
-                            className="bg-[--bg-color]"
+                            renderItem={(item) => (
+                                <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
+                                    <Text className="text-[--color-text] text-[14px] font-[400]">
+                                        {item.label}
+                                    </Text>
+                                </View>
+                            )}
+                            dropdownStyle={{
+                                top: 30,
+                                right: 0,
+                                minWidth: 120,
+                                maxHeight: 350,
+                            }}
                             options={options}
                             defaultSelectedKey={currencyTypeSelect?.key}
-                            onSelect={(key, opction) => {
+                            onSelect={(opction) => {
                                 setCurrencyTypeSelect(opction)
-                                // console.log('选中:', key, opction)
                             }}
+                            // disabledKeys={['USDT']}
                         />
                     </View>
-                    {userInputInfo?.number && (
+                    {totalAmount && (
                         <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
-                            ${userInputInfo?.number}
+                            ${totalAmount}
                         </Text>
                     )}
                 </View>
