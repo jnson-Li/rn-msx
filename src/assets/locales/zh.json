@@ -3364,6 +3364,8 @@
     "terms_and_conditions_notice": "请先阅读并同意使用条款",
     "stonks_filled_quantity": "成交数量",
     "no_more_data": "没有更多了",
+    "common_permission_photograph": "为了使用该功能,您必须允许 MyStonks 访问照片。您可以在设置应用程序中授予此权限。",
+
     "trade_stonks_dividend": "分红",
     "toptabs_search": "搜索"
 }

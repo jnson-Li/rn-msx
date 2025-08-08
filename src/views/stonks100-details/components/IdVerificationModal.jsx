@@ -176,8 +176,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
     return (
         <View>
             {statusKYC === 'home' && (
-                <View className="flex-1">
-                    <View className="flex flex-col gap-[8px] px-4">
+                <View className="w-full h-full">
+                    <View className="flex flex-col gap-[8px]">
                         <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
                             'stonks_confirm_your_identity',
                         )}`}</Text>
@@ -185,8 +185,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                             'stonks_infor_verify_your_identity',
                         )}`}</Text>
                     </View>
-                    <Text className="mt-[32px] px-4 mb-[16px]">{`${t('stonks_choose_following_options')}`}</Text>
-                    <VStack className="px-4">
+                    <Text className="mt-[32px] mb-[16px]">{`${t('stonks_choose_following_options')}`}</Text>
+                    <VStack>
                         <TouchableOpacity
                             onPress={() => setType('driving_license')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
@@ -256,7 +256,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             )}
 
             {statusKYC != 'home' && statusKYC != 'pending' && statusKYC != 'unpass' && (
-                <VStack className="flex-1 px-4">
+                <VStack className="w-full h-full">
                     <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
                         'stonks_upload_your_document',
                     )}`}</Text>
@@ -347,7 +347,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             )}
 
             {statusKYC == 'unpass' && (
-                <VStack className=" px-[16px] py-[20px] flex-1">
+                <VStack className="w-full h-full">
                     <VStack className=" gap-[8px]">
                         <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
                             'stonks_unable_verify_photo',
@@ -382,18 +382,18 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             )}
 
             {statusKYC == 'pending' && (
-                <VStack className="justify-between flex-1 px-4 h-80">
+                <VStack className="items-start w-full h-full">
                     <VStack>
                         <Text className="text-[16px] font-[500] text-[--color-text]">
-                            {`${t('stonks_verifying_document')}`}
+                            {t('stonks_verifying_document')}
                         </Text>
-                        <Text className="text-[--color-text-weak] mt-4">{`${t(
-                            'stonks_please_may_minutes',
-                        )}`}</Text>
+                        <Text className="text-[--color-text-weak] mt-4">
+                            {t('stonks_please_may_minutes')}
+                        </Text>
                     </VStack>
 
                     <Button
-                        className="w-full h-14 rounded-full mt-8 px-4 bg-[--color-text] items-center justify-center"
+                        className="w-full h-14 rounded-full mt-72 px-4 bg-[--color-text] items-center justify-center"
                         onPress={() => close()}
                     >
                         <ButtonText className="text-[--color-text-high] text-lg">
@@ -404,7 +404,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             )}
 
             {statusKYC == 'pass' && (
-                <VStack className=" px-[16px] py-[20px] flex-1">
+                <VStack className="w-full h-full">
                     <VStack className=" gap-[8px]">
                         <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
                             'stonks_verification_successful',
@@ -445,11 +445,11 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                 }}
                 size="md"
             >
-                <ModalBackdrop />
-                <ModalContent className="bg-[--color-background-primary50]">
+                <ModalBackdrop className="bg-[--color-background-primary50]" />
+                <ModalContent className="bg-[--bg-color]">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
-                            请求相册权限
+                            {t('no_permission')}
                         </Heading>
                         <ModalCloseButton>
                             <GUIcon
@@ -461,7 +461,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                     </ModalHeader>
                     <ModalBody>
                         <Text className="text-[--color-text]">
-                            您当前没有访问相册权限，请允许访问相册以继续。
+                            {t('common_permission_photograph')}
                         </Text>
                     </ModalBody>
                     <ModalFooter>
@@ -472,7 +472,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 setShowModal(false)
                             }}
                         >
-                            <ButtonText>取消</ButtonText>
+                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
                         </Button>
                         <Button
                             onPress={() => {
@@ -480,7 +480,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 Linking.openSettings()
                             }}
                         >
-                            <ButtonText>去设置</ButtonText>
+                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
                         </Button>
                     </ModalFooter>
                 </ModalContent>

@@ -21,7 +21,6 @@ import { getTokenList, authAttentionList } from '@/api/market'
 import { useSelector, useDispatch } from 'react-redux'
 import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 import { setChainId } from '@/store/slices/userslices'
-import useThrottle from '../../../hooks/useThrottle'
 import DropdownSelector from '@/components/DropdownSelector'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -122,7 +121,6 @@ const TokenList = (props) => {
         [loadMoreLoading, page],
     )
     const sortedTokenList = (sortType, sortitem) => {
-        console.log('[ sortType ] >', sortType, sortitem)
         let type = null
         switch (sortType) {
             case 'asc':
@@ -147,8 +145,6 @@ const TokenList = (props) => {
         if (!hasMore) {
             setRefreshing(true)
         }
-        console.log('[ activeTab ] >', activeTab, currentChain.ChainId)
-
         getTokenList({ chain: currentChain.ChainId, page: 1, type: activeTab })
             .then((res) => {
                 console.log('getTokenList', res.data[0])
@@ -193,7 +189,6 @@ const TokenList = (props) => {
     // }
     // console.log('[ envImg ] >', envImg)
     const loadMore = () => {
-        console.log('[ loadMore ] >', page)
         getTokenList({ chain: currentChain.ChainId, page: page, type: activeTab })
             .then((newData) => {
                 if (newData.data.length && newData.data.length > 0) {
@@ -226,7 +221,6 @@ const TokenList = (props) => {
     }
 
     const refreshData = () => {
-        console.log('[ 刷新调用 ] >')
         fetchData()
     }
     return (
@@ -524,9 +518,7 @@ const TokenList = (props) => {
 }
 
 const ListTitle = ({ title, sortedTokenList, className, sortitem }) => {
-    const { t, i18n } = useTranslation()
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    console.log('[ styleStatusBarListTitle ] >', styleStatusBar)
     useEffect(() => {
         sortedTokenList(styleStatusBar, sortitem)
     }, [styleStatusBar])

@@ -3364,7 +3364,7 @@
     "trade_stonks_favorite": "お気に入り",
     "stonks_filled_quantity": "約定数量（やくていすうりょう）",
     "no_more_data": "これ以上ありません",
-
+    "common_permission_photograph": "この機能を利用するためには、MyStonksが写真にアクセスできるようにする必要があります。設定アプリでこの権限を付与することができます。",
     "trade_stonks_dividend": "配当",
     "toptabs_search": "検索"
 }

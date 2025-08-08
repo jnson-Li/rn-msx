@@ -102,7 +102,7 @@ const Stonks100Details = ({ route }) => {
     }
 
     return (
-        <View style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] ">
+        <View style={{ flex: 1 }} className="bg-[--bg-color]">
             {/* <DismissKeyboard> */}
             <View className="flex-1 px-4">
                 <View className="w-full">

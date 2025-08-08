@@ -17,39 +17,42 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import useThrottle from '@/hooks/useThrottle'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 import { queryUsStocksList } from '@/api/us-trade'
-import { debounce, throttle } from 'lodash-es'
+import { debounce, throttle, uniqBy } from 'lodash-es'
 
 const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
     const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
     const { stonkList } = useSelector((state) => state.home)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-
+    const [refreshing, setRefreshing] = useState(false)
     const [data, setData] = useState(stonkList)
     const theme = useSelector((state) => state.user.theme)
     const [page, setPage] = useState(1)
     const [isFocus, setIsFocus] = useState(false)
-
+    console.log('[ 页码 ] >', page)
     const debouncedSearch = useMemo(
         () =>
             debounce((text) => {
-                console.log('实际搜索:', text)
-                // API调用等操作
-                fetchResults(text)
+                console.log('实际搜索:', searchText)
+                setRefreshing(true)
+
+                fetchResults(text, false)
             }, 1000),
-        [], // 空依赖确保只创建一次
+        [searchText], // 空依赖确保只创建一次
     )
 
     const loadMoreThrottled = useMemo(
         () =>
             throttle(
                 () => {
-                    if (loadMoreLoading) return
-                    fetchResults()
+                    if (loadMoreLoading || page <= 1 || data.length < 20) return
+                    setLoadMoreLoading(true)
+                    fetchResults('', true)
                 },
                 3000,
                 { leading: true },
@@ -57,52 +60,66 @@ const SearchStonksList = ({ navigation, close }) => {
         [loadMoreLoading, page],
     )
 
-    const handleTextChange = (text) => {
+    const handleTextChange = (text, isMore) => {
         setSearchText(text)
-        debouncedSearch(text) // 触发防抖函数
+        // debouncedSearch(text)
     }
 
-    const fetchResults = (text) => {
-        setLoadMoreLoading(true)
-        console.log('[ 更多 ] >', page)
-
+    const fetchResults = (text, isMore) => {
+        console.log('[ 更多 ] >', isMore)
+        const newPage = !isMore ? 1 : page
         queryUsStocksList({
-            page: page,
+            page: newPage,
             pageSize: 20,
-            search: text || '',
+            search: searchText || '',
         })
             .then((res) => {
-                console.log('[ queryUsStocksList ] >', res.data.data[1])
+                console.log('[ Stonks100搜索List数据 ] >', res.data.total)
 
                 if (res.data.data.length && res.data.data.length > 0) {
-                    setData([...data, ...res.data.data])
+                    if (newPage > 1) {
+                        const newData = [...data, ...res.data.data]
+                        const uniqueData = uniqBy(newData, 'symbol')
+                        setData(uniqueData)
+                    } else {
+                        setData(res.data.data)
+                    }
                     // console.log('[ newDatasetStonk100ListStore ] >', newData)
+                } else {
+                    setData([])
                 }
                 if (res.data.total >= 20) {
-                    setPage(page + 1)
+                    setPage((pre) => {
+                        if (!isMore) {
+                            return 2
+                        } else {
+                            return pre + 1
+                        }
+                    })
+                } else {
+                    setPage(1)
                 }
             })
             .catch((err) => {
                 console.error('Stonks100搜索List', err)
             })
             .finally(() => {
+                setRefreshing(false)
                 setLoadMoreLoading(false)
             })
     }
 
     useEffect(() => {
-        if (stonkList.length === 0) {
-            fetchResults()
-        }
-
+        // fetchResults()
+        debouncedSearch()
         return () => {
             debouncedSearch.cancel()
             loadMoreThrottled.cancel()
         }
-    }, [])
+    }, [searchText])
 
     return (
-        <View className="h-full mb-10">
+        <View className="h-full">
             <Input
                 className={`mb-4 rounded-3xl h-12 bg-[--color-background-primary100] ${isFocus ? '' : 'border-0'} `}
                 variant="outline"
@@ -123,7 +140,7 @@ const SearchStonksList = ({ navigation, close }) => {
                     }
                     placeholder={t('stonks_search_name_or_code')}
                     value={searchText}
-                    onChangeText={(text) => handleTextChange(text)}
+                    onChangeText={(text) => setSearchText(text)}
                 />
             </Input>
 
@@ -186,13 +203,36 @@ const SearchStonksList = ({ navigation, close }) => {
                         {loadMoreLoading ? (
                             <Spinner size="small" color="#afafaf" />
                         ) : (
-                            <Text className="text-[--color-text-subtle]"> {t('no_more_data')}</Text>
+                            data.length !== 0 && (
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
+                            )
                         )}
                     </View>
                 }
-                keyExtractor={(item, index) => index.toString()}
+                ListEmptyComponent={
+                    <View className="flex-col items-center justify-center flex-1">
+                        <Image
+                            source={theme == 'light' ? frameLightPic : frameDarkPic}
+                            style={{
+                                width: 200,
+                                height: 200,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                            {t('colisting_list_text_nodata')}
+                        </Text>
+                    </View>
+                }
+                keyExtractor={(item, index) => item?.symbol}
                 showsVerticalScrollIndicator={false}
                 initialNumToRender={15}
+                refreshing={refreshing}
+                onRefresh={() => {
+                    debouncedSearch()
+                }}
                 onEndReached={() => loadMoreThrottled()}
                 onEndReachedThreshold={0.1}
                 getItemLayout={(data, index) => ({
@@ -201,6 +241,7 @@ const SearchStonksList = ({ navigation, close }) => {
                     index,
                 })}
             />
+            <View className="w-full h-1/6"></View>
         </View>
     )
 }

@@ -136,7 +136,7 @@ const FavoriteList = ({ categoryPosition }) => {
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ 关注列表 ] >', isMore)
+                console.log('[ 关注列表 ] >', res.data?.data)
                 if (res.data?.data.length && res.data?.data.length > 0) {
                     if (res.data.page == 1) {
                         dispatch(setStonkFavoriteListStore(res.data.data))
@@ -309,7 +309,6 @@ const FavoriteList = ({ categoryPosition }) => {
                         </View>
                     }
                     ListEmptyComponent={
-                        !refreshing &&
                         !firstLoading && (
                             <View className="flex-col items-center justify-center flex-1">
                                 <Image

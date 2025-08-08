@@ -15,6 +15,7 @@
         "ios-pre": "expo prebuild --platform ios --no-install",
         "pull": "eas env:pull",
         "android-dev": "expo prebuild --platform android --clean",
+        "eas-android-debug": "eas build --platform android --profile debug",
         "doctor": "npx expo-doctor@latest",
         "build-local": "expo build:android --local --no-publish",
         "build-local-android-dev": "eas build --profile development --platform android --local",

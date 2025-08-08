@@ -297,11 +297,11 @@ const ShareModal = ({ route }) => {
                 }}
                 size="md"
             >
-                <ModalBackdrop />
-                <ModalContent className="bg-[--color-background-primary50]">
+                <ModalBackdrop className="bg-[--color-background-primary50]" />
+                <ModalContent className="bg-[--bg-color]">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
-                            请求相册权限
+                            {t('no_permission')}
                         </Heading>
                         <ModalCloseButton>
                             <GUIcon
@@ -313,7 +313,7 @@ const ShareModal = ({ route }) => {
                     </ModalHeader>
                     <ModalBody>
                         <Text className="text-[--color-text]">
-                            您当前没有访问相册权限，请允许访问相册以继续。
+                            {t('common_permission_photograph')}
                         </Text>
                     </ModalBody>
                     <ModalFooter>
@@ -324,7 +324,7 @@ const ShareModal = ({ route }) => {
                                 setShowModal(false)
                             }}
                         >
-                            <ButtonText>取消</ButtonText>
+                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
                         </Button>
                         <Button
                             onPress={() => {
@@ -332,7 +332,7 @@ const ShareModal = ({ route }) => {
                                 Linking.openSettings()
                             }}
                         >
-                            <ButtonText>去设置</ButtonText>
+                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
                         </Button>
                     </ModalFooter>
                 </ModalContent>

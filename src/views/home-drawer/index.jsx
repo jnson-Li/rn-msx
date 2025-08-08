@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, use } from 'react'
+import React, { useRef, useState, useEffect, useContext, use } from 'react'
 import {
     Text,
     View,
@@ -19,6 +19,7 @@ import { setTheme, setLanguage } from '@/store/slices/userslices'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import TouchableSwitch from '@/components/TouchableSwitch'
+import { AlertContext } from '@/layout/AlertContext'
 
 import * as Linking from 'expo-linking'
 import fav from '../../../assets/icon.png'
@@ -60,6 +61,8 @@ const HomeDrawer = () => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const navigation = useNavigation()
+    const { showAlert } = useContext(AlertContext)
+    const [userInfo, setUserInfo] = useState({})
     const bottomCardRef = useRef(null)
     const [themeType, setThemeType] = useState(false)
     const language = useSelector((state) => state.user.language)
@@ -76,8 +79,13 @@ const HomeDrawer = () => {
         console.log('HomePage', request, response)
         if (response?.type === 'success') {
             const { authentication } = response
+            console.log('Access Token:', response.authentication.accessToken)
             // 使用 authentication.accessToken 获取用户信息
-            fetchUserInfo(authentication.accessToken)
+            fetchUserInfo(authentication.accessToken).catch((error) =>
+                console.error('Fetch user failed:', error),
+            )
+        } else if (response?.type === 'error') {
+            console.error('Google Auth Error:', response.error)
         }
     }, [response])
 
@@ -86,7 +94,11 @@ const HomeDrawer = () => {
             headers: { Authorization: `Bearer ${token}` },
         })
         const userInfo = await response.json()
-        console.log(userInfo)
+        if (userInfo.id) {
+            console.log('谷歌登录成功', userInfo)
+            showAlert(userInfo.id)
+            setUserInfo(userInfo)
+        }
     }
 
     const onSwitchChange = () => {
@@ -162,20 +174,38 @@ const HomeDrawer = () => {
                     <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                 </TouchableOpacity>
             </HStack>
+
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
-                <TouchableOpacity
-                    disabled={!request}
-                    className="items-center justify-center  border border-[--color-text] w-full h-12 px-4 rounded-full "
-                    onPress={() => {
-                        // open({ view: 'Account' })
-                        // open({ view: 'Connect' })
-                        // connectWellet()
-                        promptAsync()
-                    }}
-                >
-                    <Text className="text-[--color-text] text-lg">Google 登录</Text>
-                </TouchableOpacity>
+                {userInfo?.id ? (
+                    <HStack className="w-full bg-[--bg-color] items-center justify-between  px-4">
+                        <Image
+                            source={userInfo?.picture}
+                            style={{
+                                width: 50,
+                                height: 50,
+                            }}
+                            contentFit="contain"
+                        />
+                        <VStack>
+                            <Text>{userInfo?.name}</Text>
+                            <Text>{userInfo?.id}</Text>
+                        </VStack>
+                    </HStack>
+                ) : (
+                    <TouchableOpacity
+                        disabled={!request}
+                        className="items-center justify-center  border border-[--color-text] w-full h-12 px-4 rounded-full "
+                        onPress={() => {
+                            // open({ view: 'Account' })
+                            // open({ view: 'Connect' })
+                            // connectWellet()
+                            promptAsync()
+                        }}
+                    >
+                        <Text className="text-[--color-text] text-lg">Google 登录</Text>
+                    </TouchableOpacity>
+                )}
                 <View>
                     <TouchableOpacity>
                         <Text className="text-[--color-text] font-medium text-lg mt-8">行情</Text>

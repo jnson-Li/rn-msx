@@ -96,7 +96,6 @@ const Stonks100List = ({ categoryPosition }) => {
         if (tags !== '' || styleStatusBar !== '' || stonkFavoriteChange) {
             pageRef.current = 1
             getData(false)
-            console.log('[ 1111111 ] >', pageRef.current)
         }
         return () => {
             loadMoreThrottled.cancel()
@@ -104,10 +103,10 @@ const Stonks100List = ({ categoryPosition }) => {
         }
     }, [tags, styleStatusBar, stonkFavoriteChange])
 
-    console.log('[ styleStatusBar ] >', styleStatusBar)
+    // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
-    console.log('[ pageRef.current] >', pageRef.current)
-    console.log('[ 页码] >', page)
+    // console.log('[ pageRef.current] >', pageRef.current)
+    // console.log('[ 页码] >', page)
 
     const loadMoreThrottled = useMemo(
         () =>
@@ -156,7 +155,7 @@ const Stonks100List = ({ categoryPosition }) => {
                 }
             })
             .catch((err) => {
-                console.log('Stonks100List', err)
+                console.error('Stonks100List', err)
             })
             .finally(() => {
                 setRefreshing(false)
@@ -166,7 +165,6 @@ const Stonks100List = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
-        console.log('[ 222 ] >', 222)
         pageRef.current = 1
         getData(false)
     }
@@ -310,21 +308,19 @@ const Stonks100List = ({ categoryPosition }) => {
                     </View>
                 }
                 ListEmptyComponent={
-                    !refreshing && (
-                        <View className="flex-col items-center justify-center flex-1">
-                            <Image
-                                source={theme == 'light' ? frameLightPic : frameDarkPic}
-                                style={{
-                                    width: 200,
-                                    height: 200,
-                                }}
-                                contentFit="contain"
-                            />
-                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
-                                {t('colisting_list_text_nodata')}
-                            </Text>
-                        </View>
-                    )
+                    <View className="flex-col items-center justify-center flex-1">
+                        <Image
+                            source={theme == 'light' ? frameLightPic : frameDarkPic}
+                            style={{
+                                width: 200,
+                                height: 200,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                            {t('colisting_list_text_nodata')}
+                        </Text>
+                    </View>
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}

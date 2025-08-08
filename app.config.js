@@ -7,7 +7,7 @@ const getUniqueIdentifier = () => {
     }
 
     if (IS_PREVIEW) {
-        return 'com.mystks.dev'
+        return 'com.mystks.preview'
     }
 
     return 'com.mystks'
@@ -47,7 +47,9 @@ export default ({ config }) => {
             },
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
-            googleServicesFile: './assets/GoogleService-Info.plist',
+            googleServicesFile: IS_DEV
+                ? './assets/GoogleService-Info-dev.plist'
+                : './assets/GoogleService-Info-pre.plist',
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
@@ -60,11 +62,12 @@ export default ({ config }) => {
                 backgroundColor: '#ffffff',
             },
             package: getUniqueIdentifier(),
-            googleServicesFile: './assets/google-services.json',
+            googleServicesFile: IS_DEV
+                ? './assets/google-services-dev.json'
+                : './assets/google-services-pre.json',
             edgeToEdgeEnabled: true,
             permissions: ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION'],
             versionCode: 1,
-            // softwareKeyboardLayoutMode: 'pan',
         },
         web: {
             favicon: './assets/icon.png',

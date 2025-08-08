@@ -266,7 +266,7 @@ const Transaction = ({ detailInfo }) => {
             //     return
             // }
             const resKYC = await queryKycStatus()
-            // console.log('[ resKYC ] >', resKYC)
+            console.log('[ resKYC ] >', resKYC)
 
             if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
                 switch (resKYC.data) {
@@ -776,19 +776,21 @@ const Transaction = ({ detailInfo }) => {
                         <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full px-4">
+                        <HStack className="items-center justify-between w-full">
                             {statusKYC == 'home' ? (
                                 <Text className="text-[16px] font-[500]">
                                     {t('stonks_identity_verification')}
                                 </Text>
                             ) : (
-                                <TouchableOpacity onPress={() => setStatusKYC('home')}>
-                                    <Icon
-                                        size={24}
-                                        className=" text-[--color-text]"
-                                        icon="&#xe623;"
-                                    />
-                                </TouchableOpacity>
+                                statusKYC !== 'pending' && (
+                                    <TouchableOpacity onPress={() => setStatusKYC('home')}>
+                                        <Icon
+                                            size={24}
+                                            className=" text-[--color-text]"
+                                            icon="&#xe623;"
+                                        />
+                                    </TouchableOpacity>
+                                )
                             )}
                             {/* <TouchableOpacity onPress={() => KYCRef.current?.close()}>
                                     <Icon
