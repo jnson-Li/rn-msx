@@ -1,4 +1,12 @@
-import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+    forwardRef,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    useImperativeHandle,
+} from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
@@ -14,13 +22,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格
     const [stopLossNumber, setStopLossNumber] = useState('') // 止损价格
+    const bottomSheetRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
-    useEffect(() => {
-        pubSub.subscribe('updatePosition', (data) => {
-            setCurrentPosition(data)
-        })
-    }, [])
+
     // 止盈价格计算
     const handleStopProfitNumber = useCallback(
         (currentPosition) => {
@@ -137,7 +142,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 position: 'top',
                 offset: -80,
             })
-            ref.current?.close()
+            bottomSheetRef.current?.close()
         })
     }
 
@@ -151,8 +156,15 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
         }
     }
 
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            setCurrentPosition(data)
+            bottomSheetRef.current?.open()
+        },
+    }))
+
     return (
-        <BottomCard ref={ref} snapPoints={['65%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['65%']} handleChanges={handleBottomChanges}>
             <View className="px-3 pb-3 ">
                 <View className="pb-[20px]">
                     <SettingRow
@@ -163,7 +175,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         }}
                         rightContent={{
                             icon: (
-                                <Pressable onPress={() => ref.current?.close()}>
+                                <Pressable onPress={() => bottomSheetRef.current?.close()}>
                                     <Icon size={22} color="--color-text" icon="&#xe63e;" />
                                 </Pressable>
                             ),

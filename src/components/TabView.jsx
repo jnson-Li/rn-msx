@@ -34,6 +34,7 @@ export default function TabView({
     children,
     border = 'none',
     textSize = 'lg',
+    onChange = () => {},
     disabledScroll = false,
 }) {
     const isObjectTabList = (tabs) => {
@@ -56,7 +57,9 @@ export default function TabView({
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => <MyTabBar textSize={textSize} border={border} {...props} />}
+                tabBar={(props) => (
+                    <MyTabBar onChange={onChange} textSize={textSize} border={border} {...props} />
+                )}
             >
                 {isObjectTabList(tabs)
                     ? tabs.map((item, index) => (
@@ -82,7 +85,7 @@ export default function TabView({
     )
 }
 
-function MyTabBar({ state, descriptors, navigation, position, border, textSize }) {
+function MyTabBar({ state, descriptors, navigation, position, border, textSize, onChange }) {
     const [textWidths, setTextWidths] = useState({})
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
@@ -113,6 +116,8 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize }
             x: left - 20,
             animated: true,
         })
+        onChange(state.index)
+        // console.log('state.index>>>>>>', state.index)
     }, [state.index, tabLayouts])
 
     React.useEffect(() => {
