@@ -32,7 +32,6 @@
         <key>CFBundleURLSchemes</key>
         <array>
           <string>com.mystks.dev</string>
-          <string>com.mystks.dev</string>
         </array>
       </dict>
       <dict>

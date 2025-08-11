@@ -20,9 +20,8 @@ import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import TouchableSwitch from '@/components/TouchableSwitch'
 import { AlertContext } from '@/layout/AlertContext'
-
+import avatar from '@/assets/images/avatar.png'
 import * as Linking from 'expo-linking'
-import fav from '../../../assets/icon.png'
 import * as Google from 'expo-auth-session/providers/google'
 import * as WebBrowser from 'expo-web-browser'
 
@@ -76,7 +75,7 @@ const HomeDrawer = () => {
     })
 
     useEffect(() => {
-        console.log('HomePage', request, response)
+        // console.log('HomePage', request, response)
         if (response?.type === 'success') {
             const { authentication } = response
             console.log('Access Token:', response.authentication.accessToken)
@@ -96,7 +95,7 @@ const HomeDrawer = () => {
         const userInfo = await response.json()
         if (userInfo.id) {
             console.log('谷歌登录成功', userInfo)
-            showAlert(userInfo.id)
+            showAlert('谷歌登录成功')
             setUserInfo(userInfo)
         }
     }
@@ -178,20 +177,36 @@ const HomeDrawer = () => {
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
                 {userInfo?.id ? (
-                    <HStack className="w-full bg-[--bg-color] items-center justify-between  px-4">
-                        <Image
-                            source={userInfo?.picture}
-                            style={{
-                                width: 50,
-                                height: 50,
+                    <VStack>
+                        <HStack className="w-full bg-[--bg-color] items-center gap-2 px-4">
+                            <Image
+                                source={userInfo?.picture || avatar}
+                                style={{
+                                    width: 50,
+                                    height: 50,
+                                    borderRadius: 30,
+                                }}
+                                contentFit="contain"
+                            />
+                            <VStack>
+                                <Text className="text-[--color-text] text-lg">
+                                    姓名：{userInfo?.name}
+                                </Text>
+                                <Text className="text-[--color-text] text-lg">
+                                    ID：{userInfo?.id}
+                                </Text>
+                            </VStack>
+                        </HStack>
+                        <TouchableOpacity
+                            disabled={!request}
+                            className="items-center justify-center mt-6  border border-[--color-text] w-full h-12 px-4 rounded-full "
+                            onPress={() => {
+                                setUserInfo({})
                             }}
-                            contentFit="contain"
-                        />
-                        <VStack>
-                            <Text>{userInfo?.name}</Text>
-                            <Text>{userInfo?.id}</Text>
-                        </VStack>
-                    </HStack>
+                        >
+                            <Text className="text-[--color-text] text-lg">退出登录</Text>
+                        </TouchableOpacity>
+                    </VStack>
                 ) : (
                     <TouchableOpacity
                         disabled={!request}
@@ -207,7 +222,11 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                 )}
                 <View>
-                    <TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={() => {
+                            navigation.navigate('NotificationsModel')
+                        }}
+                    >
                         <Text className="text-[--color-text] font-medium text-lg mt-8">行情</Text>
                     </TouchableOpacity>
                     <TouchableOpacity>

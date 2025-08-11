@@ -1,6 +1,5 @@
 const IS_DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development'
 const IS_PREVIEW = process.env.EXPO_PUBLIC_APP_VARIANT === 'preview'
-const withCustomPrebuild = require('./prebuild-config.js')
 const getUniqueIdentifier = () => {
     if (IS_DEV) {
         return 'com.mystks.dev'
@@ -26,7 +25,7 @@ const getAppName = () => {
 }
 
 export default ({ config }) => {
-    const finalConfig = {
+    return {
         ...config,
         name: 'mystks_react_native',
         slug: 'mystksreactnative',
@@ -36,7 +35,6 @@ export default ({ config }) => {
         newArchEnabled: true,
         icon: './assets/iconbg.png',
         name: getAppName(),
-        scheme: 'com.mystks.dev',
         installer: 'yarn',
         ios: {
             ...config.ios,
@@ -66,8 +64,7 @@ export default ({ config }) => {
                 ? './assets/google-services-dev.json'
                 : './assets/google-services-pre.json',
             edgeToEdgeEnabled: true,
-            permissions: ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION'],
-            versionCode: 1,
+            permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
         },
         web: {
             favicon: './assets/icon.png',
@@ -117,5 +114,4 @@ export default ({ config }) => {
         runtimeVersion: '1.0.0',
         owner: 'mystonks',
     }
-    return withCustomPrebuild(finalConfig)
 }
