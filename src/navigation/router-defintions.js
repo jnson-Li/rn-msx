@@ -9,6 +9,8 @@ import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
+import NotificationsModel from '@/views/notifications'
+
 const Other = () => {
     return (
         <View>
@@ -68,6 +70,13 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'HistoryPop',
+    },
+    {
+        routeName: 'NotificationsModel',
+        component: NotificationsModel,
+        headerShown: false,
+        presentation: 'card',
+        title: '通知',
     },
     {
         routeName: 'ContractDetails',
