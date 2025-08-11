@@ -1,9 +1,16 @@
-import React, { useState, useEffect, forwardRef, useCallback, useRef, use } from 'react'
+import React, {
+    useState,
+    useEffect,
+    forwardRef,
+    useCallback,
+    useRef,
+    useImperativeHandle,
+} from 'react'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
 import { Pressable, View, Text, TouchableOpacity } from 'react-native'
-import DropdownMenu from '@/components/DropdownMenu'
+import DropdownSelector from '@/components/DropdownSelector'
 import { Input, InputField } from '@/components/ui'
 import Button from '@/components/Button'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -22,13 +29,8 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const stonkList = useSelector((state) => state.contract.stonkList)
     const [contractDetail, setContractDetail] = useState({})
     const [marginNumber, setMarginNumber] = useState('')
+    const bottomSheetRef = useRef(null)
     const toast = useToast()
-    useEffect(() => {
-        pubSub.subscribe('updatePosition', (data) => {
-            setCurrentPosition(data)
-        })
-    }, [])
-
     // 计算最大可调整保证金金额
     const getMaxAdjustableMargin = () => {
         if (changeSelected.key === 'addMargin') {
@@ -168,9 +170,9 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
-                ref.current?.close()
+                bottomSheetRef.current?.close()
             })
-            .catch(() => {
+            .catch((err) => {
                 toast.show({
                     message: '失败' + changeSelected.label + '保证金' + marginNumber + 'USD',
                     type: 'error',
@@ -180,8 +182,15 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 })
             })
     }
+
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            setCurrentPosition(data)
+            bottomSheetRef.current?.open()
+        },
+    }))
     return (
-        <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
             <View className="px-3">
                 <SettingRow
                     leftContent={{
@@ -191,7 +200,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     }}
                     rightContent={{
                         icon: (
-                            <Pressable onPress={() => ref.current?.close()}>
+                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
                                 <Icon size={22} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
@@ -203,27 +212,29 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     数量(USDT)
                 </Text>
                 <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between">
-                    <DropdownMenu
-                        trigger={({ ...props }) => (
-                            <Pressable
-                                {...props}
-                                style={{
-                                    width: '18%',
-                                    borderRightWidth: 1,
-                                    borderRightColor: '#D9D9D9',
-                                    paddingHorizontal: 3,
-                                }}
-                            >
+                    <DropdownSelector
+                        renderTrigger={() => (
+                            <View>
                                 <View className="flex-row items-center justify-between bg-[--color-background-primary50] rounded-[5px]">
                                     <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
                                         {changeSelected.label}
                                     </Text>
                                     <Icon size={16} color="--color-text" icon="&#xe638;" />
                                 </View>
-                            </Pressable>
+                            </View>
                         )}
-                        placement="bottom left"
-                        className="bg-[--bg-color]"
+                        renderItem={(item) => (
+                            <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
+                                <Text className="text-[--color-text] text-[14px] font-[400]">
+                                    {item.label}
+                                </Text>
+                            </View>
+                        )}
+                        dropdownStyle={{
+                            top: 25,
+                            left: -5,
+                            minWidth: 70,
+                        }}
                         options={adjustOpctions}
                         disabledKeys={[
                             subtractAbsInOrder(
@@ -232,7 +243,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             ) <= 0 && 'reduceMargin',
                         ]}
                         defaultSelectedKey={changeSelected.key}
-                        onSelect={(key, opction) => {
+                        onSelect={(opction) => {
                             setChangeSelected(opction)
                             // console.log('选中:', key, opction)
                         }}

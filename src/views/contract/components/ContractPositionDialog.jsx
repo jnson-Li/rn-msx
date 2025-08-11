@@ -1,11 +1,19 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
+import React, {
+    forwardRef,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    useCallback,
+    useImperativeHandle,
+} from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import DropdownMenu from '@/components/DropdownMenu'
+import DropdownSelector from '@/components/DropdownSelector'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useTranslation } from 'react-i18next'
 import { formatDecimalInput } from '@/utils/utils'
@@ -27,13 +35,15 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     })
     const [marketClosePosition, setmarketClosePosition] = useState('')
     const [currentPosition, setCurrentPosition] = useState({})
+    const bottomSheetRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
-    useEffect(() => {
-        pubSub.subscribe('updatePosition', (data) => {
-            setCurrentPosition(data)
-        })
-    }, [])
+
+    // useEffect(() => {
+    //     pubSub.subscribe('updatePosition', (data) => {
+    //         setCurrentPosition(data)
+    //     })
+    // }, [])
 
     const calculateExpectedPnl = useMemo(() => {
         // 1. 检查必填字段
@@ -141,7 +151,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                     }
                 })
                 setmarketClosePosition('')
-                ref.current?.close()
+                bottomSheetRef.current?.close()
             })
     }
 
@@ -149,8 +159,15 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         setlimitClosePosition(limitClosePosition)
         setmarketClosePosition(marketClosePosition)
     }, [limitClosePosition, marketClosePosition])
+
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            setCurrentPosition(data)
+            bottomSheetRef.current?.open()
+        },
+    }))
     return (
-        <BottomCard ref={ref} snapPoints={['55%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['55%']} handleChanges={handleBottomChanges}>
             <View>
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
@@ -161,7 +178,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         }}
                         rightContent={{
                             icon: (
-                                <Pressable onPress={() => ref.current?.close()}>
+                                <Pressable onPress={() => bottomSheetRef.current?.close()}>
                                     <Icon size={22} color="--color-text" icon="&#xe63e;" />
                                 </Pressable>
                             ),
@@ -248,22 +265,30 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
                                 委托类型
                             </Text>
-                            <DropdownMenu
-                                trigger={({ ...props }) => (
-                                    <Pressable {...props}>
-                                        <View className="flex-row items-center justify-between p-[12px] bg-[--color-background-primary50] rounded-[5px] h-12">
-                                            <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
-                                                {entrustType.label}
-                                            </Text>
-                                            <Icon size={16} color="--color-text" icon="&#xe638;" />
-                                        </View>
-                                    </Pressable>
+                            <DropdownSelector
+                                renderTrigger={() => (
+                                    <View className="flex-row items-center justify-between p-[12px] bg-[--color-background-primary50] rounded-[5px] h-12">
+                                        <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
+                                            {entrustType.label}
+                                        </Text>
+                                        <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                    </View>
                                 )}
-                                placement="bottom left"
-                                className="bg-[--bg-color]"
+                                renderItem={(item) => (
+                                    <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
+                                        <Text className="text-[--color-text] text-[14px] font-[400]">
+                                            {item.label}
+                                        </Text>
+                                    </View>
+                                )}
+                                dropdownStyle={{
+                                    top: 40,
+                                    left: 0,
+                                    minWidth: 70,
+                                }}
                                 options={options}
                                 defaultSelectedKey={entrustType.key}
-                                onSelect={(key, opction) => {
+                                onSelect={(opction) => {
                                     setEntrustType(opction)
                                     // console.log('选中:', key, opction)
                                 }}

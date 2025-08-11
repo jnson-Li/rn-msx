@@ -153,7 +153,7 @@ export default function ContractPage() {
         const interval = setInterval(refreshContractList, 3000)
         return () => {
             clearInterval(interval)
-            pubSub.clear() // 清除所有订阅
+            pubSub.clear()
         }
     }, [refreshContractList, isFocused])
 

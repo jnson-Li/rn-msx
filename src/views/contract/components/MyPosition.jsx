@@ -22,13 +22,13 @@ export default function MyPosition({ stopProfitRef, closeThePositionRef, adjustM
     const handleClose = (currentPosition, modelType) => {
         pubSub.publish('updatePosition', currentPosition)
         if (modelType === 'adjustMargin') {
-            adjustMarginRef.current?.open()
+            adjustMarginRef.current?.open(currentPosition)
         }
         if (modelType === 'setStopProfit') {
-            stopProfitRef.current?.open()
+            stopProfitRef.current?.open(currentPosition)
         }
         if (modelType === 'stopLoss') {
-            closeThePositionRef.current?.open()
+            closeThePositionRef.current?.open(currentPosition)
         }
     }
 

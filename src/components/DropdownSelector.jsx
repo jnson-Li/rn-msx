@@ -190,6 +190,11 @@ const DropdownSelector = ({
             top: -dropdownPosition.top,
             left: -dropdownPosition.left,
         },
+        disabledOption: {
+            color: 'red',
+            opacity: 0.1,
+            pointerEvents: 'none',
+        },
     })
 
     return (
@@ -230,21 +235,32 @@ const DropdownSelector = ({
                             style={styles.scrollView}
                             nestedScrollEnabled
                         >
-                            {options.map((item, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    style={[
-                                        styles.option,
-                                        item.key === selectedKey && styles.selectedOption,
-                                    ]}
-                                    onPress={() => {
-                                        handleSelect(item)
-                                        toggleDropdown()
-                                    }}
-                                >
-                                    {renderItem(item)}
-                                </TouchableOpacity>
-                            ))}
+                            <View
+                                style={{
+                                    flexDirection: 'clumn',
+                                    // gap: 8,
+                                }}
+                            >
+                                {options.map((item, index) => (
+                                    <TouchableOpacity
+                                        key={index}
+                                        style={[
+                                            styles.option,
+                                            item.key === selectedKey && styles.selectedOption,
+                                            disabledKeys.includes(item.key) &&
+                                                styles.disabledOption,
+                                        ]}
+                                        onPress={() => {
+                                            if (!disabledKeys.includes(item.key)) {
+                                                handleSelect(item)
+                                                toggleDropdown()
+                                            }
+                                        }}
+                                    >
+                                        {renderItem(item)}
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
                         </ScrollView>
                     </Animated.View>
                 )}
