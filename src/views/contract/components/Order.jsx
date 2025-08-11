@@ -3,7 +3,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { use, useEffect, useMemo, useRef, useState } from 'react'
 import DropdownSelector from '@/components/DropdownSelector'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
@@ -17,6 +17,7 @@ import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
+import { truncateDecimals } from '@/utils/utils.js'
 export default function Order({
     stopProfitRef,
     closeThePositionRef,
@@ -49,39 +50,13 @@ export default function Order({
     const [userSelectMode, setUserSelectMode] = useState('amount')
     //杠杆倍数
     const handleLeargeChange = (number) => {
-        console.log('触发了！！！！！！！！！', number)
         setUserInputInfo((prev) => {
             return {
                 ...prev,
-                number: number,
+                number: number, //
             }
         })
     }
-    useEffect(() => {
-        // 计算总金额
-        const newTotalAmount = (walletBalance * (scroolValue / 100) * leverage).toFixed(2)
-        setTotalAmount(newTotalAmount)
-        // 计算数量
-        const caculateNumber = (newTotalAmount / currentContract?.price).toFixed(2)
-        console.log('newTotalAmount', newTotalAmount)
-
-        // 判断当前所处模式并执行相应操作
-        if (currencyTypeSelect.key === 'amount') {
-            setUserSelectMode('amount')
-            handleLeargeChange(newTotalAmount)
-        }
-
-        if (currencyTypeSelect.key === 'number') {
-            setUserSelectMode('number')
-            handleLeargeChange(caculateNumber)
-        }
-
-        console.log('aaaaaaaaaaaaaabs', currencyTypeSelect, scroolValue)
-    }, [scroolValue, walletBalance, leverage, currencyTypeSelect])
-
-    useEffect(() => {
-        setWalletBalance(contractPublicInfo?.balance || 0)
-    }, [contractPublicInfo?.balance])
 
     useEffect(() => {
         const newOptions = [
@@ -90,7 +65,8 @@ export default function Order({
         ]
         setOptions(newOptions)
         setCurrencyTypeSelect(newOptions[0])
-    }, [currentContract?.symbol])
+        setWalletBalance(contractPublicInfo?.balance || 0)
+    }, [currentContract?.symbol, contractPublicInfo?.balance])
 
     useEffect(() => {
         changeOrderInputInfo(userInputInfo)
@@ -109,11 +85,11 @@ export default function Order({
     }, [currentContract?.price])
 
     const calculateLiquidationPrices = () => {
-        if (!currentContract.price || !userInputInfo?.number || !currentContract?.holdMarginRate) {
+        if (!currentContract.price || !totalAmount || !currentContract?.holdMarginRate) {
             return { longPrice: '', shortPrice: '' }
         }
         const openPrice = parseFloat(currentContract.price)
-        const openValue = parseFloat(userInputInfo?.number)
+        const openValue = parseFloat(totalAmount)
         const holdMarginRate = parseFloat(currentContract?.holdMarginRate)
         // 维持保证金 = 开仓价值 * 维持保证金率
         const maintainMargin = openValue * holdMarginRate
@@ -126,7 +102,7 @@ export default function Order({
         } else {
             // 逐仓，取用户输入的保证金（和杠杆相关，和下方保证金算法一致）
             const margin = calculateActualMargin(
-                Number(userInputInfo?.number),
+                Number(totalAmount),
                 Number(leverage) || 1,
             )?.actualMargin
             totalMargin = margin ? margin : 0
@@ -168,7 +144,31 @@ export default function Order({
                 shortPrice,
             }
         })
-    }, [currentContract, contractPublicInfo?.balance, userInputInfo?.number, leverage, marginMode])
+    }, [currentContract, contractPublicInfo?.balance, totalAmount, leverage, marginMode])
+
+    const calculateBuyMode = (mode = 'auto', value) => {
+        let newTotalAmount, caculateNumber
+        const isAmountMode = currencyTypeSelect.key === 'amount'
+        if (mode === 'auto') {
+            newTotalAmount = truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
+            caculateNumber = truncateDecimals(newTotalAmount / currentContract?.price, 9)
+            setTotalAmount(truncateDecimals(newTotalAmount, 2))
+        } else {
+            newTotalAmount = value
+            caculateNumber = value
+            isAmountMode
+                ? setTotalAmount(truncateDecimals(newTotalAmount, 2))
+                : setTotalAmount(truncateDecimals(newTotalAmount * currentContract?.price, 2))
+        }
+
+        setUserSelectMode(isAmountMode ? 'amount' : 'number')
+        handleLeargeChange(isAmountMode ? newTotalAmount : caculateNumber)
+    }
+
+    useEffect(() => {
+        calculateBuyMode('auto', currencyTypeSelect?.key)
+    }, [scroolValue, walletBalance, leverage, currencyTypeSelect?.key])
+
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
@@ -197,12 +197,26 @@ export default function Order({
         return true
     }
 
+    const validatePayment = (mode) => {
+        if (mode === 'amount') {
+            return (
+                calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
+                    .originalBalance > Number(walletBalance)
+            )
+        }
+        if (mode === 'number') {
+            return (
+                (Number(userInputInfo.number) * Number(userInputInfo.price)) / Number(leverage) >
+                Number(walletBalance)
+            )
+        }
+    }
     // console.log('leverage>>>>>>>>>>>', leverage)
     return (
         <>
             <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
             {orderType === 'limit' && (
-                <VStack space="md" className="flex-row justify-between pt-3">
+                <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
                     <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
                         <Input
                             variant="outline"
@@ -229,8 +243,7 @@ export default function Order({
                     </View>
                     <TouchableOpacity
                         onPress={() => {
-                            console.log('正常打印a')
-
+                            console.log('最新价格a', currentContract?.price)
                             setUserInputInfo({
                                 ...userInputInfo,
                                 price: formatDecimalInput(currentContract?.price || '0', 2),
@@ -246,7 +259,10 @@ export default function Order({
                 </VStack>
             )}
             {orderType === 'market' && (
-                <View className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex ">
+                <View
+                    key="market-order"
+                    className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
+                >
                     <Text className="text-[--color-text-subtle] text-[14px] font-[500]">市价</Text>
                 </View>
             )}
@@ -275,14 +291,18 @@ export default function Order({
                             <InputField
                                 placeholder="数量"
                                 keyboardType="numeric"
-                                maxLength={11}
+                                // maxLength={11}
                                 value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
                                 onChangeText={(text) => {
-                                    setUserInputInfo({
-                                        ...userInputInfo,
-                                        number: formatDecimalInput(text),
-                                    })
+                                    const num = formatDecimalInput(text, 9)
+                                    console.log('num', num)
+
+                                    calculateBuyMode('manual', num)
+                                    // setUserInputInfo({
+                                    //     ...userInputInfo,
+                                    //     number: formatDecimalInput(text),
+                                    // })
                                 }}
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
@@ -314,14 +334,14 @@ export default function Order({
                             onSelect={(opction) => {
                                 setCurrencyTypeSelect(opction)
                             }}
-                            // disabledKeys={['USDT']}
                         />
                     </View>
-                    {totalAmount && (
-                        <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
-                            ${totalAmount}
-                        </Text>
-                    )}
+                    <Text
+                        className="text-[--color-text-subtle] text-[12px] font-[400]"
+                        style={[!totalAmount && { height: 0, paddingVertical: 0 }]}
+                    >
+                        {totalAmount ? `$${totalAmount}` : null}
+                    </Text>
                 </View>
             </VStack>
             <View className="w-full px-4 pt-2">
@@ -362,16 +382,18 @@ export default function Order({
                     </>
                 )} */}
                 <Button
-                    title={`${calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1).originalBalance > Number(walletBalance) ? currencyTypeSelect?.label + '余额不足' : '买入/做多'}`}
+                    title={
+                        validatePayment(currencyTypeSelect.key)
+                            ? currencyTypeSelect?.label + '余额不足'
+                            : '买入/做多'
+                    }
                     type="green"
                     isRounded
-                    isDisabled={
-                        calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
-                            .originalBalance > Number(walletBalance)
-                    }
+                    isDisabled={validatePayment(currencyTypeSelect.key)}
                     fontColor="--color-text-white"
                     onPress={() => {
-                        verifyFunc() && closeThePositionBuyRef.current?.open()
+                        verifyFunc() &&
+                            closeThePositionBuyRef.current?.open(userSelectMode, totalAmount)
                     }}
                 ></Button>
 
@@ -396,7 +418,7 @@ export default function Order({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: Number(userInputInfo?.longPrice).toFixed(2) + ' USD',
+                            value: truncateDecimals(Number(userInputInfo?.longPrice), 2) + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}
@@ -411,10 +433,13 @@ export default function Order({
                         rightContent={{
                             value:
                                 (userInputInfo?.number
-                                    ? calculateActualMargin(
-                                          Number(userInputInfo.number || 0),
-                                          Number(leverage || 1),
-                                      ).actualMargin
+                                    ? truncateDecimals(
+                                          calculateActualMargin(
+                                              Number(totalAmount || 0),
+                                              Number(leverage || 1),
+                                          ).actualMargin,
+                                          2,
+                                      )
                                     : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
@@ -423,16 +448,18 @@ export default function Order({
                     />
                 </View>
                 <Button
-                    title={`${calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1).originalBalance > Number(walletBalance) ? currencyTypeSelect?.label + '余额不足' : '卖出/做空'}`}
+                    title={
+                        validatePayment(currencyTypeSelect.key)
+                            ? currencyTypeSelect?.label + '余额不足'
+                            : '卖出/做空'
+                    }
                     type="red"
                     isRounded
-                    isDisabled={
-                        calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
-                            .originalBalance > Number(walletBalance)
-                    }
+                    isDisabled={validatePayment(currencyTypeSelect.key)}
                     fontColor="--color-text-white"
                     onPress={() => {
-                        verifyFunc() && closeThePositionSellRef.current?.open()
+                        verifyFunc() &&
+                            closeThePositionSellRef.current?.open(userSelectMode, totalAmount, 1)
                     }}
                 ></Button>
                 <View className="py-4">
@@ -456,7 +483,7 @@ export default function Order({
                             size: 'sm',
                         }}
                         rightContent={{
-                            value: Number(userInputInfo?.shortPrice).toFixed(2) + ' USD',
+                            value: truncateDecimals(Number(userInputInfo?.shortPrice), 2) + ' USD',
                             size: 'sm',
                             weight: 'bold',
                         }}
@@ -471,10 +498,13 @@ export default function Order({
                         rightContent={{
                             value:
                                 (userInputInfo?.number
-                                    ? calculateActualMargin(
-                                          Number(userInputInfo.number || 0),
-                                          Number(leverage || 1),
-                                      ).actualMargin
+                                    ? truncateDecimals(
+                                          calculateActualMargin(
+                                              Number(totalAmount || 0),
+                                              Number(leverage || 1),
+                                          ).actualMargin,
+                                          2,
+                                      )
                                     : '--') + ' USD',
                             size: 'sm',
                             weight: 'bold',
