@@ -10,6 +10,7 @@ import '@/assets/css/public.css'
 import '@/utils/i18n.js'
 import '@/utils/easUpdate.js'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
+globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 export default function App() {
     return (
         <Provider store={appStore}>

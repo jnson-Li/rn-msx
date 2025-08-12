@@ -24,6 +24,7 @@ import avatar from '@/assets/images/avatar.png'
 import * as Linking from 'expo-linking'
 import * as Google from 'expo-auth-session/providers/google'
 import * as WebBrowser from 'expo-web-browser'
+import Login from '../login'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -176,6 +177,7 @@ const HomeDrawer = () => {
 
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
+                <Login />
                 {userInfo?.id ? (
                     <VStack>
                         <HStack className="w-full bg-[--bg-color] items-center gap-2 px-4">

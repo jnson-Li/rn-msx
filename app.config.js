@@ -11,6 +11,7 @@ const getUniqueIdentifier = () => {
 
     return 'com.mystks'
 }
+console.log('ios标识符', getUniqueIdentifier())
 
 const getAppName = () => {
     if (IS_DEV) {
@@ -51,6 +52,12 @@ export default ({ config }) => {
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
+            entitlements: {
+                'aps-environment':
+                    process.env.EXPO_PUBLIC_APP_VARIANT === 'production'
+                        ? 'production'
+                        : 'development',
+            },
         },
         android: {
             ...config.android,
@@ -73,6 +80,16 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
+            '@react-native-firebase/app',
+            '@react-native-firebase/crashlytics',
+            [
+                'expo-build-properties',
+                {
+                    ios: {
+                        useFrameworks: 'static',
+                    },
+                },
+            ],
             [
                 'expo-image-picker',
                 {
@@ -98,6 +115,14 @@ export default ({ config }) => {
                     photosPermission: 'Allow mtstonks to access your photos.',
                     savePhotosPermission: 'Allow mtstonks to save photos.',
                     isAccessMediaLocationEnabled: true,
+                },
+            ],
+            [
+                'expo-notifications',
+                {
+                    color: '#ffffff',
+                    defaultChannel: 'default',
+                    enableBackgroundRemoteNotifications: true,
                 },
             ],
         ],

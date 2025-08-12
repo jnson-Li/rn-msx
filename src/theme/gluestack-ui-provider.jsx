@@ -7,7 +7,16 @@ import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast'
+import * as Notifications from 'expo-notifications'
 
+Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+    }),
+})
 export function GluestackUIProvider(props) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)

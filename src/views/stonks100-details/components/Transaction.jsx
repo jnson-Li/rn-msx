@@ -29,6 +29,7 @@ import {
     queryKycStatus,
     queryUsStocksDetail,
 } from '@/api/us-trade.js'
+import crashlytics from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
@@ -257,6 +258,7 @@ const Transaction = ({ detailInfo }) => {
             setBuyLoading(false)
             return
         }
+        crashlytics().log('买入现货美股')
         try {
             setBuyLoading(true)
             // 登录
@@ -327,6 +329,7 @@ const Transaction = ({ detailInfo }) => {
             }
         } catch (error) {
             logger.error('股票交易错误', error)
+            crashlytics().recordError(error)
         } finally {
             setBuyLoading(false)
         }

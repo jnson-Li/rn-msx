@@ -68,6 +68,7 @@
     <string>Allow mtstonks to access your photos.</string>
     <key>UIBackgroundModes</key>
     <array>
+      <string>remote-notification</string>
       <string>processing</string>
     </array>
     <key>UILaunchStoryboardName</key>
