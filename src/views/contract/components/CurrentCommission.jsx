@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useCallback, useImperativeHandle, forwardRef } from 'react'
+import React, {
+    useState,
+    useEffect,
+    useCallback,
+    useImperativeHandle,
+    forwardRef,
+    use,
+} from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
@@ -7,8 +14,9 @@ import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
+import { isEmpty } from '@/views/contract/utils/index.js'
 //当前委托
-function CurrentCommission({ loadingMoreState }, ref) {
+function CurrentCommission({ loadingMoreState, handleDataEmpty }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const toast = useToast()
@@ -29,12 +37,21 @@ function CurrentCommission({ loadingMoreState }, ref) {
         loadMore: () => {
             loadMore()
         },
+        refresh: () => {
+            return Promise.resolve(onRefresh)
+        },
     }))
 
     // 处理加载更多
     useEffect(() => {
         loadingMoreState(loadingMore)
     }, [loadingMore])
+
+    // 将data传递给父组件
+    useEffect(() => {
+        handleDataEmpty(isEmpty(currentCommissionList))
+    }, [currentCommissionList])
+
     const cancelOrder = useCallback(
         (orderId) => {
             cancelStockContractOrder({ orderId }).then(() => {

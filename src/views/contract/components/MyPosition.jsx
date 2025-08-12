@@ -10,13 +10,20 @@ import Icon from '../../../components/Icon'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'
-export default function MyPosition({ stopProfitRef, closeThePositionRef, adjustMarginRef }) {
+import { isEmpty } from '@/views/contract/utils/index.js'
+export default function MyPosition({
+    stopProfitRef,
+    closeThePositionRef,
+    adjustMarginRef,
+    handleDataEmpty,
+}) {
     const contract = useSelector((state) => state.contract)
     const [positions, setPositions] = useState(contract.contractPublicInfo?.myPositions || [])
     const { t } = useTranslation()
     const toast = useToast()
     useEffect(() => {
         setPositions(contract.contractPublicInfo?.myPositions)
+        handleDataEmpty(isEmpty(contract.contractPublicInfo?.myPositions))
     }, [contract.contractPublicInfo?.myPositions])
 
     const handleClose = (currentPosition, modelType) => {

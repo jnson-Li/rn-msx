@@ -1,4 +1,12 @@
-import React, { forwardRef, useContext, use, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+    forwardRef,
+    useContext,
+    useImperativeHandle,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
@@ -15,55 +23,62 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
-    const createBuyOrder = () => {
+    const bottomSheetRef = useRef(null)
+    const [showdata, setShowdata] = useState({
+        mode: 'amount',
+        totalAmount: 0,
+    })
+
+    const createBuyOrder = (currentmode) => {
         let params = {
-            symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
+            symbol: (contract.currentContract?.symbol || '').replace('.M-USD', ''),
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
             leverage: leverage || 1, //杠杆倍数
-            amt:
-                contract.contractOrderType === 'limit'
-                    ? calculateActualMargin(
-                          Number(contract.contractLimitOrderInfo?.number),
-                          Number(leverage) || 1,
-                      ).actualMargin
-                    : calculateActualMargin(
-                          Number(contract.contractMarketOrderInfo?.number),
-                          Number(leverage) || 1,
-                      ).actualMargin,
+
             coType: 1,
         }
+        // 限价单必传
         if (contract.contractOrderType === 'limit') {
             params = {
                 ...params,
                 price: Number(contract.contractLimitOrderInfo?.price),
             }
         }
-        if (contract.contractOrderType === 'limit') {
-            if (contract.contractLimitOrderInfo?.number < 10) {
-                toast.show({
-                    message: '最小交易量为:10USD',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                return
+        // 金额还是数量
+        if (currentmode === 'amount') {
+            params = {
+                ...params,
+                amt: calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
+                    .actualMargin,
             }
         }
-        if (contract.contractOrderType === 'market') {
-            if (contract.contractMarketOrderInfo?.number < 10) {
-                toast.show({
-                    message: '最小交易量为:10USD',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                return
+
+        if (currentmode === 'number') {
+            params = {
+                ...params,
+                vol:
+                    contract.contractOrderType === 'limit'
+                        ? Number(contract.contractLimitOrderInfo?.number)
+                        : Number(contract.contractMarketOrderInfo?.number),
             }
+        }
+
+        // 无论现价单还是市价单都需要判断最小交易量
+        if (
+            calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
+                .actualMargin < 10
+        ) {
+            toast.show({
+                message: '最小交易量为:10USD',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+            return
         }
 
         createStockContractOrder(params)
@@ -85,11 +100,20 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     offset: -80,
                 })
             })
-        ref.current?.close()
+        bottomSheetRef.current?.close()
     }
 
+    useImperativeHandle(ref, () => ({
+        open: (mode, totalAmount) => {
+            setShowdata({
+                mode,
+                totalAmount,
+            })
+            bottomSheetRef.current?.open()
+        },
+    }))
     return (
-        <BottomCard ref={ref} snapPoints={['40%']}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['40%']}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{
@@ -99,7 +123,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     }}
                     rightContent={{
                         icon: (
-                            <Pressable onPress={() => ref.current?.close()}>
+                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
                                 <Icon size={22} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
@@ -135,7 +159,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: '数量',
+                            value: showdata.mode === 'amount' ? '金额' : '数量',
                             color: 'grey',
                         }}
                         rightContent={{
@@ -156,15 +180,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         }}
                         rightContent={{
                             value:
-                                contract.contractOrderType === 'limit'
-                                    ? calculateActualMargin(
-                                          Number(contract.contractLimitOrderInfo?.number),
-                                          Number(leverage) || 1,
-                                      ).actualMargin + ' USD'
-                                    : calculateActualMargin(
-                                          Number(contract.contractMarketOrderInfo?.number),
-                                          Number(leverage) || 1,
-                                      ).actualMargin + ' USD',
+                                calculateActualMargin(
+                                    Number(showdata.totalAmount),
+                                    Number(leverage) || 1,
+                                ).actualMargin + ' USD',
                             weight: 'bold',
                         }}
                     />
@@ -176,7 +195,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     type="green"
                     isRounded
                     fontColor={'--color-text-white'}
-                    onPress={createBuyOrder}
+                    onPress={() => createBuyOrder(showdata.mode)}
                 ></Button>
             </View>
         </BottomCard>

@@ -6,7 +6,8 @@ import { useSelector } from 'react-redux'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
-function HistoryTrade({ loadingMoreState }, ref) {
+import { isEmpty } from '@/views/contract/utils/index.js'
+function HistoryTrade({ loadingMoreState, handleDataEmpty }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const {
@@ -23,11 +24,18 @@ function HistoryTrade({ loadingMoreState }, ref) {
         loadMore: () => {
             loadMore()
         },
+        refresh: () => {
+            return Promise.resolve(onRefresh)
+        },
     }))
 
     useEffect(() => {
         loadingMoreState(loadingMore)
     }, [loadingMore])
+
+    useEffect(() => {
+        handleDataEmpty(isEmpty(orderList))
+    }, [orderList])
     return (
         <View>
             {/* --color-text-down */}
