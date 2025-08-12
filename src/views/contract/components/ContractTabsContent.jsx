@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { View, Text, FlatList, ActivityIndicator } from 'react-native'
+import { View, Text, FlatList, ActivityIndicator, Image } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import TabView from '@/components/TabView'
 import MyPosition from '@/views/contract/components/MyPosition'
@@ -9,6 +9,10 @@ import ContractMoneyRate from '@/views/contract/components/ContractMoneyRate'
 import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import ContractTrading from '@/views/contract/components/ContractTrading'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
+import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 export default function ContractTabsContent({
     onPressOpen,
     stopProfitRef,
@@ -22,13 +26,16 @@ export default function ContractTabsContent({
     leverageRef,
     props,
 }) {
+    const theme = useSelector((state) => state.user.theme)
     const [loadingMore, setLoadingMore] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
+    const [showEmpty, setShowEmpty] = useState(false)
     const [currentTab, setCurrentTab] = useState(0)
     const CurrentCommissionLoadmore = useRef(null)
     const ContractHoldingHistoryLoadmore = useRef(null)
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
+    const { t } = useTranslation()
     const handleTradePress = () => {
         // console.log('交易按钮被点击')
     }
@@ -46,6 +53,50 @@ export default function ContractTabsContent({
                 break
             case 4:
                 ContractMoneyRateLoadmore.current?.loadMore()
+                break
+            default:
+                break
+        }
+    }
+
+    const handleRefresh = () => {
+        switch (currentTab) {
+            case 1:
+                CurrentCommissionLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+
+                break
+            case 2:
+                ContractHoldingHistoryLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+                break
+            case 3:
+                HistoryTradeLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+                break
+            case 4:
+                ContractMoneyRateLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
                 break
             default:
                 break
@@ -87,24 +138,44 @@ export default function ContractTabsContent({
                                 stopProfitRef={stopProfitRef}
                                 closeThePositionRef={closeThePositionRef}
                                 adjustMarginRef={adjustMarginRef}
+                                handleDataEmpty={setShowEmpty}
                             />
                             <CurrentCommission
                                 ref={CurrentCommissionLoadmore}
                                 loadingMoreState={setLoadingMore}
+                                handleDataEmpty={setShowEmpty}
                             />
                             <ContractHoldingHistory
                                 ref={ContractHoldingHistoryLoadmore}
                                 loadingMoreState={setLoadingMore}
+                                handleDataEmpty={setShowEmpty}
                             />
                             <HistoryTrade
                                 ref={HistoryTradeLoadmore}
                                 loadingMoreState={setLoadingMore}
+                                handleDataEmpty={setShowEmpty}
                             />
                             <ContractMoneyRate
                                 ref={ContractMoneyRateLoadmore}
                                 loadingMoreState={setLoadingMore}
+                                handleDataEmpty={setShowEmpty}
                             />
                         </TopTabs>
+                        {showEmpty && (
+                            <View className="flex-col items-center justify-center flex-1">
+                                <Image
+                                    source={theme == 'light' ? frameLightPic : frameDarkPic}
+                                    style={{
+                                        width: 200,
+                                        height: 200,
+                                    }}
+                                    contentFit="contain"
+                                />
+                                <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                    {t('colisting_list_text_nodata')}
+                                </Text>
+                            </View>
+                        )}
                     </View>
                 </View>
             )}
@@ -114,10 +185,7 @@ export default function ContractTabsContent({
             refreshing={refreshing}
             onEndReachedThreshold={0.3}
             onRefresh={() => {
-                setRefreshing(true)
-                setTimeout(() => {
-                    setRefreshing(false)
-                }, 1000)
+                handleRefresh()
             }}
             ListFooterComponent={
                 loadingMore ? <ActivityIndicator size="small" color="#999" /> : null

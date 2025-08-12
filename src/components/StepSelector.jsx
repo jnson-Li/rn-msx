@@ -42,7 +42,6 @@ const StepSelector = React.memo(
 
         const minStepValue = Math.min(...steps)
         const maxStepValue = Math.max(...steps)
-        // const [currentValue, setCurrentValue] = useState(value || defaultValue)
         const currentValue = useSharedValue(value || defaultValue)
         const [tooltipValue, setTooltipValue] = useState(value || defaultValue)
         const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
@@ -162,15 +161,11 @@ const StepSelector = React.memo(
             const finalValue = steps[clampedIdx]
 
             currentValue.value = finalValue
-            // tooltipOpacity.value = withTiming(1, { duration: 100 })
 
-            translateX.value = withTiming(targetX, { duration: 150, useNativeDriver: true }, () => {
-                // tooltipOpacity.value = withTiming(0)
-            })
+            translateX.value = withTiming(targetX, { duration: 150, useNativeDriver: true })
 
             // 更新值
             runOnJS(updateValue)(finalValue, true)
-            // runOnJS(triggerVibration)()
         })
 
         // 拖拽手势
@@ -205,35 +200,49 @@ const StepSelector = React.memo(
                 // 震动反馈 - 只在经过预设步骤值时震动
                 if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {
                     lastVibratedValue.value = currentVal
-                    // runOnJS(triggerVibration)()
+                    runOnJS(triggerVibration)()
                 }
             })
             .onEnd(() => {
                 'worklet'
                 if (disabled || trackWidth === 0) return
-
                 const currentX = translateX.value
-                // const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
-                // const clampedPercent = Math.min(1, Math.max(0, percent))
-                // const rangeValue = minStepValue + (maxStepValue - minStepValue) * clampedPercent
-                // const currentVal = Math.max(
-                //     minStepValue,
-                //     Math.min(maxStepValue, Math.round(rangeValue)),
-                // )
-
                 let finalValue = currentValue.value
 
-                // 根据是否等差数列决定是否吸附
+                // 只有当步长为1时才吸附到最近的步骤
                 if (isConsecutiveSteps) {
-                    // 等差数列：吸附到最近的预设步骤
-                    const closestIdx = Math.round((currentX - dotSize / 2) / stepSpacing)
-                    const clampedIdx = Math.max(0, Math.min(steps.length - 1, closestIdx))
-                    const targetX = dotSize / 2 + clampedIdx * stepSpacing
-                    finalValue = steps[clampedIdx]
+                    let closestStep = steps[0]
+                    let minDistance = Math.abs(
+                        dotSize / 2 +
+                            ((steps[0] - minStepValue) / (maxStepValue - minStepValue)) *
+                                (trackWidth - dotSize) -
+                            currentX,
+                    )
 
-                    translateX.value = withTiming(targetX, { duration: 100 })
+                    for (let i = 1; i < steps.length; i++) {
+                        const stepPos =
+                            dotSize / 2 +
+                            ((steps[i] - minStepValue) / (maxStepValue - minStepValue)) *
+                                (trackWidth - dotSize)
+                        const distance = Math.abs(stepPos - currentX)
+                        if (distance < minDistance) {
+                            minDistance = distance
+                            closestStep = steps[i]
+                        }
+                    }
+
+                    finalValue = closestStep
+                    const targetPos =
+                        dotSize / 2 +
+                        ((finalValue - minStepValue) / (maxStepValue - minStepValue)) *
+                            (trackWidth - dotSize)
+                    translateX.value = withTiming(targetPos, {
+                        duration: 100,
+                    })
+                } else {
+                    // 不吸附，保持当前位置
+                    finalValue = currentValue.value
                 }
-                // 非等差数列：不吸附，保持当前位置，使用连续值
 
                 isUserInteracting.value = false
                 tooltipOpacity.value = withTiming(0)
@@ -323,13 +332,13 @@ const StepSelector = React.memo(
 
                         {/* Step dots */}
                         <View style={styles.stepsContainer}>
-                            {steps.map((_, idx) => (
+                            {steps.map((step, idx) => (
                                 <View
                                     key={`dot-${idx}`}
                                     style={{
                                         position: 'absolute',
                                         top: 30 - dotSize / 2 + trackHeight / 2,
-                                        left: idx * stepSpacing,
+                                        left: getPositionFromValue(step) - dotSize / 2,
                                         width: dotSize,
                                         height: dotSize,
                                         borderRadius: dotSize / 2,
@@ -381,7 +390,7 @@ const StepSelector = React.memo(
                             style={[
                                 {
                                     position: 'absolute',
-                                    left: idx * stepSpacing + dotSize / 2 - 16,
+                                    left: getPositionFromValue(step) - 16,
                                     width: 38,
                                     textAlign: 'center',
                                     opacity: disabled ? 0.6 : 1,

@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
-function ContractHoldingHistory({ loadingMoreState }, ref) {
+import { isEmpty } from '@/views/contract/utils/index.js'
+function ContractHoldingHistory({ loadingMoreState, handleDataEmpty }, ref) {
     // const [positionHistory, setPositionHistory] = useState([])
     const toast = useToast()
     const { t } = useTranslation()
@@ -34,6 +35,9 @@ function ContractHoldingHistory({ loadingMoreState }, ref) {
         loadMore: () => {
             loadMore()
         },
+        refresh: () => {
+            return Promise.resolve(onRefresh)
+        },
     }))
 
     // 处理加载更多
@@ -41,6 +45,9 @@ function ContractHoldingHistory({ loadingMoreState }, ref) {
         loadingMoreState(loadingMore)
     }, [loadingMore])
 
+    useEffect(() => {
+        handleDataEmpty(isEmpty(positionHistory))
+    }, [positionHistory])
     return (
         <>
             {positionHistory.length > 0 &&

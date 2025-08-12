@@ -5,7 +5,8 @@ import { getUserFundingRateRecords } from '@/api/contract'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
-function ContractMoneyRate({ loadingMoreState }, ref) {
+import { isEmpty } from '@/views/contract/utils/index.js'
+function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     const { t } = useTranslation()
     const {
         data: moneyRate,
@@ -23,6 +24,9 @@ function ContractMoneyRate({ loadingMoreState }, ref) {
         loadMore: () => {
             loadMore()
         },
+        refresh: () => {
+            return Promise.resolve(onRefresh)
+        },
     }))
 
     // 处理加载更多
@@ -30,6 +34,9 @@ function ContractMoneyRate({ loadingMoreState }, ref) {
         loadingMoreState(loadingMore)
     }, [loadingMore])
 
+    useEffect(() => {
+        handleDataEmpty(isEmpty(moneyRate))
+    }, [moneyRate])
     return (
         <View>
             {moneyRate?.length > 0 &&
