@@ -24,6 +24,7 @@ export default function ContractTabsContent({
     switchMarginRef,
     adjustMarginRef,
     leverageRef,
+    shareDialogRef,
     props,
 }) {
     const theme = useSelector((state) => state.user.theme)
@@ -138,6 +139,7 @@ export default function ContractTabsContent({
                                 stopProfitRef={stopProfitRef}
                                 closeThePositionRef={closeThePositionRef}
                                 adjustMarginRef={adjustMarginRef}
+                                shareDialogRef={shareDialogRef}
                                 handleDataEmpty={setShowEmpty}
                             />
                             <CurrentCommission
@@ -148,6 +150,7 @@ export default function ContractTabsContent({
                             <ContractHoldingHistory
                                 ref={ContractHoldingHistoryLoadmore}
                                 loadingMoreState={setLoadingMore}
+                                shareDialogRef={shareDialogRef}
                                 handleDataEmpty={setShowEmpty}
                             />
                             <HistoryTrade

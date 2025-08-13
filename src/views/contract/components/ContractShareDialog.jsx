@@ -1,0 +1,324 @@
+import React, { useRef, forwardRef, useImperativeHandle, useState } from 'react'
+import { View, Text, Pressable, Image, TouchableOpacity } from 'react-native'
+import BottomCard from '@/components/BottomCard'
+import SettingRow from '@/components/SettingRow'
+import Icon from '@/components/Icon'
+import ViewShot from 'react-native-view-shot'
+import { useTranslation } from 'react-i18next'
+import { HStack, VStack } from '@/components/ui'
+import ShareLogo2 from '@/assets/images/share/share-logo2.png'
+import logo from '@/assets/images/logo-dark.png'
+import QRCode from 'react-native-qrcode-svg'
+import { getInviteCode } from '@/api/invite.js'
+import * as MediaLibrary from 'expo-media-library'
+import * as Linking from 'expo-linking'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { useToast } from '@/hooks/useToast.jsx'
+import { truncateDecimals } from '@/utils/utils.js'
+import { isEmpty } from '@/views/contract/utils/index.js'
+import { log } from '@react-native-firebase/crashlytics'
+import BigNumber from 'bignumber.js'
+
+const ContractShareDialog = ({}, ref) => {
+    const [currentPosition, setCurrentPosition] = useState({
+        pnl: 0,
+        rateReturn: 0,
+        markPrice: 0,
+    })
+    const [status, requestPermission] = MediaLibrary.usePermissions()
+    const [url, setUrl] = useState('')
+    const toast = useToast()
+    const bottomSheetRef = useRef(null)
+    const imageRef = useRef(null)
+    const { t } = useTranslation()
+
+    const getUsTradeCode = async () => {
+        const usTradeCode = await getInviteCode()
+
+        if (usTradeCode.extra.code == 0) {
+            const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
+            setUrl(currentUrl)
+        }
+    }
+
+    const onSaveImageAsync = async () => {
+        try {
+            const localUri = await imageRef.current.capture()
+            await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
+            if (localUri) {
+                toast.show({
+                    message: '图片已保存到相册',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }
+        } catch (e) {
+            console.error('保存分享错误', e)
+        }
+    }
+
+    const checkHandle = () => {
+        if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
+            requestPermission()
+        } else if (status?.granted) {
+            onSaveImageAsync()
+        }
+    }
+
+    const handleCopyLink = () => {
+        if (!url) return
+
+        useCopyToClipboard(url)
+    }
+
+    const handleNavigate = async (to) => {
+        try {
+            switch (to) {
+                case 'X':
+                    await Linking.openURL(
+                        `https://x.com/intent/post?text=${encodeURIComponent(url)}`,
+                    )
+                    break
+                case 'Telegram':
+                    await Linking.openURL(
+                        `https://t.me/share/url?text=MYSTONKS&url=${encodeURIComponent(url)}`,
+                    )
+                    break
+                default:
+                    break
+            }
+        } catch (error) {
+            console.error('跳转失败:', error)
+        }
+    }
+
+    const getUSContactPnl = (shareInfo) => {
+        if (
+            isEmpty(shareInfo.realPnl, true) ||
+            isEmpty(shareInfo.sellVolTotal, true) ||
+            isEmpty(shareInfo.avgPrice, true) ||
+            isEmpty(shareInfo.initMargin, true)
+        )
+            return '--'
+        const realPnl = new BigNumber(shareInfo.realPnl)
+        const sellVolTotal = new BigNumber(shareInfo.sellVolTotal)
+        const avgPrice = new BigNumber(shareInfo.avgPrice)
+        const initMargin = new BigNumber(shareInfo.initMargin)
+        if (realPnl.isNaN() || sellVolTotal.isNaN() || avgPrice.isNaN() || initMargin.isNaN())
+            return '--'
+        const margin = sellVolTotal.multipliedBy(avgPrice).multipliedBy(initMargin)
+        if (margin.isZero()) return '--'
+        const pnlRatio = realPnl.dividedBy(margin).multipliedBy(100)
+        return truncateDecimals(pnlRatio, 2)
+    }
+
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            const { pnl, rateReturn, markPrice } = data
+            let currentShareInfo = { pnl, rateReturn, markPrice, ...data }
+            if (isEmpty(pnl, true)) {
+                currentShareInfo.rateReturn = data.realPnl
+            }
+            if (isEmpty(rateReturn, true)) {
+                currentShareInfo.pnl = getUSContactPnl(data)
+            }
+            setCurrentPosition(currentShareInfo)
+            getUsTradeCode()
+            bottomSheetRef.current?.open()
+        },
+    }))
+    return (
+        <BottomCard ref={bottomSheetRef} snapPoints={['80%']}>
+            <View className="px-3 pb-4 border-b border-[--color-background-primary100]">
+                <SettingRow
+                    leftContent={{
+                        value: '分享',
+                        size: 'lg',
+                        weight: 'bold',
+                    }}
+                    rightContent={{
+                        icon: (
+                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                            </Pressable>
+                        ),
+                    }}
+                />
+            </View>
+            <View className="px-3 pt-4">
+                <ViewShot ref={imageRef} options={{ format: 'jpg', quality: 0.9 }}>
+                    <VStack className=" rounded-[12px] bg-black relative pt-5 px-4">
+                        <HStack className="items-center justify-between">
+                            <View className="flex items-center gap-[8px]">
+                                <Image
+                                    source={logo}
+                                    style={{
+                                        width: 150,
+                                        height: 23,
+                                        // backgroundColor: 'red',
+                                    }}
+                                    contentFit="contain"
+                                />
+                            </View>
+                            <Text className="text-[#fff]">
+                                {/* {addressAbbreviationOther(address, 6, 4)} */}
+                                jksjfkhvksnv k
+                            </Text>
+                        </HStack>
+                        <HStack className="items-center justify-between w-full">
+                            <View className="flex flex-col justify-center gap-4">
+                                <VStack>
+                                    <Text className="text-[18px] text-[#fff] font-[600]">
+                                        {`${currentPosition?.symbol}.M ${t('swaptrade_token_detail_label_pnl')}`}
+                                    </Text>
+                                    <Text
+                                        className={`text-[28px] font-[600] ${
+                                            Number(currentPosition?.pnl) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentPosition?.pnl) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        {`${
+                                            Number(currentPosition?.pnl) > 0
+                                                ? '+' + currentPosition?.pnl + '%'
+                                                : Number(currentPosition?.pnl) < 0
+                                                  ? '-' + Math.abs(currentPosition?.pnl) + '%'
+                                                  : currentPosition?.pnl + '%'
+                                        }`}
+                                    </Text>
+                                    <Text
+                                        className={`text-[18px] font-[600] ${
+                                            Number(currentPosition?.rateReturn) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentPosition?.rateReturn) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        {`${
+                                            Number(currentPosition?.rateReturn) > 0
+                                                ? '+$' +
+                                                  Number(currentPosition?.rateReturn).toFixed(2)
+                                                : Number(currentPosition?.rateReturn) < 0
+                                                  ? '-$' +
+                                                    Math.abs(
+                                                        Number(currentPosition?.rateReturn),
+                                                    ).toFixed(2)
+                                                  : '$' +
+                                                    Number(currentPosition?.rateReturn).toFixed(2)
+                                        }`}
+                                    </Text>
+                                </VStack>
+                                <VStack className=" gap-[12px]">
+                                    <VStack>
+                                        <Text className="text-[--color-text-subtle]">
+                                            {`${t('swaptrade_token_detail_item_balance')} `}
+                                        </Text>
+                                        <Text className="text-[#fff]">{`${currentPosition?.avgPrice}`}</Text>
+                                    </VStack>
+                                    <VStack>
+                                        {currentPosition?.entrance === 'myPosition' ? (
+                                            <>
+                                                <Text className="text-[--color-text-subtle]">
+                                                    {`${t('stonks_mark_price')} `}
+                                                </Text>
+                                                <Text className="text-[#fff]">{`$${currentPosition?.markPrice}`}</Text>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Text className="text-[--color-text-subtle]">
+                                                    {`${t('stonks_closing_price')} `}
+                                                </Text>
+                                                <Text className="text-[#fff]">{`$${currentPosition?.closePrice}`}</Text>
+                                            </>
+                                        )}
+                                    </VStack>
+                                </VStack>
+                            </View>
+
+                            <Image
+                                source={ShareLogo2}
+                                style={{
+                                    width: '60%',
+                                    height: 330,
+                                    // backgroundColor: 'red',
+                                }}
+                                contentFit="contain"
+                            />
+                        </HStack>
+                        {url != '' && (
+                            <View className="absolute p-2 bg-white rounded-md right-4 bottom-4">
+                                <QRCode
+                                    value={url}
+                                    size={80}
+                                    style={{ height: '88px', width: '88px' }}
+                                    level="M"
+                                />
+                            </View>
+                        )}
+                    </VStack>
+                </ViewShot>
+                <View className=" flex-col gap-[12px] pt-5">
+                    <Text className="text-[--color-text-subtle] text-[14px] font-[400] leading-[20px] ">
+                        {t('stonks_share_allow_click')}
+                        {currentPosition?.symbol + '.M'}
+                    </Text>
+                    <HStack className=" items-start gap-[16px] ">
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <TouchableOpacity
+                                className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
+                                onPress={() => {
+                                    checkHandle()
+                                }}
+                            >
+                                <Icon className=" text-[--color-text]" size={24} icon="&#xe64e;" />
+                            </TouchableOpacity>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                {`${t('swaptrade_share_text_save_image')}`}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <TouchableOpacity
+                                className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
+                                onPress={handleCopyLink}
+                            >
+                                <Icon className=" text-[--color-text]" size={24} icon="&#xe64d;" />
+                            </TouchableOpacity>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                {`${t('commonall_enterfield_btn_copy_link')}`}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <TouchableOpacity
+                                className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
+                                onPress={() => handleNavigate('X')}
+                            >
+                                <Icon className=" text-[--bg-color]" size={24} icon="&#xe64f;" />
+                            </TouchableOpacity>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                X
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <TouchableOpacity
+                                className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
+                                onPress={() => handleNavigate('Telegram')}
+                            >
+                                <Icon className="text-[--bg-color]" size={20} icon="&#xe650;" />
+                            </TouchableOpacity>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                Telegram
+                            </Text>
+                        </View>
+                    </HStack>
+                </View>
+            </View>
+        </BottomCard>
+    )
+}
+
+export default forwardRef(ContractShareDialog)

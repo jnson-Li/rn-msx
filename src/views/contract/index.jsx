@@ -23,6 +23,7 @@ import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRa
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
+import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
 import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
@@ -39,6 +40,7 @@ export default function ContractPage() {
     const switchMarginRef = useRef(null) //切换保证金
     const adjustMarginRef = useRef(null) //调整保证金
     const leverageRef = useRef(null) //杠杆倍数
+    const shareDialogRef = useRef(null) //分享
 
     const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
@@ -173,6 +175,7 @@ export default function ContractPage() {
                     switchMarginRef={switchMarginRef}
                     adjustMarginRef={adjustMarginRef}
                     leverageRef={leverageRef}
+                    shareDialogRef={shareDialogRef}
                     onPressOpen={() => bottomCardRef.current?.open()}
                 />
             </TouchableWithoutFeedback>
@@ -187,6 +190,7 @@ export default function ContractPage() {
             <ContractSwitchMarginDialog ref={switchMarginRef} />
             <ContractAdjustMarginDialog ref={adjustMarginRef} />
             <ContractLeverageDialog ref={leverageRef} />
+            <ContractShareDialog ref={shareDialogRef} />
         </>
     )
 }
