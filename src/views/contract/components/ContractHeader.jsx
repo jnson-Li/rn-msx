@@ -44,13 +44,19 @@ export default function ContractHeader({
         })
     }, [currentContract?.symbol])
 
+    // 初始化请求
     useEffect(() => {
         if (!isFocused) return
         refreshMoneyRate()
-        // 每三十秒刷新一下 确保时间无误
-        const interval = setInterval(refreshMoneyRate, 30000)
-        return () => clearInterval(interval)
     }, [refreshMoneyRate, isFocused])
+
+    // 监听倒计时结束
+    useEffect(() => {
+        const isZero = (value) => value === 0 || value === '0' || value === '00'
+        if (isZero(hours) && isZero(minutes) && isZero(seconds)) {
+            refreshMoneyRate()
+        }
+    }, [hours, minutes, seconds, refreshMoneyRate, moneyRate?.fundingTime])
 
     useEffect(() => {
         if (!currentContract?.symbol) return

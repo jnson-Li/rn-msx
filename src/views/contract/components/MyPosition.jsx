@@ -1,5 +1,5 @@
 import React, { use, useEffect, useState, useCallback } from 'react'
-import { View, Text, Pressable } from 'react-native'
+import { View, Text, Pressable, TouchableOpacity } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -16,6 +16,7 @@ export default function MyPosition({
     closeThePositionRef,
     adjustMarginRef,
     handleDataEmpty,
+    shareDialogRef,
 }) {
     const contract = useSelector((state) => state.contract)
     const [positions, setPositions] = useState(contract.contractPublicInfo?.myPositions || [])
@@ -79,28 +80,44 @@ export default function MyPosition({
                         key={item.id}
                         className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"
                     >
-                        <View className="flex-row items-center gap-[8px] mb-[10px]">
-                            <View
-                                className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
-                            >
-                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                                    {item.longFlag == 1
-                                        ? `${t('stonks_open_long')}`
-                                        : `${t('stonks_open_short')}`}
+                        <View className="flex-row items-center justify-between">
+                            <View className="flex-row items-center gap-[8px] mb-[10px]">
+                                <View
+                                    className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                                >
+                                    <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                        {item.longFlag == 1
+                                            ? `${t('stonks_open_long')}`
+                                            : `${t('stonks_open_short')}`}
+                                    </Text>
+                                </View>
+                                <Text className="text-[--color-text] text-[14px] font-[500] ">
+                                    {item.symbol + '.M-USD'}
+                                </Text>
+                                <Text className="text-[--color-text] text-[12px] font-[400] ">
+                                    {t('commonall_filter_dropdown_perpetual')}
+                                </Text>
+                                <Text
+                                    className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
+                                >
+                                    全仓3x
                                 </Text>
                             </View>
-                            <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                {item.symbol + '.M-USD'}
-                            </Text>
-                            <Text className="text-[--color-text] text-[12px] font-[400] ">
-                                {t('commonall_filter_dropdown_perpetual')}
-                            </Text>
-                            <Text
-                                className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
+                            <TouchableOpacity
+                                hitSlop={50}
+                                onPress={() => {
+                                    // console.log('item', item)
+
+                                    shareDialogRef.current?.open({
+                                        ...item,
+                                        entrance: 'myPosition',
+                                    })
+                                }}
                             >
-                                全仓3x
-                            </Text>
+                                <Icon size={18} color="--color-text" icon="&#xe606;" />
+                            </TouchableOpacity>
                         </View>
+
                         <SettingRow
                             leftContent={{
                                 value: t('stonks_unrealized_pnl'),

@@ -243,7 +243,7 @@ export default function Order({
                     </View>
                     <TouchableOpacity
                         onPress={() => {
-                            console.log('最新价格a', currentContract?.price)
+                            // console.log('最新价格a', currentContract?.price)
                             setUserInputInfo({
                                 ...userInputInfo,
                                 price: formatDecimalInput(currentContract?.price || '0', 2),

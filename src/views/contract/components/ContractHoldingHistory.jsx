@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useImperativeHandle, forwardRef } from 'react'
-import { View, Text, Pressable } from 'react-native'
+import { View, Text, Pressable, TouchableOpacity } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { getStockContractHistoryPositions } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -8,7 +8,8 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
-function ContractHoldingHistory({ loadingMoreState, handleDataEmpty }, ref) {
+import Icon from '@/components/Icon'
+function ContractHoldingHistory({ loadingMoreState, handleDataEmpty, shareDialogRef }, ref) {
     // const [positionHistory, setPositionHistory] = useState([])
     const toast = useToast()
     const { t } = useTranslation()
@@ -57,7 +58,7 @@ function ContractHoldingHistory({ loadingMoreState, handleDataEmpty }, ref) {
                             key={`${item.id}-${item.ctime}-${index}`}
                             className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3"
                         >
-                            <View className="flex-row justify-between">
+                            <View className="flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-[8px] mb-[10px]">
                                     <View
                                         className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
@@ -82,13 +83,26 @@ function ContractHoldingHistory({ loadingMoreState, handleDataEmpty }, ref) {
                                             : t('trade_charts_subtitle_riskreward_isoposition')}
                                     </Text>
                                 </View>
-                                <Text className="text-[--color-text-weak] text-[14px] font-[400] ">
+                                <TouchableOpacity
+                                    hitSlop={50}
+                                    onPress={() => {
+                                        // console.log('item', item)
+
+                                        shareDialogRef.current?.open({
+                                            ...item,
+                                            entrance: 'holdingHistory',
+                                        })
+                                    }}
+                                >
+                                    <Icon size={18} color="--color-text" icon="&#xe606;" />
+                                </TouchableOpacity>
+                                {/* <Text className="text-[--color-text-weak] text-[14px] font-[400] ">
                                     {item.posStatus == 1
                                         ? `${t('stonks_un_close_position')}`
                                         : item.posStatus == 3
                                           ? `${t('stonks_frozen_position')}`
                                           : `${t('stonks_has_close_position')}`}
-                                </Text>
+                                </Text> */}
                             </View>
                             <SettingRow
                                 leftContent={{
