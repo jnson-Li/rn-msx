@@ -107,11 +107,22 @@ export default function BottomTabs() {
                         name={tab.routename}
                         component={tab.component}
                         options={{
-                            title: tab.title,
                             headerShown: tab.headerShown,
-                            tabBarStyle: {
-                                // backgroundColor: '#25292e',
-                            },
+                            tabBarLabel: ({ focused, color }) => (
+                                <Text
+                                    style={{
+                                        color: focused
+                                            ? jsTheme[theme].tabBarActiveColor
+                                            : jsTheme[theme].colorTextSubtle,
+                                        textAlign: 'center',
+                                        flexWrap: 'wrap',
+                                        width: 'auto',
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {tab.title}
+                                </Text>
+                            ),
                         }}
                     />
                 ))}

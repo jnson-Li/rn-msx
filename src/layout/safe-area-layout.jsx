@@ -8,7 +8,6 @@ const SafeArealayout = ({ children, barStyle = 'auto', TopSafeArea = true }) => 
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     console.log('[ theme ] >', theme)
-    const finalBarStyle = barStyle ?? (theme ? 'light' : 'dark')
     return (
         <View
             style={[

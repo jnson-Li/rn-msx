@@ -1,31 +1,29 @@
 import axios, { AxiosRequestConfig } from 'axios'
+const CancelToken = axios.CancelToken
+const source = CancelToken.source()
 const pendingMap = new Map()
 pendingMap.clear() // 初始化清除所有请求
 
-function getPendingKey(config) {
-    let { data } = config
-    const { url, params } = config
-
-    if (typeof data === 'string') data = JSON.parse(data) // response里面返回的config.data是个字符串对象
-    return [url, JSON.stringify(params), JSON.stringify(data?.body)].join('&')
+const getPendingKey = (config) => {
+    return `${config.method}-${config.url}-${JSON.stringify({
+        params: config.params,
+        data: config.data,
+    })}`
 }
 
-function addPending(config) {
+export const addPending = async (config) => {
+    config.cancelToken = source.token
     const pendingKey = getPendingKey(config)
-    // console.log('addPending', pendingKey)
+    // console.log('addPending', config)
     // 请求存在,根据时间间隔判断取消哪次请求
     if (pendingMap.has(pendingKey)) {
         const { timestamp, cancel } = pendingMap.get(pendingKey)
-        // 上一个请求超过6秒,取消上一个请求, 否则取消这次请求
-        if (new Date().getTime() - timestamp > 1000 * 3) {
+        if (new Date().getTime() - timestamp > 1000 * 2) {
+            cancel('取消请求-上次')
             pendingMap.delete(pendingKey)
-            // console.log('取消请求-上次', config.url)
-            cancel(JSON.stringify(config))
         } else {
-            config.cancelToken = new axios.CancelToken((cancel) => {
-                // console.log('取消请求-当次', config.url)
-                cancel(JSON.stringify(config))
-            })
+            console.log('[ 请求拦截器config ] >', config)
+            source.cancel('取消请求-当前')
         }
     }
     if (!pendingMap.has(pendingKey)) {
@@ -36,16 +34,13 @@ function addPending(config) {
     }
 }
 
-function removePending(response) {
-    const pendingKey = getPendingKey(response.config)
-    // console.log(`
-    // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-    // [request] - ${response.config.url} \n
-    // [request Data] - ${response.config.data}\n
-    // [response] - ${JSON.stringify(response.data)}\n
-    // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-    // `)
-    pendingMap.delete(pendingKey)
+function removePending(config) {
+    if (!config) return // 防止 config 为 undefined
+
+    const pendingKey = getPendingKey(config)
+    if (pendingMap.has(pendingKey)) {
+        pendingMap.delete(pendingKey)
+    }
 }
 
 export const PendingQueen = { getPendingKey, addPending, removePending }

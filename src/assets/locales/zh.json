@@ -3365,7 +3365,11 @@
     "stonks_filled_quantity": "成交数量",
     "no_more_data": "没有更多了",
     "common_permission_photograph": "为了使用该功能,您必须允许 MyStonks 访问照片。您可以在设置应用程序中授予此权限。",
-
+    "picture_saved__album": "图片已保存至相册",
+    "follow_the_system": "跟随系统",
+    "daytime_mode": "日间模式",
+    "night_mode": "夜间模式",
     "trade_stonks_dividend": "分红",
+
     "toptabs_search": "搜索"
 }

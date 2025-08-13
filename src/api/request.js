@@ -1,12 +1,11 @@
 import axios from 'axios'
-// import CryptoJS from 'crypto-js'
-// import store from '@/store' // 导入 store 实例
+
 import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
-console.log('apiUrl', apiUrl)
-
+const CancelToken = axios.CancelToken
+const source = CancelToken.source()
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
@@ -28,7 +27,7 @@ service.interceptors.request.use(
             // } catch (error) {
             //     config.headers['Authorization'] = ''
             // }
-            // PendingQueen.addPending(config)
+            PendingQueen.addPending(config)
             await httpMetric.start()
         } finally {
             return config
@@ -51,8 +50,9 @@ service.interceptors.request.use(
 //响应拦截器
 service.interceptors.response.use(
     async (response) => {
-        // PendingQueen.removePending(response)
         try {
+            PendingQueen.removePending(response.config)
+
             const { httpMetric } = response.config.metadata
             const { status, data } = response
             console.log(`
@@ -95,7 +95,7 @@ service.interceptors.response.use(
         // PendingQueen.removePending(error)
         try {
             // Request failed, e.g. HTTP code 500
-
+            PendingQueen.removePending(error.config)
             const { httpMetric } = error.config.metadata
 
             // add any extra metric attributes if needed

@@ -79,7 +79,7 @@ export default function ReceiveCommon({ navigation, close }) {
     useEffect(() => {
         getAddress()
     }, [sendModule])
-    const getAddress = async () => {
+    const getAddress = () => {
         getDepositAddress()
             .then((res) => {
                 if (res.extra.code == 0) {
