@@ -125,6 +125,7 @@ export default ({ config }) => {
                     enableBackgroundRemoteNotifications: true,
                 },
             ],
+            ['./plugins/withTradingView'],
         ],
         extra: {
             eas: {
