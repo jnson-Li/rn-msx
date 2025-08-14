@@ -125,7 +125,7 @@ export default function HomePage() {
                 dispatch(setStonk100ListStore(res.data.data))
             })
             .catch((err) => {
-                console.log('Stonks100ListError', err)
+                console.error('Stonks100ListError', err)
             })
     }
     return (

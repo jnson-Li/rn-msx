@@ -88,7 +88,7 @@ const Stonks100List = ({ categoryPosition }) => {
         },
     ]
     const [tagsLabel, setTagsLabel] = useState(items[0])
-    const [tags, setTags] = useState('')
+    const [tags, setTags] = useState('ALL')
     const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)
     const pageRef = useRef(1)
@@ -108,7 +108,7 @@ const Stonks100List = ({ categoryPosition }) => {
     }, [tags, styleStatusBar, stonkFavoriteChange])
 
     console.log('[ styleStatusBar ] >', styleStatusBar)
-    // console.log('[ tags ] >', tags)
+    console.log('[ tags ] >', tags)
     // console.log('[ pageRef.current] >', pageRef.current)
     // console.log('[ 页码] >', page)
 

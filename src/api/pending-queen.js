@@ -19,11 +19,11 @@ export const addPending = async (config) => {
     if (pendingMap.has(pendingKey)) {
         const { timestamp, cancel } = pendingMap.get(pendingKey)
         if (new Date().getTime() - timestamp > 1000 * 2) {
-            cancel('取消请求-上次')
+            cancel('请求存在，重新请求')
             pendingMap.delete(pendingKey)
         } else {
-            console.log('[ 请求拦截器config ] >', config)
-            source.cancel('取消请求-当前')
+            console.warn('[ 取消请求 ] >', config.url)
+            source.cancel('请求重复，已取消')
         }
     }
     if (!pendingMap.has(pendingKey)) {

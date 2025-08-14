@@ -4,8 +4,6 @@ import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
-const CancelToken = axios.CancelToken
-const source = CancelToken.source()
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
