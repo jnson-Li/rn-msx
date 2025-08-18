@@ -18,13 +18,28 @@ import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract.js'
+import { useSelector } from 'react-redux'
 const ContractStopProfitDialog = forwardRef((props, ref) => {
+    const allPositions = useSelector(
+        (state) => state.contract.contractPublicInfo?.myPositions || [],
+    )
+    const [positionId, setPositionId] = useState(null)
     const [currentPosition, setCurrentPosition] = useState({})
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格
     const [stopLossNumber, setStopLossNumber] = useState('') // 止损价格
     const bottomSheetRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
+    useEffect(() => {
+        if (positionId) {
+            // 实时获取最新数据 markPrice
+            const positionData = allPositions.find((pos) => pos.id === positionId)
+            setCurrentPosition((prevPosition) => ({
+                ...prevPosition,
+                markPrice: positionData?.markPrice,
+            }))
+        }
+    }, [positionId, allPositions])
 
     // 止盈价格计算
     const handleStopProfitNumber = useCallback(
@@ -158,7 +173,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
     useImperativeHandle(ref, () => ({
         open: (data) => {
+            setPositionId(data.id) //
             setCurrentPosition(data)
+            console.log('aaaaaaaaaaa', data)
+
             bottomSheetRef.current?.open()
         },
     }))
@@ -201,7 +219,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     <Text
                         className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] leading-[20px] `}
                     >
-                        全仓3x
+                        {currentPosition.marginMode === 1 ? '全仓' : '逐仓'}
+                        {currentPosition.leverage + 'X'}
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px] border-b border-[--color-background-primary100] pb-[20px]">

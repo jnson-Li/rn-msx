@@ -75,8 +75,11 @@ function HistoryTrade({ loadingMoreState, handleDataEmpty }, ref) {
                                 <Text className="text-[--color-text] text-[12px] font-[400] ">
                                     {t('trade_pricelist_subtab_perpetual')}
                                 </Text>
-                                <Text className="text-[--color-text-up] text-[14px] font-[500] ">
-                                    全仓3x
+                                <Text
+                                    className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] `}
+                                >
+                                    {item.marginMode === 1 ? '全仓' : '逐仓'}
+                                    {item.leverage + 'X'}
                                 </Text>
                             </View>
                             <SettingRow

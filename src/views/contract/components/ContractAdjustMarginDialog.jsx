@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useSelector } from 'react-redux'
 import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
+import { useTranslation } from 'react-i18next'
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const adjustOpctions = [
@@ -30,6 +31,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [contractDetail, setContractDetail] = useState({})
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
+    const { t } = useTranslation()
     const toast = useToast()
     // 计算最大可调整保证金金额
     const getMaxAdjustableMargin = () => {

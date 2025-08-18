@@ -22,7 +22,10 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 const ContractPositionDialog = forwardRef((props, ref) => {
-    const contract = useSelector((state) => state.contract)
+    const allPositions = useSelector(
+        (state) => state.contract.contractPublicInfo?.myPositions || [],
+    )
+    const [positionId, setPositionId] = useState(null)
     const options = [
         { key: 'limitPrice', label: '限价' },
         { key: 'marketPrice', label: '市价' },
@@ -44,6 +47,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     //         setCurrentPosition(data)
     //     })
     // }, [])
+
+    useEffect(() => {
+        if (positionId) {
+            // 实时获取最新数据 rateReturn
+            const positionData = allPositions.find((pos) => pos.id === positionId)
+            setCurrentPosition((prevPosition) => ({
+                ...prevPosition,
+                rateReturn: positionData?.rateReturn,
+            }))
+        }
+    }, [positionId, allPositions])
 
     const calculateExpectedPnl = useMemo(() => {
         // 1. 检查必填字段
@@ -162,7 +176,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
 
     useImperativeHandle(ref, () => ({
         open: (data) => {
+            setPositionId(data.id)
             setCurrentPosition(data)
+            // console.log('aaaaaaaaaaa', id)
             bottomSheetRef.current?.open()
         },
     }))
@@ -207,7 +223,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             <Text
                                 className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] leading-[20px] `}
                             >
-                                全仓3x
+                                {currentPosition.marginMode === 1 ? '全仓' : '逐仓'}
+                                {currentPosition.leverage + 'X'}
                             </Text>
                         </View>
                         <Text
@@ -304,7 +321,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         <VStack className="flex-row items-center">
                             <Icon size={14} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
-                                {currentPosition.nowVolTotal} 最大
+                                {currentPosition.nowAmtTotal} 最大
                             </Text>
                         </VStack>
                     </HStack>
@@ -347,9 +364,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             onPress={() => {
                                 setlimitClosePosition({
                                     ...limitClosePosition,
-                                    closeQuantity: currentPosition.nowVolTotal,
+                                    closeQuantity: currentPosition.nowAmtTotal,
                                 })
-                                setmarketClosePosition(currentPosition.nowVolTotal)
+                                setmarketClosePosition(currentPosition.nowAmtTotal)
                             }}
                         >
                             <Text className="text-[#4A99E9] text-[14px] font-[400]">全部</Text>
