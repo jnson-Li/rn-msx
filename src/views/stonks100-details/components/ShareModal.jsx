@@ -18,6 +18,7 @@ import { Button, ButtonText } from '@/components/ui/button'
 import * as Sharing from 'expo-sharing'
 import { AlertContext } from '@/layout/AlertContext'
 import useCopyText from '@/hooks/useCopyText'
+import crashlytics from '@react-native-firebase/crashlytics'
 
 import {
     Modal,
@@ -30,7 +31,6 @@ import {
 } from '@/components/ui/modal'
 
 const ShareModal = ({ route }) => {
-    // const { shareInfo, close } = props
     const [status, requestPermission] = MediaLibrary.usePermissions()
     const { showAlert } = useContext(AlertContext)
     const { copyToClipboard } = useCopyText()
@@ -52,6 +52,7 @@ const ShareModal = ({ route }) => {
             await Sharing.shareAsync(url)
         } else {
             console.error('Sharing is not available on this platform.')
+            crashlytics().recordError('Sharing is not available on this platform.')
         }
     }
 
@@ -66,21 +67,28 @@ const ShareModal = ({ route }) => {
     }
 
     const onSaveImageAsync = async () => {
+        crashlytics().log('下载分享二维码')
         try {
             const localUri = await imageRef.current.capture()
             await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
             if (localUri) {
-                showAlert('图片已保存到相册')
+                showAlert(t('picture_saved__album'))
             }
         } catch (e) {
             console.error('保存分享错误', e)
+            crashlytics().recordError(error)
         }
     }
     const getUsTradeCode = async () => {
-        const usTradeCode = await getInviteCode()
-        if (usTradeCode.extra.code == 0) {
-            const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
-            setUrl(currentUrl)
+        crashlytics().log('获取分享二维码')
+        try {
+            const usTradeCode = await getInviteCode()
+            if (usTradeCode.extra.code == 0) {
+                const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
+                setUrl(currentUrl)
+            }
+        } catch (error) {
+            crashlytics().recordError(error)
         }
     }
 

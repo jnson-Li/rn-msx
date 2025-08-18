@@ -3366,5 +3366,10 @@
     "no_more_data": "これ以上ありません",
     "common_permission_photograph": "この機能を利用するためには、MyStonksが写真にアクセスできるようにする必要があります。設定アプリでこの権限を付与することができます。",
     "trade_stonks_dividend": "配当",
+    "picture_saved__album": "写真はアルバムに保存しました",
+    "follow_the_system": "追従システム",
+    "daytime_mode": "昼間モードです",
+    "night_mode": "ナイトモード",
+    "theme_mode": "テーマモード",
     "toptabs_search": "検索"
 }

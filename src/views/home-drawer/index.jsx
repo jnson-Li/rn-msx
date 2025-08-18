@@ -247,17 +247,20 @@ const HomeDrawer = () => {
                             {languageTitleText}
                         </Text>
                     </TouchableOpacity>
-                    <View className="flex-row items-center justify-between mt-8">
-                        <Text className="text-[--color-text] font-medium text-lg">深色模式</Text>
-                        <TouchableSwitch
+                    <TouchableOpacity
+                        onPress={() => navigation.navigate('ChangeTopic')}
+                        className="flex-row items-center justify-between mt-8"
+                    >
+                        <Text className="text-[--color-text] font-medium text-lg">主题模式</Text>
+                        {/* <TouchableSwitch
                             containerWidth={50}
                             containerHeight={24}
                             toggleSize={22}
                             travelDistance={27}
                             isChecked={themeType}
                             onToggle={onSwitchChange}
-                        ></TouchableSwitch>
-                    </View>
+                        ></TouchableSwitch> */}
+                    </TouchableOpacity>
                 </View>
                 <BottomCard ref={bottomCardRef} snapPoints={['50%']}>
                     <HStack className="justify-between w-full px-4">

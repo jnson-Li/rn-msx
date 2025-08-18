@@ -7,6 +7,7 @@ const userSlice = createSlice({
         chainId: '501',
         theme: 'light',
         language: 'zh',
+        followTheSystem: 'auto',
     },
     reducers: {
         setSecretToken: (state, action) => {
@@ -15,6 +16,9 @@ const userSlice = createSlice({
         },
         setTheme(state, action) {
             state.theme = action.payload
+        },
+        setFollowTheSystem(state, action) {
+            state.followTheSystem = action.payload
         },
         setLanguage(state, action) {
             state.language = action.payload
@@ -29,5 +33,6 @@ const userSlice = createSlice({
     },
 })
 
-export const { clearUser, setTheme, setLanguage, setChainId } = userSlice.actions
+export const { clearUser, setTheme, setLanguage, setChainId, setFollowTheSystem } =
+    userSlice.actions
 export default userSlice.reducer

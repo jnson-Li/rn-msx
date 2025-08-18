@@ -11,7 +11,7 @@ const Login = () => {
     return (
         <VStack className="w-full">
             <PhoneSignIn />
-            <AppleSignIn />
+            {/* <AppleSignIn /> */}
         </VStack>
     )
 }

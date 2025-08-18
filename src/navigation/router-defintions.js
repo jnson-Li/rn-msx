@@ -10,6 +10,7 @@ import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import NotificationsModel from '@/views/notifications'
+import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
 
 const Other = () => {
     return (
@@ -49,6 +50,8 @@ export const publicRoutes = [
         component: HomeDrawer,
         headerShown: false,
         presentation: 'card',
+        title: 'trade_settings_icon_text_setting',
+        type: 't',
     },
     {
         routeName: 'Stonks100Details',
@@ -72,9 +75,17 @@ export const publicRoutes = [
         title: 'HistoryPop',
     },
     {
+        routeName: 'ChangeTopic',
+        component: ChangeTopic,
+        headerShown: true,
+        presentation: 'card',
+        title: 'theme_mode',
+        type: 't',
+    },
+    {
         routeName: 'NotificationsModel',
         component: NotificationsModel,
-        headerShown: false,
+        headerShown: true,
         presentation: 'card',
         title: '通知',
     },

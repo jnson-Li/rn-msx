@@ -97,31 +97,12 @@ export default function HomePage() {
         // })
     }, [isFocused, stonkTransactionChanges])
 
-    useEffect(() => {
-        getAddress()
-    }, [receiveModule])
-    const getAddress = async () => {
-        try {
-            const res = await getDepositAddress()
-            if (res.extra.code == 0) {
-                setAddressConfigInfo({
-                    evm_address: res.data.evm_address,
-                    sol_address: res.data.sol_address,
-                })
-            } else {
-                // showAlert(res.extra.msg, { type: 'error' })
-            }
-        } catch (error) {
-            console.error('获取地址失败，请稍后重试', error)
-        }
-    }
-
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
             symbol: '',
             userId: 1,
         })
-        console.log('[ 我的持仓首页 ] >', res.data)
+        // console.log('[ 我的持仓首页 ] >', res.data)
         if (res.extra.code == 0) {
             dispatch(
                 setCurrentAmount({
@@ -144,7 +125,7 @@ export default function HomePage() {
                 dispatch(setStonk100ListStore(res.data.data))
             })
             .catch((err) => {
-                console.log('Stonks100ListError', err)
+                console.error('Stonks100ListError', err)
             })
     }
     return (

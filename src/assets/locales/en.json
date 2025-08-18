@@ -3367,5 +3367,10 @@
     "common_permission_photograph": "In order to use the feature, you must give permission for MyStonks to access the photograph. You can grant this permission in the Settings app.",
 
     "trade_stonks_dividend": "Dividends",
-    "toptabs_search": "搜索"
+    "picture_saved__album": "The picture has been saved to the album.",
+    "follow_the_system": "follow the system",
+    "daytime_mode": "daytime mode",
+    "night_mode": "night mode",
+    "theme_mode": "Theme Mode",
+    "toptabs_search": "Search"
 }

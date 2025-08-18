@@ -3,7 +3,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { use, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import DropdownSelector from '@/components/DropdownSelector'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
@@ -48,13 +48,13 @@ export default function Order({
     const [scroolValue, setScroolValue] = useState(0)
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
+
+    const inputValue = useRef(null)
     //杠杆倍数
     const handleLeargeChange = (number) => {
-        setUserInputInfo((prev) => {
-            return {
-                ...prev,
-                number: number, //
-            }
+        setUserInputInfo({
+            ...userInputInfo,
+            number: number, //
         })
     }
 
@@ -146,14 +146,18 @@ export default function Order({
         })
     }, [currentContract, contractPublicInfo?.balance, totalAmount, leverage, marginMode])
 
-    const calculateBuyMode = (mode = 'auto', value) => {
+    const calculateBuyMode = (mode = 'auto', value, isScroolValueChange) => {
         let newTotalAmount, caculateNumber
         const isAmountMode = currencyTypeSelect.key === 'amount'
         if (mode === 'auto') {
-            newTotalAmount = truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
+            // 自动计算 判断当前是用户输入还是滑动
+            newTotalAmount = isScroolValueChange
+                ? truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
+                : truncateDecimals(totalAmount, 2)
             caculateNumber = truncateDecimals(newTotalAmount / currentContract?.price, 9)
             setTotalAmount(truncateDecimals(newTotalAmount, 2))
         } else {
+            // 切换币种 手动输入的时候计算
             newTotalAmount = value
             caculateNumber = value
             isAmountMode
@@ -166,8 +170,12 @@ export default function Order({
     }
 
     useEffect(() => {
-        calculateBuyMode('auto', currencyTypeSelect?.key)
-    }, [scroolValue, walletBalance, leverage, currencyTypeSelect?.key])
+        calculateBuyMode('auto', 0, false)
+    }, [leverage, walletBalance, currencyTypeSelect?.key])
+
+    useEffect(() => {
+        calculateBuyMode('auto', 0, true)
+    }, [scroolValue])
 
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
@@ -296,13 +304,8 @@ export default function Order({
                                 placeholderTextColor="#afafaf"
                                 onChangeText={(text) => {
                                     const num = formatDecimalInput(text, 9)
-                                    console.log('num', num)
-
-                                    calculateBuyMode('manual', num)
-                                    // setUserInputInfo({
-                                    //     ...userInputInfo,
-                                    //     number: formatDecimalInput(text),
-                                    // })
+                                    inputValue.current = num
+                                    calculateBuyMode('manual', num, false)
                                 }}
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />

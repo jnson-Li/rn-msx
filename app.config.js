@@ -37,6 +37,7 @@ export default ({ config }) => {
         icon: './assets/iconbg.png',
         name: getAppName(),
         installer: 'yarn',
+        scheme: 'mystonks',
         ios: {
             ...config.ios,
             splash: {
@@ -93,8 +94,8 @@ export default ({ config }) => {
             [
                 'expo-image-picker',
                 {
-                    photosPermission: 'Allow mtstonks to access your photos.',
-                    cameraPermission: '允许访问相机以拍摄照片',
+                    photosPermission: 'Allow MyStonks to access your photos.',
+                    cameraPermission: 'Allow MyStonks to use the camera to take photos.',
                 },
             ],
             [
@@ -106,14 +107,14 @@ export default ({ config }) => {
             [
                 'expo-local-authentication',
                 {
-                    faceIDPermission: 'Allow mystonks to use Face ID.',
+                    faceIDPermission: 'Allow MyStonks to use Face ID.',
                 },
             ],
             [
                 'expo-media-library',
                 {
-                    photosPermission: 'Allow mtstonks to access your photos.',
-                    savePhotosPermission: 'Allow mtstonks to save photos.',
+                    photosPermission: 'Allow MyStonks to access your photos.',
+                    savePhotosPermission: 'Allow MyStonks to save photos.',
                     isAccessMediaLocationEnabled: true,
                 },
             ],

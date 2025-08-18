@@ -443,8 +443,8 @@ export default function SendModule({ isFocused, navigation, close }) {
                         )}
                 </VStack>
                 {networkTransactionFee > 0 ? (
-                    <View className="flex-row justify-between items-center text-[--color-text-subtle] text-[12px] mt-[14px]">
-                        <VStack className=" gap-[5px] w-5/12">
+                    <VStack className="mt-[14px]">
+                        <HStack className="items-center justify-between">
                             <Text className="text-[--color-text]">
                                 {t('stonks_transaction_estimated_amount')}:
                             </Text>
@@ -459,14 +459,16 @@ export default function SendModule({ isFocused, navigation, close }) {
                                     : '0'}{' '}
                                 USDT
                             </Text>
-                        </VStack>
-                        <Text className="flex-row gap-[5px]">
-                            {t('commonall_column_tab_network_fee')}
+                        </HStack>
+                        <HStack className="items-center justify-between mt-4">
+                            <Text className="flex-row gap-[5px]">
+                                {t('commonall_column_tab_network_fee')}
+                            </Text>
                             <Text className="text-[--color-text]">
                                 {networkTransactionFee} USDT
                             </Text>
-                        </Text>
-                    </View>
+                        </HStack>
+                    </VStack>
                 ) : (
                     ''
                 )}

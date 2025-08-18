@@ -6,18 +6,11 @@ import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSelector, useDispatch } from 'react-redux'
 import { navigationRef } from './navigation'
-import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-} from 'react-native'
-
+import { Text, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
+    const { t, i18n } = useTranslation()
     const themeApp = useSelector((state) => state.user.theme)
 
     const isDark = themeApp === 'dark'
@@ -52,9 +45,12 @@ export default function RootRouter() {
                                     headerShown: router.headerShown,
                                     headerLargeTitle: router.headerLargeTitle,
                                     headerBackTitle: '',
-                                    headerBackTitleVisible: false,
-                                    // headerTransparent: true,
-                                    title: router.title,
+                                    headerBackButtonDisplayMode: 'minimal',
+                                    headerTransparent: false,
+                                    title: router?.type == 't' ? t(router.title) : router.title,
+                                    headerStyle: {
+                                        backgroundColor: themeVars.bgColor,
+                                    },
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft,
                                     headerTitleAlign: 'center',
