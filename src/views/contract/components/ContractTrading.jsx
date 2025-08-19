@@ -5,6 +5,7 @@ import ButtonTabs from '@/components/ButtonTabs'
 import { VStack } from '@/components/ui'
 import LimitOrder from '@/views/contract/components/LimitOrder'
 import MarketOrder from '@/views/contract/components/MarketOrder'
+import { useTranslation } from 'react-i18next'
 export default function ContractTrading({
     stopProfitRef,
     closeThePositionRef,
@@ -14,6 +15,7 @@ export default function ContractTrading({
 }) {
     const [tabIndex, setTabIndex] = useState(0)
     const [buyAndSell, setBuyAndSell] = useState(0) // 0 买入 1 卖出
+    const { t } = useTranslation()
     // console.log('stopProfitRefsss', stopProfitRef)
 
     return (
@@ -28,7 +30,10 @@ export default function ContractTrading({
             /> */}
 
             <TopTabs
-                tabs={['限价', '市价']}
+                tabs={[
+                    t('ok_component_okline_onchart_limit'),
+                    t('swaptrade_modal_dialog_option_market'),
+                ]}
                 topTabsText="text-[16px]"
                 border="partial"
                 initial={tabIndex}

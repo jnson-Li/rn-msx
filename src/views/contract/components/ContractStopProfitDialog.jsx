@@ -187,7 +187,9 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 <View className="pb-[20px]">
                     <SettingRow
                         leftContent={{
-                            value: '止盈止损',
+                            value:
+                                t('trade_stop_order_chart_tp_sl_quick_add_tp') +
+                                t('trade_stop_order_chart_tp_sl_quick_add_sl'),
                             size: 'lg',
                             weight: 'bold',
                         }}
@@ -219,14 +221,16 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     <Text
                         className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] leading-[20px] `}
                     >
-                        {currentPosition.marginMode === 1 ? '全仓' : '逐仓'}
+                        {currentPosition.marginMode === 1
+                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                            : t('trade_charts_subtitle_riskreward_isoposition')}
                         {currentPosition.leverage + 'X'}
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px] border-b border-[--color-background-primary100] pb-[20px]">
                     <SettingRow
                         leftContent={{
-                            value: '开仓价格 (USD)',
+                            value: t('stonks_opening_prices') + ' (USD)',
                             color: 'grey',
                         }}
                         rightContent={{
@@ -236,7 +240,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: '市价 (USD)',
+                            value: t('swaptrade_modal_dialog_option_market') + ' (USD)',
                             color: 'grey',
                         }}
                         rightContent={{
@@ -256,7 +260,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                         >
                             <InputField
-                                placeholder="止盈触发价格"
+                                placeholder={
+                                    t('trade_charts_subtitle_riskreward_crossposition') +
+                                    t('ok_component_okline_onchart_tooltip_trigger_price')
+                                }
                                 keyboardType="numeric"
                                 maxLength={11}
                                 value={stopProfitNumber}
@@ -269,14 +276,14 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     </View>
 
                     <Text className="text-[--color-text-subtle] text-[12px] font-[400] mt-[8px] ">
-                        当价格达到
+                        {t('stonks_price_reaches')}
                         <Text
                             className={`${stopProfitNumber ? 'text-[--color-text] text-[12px] font-[500]' : ''} `}
                         >
                             {' '}
-                            {stopProfitNumber ? stopProfitNumber : '--时'}
+                            {stopProfitNumber ? stopProfitNumber : '--'}
                         </Text>
-                        ，将触发市价止盈委托平仓当前仓位，预期盈亏
+                        {t('stonks_take_profit_text')}
                         <Text
                             className={`text-[${handleStopProfitNumber(currentPosition) > 0 ? '--color-text-up' : stopProfitNumber == '' ? '--color-text-subtle' : '--color-text-down'}] text-[12px] font-[500]`}
                         >
@@ -294,7 +301,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                         >
                             <InputField
-                                placeholder="止损触发价格"
+                                placeholder={
+                                    t('trade_charts_subtitle_riskreward_isoposition') +
+                                    t('ok_component_okline_onchart_tooltip_trigger_price')
+                                }
                                 keyboardType="numeric"
                                 maxLength={11}
                                 value={stopLossNumber}
@@ -307,14 +317,14 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     </View>
 
                     <Text className="text-[--color-text-subtle] text-[12px] font-[400] mt-[8px] ">
-                        当价格达到
+                        {t('stonks_price_reaches')}
                         <Text
                             className={`${stopLossNumber ? 'text-[--color-text] text-[12px] font-[500]' : ''} `}
                         >
                             {' '}
-                            {stopLossNumber ? stopLossNumber : '--时'}
+                            {stopLossNumber ? stopLossNumber : '--'}
                         </Text>
-                        ，将触发市价止损委托平仓当前仓位，预期盈亏
+                        {t('stonks_stop_loss_text')}
                         <Text
                             className={`text-[${handleStopLossNumber(currentPosition) > 0 ? '--color-text-up' : stopLossNumber == '' ? '--color-text-subtle' : '--color-text-down'}] text-[12px] font-[500]`}
                         >
@@ -324,7 +334,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 </View>
                 <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                     <Button
-                        title="确认"
+                        title={t('commonall_filter_btn_apply')}
                         type={stopProfitNumber || stopLossNumber ? 'black' : 'disable'}
                         isDisabled={!stopProfitNumber && !stopLossNumber} // 禁用
                         isRounded

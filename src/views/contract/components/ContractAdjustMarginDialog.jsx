@@ -21,9 +21,10 @@ import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { useTranslation } from 'react-i18next'
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
+    const { t } = useTranslation()
     const adjustOpctions = [
-        { label: '增加', key: 'addMargin' },
-        { label: '减少', key: 'reduceMargin' },
+        { label: t('swaptrade_token_detail_list_textarea_add'), key: 'addMargin' },
+        { label: t('swaptrade_token_detail_list_textarea_reduce'), key: 'reduceMargin' },
     ]
     const [changeSelected, setChangeSelected] = useState(adjustOpctions[0])
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
@@ -31,7 +32,6 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [contractDetail, setContractDetail] = useState({})
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
-    const { t } = useTranslation()
     const toast = useToast()
     // 计算最大可调整保证金金额
     const getMaxAdjustableMargin = () => {
@@ -166,7 +166,12 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         addMarginToIsolatedPosition(params)
             .then((res) => {
                 toast.show({
-                    message: '成功' + changeSelected.label + '保证金' + marginNumber + 'USD',
+                    message:
+                        t('a11y_web_icon_success_universal_default') +
+                        changeSelected.label +
+                        t('stonks_margin') +
+                        marginNumber +
+                        'USD',
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -176,7 +181,12 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             })
             .catch((err) => {
                 toast.show({
-                    message: '失败' + changeSelected.label + '保证金' + marginNumber + 'USD',
+                    message:
+                        t('commonall_resultpage_tag_failed') +
+                        changeSelected.label +
+                        t('stonks_margin') +
+                        marginNumber +
+                        'USD',
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -196,7 +206,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             <View className="px-3">
                 <SettingRow
                     leftContent={{
-                        value: '调整保证金',
+                        value: t('stonks_adjust_margin'),
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -211,7 +221,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             </View>
             <View className="px-3 mt-[20px] ">
                 <Text className="text-[--color-text-subtle] text-[14px] font-[400] mb-[9px]">
-                    数量(USDT)
+                    {t('swaptrade_input_placeholder_label_total')}(USDT)
                 </Text>
                 <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between">
                     <DropdownSelector
@@ -235,7 +245,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         dropdownStyle={{
                             top: 25,
                             left: -5,
-                            minWidth: 70,
+                            minWidth: 100,
                         }}
                         options={adjustOpctions}
                         disabledKeys={[
@@ -259,7 +269,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         className="w-full border-0 h-[20px] ml-[5px] flex-1"
                     >
                         <InputField
-                            placeholder="输入数量"
+                            placeholder="0"
                             keyboardType="numeric"
                             maxLength={11}
                             value={marginNumber}
@@ -281,13 +291,15 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             handleAllBtn()
                         }}
                     >
-                        <Text className="text-[#4A99E9] text-[14px] font-[400]">全部</Text>
+                        <Text className="text-[#4A99E9] text-[14px] font-[400]">
+                            {t('commonall_column_tab_all')}
+                        </Text>
                     </TouchableOpacity>
                 </View>
                 <View className="mt-[20px]">
                     <SettingRow
                         leftContent={{
-                            value: '当前仓位保证金',
+                            value: t('stonks_current_position_margin'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -300,7 +312,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: '最大' + changeSelected.label,
+                            value: t('commonall_enterfield_btn_max') + changeSelected.label,
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -313,7 +325,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: '调整后参考强平价格',
+                            value: t('stonks_est_liq_price_after_adjustment'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -327,7 +339,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 </View>
                 <View className="px-3  pt-[20px] ">
                     <Button
-                        title="确认"
+                        title={t('commonall_filter_btn_apply')}
                         type={marginNumber ? 'black' : 'disable'}
                         isDisabled={!marginNumber} // 禁用
                         isRounded

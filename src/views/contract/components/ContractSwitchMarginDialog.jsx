@@ -8,11 +8,13 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserMargin } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useTranslation } from 'react-i18next'
 const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const dispatch = useDispatch()
     const toast = useToast()
+    const { t } = useTranslation()
     const [activeMarginMode, setActiveMarginMode] = useState(contractUserConfig?.marginMode || 1)
     const handleCurrentMarginMode = (mode) => {
         setActiveMarginMode(mode)
@@ -27,7 +29,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
             .then((res) => {
                 if (res.extra.code === 0) {
                     toast.show({
-                        message: '修改保证金模式成功',
+                        message: t('stonks_margin_mode_changed_successfully'),
                         type: 'success',
                         duration: 2000,
                         position: 'top',
@@ -67,7 +69,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
             <View className="flex-col gap-[12px] px-3 mb-[12px]">
                 <SettingRow
                     leftContent={{
-                        value: '调整保证金模式',
+                        value: t('stonks_adjust_margin_mode'),
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -83,7 +85,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     <Text className="text-[14px] font-[600] text-[--color-text]">AAPLE.DUSD</Text>
                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
                         <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
-                            永续
+                            {t('trade_pricelist_subtab_perpetual')}
                         </Text>
                     </View>
                 </View>
@@ -93,7 +95,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         className={`flex-1 px-3 py-2 rounded-[8px] border ${activeMarginMode === 1 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
                     >
                         <Text className="text-[14px] font-[500] text-[--color-text] text-center">
-                            全仓
+                            {t('trade_charts_subtitle_riskreward_crossposition')}
                         </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -101,28 +103,26 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         className={`flex-1 px-3 py-2 rounded-[8px] border ${activeMarginMode === 2 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
                     >
                         <Text className="text-[14px] font-[500] text-[--color-text] text-center">
-                            逐仓
+                            {t('trade_charts_subtitle_riskreward_isoposition')}
                         </Text>
                     </TouchableOpacity>
                 </View>
 
                 <View className="flex-col  gap-[12px] ">
                     <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
-                        * 调整保证金模式仅对当前合约生效
+                        * {t('stonks_adjusting_margin_applies_current_contract')}
                     </Text>
                     <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
-                        * 全仓保证金模式:
-                        保证金资产相同的全仓仓位共享该资产的全仓保证金。在强平事件中，交易者可能会损失全部该保证金和该保证金资产下的所有全仓仓位。
+                        * {t('stonks_cross_margin_mode')}
                     </Text>
                     <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
-                        *
-                        逐仓保证金模式:一定数量保证金被分配到仓位上。如果仓位保证金亏损到低于维持保证金的水平，仓位将被强平。在逐仓模式下，您可以为这个仓位添加和减少保证金。
+                        * {t('stonks_isolated_margin_mode')}
                     </Text>
                 </View>
             </View>
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
-                    title="确认"
+                    title={t('commonall_filter_btn_apply')}
                     type="black"
                     isRounded
                     fontColor={'--bg-color'}

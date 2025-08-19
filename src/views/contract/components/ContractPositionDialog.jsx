@@ -22,13 +22,14 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 const ContractPositionDialog = forwardRef((props, ref) => {
+    const { t } = useTranslation()
     const allPositions = useSelector(
         (state) => state.contract.contractPublicInfo?.myPositions || [],
     )
     const [positionId, setPositionId] = useState(null)
     const options = [
-        { key: 'limitPrice', label: '限价' },
-        { key: 'marketPrice', label: '市价' },
+        { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
+        { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
     ]
     // 委托类型
     const [entrustType, setEntrustType] = useState(options[0])
@@ -39,7 +40,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const [marketClosePosition, setmarketClosePosition] = useState('')
     const [currentPosition, setCurrentPosition] = useState({})
     const bottomSheetRef = useRef(null)
-    const { t } = useTranslation()
+
     const toast = useToast()
 
     // useEffect(() => {
@@ -188,7 +189,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
-                            value: '平仓',
+                            value: t('trade_stop_order_chart_tp_sl_hover_close'),
                             size: 'lg',
                             weight: 'bold',
                         }}
@@ -223,7 +224,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             <Text
                                 className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] leading-[20px] `}
                             >
-                                {currentPosition.marginMode === 1 ? '全仓' : '逐仓'}
+                                {currentPosition.marginMode === 1
+                                    ? t('trade_charts_subtitle_riskreward_crossposition')
+                                    : t('trade_charts_subtitle_riskreward_isoposition')}
                                 {currentPosition.leverage + 'X'}
                             </Text>
                         </View>
@@ -240,7 +243,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                     <View className="flex-row items-center justify-between">
                         <View className="flex-col w-[65%] gap-[8px]">
                             <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
-                                价格(USD)
+                                {t('investment_price')}(USD)
                             </Text>
 
                             <View className="p-[12px] bg-[--color-background-primary50] h-12 rounded-[5px]">
@@ -255,7 +258,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                         className="w-full border-0 h-[20px] ml-[-8px]"
                                     >
                                         <InputField
-                                            placeholder={'输入平仓价格'}
+                                            placeholder={'输入金额'}
                                             keyboardType="numeric"
                                             maxLength={11}
                                             placeholderTextColor="#afafaf"
@@ -273,14 +276,14 @@ const ContractPositionDialog = forwardRef((props, ref) => {
 
                                 {entrustType.key === 'marketPrice' && (
                                     <Text className="text-[--color-text-subtle] text-[14px] font-[400] text-center">
-                                        {'市价'}
+                                        {t('swaptrade_modal_dialog_option_market')}
                                     </Text>
                                 )}
                             </View>
                         </View>
                         <View className="flex-col w-[30%] gap-[8px]">
                             <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
-                                委托类型
+                                {t('stonks_order_type')}
                             </Text>
                             <DropdownSelector
                                 renderTrigger={() => (
@@ -317,11 +320,13 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         数量(USD)
                     </Text> */}
                     <HStack className="justify-between">
-                        <Text className="text-[--color-text-subtle] text-[14px]">数量(USD)</Text>
+                        <Text className="text-[--color-text-subtle] text-[14px]">
+                            {t('swaptrade_input_placeholder_label_amount')} (USD)
+                        </Text>
                         <VStack className="flex-row items-center">
                             <Icon size={14} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
-                                {currentPosition.nowAmtTotal} 最大
+                                {currentPosition.nowAmtTotal} {t('commonall_enterfield_btn_max')}
                             </Text>
                         </VStack>
                     </HStack>
@@ -334,7 +339,10 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                         >
                             <InputField
-                                placeholder="输入数量"
+                                placeholder={
+                                    t('commonall_enterfield_text_please_enter') +
+                                    t('commonall_enterfield_text_amount_ccy')
+                                }
                                 keyboardType="numeric"
                                 maxLength={11}
                                 value={
@@ -369,7 +377,10 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 setmarketClosePosition(currentPosition.nowAmtTotal)
                             }}
                         >
-                            <Text className="text-[#4A99E9] text-[14px] font-[400]">全部</Text>
+                            <Text className="text-[#4A99E9] text-[14px] font-[400]">
+                                {' '}
+                                {t('commonall_column_tab_all')}
+                            </Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -385,7 +396,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                               : '0 USD'}
                     </Text> */}
                     <Button
-                        title="确认"
+                        title={t('commonall_filter_btn_apply')}
                         type={
                             (
                                 entrustType.key === 'limitPrice'

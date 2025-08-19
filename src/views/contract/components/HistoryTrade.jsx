@@ -78,7 +78,9 @@ function HistoryTrade({ loadingMoreState, handleDataEmpty }, ref) {
                                 <Text
                                     className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500] `}
                                 >
-                                    {item.marginMode === 1 ? '全仓' : '逐仓'}
+                                    {item.marginMode === 1
+                                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                                        : t('trade_charts_subtitle_riskreward_isoposition')}
                                     {item.leverage + 'X'}
                                 </Text>
                             </View>

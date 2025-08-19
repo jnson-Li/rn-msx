@@ -156,7 +156,7 @@ function ContractLeverageDialog(props, ref) {
             <View className="px-3">
                 <SettingRow
                     leftContent={{
-                        value: '调整杠杆',
+                        value: t('stonks_adjust_leverage'),
                         size: 'lg',
                         weight: 'bold',
                     }}
@@ -202,7 +202,7 @@ function ContractLeverageDialog(props, ref) {
             <View className="mt-[20px] px-3">
                 <SettingRow
                     leftContent={{
-                        value: '调整杠杆为',
+                        value: t('stonks_leverage_set_to'),
                         color: 'grey',
                         size: 'sm',
                     }}
@@ -215,7 +215,7 @@ function ContractLeverageDialog(props, ref) {
                 />
                 <SettingRow
                     leftContent={{
-                        value: '当前杠杆',
+                        value: t('stonks_current_leverage'),
                         color: 'grey',
                         size: 'sm',
                     }}
@@ -228,7 +228,7 @@ function ContractLeverageDialog(props, ref) {
                 />
                 <SettingRow
                     leftContent={{
-                        value: '调整杠杆将同时影响当前仓位和挂单的杠杆',
+                        value: t('stonks_adjusting_leverage_orders'),
                         color: 'grey',
                         size: 'sm',
                     }}
@@ -242,7 +242,7 @@ function ContractLeverageDialog(props, ref) {
             </View>
             <View className="px-3  pt-[20px] ">
                 <Button
-                    title="确认"
+                    title={t('commonall_filter_btn_apply')}
                     type={'black'}
                     // isDisabled={!marginNumber} // 禁用
                     isRounded
