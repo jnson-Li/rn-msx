@@ -3,7 +3,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { use, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import DropdownSelector from '@/components/DropdownSelector'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
@@ -18,6 +18,8 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { truncateDecimals } from '@/utils/utils.js'
+import { useTranslation } from 'react-i18next'
+
 export default function Order({
     stopProfitRef,
     closeThePositionRef,
@@ -38,7 +40,7 @@ export default function Order({
     ])
 
     const dispatch = useDispatch()
-
+    const { t } = useTranslation()
     const toast = useToast()
     // 切换币种
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
@@ -48,13 +50,13 @@ export default function Order({
     const [scroolValue, setScroolValue] = useState(0)
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
+
+    const inputValue = useRef(null)
     //杠杆倍数
     const handleLeargeChange = (number) => {
-        setUserInputInfo((prev) => {
-            return {
-                ...prev,
-                number: number, //
-            }
+        setUserInputInfo({
+            ...userInputInfo,
+            number: number, //
         })
     }
 
@@ -146,14 +148,18 @@ export default function Order({
         })
     }, [currentContract, contractPublicInfo?.balance, totalAmount, leverage, marginMode])
 
-    const calculateBuyMode = (mode = 'auto', value) => {
+    const calculateBuyMode = (mode = 'auto', value, isScroolValueChange) => {
         let newTotalAmount, caculateNumber
         const isAmountMode = currencyTypeSelect.key === 'amount'
         if (mode === 'auto') {
-            newTotalAmount = truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
+            // 自动计算 判断当前是用户输入还是滑动
+            newTotalAmount = isScroolValueChange
+                ? truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
+                : truncateDecimals(totalAmount, 2)
             caculateNumber = truncateDecimals(newTotalAmount / currentContract?.price, 9)
             setTotalAmount(truncateDecimals(newTotalAmount, 2))
         } else {
+            // 切换币种 手动输入的时候计算
             newTotalAmount = value
             caculateNumber = value
             isAmountMode
@@ -166,8 +172,12 @@ export default function Order({
     }
 
     useEffect(() => {
-        calculateBuyMode('auto', currencyTypeSelect?.key)
-    }, [scroolValue, walletBalance, leverage, currencyTypeSelect?.key])
+        calculateBuyMode('auto', 0, false)
+    }, [leverage, walletBalance, currencyTypeSelect?.key])
+
+    useEffect(() => {
+        calculateBuyMode('auto', 0, true)
+    }, [scroolValue])
 
     const verifyFunc = () => {
         const price = Number(userInputInfo?.price)
@@ -184,6 +194,7 @@ export default function Order({
                 return false
             }
         }
+
         if (!number || number <= 0) {
             toast.show({
                 message: '请输入有效合约数量',
@@ -214,7 +225,9 @@ export default function Order({
     // console.log('leverage>>>>>>>>>>>', leverage)
     return (
         <>
-            <Text className="text-[--color-text-primary] text-[14px] font-[500]">价格 (USD)</Text>
+            <Text className="text-[--color-text-primary] text-[14px] font-[500]">
+                {t('investment_price')} (USD)
+            </Text>
             {orderType === 'limit' && (
                 <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
                     <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
@@ -226,7 +239,7 @@ export default function Order({
                             className="w-full border-0 h-[25px] ml-[-10px] flex-1"
                         >
                             <InputField
-                                placeholder="价格"
+                                placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
                                 keyboardType="numeric"
                                 maxLength={11}
                                 value={userInputInfo.price}
@@ -252,7 +265,7 @@ export default function Order({
                     >
                         <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
                             <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                                最新
+                                {t('chart_tooltip_triggerprice_lastprice')}
                             </Text>
                         </View>
                     </TouchableOpacity>
@@ -263,13 +276,18 @@ export default function Order({
                     key="market-order"
                     className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
                 >
-                    <Text className="text-[--color-text-subtle] text-[14px] font-[500]">市价</Text>
+                    <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                        {t('swaptrade_modal_dialog_option_market')}
+                    </Text>
                 </View>
             )}
 
             <HStack className="justify-between pt-5 pb-3">
                 <Text className="text-[--color-text-subtle] text-[12px]">
-                    数量 {`(${currencyTypeSelect?.label})`}
+                    {currencyTypeSelect.key === 'amount'
+                        ? t('swaptrade_input_placeholder_label_total')
+                        : t('swaptrade_input_placeholder_label_amount')}{' '}
+                    {`(${currencyTypeSelect?.label})`}
                 </Text>
                 <VStack className="flex-row items-center">
                     <Icon size={12} color="--color-text" icon="&#xe653;" />
@@ -289,20 +307,15 @@ export default function Order({
                             className="w-full border-0 ml-[-10px] h-[25px] flex-1"
                         >
                             <InputField
-                                placeholder="数量"
+                                placeholder={t('swaptrade_input_placeholder_label_amount')}
                                 keyboardType="numeric"
                                 // maxLength={11}
                                 value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
                                 onChangeText={(text) => {
                                     const num = formatDecimalInput(text, 9)
-                                    console.log('num', num)
-
-                                    calculateBuyMode('manual', num)
-                                    // setUserInputInfo({
-                                    //     ...userInputInfo,
-                                    //     number: formatDecimalInput(text),
-                                    // })
+                                    inputValue.current = num
+                                    calculateBuyMode('manual', num, false)
                                 }}
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
@@ -384,8 +397,8 @@ export default function Order({
                 <Button
                     title={
                         validatePayment(currencyTypeSelect.key)
-                            ? currencyTypeSelect?.label + '余额不足'
-                            : '买入/做多'
+                            ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                            : t('stonks_buy_long')
                     }
                     type="green"
                     isRounded
@@ -400,7 +413,7 @@ export default function Order({
                 <View className="py-4">
                     <SettingRow
                         leftContent={{
-                            value: '开仓价格',
+                            value: t('stonks_opening_prices'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -413,7 +426,7 @@ export default function Order({
                     />
                     <SettingRow
                         leftContent={{
-                            value: '预估强平价格',
+                            value: t('stonks_liquidation_price'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -426,7 +439,7 @@ export default function Order({
                     />
                     <SettingRow
                         leftContent={{
-                            value: '保证金',
+                            value: t('stonks_margin'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -450,8 +463,8 @@ export default function Order({
                 <Button
                     title={
                         validatePayment(currencyTypeSelect.key)
-                            ? currencyTypeSelect?.label + '余额不足'
-                            : '卖出/做空'
+                            ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                            : t('stonks_sell_short')
                     }
                     type="red"
                     isRounded
@@ -465,7 +478,7 @@ export default function Order({
                 <View className="py-4">
                     <SettingRow
                         leftContent={{
-                            value: '开仓价格',
+                            value: t('stonks_opening_prices'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -478,7 +491,7 @@ export default function Order({
                     />
                     <SettingRow
                         leftContent={{
-                            value: '预估强平价格',
+                            value: t('stonks_liquidation_price'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -491,7 +504,7 @@ export default function Order({
                     />
                     <SettingRow
                         leftContent={{
-                            value: '保证金',
+                            value: t('stonks_margin'),
                             color: 'grey',
                             size: 'sm',
                         }}
@@ -513,7 +526,7 @@ export default function Order({
                     />
                 </View>
                 <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
-                    金额均基于当前市场状况估算
+                    {t('stonks_current_market_conditions')}
                 </Text>
             </View>
         </>
