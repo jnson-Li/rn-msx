@@ -3371,5 +3371,11 @@
     "daytime_mode": "昼間モードです",
     "night_mode": "ナイトモード",
     "theme_mode": "テーマモード",
+    "stonks_assets_view_assets": "資産を表示",
+    "stonks_assets_today_earnings": "本日の収益",
+    "stonks_assets_monthly_earnings": "今月の収益",
+    "stonks_assets_total_earnings": "累計収益",
+    "stonks_assets_daily_earnings": "日次収益",
+    "stonks_assets_distribution": "資産分布",
     "toptabs_search": "検索"
 }

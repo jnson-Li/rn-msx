@@ -3370,5 +3370,11 @@
     "daytime_mode": "주간 모드",
     "night_mode": "야간 모드",
     "themo_mode": "주제모식",
+    "stonks_assets_view_assets": "자산 보기",
+    "stonks_assets_today_earnings": "오늘 수익",
+    "stonks_assets_monthly_earnings": "이번 달 수익",
+    "stonks_assets_total_earnings": "누적 수익",
+    "stonks_assets_daily_earnings": "일일 수익",
+    "stonks_assets_distribution": "자산 분포",
     "toptabs_search": "검색"
 }

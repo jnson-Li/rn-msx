@@ -4,8 +4,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
-import ButtonTabs from '@/components/ButtonTabs'
-import { useNavigation } from '@react-navigation/core'
+import { useToast } from '@/hooks/useToast.jsx'
 
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 
@@ -26,6 +25,7 @@ const Stonks100Details = ({ route }) => {
     const { t, i18n } = useTranslation()
     const { stonkFavoriteChange } = useSelector((state) => state.home)
     const dispatch = useDispatch()
+    const toast = useToast()
 
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
@@ -73,7 +73,13 @@ const Stonks100Details = ({ route }) => {
                 type: 1,
             }
             const res = await favoriteDelete(params)
-            showAlert(`${t('trade_tutorials_tooltips_remove_from_favorites')}`, { type: 'success' })
+            toast.show({
+                message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
         } else {
             setIsFavorite(true)
 
@@ -82,7 +88,13 @@ const Stonks100Details = ({ route }) => {
                 type: 1,
             }
             await favoriteAdd(params)
-            showAlert(t('stonks_add_to_favorites'), { type: 'success' })
+            toast.show({
+                message: t('stonks_add_to_favorites'),
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
         }
         getFavoriteCheck()
         setIsLoading(false)

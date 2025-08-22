@@ -11,6 +11,7 @@ import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import NotificationsModel from '@/views/notifications'
 import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
+import AssetDetails from '@/views/overview/index'
 
 const Other = () => {
     return (
@@ -80,6 +81,14 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'theme_mode',
+        type: 't',
+    },
+    {
+        routeName: 'AssetDetails',
+        component: AssetDetails,
+        headerShown: true,
+        presentation: 'card',
+        title: 'stonks_assets_view_assets',
         type: 't',
     },
     {

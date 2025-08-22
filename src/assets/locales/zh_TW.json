@@ -3371,5 +3371,11 @@
     "daytime_mode": "日間模式",
     "night_mode": "夜間模式",
     "theme_mode": "主題模式",
+    "stonks_assets_view_assets": "查看資產",
+    "stonks_assets_today_earnings": "今日收益",
+    "stonks_assets_monthly_earnings": "本月收益",
+    "stonks_assets_total_earnings": "累計收益",
+    "stonks_assets_daily_earnings": "每日收益",
+    "stonks_assets_distribution": "資產分佈",
     "toptabs_search": "搜尋"
 }

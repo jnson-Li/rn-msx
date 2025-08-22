@@ -3371,5 +3371,11 @@
     "daytime_mode": "дневной режим ",
     "night_mode": "ночная модель ",
     "theme_mode": "тематический режим",
+    "stonks_assets_view_assets": "Просмотр активов",
+    "stonks_assets_today_earnings": "Сегодняшний доход",
+    "stonks_assets_monthly_earnings": "Доход за месяц",
+    "stonks_assets_total_earnings": "Накопленный доход",
+    "stonks_assets_daily_earnings": "Ежедневный доход",
+    "stonks_assets_distribution": "Распределение активов",
     "toptabs_search": "Поиск"
 }
