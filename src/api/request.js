@@ -17,16 +17,21 @@ service.interceptors.request.use(
             const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             config.metadata = { httpMetric }
             config.headers.Authorization =
-                // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTIwMjYyMzUsImlhdCI6MTc1MTkzOTgzNSwib3JpZ19pYXQiOjE3NTE5Mzk4MzUsInVzZXJJZCI6MjEwfQ.NCZJ-b2-VGAD-Nfa5NldV3ClwW6NzaysTEgqFbuJ6tA'
-                // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI3MjM3NzMsImlhdCI6MTc1MjYzNzM3Mywib3JpZ19pYXQiOjE3NTI2MzczNzMsInVzZXJJZCI6MjM0fQ.dVYtqbNBb_1q5Oip3Rln-pn74zWfgE5h_qXoopxrMLQ'
-                // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMHhhNjFlZjhkZTYwNjA3ZmY1MjhhM2VhMzIzY2E3MmMzNGUzNTBiYzYxIiwiY2hhaW4iOjg0NTMsImV4cCI6MTc1MzMzODk2NiwiaWF0IjoxNzUzMjUyNTY2LCJvcmlnX2lhdCI6MTc1MzI1MjU2NiwidXNlcklkIjoyNDF9.44QR3_jCR56ACzivraAgppp2ECXjVQGSHzFTeXvGd0A'
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTI4MDMwMzksImlhdCI6MTc1MjcxNjYzOSwib3JpZ19pYXQiOjE3NTI3MTY2MzksInVzZXJJZCI6MjEwfQ.K3GIfNqUHyyDeuEvpFXv3oN0Whw2M56hEZlvzDQFHrg'
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTYyODU2NjEsImlhdCI6MTc1NjE5OTI2MSwib3JpZ19pYXQiOjE3NTYxOTkyNjEsInVzZXJJZCI6MjM0fQ.3XmzUuXs5ZEksQLBQlaHVR5QpKMGRy0kgUJ6pvv2v-o'
             // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
             // } catch (error) {
             //     config.headers['Authorization'] = ''
             // }
             PendingQueen.addPending(config)
             await httpMetric.start()
+
+            console.log(`
+                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+                [request] - ${config.url} \n
+                [request Data] - ${config.data}\n
+
+                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+                `)
         } finally {
             return config
         }
@@ -49,17 +54,20 @@ service.interceptors.request.use(
 service.interceptors.response.use(
     async (response) => {
         try {
-            PendingQueen.removePending(response.config)
-
             const { httpMetric } = response.config.metadata
             const { status, data } = response
-            // console.log(`
-            // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            // [request] - ${response.config.url} \n
-            // [request Data] - ${response.config.data}\n
-
-            // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            // `)
+            // console.warn('[ httpMetric ] >', httpMetric)
+            console.log(`
+                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+                [request] - ${response.config.url} \n
+                [request Data] - ${response.config.data}\n
+    
+                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+                `)
+            httpMetric.setHttpResponseCode(response.status)
+            httpMetric.setResponseContentType(response.headers['content-type'])
+            await httpMetric.stop()
+            PendingQueen.removePending(response.config)
             if (status === 200 && data && typeof data === 'object') {
                 let { code, msg, data: responseData } = data
                 responseData = data?.data ?? {}
@@ -74,17 +82,14 @@ service.interceptors.response.use(
                     }
                 } else {
                     // 业务报错
-                    return handleResponseError({
-                        code,
-                        message: msg || '业务错误',
-                        raw: data,
-                        url: response.config.url,
-                    })
+                    // return handleResponseError({
+                    //     code,
+                    //     message: msg || '业务错误',
+                    //     raw: data,
+                    //     url: response.config.url,
+                    // })
                 }
             }
-            httpMetric.setHttpResponseCode(response.status)
-            httpMetric.setResponseContentType(response.headers['content-type'])
-            await httpMetric.stop()
         } finally {
         }
     },
@@ -92,19 +97,28 @@ service.interceptors.response.use(
         // 接口报错
         // PendingQueen.removePending(error)
         try {
-            // Request failed, e.g. HTTP code 500
-            PendingQueen.removePending(error.config)
-            const { httpMetric } = error.config.metadata
+            if (axios.isCancel(error)) {
+                console.log('请求被取消:', error.message)
+                // 返回一个空的响应，避免进入错误处理
+                return new Promise(() => {}) // 返回一个永远不resolve的Promise
+            }
 
-            // add any extra metric attributes if needed
-            // httpMetric.putAttribute('userId', '12345678');
+            // 对于其他错误，检查是否有config
+            if (error.config) {
+                // Request failed, e.g. HTTP code 500
+                const { httpMetric } = error.config.metadata
 
-            httpMetric.setHttpResponseCode(error.response.status)
-            httpMetric.setResponseContentType(error.response.headers['content-type'])
-            await httpMetric.stop()
+                // add any extra metric attributes if needed
+                // httpMetric.putAttribute('userId', '12345678');
+
+                httpMetric.setHttpResponseCode(error.response.status)
+                httpMetric.setResponseContentType(error.response.headers['content-type'])
+                await httpMetric.stop()
+                PendingQueen.removePending(error.config)
+            }
         } finally {
             // Ensure failed requests throw after interception
-            return handleResponseError(error)
+            // return handleResponseError(error)
         }
     },
 )

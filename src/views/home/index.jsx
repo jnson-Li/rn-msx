@@ -49,7 +49,7 @@ export default function HomePage() {
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const [isAuthenticated, setisAuthenticated] = useState(true)
-    const [copiedText, setCopiedText] = useState('STONKS100')
+    const [showBalance, setShowBalance] = useState(true)
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
@@ -72,7 +72,7 @@ export default function HomePage() {
     const receiveModuleClose = () => setReceiveModule(false)
 
     const routes = [
-        { title: t('swaptrade_market_tab_tokens'), component: TokenList },
+        // { title: t('swaptrade_market_tab_tokens'), component: TokenList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
@@ -87,7 +87,12 @@ export default function HomePage() {
             getStockMyAcctPos()
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
-            }, 5000)
+            }, 8000)
+        } else {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
         }
         // if (stonkList.length === 0) {
         //     getData()
@@ -153,63 +158,81 @@ export default function HomePage() {
                 </TouchableOpacity>
             </View>
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <Text className="text-[--color-text] text-[14px]">钱包A - {copiedText}</Text>
-                <Icon size={22} className=" text-[--color-text]" icon="&#xe62a;" />
+                <Text className="text-[--color-text-weak] font-medium text-[16px]">
+                    {t('stonks_stock_account_balance')}
+                </Text>
                 <TouchableOpacity
                     onPress={() => {
-                        // copyToClipboard()
+                        setShowBalance(!showBalance)
                         console.log('[ 111 ] >', 111)
                     }}
                 >
-                    <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />
+                    {showBalance ? (
+                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe679;" />
+                    ) : (
+                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe67a;" />
+                    )}
                 </TouchableOpacity>
             </HStack>
             <HStack className="w-full my-2">
-                <Text className="text-[--color-text] text-[32px] font-semibold">
-                    {'$' + (currentAmount?.nowAmtTotal || 0)}
-                </Text>
+                {showBalance ? (
+                    <Text className="text-[--color-text] text-[32px] font-semibold">****</Text>
+                ) : (
+                    <Text className="text-[--color-text] text-[32px] font-semibold">
+                        {'$' + (currentAmount?.nowAmtTotal || 0)}
+                    </Text>
+                )}
             </HStack>
             <TouchableOpacity
                 onPress={() => {
-                    navigation.push('AssetDetails')
+                    navigation.navigate('AccontPage')
                 }}
             >
                 <HStack className="items-center w-full gap-2 mt-2">
-                    {isAuthenticated ? (
-                        <>
-                            <Text className="text-[--color-text-weak]">$0</Text>
-                            <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">(0%)</Text>
-                        </>
+                    {!showBalance ? (
+                        <HStack className="items-center gap-2">
+                            {!isAuthenticated ? (
+                                <>
+                                    <Text className="text-[--color-text-weak]">$0</Text>
+                                    <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">
+                                        (0%)
+                                    </Text>
+                                </>
+                            ) : (
+                                <HStack className="items-center ">
+                                    <Text
+                                        className={`${
+                                            Number(currentAmount?.pnlTotal) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentAmount?.pnlTotal) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                            ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                            : Number(currentAmount?.pnlTotal) > 0
+                                              ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                              : '$' + Number(currentAmount?.pnlTotal)}
+                                    </Text>
+                                    <Text
+                                        className={`ml-[4px] mr-[8px] ${
+                                            Number(currentAmount?.pnlRate) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentAmount?.pnlRate) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                                    </Text>
+                                </HStack>
+                            )}
+                        </HStack>
                     ) : (
-                        <>
-                            <Text
-                                className={`${
-                                    Number(currentAmount?.pnlTotal) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlTotal) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                    : Number(currentAmount?.pnlTotal) > 0
-                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                      : '$' + Number(currentAmount?.pnlTotal)}
-                            </Text>
-                            <Text
-                                className={`ml-[4px] mr-[8px] ${
-                                    Number(currentAmount?.pnlRate) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlRate) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                            </Text>
-                        </>
+                        <Text className="text-[--color-text] font-semibold">****</Text>
                     )}
+
                     <Text className="text-[--color-text] text-[14px]">24H</Text>
 
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />

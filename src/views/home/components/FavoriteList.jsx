@@ -256,7 +256,7 @@ const FavoriteList = ({ categoryPosition }) => {
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.push('Stonks100Details', item)
+                                navigation.navigate('Stonks100Details', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-1 ">

@@ -277,3 +277,17 @@ export const subtractAbsInOrder = (num1, num2) => {
     const result = abs1.minus(abs2)
     return result.toString()
 }
+export const truncateDecimalTrimZero = (number, decimalPlaces) => {
+    if (number == 0) return '0'
+    const bn = new BigNumber(number)
+    if (bn.isNaN()) return '--'
+
+    // 截断到指定小数位
+    const truncated = bn
+        .decimalPlaces(decimalPlaces, BigNumber.ROUND_DOWN)
+        .toFixed(2)
+        .replace(/\.?0+$/, '')
+
+    // 转字符串并移除末尾 0 和无用小数点
+    return truncated
+}

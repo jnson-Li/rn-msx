@@ -159,7 +159,7 @@ const SearchStonksList = ({ navigation, close }) => {
                             navigation.navigate('Stonks100Details', item)
                         }}
                     >
-                        <View className="flex-row items-center w-1/2 gap-1 ">
+                        <View className="flex-row items-center w-1/2 gap-3">
                             <Image
                                 source={item.icon}
                                 style={{

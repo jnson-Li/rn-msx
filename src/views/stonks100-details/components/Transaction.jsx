@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext, useCallback } from 'react'
+import { useState, useRef, useEffect, useContext, useCallback, memo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
@@ -46,7 +46,7 @@ import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details/components/CountDown'
 
-const Transaction = ({ detailInfo }) => {
+const Transaction = memo(({ detailInfo }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
@@ -77,8 +77,8 @@ const Transaction = ({ detailInfo }) => {
 
     const timerAccectRef = useRef(null) // 定时器引用
     // console.log('[ searchValue ] >', searchValue)
-    console.log('[ 当前持仓USDT ] >', legalTenderObj)
-    console.log('[ 当前持仓数据 ] >', usSharesObj)
+    // console.log('[ 当前持仓USDT ] >', legalTenderObj)
+    console.log('[ 当前symbol数据 ] >', detailInfo)
 
     const KYCOpen = useCallback(() => {
         setShowActionsheetKYC(true)
@@ -138,12 +138,12 @@ const Transaction = ({ detailInfo }) => {
             setUsSharesObj(detailInfo)
             return
         }
-        const res = await queryUsStocksList({
-            pageSize: 10,
-            page: 1,
-        })
-        setUsSharesObj(res.data.data[0])
-        dispatch(setAllUsSharesList(res.data.data))
+        // const res = await queryUsStocksList({
+        //     pageSize: 10,
+        //     page: 1,
+        // })
+        // setUsSharesObj(res.data.data[0])
+        // dispatch(setAllUsSharesList(res.data.data))
     }
 
     // console.log('[ usSharesInput ] >', usSharesInput)
@@ -226,19 +226,19 @@ const Transaction = ({ detailInfo }) => {
     }
 
     useEffect(() => {
-        if (isAuthenticated && usSharesObj.symbol) {
-            getStockMyAcctPos()
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 8000)
-        }
+        // if (isAuthenticated && usSharesObj.symbol) {
+        //     getStockMyAcctPos()
+        //     timerAccectRef.current = setInterval(() => {
+        //         getStockMyAcctPos()
+        //     }, 10000)
+        // }
         return () => {
             if (timerAccectRef.current) {
                 clearTimeout(timerAccectRef.current)
                 timerAccectRef.current = null
             }
         }
-    }, [isAuthenticated, usSharesObj.symbol])
+    }, [isAuthenticated, detailInfo.symbol])
 
     useEffect(() => {
         getQueryUsStocksList()
@@ -328,7 +328,7 @@ const Transaction = ({ detailInfo }) => {
                 showAlert(res.msg, { type: 'error' })
             }
         } catch (error) {
-            logger.error('股票交易错误', error)
+            console.error('股票交易错误', error)
             crashlytics().recordError(error)
         } finally {
             setBuyLoading(false)
@@ -405,7 +405,7 @@ const Transaction = ({ detailInfo }) => {
                 automaticallyAdjustKeyboardInsets={true}
                 showsVerticalScrollIndicator={false}
             >
-                <VStack className="w-full rounded-2xl  border-[--color-border-line] border p-4">
+                <VStack className="w-full rounded-2xl  border-[--color-border-line] border p-4 pb-8">
                     <ButtonTabs
                         type="black"
                         options={[
@@ -814,6 +814,6 @@ const Transaction = ({ detailInfo }) => {
             </Actionsheet>
         </View>
     )
-}
+})
 
 export default Transaction

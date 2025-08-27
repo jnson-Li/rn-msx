@@ -3294,7 +3294,7 @@
     "stonks_transaction_estimated_amount": "预计到账数量",
     "dela_cross_chain_bridge": "跨链桥",
     "dela_spot": "现货",
-    "dela_stonks100": "STONKS100",
+    "dela_stonks100": "RWA",
     "tab_bar_text_home": "首页",
     "tab_bar_text_market": "行情",
     "tab_bar_text_deal": "交易",
@@ -3302,7 +3302,7 @@
     "tab_bar_text_property": "资产",
     "account_overview": "资产总览",
     "account_crypto": "代币",
-    "account_stonks100": "STONKS100",
+    "account_stonks100": "RWA",
     "account_investment": "投资组合",
     "account_history": "交易历史",
     "account_balance": "我的余额",
@@ -3376,7 +3376,7 @@
     "stonks_price_reaches": "当价格达到",
     "stonks_take_profit_text": "时，在将触发市价止盈委托平仓当前仓位，预期盈亏为",
     "stonks_stop_loss_text": "时，在将触发市价止损委托平仓当前仓位，预期盈亏为",
-    
+
     "stonks_margin_balance": "保证金余额",
     "trade_stonks_balance": "美股账户余额",
     "trade_stonks_viewdetail": "账户详情",
@@ -3397,5 +3397,12 @@
     "stonks_assets_total_earnings": "累计收益",
     "stonks_assets_daily_earnings": "每日收益",
     "stonks_assets_distribution": "资产分布",
+    "stonks_dividend_per_share": "每股派息",
+    "stonks_split_ratio": "分割比例",
+    "stonks_record_date": "登记日",
+    "stonks_execution_date": "执行日",
+    "stonks_my_position": "我的仓位",
+    "stonks_estimated_earnings": "预计收益",
+    "stonks_dividend": "分红日历",
     "toptabs_search": "搜索"
 }

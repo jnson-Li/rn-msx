@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext } from 'react'
+import { useState, useRef, useEffect, useContext, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
@@ -7,55 +7,199 @@ import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import { useIsFocused } from '@react-navigation/native'
 
 import { AlertContext } from '@/layout/AlertContext'
 import TabView from '@/components/TabView'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import { favoriteAdd, favoriteDelete, favoriteCheck } from '@/api/us-trade.js'
+import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
+import { favoriteAdd, favoriteDelete, favoriteCheck, queryUsStocksDetail } from '@/api/us-trade.js'
 import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
 import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
 import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
 import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
+import RenderSummaryContent from './components/RenderSummaryContent'
+import { useWebSocket } from '@/hooks/useWebSocket'
 const Stonks100Details = ({ route }) => {
     const { showAlert } = useContext(AlertContext)
-    const detailInfo = route.params
+    const detailInfo = route?.params
     const { t, i18n } = useTranslation()
-    const { stonkFavoriteChange } = useSelector((state) => state.home)
+    const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
+    const isFocused = useIsFocused()
+
     const dispatch = useDispatch()
     const toast = useToast()
 
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
+    const [currentUS, setCurrentUS] = useState({})
 
-    const [isFavorite, setIsFavorite] = useState(detailInfo?.is_favorite || false)
+    const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
+    const [latestTradeInfo, setLatestTradeInfo] = useState({})
+    const { isConnected, messages, send, error } = useWebSocket({
+        onMessage: (message) => {
+            // console.log('Received:', message)
+            setLatestTradeInfo(message)
+        },
+        onError: (error) => {
+            console.error('WebSocket error:', error)
+        },
+        autoReconnect: true,
+        reconnectInterval: 10000,
+    })
+    console.log('[ 收到messages ] >', isConnected, latestTradeInfo)
+    console.log('[ detailInfo ] >', typeof detailInfo)
+    const handleSendSubscribe = () => {
+        if (isConnected && currentUS?.symbol) {
+            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol)
+            send({
+                action: 'subscribe',
+                symbol: `${
+                    (currentUS?.symbol || '').includes('.HK')
+                        ? 2
+                        : (currentUS?.symbol || '').includes('USDT')
+                          ? 3
+                          : 1
+                }_${currentUS.symbol}_15m`,
+                marklist: [],
+            })
+        }
+    }
+    const handleSendUnsubscribe = () => {
+        console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol)
+        if (isConnected && currentUS?.symbol) {
+            send({
+                action: 'unsubscribe',
+                symbol: `${
+                    (currentUS?.symbol || '').includes('.HK')
+                        ? 2
+                        : (currentUS?.symbol || '').includes('USDT')
+                          ? 3
+                          : 1
+                }_${currentUS.symbol}_15m`,
+            })
+        }
+    }
+
+    const getStockDetail = async () => {
+        try {
+            const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
+            if (res.extra.code == 0) {
+                console.log('[ res.data个股详情 ] >', res.data)
+                setCurrentUS(res.data)
+                return true
+            }
+            return false
+        } catch (error) {
+            console.error('Error fetching stock details:', error)
+            return false
+        } finally {
+        }
+    }
+
+    const getStock = async () => {
+        queryUsStocksList({
+            page: 1,
+            pageSize: 2,
+        }).then((res) => {
+            if (res.data.data) {
+                setCurrentUS(res.data.data[0])
+            } else {
+                setCurrentUS({ symbol: 'AAPL' })
+            }
+        })
+    }
+
+    useEffect(() => {
+        const fetchData = async () => {
+            if (detailInfo && typeof detailInfo === 'object') {
+                if (Object.keys(detailInfo)?.length > 1) {
+                    console.warn('[ 11111----------------- ] >')
+                    setCurrentUS(detailInfo)
+                    return
+                } else if (Object.keys(detailInfo)?.length == 1) {
+                    console.warn('22222------------------------')
+                    const res = await getStockDetail()
+                    if (res) return
+                }
+            }
+            if (stonkList[0]) {
+                console.warn('33333-------------------')
+
+                setCurrentUS(stonkList[0])
+                return
+            }
+            await getStock()
+        }
+        fetchData()
+    }, [detailInfo?.symbol])
+
+    // useEffect(() => {
+    //     handleSendSubscribe()
+    //     return () => {
+    //         handleSendUnsubscribe()
+    //     }
+    // }, [currentUS?.symbol, isConnected])
+
+    useEffect(() => {
+        if (!isConnected) return
+        let isMounted = true
+        let timerId = null
+
+        if (isMounted && isFocused) {
+            timerId = setTimeout(() => {
+                handleSendSubscribe()
+            }, 1000)
+        }
+
+        return () => {
+            isMounted = false
+            if (timerId) {
+                clearTimeout(timerId)
+            }
+            handleSendUnsubscribe()
+        }
+    }, [currentUS?.symbol, isConnected, isFocused])
 
     // console.log('[ searchValue ] >', searchValue)
-    console.log('[ detailInfo ] >', detailInfo)
+    // console.log('[ detailInfo ] >', detailInfo)
 
     // console.log('[ usSharesInput ] >', usSharesInput)
 
-    const routes = [
-        {
-            title: t('commonall_enterfield_btn_trade'),
-            component: Transaction,
-            customProps: { detailInfo },
-        },
-        {
-            title: t('stonks_my_token'),
-            component: CurrentHoldings,
-        },
-        {
-            title: t('ok_component_okline_trade_settings_show_order_line'),
-            component: CurrentEntrustment,
-        },
-        {
-            title: t('stonks_trade_history_orders'),
-            component: OrderHistory,
-        },
-    ]
+    const routes = useMemo(() => {
+        return [
+            {
+                title: t('commonall_enterfield_btn_trade'),
+                component: Transaction,
+                customProps: { detailInfo: currentUS },
+            },
+            {
+                title: t('stonks_my_token'),
+                component: CurrentHoldings,
+            },
+            {
+                title: t('ok_component_okline_trade_settings_show_order_line'),
+                component: CurrentEntrustment,
+            },
+            {
+                title: t('stonks_trade_history_orders'),
+                component: OrderHistory,
+            },
+            {
+                title: t('stonks_summary'),
+                component: RenderSummaryContent,
+                customProps: {
+                    symbol: currentUS?.symbol, // 安全访问
+                },
+            },
+        ]
+    }, [
+        currentUS?.symbol,
+        t, // t 函数变化时更新
+        i18n.language,
+    ])
 
     const handleFollow = async () => {
         if (!isAuthenticated) {
@@ -65,11 +209,11 @@ const Stonks100Details = ({ route }) => {
         }
         if (isLoading) return
         setIsLoading(true)
-        if (isFavorite && detailInfo.symbol) {
+        if (isFavorite && currentUS.symbol) {
             setIsFavorite(false)
 
             const params = {
-                symbol: detailInfo.symbol,
+                symbol: currentUS.symbol,
                 type: 1,
             }
             const res = await favoriteDelete(params)
@@ -84,7 +228,7 @@ const Stonks100Details = ({ route }) => {
             setIsFavorite(true)
 
             const params = {
-                symbol: detailInfo.symbol,
+                symbol: currentUS.symbol,
                 type: 1,
             }
             await favoriteAdd(params)
@@ -102,7 +246,7 @@ const Stonks100Details = ({ route }) => {
 
     const getFavoriteCheck = async () => {
         let params = {
-            symbol: detailInfo.symbol,
+            symbol: currentUS.symbol,
             type: 1,
         }
 
@@ -115,7 +259,6 @@ const Stonks100Details = ({ route }) => {
 
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color]">
-            {/* <DismissKeyboard> */}
             <View className="flex-1 px-4">
                 <View className="w-full">
                     <HStack className="items-center justify-between mb-4">
@@ -129,20 +272,20 @@ const Stonks100Details = ({ route }) => {
                                     fillColor={isFavorite ? '#FEAE2B' : '#fff'}
                                 />
                             </TouchableOpacity>
-                            {detailInfo.name && detailInfo.symbol ? (
+                            {currentUS.name && currentUS.symbol ? (
                                 <VStack className="items-start gap-2">
                                     <View className="flex-row items-center">
                                         <Text className="px-2 text-[--color-text-subtle] w-60">
                                             {`${
                                                 (i18n.language == 'zh'
-                                                    ? detailInfo.name_zh
-                                                    : detailInfo.name) + ' - MyStonks'
+                                                    ? currentUS.name_zh
+                                                    : currentUS.name) + ' - MyStonks'
                                             }`}
                                         </Text>
                                     </View>
                                     <View className="flex-row items-center">
                                         <Text className="text-[20px] font-bold text-[--color-text] px-2">
-                                            {`${detailInfo.symbol + '.M'}`}
+                                            {`${currentUS.symbol + '.M'}`}
                                         </Text>
                                     </View>
                                 </VStack>
@@ -156,30 +299,45 @@ const Stonks100Details = ({ route }) => {
                             )}
                         </HStack>
                         <VStack className="items-end flex-1 gap-2">
-                            {detailInfo.price !== undefined ? (
+                            {currentUS?.price ? (
                                 <Text className="text-[--color-text] font-semibold text-[16px]">
-                                    {'$' + detailInfo.price}
+                                    {'$' + (latestTradeInfo?.close || currentUS?.price)}
                                 </Text>
                             ) : (
                                 <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
                                     <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
                                 </SkeletonLoading>
                             )}
-                            {detailInfo.todaysChange !== undefined &&
-                            detailInfo.todaysChangePerc !== undefined ? (
+                            {latestTradeInfo.change_prec !== undefined &&
+                            currentUS.todaysChange !== undefined &&
+                            currentUS.todaysChangePerc !== undefined ? (
                                 <Text
                                     className={`font-[500] text-right ${
-                                        detailInfo.todaysChange !== undefined &&
-                                        detailInfo.todaysChange < 0
+                                        currentUS.todaysChange !== undefined &&
+                                        currentUS.todaysChange < 0
                                             ? 'text-[--color-text-down]'
                                             : 'text-[--color-text-up]'
                                     }`}
                                 >
-                                    {`${
-                                        detailInfo.todaysChange < 0
-                                            ? '-$' + formatNumber(Math.abs(detailInfo.todaysChange))
-                                            : '$' + formatNumber(detailInfo.todaysChange)
-                                    } (${formatNumber(detailInfo.todaysChangePerc, 2) + '%'})`}
+                                    {latestTradeInfo.change < 0 || currentUS.todaysChange < 0
+                                        ? '-$' +
+                                          formatNumber(
+                                              Math.abs(
+                                                  latestTradeInfo.change || currentUS.todaysChange,
+                                              ),
+                                          )
+                                        : '$' +
+                                          formatNumber(
+                                              Math.abs(
+                                                  latestTradeInfo.change || currentUS.todaysChange,
+                                              ),
+                                          )}{' '}
+                                    (
+                                    {truncateDecimals(
+                                        latestTradeInfo.change_prec || currentUS.todaysChangePerc,
+                                        2,
+                                    ) + '%'}
+                                    )
                                 </Text>
                             ) : (
                                 <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
@@ -191,7 +349,6 @@ const Stonks100Details = ({ route }) => {
                 </View>
                 <TabView tabs={routes} />
             </View>
-            {/* </DismissKeyboard> */}
         </View>
     )
 }
