@@ -169,7 +169,7 @@ const StockContractsList = ({ categoryPosition }) => {
                             }}
                         >
                             <Text
-                                className={`${sortType == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
+                                className={`${tagsRef.current == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
                             >
                                 {item.label}
                             </Text>
