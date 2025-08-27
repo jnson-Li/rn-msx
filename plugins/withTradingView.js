@@ -23,15 +23,16 @@ function withTradingViewAndroid(config) {
             const androidRoot = config.modRequest.platformProjectRoot
 
             // 1. 复制资源
-            const vendorPath = path.join(projectRoot, 'vendor')
+            const vendorPath = path.join(projectRoot, 'assets/tradingview')
             const srcHtml = path.join(vendorPath, 'tv_index.html')
             const srcCL = path.join(vendorPath, 'charting_library')
+            // const srcDatafeeds = path.join(vendorPath, 'datafeeds') // 新增
             const assetsDest = path.join(androidRoot, 'app/src/main/assets/tradingview')
             fs.mkdirSync(assetsDest, { recursive: true })
             if (fs.existsSync(srcHtml))
                 fs.copyFileSync(srcHtml, path.join(assetsDest, 'tv_index.html'))
             copyRecursiveSync(srcCL, path.join(assetsDest, 'charting_library'))
-
+            // copyRecursiveSync(srcDatafeeds, path.join(assetsDest, 'datafeeds'))
             // 2. 写 Java 文件
             const javaDir = path.join(androidRoot, 'app/src/main/java/com/tradingview')
             fs.mkdirSync(javaDir, { recursive: true })
@@ -210,15 +211,16 @@ function withTradingViewIOS(config) {
             const projectRoot = config.modRequest.projectRoot
             const iosRoot = config.modRequest.platformProjectRoot
 
-            const vendorPath = path.join(projectRoot, 'vendor')
+            const vendorPath = path.join(projectRoot, 'assets/tradingview')
             const srcHtml = path.join(vendorPath, 'tv_index.html')
             const srcCL = path.join(vendorPath, 'charting_library')
+            // const srcDatafeeds = path.join(vendorPath, 'datafeeds') // 新增
             const iosAssets = path.join(iosRoot, 'TradingViewAssets')
             fs.mkdirSync(iosAssets, { recursive: true })
             if (fs.existsSync(srcHtml))
                 fs.copyFileSync(srcHtml, path.join(iosAssets, 'tv_index.html'))
             copyRecursiveSync(srcCL, path.join(iosAssets, 'charting_library'))
-
+            // copyRecursiveSync(srcDatafeeds, path.join(assetsDest, 'datafeeds'))
             const iosDir = path.join(iosRoot, 'TradingView')
             fs.mkdirSync(iosDir, { recursive: true })
 

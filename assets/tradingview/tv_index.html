@@ -1,0 +1,659 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <title>MyStonks</title>
+    <!-- Fix for iOS Safari zooming bug -->
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0">
+    <script type="text/javascript" src="charting_library/charting_library.standalone.js"></script>
+    <!-- <script type="text/javascript" src="datafeeds/udf/dist/bundle.js"></script> -->
+    <script>
+        let tradingViewConfig = null;
+        // 控制台日志重定向到 React Native
+        (function () {
+            // 先保存原始的 console 方法，使用 bind 确保 this 上下文正确
+            const originalConsole = {
+                log: console.log.bind(console),
+                error: console.error.bind(console),
+                warn: console.warn.bind(console),
+                info: console.info.bind(console)
+            };
+
+            // 自定义日志函数
+            function logToRN(level, message, data = []) {
+                // 使用原生console日志（避免递归）
+                originalConsole[level](message, ...data);
+
+                // 发送到React Native
+                if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+                    try {
+                        // 安全地序列化数据
+                        let serializedData = [];
+                        if (Array.isArray(data)) {
+                            serializedData = data.map(item => {
+                                try {
+                                    if (item === null) return 'null';
+                                    if (item === undefined) return 'undefined';
+                                    if (typeof item === 'object') {
+                                        return JSON.stringify(item, null, 2);
+                                    }
+                                    return String(item);
+                                } catch (e) {
+                                    return '[Unserializable Object]';
+                                }
+                            });
+                        }
+
+                        const logMessage = {
+                            type: 'LOG',
+                            level: level,
+                            message: String(message || ''),
+                            data: serializedData,
+                            timestamp: new Date().toISOString(),
+                            source: 'TradingView-WebView'
+                        };
+
+                        window.ReactNativeWebView.postMessage(JSON.stringify(logMessage));
+                    } catch (e) {
+                        originalConsole.error('Failed to send log to React Native:', e);
+                    }
+                }
+            }
+
+            // 重写console方法
+            console.log = function (message, ...args) {
+                logToRN('log', message, args);
+            };
+
+            console.error = function (message, ...args) {
+                logToRN('error', message, args);
+            };
+
+            console.warn = function (message, ...args) {
+                logToRN('warn', message, args);
+            };
+
+            console.info = function (message, ...args) {
+                logToRN('info', message, args);
+            };
+
+            fetch('./trading-view-config.json')
+                .then(response => response.json())
+                .then(config => {
+                    tradingViewConfig = config
+                })
+                .catch(error => {
+                    console.error('加载配置失败:', error);
+                });
+        })();
+
+        class CustomDataFeed {
+            constructor() {
+                this.sType = 1;
+                this.resolutionSub = null;
+                this.resolution = null;
+                this.pageNum = 1;
+                this.apiUrl = 'https://test.test9527.xyz/api/v1/stockhome/newKline';
+
+                this.lastBarsCache = null;
+                this.subscriptionInfo = null;
+                this.initMessageListener();
+            }
+            initMessageListener() {
+                if (typeof window !== 'undefined') {
+                    document.addEventListener('message', (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            console.log('收到数据 推送k线>>>>>>', data);
+                            this.handleRealtimeData(data);
+                            
+                            
+                        } catch (error) {
+                            console.error('解析实时数据失败:', error);
+                        }
+                    });
+                }
+            }
+
+            handleRealtimeData(data) {
+                if (data.type === 'REALTIME_BAR' && this.subscriptionInfo) {
+                    const { symbolInfo, resolution, onRealtimeCallback } = this.subscriptionInfo;
+
+                    // 检查是否是当前订阅的商品
+                    if (data.symbol === symbolInfo.ticker &&
+                        data.resolution === this.timeFormat(resolution).timespan) {
+
+                        // 构造实时K线数据
+                        const realtimeBar = {
+                            open: Number(data.o),
+                            high: Number(data.h),
+                            low: Number(data.l),
+                            close: Number(data.c),
+                            time: data.t,
+                            volume: Number(data.v),
+                        };
+
+                        // 调用TradingView的实时回调
+                        onRealtimeCallback(realtimeBar);
+
+                        // 更新缓存
+                        this.lastBar = realtimeBar;
+                        console.log('实时K线更新:', realtimeBar);
+                    }
+                }
+            }
+
+            timeFormat(time) {
+                if (time == '1' || time == '5' || time == '15' || time == '30' || time == '45') {
+                    return {
+                        timespan: time + 'm',
+                        multiplier: parseInt(time),
+                    };
+                } else if (time == '60') {
+                    return {
+                        timespan: '1h',
+                        multiplier: 1,
+                    };
+                } else if (time == '240') {
+                    return {
+                        timespan: '4h',
+                        multiplier: 1,
+                    };
+                } else if (time == '1D') {
+                    return {
+                        timespan: '1d',
+                        multiplier: 1,
+                    };
+                } else if (time == '120') {
+                    return {
+                        timespan: '1W',
+                        multiplier: 1,
+                    };
+                } else if (time == '1W') {
+                    return {
+                        timespan: '1W',
+                        multiplier: 1,
+                    };
+                }
+                return null;
+            }
+
+            async httpRequest(url, data) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('HTTP request failed:', error);
+                    throw error;
+                }
+            }
+
+            async stockhomeNewKline(data) {
+                return await this.httpRequest(this.apiUrl, data);
+            }
+
+            onReady(callback) {
+                console.log('DataFeed onReady called');
+                setTimeout(() => {
+                    callback({
+                        exchanges: [],
+                        symbols_types: [],
+                        supported_resolutions: ['1', '5', '15', '30', '45', '60', '120', '240', '1D', '1W'],
+                        supports_marks: false,
+                        supports_timescale_marks: false,
+                        supports_time: true,
+                        supports_search: false,
+                        supports_group_request: false,
+                    });
+                }, 0);
+            }
+
+            resolveSymbol(symbolName, onResolve, onError) {
+                console.log('resolveSymbol called for:', symbolName);
+
+                setTimeout(() => {
+                    try {
+                        onResolve({
+                            ticker: symbolName,
+                            name: symbolName,
+                            description: symbolName,
+                            session: '24x7',
+                            // timezone: 'Asia/Shanghai', //时区
+                            exchange: '',
+                            minmov: 1,
+                            minmov2: 0,
+                            pricescale: 100000, // 价格缩放，100 表示两位小数（1 USDT = 100）
+                            has_intraday: true, // 是否支持分钟级数据
+                            has_daily: true, // 是否支持日线数据
+                            has_weekly_and_monthly: true,
+                            intraday_multipliers: ['1', '5', '15', '30', '45', '60', '120', '240'], // 支持的分钟级别
+                            supported_resolutions: ['1', '5', '15', '30', '45', '60', '120', '240', '1D', '1W'], // 可选时间周期
+                            volume_precision: 6, // 成交量精度
+                            data_status: 'streaming',
+                        });
+                    } catch (error) {
+                        console.error('resolveSymbol error:', error);
+                        onError('Symbol resolve failed: ' + error.message);
+                    }
+                }, 0);
+            }
+
+            async getBars(symbolInfo, resolution, periodParams, onResult, onError) {
+                // console.log('getBars called:', {
+                //     symbol: symbolInfo.ticker,
+                //     resolution,
+                //     from: new Date(from * 1000).toISOString(),
+                //     to: new Date(to * 1000).toISOString()
+                // });
+
+                try {
+                    if (this.resolution != this.timeFormat(resolution).timespan) {
+                        this.pageNum = 1
+                    }
+                    this.resolution = this.timeFormat(resolution).timespan
+
+                    const res = await this.stockhomeNewKline({
+                        symbol: symbolInfo.ticker,
+                        kType: this.resolution,
+                        sType: (symbolInfo?.ticker || '').includes('.HK')
+                            ? 2
+                            : (symbolInfo?.ticker || '').includes('USDT')
+                                ? 3
+                                : 1,
+                        pageIndex: this.pageNum,
+                        pageSize: 600,
+                    });
+                    console.log("获取k线数据总长度", res.data.length, '第一条数据', res.data[0]);
+
+                    let bars = [];
+                    if (res.data) {
+                        for (let i = 0; i < res.data.length; i++) {
+                            const bar = res.data[i]
+                            bars.push({
+                                open: Number(bar.o),
+                                high: Number(bar.h),
+                                low: Number(bar.l),
+                                close: Number(bar.c),
+                                time: bar.t,
+                                volume: Number(bar.v),
+                            })
+                        }
+                        bars.sort((a, b) => a.time - b.time)
+
+                        // 缓存最后一根K线
+                        this.lastBar = bars[bars.length - 1];
+                    }
+                    this.pageNum++
+                    onResult(bars, { noData: bars.length === 0 })
+
+                } catch (error) {
+                    console.error('getBars error:', error);
+                    onError('Failed to fetch bars: ' + error.message);
+                }
+            }
+
+            subscribeBars(symbolInfo, resolution, onRealtimeCallback, subscriberUID) {
+                this.subscriptionInfo = {
+                    symbolInfo,
+                    resolution,
+                    onRealtimeCallback,
+                    subscriberUID
+                };  
+            
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'SUBSCRIBE_BARS',
+                    symbol: symbolInfo.ticker,
+                    resolution: this.timeFormat(resolution).timespan,
+                    subscriberUID
+                }));
+
+            }
+
+            unsubscribeBars(subscriberUID) {
+                console.log('unsubscribeBars called for:', subscriberUID);
+                if (this.realtimeInterval) {
+                    clearInterval(this.realtimeInterval);
+                    this.realtimeInterval = null;
+                }
+                this.subscriptionInfo = null;
+            }
+        }
+
+
+        function initOnReady(options = {}) {
+            const {
+                symbol = options.symbol || 'AAPL',
+                interval = options.interval || '15',
+                theme = options.theme || 'dark',
+                locale = options.locale || 'en',
+                datafeed = options.datafeed || new CustomDataFeed(),
+                upColor = options.upColor || '#26a69a',
+                downColor = options.downColor || '#ef5350',
+                showBuySell = options.showBuySell || false,
+                showBuyText = options.showBuyText || '买入',
+                showSellText = options.showSellText || '卖出',
+            } = options;
+
+            console.log('Starting chart initialization...', datafeed);
+
+            let timer;
+            const savedState = localStorage.getItem('tv_chart_state');
+            const USTradingViewResolution = localStorage.getItem('USTradingViewResolution')
+            var widget = window.tvWidget = new TradingView.widget({
+                // debug: true, // uncomment this line to see Library errors and warnings in the console
+                autosize: true,
+                fullscreen: true,
+                symbol: symbol,
+                auto_save_delay: 1,
+                load_last_chart: true,
+                interval: USTradingViewResolution || interval,
+                container: "tv_chart_container",
+                //	BEWARE: no trailing slash is expected in feed URL
+                datafeed: datafeed,
+                library_path: "charting_library/",
+                locale: options.locale,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                disabled_features: [
+                    // "use_localstorage_for_settings",
+                    // "header_widget",
+                    "volume_force_overlay", // 禁用默认成交量图
+                    "legend",
+                    "left_toolbar", // 禁用左侧工具栏
+                    "symbol_info",
+                    "move_logo_to_main_pane",
+                    "timeframes_toolbar", // 禁用时间线工具栏
+                    // "main_series_scale_menu", // 禁用右下角设置
+                    "remove_library_container_border",
+                    "edit_buttons_in_legend",
+                    'symbol_search_hot_key', // 禁用快捷搜索
+                    'header_symbol_search', // 隐藏代码搜索
+                    'compare_symbol', // 禁用“对比”功能
+                    'header_compare', // 禁用顶部“对比”按钮
+                    'show_interval_dialog_on_key_press', // 禁用快捷键时间周期切换
+                    'header_screenshot',
+                    'header_undo_redo',
+                    'header_quick_search',
+                    'header_saveload',
+                    'header_resolutions', // 禁用事件周期
+                    // 'legend_widget', // 禁用图例工具栏 
+                    'hide_resolution_in_legend',
+                ],
+                enabled_features: [
+                    "hide_left_toolbar_by_default", // 隐藏左侧工具栏
+                ],
+                theme: theme,
+                overrides: {
+                    'paneProperties.background': theme === 'dark' ? '#000000' : '#ffffff',
+                    "paneProperties.backgroundType": "solid",
+                    // 蜡烛图颜色配置
+                    "mainSeriesProperties.candleStyle.borderUpColor": upColor,
+                    "mainSeriesProperties.candleStyle.wickUpColor": upColor,
+                    "mainSeriesProperties.candleStyle.upColor": upColor,
+                    "mainSeriesProperties.candleStyle.downColor": downColor,
+                    "mainSeriesProperties.candleStyle.borderDownColor": downColor,
+                    "mainSeriesProperties.candleStyle.wickDownColor": downColor,
+                    "volumePaneSize": "medium", // 或 "large", "medium" "small", "tiny"
+                    "mainSeriesProperties.style": 8
+                },
+                studies: ["Volume@tv-basicstudies"],
+                studies_overrides: {
+                    "volume.volume.showVolume": true,
+                    "volume.volume.color.0": upColor,
+                    "volume.volume.color.1": downColor,
+                },
+            });
+
+            widget.onChartReady(async () => {
+                console.log('Chart onChartReady successfullys >>>>>');
+
+                const chart = widget.activeChart()
+                try {
+                    let savedStateState
+                    if (savedState) {
+                        console.log("savedState is not null");
+                        savedStateState = JSON.parse(savedState)
+                    } else {
+                        console.log("savedState is null, using default config");
+                        savedStateState = tradingViewConfig
+                    }
+                    savedStateState.charts[0].panes[0].sources[0].state.symbol = symbol
+
+                    let paneProperties = savedStateState.charts[0].chartProperties.paneProperties
+                    let candleStyle =
+                        savedStateState.charts[0].panes[0].sources[0].state.candleStyle
+                    let scalesProperties =
+                        savedStateState.charts[0].chartProperties.scalesProperties
+                    if (theme === 'dark') {
+                        paneProperties.background = '#000000'
+                        paneProperties.separatorColor = 'rgba(255, 255, 255, 0.25)'
+                        scalesProperties.textColor = '#ffffff'
+                        paneProperties.vertGridProperties.color = '#0d0d0d'
+                        paneProperties.horzGridProperties.color = '#0d0d0d'
+                        candleStyle.borderUpColor = '#27ad75'
+                        candleStyle.wickUpColor = '#27ad75'
+                        candleStyle.upColor = '#27ad75'
+                        candleStyle.downColor = '#f0616d'
+                        candleStyle.borderDownColor = '#f0616d'
+                        candleStyle.wickDownColor = '#f0616d'
+                    } else {
+                        paneProperties.background = '#ffffff'
+                        paneProperties.separatorColor = '#d1d1d1'
+                        paneProperties.vertGridProperties.color = '#f2f2f2'
+                        paneProperties.horzGridProperties.color = '#f2f2f2'
+                        scalesProperties.textColor = '#000000'
+                        candleStyle.borderUpColor = '#3b8356'
+                        candleStyle.wickUpColor = '#3b8356'
+                        candleStyle.upColor = '#3b8356'
+                        candleStyle.downColor = '#be3437'
+                        candleStyle.borderDownColor = '#be3437'
+                        candleStyle.wickDownColor = '#be3437'
+                    }
+                    widget.load(savedStateState)
+                    console.log('USTradingViewResolution', USTradingViewResolution);
+
+                    if (USTradingViewResolution != '30') {
+                        widget.chart().setResolution('30')
+                        setTimeout(() => {
+                            widget.chart().setResolution(USTradingViewResolution)
+                        }, 200)
+                    } else {
+                        widget.chart().setResolution('15')
+                        setTimeout(() => {
+                            widget.chart().setResolution('30')
+                        }, 500)
+                    }
+                } catch (error) { }
+                widget.subscribe('onAutoSaveNeeded', (data) => {
+                    // widget.saveChartToServer()
+                    widget.save((state) => {
+                        // console.log(JSON.stringify(state), 'state22')
+                        localStorage.setItem('tv_chart_state', JSON.stringify(state))
+                    })
+                })
+                // 255, 152, 0
+                // rgba(255, 255, 255, 0.12)
+                widget.setCSSCustomProperty(
+                    '--tv-color-platform-background',
+                    theme === 'dark' ? '#000000' : '#ffffff'
+                )
+                widget.setCSSCustomProperty(
+                    '--themed-color-chart-page-bg',
+                    theme === 'dark' ? '#000000' : '#ffffff'
+                )
+                widget.setCSSCustomProperty(
+                    '--themed-color-tooltip-wizard-bg',
+                    theme === 'dark' ? '#000000' : '#ffffff'
+                )
+
+                const intervals = ['1', '5', '15', '30', '60', '240', '1D', '120']
+                const labels = {
+                    1: '1m',
+                    5: '5m',
+                    15: '15m',
+                    30: '30m',
+                    60: '1H',
+                    240: '4H',
+                    '1D': '1D',
+                    120: '1W',
+                }
+
+                const buttons = []
+                const buttonsEl = document.createElement('div')
+
+                buttonsEl.style.display = 'flex'
+                buttonsEl.style.paddingLeft = '10px'
+                buttonsEl.style.paddingRight = '6px'
+                const defaultStyle = `
+                  border-radius: 4px;
+                  border: none;
+                  cursor: pointer;
+                  color: #8d8d8d;
+                  padding: 0 8px;
+                `
+                const activeStyle = `
+                  ${defaultStyle}
+                  color: var(--color-text);
+                `
+                intervals.forEach((resolution) => {
+                    const button = document.createElement('div')
+                    button.innerHTML = labels[resolution]
+                    const USTradingViewResolution = localStorage.getItem('USTradingViewResolution')
+                    if (USTradingViewResolution) {
+                        if (resolution === USTradingViewResolution) {
+                            button.setAttribute('style', activeStyle)
+                        } else {
+                            button.setAttribute('style', defaultStyle)
+                        }
+                    } else {
+                        if (resolution === '15') {
+                            button.setAttribute('style', activeStyle)
+                        } else {
+                            button.setAttribute('style', defaultStyle)
+                        }
+                    }
+
+                    button.addEventListener('click', () => {
+                        // 重置所有按钮样式
+                        buttons.forEach((btn) => btn.setAttribute('style', defaultStyle))
+                        // 当前按钮高亮
+                        button.setAttribute('style', activeStyle)
+                        // 设置分辨率
+                        localStorage.setItem('USTradingViewResolution', resolution)
+                        widget.chart().setResolution(resolution)
+
+                    })
+                    buttonsEl.appendChild(button)
+                    buttons.push(button)
+                })
+
+                let legendElement2
+                timer = setInterval(() => {
+
+                    if (
+                        widget._iFrame &&
+                        widget._iFrame.contentWindow &&
+                        widget._iFrame.contentWindow.document
+                    ) {
+                        legendElement2 = widget._iFrame.contentWindow.document.querySelector(
+                            '#header-toolbar-chart-styles'
+                        )
+                        legendElement2.prepend(buttonsEl)
+                        clearInterval(timer)
+                    }
+                }, 1000)
+
+                if (showBuySell) {
+                    const cornerInfo = document.createElement('div')
+
+                    cornerInfo.style.display = 'flex'
+                    cornerInfo.style.alignItems = 'center'
+                    cornerInfo.style.gap = '6px'
+                    cornerInfo.style.fontSize = '14px'
+                    cornerInfo.style.fontFamily = 'Arial, sans-serif'
+                    cornerInfo.style.userSelect = 'none'
+                    cornerInfo.style.marginTop = '4px'
+
+                    const sellBox = document.createElement('div')
+                    sellBox.style.border =
+                        theme === 'dark' ? '1px solid #f0616d' : '1px solid #be3437'
+                    sellBox.style.color = theme === 'dark' ? '#f0616d' : '#be3437'
+                    sellBox.style.padding = '1px 10px'
+                    sellBox.style.borderRadius = '8px'
+                    sellBox.style.textAlign = 'center'
+                    sellBox.innerHTML = `<div>--</div><div style="font-size:12px">${showBuyText}</div>`
+
+                    const spreadBox = document.createElement('div')
+                    spreadBox.style.color = '#000'
+                    spreadBox.style.fontSize = '12px'
+                    spreadBox.textContent = '0.00'
+
+                    const buyBox = document.createElement('div')
+                    buyBox.style.border =
+                        theme === 'dark' ? '1px solid #27ad75' : '1px solid #3b8356'
+                    buyBox.style.color = theme === 'dark' ? '#27ad75' : '#3b8356'
+                    buyBox.style.padding = '1px 10px'
+                    buyBox.style.borderRadius = '8px'
+                    buyBox.style.textAlign = 'center'
+                    buyBox.innerHTML = `<div>--</div><div style="font-size:12px">${showSellText}</div>`
+
+                    cornerInfo.appendChild(sellBox)
+                    cornerInfo.appendChild(spreadBox)
+                    cornerInfo.appendChild(buyBox)
+
+                    // 获取 data-name="legend" 的DOM元素
+
+                    const legendElement = widget._iFrame.contentWindow.document.querySelector(
+                        '.legendMainSourceWrapper-l31H9iuA'
+                    )
+
+                    // const legendElement = widget.querySelector('.wrappable-l31H9iuA')
+                    legendElement.appendChild(cornerInfo)
+
+                    function updatePrices(bid, ask) {
+                        sellBox.firstElementChild.textContent = ask
+                        buyBox.firstElementChild.textContent = bid
+                        const spread = (parseFloat(ask) - parseFloat(bid)).toFixed(2)
+                        spreadBox.textContent = spread
+                    }
+                    const getLatestPrice = (data) => {
+                        if (data?.bid && data?.ask) {
+                            updatePrices(data.bid, data.ask)
+                        }
+                    }
+                }
+            })
+
+            console.log('TradingView widget initialization completed 版本 >>>', TradingView.version());
+        };
+
+        window.addEventListener('DOMContentLoaded', initOnReady, false);
+
+        // document.addEventListener("message", function (event) {
+
+        //     console.log("来自 React Native 的消息:", event.data);
+
+        // });
+
+        // window.addEventListener("message", function (event) {
+        //     console.log("来自 React Native 的消息:", event.data);
+        // });
+    </script>
+</head>
+
+<body style="margin:0px;">
+    <div id="tv_chart_container"></div>
+</body>
+
+</html>

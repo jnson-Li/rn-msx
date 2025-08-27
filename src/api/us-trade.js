@@ -148,3 +148,12 @@ export const favoriteCheck = (params) => {
         method: 'get',
     })
 }
+
+// 历史k线接口
+export const stockhomeNewKline = (data) => {
+    return service({
+        url: `/api/stockhome/newKline`,
+        method: 'post',
+        data,
+    })
+}
