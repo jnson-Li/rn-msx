@@ -82,6 +82,7 @@ export default function ReceiveCommon({ navigation, close }) {
     const getAddress = () => {
         getDepositAddress()
             .then((res) => {
+                console.log('[ getAddress ] >', getAddress)
                 if (res.extra.code == 0) {
                     setAddressConfigInfo({
                         evm_address: res.data.evm_address,

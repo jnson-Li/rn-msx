@@ -152,7 +152,7 @@ export default function ContractHeader({
                                     </Text>
                                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
                                         <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
-                                            永续
+                                            {t('trade_pricelist_subtab_perpetual')}
                                         </Text>
                                     </View>
                                     <Icon size={16} color="--color-text" icon="&#xe638;" />
@@ -221,7 +221,9 @@ export default function ContractHeader({
                         className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                     >
                         <Text className="text-[14px] text-[--color-text] font-[500]">
-                            {contractUserConfig?.marginMode === 1 ? '全仓' : '逐仓'}
+                            {contractUserConfig?.marginMode === 1
+                                ? t('trade_charts_subtitle_riskreward_crossposition')
+                                : t('trade_charts_subtitle_riskreward_isoposition')}
                         </Text>
                         <Icon size={16} color="--color-text" icon="&#xe638;" />
                     </TouchableOpacity>

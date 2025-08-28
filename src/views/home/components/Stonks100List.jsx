@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
+import { useIsFocused } from '@react-navigation/native'
 
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
@@ -28,6 +29,8 @@ const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const Stonks100List = ({ categoryPosition }) => {
+    const isFocused = useIsFocused()
+
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
@@ -35,7 +38,6 @@ const Stonks100List = ({ categoryPosition }) => {
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
-    const [stonksListLoading, setTonksListLoading] = useState(false)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = [
         {
@@ -88,37 +90,37 @@ const Stonks100List = ({ categoryPosition }) => {
         },
     ]
     const [tagsLabel, setTagsLabel] = useState(items[0])
-    const [tags, setTags] = useState('ALL')
-    const [page, setPage] = useState(1)
+    const tagsRef = useRef('ALL')
+
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(1)
-    const tagBar = useMemo(() => {
-        return { styleStatusBar, tags }
-    }, [styleStatusBar, tags])
+    const pageRef = useRef(50)
+    const totalRef = useRef(50)
+    const timerAccectRef = useRef(null) // 定时器引用
+    const isFirstMount = useRef(false)
+
     useEffect(() => {
-        if (tags !== '' || styleStatusBar !== '' || stonkFavoriteChange) {
-            console.log('useEffect triggered', { tags, styleStatusBar, stonkFavoriteChange })
-            pageRef.current = 1
-            getData(false)
+        getData('type')
+        if (isFocused) {
+            timerAccectRef.current = setInterval(() => {
+                getData('interval')
+            }, 5000)
         }
         return () => {
+            isFirstMount.current = false
             loadMoreThrottled.cancel()
-            pageRef.current = 1
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
         }
-    }, [tags, styleStatusBar, stonkFavoriteChange])
-
-    console.log('[ styleStatusBar ] >', styleStatusBar)
-    console.log('[ tags ] >', tags)
-    // console.log('[ pageRef.current] >', pageRef.current)
-    // console.log('[ 页码] >', page)
+    }, [isFocused, tagsRef.current, styleStatusBar, stonkFavoriteChange])
 
     const loadMoreThrottled = useMemo(
         () =>
             throttle(
                 () => {
-                    if (loadMoreLoading || pageRef.current <= 1) return
                     setLoadMoreLoading(true)
-                    getData(true)
+                    getData('more')
                 },
                 3000,
                 { leading: true },
@@ -126,34 +128,34 @@ const Stonks100List = ({ categoryPosition }) => {
         [loadMoreLoading, pageRef.current],
     )
     const getData = (isMore) => {
-        if (!hasMore && !isMore) {
+        if (!hasMore) {
             if (refreshing) return
-            setRefreshing(true)
+            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
+                setRefreshing(true)
+        }
+        if (isMore == 'type') {
+            totalRef.current = 50
         }
         queryUsStocksList({
-            page: isMore ? pageRef.current : 1,
-            pageSize: 20,
+            page: 1,
+            pageSize: isMore == 'interval' ? pageRef.current : totalRef.current,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
-            tags: tags == 'ALL' ? '' : tags,
+            tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
             search: '',
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ queryUsStocksList100 ] >', res.data.total)
+                console.log('[ res.data?.total ] >', res.data?.total)
                 if (res.data.data.length && res.data.data.length > 0) {
-                    if (res.data.page == 1) {
-                        dispatch(setStonk100ListStore(res.data.data))
-                    } else {
-                        const data = [...stonkList, ...res.data.data]
-                        const uniqueData = uniqBy(data, 'symbol')
-                        dispatch(setStonk100ListStore(uniqueData))
-                    }
-                } else if (res.data?.total == 0 || !res.data?.total) {
+                    dispatch(setStonk100ListStore(res.data.data))
+                    pageRef.current = res.data.data.length
+                } else {
                     dispatch(setStonk100ListStore([]))
+                    pageRef.current = 0
                 }
 
-                if (res.data.total >= 20) {
-                    pageRef.current = pageRef.current + 1
+                if (res.data?.total && isMore !== 'interval') {
+                    totalRef.current = res.data?.total
                 }
             })
             .catch((err) => {
@@ -167,8 +169,7 @@ const Stonks100List = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
-        pageRef.current = 1
-        getData(false)
+        getData('refresh')
     }
     return (
         <View>
@@ -198,7 +199,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     }}
                     onSelect={(opction) => {
                         setTagsLabel(opction)
-                        setTags(opction.key)
+                        tagsRef.current = opction.key
                     }}
                 />
                 <TouchableOpacity
@@ -250,10 +251,10 @@ const Stonks100List = ({ categoryPosition }) => {
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.push('Stonks100Details', item)
+                                navigation.navigate('Stonks100Details', item)
                             }}
                         >
-                            <View className="flex-row items-center w-1/2 gap-1 ">
+                            <View className="flex-row items-center w-1/2 gap-3 ">
                                 <Image
                                     source={item.icon}
                                     style={{
@@ -297,15 +298,17 @@ const Stonks100List = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center justify-center w-full pb-10 h-28">
+                        <View className="items-center w-full pt-3 pb-10 h-28">
                             {loadMoreLoading ? (
                                 <Spinner size="small" color="#afafaf" />
+                            ) : stonkList.length !== totalRef.current ? (
+                                <TouchableOpacity onPress={loadMoreThrottled}>
+                                    <Text className="text-[--color-text-subtle]">查看更多</Text>
+                                </TouchableOpacity>
                             ) : (
-                                stonkList.length !== 0 && (
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('no_more_data')}
-                                    </Text>
-                                )
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
                             )}
                         </View>
                     }
@@ -324,14 +327,14 @@ const Stonks100List = ({ categoryPosition }) => {
                             </Text>
                         </View>
                     }
-                    keyExtractor={(item, index) => index.toString()}
+                    keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={15}
                     refreshing={refreshing}
-                    onEndReached={() => {
-                        loadMoreThrottled()
-                    }}
-                    onEndReachedThreshold={0.1}
+                    // onEndReached={() => {
+                    //     loadMoreThrottled()
+                    // }}
+                    // onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,

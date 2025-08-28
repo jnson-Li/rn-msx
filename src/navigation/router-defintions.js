@@ -3,7 +3,6 @@ import BottomTabs from '@/navigation/bottom-tabs'
 import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
-import Stonks100Details from '@/views/stonks100-details'
 import ReceivePage from '@/views/accont/receive'
 import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
@@ -11,6 +10,7 @@ import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import NotificationsModel from '@/views/notifications'
 import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
+// import AssetDetails from '@/views/overview/index'
 
 const Other = () => {
     return (
@@ -53,13 +53,13 @@ export const publicRoutes = [
         title: 'trade_settings_icon_text_setting',
         type: 't',
     },
-    {
-        routeName: 'Stonks100Details',
-        component: Stonks100Details,
-        headerShown: true,
-        presentation: 'card',
-        title: '',
-    },
+    // {
+    //     routeName: 'Stonks100Details',
+    //     component: Stonks100Details,
+    //     headerShown: true,
+    //     presentation: 'card',
+    //     title: '',
+    // },
     {
         routeName: 'ShareModal',
         component: ShareModal,
@@ -82,6 +82,14 @@ export const publicRoutes = [
         title: 'theme_mode',
         type: 't',
     },
+    // {
+    //     routeName: 'AssetDetails',
+    //     component: AssetDetails,
+    //     headerShown: true,
+    //     presentation: 'card',
+    //     title: 'stonks_assets_view_assets',
+    //     type: 't',
+    // },
     {
         routeName: 'NotificationsModel',
         component: NotificationsModel,

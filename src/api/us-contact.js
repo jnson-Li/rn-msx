@@ -3,7 +3,7 @@ import service from '@/api/request.js'
 // 合约-股票-获取合约产品列表信息(分页)
 export const getStockContractProducts = (data) => {
     return service({
-        url: '/api/co/stock/product/page',
+        url: '/api/v1/co/stock/product/page',
         method: 'post',
         data,
     })

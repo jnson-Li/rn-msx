@@ -2,9 +2,11 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import HomePage from '@/views/home'
 import MarketPage from '@/views/market'
-import DealPage from '@/views/deal'
+// import DealPage from '@/views/deal'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
+import Stonks100Details from '@/views/stonks100-details'
+
 import { useEffect, useState, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
@@ -33,8 +35,8 @@ export default function BottomTabs() {
             inactiveIcon: '\ue60c',
         },
         {
-            routename: 'DealPage',
-            component: DealPage,
+            routename: 'Stonks100Details',
+            component: Stonks100Details,
             title: t('tab_bar_text_deal'),
             headerShown: false,
             activeIcon: '\ue60b',

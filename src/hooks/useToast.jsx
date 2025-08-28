@@ -15,6 +15,7 @@ export const ToastProvider = ({ children }) => {
     })
     const { t } = useTranslation()
     const show = useCallback((options) => {
+        // console.log('options', options)
         setToastState({ ...toastState, visible: true, ...options })
     }, [])
 

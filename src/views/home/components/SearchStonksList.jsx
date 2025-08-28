@@ -34,12 +34,15 @@ const SearchStonksList = ({ navigation, close }) => {
     const theme = useSelector((state) => state.user.theme)
     const [page, setPage] = useState(1)
     const [isFocus, setIsFocus] = useState(false)
-    console.log('[ 页码 ] >', page)
+    const [firstLoading, setFirstLoading] = useState(true)
     const debouncedSearch = useMemo(
         () =>
             debounce((text) => {
                 console.log('实际搜索:', searchText)
-                setRefreshing(true)
+                if (!firstLoading) {
+                    if (firstLoading) return
+                    setRefreshing(true)
+                }
 
                 fetchResults(text, false)
             }, 1000),
@@ -106,6 +109,7 @@ const SearchStonksList = ({ navigation, close }) => {
             .finally(() => {
                 setRefreshing(false)
                 setLoadMoreLoading(false)
+                setFirstLoading(false)
             })
     }
 
@@ -155,7 +159,7 @@ const SearchStonksList = ({ navigation, close }) => {
                             navigation.navigate('Stonks100Details', item)
                         }}
                     >
-                        <View className="flex-row items-center w-1/2 gap-1 ">
+                        <View className="flex-row items-center w-1/2 gap-3">
                             <Image
                                 source={item.icon}
                                 style={{

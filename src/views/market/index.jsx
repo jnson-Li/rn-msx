@@ -2,19 +2,17 @@ import React, { useEffect, useState } from 'react'
 
 import { Text, View, Button, Pressable, TouchableWithoutFeedback } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { setTheme, setLanguage } from '@/store/slices/userslices'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
-import TopTabs from '@/components/Toptabs'
 import TokenList from '@/views/home/components/TokenList'
 import FavoriteList from '@/views/home/components/FavoriteList'
 import { jsTheme } from '@/theme/jstheme'
 import Stonks100List from '@/views/home/components/Stonks100List'
-import { getTokenList } from '@/api/market'
-import { setTokenListStore, setStonkListStore } from '@/store/slices/homeslices'
 import TabView from '@/components/TabView'
+import DividendDistribution from './components/DividendDistribution'
+import StockContractsList from './components/StockContractsList'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
@@ -31,11 +29,19 @@ export default function Main({ navigation }) {
     ]
     const routes = [
         { title: t('swaptrade_market_item_favorites'), component: FavoriteList },
-        { title: t('commonall_enterfield_title_token'), component: TokenList },
+        // { title: t('commonall_enterfield_title_token'), component: TokenList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
             customProps: { categoryPosition: 'bottom start' },
+        },
+        {
+            title: '分红日历',
+            component: DividendDistribution,
+        },
+        {
+            title: 'RWA合约',
+            component: StockContractsList,
         },
     ]
     return (

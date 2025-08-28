@@ -17,10 +17,11 @@ export const queryUsStocksList = (data) => {
 
 // encodeURIComponent
 // 获取个股详情数据
-export const queryUsStocksDetail = (data) => {
+export const queryUsStocksDetail = (data, params) => {
     return service({
         url: `/api/v1/stockhome/detail/${data}`,
         method: 'get',
+        params: params,
     })
 }
 // 美股交易
@@ -155,5 +156,12 @@ export const stockhomeNewKline = (data) => {
         url: `/api/stockhome/newKline`,
         method: 'post',
         data,
+    })
+}
+// 查看除息日历
+export const stockhomeStockEvent = () => {
+    return service({
+        url: `/api/v1/stock_wallet/stock_event`,
+        method: 'get',
     })
 }

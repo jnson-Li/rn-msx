@@ -147,7 +147,7 @@ const TokenList = (props) => {
         }
         getTokenList({ chain: currentChain.ChainId, page: 1, type: activeTab })
             .then((res) => {
-                console.log('getTokenList', res.data[0])
+                console.log('getTokenList', res)
                 if (res.data && res.data.length > 0) {
                     dispatch(setTokenListStore(res.data))
                 } else {

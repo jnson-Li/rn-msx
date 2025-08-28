@@ -56,7 +56,7 @@ const ContractPreviewAssetsDialog = forwardRef((props, ref) => {
             </View>
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
-                    title="确认"
+                    title={t('commonall_filter_btn_apply')}
                     type="black"
                     isRounded
                     fontColor={'--bg-color'}

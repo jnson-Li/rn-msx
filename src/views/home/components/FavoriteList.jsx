@@ -23,12 +23,15 @@ import SortIcon from '@/assets/icon/SortIcon'
 import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonkFavoriteListStore } from '@/store/slices/homeslices'
+import { useIsFocused } from '@react-navigation/native'
+
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const FavoriteList = ({ categoryPosition }) => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
+    const isFocused = useIsFocused()
 
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
     const { stonkFavoriteList, stonkFavoriteChange } = useSelector((state) => state.home)
@@ -36,10 +39,8 @@ const FavoriteList = ({ categoryPosition }) => {
     const navigation = useNavigation()
     const { t } = useTranslation()
     const [firstLoading, setFirstLoading] = useState(true)
-    const [page, setPage] = useState(1)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-    const [hasMore, setHasMore] = useState(true)
-
+    const tagsRef = useRef('ALL')
     const items = [
         {
             key: 'ALL',
@@ -91,69 +92,75 @@ const FavoriteList = ({ categoryPosition }) => {
         },
     ]
     const [tagsLabel, setTagsLabel] = useState(items[0])
-    const [tags, setTags] = useState('')
-    const pageRef = useRef(1)
+    const timerAccectRef = useRef(null) // 定时器引用
+    const pageRef = useRef(50)
+    const totalRef = useRef(50)
+    const isFirstMount = useRef(false)
     useEffect(() => {
-        if (tags !== '' || styleStatusBar !== '') {
-            pageRef.current = 1
-            getData(false)
+        if (isFocused) {
+            getData('type')
+            timerAccectRef.current = setInterval(() => {
+                getData('interval')
+            }, 5000)
         }
         return () => {
+            isFirstMount.current = false
             loadMoreThrottled.cancel()
-            pageRef.current = 1
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
         }
-    }, [tags, styleStatusBar, stonkFavoriteChange])
+    }, [isFocused, tagsRef.current, styleStatusBar, stonkFavoriteChange])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
     // console.log('[ stonkFavorite-store1111 ] >', stonkFavoriteList)
-    // console.log('[ loadMoreLoading ] >', loadMoreLoading)
+    console.log('[ isFirstMount.current ] >', isFirstMount.current)
 
     const loadMoreThrottled = useMemo(
         () =>
             throttle(
                 () => {
-                    if (loadMoreLoading || pageRef.current <= 1) return
                     setLoadMoreLoading(true)
-                    getData(true)
+                    getData('more')
                 },
                 3000,
                 { leading: true },
             ),
-        [loadMoreLoading, page],
+        [loadMoreLoading],
     )
     const getData = (isMore) => {
         if (!firstLoading) {
-            setRefreshing(true)
+            if (refreshing) return
+            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
+                setRefreshing(true)
+        }
+        if (isMore == 'type') {
+            totalRef.current = 50
         }
         queryUsStocksList({
-            page: isMore ? pageRef.current : 1,
-            pageSize: 20,
+            page: 1,
+            pageSize: isMore == 'interval' ? pageRef.current : totalRef.current,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
-            tags: tags == 'ALL' ? '' : tags,
+            tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
             search: '',
             is_favorite: 1,
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ 关注列表 ] >', res.data?.data)
-                if (res.data?.data.length && res.data?.data.length > 0) {
-                    if (res.data.page == 1) {
-                        dispatch(setStonkFavoriteListStore(res.data.data))
-                    } else {
-                        console.log('[ stonkFavoriteList ] >', isMore, res.data)
-                        const data = [...stonkFavoriteList, ...res.data.data]
-                        const uniqueData = uniqBy(data, 'symbol')
-                        dispatch(setStonkFavoriteListStore(uniqueData))
-                    }
+                console.log('[ 关注列表 ] >', res.data?.total)
+                if (res.data.data.length && res.data.data.length > 0) {
+                    dispatch(setStonkFavoriteListStore(res.data.data))
+                    pageRef.current = res.data.data.length
                 } else {
                     dispatch(setStonkFavoriteListStore([]))
+                    pageRef.current = 0
                 }
 
-                if (res.data.total >= 20) {
-                    pageRef.current = pageRef.current + 1
+                if (res.data?.total && isMore !== 'interval') {
+                    totalRef.current = res.data?.total
                 }
-                // console.log('[ newDatasetStonk100ListStore ] >', newData)
             })
             .catch((err) => {
                 console.error('Stonks100FavoriteList', err)
@@ -162,12 +169,12 @@ const FavoriteList = ({ categoryPosition }) => {
                 setRefreshing(false)
                 setLoadMoreLoading(false)
                 setFirstLoading(false)
+                isFirstMount.current = true
             })
     }
 
     const refreshData = () => {
-        pageRef.current = 1
-        getData(false)
+        getData('refresh')
     }
     return (
         <View className="flex-1">
@@ -197,7 +204,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     }}
                     onSelect={(opction) => {
                         setTagsLabel(opction)
-                        setTags(opction.key)
+                        tagsRef.current = opction.key
                     }}
                 />
                 <TouchableOpacity
@@ -249,7 +256,7 @@ const FavoriteList = ({ categoryPosition }) => {
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.push('Stonks100Details', item)
+                                navigation.navigate('Stonks100Details', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-1 ">
@@ -296,15 +303,17 @@ const FavoriteList = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center justify-center w-full h-28">
+                        <View className="items-center w-full pt-3 pb-10 h-28">
                             {loadMoreLoading ? (
                                 <Spinner size="small" color="#afafaf" />
+                            ) : stonkFavoriteList.length !== totalRef.current ? (
+                                <TouchableOpacity onPress={loadMoreThrottled}>
+                                    <Text className="text-[--color-text-subtle]">查看更多</Text>
+                                </TouchableOpacity>
                             ) : (
-                                stonkFavoriteList.length !== 0 && (
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('no_more_data')}
-                                    </Text>
-                                )
+                                <Text className="text-[--color-text-subtle]">
+                                    {t('no_more_data')}
+                                </Text>
                             )}
                         </View>
                     }

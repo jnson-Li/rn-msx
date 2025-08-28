@@ -37,6 +37,13 @@ export default function ContractTabsContent({
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
     const { t } = useTranslation()
+    const tabs = [
+        t('stonks_my_token'),
+        t('ok_component_okline_trade_settings_show_order_line'),
+        t('stonks_position_history'),
+        t('stonks_trade_history'),
+        t('stonks_funding_rate'),
+    ]
     const handleTradePress = () => {
         // console.log('交易按钮被点击')
     }
@@ -129,7 +136,7 @@ export default function ContractTabsContent({
                     />
                     <View className="px-4">
                         <TopTabs
-                            tabs={['我的持仓', '当前委托', '持仓历史', '历史成交', '资金费率']}
+                            tabs={tabs}
                             topTabsText="text-[14px]"
                             shouldAnimate={true}
                             lazyLoad={true}

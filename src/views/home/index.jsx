@@ -44,18 +44,16 @@ export default function HomePage() {
     const dispatch = useDispatch()
     // const { showAlert } = useContext(AlertContext)
     const { stonkTransactionChanges, currentAmount } = useSelector((state) => state.home)
-    const { stonkList } = useSelector((state) => state.home)
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const [isAuthenticated, setisAuthenticated] = useState(true)
-    const [copiedText, setCopiedText] = useState('STONKS100')
-    const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
+    const [showBalance, setShowBalance] = useState(true)
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
-    const [ReceivingType, setReceivingType] = useState(true)
+    const timerAccectRef = useRef(null) // 定时器引用
 
     const [status, requestPermission] = MediaLibrary.usePermissions()
 
@@ -74,7 +72,7 @@ export default function HomePage() {
     const receiveModuleClose = () => setReceiveModule(false)
 
     const routes = [
-        { title: t('swaptrade_market_tab_tokens'), component: TokenList },
+        // { title: t('swaptrade_market_tab_tokens'), component: TokenList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
@@ -82,19 +80,35 @@ export default function HomePage() {
         },
     ]
 
-    console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
+    // console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
 
     useEffect(() => {
-        getStockMyAcctPos()
-        if (stonkList.length === 0) {
-            getData()
+        if (isFocused) {
+            getStockMyAcctPos()
+            timerAccectRef.current = setInterval(() => {
+                getStockMyAcctPos()
+            }, 8000)
+        } else {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
         }
+        // if (stonkList.length === 0) {
+        //     getData()
+        // }
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
         //         console.log('Storage Contents:', stores)
         //     })
         // })
+        return () => {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+        }
     }, [isFocused, stonkTransactionChanges])
 
     const getStockMyAcctPos = async () => {
@@ -118,16 +132,16 @@ export default function HomePage() {
             }
         }
     }
-    const getData = () => {
-        queryUsStocksList({ page: 1, pageSize: 10 })
-            .then((res) => {
-                // console.log('Stonks100Listhome', res.data.data)
-                dispatch(setStonk100ListStore(res.data.data))
-            })
-            .catch((err) => {
-                console.error('Stonks100ListError', err)
-            })
-    }
+    // const getData = () => {
+    //     queryUsStocksList({ page: 1, pageSize: 10 })
+    //         .then((res) => {
+    //             // console.log('Stonks100Listhome', res.data.data)
+    //             dispatch(setStonk100ListStore(res.data.data))
+    //         })
+    //         .catch((err) => {
+    //             console.error('Stonks100ListError', err)
+    //         })
+    // }
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
             <View className="flex-row items-center justify-between h-12 ">
@@ -144,62 +158,86 @@ export default function HomePage() {
                 </TouchableOpacity>
             </View>
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <Text className="text-[--color-text] text-[14px]">钱包A - {copiedText}</Text>
-                <Icon size={22} className=" text-[--color-text]" icon="&#xe62a;" />
+                <Text className="text-[--color-text-weak] font-medium text-[16px]">
+                    {t('stonks_stock_account_balance')}
+                </Text>
                 <TouchableOpacity
                     onPress={() => {
-                        // copyToClipboard()
+                        setShowBalance(!showBalance)
                         console.log('[ 111 ] >', 111)
                     }}
                 >
-                    <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />
+                    {showBalance ? (
+                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe679;" />
+                    ) : (
+                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe67a;" />
+                    )}
                 </TouchableOpacity>
             </HStack>
             <HStack className="w-full my-2">
-                <Text className="text-[--color-text] text-[32px] font-semibold">
-                    {'$' + (currentAmount?.nowAmtTotal || 0)}
-                </Text>
+                {showBalance ? (
+                    <Text className="text-[--color-text] text-[32px] font-semibold">****</Text>
+                ) : (
+                    <Text className="text-[--color-text] text-[32px] font-semibold">
+                        {'$' + (currentAmount?.nowAmtTotal || 0)}
+                    </Text>
+                )}
             </HStack>
-            <HStack className="w-full gap-2 mt-2">
-                <HStack className="items-center gap-1">
-                    {isAuthenticated ? (
-                        <>
-                            <Text className="text-[--color-text-weak]">$0</Text>
-                            <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">(0%)</Text>
-                        </>
+            <TouchableOpacity
+                onPress={() => {
+                    navigation.navigate('AccontPage')
+                }}
+            >
+                <HStack className="items-center w-full gap-2 mt-2">
+                    {!showBalance ? (
+                        <HStack className="items-center gap-2">
+                            {!isAuthenticated ? (
+                                <>
+                                    <Text className="text-[--color-text-weak]">$0</Text>
+                                    <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">
+                                        (0%)
+                                    </Text>
+                                </>
+                            ) : (
+                                <HStack className="items-center ">
+                                    <Text
+                                        className={`${
+                                            Number(currentAmount?.pnlTotal) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentAmount?.pnlTotal) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                            ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                            : Number(currentAmount?.pnlTotal) > 0
+                                              ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                              : '$' + Number(currentAmount?.pnlTotal)}
+                                    </Text>
+                                    <Text
+                                        className={`ml-[4px] mr-[8px] ${
+                                            Number(currentAmount?.pnlRate) < 0
+                                                ? 'text-[--color-text-down]'
+                                                : Number(currentAmount?.pnlRate) > 0
+                                                  ? 'text-[--color-text-up]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                                    </Text>
+                                </HStack>
+                            )}
+                        </HStack>
                     ) : (
-                        <>
-                            <Text
-                                className={`${
-                                    Number(currentAmount?.pnlTotal) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlTotal) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                    : Number(currentAmount?.pnlTotal) > 0
-                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                      : '$' + Number(currentAmount?.pnlTotal)}
-                            </Text>
-                            <Text
-                                className={`ml-[4px] mr-[8px] ${
-                                    Number(currentAmount?.pnlRate) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlRate) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                            </Text>
-                        </>
+                        <Text className="text-[--color-text] font-semibold">****</Text>
                     )}
+
+                    <Text className="text-[--color-text] text-[14px]">24H</Text>
+
+                    <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </HStack>
-                <Text className="text-[--color-text] text-[14px]">24H</Text>
-            </HStack>
+            </TouchableOpacity>
             {/* 中间图标 */}
             <HStack className="justify-around w-full gap-2 my-7 ">
                 <TouchableOpacity

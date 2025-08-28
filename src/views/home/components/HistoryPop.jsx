@@ -61,10 +61,6 @@ const HistoryPop = ({ route, navigation }) => {
         }
     }
 
-    const handleClose = () => {
-        setOpenHistory(false)
-    }
-
     return (
         <View className="flex-1" style={{ paddingTop: insets.top }}>
             <View className="flex-row items-center justify-center w-full h-16 px-4">

@@ -100,7 +100,8 @@ export default function MyPosition({
                                 <Text
                                     className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
                                 >
-                                    全仓3x
+                                    {item.marginMode === 1 ? '全仓' : '逐仓'}
+                                    {item.leverage + 'X'}
                                 </Text>
                             </View>
                             <TouchableOpacity
@@ -257,19 +258,19 @@ export default function MyPosition({
                         />
                         <HStack className="items-center justify-between pt-2">
                             <Pressable
-                                onPress={() => handleClose(item, 'stopLoss')}
-                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
-                            >
-                                <Text className="text-[--color-text] text-center text-[14px]">
-                                    平仓
-                                </Text>
-                            </Pressable>
-                            <Pressable
                                 onPress={() => handleClosePosition(item)}
                                 className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                             >
                                 <Text className="text-[--color-text] text-center text-[14px]">
                                     一键平仓
+                                </Text>
+                            </Pressable>
+                            <Pressable
+                                onPress={() => handleClose(item, 'stopLoss')}
+                                className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                            >
+                                <Text className="text-[--color-text] text-center text-[14px]">
+                                    平仓
                                 </Text>
                             </Pressable>
                         </HStack>

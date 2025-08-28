@@ -177,7 +177,7 @@ const HomeDrawer = () => {
 
             <View className="border-b border-[--color-background-primary100]"></View>
             <VStack className="flex-1 px-4 mt-4">
-                <Login />
+                {/* <Login /> */}
                 {userInfo?.id ? (
                     <VStack>
                         <HStack className="w-full bg-[--bg-color] items-center gap-2 px-4">
