@@ -26,14 +26,14 @@ class WebViewInjector {
         // showBuyText = options.showBuyText || '买入',
         // showSellText = options.showSellText || '卖出',
         
-        let datafeed = new CustomDataFeed();
-        console.log("new CustomDataFeed()",datafeed);
         const tradingviewConfig = {
-          symbol: 'GOOGL',
-          interval: '15',
-        //   theme: 'light',
+          symbol: config.symbol || 'AAPL',
+          interval: config.interval || '15',
+          theme: config.theme || 'light',
           upColor: '#26a69a',
           downColor: '#ef5350',
+          sType: config.sType || 1,
+          baseUrl: process.env.EXPO_PUBLIC_VITE_API_PATH,
         //   showBuySell: true,
         //   datafeed: datafeed,
           ...config,
@@ -86,7 +86,16 @@ class WebViewInjector {
         `
         this.inject(code)
     }
-
+    // setSymbol
+    setSymbol(symbol) {
+        const code = `
+            if (window.tvWidget) {
+                tvWidget.chart().setSymbol('${symbol}');
+            }
+            true;
+        `
+        this.inject(code)
+    }
     // 调用特定函数
     callFunction(fnName, params = {}) {
         const code = `
@@ -107,7 +116,7 @@ class WebViewInjector {
 
     sendMessageToWeb = (message) => {
         if (this.webViewRef.current) {
-            this.webViewRef.current.postMessage(message);
+            this.webViewRef.current.postMessage(JSON.stringify(message));
         }
     }
     // 获取所有需要初始化的脚本

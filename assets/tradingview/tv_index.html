@@ -88,58 +88,51 @@
         })();
 
         class CustomDataFeed {
-            constructor() {
-                this.sType = 1;
+            constructor(options) {
+                this.sType = options.sType || 1; // 1 美股 2 港股 3 加密货币
                 this.resolutionSub = null;
                 this.resolution = null;
                 this.pageNum = 1;
-                this.apiUrl = 'https://test.test9527.xyz/api/v1/stockhome/newKline';
-
-                this.lastBarsCache = null;
+                this.apiUrl = `${options.baseUrl}/api/v1/stockhome/newKline`;
+                this.lastBar = null;
                 this.subscriptionInfo = null;
                 this.initMessageListener();
             }
             initMessageListener() {
-                if (typeof window !== 'undefined') {
-                    document.addEventListener('message', (event) => {
-                        try {
-                            const data = JSON.parse(event.data);
-                            console.log('收到数据 推送k线>>>>>>', data);
-                            this.handleRealtimeData(data);
-                            
-                            
-                        } catch (error) {
-                            console.error('解析实时数据失败:', error);
-                        }
-                    });
-                }
+                document.addEventListener("message",  (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        // console.log('收到数据 推送k线>>>>>>', data);
+                        
+                        this.handleRealtimeData(data);
+                    } catch (error) {
+                        console.error('解析实时数据失败:', error);
+                    }
+
+                });
             }
 
             handleRealtimeData(data) {
-                if (data.type === 'REALTIME_BAR' && this.subscriptionInfo) {
+                console.log('this.subscriptionInfo',data.low);
+                if (this.subscriptionInfo) {
                     const { symbolInfo, resolution, onRealtimeCallback } = this.subscriptionInfo;
+                    // 构造实时K线数据
+                    const realtimeBar = {
+                        open: Number(data.open),
+                        high: Number(data.high),
+                        low: Number(data.low),
+                        close: Number(data.close),
+                        time: data.timestamp,
+                        volume: Number(data.volume),
+                        // s: data.symbol
+                    };
+                    // 更新缓存
+                    this.lastBar = realtimeBar;
+                    console.log('实时K线更新', this.lastBar);
+                    // 调用TradingView的实时回调
+                    onRealtimeCallback(realtimeBar);
 
-                    // 检查是否是当前订阅的商品
-                    if (data.symbol === symbolInfo.ticker &&
-                        data.resolution === this.timeFormat(resolution).timespan) {
 
-                        // 构造实时K线数据
-                        const realtimeBar = {
-                            open: Number(data.o),
-                            high: Number(data.h),
-                            low: Number(data.l),
-                            close: Number(data.c),
-                            time: data.t,
-                            volume: Number(data.v),
-                        };
-
-                        // 调用TradingView的实时回调
-                        onRealtimeCallback(realtimeBar);
-
-                        // 更新缓存
-                        this.lastBar = realtimeBar;
-                        console.log('实时K线更新:', realtimeBar);
-                    }
                 }
             }
 
@@ -267,15 +260,11 @@
                     const res = await this.stockhomeNewKline({
                         symbol: symbolInfo.ticker,
                         kType: this.resolution,
-                        sType: (symbolInfo?.ticker || '').includes('.HK')
-                            ? 2
-                            : (symbolInfo?.ticker || '').includes('USDT')
-                                ? 3
-                                : 1,
+                        sType: this.sType,
                         pageIndex: this.pageNum,
                         pageSize: 600,
                     });
-                    console.log("获取k线数据总长度", res.data.length, '第一条数据', res.data[0]);
+                    console.log("获取k线数据总长度", symbolInfo.ticker, res.data.length, '最后一条K线数据', res.data[res.data.length - 1]);
 
                     let bars = [];
                     if (res.data) {
@@ -310,8 +299,8 @@
                     resolution,
                     onRealtimeCallback,
                     subscriberUID
-                };  
-            
+                };
+
                 window.ReactNativeWebView.postMessage(JSON.stringify({
                     type: 'SUBSCRIBE_BARS',
                     symbol: symbolInfo.ticker,
@@ -321,13 +310,18 @@
 
             }
 
-            unsubscribeBars(subscriberUID) {
+            unsubscribeBars(subscriberUID,) {
                 console.log('unsubscribeBars called for:', subscriberUID);
-                if (this.realtimeInterval) {
-                    clearInterval(this.realtimeInterval);
-                    this.realtimeInterval = null;
-                }
-                this.subscriptionInfo = null;
+                // if (this.realtimeInterval) {
+                //     clearInterval(this.realtimeInterval);
+                //     this.realtimeInterval = null;
+                // }
+                // this.subscriptionInfo = null;
+
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'UNSUBSCRIBE_BARS',
+                    subscriberUID
+                }));
             }
         }
 
@@ -338,7 +332,8 @@
                 interval = options.interval || '15',
                 theme = options.theme || 'dark',
                 locale = options.locale || 'en',
-                datafeed = options.datafeed || new CustomDataFeed(),
+                datafeed = options.datafeed || new CustomDataFeed({ sType: options.sType, baseUrl: options.baseUrl }),
+                // datafeed = options.datafeed || new CustomDataFeed({sType: 1, baseUrl: 'https://test.test9527.xyz'}),
                 upColor = options.upColor || '#26a69a',
                 downColor = options.downColor || '#ef5350',
                 showBuySell = options.showBuySell || false,
@@ -638,17 +633,10 @@
             console.log('TradingView widget initialization completed 版本 >>>', TradingView.version());
         };
 
-        window.addEventListener('DOMContentLoaded', initOnReady, false);
+        // window.addEventListener('DOMContentLoaded', initOnReady, false);
 
-        // document.addEventListener("message", function (event) {
 
-        //     console.log("来自 React Native 的消息:", event.data);
 
-        // });
-
-        // window.addEventListener("message", function (event) {
-        //     console.log("来自 React Native 的消息:", event.data);
-        // });
     </script>
 </head>
 

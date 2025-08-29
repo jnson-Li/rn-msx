@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     View,
     StyleSheet,
@@ -11,16 +11,78 @@ import {
 } from 'react-native'
 import { WebView } from 'react-native-webview'
 import WebViewInjector from '@/views/tradingview/utils/webviewInjector'
+import { useWebSocket } from '@/hooks/useWebSocket'
+import { Button } from 'react-native'
 const { width, height } = Dimensions.get('window')
 const CHART_HEIGHT = height * 0.55 // 固定图表高度为屏幕高度的55%
 
-const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme = 'dark' }) => {
+const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = 'dark', sType = 1 }) => {
+    const uri = Platform.OS === 'android' ? { uri: 'file:///android_asset/tradingview/tv_index.html' } : { uri: 'tradingview/tv_index.html' }
     const webViewRef = useRef(null)
     const [isError, setIsError] = useState(false)
     const [showTools, setShowTools] = useState(false)
     const upColor = theme === 'dark' ? '#27ad75' : '#3b8356'
     const downColor = theme === 'dark' ? '#f0616d' : '#be3437'
     const webViewInjector = new WebViewInjector(webViewRef)
+    const [subTimeInterval, setSubTimeInterval] = useState('15m')
+    const [currentSubscription, setCurrentSubscription] = useState(null)
+    const { isConnected, messages, send, error } = useWebSocket({
+        onMessage: (message) => {
+            webViewInjector.sendMessageToWeb(message);
+        },
+        onError: (error) => {
+            console.error('WebSocket error:', error)
+        },
+        autoReconnect: true,
+        reconnectInterval: 10000,
+    })
+
+    // 清理函数
+    useEffect(() => {
+        return () => {
+            if (currentSubscription) {
+                handleSendUnsubscribe(currentSubscription)
+            }
+        }
+    }, [])
+
+    useEffect(() => {  
+        webViewInjector.setSymbol(symbol)
+        // if (isConnected && symbol) {
+        //     // 先取消之前的订阅
+        //     if (currentSubscription) {
+        //         console.log("打印之前的订阅key", currentSubscription);
+                
+        //         handleSendUnsubscribe(currentSubscription)
+        //     }
+        //     //开始订阅
+        //     const newSubscription = `${sType}_${symbol}_${interval}`
+        //     handleSendSubscribe(newSubscription)
+        //     setCurrentSubscription(newSubscription)
+        // }
+       
+    }, [isConnected, symbol, interval])
+
+    const handleSendSubscribe = (subscriptionKey) => {
+        if (isConnected) {
+            console.log('[ 开始订阅 ] >', 'subscribe', subscriptionKey)
+            send({
+                action: 'subscribe',
+                symbol: subscriptionKey,
+                marklist: [],
+            })
+        }
+    }
+    const handleSendUnsubscribe = (subscriptionKey) => {
+        console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
+        if (isConnected && symbol) {
+            send({
+                action: 'unsubscribe',
+                symbol: subscriptionKey,
+            })
+        }
+    }
+
     // 处理WebView消息
     const handleWebViewMessage = (event) => {
         try {
@@ -81,16 +143,22 @@ const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme
                     //     chartError: data.message,
                     // })
                     break
-                case 'DEBUG_LOG':
-                const prefix = message.level === 'error' ? '❌' : 
-                              message.level === 'success' ? '✅' : 
-                              message.level === 'warning' ? '⚠️' : 'ℹ️';
-                console.log(`${prefix} [WebView] ${message.message}`);
-                break;
                 case 'SUBSCRIBE_BARS':
-                    const { symbol, resolution, callback, subscriberUID } = data;
-                    console.log('SUBSCRIBE_BARS', symbol, resolution, callback, subscriberUID);
-                    
+                    const { symbol:webSymbol, resolution, callback, subscriberUID } = data;
+
+                    // 处理订阅数据
+                    const subscriptionKey = `${sType}_${webSymbol}_${resolution}`
+
+                    handleSendSubscribe(subscriptionKey)
+                    setCurrentSubscription(subscriptionKey)
+                    console.log('SUBSCRIBE_BARS', webSymbol, resolution, subscriberUID);
+                    break;
+                case 'UNSUBSCRIBE_BARS':
+                    const { unsubscribeSubscriberUID } = data;
+                    handleSendUnsubscribe(unsubscribeSubscriberUID.split('_')[0])
+                    setCurrentSubscription(null)
+                    console.log('UNSUBSCRIBE_BARS', unsubscribeSubscriberUID);
+                    break;
                 default:
                     console.log('Unknown WebView message:', data)
             }
@@ -111,17 +179,17 @@ const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme
     // 切换时间间隔
     const changeInterval = (newInterval) => {
         console.log('newInterval', newInterval)
-        webViewInjector.sendMessageToWeb(newInterval)
+        // webViewInjector.sendMessageToWeb(newInterval)
         // webViewInjector.setResolution(newInterval)
     }
 
     const handleLoadEnd = (event) => {
         // 在页面加载完成后，调用 WebViewInjector 的初始化方法
         if (!event.nativeEvent.loading) {
-            console.log('jiazai》》》', event.nativeEvent)
+            // console.log('jiazai》》》', event.nativeEvent)
 
             // webViewInjector.init()
-            webViewInjector.initTradingView()
+            webViewInjector.initTradingView({ symbol, interval, theme, sType })
         }
     }
     return (
@@ -131,8 +199,18 @@ const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme
                 theme === 'dark' ? styles.darkContainer : styles.lightContainer,
             ]}
         >
+            <Button
+                onPress={() => {
+                    // webViewInjector.sendMessageToWeb('1111')
+                    webViewRef.current.postMessage(JSON.stringify('1111'))
+                    console.log('11112');
+
+                }}
+
+                title="Reload"
+            ></Button>
             {/* 自定义工具栏 */}
-            <View style={styles.toolbar}>
+            {/* <View style={styles.toolbar}>
                 <Text
                     style={[
                         styles.symbolText,
@@ -172,11 +250,11 @@ const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme
                 >
                     <Text style={theme === 'dark' ? styles.darkText : styles.lightText}>•••</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
 
             {/* 图表容器 */}
             <View style={styles.chartContainer}>
-    
+
                 {isError && (
                     <View style={styles.errorContainer}>
                         <Text style={styles.errorText}>图表加载失败</Text>
@@ -188,10 +266,10 @@ const TradingViewWebView = ({ symbol = 'BINANCE:BTCUSDT', interval = '15', theme
 
                 <WebView
                     ref={webViewRef}
-                    source={{ 
-                        uri: 'file:///android_asset/tradingview/tv_index.html' 
-                        // uri: 'http://192.168.31.100:5501/assets/tradingview/tv_index.html'
-                    }}
+                    // source={{ 
+                    //     uri: 'http://192.168.31.100:5501/assets/tradingview/tv_index.html'
+                    // }}
+                    source={uri}
                     javaScriptEnabled={true}
                     domStorageEnabled={true}
                     allowFileAccess={true}
@@ -282,12 +360,12 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         marginVertical: 8,
     },
-    darkContainer: {
-        backgroundColor: '#1e222d',
-    },
-    lightContainer: {
-        backgroundColor: '#f1f3f6',
-    },
+    // darkContainer: {
+    //     backgroundColor: '#1e222d',
+    // },
+    // lightContainer: {
+    //     backgroundColor: '#f1f3f6',
+    // },
     toolbar: {
         flexDirection: 'row',
         justifyContent: 'space-between',

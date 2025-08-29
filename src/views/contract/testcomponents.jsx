@@ -7,13 +7,11 @@ import TradingViewChart from '@/views/tradingview/TradingViewChart'
 import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
 export default function TestComponents() {
     return (
-        <View style={{ flex: 1 }}>
-            <Text style={{ color: 'red' }}></Text>
-
+        <View style={{ flex: 1, }} className="bg-[--bg-color]">
+ 
             <TradingViewWebView
-                symbol="BINANCE:ETHUSDT"
-                theme="dark"
-                interval="1D"
+                symbol="QNTM"
+                sType={1}
                 style={{ flex: 1 }}
             />
         </View>
