@@ -18,22 +18,27 @@ import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { getStockContractProducts } from '@/api/contract'
+import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/contract'
 import SortIcon from '@/assets/icon/SortIcon'
-import useSortType from '@/hooks/useSortType'
+import { useToast } from '@/hooks/useToast.jsx'
 import { useSelector, useDispatch } from 'react-redux'
-import { setStonk100ListStore } from '@/store/slices/homeslices'
+import {
+    setContractSelected,
+    setCurrentContract,
+    setContractListStore,
+} from '@/store/slices/contractslices.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const StockContractsList = ({ categoryPosition }) => {
+const StockContractsList = ({ close }) => {
     const isFocused = useIsFocused()
+    const toast = useToast()
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
-    // const [sortType, setSortType] = useState('all')
+    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
     const navigation = useNavigation()
@@ -79,6 +84,9 @@ const StockContractsList = ({ categoryPosition }) => {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
+        } else {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = null
         }
         return () => {
             isFirstMount.current = false
@@ -88,7 +96,7 @@ const StockContractsList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, tagsRef.current])
+    }, [isFocused, tagsRef.current])
 
     const loadMoreThrottled = useMemo(
         () =>
@@ -102,6 +110,7 @@ const StockContractsList = ({ categoryPosition }) => {
             ), // 禁用首次立即执行
         [loadMoreLoading, pageRef.current],
     )
+    console.log('[ refreshing ] >', refreshing)
     const getData = (isMore) => {
         if (!hasMore) {
             if (refreshing) return
@@ -112,7 +121,7 @@ const StockContractsList = ({ categoryPosition }) => {
         //     totalRef.current = 50
         // }
 
-        isMore == 'interval' ? pageRef.current : totalRef.current
+        paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tagsRef.current) {
             case 'newest':
                 paramsRef.current.sorted_by = 'newest'
@@ -130,7 +139,13 @@ const StockContractsList = ({ categoryPosition }) => {
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log('[ getStockContractProducts] >', res.data.list[0])
+                console.log(
+                    '[ 美股列表] >',
+                    contractStonkList.length,
+                    totalRef.current,
+                    res.data?.count,
+                    res.data?.list[0],
+                )
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
                     pageRef.current = res.data.list.length
@@ -144,7 +159,7 @@ const StockContractsList = ({ categoryPosition }) => {
                 }
             })
             .catch((err) => {
-                console.error('getStockContractProducts-error', err)
+                console.error('美股列表-error', err)
             })
             .finally(() => {
                 setRefreshing(false)
@@ -156,8 +171,48 @@ const StockContractsList = ({ categoryPosition }) => {
     const refreshData = () => {
         getData('refresh')
     }
+
+    const collectHandle = (item) => {
+        if (!isAuthenticated) {
+            toast.show({
+                message: t('swaptrade_selecttoken_toast_connect_wallet'),
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+            return
+        }
+        if (item.is_favorite == 0) {
+            favoriteAdd({
+                symbol: item.symbol,
+                type: item.type == 3 ? 3 : 2,
+            }).then((res) => {
+                toast.show({
+                    message: t('stonks_add_to_favorites'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+            })
+        } else {
+            favoriteDelete({
+                symbol: item.symbol,
+                type: item.type == 3 ? 3 : 2,
+            }).then((res) => {
+                toast.show({
+                    message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+            })
+        }
+    }
     return (
-        <View>
+        <View className="flex-1 bg-[--bg-color]">
             <HStack className="items-center w-full gap-4 my-4">
                 {items.map((item, index) => {
                     return (
@@ -221,12 +276,13 @@ const StockContractsList = ({ categoryPosition }) => {
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.navigate('Stonks100Details', item)
+                                dispatch(setCurrentContract(item))
+                                navigation.navigate('ContractPage', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">
                                 <TouchableOpacity
-                                    onPress={() => handleFollow()}
+                                    onPress={() => collectHandle(item)}
                                     className="flex-row items-center justify-center p-1"
                                 >
                                     <FavoriteIcon
@@ -272,8 +328,13 @@ const StockContractsList = ({ categoryPosition }) => {
                         <View className="items-center w-full pt-3 pb-10 h-28">
                             {loadMoreLoading ? (
                                 <Spinner size="small" color="#afafaf" />
-                            ) : contractStonkList.length !== totalRef.current ? (
-                                <TouchableOpacity onPress={loadMoreThrottled}>
+                            ) : contractStonkList.length < totalRef.current ? (
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        tagsRef.current = 'more'
+                                        loadMoreThrottled()
+                                    }}
+                                >
                                     <Text className="text-[--color-text-subtle]">查看更多</Text>
                                 </TouchableOpacity>
                             ) : (

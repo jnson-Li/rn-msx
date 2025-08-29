@@ -74,7 +74,7 @@ const HomeDrawer = () => {
         androidClientId: '864872186706-63p98u4a0f4l8r26u5id3nk5n7vu4h7d.apps.googleusercontent.com',
         webClientId: '864872186706-bjh5hq3eqfd92q0cu37scechakb1eo5g.apps.googleusercontent.com',
     })
-
+    console.log('[ langyage ] >', language)
     useEffect(() => {
         // console.log('HomePage', request, response)
         if (response?.type === 'success') {
@@ -126,39 +126,39 @@ const HomeDrawer = () => {
         bottomCardRef.current?.close()
     }
 
-    const setLanguageTitle = () => {
-        const foundLanguage = languageList.find((lang) => lang.id === currentLanguage)
-        setLanguageTitleText(foundLanguage.title)
-    }
+    // const setLanguageTitle = () => {
+    //     const foundLanguage = languageList.find((lang) => lang.id === language)
+    //     setLanguageTitleText(foundLanguage.title)
+    // }
 
-    useEffect(() => {
-        setLanguageTitle()
+    // useEffect(() => {
+    //     setLanguageTitle()
 
-        switch (currentLanguage) {
-            case 'zh':
-                dispatch(setLanguage('zh'))
-                break
-            case 'en':
-                dispatch(setLanguage('en'))
-                break
-            case 'ko':
-                dispatch(setLanguage('ko'))
-                break
-            case 'ja':
-                dispatch(setLanguage('ja'))
-                break
-            case 'zh-TW':
-                dispatch(setLanguage('zh-TW'))
-                break
-            case 'ru':
-                dispatch(setLanguage('ru'))
-                break
+    //     switch (language) {
+    //         case 'zh':
+    //             dispatch(setLanguage('zh'))
+    //             break
+    //         case 'en':
+    //             dispatch(setLanguage('en'))
+    //             break
+    //         case 'ko':
+    //             dispatch(setLanguage('ko'))
+    //             break
+    //         case 'ja':
+    //             dispatch(setLanguage('ja'))
+    //             break
+    //         case 'zh-TW':
+    //             dispatch(setLanguage('zh-TW'))
+    //             break
+    //         case 'ru':
+    //             dispatch(setLanguage('ru'))
+    //             break
 
-            default:
-                dispatch(setLanguage('en'))
-                break
-        }
-    }, [currentLanguage])
+    //         default:
+    //             dispatch(setLanguage('en'))
+    //             break
+    //     }
+    // }, [language])
     return (
         <SafeAreaView className="w-full h-full">
             <HStack className="w-full bg-[--bg-color] items-center justify-between  px-4">
@@ -244,7 +244,7 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handlePressOpen}>
                         <Text className="text-[--color-text] font-medium text-lg mt-8">
-                            {languageTitleText}
+                            {language?.title}
                         </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -274,17 +274,16 @@ const HomeDrawer = () => {
                         <TouchableOpacity
                             className="w-full h-12 flex-row justify-between items-center px-4 bg-[--bg-color] "
                             onPress={() => {
-                                setCurrentLanguage(item.id)
-                                setLanguageTitle(item.id)
+                                dispatch(setLanguage(item))
                             }}
                             key={item.id}
                         >
                             <Text
-                                className={`${currentLanguage == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
+                                className={`${language.id == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
                             >
                                 {item.title}
                             </Text>
-                            {currentLanguage == item.id && (
+                            {language.id == item.id && (
                                 <Icon size={20} className=" text-[--color-text]" icon="&#xe65c;" />
                             )}
                         </TouchableOpacity>

@@ -226,12 +226,12 @@ const Transaction = memo(({ detailInfo }) => {
     }
 
     useEffect(() => {
-        // if (isAuthenticated && usSharesObj.symbol) {
-        //     getStockMyAcctPos()
-        //     timerAccectRef.current = setInterval(() => {
-        //         getStockMyAcctPos()
-        //     }, 10000)
-        // }
+        if (isAuthenticated && usSharesObj.symbol) {
+            getStockMyAcctPos()
+            timerAccectRef.current = setInterval(() => {
+                getStockMyAcctPos()
+            }, 10000)
+        }
         return () => {
             if (timerAccectRef.current) {
                 clearTimeout(timerAccectRef.current)
@@ -567,13 +567,13 @@ const Transaction = memo(({ detailInfo }) => {
                                             contentFit="contain"
                                         />
                                         <Text
-                                            className={`${isSwapped ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[18px] font-semibold`}
+                                            className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'} text-[18px] font-semibold`}
                                         >
                                             {usSharesObj.symbol + '.M'}
                                         </Text>
                                         <Icon
                                             size={22}
-                                            className={`${isSwapped ? 'text-[--color-text-subtle]' : 'text-[--color-text]'}`}
+                                            className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'}`}
                                             icon="&#xe62a;"
                                         />
                                     </TouchableOpacity>
@@ -707,7 +707,7 @@ const Transaction = memo(({ detailInfo }) => {
                                 dispatch(setStonksTermsConfirmation(val))
                             }}
                         >
-                            <CheckboxIndicator>
+                            <CheckboxIndicator className="bg-[#fff]">
                                 <CheckboxIcon as={CheckIcon} />
                             </CheckboxIndicator>
                         </Checkbox>

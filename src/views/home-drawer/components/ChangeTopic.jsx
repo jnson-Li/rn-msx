@@ -32,7 +32,7 @@ const ChangeTopic = () => {
         <VStack className="w-full pt-6">
             {themeType.map((item) => (
                 <TouchableOpacity
-                    className="w-full h-12 flex-row justify-between items-center px-4 bg-[--bg-color] "
+                    className="flex-row items-center justify-between w-full h-12 px-4 "
                     onPress={() => {
                         dispatch(setFollowTheSystem(item.id))
                         if (item.id !== 'auto') {
@@ -43,7 +43,7 @@ const ChangeTopic = () => {
                     key={item.id}
                 >
                     <Text
-                        className={`${followTheSystem == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
+                        className={`${followTheSystem == item.id ? 'text-[--color-text] ' : 'text-[--color-text-subtle]'} font-medium text-lg`}
                     >
                         {item.title}
                     </Text>

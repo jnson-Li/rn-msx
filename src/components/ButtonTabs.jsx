@@ -50,7 +50,7 @@ export default function ButtonTabs({
     const ButtonbgColorMap = {
         green: '--color-text-up',
         red: '--color-text-down',
-        black: '--color-text',
+        black: '#000',
         disable: '--color-background-primary100',
     }
     const handlePress = (i) => {
@@ -89,7 +89,7 @@ export default function ButtonTabs({
                             style={{ width: `${tabWidthPercent}%` }}
                         >
                             <Text
-                                className={`text-center ${
+                                className={`text-center font-medium  ${
                                     selected === i
                                         ? 'text-[--color-text-white]'
                                         : 'text-[--color-text-subtle]'

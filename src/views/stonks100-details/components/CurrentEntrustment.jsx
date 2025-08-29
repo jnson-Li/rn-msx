@@ -89,37 +89,39 @@ const CurrentEntrustment = ({ times }) => {
                                         className="bg-[--color-background-primary100] px-2 rounded-md h-6 flex-row items-center justify-center "
                                         onPress={() => handleCancelOrder(item)}
                                     >
-                                        <Text className="text-[12px]  font-[500]">
+                                        <Text className="text-[12px] text-[--color-text] font-[500]">
                                             {/* 撤单 */}
                                             {t('stonks_cancelled_order')}
                                         </Text>
                                     </TouchableOpacity>
                                 </HStack>
                                 <HStack className=" items-center justify-between text-[12px]">
-                                    <Text className="text-[--color-text-weak]">
-                                        <Text>{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
-                                        <Text>(USD)</Text>
-                                    </Text>
+                                    <HStack>
+                                        <Text className="text-[--color-text-weak]">{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
+                                        <Text className="text-[--color-text-weak]">(USD)</Text>
+                                    </HStack>
                                     <Text className="font-[500] text-[--color-text]">
                                         {item.price}
                                     </Text>
                                 </HStack>
                                 <HStack className=" items-center justify-between text-[12px]">
                                     <HStack className="text-[--color-text-weak]">
-                                        <Text>
+                                        <Text className="text-[--color-text-weak]">
                                             {t(
                                                 'ok_component_okline_onchart_tooltip_order_quantity',
                                             )}
                                         </Text>
-                                        <Text>({item.symbol}.M)</Text>
+                                        <Text className="text-[--color-text-weak]">
+                                            ({item.symbol}.M)
+                                        </Text>
                                     </HStack>
-                                    <Text>{item.volume}</Text>
+                                    <Text className="text-[--color-text]">{item.volume}</Text>
                                 </HStack>
 
                                 <HStack className=" items-center justify-between text-[12px]">
                                     <HStack className="text-[--color-text-weak]">
-                                        <Text>{`${t('stonks_average_fill_price')}`}</Text>
-                                        <Text>(USD)</Text>
+                                        <Text className="text-[--color-text-weak]">{`${t('stonks_average_fill_price')}`}</Text>
+                                        <Text className="text-[--color-text-weak]">(USD)</Text>
                                     </HStack>
                                     <Text className="font-[500] text-[--color-text]">
                                         {item.avgPrice || '--'}

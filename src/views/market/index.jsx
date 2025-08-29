@@ -13,35 +13,41 @@ import Stonks100List from '@/views/home/components/Stonks100List'
 import TabView from '@/components/TabView'
 import DividendDistribution from './components/DividendDistribution'
 import StockContractsList from './components/StockContractsList'
+import HKStockContractsList from './components/HKStockContractsList'
+import CryptocurrencyList from './components/CryptocurrencyList'
+import ContractCollectionList from './components/ContractCollectionList'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
-    const tokenListStore = useSelector((state) => state.home.tokenList)
-    const stonkListStore = useSelector((state) => state.home.stonkList)
-
     const { t, i18n } = useTranslation()
 
-    const tabs = [
-        t('swaptrade_market_item_favorites'),
-        t('commonall_enterfield_title_token'),
-        t('dela_stonks100'),
-    ]
     const routes = [
         { title: t('swaptrade_market_item_favorites'), component: FavoriteList },
-        // { title: t('commonall_enterfield_title_token'), component: TokenList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
             customProps: { categoryPosition: 'bottom start' },
         },
         {
-            title: '分红日历',
+            title: t('stonks_dividend'),
             component: DividendDistribution,
+        },
+        {
+            title: t('trade_stonks_favorite'),
+            component: ContractCollectionList,
         },
         {
             title: 'RWA合约',
             component: StockContractsList,
+        },
+        {
+            title: t('stonks_hk_stock_contract'),
+            component: HKStockContractsList,
+        },
+        {
+            title: t('stonks_cryptocurrency'),
+            component: CryptocurrencyList,
         },
     ]
     return (
@@ -69,10 +75,6 @@ export default function Main({ navigation }) {
             </Input>
 
             <TabView tabs={routes} />
-            {/* <TokenList />
-                <TokenList />
-                <Stonks100List classPosition="bottom start" /> */}
-            {/* </TabViewTest> */}
         </View>
     )
 }

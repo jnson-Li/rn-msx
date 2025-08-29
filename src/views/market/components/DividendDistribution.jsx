@@ -135,7 +135,7 @@ export default function DividendDistribution({ navigation }) {
                             onPress={() => handleRowClick(item)}
                             className="flex-col p-[16px] mt-4 border border-[--color-background-primary100] rounded-[16px] w-full"
                         >
-                            <HStack className="text-[14px] flex items-center gap-[8px]">
+                            <HStack className="items-center gap-[8px] pr-4 ">
                                 <Image
                                     source={item.logo}
                                     style={{
@@ -147,7 +147,9 @@ export default function DividendDistribution({ navigation }) {
                                     transition={1000}
                                     cachePolicy={'disk'}
                                 />
-                                <Text>{item.name}</Text>
+                                <Text className="text-[14px] text-[--color-text] w-11/12 ">
+                                    {item.name}
+                                </Text>
                             </HStack>
                             <HStack className="items-center justify-between mt-2 ">
                                 <Text className="text-[12px] text-[--color-text-subtle]">

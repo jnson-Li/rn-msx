@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext, useMemo } from 'react'
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native'
+import { useState, useCallback, useEffect, useContext, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import TopTabs from '@/components/Toptabs'
 import Icon from '@/components/Icon'
@@ -22,6 +22,11 @@ import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
 import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
 import RenderSummaryContent from './components/RenderSummaryContent'
 import { useWebSocket } from '@/hooks/useWebSocket'
+const wait = (timeout) => {
+    return new Promise((resolve) => {
+        setTimeout(resolve, timeout)
+    })
+}
 const Stonks100Details = ({ route }) => {
     const { showAlert } = useContext(AlertContext)
     const detailInfo = route?.params
@@ -35,12 +40,12 @@ const Stonks100Details = ({ route }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
     const [currentUS, setCurrentUS] = useState({})
-
+    const [refreshing, setRefreshing] = useState(false)
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
     const [latestTradeInfo, setLatestTradeInfo] = useState({})
-    const { isConnected, messages, send, error } = useWebSocket({
+    const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
-            // console.log('Received:', message)
+            console.log('Received:', message)
             setLatestTradeInfo(message)
         },
         onError: (error) => {
@@ -49,8 +54,15 @@ const Stonks100Details = ({ route }) => {
         autoReconnect: true,
         reconnectInterval: 10000,
     })
-    console.log('[ 收到messages ] >', isConnected, latestTradeInfo)
-    console.log('[ detailInfo ] >', typeof detailInfo)
+    // console.log('[ 收到messages ] >', isConnected, latestTradeInfo)
+    console.log('[ detailInfo ] >', isConnected)
+    const onRefresh = useCallback(() => {
+        setRefreshing(true)
+        wait(2000).then(async () => {
+            await fetchData()
+            setRefreshing(false)
+        })
+    }, [detailInfo?.symbol])
     const handleSendSubscribe = () => {
         if (isConnected && currentUS?.symbol) {
             console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol)
@@ -68,8 +80,8 @@ const Stonks100Details = ({ route }) => {
         }
     }
     const handleSendUnsubscribe = () => {
-        console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol)
         if (isConnected && currentUS?.symbol) {
+            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol)
             send({
                 action: 'unsubscribe',
                 symbol: `${
@@ -111,28 +123,24 @@ const Stonks100Details = ({ route }) => {
             }
         })
     }
+    const fetchData = async () => {
+        if (detailInfo && typeof detailInfo === 'object') {
+            if (Object.keys(detailInfo)?.length > 1) {
+                setCurrentUS(detailInfo)
+                return
+            } else if (Object.keys(detailInfo)?.length == 1) {
+                const res = await getStockDetail()
+                if (res) return
+            }
+        }
+        if (stonkList[0]) {
+            setCurrentUS(stonkList[0])
+            return
+        }
+        await getStock()
+    }
 
     useEffect(() => {
-        const fetchData = async () => {
-            if (detailInfo && typeof detailInfo === 'object') {
-                if (Object.keys(detailInfo)?.length > 1) {
-                    console.warn('[ 11111----------------- ] >')
-                    setCurrentUS(detailInfo)
-                    return
-                } else if (Object.keys(detailInfo)?.length == 1) {
-                    console.warn('22222------------------------')
-                    const res = await getStockDetail()
-                    if (res) return
-                }
-            }
-            if (stonkList[0]) {
-                console.warn('33333-------------------')
-
-                setCurrentUS(stonkList[0])
-                return
-            }
-            await getStock()
-        }
         fetchData()
     }, [detailInfo?.symbol])
 
@@ -144,9 +152,14 @@ const Stonks100Details = ({ route }) => {
     // }, [currentUS?.symbol, isConnected])
 
     useEffect(() => {
-        if (!isConnected) return
+        if (!isConnected) {
+            resetReconnectAttempts()
+            connect()
+            console.warn('[ 11111----------------- ] >')
+        }
         let isMounted = true
         let timerId = null
+        console.warn('22222------------------------')
 
         if (isMounted && isFocused) {
             timerId = setTimeout(() => {
@@ -258,97 +271,88 @@ const Stonks100Details = ({ route }) => {
     }
 
     return (
-        <View style={{ flex: 1 }} className="bg-[--bg-color]">
-            <View className="flex-1 px-4">
-                <View className="w-full">
-                    <HStack className="items-center justify-between mb-4">
-                        <HStack className="items-center justify-between gap-1">
-                            <TouchableOpacity
-                                onPress={() => handleFollow()}
-                                className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid"
-                            >
-                                <FavoriteIcon
-                                    borderColor={isFavorite ? '#FEAE2B' : '#afafaf'}
-                                    fillColor={isFavorite ? '#FEAE2B' : '#fff'}
-                                />
-                            </TouchableOpacity>
-                            {currentUS.name && currentUS.symbol ? (
-                                <VStack className="items-start gap-2">
-                                    <View className="flex-row items-center">
-                                        <Text className="px-2 text-[--color-text-subtle] w-60">
-                                            {`${
-                                                (i18n.language == 'zh'
-                                                    ? currentUS.name_zh
-                                                    : currentUS.name) + ' - MyStonks'
-                                            }`}
-                                        </Text>
-                                    </View>
-                                    <View className="flex-row items-center">
-                                        <Text className="text-[20px] font-bold text-[--color-text] px-2">
-                                            {`${currentUS.symbol + '.M'}`}
-                                        </Text>
-                                    </View>
-                                </VStack>
-                            ) : (
-                                <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                    <VStack className="items-start gap-2">
-                                        <View className="w-28 h-3 bg-[--color-background-primary100] rounded"></View>
-                                        <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                                    </VStack>
-                                </SkeletonLoading>
-                            )}
-                        </HStack>
-                        <VStack className="items-end flex-1 gap-2">
-                            {currentUS?.price ? (
-                                <Text className="text-[--color-text] font-semibold text-[16px]">
-                                    {'$' + (latestTradeInfo?.close || currentUS?.price)}
-                                </Text>
-                            ) : (
-                                <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                    <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                                </SkeletonLoading>
-                            )}
-                            {latestTradeInfo.change_prec !== undefined &&
-                            currentUS.todaysChange !== undefined &&
-                            currentUS.todaysChangePerc !== undefined ? (
-                                <Text
-                                    className={`font-[500] text-right ${
-                                        currentUS.todaysChange !== undefined &&
-                                        currentUS.todaysChange < 0
-                                            ? 'text-[--color-text-down]'
-                                            : 'text-[--color-text-up]'
+        <View style={{ flex: 1, paddingHorizontal: 16 }} className="bg-[--bg-color]">
+            <HStack className="items-center justify-between w-full mb-4">
+                <HStack className="items-center justify-between gap-1">
+                    <TouchableOpacity
+                        onPress={() => handleFollow()}
+                        className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid"
+                    >
+                        <FavoriteIcon
+                            borderColor={isFavorite ? '#FEAE2B' : '#afafaf'}
+                            fillColor={isFavorite ? '#FEAE2B' : '#fff'}
+                        />
+                    </TouchableOpacity>
+                    {currentUS.name && currentUS.symbol ? (
+                        <VStack className="items-start gap-2">
+                            <View className="flex-row items-center">
+                                <Text className="px-2 text-[--color-text-subtle] w-60">
+                                    {`${
+                                        (i18n.language == 'zh'
+                                            ? currentUS.name_zh
+                                            : currentUS.name) + ' - MyStonks'
                                     }`}
-                                >
-                                    {latestTradeInfo.change < 0 || currentUS.todaysChange < 0
-                                        ? '-$' +
-                                          formatNumber(
-                                              Math.abs(
-                                                  latestTradeInfo.change || currentUS.todaysChange,
-                                              ),
-                                          )
-                                        : '$' +
-                                          formatNumber(
-                                              Math.abs(
-                                                  latestTradeInfo.change || currentUS.todaysChange,
-                                              ),
-                                          )}{' '}
-                                    (
-                                    {truncateDecimals(
-                                        latestTradeInfo.change_prec || currentUS.todaysChangePerc,
-                                        2,
-                                    ) + '%'}
-                                    )
                                 </Text>
-                            ) : (
-                                <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                    <View className="w-16 h-4 bg-[--color-background-primary100] rounded"></View>
-                                </SkeletonLoading>
-                            )}
+                            </View>
+                            <View className="flex-row items-center">
+                                <Text className="text-[20px] font-bold text-[--color-text] px-2">
+                                    {`${currentUS.symbol + '.M'}`}
+                                </Text>
+                            </View>
                         </VStack>
-                    </HStack>
-                </View>
-                <TabView tabs={routes} />
-            </View>
+                    ) : (
+                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                            <VStack className="items-start gap-2">
+                                <View className="w-28 h-3 bg-[--color-background-primary100] rounded"></View>
+                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
+                            </VStack>
+                        </SkeletonLoading>
+                    )}
+                </HStack>
+                <VStack className="items-end flex-1 gap-2">
+                    {currentUS?.price ? (
+                        <Text className="text-[--color-text] font-semibold text-[16px]">
+                            {'$' + (latestTradeInfo?.close || currentUS?.price)}
+                        </Text>
+                    ) : (
+                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                            <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
+                        </SkeletonLoading>
+                    )}
+                    {latestTradeInfo.change_prec !== undefined &&
+                    currentUS.todaysChange !== undefined &&
+                    currentUS.todaysChangePerc !== undefined ? (
+                        <Text
+                            className={`font-[500] text-right ${
+                                currentUS.todaysChange !== undefined && currentUS.todaysChange < 0
+                                    ? 'text-[--color-text-down]'
+                                    : 'text-[--color-text-up]'
+                            }`}
+                        >
+                            {latestTradeInfo.change < 0 || currentUS.todaysChange < 0
+                                ? '-$' +
+                                  formatNumber(
+                                      Math.abs(latestTradeInfo.change || currentUS.todaysChange),
+                                  )
+                                : '$' +
+                                  formatNumber(
+                                      Math.abs(latestTradeInfo.change || currentUS.todaysChange),
+                                  )}{' '}
+                            (
+                            {truncateDecimals(
+                                latestTradeInfo.change_prec || currentUS.todaysChangePerc,
+                                2,
+                            ) + '%'}
+                            )
+                        </Text>
+                    ) : (
+                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                            <View className="w-16 h-4 bg-[--color-background-primary100] rounded"></View>
+                        </SkeletonLoading>
+                    )}
+                </VStack>
+            </HStack>
+            <TabView tabs={routes} />
         </View>
     )
 }

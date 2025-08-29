@@ -9,7 +9,7 @@ import {
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef, useContext } from 'react'
+import { useEffect, useState, useRef, useContext, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
@@ -28,7 +28,7 @@ import { getDepositAddress } from '@/api/us-trade.js'
 // const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
 import ReceiveCommon from './components/ReceiveCommon'
-// import ReceiveQuick from './components/ReceiveQuick'
+import StockContractsList from '@/views/market/components/StockContractsList'
 import SendModule from './components/SendModule'
 import {
     Actionsheet,
@@ -51,8 +51,10 @@ export default function HomePage() {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [showBalance, setShowBalance] = useState(true)
     const [showActionsheet, setShowActionsheet] = useState(false)
+    // const [contractSearch, setContractSearch] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
+    const [tabIndex, setTabIndex] = useState(0)
     const timerAccectRef = useRef(null) // 定时器引用
 
     const [status, requestPermission] = MediaLibrary.usePermissions()
@@ -65,6 +67,8 @@ export default function HomePage() {
     useEffect(() => {
         checkHandle()
     }, [])
+    // const contractSearchHandleClose = useCallback(() => setContractSearch(false), [])
+    // const contractSearchHandleOpen = () => setContractSearch(true)
     const handleClose = () => setShowActionsheet(false)
     const sendModuleOpen = () => setSendModule(true)
     const receiveModuleOpen = () => setReceiveModule(true)
@@ -77,6 +81,10 @@ export default function HomePage() {
             title: t('dela_stonks100'),
             component: Stonks100List,
             customProps: { categoryPosition: 'right' },
+        },
+        {
+            title: 'RWA合约',
+            component: StockContractsList,
         },
     ]
 
@@ -201,7 +209,7 @@ export default function HomePage() {
                             ) : (
                                 <HStack className="items-center ">
                                     <Text
-                                        className={`${
+                                        className={`leading-5 ${
                                             Number(currentAmount?.pnlTotal) < 0
                                                 ? 'text-[--color-text-down]'
                                                 : Number(currentAmount?.pnlTotal) > 0
@@ -216,7 +224,7 @@ export default function HomePage() {
                                               : '$' + Number(currentAmount?.pnlTotal)}
                                     </Text>
                                     <Text
-                                        className={`ml-[4px] mr-[8px] ${
+                                        className={`ml-[4px] mr-[8px]  ${
                                             Number(currentAmount?.pnlRate) < 0
                                                 ? 'text-[--color-text-down]'
                                                 : Number(currentAmount?.pnlRate) > 0
@@ -230,10 +238,10 @@ export default function HomePage() {
                             )}
                         </HStack>
                     ) : (
-                        <Text className="text-[--color-text] font-semibold">****</Text>
+                        <Text className="text-[--color-text]  font-semibold">****</Text>
                     )}
 
-                    <Text className="text-[--color-text] text-[14px]">24H</Text>
+                    <Text className="text-[--color-text] mt-[2px] text-[14px]">24H</Text>
 
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </HStack>
@@ -280,15 +288,23 @@ export default function HomePage() {
                 </VStack>
             </HStack>
             <View className="relative flex-1">
-                <TabView tabs={routes} />
-                <TouchableOpacity
-                    className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
-                    onPress={() => {
-                        setShowActionsheet(true)
+                <TabView
+                    tabs={routes}
+                    onChange={(index, tabName) => {
+                        console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
+                        setTabIndex(index)
                     }}
-                >
-                    <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
-                </TouchableOpacity>
+                />
+                {tabIndex == 0 && (
+                    <TouchableOpacity
+                        className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
+                        onPress={() => {
+                            setShowActionsheet(true)
+                        }}
+                    >
+                        <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
+                    </TouchableOpacity>
+                )}
                 {/* <TabViewTest tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}> */}
                 {/* <TokenList /> */}
                 {/* <Stonks100List classPosition="right" /> */}
@@ -327,6 +343,32 @@ export default function HomePage() {
                     </View> */}
                 {/* </TabViewTest> */}
             </View>
+            {/* <Actionsheet
+                isOpen={contractSearch}
+                snapPoints={[80]}
+                onClose={contractSearchHandleClose}
+            >
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="items-center justify-between w-full">
+                            <Text className="text-[--color-text] text-[16px] font-[500]">
+                                {t('swaptrade_navigator_input_search_market')}
+                            </Text>
+                        </HStack>
+
+                        <Separator />
+
+                        <ContractSearchComponent
+                            navigation={navigation}
+                            close={contractSearchHandleClose}
+                        />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet> */}
             <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
