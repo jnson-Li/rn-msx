@@ -1,5 +1,4 @@
 // WebViewInjector.js
-import CustomDataFeed from './custom-datafeed'
 class WebViewInjector {
     constructor(webViewRef) {
         this.webViewRef = webViewRef
@@ -33,6 +32,7 @@ class WebViewInjector {
           upColor: '#26a69a',
           downColor: '#ef5350',
           sType: config.sType || 1,
+        //   baseUrl: 'https://api9528mystks.mystonks.org',
           baseUrl: process.env.EXPO_PUBLIC_VITE_API_PATH,
         //   showBuySell: true,
         //   datafeed: datafeed,

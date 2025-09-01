@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { use, useEffect, useRef, useState } from 'react'
 import {
     View,
     StyleSheet,
@@ -11,9 +11,12 @@ import {
 } from 'react-native'
 import { WebView } from 'react-native-webview'
 import WebViewInjector from '@/views/tradingview/utils/webviewInjector'
+import { useSelector, useDispatch } from 'react-redux'
+import { setResolution } from '@/store/slices/contractslices'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import { Button } from 'react-native'
 const { width, height } = Dimensions.get('window')
+import pubsub from '@/utils/pubsub'
 const CHART_HEIGHT = height * 0.55 // 固定图表高度为屏幕高度的55%
 
 const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = 'dark', sType = 1 }) => {
@@ -24,81 +27,72 @@ const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = '
     const upColor = theme === 'dark' ? '#27ad75' : '#3b8356'
     const downColor = theme === 'dark' ? '#f0616d' : '#be3437'
     const webViewInjector = new WebViewInjector(webViewRef)
-    const [subTimeInterval, setSubTimeInterval] = useState('15m')
-    const [currentSubscription, setCurrentSubscription] = useState(null)
-    const { isConnected, messages, send, error } = useWebSocket({
-        onMessage: (message) => {
-            webViewInjector.sendMessageToWeb(message);
-        },
-        onError: (error) => {
-            console.error('WebSocket error:', error)
-        },
-        autoReconnect: true,
-        reconnectInterval: 10000,
-    })
+    const dispatch = useDispatch()
+    // const [subTimeInterval, setSubTimeInterval] = useState('15m')
+    // const prevSymbolRef = useRef();
+    // const prevSubTimeIntervalRef = useRef();
+    // const { isConnected, messages, send, error } = useWebSocket({
+    //     onMessage: (message) => {
+    //         webViewInjector.sendMessageToWeb(message);
+    //     },
+    //     onError: (error) => {
+    //         console.error('WebSocket error:', error)
+    //     },
+    //     autoReconnect: true,
+    //     reconnectInterval: 10000,
+    // })
 
-    // 清理函数
+    // useEffect(() => {
+    //     const prevSymbol = prevSymbolRef.current;
+    //     const prevSubTimeInterval = prevSubTimeIntervalRef.current;
+    //     // 示例：比较新旧值
+    //     if (prevSymbol !== symbol || prevSubTimeInterval !== subTimeInterval) {
+    //         const subscriptionKey = `${sType}_${prevSymbol}_${prevSubTimeInterval}`
+
+    //         console.log("打印旧的symbol", prevSymbol, subscriptionKey);
+
+    //         handleSendUnsubscribe(subscriptionKey);
+    //     }
+    //     webViewInjector.setSymbol(symbol);
+    //     // 更新 ref 的值为当前 symbol，供下次使用
+    //     prevSymbolRef.current = symbol;
+    //     prevSubTimeIntervalRef.current = subTimeInterval;
+    // }, [symbol, subTimeInterval])
+
+    // const handleSendSubscribe = (subscriptionKey) => {
+    //     console.log('[ 订阅 ] >', 'subscribe', subscriptionKey)
+    //     if (isConnected) {
+    //         send({
+    //             action: 'subscribe',
+    //             symbol: subscriptionKey,
+    //             marklist: [],
+    //         })
+    //     }
+    // }
+    // const handleSendUnsubscribe = (subscriptionKey) => {
+    //     console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
+    //     if (isConnected && symbol) {
+    //         send({
+    //             action: 'unsubscribe',
+    //             symbol: subscriptionKey,
+    //         })
+    //     }
+    // }
+
     useEffect(() => {
-        return () => {
-            if (currentSubscription) {
-                handleSendUnsubscribe(currentSubscription)
-            }
-        }
-    }, [])
-
-    useEffect(() => {  
+        // 切换symbol时，重新设置
         webViewInjector.setSymbol(symbol)
-        // if (isConnected && symbol) {
-        //     // 先取消之前的订阅
-        //     if (currentSubscription) {
-        //         console.log("打印之前的订阅key", currentSubscription);
-                
-        //         handleSendUnsubscribe(currentSubscription)
-        //     }
-        //     //开始订阅
-        //     const newSubscription = `${sType}_${symbol}_${interval}`
-        //     handleSendSubscribe(newSubscription)
-        //     setCurrentSubscription(newSubscription)
-        // }
-       
-    }, [isConnected, symbol, interval])
-
-    const handleSendSubscribe = (subscriptionKey) => {
-        if (isConnected) {
-            console.log('[ 开始订阅 ] >', 'subscribe', subscriptionKey)
-            send({
-                action: 'subscribe',
-                symbol: subscriptionKey,
-                marklist: [],
-            })
-        }
-    }
-    const handleSendUnsubscribe = (subscriptionKey) => {
-        console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
-        if (isConnected && symbol) {
-            send({
-                action: 'unsubscribe',
-                symbol: subscriptionKey,
-            })
-        }
-    }
+    }, [symbol])
 
     // 处理WebView消息
     const handleWebViewMessage = (event) => {
         try {
             const data = JSON.parse(event.nativeEvent.data)
 
-            // console.log('data>>>>>>>>>>', data)
-
-            // webViewInjector.handleWebViewMessage(event)
             switch (data.type) {
-                // case 'Script_Loaded':
-                //     webViewInjector.initTradingView()
                 case 'LOG':
                     // 处理日志消息
                     // console.log(`[WebView ${data.level.toUpperCase()}] ${data.message}`, data.data)
-
-                    // 你可以根据日志级别做不同处理
                     switch (data.level) {
                         case 'error':
                             console.error(`[TradingView Error] ${data.message}`, data.data)
@@ -113,51 +107,21 @@ const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = '
                             break
                     }
                     break
-                case 'CHART_LOADED':
-                    console.log('Chart loaded successfully:', {
-                        symbol: data.symbol,
-                        interval: data.interval,
-                        dimensions: { width: data.width, height: data.height },
-                        timestamp: data.timestamp,
-                    })
-
-                    // 图表加载成功的处理逻辑
-                    // this.setState({
-                    //     chartLoaded: true,
-                    //     chartError: null,
-                    // })
-                    break
-
-                case 'ERROR':
-                    console.error('Chart loading error:', {
-                        message: data.message,
-                        stack: data.stack,
-                        symbol: data.symbol,
-                        interval: data.interval,
-                        timestamp: data.timestamp,
-                    })
-
-                    // 错误处理逻辑
-                    // this.setState({
-                    //     chartLoaded: false,
-                    //     chartError: data.message,
-                    // })
-                    break
                 case 'SUBSCRIBE_BARS':
-                    const { symbol:webSymbol, resolution, callback, subscriberUID } = data;
+                    const { symbol: webSymbol, resolution, callback, subscriberUID } = data;
+                    dispatch(setResolution(resolution))
+                    pubsub.emit('onSubscribeStart', { resolution })
 
-                    // 处理订阅数据
-                    const subscriptionKey = `${sType}_${webSymbol}_${resolution}`
-
-                    handleSendSubscribe(subscriptionKey)
-                    setCurrentSubscription(subscriptionKey)
-                    console.log('SUBSCRIBE_BARS', webSymbol, resolution, subscriberUID);
+                    pubsub.on('pushKline', (message) => {
+                        // console.log("message>>>>>>>>>>>>>>33", message);
+                        webViewInjector.sendMessageToWeb(message)
+                    })
                     break;
                 case 'UNSUBSCRIBE_BARS':
-                    const { unsubscribeSubscriberUID } = data;
-                    handleSendUnsubscribe(unsubscribeSubscriberUID.split('_')[0])
-                    setCurrentSubscription(null)
-                    console.log('UNSUBSCRIBE_BARS', unsubscribeSubscriberUID);
+                    const { unSubscriberUID } = data;
+                    // handleSendUnsubscribe(`${sType}_${unsubscribeSubscriberUID.split('_')[0]}_${resolution}`)
+                    // setCurrentSubscription(null)
+                    console.log('UNSUBSCRIBE_BARS>>>>>>>>', unSubscriberUID);
                     break;
                 default:
                     console.log('Unknown WebView message:', data)
@@ -186,8 +150,6 @@ const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = '
     const handleLoadEnd = (event) => {
         // 在页面加载完成后，调用 WebViewInjector 的初始化方法
         if (!event.nativeEvent.loading) {
-            // console.log('jiazai》》》', event.nativeEvent)
-
             // webViewInjector.init()
             webViewInjector.initTradingView({ symbol, interval, theme, sType })
         }
@@ -199,16 +161,6 @@ const TradingViewWebView = ({ symbol = 'AAPL.M-USD', interval = '15m', theme = '
                 theme === 'dark' ? styles.darkContainer : styles.lightContainer,
             ]}
         >
-            <Button
-                onPress={() => {
-                    // webViewInjector.sendMessageToWeb('1111')
-                    webViewRef.current.postMessage(JSON.stringify('1111'))
-                    console.log('11112');
-
-                }}
-
-                title="Reload"
-            ></Button>
             {/* 自定义工具栏 */}
             {/* <View style={styles.toolbar}>
                 <Text

@@ -20,13 +20,18 @@ const contractslices = createSlice({
             pnlTotal: null, //总盈亏
         },
         contractSelected: 0,
+        resolution: '15m',
     },
     reducers: {
         setContractListStore: (state, action) => {
             state.stonkList = action.payload
         },
         setCurrentContract: (state, action) => {
-            state.currentContract = action.payload
+            if (typeof action.payload === 'function') {
+                state.currentContract = action.payload(state.currentContract)
+            } else {
+                state.currentContract = action.payload
+            }
         },
         setContractOrderType: (state, action) => {
             state.contractOrderType = action.payload
@@ -60,6 +65,9 @@ const contractslices = createSlice({
         setContractSelected: (state, action) => {
             state.contractSelected = action.payload
         },
+        setResolution: (state, action) => {
+            state.resolution = action.payload
+        },
     },
 })
 
@@ -74,5 +82,6 @@ export const {
     setContractPublicInfo,
     setContractUserConfig,
     setContractSelected,
+    setResolution,
 } = contractslices.actions
 export default contractslices.reducer

@@ -13,6 +13,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { useIsFocused } from '@react-navigation/native'
 export default function ContractTabsContent({
     onPressOpen,
     stopProfitRef,
@@ -37,6 +38,7 @@ export default function ContractTabsContent({
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
     const { t } = useTranslation()
+    const isFocused = useIsFocused()
     const tabs = [
         t('stonks_my_token'),
         t('ok_component_okline_trade_settings_show_order_line'),
@@ -120,13 +122,16 @@ export default function ContractTabsContent({
             data={[1]}
             renderItem={() => (
                 <View className="flex-1">
-                    <ContractHeader
-                        previewContractAssetsRef={previewContractAssetsRef}
-                        moneyRateRef={moneyRateRef}
-                        switchMarginRef={switchMarginRef}
-                        leverageRef={leverageRef}
-                        onPressOpen={onPressOpen}
-                    />
+                    <View className="px-4">
+                        <ContractHeader
+                            previewContractAssetsRef={previewContractAssetsRef}
+                            moneyRateRef={moneyRateRef}
+                            switchMarginRef={switchMarginRef}
+                            leverageRef={leverageRef}
+                            onPressOpen={onPressOpen} 
+                            isFocused={isFocused}                                  
+                        />
+                    </View>
                     <ContractTrading
                         stopProfitRef={stopProfitRef}
                         closeThePositionRef={closeThePositionRef}

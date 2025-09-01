@@ -95,16 +95,18 @@
                 this.pageNum = 1;
                 this.apiUrl = `${options.baseUrl}/api/v1/stockhome/newKline`;
                 this.lastBar = null;
-                this.subscriptionInfo = null;
+
+                this._events = new Map();
+                this.subscriptions = new Map(); //管理活跃订阅
                 this.initMessageListener();
             }
             initMessageListener() {
-                document.addEventListener("message",  (event) => {
+                document.addEventListener("message", (event) => {
                     try {
                         const data = JSON.parse(event.data);
                         // console.log('收到数据 推送k线>>>>>>', data);
-                        
-                        this.handleRealtimeData(data);
+                        this.emit('getLatestPrice', data);
+                        // this.handleRealtimeData(data);
                     } catch (error) {
                         console.error('解析实时数据失败:', error);
                     }
@@ -112,27 +114,38 @@
                 });
             }
 
-            handleRealtimeData(data) {
-                console.log('this.subscriptionInfo',data.low);
-                if (this.subscriptionInfo) {
-                    const { symbolInfo, resolution, onRealtimeCallback } = this.subscriptionInfo;
-                    // 构造实时K线数据
-                    const realtimeBar = {
-                        open: Number(data.open),
-                        high: Number(data.high),
-                        low: Number(data.low),
-                        close: Number(data.close),
-                        time: data.timestamp,
-                        volume: Number(data.volume),
-                        // s: data.symbol
-                    };
-                    // 更新缓存
-                    this.lastBar = realtimeBar;
-                    console.log('实时K线更新', this.lastBar);
-                    // 调用TradingView的实时回调
-                    onRealtimeCallback(realtimeBar);
+            on(event, fn) {
+                if (this._events.has(event)) {
+                    this._events.get(event).push(fn);
+                } else {
+                    this._events.set(event, [fn]);
+                }
+            }
 
+            off(event, fn) {
+                if (this._events.has(event)) {
+                    const listeners = this._events.get(event);
+                    const index = listeners.indexOf(fn);
+                    if (index > -1) {
+                        listeners.splice(index, 1);
+                    }
+                    if (listeners.length === 0) {
+                        this._events.delete(event);
+                    }
+                }
+            }
 
+            emit(event, ...args) {
+                if (this._events.has(event)) {
+                    // 创建副本避免在迭代过程中修改数组的问题
+                    const listeners = [...this._events.get(event)];
+                    listeners.forEach((fn) => {
+                        try {
+                            fn(...args);
+                        } catch (error) {
+                            console.error(`Error in event listener for '${event}':`, error);
+                        }
+                    });
                 }
             }
 
@@ -294,12 +307,18 @@
             }
 
             subscribeBars(symbolInfo, resolution, onRealtimeCallback, subscriberUID) {
-                this.subscriptionInfo = {
+               
+                if (this.subscriptions.has(subscriberUID)) {
+                    console.log('发现重复订阅，先取消:', subscriberUID);
+                    this.unsubscribeBars(subscriberUID);
+                }
+
+                 this.subscriptions.set(subscriberUID, {
                     symbolInfo,
                     resolution,
                     onRealtimeCallback,
                     subscriberUID
-                };
+                })
 
                 window.ReactNativeWebView.postMessage(JSON.stringify({
                     type: 'SUBSCRIBE_BARS',
@@ -308,19 +327,28 @@
                     subscriberUID
                 }));
 
+                this.on('getLatestPrice', (data) => {
+                    const subscription = this.subscriptions.get(subscriberUID)
+                    const bar = {
+                        open: Number(data.open),
+                        high: Number(data.high),
+                        low: Number(data.low),
+                        close: Number(data.close),
+                        time: data.timestamp,
+                        volume: Number(data.volume),
+                    }
+                    this.lastBar = bar
+                    console.log('推送K线数据', bar);
+
+                    subscription.onRealtimeCallback(bar)
+                })
             }
 
-            unsubscribeBars(subscriberUID,) {
-                console.log('unsubscribeBars called for:', subscriberUID);
-                // if (this.realtimeInterval) {
-                //     clearInterval(this.realtimeInterval);
-                //     this.realtimeInterval = null;
-                // }
-                // this.subscriptionInfo = null;
-
+            unsubscribeBars(unSubscriberUID) {
+                this.subscriptions.delete(unSubscriberUID) // 移除订阅
                 window.ReactNativeWebView.postMessage(JSON.stringify({
                     type: 'UNSUBSCRIBE_BARS',
-                    subscriberUID
+                    unSubscriberUID
                 }));
             }
         }
