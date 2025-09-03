@@ -22,8 +22,8 @@ export default function ContractDetails({ route }) {
     const isFocused = useIsFocused()
   
     const handleTradePress = () => {
-        navigation.goBack()
-        // navigation.navigate('TestComponents')
+        // navigation.goBack()
+        navigation.navigate('TestComponents')
     }
 
     useEffect(() => {
@@ -47,7 +47,7 @@ export default function ContractDetails({ route }) {
                         </Text>
                     </Pressable>
                     <View style={{flex:1}}>
-                        <ContractHeader onPressOpen={() => bottomCardRef.current?.open()} previewContractAssetsRef={bottomCardRef} isFocused={isFocused}  isShow={false}/>
+                        <ContractHeader onPressOpen={() => bottomCardRef.current?.snapToIndex(0)} previewContractAssetsRef={bottomCardRef} isFocused={isFocused}  isShow={false}/>
                     </View>
                 </HStack>
                 

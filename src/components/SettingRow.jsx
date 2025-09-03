@@ -14,11 +14,12 @@ const colorMap = {
 const fontSizeMap = { sm: '12px', md: '14px', lg: '16px' }
 const fontWeightMap = { thin: '100', normal: '400', medium: '500', bold: '600' }
 
-function getStyle({ color = 'black', size = 'md', weight = 'normal' }) {
+function getStyle({ color = 'black', size = 'md', weight = 'normal', width = '' }) {
     return [
         color ? `text-[${colorMap[color] || color}]` : '',
         size ? `text-[${fontSizeMap[size] || size}]` : '',
         weight ? `font-[${fontWeightMap[weight] || weight}]` : '',
+        width ? `w-[${width}]` : '',
     ].join(' ')
 }
 

@@ -4,7 +4,22 @@ const contractslices = createSlice({
     name: 'contract',
     initialState: {
         stonkList: [],
-        currentContract: {},
+        currentContract: {
+            baseSymbol: '',
+            diffValue: '',
+            favoriteId: 0,
+            holdMarginRate: '',
+            is_favorite: null,
+            leverTypes: null,
+            price: '',
+            name: '',
+            quoteSymbol: '',
+            symbol: '',
+            unitQuantity: '',
+            upDownsScope: '',
+            type: null,
+            volPrecision: '',
+        },
         contractOrderType: 'limit', // limit = 1, market = 2
         contractUserInfo: {},
         contractLimitOrderInfo: {},
@@ -19,7 +34,7 @@ const contractslices = createSlice({
             balance: null, //余额
             pnlTotal: null, //总盈亏
         },
-        contractSelected: 0,
+        contractSelected: '',
         resolution: '15m',
     },
     reducers: {
@@ -32,6 +47,14 @@ const contractslices = createSlice({
             } else {
                 state.currentContract = action.payload
             }
+        },
+        updateCurrentContractFields: (state, action) => {
+            const updates = action.payload
+            Object.keys(updates).forEach(key => {
+                if (key in state.currentContract) {
+                    state.currentContract[key] = updates[key]
+                }
+            })
         },
         setContractOrderType: (state, action) => {
             state.contractOrderType = action.payload
@@ -74,6 +97,7 @@ const contractslices = createSlice({
 export const {
     setContractListStore,
     setCurrentContract,
+    updateCurrentContractFields,
     setContractOrderType,
     setContractUserInfo,
     setContractLimitOrderInfo,

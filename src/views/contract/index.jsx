@@ -28,8 +28,10 @@ import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
+import { setCurrentContract } from '@/store/slices/contractslices.js'
+import { getStockContractDetailBySymbol } from '@/api/contract'
 import { pubSub } from '@/views/contract/utils/pubsub'
-export default function ContractPage() {
+export default function ContractPage({ route }) {
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
     const closeThePositionBuyRef = useRef(null) // 买入
@@ -41,16 +43,17 @@ export default function ContractPage() {
     const adjustMarginRef = useRef(null) //调整保证金
     const leverageRef = useRef(null) //杠杆倍数
     const shareDialogRef = useRef(null) //分享
-
     const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     const { days, hours, minutes, seconds } = useCountDown(targetTime)
     const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
+    const contractSelected = useSelector((state) => state.contract.contractSelected)
     // console.log('days', days, hours, minutes, seconds)
     const isFocused = useIsFocused()
     const retryCountRef = useRef(0)
     const maxRetries = 3 // 最大重试次数
     const baseDelay = 3000
+    const [hasInitialized, setHasInitialized] = useState(false);
     // 是否到交易时间
     const isTradeTime = (time) => {
         // if (Date.now() > time
@@ -114,6 +117,41 @@ export default function ContractPage() {
             </>
         )
     }
+    useEffect(() => {
+        let symbol;
+        if (!hasInitialized) {
+            // 第一次进入：优先使用路由参数
+            symbol = route.params?.symbol || contractSelected;
+            setHasInitialized(true);         
+        } else {
+            // 后续更新：只使用 contractSelected
+            symbol = contractSelected;       
+        }
+        if (symbol) {
+            getStockContractDetailBySymbol(symbol).then((res) => {
+                const { baseSymbol, diffValue, favoriteId, holdMarginRate, is_favorite, leverTypes, price, name, quoteSymbol, symbol, unitQuantity, upDownsScope, type, volPrecision } = res.data
+                dispatch(setCurrentContract({
+                    baseSymbol,
+                    diffValue,
+                    favoriteId,
+                    holdMarginRate,
+                    is_favorite,
+                    leverTypes,
+                    price,
+                    name,
+                    quoteSymbol,
+                    symbol,
+                    unitQuantity,
+                    upDownsScope,
+                    type,
+                    volPrecision
+                }))
+            }).catch((err) => {
+                console.log('setCurrentContract>>>>>>>>>>>>>>', err);
+            })
+        }
+
+    }, [contractSelected])
 
     const refreshContractList = useCallback(() => {
         if (retryCountRef.current >= maxRetries) {
@@ -176,7 +214,7 @@ export default function ContractPage() {
                     adjustMarginRef={adjustMarginRef}
                     leverageRef={leverageRef}
                     shareDialogRef={shareDialogRef}
-                    onPressOpen={() => bottomCardRef.current?.open()}
+                    onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
                 />
             </TouchableWithoutFeedback>
 

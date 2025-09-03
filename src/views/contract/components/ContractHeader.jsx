@@ -11,7 +11,7 @@ import {
     favoriteDelete,
 } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
-import { setContractPublicInfo, setContractUserConfig, setCurrentContract } from '@/store/slices/contractslices'
+import { setContractPublicInfo, setContractUserConfig, updateCurrentContractFields } from '@/store/slices/contractslices'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import SkeletonLoading from 'expo-skeleton-loading'
@@ -44,12 +44,11 @@ export default function ContractHeader({
             pubsub.emit('pushKline', message)
             const { change, change_prec,close } = message
             if (change !== undefined && change_prec !== undefined) {
-                dispatch(setCurrentContract(prev => ({
-                    ...prev,
+                dispatch(updateCurrentContractFields({
                     price: close,
                     diffValue: change,
                     upDownsScope: change_prec
-                })))
+                }))
             }
         },
         onError: (error) => {

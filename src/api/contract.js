@@ -148,3 +148,11 @@ export const addMarginToIsolatedPosition = (data) => {
         data,
     })
 }
+
+// 合约-股票-根据symbol获取合约详情信息
+export const getStockContractDetailBySymbol = (symbol) => {
+    return service({
+        url: `/api/v1/co/spot/product/detail/${symbol}`,
+        method: 'get',
+    })
+}
