@@ -79,15 +79,15 @@ const OrderHistory = ({ times }) => {
                                 </HStack>
 
                                 {item.status == 4 ? (
-                                    <Text className="text-[13px] font-[500]">{`${t(
+                                    <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
                                         'swaptrade_list_colored_canceled',
                                     )}`}</Text>
                                 ) : item.status == 2 ? (
-                                    <Text className="text-[13px] font-[500]">{`${t(
+                                    <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
                                         'stonks_filled',
                                     )}`}</Text>
                                 ) : (
-                                    <Text className="text-[13px] font-[500]">{`${t(
+                                    <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
                                         'commonall_resultpage_tag_failed',
                                     )}`}</Text>
                                 )}
@@ -108,7 +108,7 @@ const OrderHistory = ({ times }) => {
                                         ({item.symbol}.M)
                                     </Text>
                                 </HStack>
-                                <Text>{item.volume}</Text>
+                                <Text className="text-[--color-text]">{item.volume}</Text>
                             </HStack>
 
                             <HStack className=" items-center justify-between text-[12px]">

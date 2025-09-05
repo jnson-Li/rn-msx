@@ -45,7 +45,7 @@ export default function ContractPage({ route }) {
     const shareDialogRef = useRef(null) //分享
     const dispatch = useDispatch()
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
-    const { days, hours, minutes, seconds } = useCountDown(targetTime)
+    // const { days, hours, minutes, seconds } = useCountDown(targetTime)
     const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
     const contractSelected = useSelector((state) => state.contract.contractSelected)
     // console.log('days', days, hours, minutes, seconds)
@@ -55,68 +55,68 @@ export default function ContractPage({ route }) {
     const baseDelay = 3000
     const [hasInitialized, setHasInitialized] = useState(false);
     // 是否到交易时间
-    const isTradeTime = (time) => {
-        // if (Date.now() > time
-        return (
-            <>
-                <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
-                    <VStack className="flex-row   gap-[8px]">
-                        <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
-                            <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
-                                !
-                            </Text>
-                        </View>
-                        <View className="flex-col mt-[-1px] items-start gap-[8px]">
-                            <Text className="text-[--color-text] leading-[16px] text-[14px]  font-[500]">
-                                非美国交易时段内
-                            </Text>
-                            <View className="flex-row items-center gap-[8px]">
-                                <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
-                                    开盘倒计时:
-                                </Text>
-                                <View className="flex-row items-center gap-[4px]">
-                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
-                                            {hours}
-                                        </Text>
-                                    </View>
-                                    <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-                                        :
-                                    </Text>
-                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
-                                            {minutes}
-                                        </Text>
-                                    </View>
-                                    <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-                                        :
-                                    </Text>
-                                    <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-                                        <Text className="text-[--bg-color] text-[14px] font-[500]">
-                                            {seconds}
-                                        </Text>
-                                    </View>
-                                </View>
-                            </View>
-                            <Text className="text-[--color-text] text-[12px] font-[400]">
-                                下单的订单将在下一交易时段成交
-                            </Text>
-                        </View>
-                    </VStack>
-                </VStack>
-                <VStack className="">
-                    <Text className="text-[--color-text-weak] text-[12px]">
-                        金额均基于当前市场状况估算
-                    </Text>
-                </VStack>
-                <View className="py-3">
-                    <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
-                        <Text className="text-[--bg-color] text-[16px] font-[500]">连接钱包</Text>
-                    </Pressable>
-                </View>
-            </>
-        )
-    }
+    // const isTradeTime = (time) => {
+    //     // if (Date.now() > time
+    //     return (
+    //         <>
+    //             <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
+    //                 <VStack className="flex-row   gap-[8px]">
+    //                     <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
+    //                         <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
+    //                             !
+    //                         </Text>
+    //                     </View>
+    //                     <View className="flex-col mt-[-1px] items-start gap-[8px]">
+    //                         <Text className="text-[--color-text] leading-[16px] text-[14px]  font-[500]">
+    //                             非美国交易时段内
+    //                         </Text>
+    //                         <View className="flex-row items-center gap-[8px]">
+    //                             <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
+    //                                 开盘倒计时:
+    //                             </Text>
+    //                             <View className="flex-row items-center gap-[4px]">
+    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
+    //                                         {hours}
+    //                                     </Text>
+    //                                 </View>
+    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
+    //                                     :
+    //                                 </Text>
+    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
+    //                                         {minutes}
+    //                                     </Text>
+    //                                 </View>
+    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
+    //                                     :
+    //                                 </Text>
+    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
+    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
+    //                                         {seconds}
+    //                                     </Text>
+    //                                 </View>
+    //                             </View>
+    //                         </View>
+    //                         <Text className="text-[--color-text] text-[12px] font-[400]">
+    //                             下单的订单将在下一交易时段成交
+    //                         </Text>
+    //                     </View>
+    //                 </VStack>
+    //             </VStack>
+    //             <VStack className="">
+    //                 <Text className="text-[--color-text-weak] text-[12px]">
+    //                     金额均基于当前市场状况估算
+    //                 </Text>
+    //             </VStack>
+    //             <View className="py-3">
+    //                 <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
+    //                     <Text className="text-[--bg-color] text-[16px] font-[500]">连接钱包</Text>
+    //                 </Pressable>
+    //             </View>
+    //         </>
+    //     )
+    // }
     useEffect(() => {
         let symbol;
         if (!hasInitialized) {

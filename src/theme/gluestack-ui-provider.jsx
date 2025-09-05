@@ -32,8 +32,8 @@ export function GluestackUIProvider(props) {
     }, [colorScheme, followTheSystem])
 
     useEffect(() => {
-        i18n.changeLanguage(language)
-    }, [language])
+        i18n.changeLanguage(language.id)
+    }, [language.id])
 
     return (
         <View

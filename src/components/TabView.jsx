@@ -22,6 +22,7 @@ import {
     Text,
     StyleSheet,
     ScrollView,
+    Easing,
 } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -50,48 +51,42 @@ export default function TabView({
         <View
             style={{
                 flex: 1,
-                width: width - 28,
+                width: width - 30,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => (
-                    <MyTabBar onChange={onChange} textSize={textSize} border={border} {...props} />
-                )}
+                tabBar={(props) => <MyTabBar onChange={onChange} {...props} />}
             >
-                {isObjectTabList(tabs)
-                    ? tabs.map((item, index) => (
-                          <Tab.Screen
-                              name={item.title}
-                              key={index}
-                              children={(navProps) => (
-                                  <View style={{ flex: 1 }}>
-                                      <item.component {...navProps} {...(item.customProps || {})} />
-                                  </View>
-                              )}
-                          />
-                      ))
-                    : tabs.map((title, index) => (
-                          <Tab.Screen
-                              name={title}
-                              key={index}
-                              children={() => <View style={{ flex: 1 }}>{children[index]}</View>}
-                          />
-                      ))}
+                {tabs && tabs.length > 0 ? (
+                    tabs.map((item, index) => (
+                        <Tab.Screen
+                            name={item.title}
+                            key={index}
+                            children={(navProps) => (
+                                <item.component {...navProps} {...(item.customProps || {})} />
+                            )}
+                        />
+                    ))
+                ) : (
+                    <>
+                        <Tab.Screen name="Tab1" component={Tab1} />
+                        <Tab.Screen name="Tab2" component={Tab2} />
+                    </>
+                )}
             </Tab.Navigator>
         </View>
     )
 }
 
-function MyTabBar({ state, descriptors, navigation, position, border, textSize, onChange }) {
+function MyTabBar({ state, descriptors, navigation, onChange, position }) {
     const [textWidths, setTextWidths] = useState({})
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
 
-    const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     // 计算每个tab的位置和宽度
     const tabLayouts = React.useMemo(() => {
         let layouts = {}
@@ -112,12 +107,11 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
     useEffect(() => {
         if (!scrollViewRef.current || !tabLayouts[state.routes[state.index]?.key]) return
         const { left } = tabLayouts[state.routes[state.index].key]
+        // console.log('[ left ] >', tabLayouts[state.routes[state.index].key])
         scrollViewRef.current.scrollTo({
             x: left - 20,
             animated: true,
         })
-        onChange(state.index)
-        // console.log('state.index>>>>>>', state.index)
     }, [state.index, tabLayouts])
 
     React.useEffect(() => {
@@ -127,11 +121,11 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
         const { center } = tabLayouts[route.key]
         const indicatorWidth = textWidths[route.name] || 0
 
-        Animated.spring(translateX, {
+        Animated.timing(translateX, {
             toValue: center - indicatorWidth / 2,
+            duration: 250,
+            easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
             useNativeDriver: true,
-            speed: 20,
-            bounciness: 0,
         }).start()
     }, [state.index, tabLayouts])
 
@@ -161,9 +155,10 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
             alignItems: 'center',
         },
         tabLabel: {
-            fontSize: fontSizeMap[textSize],
+            fontSize: 18,
             color: jsTheme[theme].colorTextSubtle,
             fontWeight: '600',
+            lineHeight: 24,
         },
         activeTabLabel: {
             color: jsTheme[theme].colorText,
@@ -178,10 +173,7 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
     })
 
     return (
-        <View
-            style={styles.tabBarContainer}
-            className={`${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
-        >
+        <View style={styles.tabBarContainer}>
             <ScrollView
                 ref={scrollViewRef}
                 horizontal
@@ -202,6 +194,7 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
 
                         if (!isFocused && !event.defaultPrevented) {
                             navigation.navigate(route.name)
+                            onChange(index, route.name)
                         }
                     }
 
@@ -237,6 +230,20 @@ function MyTabBar({ state, descriptors, navigation, position, border, textSize, 
                     />
                 )}
             </ScrollView>
+        </View>
+    )
+}
+const Tab1 = () => {
+    return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 20 }}>Tab 1</Text>
+        </View>
+    )
+}
+const Tab2 = () => {
+    return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 20 }}>Tab 2</Text>
         </View>
     )
 }
