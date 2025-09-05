@@ -27,7 +27,7 @@ export default function ContractDetails({ route }) {
     }
 
     useEffect(() => {
-        queryContractDetail(currentContract?.symbol.replace('.M-USD', ''), {
+        queryContractDetail(String(currentContract?.symbol).replace('.M-USD', ''), {
             lang: language,
         }).then((res) => {
             setContractSummary(res.data)

@@ -128,24 +128,8 @@ export default function ContractPage({ route }) {
             symbol = contractSelected;       
         }
         if (symbol) {
-            getStockContractDetailBySymbol(symbol).then((res) => {
-                const { baseSymbol, diffValue, favoriteId, holdMarginRate, is_favorite, leverTypes, price, name, quoteSymbol, symbol, unitQuantity, upDownsScope, type, volPrecision } = res.data
-                dispatch(setCurrentContract({
-                    baseSymbol,
-                    diffValue,
-                    favoriteId,
-                    holdMarginRate,
-                    is_favorite,
-                    leverTypes,
-                    price,
-                    name,
-                    quoteSymbol,
-                    symbol,
-                    unitQuantity,
-                    upDownsScope,
-                    type,
-                    volPrecision
-                }))
+            getStockContractDetailBySymbol(symbol).then((res) => {                
+                dispatch(setCurrentContract({...res.data}))
             }).catch((err) => {
                 console.log('setCurrentContract>>>>>>>>>>>>>>', err);
             })

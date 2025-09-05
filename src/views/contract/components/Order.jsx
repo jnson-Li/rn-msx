@@ -80,11 +80,21 @@ export default function Order({
 
     useEffect(() => {
         if (!currentContract?.price) return
-        setUserInputInfo({
-            ...userInputInfo,
-            price: formatDecimalInput(currentContract?.price, 2),
-        })
-    }, [currentContract?.price])
+        if (orderType === 'limit') {
+            // 限价单 价格不跟随最新价格变化
+            setUserInputInfo({
+                ...userInputInfo,
+                price: formatDecimalInput(userInputInfo?.price, 2),
+            })
+        }else{
+            // 市价单 价格跟随最新价格变化
+            setUserInputInfo({
+                    ...userInputInfo,
+                    price: formatDecimalInput(currentContract?.price, 2),
+            })
+        }
+     
+    }, [currentContract?.price,orderType])
 
     const calculateLiquidationPrices = () => {
         if (!currentContract.price || !totalAmount || !currentContract?.holdMarginRate) {

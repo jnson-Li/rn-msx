@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo, use } from 'react'
 import navigation from '@/navigation/navigation'
 import {
     getContractFundingRate,
@@ -42,7 +42,7 @@ export default function ContractHeader({
     const { isConnected, messages, send, connect, disconnect } = useWebSocket({
         onMessage: (message) => {
             pubsub.emit('pushKline', message)
-            const { change, change_prec,close } = message
+            const { change, change_prec, close } = message
             if (change !== undefined && change_prec !== undefined) {
                 dispatch(updateCurrentContractFields({
                     price: close,
@@ -58,17 +58,18 @@ export default function ContractHeader({
         reconnectInterval: 10000,
     })
     const currentSubscriptionRef = useRef(null); // 跟踪当前订阅
+
     const refreshMoneyRate = useCallback(() => {
         if (!currentContract?.symbol) return
 
         setCurrentPageContract(currentContract)
         getContractFundingRate({
-            coType: 1,
-            symbol: currentContract?.symbol.replace('.M-USD', ''),
+            coType: currentContract?.type,
+            symbol: String(currentContract?.symbol).replace('.M-USD', ''),
         }).then((res) => {
             setMoneyRate(res.data)
         })
-    }, [currentContract?.symbol])
+    }, [currentContract?.symbol, currentContract?.type])
 
     useEffect(() => {
         pubsub.on('onSubscribeStart', ({ resolution }) => {
@@ -92,17 +93,18 @@ export default function ContractHeader({
 
     useEffect(() => {
         if (!currentContract?.symbol) return
-
         getStockContractUserConfig({
-            coType: 1,
-            marginMode: contractUserConfig?.marginMode || 1,
-            symbol: currentContract?.symbol.replace('.M-USD', ''),
-        }).then((res) => {
+            coType: currentContract?.type,
+            // marginMode: contractUserConfig?.marginMode || 1,  // 不要传这个字段了
+            symbol: String(currentContract?.symbol).replace('.M-USD', ''),
+        }).then((res) => {     
             dispatch(setContractUserConfig(res.data))
         })
-    }, [currentContract])
+    }, [currentContract?.symbol, contractUserConfig?.marginMode, currentContract?.type])
 
     useEffect(() => {
+        console.log('currentContract?.is_favorite', currentContract?.is_favorite);
+        
         setIsCollection(currentContract?.is_favorite == 0 ? false : true) // 1 收藏  0 未收藏
     }, [currentContract?.is_favorite])
 
@@ -162,7 +164,7 @@ export default function ContractHeader({
             return
         }
         const symbol = String(currentContract?.symbol).replace('.M-USD', '')
-        const subscriptionKey = `1_${symbol}_${resolution}`
+        const subscriptionKey = `${currentContract?.type}_${symbol}_${resolution}`
 
         // 取消之前的订阅（如果存在）
         if (currentSubscriptionRef.current) {
@@ -170,13 +172,13 @@ export default function ContractHeader({
         }
         handleSendSubscribe(subscriptionKey)
 
-    }, [currentContract?.symbol, isConnected, resolution])
+    }, [currentContract?.symbol, isConnected, resolution, currentContract?.type])
 
-    const handleAddFavoriteOrCancel = () => {
+    const handleAddFavoriteOrCancel = useCallback(() => {
         if (isCollection) {
             favoriteDelete({
-                symbol: currentContract?.symbol.replace('.M-USD', ''),
-                type: 2,
+                symbol: String(currentContract?.symbol).replace('.M-USD', ''),
+                type: currentContract?.type == 3 ? 3 : 2,
             }).then((res) => {
                 toast.show({
                     message: '取消收藏',
@@ -189,8 +191,8 @@ export default function ContractHeader({
             })
         } else {
             favoriteAdd({
-                symbol: currentContract?.symbol.replace('.M-USD', ''),
-                type: 2,
+                symbol: String(currentContract?.symbol).replace('.M-USD', ''),
+                type: currentContract?.type == 3 ? 3 : 2,
             }).then((res) => {
                 toast.show({
                     message: '添加收藏地址',
@@ -202,7 +204,7 @@ export default function ContractHeader({
                 setIsCollection(true)
             })
         }
-    }
+    }, [currentContract?.type, isCollection, currentContract?.symbol, toast])
 
     return (
         <View className="">
@@ -237,7 +239,7 @@ export default function ContractHeader({
                             <Pressable onPress={onPressOpen}>
                                 <View className="flex-row items-center gap-[4px]">
                                     <Text className="text-[20px] font-bold text-[--color-text]">
-                                        {currentContract?.symbol}
+                                        {currentContract.type === 1 ? currentContract?.symbol + '.M-USD' : currentContract?.symbol}
                                     </Text>
                                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
                                         <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
@@ -248,17 +250,19 @@ export default function ContractHeader({
                                 </View>
                             </Pressable>
                             <View className="flex-row items-center gap-[16px]">
-                                {isCollection ? (
-                                    <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
-                                        <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                            &#xe604;
-                                        </Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <TouchableOpacity onPress={() => handleAddFavoriteOrCancel()}>
-                                        <Icon size={22} color="--color-text" icon="&#xe603;" />
-                                    </TouchableOpacity>
-                                )}
+                                <TouchableOpacity hitSlop={40} onPress={() => handleAddFavoriteOrCancel()}>
+                                    {
+                                        isCollection ? (    
+                                            <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                                &#xe604;
+                                            </Text>
+                                        ) : (
+                                            <Text className="iconfont text-[--color-text] text-[22px]">
+                                                &#xe603;
+                                            </Text>
+                                        )
+                                    }
+                                </TouchableOpacity>
                                 {isShow && (
                                     <>
                                         <TouchableOpacity
@@ -285,7 +289,7 @@ export default function ContractHeader({
                         <View className="flex-row items-center gap-[4px]">
                             {/* <Text className="text-[--color-text]">{currentContract?.name} + 111</Text> */}
                             <Text className="text-[--color-text] text-[14px]">
-                                {'$' +  (Math.floor(Number(currentContract?.price) * 100) / 100).toFixed(2)}
+                                {'$' + (Math.floor(Number(currentContract?.price) * 100) / 100).toFixed(2)}
                             </Text>
                             <Text
                                 className={`text-[${currentContract?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}

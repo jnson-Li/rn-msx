@@ -84,13 +84,17 @@ const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite =
 })
 
 // 收藏列表
-const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coType, activeIndex, onSortChange, theme }) => {
+const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coType, activeIndex, onSortChange,onCloseDialog, theme }) => {
     const [contractList, setContractList] = useState([])
     const [isLoading, setIsLoading] = useState(false)
+    const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
     const { t } = useTranslation()
     const dispatch = useDispatch()
-    const fetchData = async ({ searchText = '', coType = 1 } = {}) => {
-        if (isLoading) return
+    const toast = useToast()
+    const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
+        if (isPolling && (!isInitialized || isLoading)) return 
+        if (!isPolling && isLoading) return
+        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
         setIsLoading(true)
         try {
             let params = {
@@ -103,13 +107,44 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
 
             const res = await getStockContractProducts(params)
             if (res.data.count !== 0) {
-                setContractList(res.data.list)
-            } else {
+                if (!isPolling) {
+                     // 处理非轮询情况下的数据
+                    if(coType === 1) {    
+                        // 美股合约需要加上后缀               
+                        const modifiedData = res.data.list.map((item) => {
+                            return {
+                                ...item,
+                                symbol: item.symbol + '.M-USD',
+                            }
+                        })
+                        setContractList(modifiedData)
+                    }else{
+                        setContractList(res.data.list)
+                    }
+                } else {
+                    // TODO: 轮询时 
+                    setContractList(prevList => {
+                        const updateMap = new Map()
+                        res.data.list.forEach(item => {
+                            updateMap.set(item.id, {
+                                price: item.price,
+                                upDownsScope: item.upDownsScope,
+                            })
+                        })
+                        
+                        return prevList.map(item => {
+                            const updateItem = updateMap.get(item.id)
+                            return updateItem ? { ...item, ...updateItem } : item
+                        })
+                    })
+                }
+            } else if(!isPolling) {
                 setContractList([])
             }
         } catch (e) {
             console.warn("获取收藏数据失败:", e)
         } finally {
+            setIsInitialized(true)
             setIsLoading(false)
         }
     }
@@ -117,6 +152,7 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
     const debouncedFetchData = useDebounce(fetchData, 300)
 
     useEffect(() => {
+        setIsInitialized(false)
         if (searchText) {
             debouncedFetchData({ searchText, coType })
         } else {
@@ -124,13 +160,67 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
         }
     }, [searchText, coType])
 
-    const handleInitAndReload = () => {
+    useEffect(() => {
+        let intervalId = null
+        
+        if (isPollingEnabled && isInitialized) {
+            // 设置定时器
+            intervalId = setInterval(() => {
+                if (searchText) {
+                    debouncedFetchData({ searchText, coType, isPolling: true })
+                } else {
+                    fetchData({ coType, isPolling: true })
+                }
+            }, 2000)
+        }
+
+        return () => {
+            if (intervalId) {
+                console.log('收藏清除定时器');
+                clearInterval(intervalId)
+            }
+        }
+
+    }, [searchText, coType, isPollingEnabled,isInitialized])
+
+    const handleInitAndReload = useCallback(() => {
         if (searchText) {
             debouncedFetchData({ searchText, coType })
         } else {
             fetchData({ coType })
         }
-    }
+    }, [searchText, coType])
+
+    const handleCanlcelFavorite = useCallback((item) => {
+        const itemId = item.id
+        const symbol = coType === 1 ? item.symbol.replace('.M-USD', '') : item.symbol
+       favoriteDelete({
+                symbol: symbol,
+                type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
+            }).then((res) => {
+                toast.show({
+                    message: '取消收藏',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                setContractList((prevList) => 
+                    prevList.filter(contract => contract.id !== itemId)
+                )
+            }).catch((err) => {
+                console.warn("取消收藏失败:", err)
+            })
+    }, [coType])
+
+    const handleSelectContract = useCallback((symbol) => {
+        let filterSymbol = symbol
+        if (coType === 1) {
+            filterSymbol = String(symbol).replace('.M-USD', '')        
+        }
+        dispatch(setContractSelected(filterSymbol))
+        onCloseDialog?.()
+    }, [dispatch, coType])
 
     return (
         <View>
@@ -143,20 +233,14 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
                     contentContainerStyle={{ paddingBottom: 10 }}
                     renderItem={({ item }) => (
                         <View className="flex-row items-center">
-                            <TouchableOpacity onPress={() => { }}>
-                                {item.is_favorite ? (
-                                    // 收藏图标
-                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                        &#xe604;
-                                    </Text>
-                                ) : (
-                                    // 未收藏图标
-                                    <Text className="iconfont text-[--color-text] text-[22px]">
-                                        &#xe603;
-                                    </Text>
-                                )}
+                            <TouchableOpacity hitSlop={20} onPress={() => handleCanlcelFavorite(item)}>
+                                {/* 收藏图标 */}
+                                <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                    &#xe604;
+                                </Text>
                             </TouchableOpacity>
                             <TouchableOpacity
+                                onPress={() => handleSelectContract(String(item.symbol))}
                                 className={`py-2.5 px-2 flex-1`}
                             >
                                 <SettingRow
@@ -204,8 +288,8 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
                             </Text>
                         </View>
                     }
-                    refreshing={isLoading}
-                    onRefresh={handleInitAndReload}
+                    // refreshing={isLoading}
+                    // onRefresh={handleInitAndReload} // 下拉刷新
                 />
             </View>
         </View>
@@ -213,15 +297,17 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
 })
 
 // RWA合约列表组件
-const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, theme }) => {
+const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, onCloseDialog, theme }) => {
     const [contractList, setContractList] = useState([])
     const [isLoading, setIsLoading] = useState(false)
+    const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const toast = useToast()
-    const fetchData = async ({ searchText = '', rank = '', sortedBy = '' } = {}) => {
-        if (isLoading) return
-        setIsLoading(true)
+    const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
+        if (!isPolling && isLoading) return
+        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
         try {
             let params = {
                 pageIndex: 1,
@@ -235,109 +321,91 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
             if (sortedBy) params.sorted_by = sortedBy
             const res = await getStockContractProducts(params)
             if (res.data.count !== 0) {
+
                 const modifiedData = res.data.list.map((item) => {
                     return {
                         ...item,
                         symbol: item.symbol + '.M-USD',
                     }
                 })
-                setContractList(modifiedData)
+
+                if (!isPolling) {
+                    // 处理非轮询情况下的数据
+                    setContractList(modifiedData)
+                } else {
+                    setContractList(prevList => {
+                        const updateMap = new Map()
+                        modifiedData.forEach(item => {
+                            updateMap.set(item.id, {
+                                price: item.price,
+                                upDownsScope: item.upDownsScope,
+                            })
+                        })
+                        // 只更新存在的项目，保持本地状态
+                        return prevList.map(item => {
+                            const update = updateMap.get(item.id)
+                            if (update) {
+                                return {
+                                    ...item,
+                                    price: update.price,
+                                    upDownsScope: update.upDownsScope,                         
+                                }
+                            }
+                            return item
+                        })
+                    })                    
+                }
+
                 dispatch(setContractListStore(res.data.list))
-            } else {
+            } else if (!isPolling) {
                 setContractList([])
             }
         } catch (e) {
             console.warn("获取RWA合约数据失败:", e)
         } finally {
+            setIsInitialized(true)
             setIsLoading(false)
         }
     }
 
-    // const fetchPriceUpdates = async () => {
-    //     if (contractList.length === 0) return
-
-    //     try {
-    //         let params = {
-    //             pageIndex: 1,
-    //             pageSize: 200,
-    //             favorite: 2,
-    //             coType: 1, // RWA合约
-    //         }
-
-    //         // 保持当前的搜索和排序参数
-    //         if (searchText) params.search = searchText
-    //         if (currentSortParams.rank) params.rank = currentSortParams.rank
-    //         if (currentSortParams.sortedBy) params.sorted_by = currentSortParams.sortedBy
-
-    //         const res = await getStockContractProducts(params)
-
-    //         if (res.data.count !== 0) {
-    //             // 只更新价格和涨跌幅，保持其他数据不变
-    //             setContractList(prevList => {
-    //                 const newList = [...prevList]
-    //                 const updateMap = new Map()
-
-    //                 res.data.list.forEach(item => {
-    //                     updateMap.set(item.id, {
-    //                         price: item.price,
-    //                         upDownsScope: item.upDownsScope
-    //                     })
-    //                 })
-    //                 //  找到数据匹配  进行更新
-    //                 return newList.map(item => {
-    //                     const update = updateMap.get(item.id)
-    //                     if (update) {
-    //                         return {
-    //                             ...item,
-    //                             price: 12,
-    //                             upDownsScope: update.upDownsScope
-    //                         }
-    //                     }
-    //                     return item
-    //                 })
-    //             })
-    //         }
-    //     } catch (e) {
-    //         console.warn("更新价格数据失败:", e)
-    //         // 价格更新失败不显示错误提示，静默处理
-    //     }
-    // }
-
     const debouncedFetchData = useDebounce(fetchData, 300)
 
-    // 监听搜索文本变化及监听排序参数变化 及轮询
+    useEffect(() => {
+        setIsInitialized(false) // 重置初始化状态
+        if (searchText) {
+            debouncedFetchData({ searchText, ...sortParams })
+        } else {
+            fetchData(sortParams)
+        }
+    }, [searchText, sortParams])
+
+    // 轮询
     useEffect(() => {
         let intervalId = null
-
-        if (isPollingEnabled) {
-            if (searchText) {
-                debouncedFetchData({ searchText, ...sortParams })
-            } else {
-                fetchData(sortParams)
-            }
-
+        
+        if (isPollingEnabled && isInitialized) {
             // 设置定时器
             intervalId = setInterval(() => {
                 if (searchText) {
-                    debouncedFetchData({ searchText, ...sortParams })
+                    debouncedFetchData({ searchText, ...sortParams, isPolling: true })
                 } else {
-                    fetchData(sortParams)
+                    fetchData({ ...sortParams, isPolling: true })
                 }
             }, 2000)
         }
 
         return () => {
             if (intervalId) {
-                console.log('清除定时器');
-
+                console.log('RWA清除定时器');
                 clearInterval(intervalId)
             }
         }
 
-    }, [searchText, sortParams, isPollingEnabled])
+    }, [searchText, sortParams, isPollingEnabled,isInitialized])
 
     const handleSelectContract = useCallback((symbol) => {
         dispatch(setContractSelected(symbol))
+        onCloseDialog?.()
     }, [dispatch])
 
     const handleAddFavoriteOrCancel = (item) => {
@@ -397,7 +465,7 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
                     contentContainerStyle={{ paddingBottom: 10 }}
                     renderItem={({ item }) => (
                         <View className="flex-row items-center">
-                            <TouchableOpacity onPress={() => handleAddFavoriteOrCancel(item)}>
+                            <TouchableOpacity hitSlop={20} onPress={() => handleAddFavoriteOrCancel(item)}>
                                 {item.is_favorite ? (
                                     // 收藏图标
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
@@ -466,14 +534,18 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
 })
 
 // 港股合约组件
-const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, theme }) => {
+const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, onCloseDialog, theme }) => {
     const [contractList, setContractList] = useState([])
     const [isLoading, setIsLoading] = useState(false)
+    const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
     const { t } = useTranslation()
+    const toast = useToast()
     const dispatch = useDispatch()
 
-    const fetchData = async ({ searchText = '', rank = '', sortedBy = '' } = {}) => {
-        if (isLoading) return
+    const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
+        if (!isPolling && isLoading) return
+        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
         setIsLoading(true)
         try {
             let params = {
@@ -489,13 +561,40 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
 
             const res = await getStockContractProducts(params)
             if (res.data.count !== 0) {
-                setContractList(res.data.list)
-            } else {
+               
+                if (!isPolling) {
+                    // 处理非轮询情况下的数据
+                    setContractList(res.data.list)
+                } else {
+                    setContractList(prevList => {
+                        const updateMap = new Map()
+                        res.data.list.forEach(item => {
+                            updateMap.set(item.id, {
+                                price: item.price,
+                                upDownsScope: item.upDownsScope,
+                            })
+                        })
+                        // 只更新存在的项目，保持本地状态
+                        return prevList.map(item => {
+                            const update = updateMap.get(item.id)
+                            if (update) {
+                                return {
+                                    ...item,
+                                    price: update.price,
+                                    upDownsScope: update.upDownsScope,                         
+                                }
+                            }
+                            return item
+                        })
+                    })                    
+                }
+            } else if(!isPolling) {
                 setContractList([])
             }
         } catch (e) {
             console.warn("获取港股合约数据失败:", e)
         } finally {
+            setIsInitialized(true)
             setIsLoading(false)
         }
     }
@@ -504,6 +603,7 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
 
     // 监听搜索文本变化
     useEffect(() => {
+        setIsInitialized(false)
         if (searchText) {
             debouncedFetchData({ searchText, ...sortParams })
         } else {
@@ -511,8 +611,80 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
         }
     }, [searchText, sortParams])
 
+    // 轮询
+    useEffect(() => {
+        let intervalId = null
+        
+        if (isPollingEnabled && isInitialized) {
+            // 设置定时器
+            intervalId = setInterval(() => {
+                if (searchText) {
+                    debouncedFetchData({ searchText, ...sortParams, isPolling: true })
+                } else {
+                    fetchData({ ...sortParams, isPolling: true })
+                }
+            }, 2000)
+        }
+
+        return () => {
+            if (intervalId) {
+                console.log('港股清除定时器');
+                clearInterval(intervalId)
+            }
+        }
+
+    }, [searchText, sortParams, isPollingEnabled,isInitialized])
+
+    const handleAddFavoriteOrCancel = (item) => {
+        const itemId = item.id
+        const symbol = item.symbol
+
+        const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+        setContractList((prevList) =>
+            prevList.map((contract) => contract.id === itemId
+                ? { ...contract, is_favorite: newFavoriteStatus }
+                : contract
+            )
+        )
+
+        if (item.is_favorite) {
+            // 取消收藏
+            favoriteDelete({
+                symbol: symbol,
+                type: 2,
+            }).then((res) => {
+                toast.show({
+                    message: '取消收藏',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }).catch((err) => {
+                console.warn("取消收藏失败:", err)
+            })
+        } else {
+            // 添加收藏
+            favoriteAdd({
+                symbol: symbol,
+                type: 2,
+            }).then((res) => {
+                toast.show({
+                    message: '添加收藏地址',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }).catch((err) => {
+                console.warn("添加收藏失败:", err)
+            })
+        }
+    }
+
     const handleSelectContract = useCallback((symbol) => {
         dispatch(setContractSelected(symbol))
+        onCloseDialog?.()
     }, [dispatch])
 
     return (
@@ -526,7 +698,7 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
                     contentContainerStyle={{ paddingBottom: 10 }}
                     renderItem={({ item }) => (
                         <View className="flex-row items-center">
-                            <TouchableOpacity>
+                            <TouchableOpacity hitSlop={20} onPress={() => handleAddFavoriteOrCancel(item)}>
                                 {item.is_favorite ? (
                                     // 收藏图标
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
@@ -596,13 +768,17 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
 })
 
 // 加密货币组件
-const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, theme }) => {
+const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled, sortParams, activeIndex, onSortChange, onCloseDialog, theme }) => {
     const [contractList, setContractList] = useState([])
     const [isLoading, setIsLoading] = useState(false)
+    const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
     const { t } = useTranslation()
+    const toast = useToast()
     const dispatch = useDispatch()
-    const fetchData = async ({ searchText = '', rank = '', sortedBy = '' } = {}) => {
-        if (isLoading) return
+    const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
+        if (!isPolling && isLoading) return
+        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
         setIsLoading(true)
         try {
             let params = {
@@ -618,13 +794,40 @@ const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled,
 
             const res = await getStockContractProducts(params)
             if (res.data.count !== 0) {
-                setContractList(res.data.list)
-            } else {
+               
+                if (!isPolling) {
+                    // 处理非轮询情况下的数据
+                    setContractList(res.data.list)
+                } else {
+                    setContractList(prevList => {
+                        const updateMap = new Map()
+                        res.data.list.forEach(item => {
+                            updateMap.set(item.id, {
+                                price: item.price,
+                                upDownsScope: item.upDownsScope,
+                            })
+                        })
+                        // 只更新存在的项目，保持本地状态
+                        return prevList.map(item => {
+                            const update = updateMap.get(item.id)
+                            if (update) {
+                                return {
+                                    ...item,
+                                    price: update.price,
+                                    upDownsScope: update.upDownsScope,                         
+                                }
+                            }
+                            return item
+                        })
+                    })                    
+                }
+            } else if(!isPolling) {
                 setContractList([])
             }
         } catch (e) {
             console.warn("获取加密货币数据失败:", e)
         } finally {
+            setIsInitialized(true)
             setIsLoading(false)
         }
     }
@@ -632,15 +835,88 @@ const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled,
     const debouncedFetchData = useDebounce(fetchData, 300)
 
     useEffect(() => {
+        setIsInitialized(false)
         if (searchText) {
             debouncedFetchData({ searchText, ...sortParams })
         } else {
             fetchData(sortParams)
         }
     }, [searchText, sortParams])
+    
+       // 轮询
+    useEffect(() => {
+        let intervalId = null
+        
+        if (isPollingEnabled && isInitialized) {
+            // 设置定时器
+            intervalId = setInterval(() => {
+                if (searchText) {
+                    debouncedFetchData({ searchText, ...sortParams, isPolling: true })
+                } else {
+                    fetchData({ ...sortParams, isPolling: true })
+                }
+            }, 2000)
+        }
+
+        return () => {
+            if (intervalId) {
+                console.log('加密货币清除定时器');
+                clearInterval(intervalId)
+            }
+        }
+
+    }, [searchText, sortParams, isPollingEnabled,isInitialized])
+
+    const handleAddFavoriteOrCancel = (item) => {
+        const itemId = item.id
+        const symbol = item.symbol
+
+        const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+        setContractList((prevList) =>
+            prevList.map((contract) => contract.id === itemId
+                ? { ...contract, is_favorite: newFavoriteStatus }
+                : contract
+            )
+        )
+
+        if (item.is_favorite) {
+            // 取消收藏
+            favoriteDelete({
+                symbol: symbol,
+                type: 3,
+            }).then((res) => {
+                toast.show({
+                    message: '取消收藏',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }).catch((err) => {
+                console.warn("取消收藏失败:", err)
+            })
+        } else {
+            // 添加收藏
+            favoriteAdd({
+                symbol: symbol,
+                type: 3,
+            }).then((res) => {
+                toast.show({
+                    message: '添加收藏地址',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }).catch((err) => {
+                console.warn("添加收藏失败:", err)
+            })
+        }
+    }
 
     const handleSelectContract = useCallback((symbol) => {
         dispatch(setContractSelected(symbol))
+        onCloseDialog?.()
     }, [dispatch])
 
     return (
@@ -654,7 +930,7 @@ const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled,
                     contentContainerStyle={{ paddingBottom: 10 }}
                     renderItem={({ item }) => (
                         <View className="flex-row items-center">
-                            <TouchableOpacity>
+                            <TouchableOpacity hitSlop={20} onPress={() => handleAddFavoriteOrCancel(item)}>
                                 {item.is_favorite ? (
                                     // 收藏图标
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
@@ -758,6 +1034,10 @@ const ContractDialog = forwardRef((props, ref) => {
         }
     }, [])
 
+    const handleCloseDialog = useCallback(() => {
+        ref.current?.close()
+    }, [])
+
     const tabs = useMemo(() => [
         {
             title: '收藏', component: () => <FavoritesListComponents
@@ -766,6 +1046,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 coType={tabSortStates[0].coType}
                 activeIndex={tabSortStates[0].activeIndex}
                 onSortChange={createSortChangeHandler(0)}
+                onCloseDialog={handleCloseDialog}
                 theme={theme} />
         },
         {
@@ -774,6 +1055,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 isPollingEnabled={isPollingEnabled && activeTab === 1}
                 sortParams={tabSortStates[1].sortParams}
                 activeIndex={tabSortStates[1].activeIndex}
+                onCloseDialog={handleCloseDialog}
                 onSortChange={createSortChangeHandler(1)}
                 theme={theme} />
         },
@@ -783,6 +1065,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 isPollingEnabled={isPollingEnabled && activeTab === 2}
                 sortParams={tabSortStates[2].sortParams}
                 activeIndex={tabSortStates[2].activeIndex}
+                onCloseDialog={handleCloseDialog}
                 onSortChange={createSortChangeHandler(2)}
                 theme={theme} />
         },
@@ -792,6 +1075,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 isPollingEnabled={isPollingEnabled && activeTab === 3}
                 sortParams={tabSortStates[3].sortParams}
                 activeIndex={tabSortStates[3].activeIndex}
+                onCloseDialog={handleCloseDialog}
                 onSortChange={createSortChangeHandler(3)}
                 theme={theme} />
         },
@@ -833,7 +1117,7 @@ const ContractDialog = forwardRef((props, ref) => {
                         }}
                         rightContent={{
                             icon: (
-                                <Pressable onPress={() => ref.current?.close()}>
+                                <Pressable onPress={() => handleCloseDialog()}>
                                     <Icon size={22} color="--color-text" icon="&#xe63e;" />
                                 </Pressable>
                             ),
