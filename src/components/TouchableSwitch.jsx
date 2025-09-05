@@ -9,29 +9,69 @@
  * @param {number} props.toggleSize - 开关按钮大小，默认20
  * @param {number} props.travelDistance - 开关按钮移动距离，默认18
  */
-import React, { useState } from 'react'
-import { View, TouchableOpacity, StyleSheet } from 'react-native'
-const TouchableSwitch = (props) => {
-    const { isChecked, onToggle, containerWidth, containerHeight, toggleSize, travelDistance } =
-        props
+import React, { useState, useRef, useEffect } from 'react'
+import { View, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector, useDispatch } from 'react-redux'
 
+const TouchableSwitch = (props) => {
+    const {
+        isChecked,
+        onToggle,
+        containerWidth = 35,
+        containerHeight = 18,
+        toggleSize = 20,
+        travelDistance = 18,
+        animationDuration = 300,
+    } = props
+    const theme = useSelector((state) => state.user.theme)
+    const toggleAnim = useRef(new Animated.Value(isChecked ? 1 : 0)).current
+    const bgColorAnim = useRef(new Animated.Value(isChecked ? 1 : 0)).current
+    // 当 isChecked 变化时运行动画
+    useEffect(() => {
+        // 开关按钮位置动画
+        Animated.timing(toggleAnim, {
+            toValue: isChecked ? 1 : 0,
+            duration: animationDuration,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+        }).start()
+
+        // 背景颜色动画
+        Animated.timing(bgColorAnim, {
+            toValue: isChecked ? 1 : 0,
+            duration: animationDuration,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false,
+        }).start()
+    }, [isChecked])
+    // 计算开关按钮的平移距离
+    const toggleTranslateX = toggleAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, travelDistance],
+    })
+
+    // 计算背景颜色
+    const bgInterpolate = bgColorAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['#ccc', '#4a99e9'],
+    })
     const styles = StyleSheet.create({
         container: {
-            width: containerWidth || 35,
-            height: containerHeight || 18,
+            width: containerWidth,
+            height: containerHeight,
             borderRadius: 12,
-            // backgroundColor: '#ccc',
             justifyContent: 'center',
             paddingHorizontal: 0,
         },
         active: {
-            backgroundColor: '#fff',
+            backgroundColor: '#4a99e9',
         },
         toggle: {
-            width: toggleSize || 20,
-            height: toggleSize || 20,
-            borderRadius: 12,
-            // backgroundColor: '#f5f5f5',
+            width: toggleSize,
+            height: toggleSize,
+            borderRadius: toggleSize / 2,
+            backgroundColor: '#f5f5f5',
             elevation: 2,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
@@ -39,21 +79,19 @@ const TouchableSwitch = (props) => {
             shadowRadius: 2,
             transform: [{ translateX: 1 }],
         },
-        toggleOn: {
-            transform: [{ translateX: travelDistance || 18 }],
-        },
     })
     return (
         <TouchableOpacity onPress={() => onToggle(isChecked)} activeOpacity={0.7}>
-            <View
-                style={[styles.container, isChecked ? styles.active : null]}
-                className="bg-[#EAEAEA]"
-            >
-                <View
-                    style={[styles.toggle, isChecked ? styles.toggleOn : null]}
-                    className="bg-[--bg-color]"
-                ></View>
-            </View>
+            <Animated.View style={[styles.container, { backgroundColor: bgInterpolate }]}>
+                <Animated.View
+                    style={[
+                        styles.toggle,
+                        {
+                            transform: [{ translateX: toggleTranslateX }],
+                        },
+                    ]}
+                />
+            </Animated.View>
         </TouchableOpacity>
     )
 }

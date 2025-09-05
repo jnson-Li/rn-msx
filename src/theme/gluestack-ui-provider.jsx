@@ -24,7 +24,7 @@ export function GluestackUIProvider(props) {
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const colorScheme = useColorScheme()
-    console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
+    // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     useEffect(() => {
         if (followTheSystem == 'auto') {
             dispatch(setTheme(colorScheme))

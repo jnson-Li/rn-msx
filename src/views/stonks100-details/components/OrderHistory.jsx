@@ -16,17 +16,16 @@ const OrderHistory = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const { showAlert } = useContext(AlertContext)
-    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [loading, setLoading] = useState(false)
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, isLoggedIn } = useSelector((state) => state.user)
     const isFocused = useIsFocused()
     const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     useEffect(() => {
-        if (isAuthenticated) {
+        if (isLoggedIn) {
             getStockHisOrders()
         }
-    }, [isAuthenticated, stonkTransactionChanges])
+    }, [isLoggedIn, stonkTransactionChanges])
     const getStockHisOrders = async () => {
         setLoading(true)
         try {

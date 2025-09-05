@@ -28,10 +28,7 @@ import ShareModal from './ShareModal'
 
 const CurrentHoldings = ({ route }) => {
     const { t, i18n } = useTranslation()
-    const { showAlert } = useContext(AlertContext)
     const navigation = useNavigation()
-
-    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [shareModuleShow, setShareModuleShow] = useState(false)
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)

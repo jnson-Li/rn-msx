@@ -12,8 +12,6 @@ export const authSlice = createSlice({
         userUsTradeInviteCode: '',
         searchHistory: [],
         stonksTermsConfirmation: false,
-        okxWalletAddress: null,
-        okxToken: null,
     },
     reducers: {
         setToken: (state, action) => {
@@ -43,12 +41,6 @@ export const authSlice = createSlice({
         },
         setStonksTermsConfirmation: (state, action) => {
             state.stonksTermsConfirmation = action.payload
-        },
-        setOkxWalletAddress: (state, action) => {
-            state.okxWalletAddress = action.payload
-        },
-        setOkxToken: (state, action) => {
-            state.okxToken = action.payload
         },
     },
 })
