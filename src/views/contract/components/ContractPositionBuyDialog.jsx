@@ -17,12 +17,14 @@ import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { calculateActualMargin } from '@/views/contract/utils'
+import { useTranslation } from 'react-i18next'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
+    const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
         mode: 'amount',
@@ -37,8 +39,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 1,
             leverage: leverage || 1, //杠杆倍数
-
-            coType: 1,
+            coType: currentContract?.type, // 合约类型 1 RWA合约 2 港股合约 3 加密货币合约
         }
         // 限价单必传
         if (contract.contractOrderType === 'limit') {
@@ -99,6 +100,9 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
+            }).finally((err) => {
+                console.log('err', err);
+                
             })
         bottomSheetRef.current?.close()
     }
@@ -131,35 +135,38 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                 />
                 <View className="flex-row items-center gap-[8px]">
                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">多</Text>
+                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                           {t('stonks_open_long')}
+                        </Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                        {currentContract?.symbol}
+                        {currentContract?.type === 1 ? currentContract?.symbol + '.M-USD' : currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
-                        永续
+                        {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                        全仓3x
+                       {contract.contractUserConfig?.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}
+                       {leverage + 'X'}
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px]">
                     <SettingRow
                         leftContent={{
-                            value: '价格',
+                            value: t('investment_price'),
                             color: 'grey',
                         }}
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
                                     ? contract.contractLimitOrderInfo?.price + 'USD'
-                                    : '市价',
+                                    : t('swaptrade_modal_dialog_option_market'),
                             weight: 'bold',
                         }}
                     />
                     <SettingRow
                         leftContent={{
-                            value: showdata.mode === 'amount' ? '金额' : '数量',
+                            value: showdata.mode === 'amount' ? t('swaptrade_input_placeholder_label_total') : t('swaptrade_input_placeholder_label_amount'),
                             color: 'grey',
                         }}
                         rightContent={{
@@ -175,7 +182,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: '保证金',
+                            value: t('stonks_margin'),
                             color: 'grey',
                         }}
                         rightContent={{
@@ -191,7 +198,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             </View>
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
-                    title="买入"
+                    title={t('swaptrade_token_detail_text_buy')}
                     type="green"
                     isRounded
                     fontColor={'--color-text-white'}
