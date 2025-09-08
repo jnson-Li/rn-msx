@@ -208,60 +208,36 @@ function withTradingViewIOS(config) {
     config = withDangerousMod(config, [
         'ios',
         async (config) => {
-            const projectRoot = config.modRequest.projectRoot
-            const iosRoot = config.modRequest.platformProjectRoot
+            const projectRoot = config.modRequest.projectRoot;
+            const iosRoot = config.modRequest.platformProjectRoot;
 
-            const vendorPath = path.join(projectRoot, 'assets/tradingview')
-            const srcHtml = path.join(vendorPath, 'tv_index.html')
-            const srcCL = path.join(vendorPath, 'charting_library')
-            // const srcDatafeeds = path.join(vendorPath, 'datafeeds') // 新增
-            const iosAssets = path.join(iosRoot, 'tradingview')
-            fs.mkdirSync(iosAssets, { recursive: true })
-            if (fs.existsSync(srcHtml))
-                fs.copyFileSync(srcHtml, path.join(iosAssets, 'tv_index.html'))
-            copyRecursiveSync(srcCL, path.join(iosAssets, 'charting_library'))
-            // copyRecursiveSync(srcDatafeeds, path.join(assetsDest, 'datafeeds'))
-            const iosDir = path.join(iosRoot, 'tradingview')
-            fs.mkdirSync(iosDir, { recursive: true })
+            const vendorPath = path.join(projectRoot, 'assets/tradingview');
+            const iosAssets = path.join(iosRoot, 'tradingview');
+            
+            // 复制整个tradingview文件夹
+            copyRecursiveSync(vendorPath, iosAssets);
 
-            return config
+            return config;
         },
-    ])
+    ]);
 
-    // config = withXcodeProject(config, (config) => {
-    //     const proj = config.modResults
-    //     const iosRoot = config.modRequest.platformProjectRoot
+    config = withXcodeProject(config, (config) => {
+        const xcodeProject = config.modResults;
+        
+        // 将整个tradingview文件夹作为folder reference添加
+        xcodeProject.addResourceFile('tradingview', {
+            lastKnownFileType: 'folder'
+        });
 
-    //     // 添加源文件到项目
-    //     const groupKey =
-    //         proj.findPBXGroupKey({ name: 'TradingView' }) ||
-    //         proj.pbxCreateGroup('TradingView', 'TradingView')
+        return config;
+    });
 
-    //     proj.addSourceFile(
-    //         'TradingView/TradingViewChartManager.m',
-    //         { target: proj.getFirstTarget().uuid },
-    //         groupKey,
-    //     )
-    //     proj.addSourceFile(
-    //         'TradingView/TradingViewChartManager.h',
-    //         { target: proj.getFirstTarget().uuid },
-    //         groupKey,
-    //     )
-
-    //     // 添加 TradingViewAssets 作为资源
-    //     const assetsGroupKey =
-    //         proj.findPBXGroupKey({ name: 'TradingViewAssets' }) ||
-    //         proj.pbxCreateGroup('TradingViewAssets', 'TradingViewAssets')
-
-    //     return config
-    // })
-
-    return config
+    return config;
 }
 
 // ---- 导出插件 ----
 module.exports = function withTradingView(config) {
-    config = withTradingViewAndroid(config)
-    config = withTradingViewIOS(config)
+    config = withTradingViewAndroid(config);
+    config = withTradingViewIOS(config);
     return config
 }
