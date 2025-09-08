@@ -22,8 +22,8 @@ export default function ContractDetails({ route }) {
     const isFocused = useIsFocused()
   
     const handleTradePress = () => {
-        // navigation.goBack()
-        navigation.navigate('TestComponents')
+        navigation.goBack()
+        // navigation.navigate('TestComponents')
     }
 
     useEffect(() => {

@@ -222,13 +222,22 @@ function withTradingViewIOS(config) {
     ]);
 
     config = withXcodeProject(config, (config) => {
-        const xcodeProject = config.modResults;
-        
-        // 将整个tradingview文件夹作为folder reference添加
-        xcodeProject.addResourceFile('tradingview', {
-            lastKnownFileType: 'folder'
-        });
 
+        const xcodeProject = config.modResults;
+        if (!xcodeProject) {
+            return config;
+        }
+        const groupName = 'tradingview';
+        const groupPath = 'tradingview';
+
+        if(!xcodeProject.pbxGroupByName(groupName)){
+            xcodeProject.addPbxGroup(
+                [groupPath],
+                groupName,
+                config.modResults.platformProjectRoot,
+            );
+        }
+        
         return config;
     });
 
