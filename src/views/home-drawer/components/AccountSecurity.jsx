@@ -27,6 +27,8 @@ import { Heading } from '@/components/ui/heading'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 import RightIcon from '@/assets/icon/RightIcon'
 import NotIcon from '@/assets/icon/NotIcon'
+import BottomDrawer from '../../../components/BottomDrawer'
+import Bind2FA from './Bind2FA'
 
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
@@ -35,6 +37,7 @@ const AccountSecurity = () => {
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
+    const [openBind2FA, setOpenBind2FA] = useState(false)
 
     const aonfirmActivation = () => {
         setShowModal(false)
@@ -73,7 +76,9 @@ const AccountSecurity = () => {
                 >
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </TouchableOpacity> */}
-                <VStack className="w-full mt-6 rounded-2xl items-start  border-[--color-border-line] border p-4">
+                <Text className="text-[--color-text] text-[22px] ">身份验证器App</Text>
+
+                <VStack className="w-full mt-4 rounded-2xl  items-start  border-[--color-border-line] border p-4">
                     <HStack className="items-center h-10 gap-2">
                         <RightIcon />
                         <Text className="text-[--color-text]">身份验证器App</Text>
@@ -91,19 +96,30 @@ const AccountSecurity = () => {
                         <Text className="text-[--color-text]">KYC认证</Text>
                     </HStack>
                 </VStack>
-                <VStack className="w-full mt-6 rounded-2xl items-start  border-[--color-border-line] border p-4">
-                    <HStack className="items-center h-10 gap-2">
-                        <RightIcon />
-                        <Text className="text-[--color-text]">身份验证器App</Text>
+                <Text className="text-[--color-text] text-[22px] mt-6">双重验证(2FA)</Text>
+
+                <VStack className="w-full  rounded-2xl items-start mt-4 h-48 border-[--color-border-line] border">
+                    <HStack className="items-center h-1/2 justify-between px-4  w-full border-[--color-border-line] border-b ">
+                        <VStack className="items-start justify-center gap-2 ">
+                            <Text className="text-[--color-text] font-medium">邮箱验证</Text>
+                            <Text className="text-[--color-text-weak]">
+                                使用邮箱保护您的账户与交易
+                            </Text>
+                        </VStack>
+                        <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                     </HStack>
-                    <HStack className="items-center h-10 gap-2 ">
-                        <NotIcon />
-                        <Text className="text-[--color-text]">邮箱验证</Text>
-                    </HStack>
-                    <HStack className="items-center h-10 gap-2 ">
-                        <NotIcon />
-                        <Text className="text-[--color-text]">KYC认证</Text>
-                    </HStack>
+                    <TouchableOpacity
+                        onPress={() => setOpenBind2FA(true)}
+                        className="flex-row items-center justify-between w-full px-4 h-1/2"
+                    >
+                        <VStack className="items-start gap-2">
+                            <Text className="text-[--color-text] font-medium ">身份验证器App</Text>
+                            <Text className="text-[--color-text-weak]">
+                                使用谷歌验证器保护您的账户和交易
+                            </Text>
+                        </VStack>
+                        <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
+                    </TouchableOpacity>
                 </VStack>
                 {/* <HStack className="items-center gap-2">
                         <Text className="text-[--color-text] text-[12px]">{userInfo?.email}</Text>
@@ -130,6 +146,15 @@ const AccountSecurity = () => {
                     </Text>
                 </TouchableOpacity>
             </VStack>
+            <BottomDrawer
+                title={'绑定身份验证App'}
+                isOpen={openBind2FA}
+                close={() => {
+                    setOpenBind2FA(false)
+                }}
+            >
+                <Bind2FA />
+            </BottomDrawer>
             <Modal
                 isOpen={showModal}
                 onClose={() => {
