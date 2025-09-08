@@ -52,6 +52,13 @@ export default ({ config }) => {
                 : './assets/GoogleService-Info-pre.plist',
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
+                // 添加以下配置允许 WebView 加载本地内容
+                NSAppTransportSecurity: {
+                    NSAllowsArbitraryLoads: true,
+                    NSAllowsLocalNetworking: true,
+                },
+                UIFileSharingEnabled: true,
+                LSSupportsOpeningDocumentsInPlace: true,
             },
             entitlements: {
                 'aps-environment':
