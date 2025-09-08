@@ -215,120 +215,46 @@ function withTradingViewIOS(config) {
             const srcHtml = path.join(vendorPath, 'tv_index.html')
             const srcCL = path.join(vendorPath, 'charting_library')
             // const srcDatafeeds = path.join(vendorPath, 'datafeeds') // 新增
-            const iosAssets = path.join(iosRoot, 'TradingViewAssets')
+            const iosAssets = path.join(iosRoot, 'tradingview')
             fs.mkdirSync(iosAssets, { recursive: true })
             if (fs.existsSync(srcHtml))
                 fs.copyFileSync(srcHtml, path.join(iosAssets, 'tv_index.html'))
             copyRecursiveSync(srcCL, path.join(iosAssets, 'charting_library'))
             // copyRecursiveSync(srcDatafeeds, path.join(assetsDest, 'datafeeds'))
-            const iosDir = path.join(iosRoot, 'TradingView')
+            const iosDir = path.join(iosRoot, 'tradingview')
             fs.mkdirSync(iosDir, { recursive: true })
-
-            const header = `#import <React/RCTViewManager.h>
-#import <WebKit/WebKit.h>
-
-@interface TradingViewChartManager : RCTViewManager
-@end
-
-@interface TradingViewChartView : WKWebView
-@property (nonatomic, strong) NSString *symbol;
-@property (nonatomic, strong) NSString *interval;
-@property (nonatomic, strong) NSString *theme;
-- (void)updateChart;
-@end`
-            fs.writeFileSync(path.join(iosDir, 'TradingViewChartManager.h'), header)
-
-            const impl = `#import "TradingViewChartManager.h"
-
-@implementation TradingViewChartView
-
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        self.symbol = @"BINANCE:BTCUSDT";
-        self.interval = @"60";
-        self.theme = @"dark";
-        
-        NSString *htmlPath = [[NSBundle mainBundle] pathForResource:@"tv_index" 
-                                                             ofType:@"html" 
-                                                        inDirectory:@"TradingViewAssets"];
-        if (htmlPath) {
-            NSURL *url = [NSURL fileURLWithPath:htmlPath];
-            [self loadFileURL:url allowingReadAccessToURL:[url URLByDeletingLastPathComponent]];
-        }
-    }
-    return self;
-}
-
-- (void)updateChart {
-    NSString *js = [NSString stringWithFormat:@"if (typeof updateChart === 'function') { updateChart('%@', '%@', '%@'); }", 
-                   self.symbol, self.interval, self.theme];
-    [self evaluateJavaScript:js completionHandler:nil];
-}
-
-@end
-
-@implementation TradingViewChartManager
-
-RCT_EXPORT_MODULE(TradingViewChart)
-
-- (UIView *)view {
-    return [[TradingViewChartView alloc] init];
-}
-
-RCT_EXPORT_VIEW_PROPERTY(symbol, NSString)
-RCT_EXPORT_VIEW_PROPERTY(interval, NSString)  
-RCT_EXPORT_VIEW_PROPERTY(theme, NSString)
-
-RCT_CUSTOM_VIEW_PROPERTY(symbol, NSString, TradingViewChartView) {
-    view.symbol = json ? [RCTConvert NSString:json] : @"BINANCE:BTCUSDT";
-    [view updateChart];
-}
-
-RCT_CUSTOM_VIEW_PROPERTY(interval, NSString, TradingViewChartView) {
-    view.interval = json ? [RCTConvert NSString:json] : @"60";
-    [view updateChart];
-}
-
-RCT_CUSTOM_VIEW_PROPERTY(theme, NSString, TradingViewChartView) {
-    view.theme = json ? [RCTConvert NSString:json] : @"dark";
-    [view updateChart];
-}
-
-@end`
-            fs.writeFileSync(path.join(iosDir, 'TradingViewChartManager.m'), impl)
 
             return config
         },
     ])
 
-    config = withXcodeProject(config, (config) => {
-        const proj = config.modResults
-        const iosRoot = config.modRequest.platformProjectRoot
+    // config = withXcodeProject(config, (config) => {
+    //     const proj = config.modResults
+    //     const iosRoot = config.modRequest.platformProjectRoot
 
-        // 添加源文件到项目
-        const groupKey =
-            proj.findPBXGroupKey({ name: 'TradingView' }) ||
-            proj.pbxCreateGroup('TradingView', 'TradingView')
+    //     // 添加源文件到项目
+    //     const groupKey =
+    //         proj.findPBXGroupKey({ name: 'TradingView' }) ||
+    //         proj.pbxCreateGroup('TradingView', 'TradingView')
 
-        proj.addSourceFile(
-            'TradingView/TradingViewChartManager.m',
-            { target: proj.getFirstTarget().uuid },
-            groupKey,
-        )
-        proj.addSourceFile(
-            'TradingView/TradingViewChartManager.h',
-            { target: proj.getFirstTarget().uuid },
-            groupKey,
-        )
+    //     proj.addSourceFile(
+    //         'TradingView/TradingViewChartManager.m',
+    //         { target: proj.getFirstTarget().uuid },
+    //         groupKey,
+    //     )
+    //     proj.addSourceFile(
+    //         'TradingView/TradingViewChartManager.h',
+    //         { target: proj.getFirstTarget().uuid },
+    //         groupKey,
+    //     )
 
-        // 添加 TradingViewAssets 作为资源
-        const assetsGroupKey =
-            proj.findPBXGroupKey({ name: 'TradingViewAssets' }) ||
-            proj.pbxCreateGroup('TradingViewAssets', 'TradingViewAssets')
+    //     // 添加 TradingViewAssets 作为资源
+    //     const assetsGroupKey =
+    //         proj.findPBXGroupKey({ name: 'TradingViewAssets' }) ||
+    //         proj.pbxCreateGroup('TradingViewAssets', 'TradingViewAssets')
 
-        return config
-    })
+    //     return config
+    // })
 
     return config
 }
