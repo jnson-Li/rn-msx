@@ -17,8 +17,9 @@ service.interceptors.request.use(
             const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             config.metadata = { httpMetric }
             config.headers.Authorization =
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTYyODU2NjEsImlhdCI6MTc1NjE5OTI2MSwib3JpZ19pYXQiOjE3NTYxOTkyNjEsInVzZXJJZCI6MjM0fQ.3XmzUuXs5ZEksQLBQlaHVR5QpKMGRy0kgUJ6pvv2v-o'
-            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
+                // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTYyODU2NjEsImlhdCI6MTc1NjE5OTI2MSwib3JpZ19pYXQiOjE3NTYxOTkyNjEsInVzZXJJZCI6MjM0fQ.3XmzUuXs5ZEksQLBQlaHVR5QpKMGRy0kgUJ6pvv2v-o'
+            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFwbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFwbiI6NTAxLCJleHAiOjE3NTY5NzgxNTEsImlhdCI6MTc1Njg5MTc1MSwib3JpZ19pYXQiOjE3NTY4OTE3NTEsInVzZXJJZCI6MjEwfQ.it-u0_ZV0gWgZmeZcsGL1VdOE-ubzB0QsECpBtVRRe0'
             // } catch (error) {
             //     config.headers['Authorization'] = ''
             // }

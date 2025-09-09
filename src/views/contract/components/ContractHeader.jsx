@@ -39,24 +39,24 @@ export default function ContractHeader({
     const dispatch = useDispatch()
     const toast = useToast()
     // const isFocused = useIsFocused()
-    const { isConnected, messages, send, connect, disconnect } = useWebSocket({
-        onMessage: (message) => {
-            pubsub.emit('pushKline', message)
-            const { change, change_prec, close } = message
-            if (change !== undefined && change_prec !== undefined) {
-                dispatch(updateCurrentContractFields({
-                    price: close,
-                    diffValue: change,
-                    upDownsScope: change_prec
-                }))
-            }
-        },
-        onError: (error) => {
-            console.error('WebSocket error:', error)
-        },
-        autoReconnect: true,
-        reconnectInterval: 10000,
-    })
+    // const { isConnected, messages, send, connect, disconnect } = useWebSocket({
+    //     onMessage: (message) => {
+    //         pubsub.emit('pushKline', message)
+    //         const { change, change_prec, close } = message
+    //         if (change !== undefined && change_prec !== undefined) {
+    //             dispatch(updateCurrentContractFields({
+    //                 price: close,
+    //                 diffValue: change,
+    //                 upDownsScope: change_prec
+    //             }))
+    //         }
+    //     },
+    //     onError: (error) => {
+    //         console.error('WebSocket error:', error)
+    //     },
+    //     autoReconnect: true,
+    //     reconnectInterval: 10000,
+    // })
     const currentSubscriptionRef = useRef(null); // 跟踪当前订阅
 
     const refreshMoneyRate = useCallback(() => {
@@ -118,61 +118,61 @@ export default function ContractHeader({
     }, [moneyRate])
 
     // 只在当前页面活跃的时候进行连接
-    useEffect(() => {
-        console.log("是否连接", isFocused);
-        if (!isFocused) return
+    // useEffect(() => {
+    //     console.log("是否连接", isFocused);
+    //     if (!isFocused) return
 
-        if (!isConnected) {
-            connect()
-        }
-        return () => {
-            if (isConnected) {
-                disconnect()
-                pubsub.removeAllListeners('pushKline')
-                pubsub.removeAllListeners('onSubscribeStart')
-            }
+    //     if (!isConnected) {
+    //         connect()
+    //     }
+    //     return () => {
+    //         if (isConnected) {
+    //             disconnect()
+    //             pubsub.removeAllListeners('pushKline')
+    //             pubsub.removeAllListeners('onSubscribeStart')
+    //         }
 
-        }
-    }, [isConnected, isFocused])
+    //     }
+    // }, [isConnected, isFocused])
 
-    const handleSendSubscribe = (subscriptionKey) => {
-        console.log('[ 订阅 ] >', 'subscribe', subscriptionKey)
-        if (isConnected) {
-            send({
-                action: 'subscribe',
-                symbol: subscriptionKey,
-                marklist: [],
-            })
-        }
-        currentSubscriptionRef.current = subscriptionKey
-    }
+    // const handleSendSubscribe = (subscriptionKey) => {
+    //     console.log('[ 订阅 ] >', 'subscribe', subscriptionKey)
+    //     if (isConnected) {
+    //         send({
+    //             action: 'subscribe',
+    //             symbol: subscriptionKey,
+    //             marklist: [],
+    //         })
+    //     }
+    //     currentSubscriptionRef.current = subscriptionKey
+    // }
 
-    const handleSendUnsubscribe = (subscriptionKey) => {
-        console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
-        if (isConnected) {
-            send({
-                action: 'unsubscribe',
-                symbol: subscriptionKey,
-            })
-        }
-    }
+    // const handleSendUnsubscribe = (subscriptionKey) => {
+    //     console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
+    //     if (isConnected) {
+    //         send({
+    //             action: 'unsubscribe',
+    //             symbol: subscriptionKey,
+    //         })
+    //     }
+    // }
 
-    useEffect(() => {
-        console.log("是否运行", resolution);
+    // useEffect(() => {
+    //     console.log("是否运行", resolution);
 
-        if (!currentContract?.symbol || !isConnected) {
-            return
-        }
-        const symbol = String(currentContract?.symbol).replace('.M-USD', '')
-        const subscriptionKey = `${currentContract?.type}_${symbol}_${resolution}`
+    //     if (!currentContract?.symbol || !isConnected) {
+    //         return
+    //     }
+    //     const symbol = String(currentContract?.symbol).replace('.M-USD', '')
+    //     const subscriptionKey = `${currentContract?.type}_${symbol}_${resolution}`
 
-        // 取消之前的订阅（如果存在）
-        if (currentSubscriptionRef.current) {
-            handleSendUnsubscribe(currentSubscriptionRef.current)
-        }
-        handleSendSubscribe(subscriptionKey)
+    //     // 取消之前的订阅（如果存在）
+    //     if (currentSubscriptionRef.current) {
+    //         handleSendUnsubscribe(currentSubscriptionRef.current)
+    //     }
+    //     handleSendSubscribe(subscriptionKey)
 
-    }, [currentContract?.symbol, isConnected, resolution, currentContract?.type])
+    // }, [currentContract?.symbol, isConnected, resolution, currentContract?.type])
 
     const handleAddFavoriteOrCancel = useCallback(() => {
         if (isCollection) {

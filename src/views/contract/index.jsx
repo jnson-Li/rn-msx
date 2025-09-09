@@ -144,11 +144,12 @@ export default function ContractPage({ route }) {
         }
 
         getStockContractPositions({
-            coType: 1,
             PageIndex: 1,
             PageSize: 10000,
         })
             .then((res) => {
+                console.log('getStockContractPositions>>>>>>>>>>>>>>', res?.data.posList.length);
+                
                 dispatch(
                     setContractPublicInfo((prev) => {
                         return {
@@ -168,6 +169,9 @@ export default function ContractPage({ route }) {
             })
     }, [dispatch, setContractPublicInfo])
 
+    
+
+
     useEffect(() => {
         if (!isFocused) {
             retryCountRef.current = 0
@@ -180,6 +184,9 @@ export default function ContractPage({ route }) {
             pubSub.clear()
         }
     }, [refreshContractList, isFocused])
+
+
+
 
     return (
         <>

@@ -13,7 +13,7 @@ export const WebSocketState = {
 
 /**
  * WebSocket 管理类
- * 包含重连机制、心跳检测、消息队列、网络状态监听等功能
+ * 包含重连机制、消息队列、网络状态监听等功能
  */
 class WebSocketManager {
     constructor() {
@@ -32,14 +32,6 @@ class WebSocketManager {
         this.reconnectDecay = 1.5 // 重连间隔递增倍数
         this.reconnectTimer = null
 
-        // 心跳配置
-        this.heartbeatInterval = 30000 // 心跳间隔 30秒
-        this.heartbeatTimer = null
-        this.heartbeatTimeoutTimer = null
-        this.heartbeatTimeout = 5000 // 心跳超时 5秒
-        this.heartbeatMessage = JSON.stringify({ type: 'ping' })
-        this.lastHeartbeatTime = 0
-
         // 消息队列
         this.messageQueue = []
         this.maxQueueSize = 100
@@ -51,7 +43,6 @@ class WebSocketManager {
             error: [],
             close: [],
             reconnect: [],
-            heartbeat: [],
         }
 
         // 网络状态监听
@@ -90,11 +81,6 @@ class WebSocketManager {
             ) {
                 console.log('[WebSocket] 网络已恢复，尝试重连')
                 this.reconnect()
-            }
-
-            // 网络断开时，停止心跳
-            if (!this.isNetworkConnected) {
-                this.stopHeartbeat()
             }
         })
     }
@@ -170,9 +156,6 @@ class WebSocketManager {
                     // 发送队列中的消息
                     this.flushMessageQueue()
 
-                    // 开始心跳
-                    this.startHeartbeat()
-
                     // 触发事件
                     this.emit('open', event)
                     resolve()
@@ -180,18 +163,10 @@ class WebSocketManager {
 
                 this.ws.onmessage = (event) => {
                     this.stats.totalMessages++
-                    this.lastHeartbeatTime = Date.now()
 
                     try {
                         // 尝试解析 JSON 消息
                         const data = JSON.parse(event.data)
-
-                        // 处理心跳响应
-                        if (data.type === 'pong') {
-                            this.emit('heartbeat', data)
-                            return
-                        }
-
                         this.emit('message', data, event)
                     } catch (error) {
                         // 非 JSON 消息直接传递
@@ -216,8 +191,6 @@ class WebSocketManager {
                     this.isConnecting = false
                     this.isConnected = false
                     this.stats.lastDisconnectTime = new Date()
-
-                    this.stopHeartbeat()
 
                     console.log(`[WebSocket] 连接关闭: code=${event.code}, reason=${event.reason}`)
 
@@ -363,58 +336,6 @@ class WebSocketManager {
     }
 
     /**
-     * 开始心跳检测
-     */
-    startHeartbeat() {
-        this.stopHeartbeat()
-        this.lastHeartbeatTime = Date.now()
-
-        this.heartbeatTimer = setInterval(() => {
-            if (this.isConnected) {
-                this.sendHeartbeat()
-            }
-        }, this.heartbeatInterval)
-    }
-
-    /**
-     * 停止心跳检测
-     */
-    stopHeartbeat() {
-        if (this.heartbeatTimer) {
-            clearInterval(this.heartbeatTimer)
-            this.heartbeatTimer = null
-        }
-
-        if (this.heartbeatTimeoutTimer) {
-            clearTimeout(this.heartbeatTimeoutTimer)
-            this.heartbeatTimeoutTimer = null
-        }
-    }
-
-    /**
-     * 发送心跳
-     */
-    sendHeartbeat() {
-        if (!this.isConnected) return
-
-        this.send(this.heartbeatMessage, true)
-
-        // 设置心跳超时
-        this.heartbeatTimeoutTimer = setTimeout(() => {
-            console.error('[WebSocket] 心跳超时，关闭连接')
-            this.close(4000, '心跳超时')
-        }, this.heartbeatTimeout)
-    }
-
-    /**
-     * 设置心跳消息
-     * @param {string|Object} message 心跳消息
-     */
-    setHeartbeatMessage(message) {
-        this.heartbeatMessage = typeof message === 'string' ? message : JSON.stringify(message)
-    }
-
-    /**
      * 关闭连接
      * @param {number} code 关闭代码
      * @param {string} reason 关闭原因
@@ -427,8 +348,6 @@ class WebSocketManager {
             clearTimeout(this.reconnectTimer)
             this.reconnectTimer = null
         }
-
-        this.stopHeartbeat()
 
         if (this.ws) {
             this.ws.close(code, reason)
@@ -530,21 +449,6 @@ class WebSocketManager {
     }
 
     /**
-     * 检查连接健康状态
-     */
-    checkHealth() {
-        const now = Date.now()
-        const timeSinceLastHeartbeat = now - this.lastHeartbeatTime
-
-        return {
-            isHealthy: this.isConnected && timeSinceLastHeartbeat < this.heartbeatInterval * 2,
-            timeSinceLastHeartbeat,
-            isConnected: this.isConnected,
-            queueSize: this.messageQueue.length,
-        }
-    }
-
-    /**
      * 设置重连配置
      * @param {Object} config 重连配置
      */
@@ -555,23 +459,6 @@ class WebSocketManager {
         if (interval !== undefined) this.reconnectInterval = interval
         if (maxInterval !== undefined) this.maxReconnectInterval = maxInterval
         if (decay !== undefined) this.reconnectDecay = decay
-    }
-
-    /**
-     * 设置心跳配置
-     * @param {Object} config 心跳配置
-     */
-    setHeartbeatConfig(config) {
-        const { interval, timeout, message } = config
-
-        if (interval !== undefined) {
-            this.heartbeatInterval = interval
-            if (this.heartbeatTimer) {
-                this.startHeartbeat() // 重启心跳以应用新间隔
-            }
-        }
-        if (timeout !== undefined) this.heartbeatTimeout = timeout
-        if (message !== undefined) this.setHeartbeatMessage(message)
     }
 
     /**
@@ -631,7 +518,6 @@ class WebSocketManager {
                 return total + this.listeners[key].length
             }, 0),
             stats: this.getStats(),
-            health: this.checkHealth(),
         }
     }
 }
