@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
-import { Input, InputField, HStack, VStack } from '@/components/ui'
+import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
 import { Card } from '@/components/ui/card'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
@@ -20,6 +20,7 @@ const EmailEdit = () => {
     const toast = useToast()
     const { t, i18n } = useTranslation()
     const [isFocus, setIsFocus] = useState(false)
+    const [emailError, setEmailError] = useState(false)
     const [isFocusCode, setIsFocusCode] = useState(false)
     const [isOldFocusCode, setIsOldFocusCode] = useState(false)
     const [newEmail, setNewEmail] = useState('')
@@ -94,14 +95,10 @@ const EmailEdit = () => {
         }
         try {
             if (!emailRegex.test(email)) {
-                toast.show({
-                    message: '请先输入正确邮箱地址',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
-                })
+                setEmailError(true)
                 return
+            } else {
+                setEmailError(false)
             }
 
             const response = await sendEmailCode({
@@ -208,7 +205,7 @@ const EmailEdit = () => {
             <VStack className="w-full">
                 <Text className="text-[--color-text]">新邮箱</Text>
                 <Input
-                    className={`mb-4 rounded-sm bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
+                    className={`rounded-xl h-14 bg-[--color-background-primary50] mt-3 ${isFocus ? '' : 'border-0'} `}
                     variant="outline"
                     size="md"
                     isDisabled={false}
@@ -229,10 +226,15 @@ const EmailEdit = () => {
                         onChangeText={(text) => setNewEmail(text)}
                     />
                 </Input>
-                <Text className="text-[--color-text] mt-8">验证新邮箱</Text>
+                {emailError && (
+                    <Text className="text-[--color-text-error] text-[12px] mt-2 ">
+                        邮箱格式不正确
+                    </Text>
+                )}
+                <Text className="text-[--color-text] mt-10">验证新邮箱</Text>
                 <HStack className="items-center gap-6">
                     <Input
-                        className={`flex-1 rounded-sm bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
+                        className={`flex-1 h-14 rounded-xl mt-3 bg-[--color-background-primary50] ${isFocusCode ? '' : 'border-0'} `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
@@ -253,25 +255,28 @@ const EmailEdit = () => {
                             value={newCode}
                             onChangeText={(text) => setNewCode(text)}
                         />
-                    </Input>
-                    <Button
-                        className="h-8 my-4 min-w-36 px-4 bg-[--color-background-primary100] border-1 border-cyan-800 items-center justify-center"
-                        onPress={() => {
-                            handleSendCode('new')
-                        }}
-                        disabled={newCodeLoading}
-                    >
-                        {newCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
-                        <ButtonText className="text-[--color-text-blue]">
-                            {newCountdown > 0 ? `${newCountdown}s` : '发送验证码'}
-                        </ButtonText>
-                    </Button>
+                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                            <Button
+                                className=" border-[--color-border-line] border-2 h-10 rounded-full items-center justify-center"
+                                onPress={() => {
+                                    handleSendCode('new')
+                                }}
+                                disabled={oldCodeLoading}
+                            >
+                                {oldCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                                <ButtonText className="text-[--color-text] text-[12px]">
+                                    {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
+                                </ButtonText>
+                            </Button>
+                        </InputSlot>
+                    </Input>
                 </HStack>
-                <Text className="text-[--color-text] mt-8">验证原邮箱</Text>
+                <Text className="text-[--color-text] mt-10">验证原邮箱</Text>
                 <HStack className="items-center gap-6">
                     <Input
-                        className={`flex-1 rounded-sm bg-[--color-background-primary100] ${isOldFocusCode ? '' : 'border-0'} `}
+                        className={`flex-1 rounded-xl h-14 mt-3 bg-[--color-background-primary50] ${isOldFocusCode ? '' : 'border-0'} `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
@@ -292,20 +297,22 @@ const EmailEdit = () => {
                             value={oldCode}
                             onChangeText={(text) => setOldCode(text)}
                         />
-                    </Input>
-                    <Button
-                        className="h-8 my-4 px-4 min-w-36 bg-[--color-background-primary100] border-1 border-cyan-800 items-center justify-center"
-                        onPress={() => {
-                            handleSendCode('old')
-                        }}
-                        disabled={oldCodeLoading}
-                    >
-                        {oldCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
+                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                            <Button
+                                className=" border-[--color-border-line] border-2 h-10 rounded-full items-center justify-center"
+                                onPress={() => {
+                                    handleSendCode('old')
+                                }}
+                                disabled={oldCodeLoading}
+                            >
+                                {oldCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
-                        <ButtonText className="text-[--color-text-blue]">
-                            {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
-                        </ButtonText>
-                    </Button>
+                                <ButtonText className="text-[--color-text] text-[12px]">
+                                    {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
+                                </ButtonText>
+                            </Button>
+                        </InputSlot>
+                    </Input>
                 </HStack>
                 <Button
                     className="w-full h-14 mt-20 rounded-full px-4 bg-[--color-text] items-center justify-center"

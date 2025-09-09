@@ -29,6 +29,7 @@ import RightIcon from '@/assets/icon/RightIcon'
 import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
 import Bind2FA from './Bind2FA'
+import { obfuscateEmail } from '@/utils/utils'
 
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
@@ -37,7 +38,7 @@ const AccountSecurity = () => {
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
-    const [openBind2FA, setOpenBind2FA] = useState(false)
+    const [emailModal, setEmailModal] = useState(false)
 
     const aonfirmActivation = () => {
         setShowModal(false)
@@ -99,7 +100,10 @@ const AccountSecurity = () => {
                 <Text className="text-[--color-text] text-[22px] mt-6">双重验证(2FA)</Text>
 
                 <VStack className="w-full  rounded-2xl items-start mt-4 h-48 border-[--color-border-line] border">
-                    <HStack className="items-center h-1/2 justify-between px-4  w-full border-[--color-border-line] border-b ">
+                    <TouchableOpacity
+                        onPress={() => setEmailModal(true)}
+                        className="items-center flex-row h-1/2 justify-between px-4  w-full border-[--color-border-line] border-b "
+                    >
                         <VStack className="items-start justify-center gap-2 ">
                             <Text className="text-[--color-text] font-medium">邮箱验证</Text>
                             <Text className="text-[--color-text-weak]">
@@ -107,9 +111,9 @@ const AccountSecurity = () => {
                             </Text>
                         </VStack>
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
-                    </HStack>
+                    </TouchableOpacity>
                     <TouchableOpacity
-                        onPress={() => setOpenBind2FA(true)}
+                        onPress={() => navigation.push('Bind2FA')}
                         className="flex-row items-center justify-between w-full px-4 h-1/2"
                     >
                         <VStack className="items-start gap-2">
@@ -147,13 +151,29 @@ const AccountSecurity = () => {
                 </TouchableOpacity>
             </VStack>
             <BottomDrawer
-                title={'绑定身份验证App'}
-                isOpen={openBind2FA}
+                title={'更换邮箱'}
+                isOpen={emailModal}
+                snapPoints={40}
                 close={() => {
-                    setOpenBind2FA(false)
+                    setEmailModal(false)
                 }}
             >
-                <Bind2FA />
+                <HStack className="items-center justify-between gap-2">
+                    <Text className="text-[--color-text]">邮箱已绑定：</Text>
+                    <Text className="text-[--color-text]">{obfuscateEmail(userInfo?.email)}</Text>
+                </HStack>
+                <Button
+                    className=" h-12 mt-20 rounded-full px-6 bg-[--color-text] items-center justify-center"
+                    onPress={() => {
+                        setEmailModal(false)
+
+                        navigation.push('EmailEdit')
+                    }}
+                >
+                    <ButtonText className="text-[--color-text-high] text-[14px]">
+                        更换邮箱
+                    </ButtonText>
+                </Button>
             </BottomDrawer>
             <Modal
                 isOpen={showModal}

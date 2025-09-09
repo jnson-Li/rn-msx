@@ -127,7 +127,7 @@ const Login = () => {
                 storeData(response.data.token)
             } else {
                 toast.show({
-                    message: response.msg || '登录失败',
+                    message: response.msg || '登录失败,请稍后再试',
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -135,6 +135,13 @@ const Login = () => {
                 })
             }
         } catch (error) {
+            toast.show({
+                message: response.msg || '登录失败,请稍后再试',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
             console.error('登录失败:', error)
         } finally {
             setLoginLoading(false)

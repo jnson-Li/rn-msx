@@ -68,7 +68,7 @@ export const publicRoutes = [
         component: Bind2FA,
         headerShown: true,
         presentation: 'card',
-        title: '关联验证器',
+        title: '绑定身份验证App',
     },
     {
         routeName: 'ShareModal',

@@ -77,6 +77,14 @@ export const enable2FA = (data) => {
         data,
     })
 }
+// 设置2FA
+export const setup2FA = (data) => {
+    return service({
+        url: `/api/v1/2fa/setup`,
+        method: 'post',
+        data,
+    })
+}
 
 // 关闭2FA
 export const disable2FA = (data) => {

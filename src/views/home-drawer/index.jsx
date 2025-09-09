@@ -19,6 +19,7 @@ import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import avatar from '@/assets/images/avatar.png'
 import { useTranslation } from 'react-i18next'
+import { obfuscateEmail } from '@/utils/utils'
 
 const languageList = [
     {
@@ -98,23 +99,11 @@ const HomeDrawer = () => {
                         contentFit="contain"
                     />
                     <View className="flex flex-col justify-start gap-2 ">
-                        <Text className="text-[--color-text] font-medium ">{userInfo?.email}</Text>
-                        <View
-                            style={{
-                                borderRadius: 20,
-                                borderWidth: 1,
-                                padding: 4,
-                                borderColor: '#3B8356',
-                                alignSelf: 'flex-start',
-                            }}
-                        >
-                            <Text className="text-[--color-text-up] text-[12px] ">已认证</Text>
-                        </View>
+                        <Text className="text-[--color-text] font-medium ">
+                            {obfuscateEmail(userInfo?.email)}
+                        </Text>
                     </View>
                 </HStack>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
-                </TouchableOpacity>
             </HStack>
             <VStack className="flex-1 px-4 mt-4">
                 <VStack className="w-full">
