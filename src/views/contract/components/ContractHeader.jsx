@@ -209,9 +209,7 @@ export default function ContractHeader({
     return (
         <View className="">
             <HStack className="items-center justify-between pt-4 pb-4">
-                {currentContract &&
-                    typeof currentContract === 'object' &&
-                    Object.keys(currentContract).length === 0 ? (
+                {!currentContract?.symbol ? (
                     <SkeletonLoading background="#adadad" highlight="#ffffff">
                         <View className="gap-[8px]">
                             <View className="flex-row items-center justify-between w-full">

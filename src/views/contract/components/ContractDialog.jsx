@@ -94,7 +94,7 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
     const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
         if (isPolling && (!isInitialized || isLoading)) return 
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
+        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
         setIsLoading(true)
         try {
             let params = {
@@ -307,7 +307,8 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
+        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
+        
         try {
             let params = {
                 pageIndex: 1,
@@ -321,7 +322,6 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
             if (sortedBy) params.sorted_by = sortedBy
             const res = await getStockContractProducts(params)
             if (res.data.count !== 0) {
-
                 const modifiedData = res.data.list.map((item) => {
                     return {
                         ...item,
@@ -355,7 +355,7 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
                         })
                     })                    
                 }
-
+                
                 dispatch(setContractListStore(res.data.list))
             } else if (!isPolling) {
                 setContractList([])
@@ -545,7 +545,7 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
+        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
         setIsLoading(true)
         try {
             let params = {
@@ -778,7 +778,8 @@ const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled,
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(true) // 轮询时不显示加载中
+        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
+
         setIsLoading(true)
         try {
             let params = {

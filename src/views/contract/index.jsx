@@ -121,7 +121,7 @@ export default function ContractPage({ route }) {
         let symbol;
         if (!hasInitialized) {
             // 第一次进入：优先使用路由参数
-            symbol = route.params?.symbol || contractSelected;
+            symbol = route.params?.symbol || contractSelected || 'AMAT';
             setHasInitialized(true);         
         } else {
             // 后续更新：只使用 contractSelected
@@ -148,8 +148,7 @@ export default function ContractPage({ route }) {
             PageSize: 10000,
         })
             .then((res) => {
-                console.log('getStockContractPositions>>>>>>>>>>>>>>', res?.data.posList.length);
-                
+        
                 dispatch(
                     setContractPublicInfo((prev) => {
                         return {

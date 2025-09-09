@@ -19,16 +19,16 @@ export const addPending = async (config) => {
     // 请求存在,根据时间间隔判断取消哪次请求
     if (pendingMap.has(pendingKey)) {
         const { timestamp, cancel } = pendingMap.get(pendingKey)
-        if (new Date().getTime() - timestamp > 1000 * 2) {
+        if (new Date().getTime() - timestamp > 1000 * 3) {
             cancel('请求存在，重新请求')
             pendingMap.delete(pendingKey)
         } else {
             // console.warn('[ 取消请求 ] >', config.url)
             // source.cancel('请求重复，已取消')
             // 取消当前新请求（重复请求）
-            config.cancelToken = new axios.CancelToken((cancel) => {
-                cancel('请求重复，已取消')
-            })
+            // config.cancelToken = new axios.CancelToken((cancel) => {
+            //     cancel('请求重复，已取消')
+            // })
             return // 直接返回，不添加到 pendingMap
         }
     }
