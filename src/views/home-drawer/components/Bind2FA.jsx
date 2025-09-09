@@ -43,6 +43,7 @@ const Bind2FA = () => {
     const { theme, userInfo } = useSelector((state) => state.user)
     const [BindLoading, setBindLoading] = useState(false)
     const [secret, setSecret] = useState()
+    const navigation = useNavigation()
 
     const [step, setStep] = useState(1)
     const [show2FAModal, setShow2FAModal] = useState(false)
@@ -308,7 +309,7 @@ const Bind2FA = () => {
                     <Button
                         className="w-full h-14 mt-40 rounded-full bg-[--color-text] items-center justify-center"
                         onPress={() => {
-                            setStep(2)
+                            navigation.goBack()
                         }}
                     >
                         <ButtonText className="text-[--color-text-high] text-lg">确定</ButtonText>
