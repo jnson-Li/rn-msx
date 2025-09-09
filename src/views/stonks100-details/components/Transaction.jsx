@@ -45,6 +45,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details/components/CountDown'
+import { useLocalAuth } from '@/hooks/useLocalAuth'
 
 const Transaction = memo(({ detailInfo }) => {
     const navigation = useNavigation()
@@ -56,12 +57,12 @@ const Transaction = memo(({ detailInfo }) => {
     const [isSwapped, setIsSwapped] = useState(false)
     const { stonkTransactionChanges } = useSelector((state) => state.home)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
+    const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
+    const { biometricIdentification, isLoggedIn } = useSelector((state) => state.user)
 
     const topOffset = useSharedValue(0)
     const bottomOffset = useSharedValue(0)
     const [ExchangeDistance, setExchangeDistance] = useState(166)
-    const [isAuthenticated, setisAuthenticated] = useState(true)
-
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
     const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
@@ -78,7 +79,6 @@ const Transaction = memo(({ detailInfo }) => {
     const timerAccectRef = useRef(null) // 定时器引用
     // console.log('[ searchValue ] >', searchValue)
     // console.log('[ 当前持仓USDT ] >', legalTenderObj)
-    console.log('[ 当前symbol数据 ] >', detailInfo)
 
     const KYCOpen = useCallback(() => {
         setShowActionsheetKYC(true)
@@ -129,8 +129,11 @@ const Transaction = memo(({ detailInfo }) => {
             }
         }
     }
-
-    const getQueryUsStocksList = async () => {
+    useEffect(() => {
+        getQueryUsStocksList()
+        getIsTrade()
+    }, [detailInfo.symbol])
+    const getQueryUsStocksList = () => {
         setUsSharesInput('')
         setLegalTenderInput('')
 
@@ -226,7 +229,7 @@ const Transaction = memo(({ detailInfo }) => {
     }
 
     useEffect(() => {
-        if (isAuthenticated && usSharesObj.symbol) {
+        if (isLoggedIn && usSharesObj.symbol) {
             getStockMyAcctPos()
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
@@ -238,18 +241,7 @@ const Transaction = memo(({ detailInfo }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isAuthenticated, detailInfo.symbol])
-
-    useEffect(() => {
-        getQueryUsStocksList()
-        getIsTrade()
-    }, [detailInfo.symbol])
-    const tabs = [
-        t('commonall_enterfield_btn_trade'),
-        t('commonall_resultpage_title_details'),
-        t('stonks_summary'),
-        t('stonks_about'),
-    ]
+    }, [isLoggedIn, detailInfo.symbol])
 
     const handlePlaceOrder = async () => {
         // console.log('[ kkkkk ] >')
@@ -258,6 +250,7 @@ const Transaction = memo(({ detailInfo }) => {
             setBuyLoading(false)
             return
         }
+        if (biometricIdentification) authentication()
         crashlytics().log('买入现货美股')
         try {
             setBuyLoading(true)
@@ -363,7 +356,7 @@ const Transaction = memo(({ detailInfo }) => {
                         noUsdt = false
                         setLegalTenderObj(item)
                     }
-                    if (item.symbol == usSharesObj.symbol) {
+                    if (item.symbol == detailInfo.symbol) {
                         noUsShares = false
                         setUsSharesObj(item)
                     }
@@ -455,7 +448,7 @@ const Transaction = memo(({ detailInfo }) => {
                                             source={USDT}
                                             style={{
                                                 marginLeft: 5,
-                                                marginRight: 3,
+                                                marginRight: 6,
                                                 width: 32,
                                                 height: 32,
                                                 borderRadius: 20,
@@ -514,7 +507,7 @@ const Transaction = memo(({ detailInfo }) => {
                                         </Text>
                                     </HStack>
                                     <Text className="text-[--color-text-subtle]">
-                                        ${priceLimitInput || usSharesObj.price}
+                                        ${priceLimitInput || usSharesObj.price || 0.0}
                                     </Text>
                                 </View>
                             )}
@@ -670,12 +663,12 @@ const Transaction = memo(({ detailInfo }) => {
                         onPress={() => {
                             handlePlaceOrder()
                         }}
-                        disabled={isAuthenticated && priceType === 0 && notUsTradeTime}
+                        disabled={isLoggedIn && priceType === 0 && notUsTradeTime}
                     >
                         {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                         <ButtonText className="text-[--color-text-high] text-lg">
-                            {isAuthenticated
+                            {isLoggedIn
                                 ? `${
                                       !isSwapped
                                           ? t('swaptrade_market_placeorder_btn_buy_symbol').replace(

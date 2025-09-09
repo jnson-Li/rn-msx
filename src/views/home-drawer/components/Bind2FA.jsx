@@ -1,0 +1,462 @@
+import React, { useState, useEffect, useRef } from 'react'
+import {
+    Text,
+    View,
+    TouchableWithoutFeedback,
+    TouchableOpacity,
+    StyleSheet,
+    FlatList,
+} from 'react-native'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
+import { Heading } from '@/components/ui/heading'
+import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
+import { Input, InputField, HStack, VStack } from '@/components/ui'
+import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
+import Icon from '@/components/Icon'
+import { useSelector, useDispatch } from 'react-redux'
+import { Image } from 'expo-image'
+import { useNavigation } from '@react-navigation/core'
+import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
+import QRCode from 'react-native-qrcode-svg'
+import iconbg from '../../../../assets/iconbg.png'
+import VerificationCodeInput from './VerificationCodeInput'
+import SuccessIcon from '../../../assets/icon/SuccessIcon'
+import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
+import { useToast } from '@/hooks/useToast.jsx'
+import { obfuscateEmail } from '@/utils/utils'
+const codeRegex = /^\d{6}$/
+
+const Bind2FA = () => {
+    // const { qr_code, secret } = route.params
+    // console.log('[ route.params ] >', route.params)
+    const { t, i18n } = useTranslation()
+    const { theme, userInfo } = useSelector((state) => state.user)
+    const [BindLoading, setBindLoading] = useState(false)
+    const [secret, setSecret] = useState()
+
+    const [step, setStep] = useState(1)
+    const [show2FAModal, setShow2FAModal] = useState(false)
+    const [emailCodeModal, setEmailCodeModal] = useState(false)
+    const [step2Loading, setStep2Loading] = useState(false)
+    const [codeLoading, setCodeLoading] = useState(false)
+    const [emailCodeError, setEmailCodeError] = useState(false)
+    const [codeError2FA, setCodeError2FA] = useState(false)
+    const [newCountdown, setNewCountdown] = useState(0)
+    const [emailCode, setEmailCode] = useState('')
+    const [code2FA, setCode2FA] = useState('')
+
+    const newTimerRef = useRef(null)
+    const toast = useToast()
+
+    const getCodeValue = (value) => {
+        setEmailCode(value)
+    }
+    const get2FACodeValue = (value) => {
+        setCode2FA(value)
+    }
+    console.log('[ code2FA ] >', code2FA)
+    const startNewCountdown = () => {
+        setNewCountdown(60)
+        if (newTimerRef.current) {
+            clearInterval(newTimerRef.current)
+        }
+        newTimerRef.current = setInterval(() => {
+            setNewCountdown((prev) => {
+                if (prev <= 1) {
+                    clearInterval(newTimerRef.current)
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+    }
+    console.log('[ userInfo ] >', userInfo)
+
+    // 发送邮箱验证码
+    const handleSendEmailCode = async () => {
+        if (codeLoading) {
+            return
+        }
+        setCodeLoading(true)
+        try {
+            const response = await sendEmailCode({
+                email: userInfo.email,
+                code_type: '2fa_enable',
+            })
+
+            if (response.extra.code == 0) {
+                startNewCountdown()
+                setEmailCodeModal(true)
+            } else {
+                toast.show({
+                    message: '发送验证码失败,请稍后重试',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+            }
+        } catch (error) {
+            console.error('发送验证码失败:', error)
+            toast.show({
+                message: '发送验证码失败,请稍后重试',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+        } finally {
+            setCodeLoading(false)
+        }
+    }
+
+    // 邮箱验证
+    const handleBindEmail = async () => {
+        if (!codeRegex.test(emailCode)) {
+            setEmailCodeError(true)
+            return
+        }
+        console.log('[ type------ ] >')
+        if (BindLoading) {
+            return
+        }
+        setBindLoading(true)
+        try {
+            const response = await setup2FA({
+                email_code: emailCode,
+            })
+            console.log('[ response.data ] >', response.data)
+            if (response.extra.code == 0 && response.data) {
+                // 保存返回的数据
+                setSecret(response.data)
+                setStep(2)
+                setEmailCodeModal(false)
+            } else if (response.extra.code == 400) {
+                setEmailCodeError(true)
+            }
+        } catch (error) {
+            console.error('操作失败:', error)
+            toast.show({
+                message: '开启失败,请稍后重试',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+        } finally {
+            setBindLoading(false)
+        }
+    }
+
+    const verification2FA = async () => {
+        setShow2FAModal(true)
+
+        if (!codeRegex.test(code2FA)) {
+            setCodeError2FA(true)
+            return
+        } else {
+            setCodeError2FA(false)
+        }
+        console.log('[ type------ ] >')
+        if (BindLoading) {
+            return
+        }
+        setBindLoading(true)
+        try {
+            const response = await enable2FA({
+                '2fa_code': code2FA,
+            })
+            console.log('[ 2fa码返回 ] >', response)
+            if (response.extra.code == 0) {
+                setStep(3)
+                setShow2FAModal(false)
+            } else if (response.extra.code == 400) {
+                setCodeError2FA(true)
+            }
+        } catch (error) {
+            console.error('操作失败:', error)
+            toast.show({
+                message: '开启失败,请稍后重试',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+        } finally {
+            setBindLoading(false)
+        }
+    }
+
+    // const fetchUserInfo = async () => {
+    //     try {
+    //         const response = await getUserProfile()
+    //         if (response.code === 0 && response.data) {
+    //             setUserInfo(response.data)
+    //         }
+    //     } catch (error) {
+    //         console.error('获取用户信息失败:', error)
+    //     }
+    // }
+
+    return (
+        <View className="flex-1 p-4 ">
+            {step == 1 && (
+                <VStack className="flex-1 mt-4 ">
+                    <Text className="text-[--color-text-subtle] text-[18px] font-bold">1/2</Text>
+                    <Text className="text-[--color-text] text-[18px] font-bold mt-4">
+                        下载身份验证App
+                    </Text>
+                    <Text className="text-[--color-text-weak] mt-4">
+                        请下载 Google/Microsoft 验证器，或自行搜索添加
+                    </Text>
+                    <View className="items-center justify-center flex-1 ">
+                        <Button
+                            className="w-full h-14  rounded-full bg-[--color-text] items-center justify-center"
+                            onPress={() => {
+                                handleSendEmailCode()
+                            }}
+                            disabled={codeLoading}
+                        >
+                            {codeLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                            <ButtonText className="text-[--color-text-high] text-lg">
+                                我已下载
+                            </ButtonText>
+                        </Button>
+                    </View>
+                </VStack>
+            )}
+            {step == 2 && (
+                <VStack className="mt-4">
+                    <VStack className="w-full">
+                        <Text className="text-[--color-text-subtle] text-2xl font-bold">2/2</Text>
+                        <Text className="text-[--color-text] text-[18px] font-medium mt-4">
+                            绑定身份验证 App
+                        </Text>
+                        <Text className="text-[--color-text-weak] mt-4">
+                            使用身份验证 App
+                            扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。
+                        </Text>
+                    </VStack>
+                    <HStack className="items-center justify-center w-full my-8 ">
+                        <View className="w-40 h-40 p-2 rounded-md">
+                            {secret?.qr_code != '' && (
+                                <QRCode
+                                    value={secret?.qr_code}
+                                    size={150}
+                                    style={{ height: '88px', width: '88px' }}
+                                    level="M"
+                                />
+                            )}
+                            <Image
+                                source={iconbg}
+                                style={{
+                                    width: 30,
+                                    height: 30,
+                                    borderRadius: 4,
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: '50%',
+                                    transform: [{ translateX: 6 }, { translateY: 6 }],
+                                }}
+                                contentFit="contain"
+                            />
+                        </View>
+                    </HStack>
+
+                    <HStack className="items-center justify-between px-2 py-4">
+                        <Text className="text-[--color-text] w-2/3 ">{secret?.secret}</Text>
+                        <TouchableOpacity className="px-4 py-2  bg-[--color-background-primary100] rounded-full ">
+                            <Text className="text-[--color-text]">复制</Text>
+                        </TouchableOpacity>
+                    </HStack>
+                    <Button
+                        className="w-full h-14 mt-20 rounded-full px-4 bg-[--color-text] items-center justify-center"
+                        onPress={() => {
+                            setShow2FAModal(true)
+                        }}
+                        disabled={step2Loading}
+                    >
+                        {step2Loading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            我已绑定
+                        </ButtonText>
+                    </Button>
+                </VStack>
+            )}
+
+            {step == 3 && (
+                <VStack className="items-center justify-center mt-8 ">
+                    <HStack className="items-center justify-center w-full ">
+                        <SuccessIcon />
+                    </HStack>
+                    <Text className="text-[--color-text] text-[18px] font-bold mt-4">绑定成功</Text>
+                    <Text className="text-[--color-text-weak] mt-4">
+                        身份验证 App 将保护您的账户和交易
+                    </Text>
+                    <Button
+                        className="w-full h-14 mt-40 rounded-full bg-[--color-text] items-center justify-center"
+                        onPress={() => {
+                            setStep(2)
+                        }}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-lg">确定</ButtonText>
+                    </Button>
+                </VStack>
+            )}
+
+            <Modal
+                isOpen={emailCodeModal}
+                onClose={() => {
+                    setEmailCodeModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            使用邮箱验证
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text-weak] text-[14px] ">
+                            {`请输入发送到邮箱 ${obfuscateEmail(userInfo?.email)} 的 6 位验证码`}
+                        </Text>
+                        <VerificationCodeInput getCodeValue={getCodeValue} />
+                        <HStack className="items-center justify-between">
+                            {emailCodeError ? (
+                                <Text className="text-[--color-text-error] text-[12px]">
+                                    验证码错误
+                                </Text>
+                            ) : (
+                                <View></View>
+                            )}
+                            {newCountdown > 0 ? (
+                                <HStack className="items-center">
+                                    <Text
+                                        className={` text-[--color-text-weak] text-right text-[12px]`}
+                                    >
+                                        重新发送(
+                                    </Text>
+                                    <Text className="w-6 text-[--color-text-weak] text-center text-[12px]">
+                                        {newCountdown}
+                                    </Text>
+                                    <Text className="text-[--color-text-weak] text-center text-[12px]">
+                                        S)
+                                    </Text>
+                                </HStack>
+                            ) : (
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        handleBindEmail()
+                                    }}
+                                >
+                                    <Text className={`text-[--color-text] text-right text-[12px]`}>
+                                        重新发送
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
+                        </HStack>
+                    </ModalBody>
+                    <ModalFooter className="items-center justify-end gap-6 ">
+                        <Button
+                            className="items-center min-w-20 justify-center h-10 px-2 border-[--color-border-line] border rounded-full "
+                            onPress={() => {
+                                setEmailCodeModal(false)
+                            }}
+                        >
+                            <ButtonText className="text-[--color-text] text-[14px]">
+                                取消
+                            </ButtonText>
+                        </Button>
+                        <Button
+                            className=" h-10  rounded-full min-w-20 px-2 bg-[--color-text] items-center justify-center"
+                            onPress={() => {
+                                handleBindEmail()
+                            }}
+                            disabled={BindLoading}
+                        >
+                            {BindLoading ? (
+                                <ButtonSpinner color={'#d9d9d9'} />
+                            ) : (
+                                <ButtonText className="text-[--color-text-high] text-[14px]">
+                                    确定
+                                </ButtonText>
+                            )}
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+            <Modal
+                isOpen={show2FAModal}
+                onClose={() => {
+                    setShow2FAModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            验证新的身份验证 App
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">请输入此 App 生成的 6 位验证码</Text>
+                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        {codeError2FA && (
+                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                                验证码错误
+                            </Text>
+                        )}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
+                            onPress={() => {
+                                verification2FA()
+                            }}
+                            disabled={step2Loading}
+                        >
+                            {step2Loading ? (
+                                <ButtonSpinner color={'#d9d9d9'} />
+                            ) : (
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    确定
+                                </ButtonText>
+                            )}
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+        </View>
+    )
+}
+
+export default Bind2FA

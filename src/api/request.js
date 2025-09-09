@@ -3,6 +3,8 @@ import axios from 'axios'
 import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 let service = axios.create({
     baseURL: apiUrl,
@@ -13,26 +15,28 @@ service.interceptors.request.use(
     async (config) => {
         // config.url = import.meta.env.DEV ? config.url : replaceUrl(config.url)
         // config.headers['my-stonks-lang'] = localStorage.getItem('i18nextLng') || 'en'
+
         try {
             const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             config.metadata = { httpMetric }
-            config.headers.Authorization =
-                // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFpbiI6NTAxLCJleHAiOjE3NTYyODU2NjEsImlhdCI6MTc1NjE5OTI2MSwib3JpZ19pYXQiOjE3NTYxOTkyNjEsInVzZXJJZCI6MjM0fQ.3XmzUuXs5ZEksQLBQlaHVR5QpKMGRy0kgUJ6pvv2v-o'
-            // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiMkdUTVpMaEU0WHV0WXhxaWF3djdRblNMbVM3a2d2ZUdUMTN0OThQMnY3RTMiLCJjaGFwbiI6NTAxLCJleHAiOjE3NTM0NDAwMTksImlhdCI6MTc1MzM1MzYxOSwib3JpZ19pYXQiOjE3NTMzNTM2MTksInVzZXJJZCI6MjM0fQ.ndBiRq3T-VoCkFXU7FVTtyZ9SQSnt246Q2PGCKOSwHE'
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiQ2lWOFJvZmNTdFJQcnVQb0RwRGdLTkw4MW1aclkxMnlEc2lXUjZoMmQ3QWsiLCJjaGFwbiI6NTAxLCJleHAiOjE3NTY5NzgxNTEsImlhdCI6MTc1Njg5MTc1MSwib3JpZ19pYXQiOjE3NTY4OTE3NTEsInVzZXJJZCI6MjEwfQ.it-u0_ZV0gWgZmeZcsGL1VdOE-ubzB0QsECpBtVRRe0'
-            // } catch (error) {
-            //     config.headers['Authorization'] = ''
-            // }
+            const token = await AsyncStorage.getItem('token')
+            console.log('[ 有token么 ] >', token)
+            if (token !== null) {
+                config.headers.Authorization = token
+            }
             PendingQueen.addPending(config)
             await httpMetric.start()
 
-            // console.log(`
-            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            //     [request] - ${config.url} \n
-            //     [request Data] - ${JSON.stringify(config.data)}\n
+            console.log(`
+                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+                [请求url] - ${config.url} \n
+                [请求参数] - ${config.data}\n
 
-            //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            //     `)
+                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+                `)
+            console.log('[ config ] >', config)
+        } catch (error) {
+            config.headers['Authorization'] = ''
         } finally {
             return config
         }
@@ -57,11 +61,11 @@ service.interceptors.response.use(
         try {
             const { httpMetric } = response.config.metadata
             const { status, data } = response
-            // console.warn('[ httpMetric ] >', httpMetric)
-            // console.log(`
-            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            //     [request] - ${response.config.url} \n
-            //     [request Data] - ${response.config.data}\n
+            console.log(`
+                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+                [响应url] - ${response.config.url} \n
+                [response.config.data] - ${response.config.data}\n
+                [响应数据] - ${response.data}\n
     
             //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
             //     `)
@@ -89,37 +93,48 @@ service.interceptors.response.use(
                     //     raw: data,
                     //     url: response.config.url,
                     // })
+                    return Promise.reject({
+                        code,
+                        message: msg || '业务错误',
+                        raw: data,
+                        url: response.config.url,
+                    })
                 }
             }
         } finally {
         }
     },
+
     async (error) => {
-        // 接口报错
-        // PendingQueen.removePending(error)
         try {
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
-                // 返回一个空的响应，避免进入错误处理
-                return new Promise(() => {}) // 返回一个永远不resolve的Promise
+                return new Promise(() => {})
             }
 
-            // 对于其他错误，检查是否有config
-            if (error.config) {
-                // Request failed, e.g. HTTP code 500
-                const { httpMetric } = error.config.metadata
+            return Promise.reject(error)
 
-                // add any extra metric attributes if needed
-                // httpMetric.putAttribute('userId', '12345678');
-
-                httpMetric.setHttpResponseCode(error.response.status)
-                httpMetric.setResponseContentType(error.response.headers['content-type'])
-                await httpMetric.stop()
-                PendingQueen.removePending(error.config)
-            }
+            // throw error
+        } catch (innerError) {
+            // 这里可以处理try块中可能出现的其他错误
+            console.error('处理错误时发生异常:', innerError)
+            throw innerError
         } finally {
-            // Ensure failed requests throw after interception
-            // return handleResponseError(error)
+            // finally块中的代码无论try/catch结果如何都会执行
+            if (error.config) {
+                const { httpMetric } = error.config.metadata
+                try {
+                    // 设置响应信息
+                    if (error.response) {
+                        httpMetric.setHttpResponseCode(error.response.status)
+                        httpMetric.setResponseContentType(error.response.headers['content-type'])
+                    }
+                    await httpMetric.stop()
+                    PendingQueen.removePending(error.config)
+                } catch (metricError) {
+                    console.warn('记录性能指标时出错:', metricError)
+                }
+            }
         }
     },
 )

@@ -10,8 +10,11 @@ import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import NotificationsModel from '@/views/notifications'
 import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
-// import AssetDetails from '@/views/overview/index'
-
+import AccountSecurity from '@/views/home-drawer/components/AccountSecurity'
+import EmailEdit from '@/views/home-drawer/components/EmailEdit'
+import About from '@/views/home-drawer/components/About'
+import Validator2FA from '@/views/home-drawer/components/Validator2FA'
+import Bind2FA from '@/views/home-drawer/components/Bind2FA'
 const Other = () => {
     return (
         <View>
@@ -53,13 +56,20 @@ export const publicRoutes = [
         title: 'trade_settings_icon_text_setting',
         type: 't',
     },
-    // {
-    //     routeName: 'Stonks100Details',
-    //     component: Stonks100Details,
-    //     headerShown: true,
-    //     presentation: 'card',
-    //     title: '',
-    // },
+    {
+        routeName: 'Validator2FA',
+        component: Validator2FA,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Validator2FA',
+    },
+    {
+        routeName: 'Bind2FA',
+        component: Bind2FA,
+        headerShown: true,
+        presentation: 'card',
+        title: '绑定身份验证App',
+    },
     {
         routeName: 'ShareModal',
         component: ShareModal,
@@ -81,6 +91,30 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'theme_mode',
         type: 't',
+    },
+
+    {
+        routeName: 'About',
+        component: About,
+        headerShown: true,
+        presentation: 'card',
+        title: 'About',
+        type: 't',
+    },
+    {
+        routeName: 'EmailEdit',
+        component: EmailEdit,
+        headerShown: true,
+        presentation: 'card',
+        title: 'Email Edit',
+        type: 't',
+    },
+    {
+        routeName: 'AccountSecurity',
+        component: AccountSecurity,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
     // {
     //     routeName: 'AssetDetails',

@@ -248,6 +248,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         maxWidth: width * 0.9,
+        zIndex: 9999,
     },
     toastText: {
         // color: '#fff',

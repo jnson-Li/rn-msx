@@ -3,7 +3,9 @@ import { createSlice } from '@reduxjs/toolkit'
 const userSlice = createSlice({
     name: 'user',
     initialState: {
-        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRyZXNzIjoiR3N4ZnphQmVqU0Z2RVN3eW11aXNicTVOelRmQ2g2Rm5VQzFQQlpZa3puMm4iLCJjaGFpbiI6NTAxLCJleHAiOjE3NDk2MDg0NjgsImlhdCI6MTc0OTUyMjA2OCwib3JpZ19pYXQiOjE3NDk1MjIwNjgsInVzZXJJZCI6MTAxfQ.-gS-GevSITCYB0A4ogPio1yuTB7OdbxYeY7NUvJP4k0',
+        token: '',
+        userInfo: {},
+        isLoggedIn: false,
         chainId: '501',
         theme: 'light',
         language: {
@@ -11,11 +13,18 @@ const userSlice = createSlice({
             title: 'English',
         },
         followTheSystem: 'auto',
+        biometricIdentification: false,
+        validatorApp: false,
     },
     reducers: {
-        setSecretToken: (state, action) => {
-            if (state.secretToken == action.payload) return
-            state.secretToken = action.payload
+        setToken: (state, action) => {
+            state.token = action.payload
+        },
+        setUserInfo: (state, action) => {
+            state.userInfo = action.payload
+        },
+        setIsLoggedIn: (state, action) => {
+            state.isLoggedIn = action.payload
         },
         setTheme(state, action) {
             state.theme = action.payload
@@ -29,13 +38,36 @@ const userSlice = createSlice({
         setChainId(state, action) {
             state.chainId = action.payload
         },
-        clearUser(state) {
-            state.name = ''
+        setBiometricIdentification(state, action) {
+            state.biometricIdentification = action.payload
+        },
+        setValidatorApp(state, action) {
+            state.validatorApp = action.payload
+        },
+        clearUser: (state) => {
+            state.userInfo = {}
             state.token = ''
+            state.isLoggedIn = false
+            state.theme = 'light'
+            state.language = {
+                id: 'en',
+                title: 'English',
+            }
+            state.followTheSystem = 'auto'
         },
     },
 })
 
-export const { clearUser, setTheme, setLanguage, setChainId, setFollowTheSystem } =
-    userSlice.actions
+export const {
+    clearUser,
+    setToken,
+    setUserInfo,
+    setIsLoggedIn,
+    setTheme,
+    setLanguage,
+    setChainId,
+    setFollowTheSystem,
+    setBiometricIdentification,
+    setValidatorApp,
+} = userSlice.actions
 export default userSlice.reducer

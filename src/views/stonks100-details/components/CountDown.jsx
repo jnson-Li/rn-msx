@@ -1,7 +1,5 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useCountDown } from '@/hooks/useCountDown'
 
 const CountDown = ({ times }) => {

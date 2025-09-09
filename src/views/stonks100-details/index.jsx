@@ -45,7 +45,7 @@ const Stonks100Details = ({ route }) => {
     const [latestTradeInfo, setLatestTradeInfo] = useState({})
     const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
-            console.log('Received:', message)
+            // console.log('Received:', message)
             setLatestTradeInfo(message)
         },
         onError: (error) => {
@@ -55,7 +55,7 @@ const Stonks100Details = ({ route }) => {
         reconnectInterval: 10000,
     })
     // console.log('[ 收到messages ] >', isConnected, latestTradeInfo)
-    console.log('[ detailInfo ] >', isConnected)
+    // console.log('[ detailInfo ] >', isConnected)
     const onRefresh = useCallback(() => {
         setRefreshing(true)
         wait(2000).then(async () => {
@@ -155,11 +155,9 @@ const Stonks100Details = ({ route }) => {
         if (!isConnected) {
             resetReconnectAttempts()
             connect()
-            console.warn('[ 11111----------------- ] >')
         }
         let isMounted = true
         let timerId = null
-        console.warn('22222------------------------')
 
         if (isMounted && isFocused) {
             timerId = setTimeout(() => {
@@ -177,7 +175,7 @@ const Stonks100Details = ({ route }) => {
     }, [currentUS?.symbol, isConnected, isFocused])
 
     // console.log('[ searchValue ] >', searchValue)
-    // console.log('[ detailInfo ] >', detailInfo)
+    // console.warn('[ index---detailInfo ] >', detailInfo, currentUS?.symbol)
 
     // console.log('[ usSharesInput ] >', usSharesInput)
 
