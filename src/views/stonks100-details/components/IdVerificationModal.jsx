@@ -445,8 +445,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                 }}
                 size="md"
             >
-                <ModalBackdrop className="bg-[--color-background-primary50]" />
-                <ModalContent className="bg-[--bg-color]">
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('no_permission')}

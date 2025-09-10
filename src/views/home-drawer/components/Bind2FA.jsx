@@ -20,7 +20,7 @@ import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack } from '@/components/ui'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
+import useCopyText from '@/hooks/useCopyText'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
@@ -29,7 +29,7 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import QRCode from 'react-native-qrcode-svg'
 import iconbg from '../../../../assets/iconbg.png'
-import VerificationCodeInput from './VerificationCodeInput'
+import VerificationCodeInput from '@/components/VerificationCodeInput'
 import SuccessIcon from '../../../assets/icon/SuccessIcon'
 import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -44,6 +44,7 @@ const Bind2FA = () => {
     const [BindLoading, setBindLoading] = useState(false)
     const [secret, setSecret] = useState()
     const navigation = useNavigation()
+    const { copyToClipboard } = useCopyText()
 
     const [step, setStep] = useState(1)
     const [show2FAModal, setShow2FAModal] = useState(false)
@@ -277,7 +278,10 @@ const Bind2FA = () => {
 
                     <HStack className="items-center justify-between px-2 py-4">
                         <Text className="text-[--color-text] w-2/3 ">{secret?.secret}</Text>
-                        <TouchableOpacity className="px-4 py-2  bg-[--color-background-primary100] rounded-full ">
+                        <TouchableOpacity
+                            onPress={() => copyToClipboard(secret?.secret)}
+                            className="px-4 py-2  bg-[--color-background-primary100] rounded-full "
+                        >
                             <Text className="text-[--color-text]">复制</Text>
                         </TouchableOpacity>
                     </HStack>
