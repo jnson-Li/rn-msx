@@ -28,7 +28,6 @@ import { useLocalAuth } from '@/hooks/useLocalAuth'
 import RightIcon from '@/assets/icon/RightIcon'
 import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
-import Bind2FA from './Bind2FA'
 import { obfuscateEmail } from '@/utils/utils'
 
 const AccountSecurity = () => {

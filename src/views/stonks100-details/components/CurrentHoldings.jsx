@@ -91,7 +91,7 @@ const CurrentHoldings = ({ route }) => {
                 </Text>
             </HStack>
             <View>
-                {myAcctPosList.length > 0 ? (
+                {myAcctPosList?.length > 0 ? (
                     <FlatList
                         data={myAcctPosList}
                         renderItem={({ item, index }) => (
