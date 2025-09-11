@@ -33,9 +33,13 @@ const contractslices = createSlice({
         contractPublicInfo: {
             balance: null, //余额
             pnlTotal: null, //总盈亏
+            myPositions: null //持仓
         },
         contractSelected: '',
         resolution: '15m',
+        realtimeData: null, //存储订阅的实时数据
+        subscriptionStatus: 'idle', // 'idle', 'subscribing', 'subscribed', 'error'
+        subscriptionError: null, // 订阅错误信息
     },
     reducers: {
         setContractListStore: (state, action) => {
@@ -85,11 +89,41 @@ const contractslices = createSlice({
                 state.contractPublicInfo = action.payload
             }
         },
+
+        updataContractPublicInfo: (state, action) => {
+            const updates = action.payload;
+            if (Array.isArray(state.contractPublicInfo.myPositions)) {
+                state.contractPublicInfo.myPositions = state.contractPublicInfo.myPositions.map((position) => {
+                    // （批量更新）          
+                    if (Array.isArray(updates)) {
+                        const updateForPosition = updates.find(update => update.symbol === position.symbol);
+                        if (updateForPosition) {
+                            return {
+                                ...position,
+                                ...(updateForPosition.markPrice !== undefined && { markPrice: updateForPosition.markPrice }),
+                                ...(updateForPosition.pnl !== undefined && { pnl: updateForPosition.pnl }),
+                                ...(updateForPosition.rateReturn !== undefined && { rateReturn: updateForPosition.rateReturn })
+                            };
+                        }
+                        return position;
+                    }
+                });
+            }
+        },
         setContractSelected: (state, action) => {
             state.contractSelected = action.payload
         },
         setResolution: (state, action) => {
             state.resolution = action.payload
+        },
+        setRealtimeData: (state, action) => {
+            state.realtimeData = action.payload
+        },
+        setSubscriptionStatus: (state, action) => {
+            state.subscriptionStatus = action.payload
+        },
+        setSubscriptionError: (state, action) => {
+            state.subscriptionError = action.payload
         },
     },
 })
@@ -105,7 +139,11 @@ export const {
     setContractMarginMode,
     setContractPublicInfo,
     setContractUserConfig,
+    updataContractPublicInfo,
     setContractSelected,
     setResolution,
+    setRealtimeData,
+    setSubscriptionStatus,
+    setSubscriptionError,
 } = contractslices.actions
 export default contractslices.reducer

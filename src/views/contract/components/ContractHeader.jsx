@@ -11,13 +11,11 @@ import {
     favoriteDelete,
 } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
-import { setContractPublicInfo, setContractUserConfig, updateCurrentContractFields } from '@/store/slices/contractslices'
+import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/contractslices'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { useWebSocket } from '@/hooks/useWebSocket'
-import pubsub from '@/utils/pubsub'
-// import { useIsFocused } from '@react-navigation/native'
+import { useIsFocused } from '@react-navigation/native'
 export default function ContractHeader({
     onPressOpen,
     previewContractAssetsRef,
@@ -31,33 +29,12 @@ export default function ContractHeader({
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [currentPageContract, setCurrentPageContract] = useState(currentContract)
-    const [resolution, setResolution] = useState('15m')
     const [isCollection, setIsCollection] = useState(false)
     const [moneyRate, setMoneyRate] = useState({})
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
     const { t } = useTranslation()
     const dispatch = useDispatch()
     const toast = useToast()
-    // const isFocused = useIsFocused()
-    // const { isConnected, messages, send, connect, disconnect } = useWebSocket({
-    //     onMessage: (message) => {
-    //         pubsub.emit('pushKline', message)
-    //         const { change, change_prec, close } = message
-    //         if (change !== undefined && change_prec !== undefined) {
-    //             dispatch(updateCurrentContractFields({
-    //                 price: close,
-    //                 diffValue: change,
-    //                 upDownsScope: change_prec
-    //             }))
-    //         }
-    //     },
-    //     onError: (error) => {
-    //         console.error('WebSocket error:', error)
-    //     },
-    //     autoReconnect: true,
-    //     reconnectInterval: 10000,
-    // })
-    const currentSubscriptionRef = useRef(null); // 跟踪当前订阅
 
     const refreshMoneyRate = useCallback(() => {
         if (!currentContract?.symbol) return
@@ -71,12 +48,17 @@ export default function ContractHeader({
         })
     }, [currentContract?.symbol, currentContract?.type])
 
-    useEffect(() => {
-        pubsub.on('onSubscribeStart', ({ resolution }) => {
-            setResolution(resolution)
-        })
-    }, [])
-
+    // useEffect(() => {          
+    //     const {  change, change_prec, close } = symbolData || {}
+    //     if (change && change_prec && close) {
+    //         dispatch(updateCurrentContractFields({
+    //             price: close,
+    //             diffValue: change,
+    //             upDownsScope: change_prec
+    //         }))
+    //     }   
+    // }, [symbolData])
+    
     // 初始化请求
     useEffect(() => {
         if (!isFocused) return
@@ -103,7 +85,6 @@ export default function ContractHeader({
     }, [currentContract?.symbol, contractUserConfig?.marginMode, currentContract?.type])
 
     useEffect(() => {
-        console.log('currentContract?.is_favorite', currentContract?.is_favorite);
         
         setIsCollection(currentContract?.is_favorite == 0 ? false : true) // 1 收藏  0 未收藏
     }, [currentContract?.is_favorite])
@@ -116,63 +97,6 @@ export default function ContractHeader({
             }),
         )
     }, [moneyRate])
-
-    // 只在当前页面活跃的时候进行连接
-    // useEffect(() => {
-    //     console.log("是否连接", isFocused);
-    //     if (!isFocused) return
-
-    //     if (!isConnected) {
-    //         connect()
-    //     }
-    //     return () => {
-    //         if (isConnected) {
-    //             disconnect()
-    //             pubsub.removeAllListeners('pushKline')
-    //             pubsub.removeAllListeners('onSubscribeStart')
-    //         }
-
-    //     }
-    // }, [isConnected, isFocused])
-
-    // const handleSendSubscribe = (subscriptionKey) => {
-    //     console.log('[ 订阅 ] >', 'subscribe', subscriptionKey)
-    //     if (isConnected) {
-    //         send({
-    //             action: 'subscribe',
-    //             symbol: subscriptionKey,
-    //             marklist: [],
-    //         })
-    //     }
-    //     currentSubscriptionRef.current = subscriptionKey
-    // }
-
-    // const handleSendUnsubscribe = (subscriptionKey) => {
-    //     console.log('[ 取消订阅 ] >', 'unsubscribe', subscriptionKey)
-    //     if (isConnected) {
-    //         send({
-    //             action: 'unsubscribe',
-    //             symbol: subscriptionKey,
-    //         })
-    //     }
-    // }
-
-    // useEffect(() => {
-    //     console.log("是否运行", resolution);
-
-    //     if (!currentContract?.symbol || !isConnected) {
-    //         return
-    //     }
-    //     const symbol = String(currentContract?.symbol).replace('.M-USD', '')
-    //     const subscriptionKey = `${currentContract?.type}_${symbol}_${resolution}`
-
-    //     // 取消之前的订阅（如果存在）
-    //     if (currentSubscriptionRef.current) {
-    //         handleSendUnsubscribe(currentSubscriptionRef.current)
-    //     }
-    //     handleSendSubscribe(subscriptionKey)
-
-    // }, [currentContract?.symbol, isConnected, resolution, currentContract?.type])
 
     const handleAddFavoriteOrCancel = useCallback(() => {
         if (isCollection) {

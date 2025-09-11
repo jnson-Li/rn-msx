@@ -48,7 +48,7 @@ export default function MyPosition({
             openType: 2, // 1 开仓 2 平仓
             side: currentPosition.longFlag,
             vol: currentPosition.nowVolTotal,
-            coType: 1,
+            coType: currentPosition.coType,
         }
         createStockContractOrder(params)
             .then((res) => {
@@ -60,7 +60,7 @@ export default function MyPosition({
                     offset: -80,
                 })
             })
-            .catch(() => {
+            .catch((err) => {
                 toast.show({
                     message: '平仓失败',
                     type: 'error',
@@ -68,8 +68,11 @@ export default function MyPosition({
                     position: 'top',
                     offset: -80,
                 })
+                console.log("err",err);
+                
             })
             .finally(() => {})
+        
     }
 
     return (
@@ -92,7 +95,7 @@ export default function MyPosition({
                                     </Text>
                                 </View>
                                 <Text className="text-[--color-text] text-[14px] font-[500] ">
-                                    {item.symbol + '.M-USD'}
+                                    {item.type === 1 ? (item.symbol + '.M-USD') : item.symbol}
                                 </Text>
                                 <Text className="text-[--color-text] text-[12px] font-[400] ">
                                     {t('commonall_filter_dropdown_perpetual')}

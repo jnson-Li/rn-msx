@@ -2,13 +2,12 @@ import React, { use, useState,useMemo } from 'react'
 import { View, Text, ScrollView } from 'react-native'
 import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
 import { setResolution } from '@/store/slices/contractslices'
-import { useTradingData } from '@/hooks/useTradingData'
+
 import { useDispatch, useSelector } from 'react-redux'
 export default function TradingView(props) {
-  const { symbol, sType, theme } = props
+  const { symbol, sType, theme,wsData } = props
   const dispatch = useDispatch()
   const [interval, setInterval] = useState(useSelector((state) => state.contract.resolution))
-  const { data } = useTradingData(symbol, sType, interval)
 
   const onChangeInterval = (newInterval) => {
     setInterval(newInterval)
@@ -21,11 +20,11 @@ export default function TradingView(props) {
       symbol={symbol}
       sType={sType}
       theme={theme}
-      wsData={data}
+      wsData={wsData}
       onChangeInterval={onChangeInterval}
       style={{ flex: 1 }}
     />
-  ), [symbol, sType, data, theme])
+  ), [symbol, sType, wsData, theme])
 
   return <View>{tradingView}</View>
 }

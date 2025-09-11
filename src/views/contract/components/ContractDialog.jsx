@@ -92,10 +92,11 @@ const FavoritesListComponents = React.memo(({ searchText, isPollingEnabled, coTy
     const dispatch = useDispatch()
     const toast = useToast()
     const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
+        setIsLoading(true)
         if (isPolling && (!isInitialized || isLoading)) return 
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
-        setIsLoading(true)
+        if (isPolling) setIsLoading(false) // 轮询时不显示加载中
+        
         try {
             let params = {
                 pageIndex: 1,
@@ -305,9 +306,13 @@ const RWAContractsListComponents = React.memo(({ searchText, isPollingEnabled, s
     const { t } = useTranslation()
     const toast = useToast()
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        setIsLoading(true)
+        
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
-        if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
+        
+        if (!isPolling && isLoading) return 
+
+        if (isPolling) setIsLoading(false) // 轮询时不显示加载中
         
         try {
             let params = {
@@ -543,10 +548,11 @@ const HKStockContractsListComponents = React.memo(({ searchText, isPollingEnable
     const dispatch = useDispatch()
 
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        setIsLoading(true)
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
-        setIsLoading(true)
+        if (isPolling) setIsLoading(false) // 轮询时不显示加载中
+            
         try {
             let params = {
                 pageIndex: 1,
@@ -776,11 +782,11 @@ const CryptoCurrencyListComponents = React.memo(({ searchText, isPollingEnabled,
     const toast = useToast()
     const dispatch = useDispatch()
     const fetchData = async ({ searchText = '', rank = '', sortedBy = '', isPolling = false } = {}) => {
+        setIsLoading(true)
         if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
         if (!isPolling && isLoading) return
-        if (!isPolling) setIsLoading(false) // 轮询时不显示加载中
+        if (isPolling) setIsLoading(false) // 轮询时不显示加载中
 
-        setIsLoading(true)
         try {
             let params = {
                 pageIndex: 1,

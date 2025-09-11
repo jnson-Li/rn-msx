@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { View, Text, FlatList, ActivityIndicator, Image } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import TabView from '@/components/TabView'
@@ -11,9 +11,11 @@ import ContractHeader from '@/views/contract/components/ContractHeader'
 import ContractTrading from '@/views/contract/components/ContractTrading'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
+import { updateCurrentContractFields,updataContractPublicInfo } from '@/store/slices/contractslices'
+import { useTradingData } from '@/hooks/useTradingData'
 export default function ContractTabsContent({
     onPressOpen,
     stopProfitRef,
@@ -28,8 +30,11 @@ export default function ContractTabsContent({
     shareDialogRef,
     props,
 }) {
-    const theme = useSelector((state) => state.user.theme)
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const resolution = useSelector((state) => state.contract.resolution || '15m')
     const [loadingMore, setLoadingMore] = useState(false)
+    const theme = useSelector((state) => state.user.theme)
     const [refreshing, setRefreshing] = useState(false)
     const [showEmpty, setShowEmpty] = useState(false)
     const [currentTab, setCurrentTab] = useState(0)
@@ -38,7 +43,11 @@ export default function ContractTabsContent({
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
     const { t } = useTranslation()
+    const dispatch = useDispatch()
     const isFocused = useIsFocused()
+    const { data: symbolData } = useTradingData(currentContract?.symbol, currentContract.type, resolution, contractPublicInfo.myPositions.map(position => position.symbol))
+    const [markListPrice,setMarklistPrice] = useState({})
+    const [newPosition,setNewPosition] = useState([])
     const tabs = [
         t('stonks_my_token'),
         t('ok_component_okline_trade_settings_show_order_line'),
@@ -113,6 +122,66 @@ export default function ContractTabsContent({
         }
     }
 
+    useEffect(() => {
+        const { mark_prices, change, change_prec, close } = symbolData || {}
+        if (change && change_prec && close) {
+            dispatch(updateCurrentContractFields({
+                price: close,
+                diffValue: change,
+                upDownsScope: change_prec
+            }))
+        }
+        setMarklistPrice(mark_prices)
+        setNewPosition(contractPublicInfo.myPositions.map(position => calculatePositionPnL(position,mark_prices)))
+    }, [symbolData])
+
+    const calculatePositionPnL = useCallback((position, markPrices) =>{
+     
+        // 如果没有对应的标记价格，直接返回原数据
+        if (!markPrices || !markPrices[position.symbol]) {
+            return position;
+        }
+
+        const newMarkPrice = parseFloat(markPrices[position.symbol]);
+        const avgPrice = parseFloat(position.avgPrice);
+        const quantity = parseFloat(position.nowVolTotal);
+        const usedMargin = parseFloat(position.useMargin);
+        const isLong = position.longFlag === 1;
+
+        // 计算价格差
+        const priceDiff = isLong ?
+            (newMarkPrice - avgPrice) :
+            (avgPrice - newMarkPrice);
+
+        // 计算未实现盈亏
+        const unrealizedPnL = priceDiff * quantity;
+
+        // 计算回报率
+        const returnRate = usedMargin > 0 ?
+            (unrealizedPnL / usedMargin) * 100 : 0;  
+
+        return {
+            ...position,
+            markPrice: newMarkPrice.toString(),
+            pnl: unrealizedPnL.toFixed(2),
+            rateReturn: returnRate.toFixed(2)
+        };
+    },[markListPrice])
+
+    useEffect(()=>{
+        // console.log("newPosition========",newPosition);
+        const updatalist = newPosition.map((item)=>{
+            return {
+                symbol: item.symbol,
+                markPrice: item.markPrice,
+                pnl: item.pnl,
+                rateReturn: item.rateReturn
+            }
+        })
+        dispatch(updataContractPublicInfo(updatalist))
+        
+    },[newPosition])
+
     return (
         <FlatList
             contentContainerStyle={{
@@ -128,8 +197,8 @@ export default function ContractTabsContent({
                             moneyRateRef={moneyRateRef}
                             switchMarginRef={switchMarginRef}
                             leverageRef={leverageRef}
-                            onPressOpen={onPressOpen} 
-                            isFocused={isFocused}                                  
+                            onPressOpen={onPressOpen}
+                            isFocused={isFocused}
                         />
                     </View>
                     <ContractTrading

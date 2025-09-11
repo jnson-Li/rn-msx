@@ -28,9 +28,11 @@ import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
-import { setCurrentContract } from '@/store/slices/contractslices.js'
+import { setCurrentContract, updateCurrentContractFields,updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractDetailBySymbol } from '@/api/contract'
 import { pubSub } from '@/views/contract/utils/pubsub'
+// import { useTradingData } from '@/hooks/useTradingData'
+
 export default function ContractPage({ route }) {
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
@@ -43,7 +45,12 @@ export default function ContractPage({ route }) {
     const adjustMarginRef = useRef(null) //调整保证金
     const leverageRef = useRef(null) //杠杆倍数
     const shareDialogRef = useRef(null) //分享
+    // const currentContract = useSelector((state) => state.contract.currentContract)
+    // const resolution = useSelector((state) => state.contract.resolution)
+    const [marklist, setMarklist] = useState([])
+    const [myPositionList, setMypositionList] = useState([]) //持仓
     const dispatch = useDispatch()
+    // const { data } = useTradingData(currentContract?.symbol, currentContract.type, resolution, marklist)
     const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
     // const { days, hours, minutes, seconds } = useCountDown(targetTime)
     const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
@@ -54,6 +61,7 @@ export default function ContractPage({ route }) {
     const maxRetries = 3 // 最大重试次数
     const baseDelay = 3000
     const [hasInitialized, setHasInitialized] = useState(false);
+    const [changePositionLength,SetChangePositionLength] =  useState(0)
     // 是否到交易时间
     // const isTradeTime = (time) => {
     //     // if (Date.now() > time
@@ -117,25 +125,57 @@ export default function ContractPage({ route }) {
     //         </>
     //     )
     // }
+    const fetchContractDetail = useCallback(async (symbol) => {
+        if (!symbol) return;
+        
+        try {
+            const res = await getStockContractDetailBySymbol(symbol);
+            dispatch(setCurrentContract({ ...res.data }));
+        } catch (err) {
+            console.log('setCurrentContract>>>>>>>>>>>>>>', err);
+        }
+    }, [dispatch]);
+
     useEffect(() => {
         let symbol;
         if (!hasInitialized) {
             // 第一次进入：优先使用路由参数
             symbol = route.params?.symbol || contractSelected || 'AMAT';
-            setHasInitialized(true);         
+            setHasInitialized(true);
         } else {
             // 后续更新：只使用 contractSelected
-            symbol = contractSelected;       
+            symbol = contractSelected;
         }
         if (symbol) {
-            getStockContractDetailBySymbol(symbol).then((res) => {                
-                dispatch(setCurrentContract({...res.data}))
-            }).catch((err) => {
-                console.log('setCurrentContract>>>>>>>>>>>>>>', err);
-            })
+            fetchContractDetail(symbol);
         }
 
-    }, [contractSelected])
+    }, [contractSelected,fetchContractDetail, hasInitialized, route.params?.symbol])
+
+    //首次加载
+    const loadInitialData = useCallback(() => {
+        getStockContractPositions({
+            PageIndex: 1,
+            PageSize: 10000,
+        })
+            .then((res) => {
+                // if (Array.isArray(res?.data.posList) && res?.data.posList.length > 0) {
+                //     setMarklist(res?.data.posList.map((item) => item.symbol))
+                // }
+                dispatch(
+                    setContractPublicInfo((prev) => ({
+                        ...prev,
+                        balance: res?.data.balance,
+                        pnlTotal: res?.data.pnlTotal,
+                        myPositions: res?.data.posList,
+                    })),
+                );
+                // setMypositionList(res?.data.posList)
+            })
+            .catch((err) => {
+                console.error('初始化数据加载失败:', err);
+            });
+    }, [dispatch, setContractPublicInfo]);
 
     const refreshContractList = useCallback(() => {
         if (retryCountRef.current >= maxRetries) {
@@ -148,14 +188,13 @@ export default function ContractPage({ route }) {
             PageSize: 10000,
         })
             .then((res) => {
-        
+                SetChangePositionLength(res?.data.posList.length)
                 dispatch(
                     setContractPublicInfo((prev) => {
                         return {
                             ...prev,
                             balance: res?.data.balance,
                             pnlTotal: res?.data.pnlTotal,
-                            myPositions: res?.data.posList,
                         }
                     }),
                 )
@@ -165,27 +204,94 @@ export default function ContractPage({ route }) {
                 retryCountRef.current += 1
                 const delay = baseDelay * Math.pow(2, retryCountRef.current)
                 setTimeout(refreshContractList, delay)
+                dispatch(
+                    setContractPublicInfo((prev) => {
+                        return {
+                            ...prev,
+                            myPositions:[],
+                        }
+                    }),
+                )
             })
     }, [dispatch, setContractPublicInfo])
-
-    
-
 
     useEffect(() => {
         if (!isFocused) {
             retryCountRef.current = 0
             return
         }
-        refreshContractList()
+        console.log("123")
         const interval = setInterval(refreshContractList, 3000)
         return () => {
             clearInterval(interval)
+            // unsubscribe()
             pubSub.clear()
         }
     }, [refreshContractList, isFocused])
 
 
+    
+    useEffect(()=>{        
+      loadInitialData()
+    },[changePositionLength,isFocused])
+    //不要打开 
+    // useEffect(() => {
+    //     const { mark_prices, change, change_prec, close } = data || {}
+    //     if (change && change_prec && close) {
+    //         dispatch(updateCurrentContractFields({
+    //             price: close,
+    //             diffValue: change,
+    //             upDownsScope: change_prec
+    //         }))
+    //     }   
+        
+    //     setMypositionList((prevList) => {
+    //         return prevList.map(item => {
+    //             // 如果没有对应的标记价格，直接返回原item
+                
+    //             if (!mark_prices || !mark_prices[item.symbol]) {
+    //                 return item;
+    //             }
 
+    //             const newMarkPrice = parseFloat(mark_prices[item.symbol]);
+    //             const avgPrice = parseFloat(item.avgPrice);
+    //             const quantity = parseFloat(item.nowVolTotal);
+    //             const usedMargin = parseFloat(item.useMargin);
+    //             const isLong = item.longFlag === 1;
+    //             // 计算价格差
+    //             const priceDiff = isLong ?
+    //                 (newMarkPrice - avgPrice) :
+    //                 (avgPrice - newMarkPrice);
+
+    //             // 计算未实现盈亏
+    //             const unrealizedPnL = priceDiff * quantity;
+
+    //             // 计算回报率
+    //             const returnRate = usedMargin > 0 ?
+    //                 (unrealizedPnL / usedMargin) * 100 : 0;
+
+    //             return {
+    //                 ...item,
+    //                 markPrice: newMarkPrice.toString(),
+    //                 pnl: unrealizedPnL.toFixed(2),
+    //                 rateReturn: returnRate.toFixed(2)
+    //             };
+    //         });
+    //     });
+
+    // }, [data])
+    
+    // useEffect(()=>{
+    //     const updatalist = myPositionList.map((item)=>{
+    //         return {
+    //             symbol: item.symbol,
+    //             markPrice: item.markPrice,
+    //             pnl: item.pnl,
+    //             rateReturn: item.rateReturn
+    //         }
+    //     })
+    //     dispatch(updataContractPublicInfo(updatalist))        
+    // },[myPositionList])
 
     return (
         <>
