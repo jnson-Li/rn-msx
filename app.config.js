@@ -30,7 +30,7 @@ export default ({ config }) => {
         ...config,
         name: 'mystks_react_native',
         slug: 'mystksreactnative',
-        version: '1.0.0',
+        version: '1.0.1',
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
@@ -80,6 +80,7 @@ export default ({ config }) => {
                 : './assets/google-services-pre.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
+            versionCode: 15,
         },
         web: {
             favicon: './assets/icon.png',
@@ -145,7 +146,7 @@ export default ({ config }) => {
             enabled: true,
             url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
         },
-        runtimeVersion: '1.0.0',
+        runtimeVersion: '1.0.1',
         owner: 'mystonks',
     }
 }

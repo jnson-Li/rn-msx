@@ -159,6 +159,8 @@ const Login = () => {
                 })
             } else if (response.extra.code === 4102) {
                 setShow2FAModal(true)
+            } else if (response.extra.code === 4103) {
+                setCodeError2FA(true)
             }
         } catch (error) {
             toast.show({
@@ -291,6 +293,8 @@ const Login = () => {
             <Modal
                 isOpen={show2FAModal}
                 onClose={() => {
+                    setCode2FA('')
+                    setCodeError2FA(false)
                     setShow2FAModal(false)
                 }}
                 size="md"
