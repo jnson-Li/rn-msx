@@ -39,6 +39,8 @@ import {
     setCurrentAmount,
     setStonkTransactionChangeStore,
 } from '@/store/slices/homeslices'
+import { setIsKyc} from '@/store/slices/userslices'
+
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { useSelector, useDispatch } from 'react-redux'
@@ -153,7 +155,7 @@ const Transaction = memo(({ detailInfo }) => {
 
     const handlepriceLimitInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
-        if (value !== '' || reg.test(value)) {
+        if (reg.test(value)) {
             setPriceLimitInput(value)
         }
     }
@@ -161,7 +163,7 @@ const Transaction = memo(({ detailInfo }) => {
     const handleLegalTenderInput = (value) => {
         // console.log('[ value ] >', value)
         const reg = /^\d*(\.\d{0,9})?$/
-        if (value === '' || reg.test(value)) {
+        if (reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
             if (value) {
                 let bigNumberSharesInput = BigNumber(value)
@@ -177,7 +179,7 @@ const Transaction = memo(({ detailInfo }) => {
 
     const handleUsSharesInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
-        if (value === '' || reg.test(value)) {
+        if (reg.test(value)) {
             setUsSharesInput(value || '') // 美股输入框
             if (value) {
                 let bigNumberLegalTender = BigNumber(value)
@@ -244,7 +246,7 @@ const Transaction = memo(({ detailInfo }) => {
     }, [isLoggedIn, detailInfo.symbol])
 
     const handlePlaceOrder = async () => {
-        // console.log('[ kkkkk ] >')
+        console.log('[ kkkkk ] >')
         if (!stonksTermsConfirmation) {
             showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
             setBuyLoading(false)
@@ -274,8 +276,10 @@ const Transaction = memo(({ detailInfo }) => {
                         setBuyLoading(false)
                         setStatusKYC('unpass')
                         KYCOpen()
+                        dispatch(setIsKyc(false))
                         return // 添加return阻止后续代码执行
                     default:
+                        dispatch(setIsKyc(true))
                         break
                 }
             } else {
@@ -294,7 +298,6 @@ const Transaction = memo(({ detailInfo }) => {
             if (priceType === 1 && !priceLimitInput) {
                 setBuyLoading(false)
                 showAlert(t('stonks_trade_input_price'), { type: 'error' })
-
                 return
             }
             const res = await stockTrade({

@@ -474,7 +474,7 @@ export default function SendModule({ isFocused, navigation, close }) {
                 )}
 
                 <Button
-                    className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center"
+                    className="w-full h-14 rounded-full mt-10 px-4 bg-[--color-text] items-center justify-center"
                     onPress={() => {
                         handelSend()
                     }}

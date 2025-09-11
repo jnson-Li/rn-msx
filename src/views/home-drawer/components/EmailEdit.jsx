@@ -5,17 +5,20 @@ import { Card } from '@/components/ui/card'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
-import { sendEmailCode, changeEmail } from '@/api/auth'
+import { sendEmailCode, changeEmail, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
-import { setBiometricIdentification, setValidatorApp } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
+import { useNavigation } from '@react-navigation/core'
+import { setUserInfo } from '@/store/slices/userslices'
 
 // 简单的邮箱格式验证
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const codeRegex = /^\d{6}$/
 const EmailEdit = () => {
     const dispatch = useDispatch()
+    const navigation = useNavigation()
+
     const { theme, userInfo } = useSelector((state) => state.user)
     const toast = useToast()
     const { t, i18n } = useTranslation()
@@ -172,24 +175,19 @@ const EmailEdit = () => {
             if (response.extra.code === 0) {
                 toast.show({
                     message: '更换成功',
-                    type: 'error',
+                    type: 'success',
                     duration: 2000,
                     position: 'top',
                     offset: -20,
                 })
-            } else {
-                toast.show({
-                    message: response.msg || '更换失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
-                })
+                const res = await getUserProfile()
+                dispatch(setUserInfo(res.data))
+                navigation.goBack()
             }
         } catch (error) {
             console.error('操作失败:', error)
             toast.show({
-                message: '更换失败请稍后重试',
+                message: error.message || '更换失败请稍后重试',
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -258,17 +256,23 @@ const EmailEdit = () => {
 
                         <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
                             <Button
-                                className=" border-[--color-border-line] border-2 h-10 rounded-full items-center justify-center"
+                                className={` ${newCountdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border h-10 rounded-full px-2 min-w-24 items-center justify-center`}
                                 onPress={() => {
                                     handleSendCode('new')
                                 }}
-                                disabled={oldCodeLoading}
+                                disabled={newCountdown > 0}
                             >
-                                {oldCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
-
-                                <ButtonText className="text-[--color-text] text-[12px]">
-                                    {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
-                                </ButtonText>
+                                {newCodeLoading ? (
+                                    <ButtonSpinner color={'#d9d9d9'} />
+                                ) : (
+                                    <ButtonText
+                                        className={`${newCountdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
+                                    >
+                                        {newCountdown > 0
+                                            ? `重新发送(${newCountdown}S)`
+                                            : '发送验证码'}
+                                    </ButtonText>
+                                )}
                             </Button>
                         </InputSlot>
                     </Input>
@@ -299,17 +303,23 @@ const EmailEdit = () => {
                         />
                         <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
                             <Button
-                                className=" border-[--color-border-line] border-2 h-10 rounded-full items-center justify-center"
+                                className={`${oldCountdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border px-2 min-w-24 h-10 rounded-full items-center justify-center`}
                                 onPress={() => {
                                     handleSendCode('old')
                                 }}
-                                disabled={oldCodeLoading}
+                                disabled={oldCountdown > 0}
                             >
-                                {oldCodeLoading && <ButtonSpinner color={'#d9d9d9'} />}
-
-                                <ButtonText className="text-[--color-text] text-[12px]">
-                                    {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
-                                </ButtonText>
+                                {oldCodeLoading ? (
+                                    <ButtonSpinner color={'#d9d9d9'} />
+                                ) : (
+                                    <ButtonText
+                                        className={`${oldCountdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
+                                    >
+                                        {oldCountdown > 0
+                                            ? `重新发送(${oldCountdown}S)`
+                                            : '发送验证码'}
+                                    </ButtonText>
+                                )}
                             </Button>
                         </InputSlot>
                     </Input>

@@ -30,11 +30,9 @@ service.interceptors.request.use(
             console.log(`
                 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
                 [请求url] - ${config.url} \n
-                [请求参数] - ${config.data}\n
-
+                [请求参数] - ${JSON.stringify(config.data)}\n
                 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
                 `)
-            console.log('[ config ] >', config)
         } catch (error) {
             config.headers['Authorization'] = ''
         } finally {
@@ -65,10 +63,9 @@ service.interceptors.response.use(
                 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
                 [响应url] - ${response.config.url} \n
                 [response.config.data] - ${response.config.data}\n
-                [响应数据] - ${response.data}\n
-    
-            //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            //     `)
+                [响应数据] - ${JSON.stringify(response.data)}\n
+               <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+                `)
             httpMetric.setHttpResponseCode(response.status)
             httpMetric.setResponseContentType(response.headers['content-type'])
             await httpMetric.stop()
@@ -86,21 +83,18 @@ service.interceptors.response.use(
                         },
                     }
                 } else {
-                    // 业务报错
-                    // return handleResponseError({
-                    //     code,
-                    //     message: msg || '业务错误',
-                    //     raw: data,
-                    //     url: response.config.url,
-                    // })
-                    return Promise.reject({
-                        code,
-                        message: msg || '业务错误',
-                        raw: data,
-                        url: response.config.url,
-                    })
+                    return {
+                        data: responseData,
+                        extra: {
+                            code,
+                            msg,
+                            raw: data,
+                        },
+                    }
                 }
             }
+        } catch (error) {
+            return Promise.reject(error)
         } finally {
         }
     },

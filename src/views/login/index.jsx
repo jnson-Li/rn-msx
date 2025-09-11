@@ -1,8 +1,17 @@
 import { useState, useEffect } from 'react'
-import { getAuth, onAuthStateChanged, signInWithPhoneNumber } from '@react-native-firebase/auth'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
-import { Input, InputField, HStack, VStack } from '@/components/ui'
-import { Card } from '@/components/ui/card'
+import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
+import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { Text, View } from 'react-native'
@@ -13,6 +22,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { setUserInfo, setIsLoggedIn } from '@/store/slices/userslices'
 import { Image } from 'expo-image'
 import iconbg from '../../../assets/icon.png'
+import VerificationCodeInput from '@/components/VerificationCodeInput'
+const codeRegex = /^\d{6}$/
+
 const Login = () => {
     // If null, no SMS has been sent
     const [isFocus, setIsFocus] = useState(false)
@@ -22,13 +34,20 @@ const Login = () => {
     const toast = useToast()
     const { t, i18n } = useTranslation()
     const dispatch = useDispatch()
+    const [show2FAModal, setShow2FAModal] = useState(false)
 
     // verification code (OTP - One-Time-Passcode)
     const [code, setCode] = useState('')
     const [loginLoading, setLoginLoading] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
+    const [code2FA, setCode2FA] = useState('')
+    const [codeError2FA, setCodeError2FA] = useState(false)
+    const [step2Loading, setStep2Loading] = useState(false)
 
+    const get2FACodeValue = (value) => {
+        setCode2FA(value)
+    }
     // 发送验证码
     const handleSendCode = async () => {
         if (codeLoading) return
@@ -108,12 +127,17 @@ const Login = () => {
             })
             return
         }
+
+        if (show2FAModal && !codeRegex.test(code2FA)) {
+            setCodeError2FA(true)
+            return
+        }
         try {
             setLoginLoading(true)
             const response = await emailLogin({
                 email: email,
                 email_code: code,
-                '2fa_code': '', // 传空字符串
+                '2fa_code': code2FA,
             })
             console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0 && response.data.token) {
@@ -125,18 +149,20 @@ const Login = () => {
                     offset: -20,
                 })
                 storeData(response.data.token)
-            } else {
+            } else if (response.extra.code === 400) {
                 toast.show({
-                    message: response.msg || '登录失败,请稍后再试',
+                    message: response.extra.message,
                     type: 'error',
                     duration: 2000,
                     position: 'top',
                     offset: -20,
                 })
+            } else if (response.extra.code === 4102) {
+                setShow2FAModal(true)
             }
         } catch (error) {
             toast.show({
-                message: response.msg || '登录失败,请稍后再试',
+                message: error.msg || '登录失败,请稍后再试',
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -184,7 +210,7 @@ const Login = () => {
             <VStack className="w-full rounded-2xl bg-[--bg-color] border-[--color-border-line] border p-4 ">
                 <Text className="text-[--color-text]">Email</Text>
                 <Input
-                    className={`mb-4 rounded-sm h-12 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
+                    className={`mb-4 rounded-xl h-14 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
                     variant="outline"
                     size="md"
                     isDisabled={false}
@@ -207,7 +233,7 @@ const Login = () => {
                 </Input>
                 <HStack className="items-center gap-6">
                     <Input
-                        className={`flex-1 rounded-sm bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
+                        className={`flex-1 h-14 rounded-xl bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
@@ -228,22 +254,26 @@ const Login = () => {
                             value={code}
                             onChangeText={(text) => setCode(text)}
                         />
+                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                            <Button
+                                className={` ${countdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border h-10 rounded-full px-2 min-w-24 items-center justify-center`}
+                                onPress={() => {
+                                    handleSendCode('new')
+                                }}
+                                disabled={countdown > 0}
+                            >
+                                {codeLoading ? (
+                                    <ButtonSpinner className="text-[--color-text]" />
+                                ) : (
+                                    <ButtonText
+                                        className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
+                                    >
+                                        {countdown > 0 ? `重新发送(${countdown}S)` : '发送验证码'}
+                                    </ButtonText>
+                                )}
+                            </Button>
+                        </InputSlot>
                     </Input>
-                    <Button
-                        className="h-8 my-4 min-w-36 px-4 bg-[--color-background-primary100] border-1 border-cyan-800 items-center justify-center"
-                        onPress={() => {
-                            handleSendCode()
-                        }}
-                        disabled={codeLoading}
-                    >
-                        {codeLoading ? (
-                            <ButtonSpinner color={'#d9d9d9'} />
-                        ) : (
-                            <ButtonText className="text-[--color-text-blue]">
-                                {countdown > 0 ? `${countdown}s` : '发送验证码'}
-                            </ButtonText>
-                        )}
-                    </Button>
                 </HStack>
             </VStack>
             <Button
@@ -257,6 +287,56 @@ const Login = () => {
 
                 <ButtonText className="text-[--color-text-high] text-lg">Login</ButtonText>
             </Button>
+
+            <Modal
+                isOpen={show2FAModal}
+                onClose={() => {
+                    setShow2FAModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            身份验证 App
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">请输入此 App 生成的 6 位验证码</Text>
+                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        {codeError2FA && (
+                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                                验证码错误
+                            </Text>
+                        )}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
+                            onPress={() => {
+                                handleLogin()
+                            }}
+                            disabled={loginLoading}
+                        >
+                            {loginLoading ? (
+                                <ButtonSpinner className="text-[--color-text]" />
+                            ) : (
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    确定
+                                </ButtonText>
+                            )}
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </View>
     )
 }

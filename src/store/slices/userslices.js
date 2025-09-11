@@ -15,6 +15,7 @@ const userSlice = createSlice({
         followTheSystem: 'auto',
         biometricIdentification: false,
         validatorApp: false,
+        isKyc: false,
     },
     reducers: {
         setToken: (state, action) => {
@@ -44,6 +45,9 @@ const userSlice = createSlice({
         setValidatorApp(state, action) {
             state.validatorApp = action.payload
         },
+        setIsKyc(state, action) {
+            state.isKyc = action.payload
+        },
         clearUser: (state) => {
             state.userInfo = {}
             state.token = ''
@@ -69,5 +73,6 @@ export const {
     setFollowTheSystem,
     setBiometricIdentification,
     setValidatorApp,
+    setIsKyc
 } = userSlice.actions
 export default userSlice.reducer

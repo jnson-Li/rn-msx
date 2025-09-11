@@ -81,8 +81,10 @@ export default function TabView({
     )
 }
 
+
 function MyTabBar({ state, descriptors, navigation, onChange, position }) {
     const [textWidths, setTextWidths] = useState({})
+    const [containerWidth, setContainerWidth] = useState(width - 30)
     const translateX = React.useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
@@ -92,27 +94,42 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         let layouts = {}
         let left = 0
         state.routes.forEach((route) => {
-            const routeWidth = textWidths[route.name] || 0
+            const routeWidth = (textWidths[route.name] || 0) + 30 // 包括paddingRight
             layouts[route.key] = {
                 left,
                 width: routeWidth,
                 center: left + routeWidth / 2,
+                right: left + routeWidth
             }
-            left += routeWidth + 30 // 嵌套的Tab间距小一些
+            left += routeWidth
         })
         return layouts
     }, [state.routes, textWidths])
 
-    // 滚动到当前Tab
-    useEffect(() => {
-        if (!scrollViewRef.current || !tabLayouts[state.routes[state.index]?.key]) return
-        const { left } = tabLayouts[state.routes[state.index].key]
-        // console.log('[ left ] >', tabLayouts[state.routes[state.index].key])
+    // 滚动到当前Tab - 这是关键修改
+    const scrollToTab = (index) => {
+        if (!scrollViewRef.current || !tabLayouts[state.routes[index]?.key]) return
+        
+        const tabLayout = tabLayouts[state.routes[index].key]
+        const scrollViewWidth = containerWidth
+        
+        // 计算目标位置：让当前tab在可视区域居中
+        const targetX = tabLayout.center - scrollViewWidth / 2
+        
+        // 确保滚动范围在合理区间
+        const maxScroll = Math.max(0, tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth)
+        const clampedX = Math.max(0, Math.min(targetX, maxScroll))
+        
         scrollViewRef.current.scrollTo({
-            x: left - 20,
+            x: clampedX,
             animated: true,
         })
-    }, [state.index, tabLayouts])
+    }
+
+    // 当index变化时自动滚动
+    useEffect(() => {
+        scrollToTab(state.index)
+    }, [state.index, tabLayouts, containerWidth])
 
     React.useEffect(() => {
         const route = state.routes[state.index]
@@ -138,18 +155,23 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
             }))
         }
 
+    const onContainerLayout = ({ nativeEvent }) => {
+        setContainerWidth(nativeEvent.layout.width)
+    }
+
     const styles = StyleSheet.create({
         tabBarContainer: {
             backgroundColor: jsTheme[theme].bgColor,
-            marginBottom: 10, // 嵌套的Tab不需要底部间距
+            marginBottom: 10,
         },
         tabsWrapper: {
             flexDirection: 'row',
             position: 'relative',
+            minWidth: '100%', // 确保内容足够宽以支持滚动
         },
         tabItem: {
             paddingVertical: 12,
-            paddingRight: 30,
+            paddingHorizontal: 15, // 改为对称padding
         },
         tabContent: {
             alignItems: 'center',
@@ -172,8 +194,23 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         },
     })
 
+    const onPress = (route, index, isFocused) => {
+        const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+        })
+
+        if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name)
+            onChange(index, route.name)
+            // 立即滚动到点击的tab
+            scrollToTab(index)
+        }
+    }
+
     return (
-        <View style={styles.tabBarContainer}>
+        <View style={styles.tabBarContainer} onLayout={onContainerLayout}>
             <ScrollView
                 ref={scrollViewRef}
                 horizontal
@@ -185,25 +222,12 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
                     const label = options.tabBarLabel ?? options.title ?? route.name
                     const isFocused = state.index === index
 
-                    const onPress = () => {
-                        const event = navigation.emit({
-                            type: 'tabPress',
-                            target: route.key,
-                            canPreventDefault: true,
-                        })
-
-                        if (!isFocused && !event.defaultPrevented) {
-                            navigation.navigate(route.name)
-                            onChange(index, route.name)
-                        }
-                    }
-
                     return (
                         <TouchableOpacity
                             key={route.key}
                             accessibilityRole="button"
                             accessibilityState={isFocused ? { selected: true } : {}}
-                            onPress={onPress}
+                            onPress={() => onPress(route, index, isFocused)}
                             style={styles.tabItem}
                         >
                             <View style={styles.tabContent}>
@@ -233,6 +257,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         </View>
     )
 }
+
+// ... Tab1, Tab2 组件保持不变
 const Tab1 = () => {
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>

@@ -97,11 +97,15 @@ const FavoriteList = ({ categoryPosition }) => {
     const totalRef = useRef(50)
     const isFirstMount = useRef(false)
     useEffect(() => {
-        if (isFocused) {
+        if (isFocused && pageRef.current > 0) {
             getData('type')
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
+        }
+        if (pageRef.current == 0 && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = null
         }
         return () => {
             isFirstMount.current = false
@@ -111,12 +115,17 @@ const FavoriteList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, styleStatusBar, stonkFavoriteChange])
+    }, [isFocused, tagsRef.current, pageRef.current, styleStatusBar, stonkFavoriteChange])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
     // console.log('[ stonkFavorite-store1111 ] >', stonkFavoriteList)
-    console.log('[ isFirstMount.current ] >', isFirstMount.current)
+    console.log(
+        '[ pageRef.current ] >',
+        pageRef.current,
+        totalRef.current,
+        stonkFavoriteList.length,
+    )
 
     const loadMoreThrottled = useMemo(
         () =>
@@ -136,7 +145,7 @@ const FavoriteList = ({ categoryPosition }) => {
             if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
                 setRefreshing(true)
         }
-        if (isMore == 'type') {
+        if (isMore != 'interval') {
             totalRef.current = 50
         }
         queryUsStocksList({
@@ -149,7 +158,7 @@ const FavoriteList = ({ categoryPosition }) => {
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ 关注列表 ] >', res.data?.total)
+                console.log('[ 关注列表 ] >', typeof res.data?.total)
                 if (res.data.data.length && res.data.data.length > 0) {
                     dispatch(setStonkFavoriteListStore(res.data.data))
                     pageRef.current = res.data.data.length
@@ -158,7 +167,8 @@ const FavoriteList = ({ categoryPosition }) => {
                     pageRef.current = 0
                 }
 
-                if (res.data?.total && isMore !== 'interval') {
+                console.log('[ isMore ] >', isMore)
+                if (res.data?.total >= 0 && isMore !== 'interval') {
                     totalRef.current = res.data?.total
                 }
             })
@@ -303,19 +313,21 @@ const FavoriteList = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center w-full pt-3 pb-10 h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : stonkFavoriteList.length !== totalRef.current ? (
-                                <TouchableOpacity onPress={loadMoreThrottled}>
-                                    <Text className="text-[--color-text-subtle]">查看更多</Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )}
-                        </View>
+                        pageRef.current != 0 && (
+                            <View className="items-center w-full pt-3 pb-10 h-28">
+                                {loadMoreLoading ? (
+                                    <Spinner size="small" color="#afafaf" />
+                                ) : stonkFavoriteList.length < totalRef.current ? (
+                                    <TouchableOpacity onPress={loadMoreThrottled}>
+                                        <Text className="text-[--color-text-subtle]">查看更多</Text>
+                                    </TouchableOpacity>
+                                ) : (
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('no_more_data')}
+                                    </Text>
+                                )}
+                            </View>
+                        )
                     }
                     ListEmptyComponent={
                         !firstLoading && (

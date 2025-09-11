@@ -28,13 +28,12 @@ import { useLocalAuth } from '@/hooks/useLocalAuth'
 import RightIcon from '@/assets/icon/RightIcon'
 import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
-import Bind2FA from './Bind2FA'
 import { obfuscateEmail } from '@/utils/utils'
 
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
 
-    const { biometricIdentification, validatorApp, userInfo } = useSelector((state) => state.user)
+    const { isKyc, validatorApp, userInfo } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
@@ -44,7 +43,7 @@ const AccountSecurity = () => {
         setShowModal(false)
         dispatch(setBiometricIdentification(true))
     }
-
+    console.log('[ userInfo ] >', userInfo)
     const onSwitchChange = (isOpen) => {
         console.log('[ isOpen ] >', isOpen)
         if (!isOpen) {
@@ -77,27 +76,33 @@ const AccountSecurity = () => {
                 >
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </TouchableOpacity> */}
-                <Text className="text-[--color-text] text-[22px] ">身份验证器App</Text>
+                <Text className="text-[--color-text] text-[20px] font-medium ">安全中心</Text>
 
                 <VStack className="w-full mt-4 rounded-2xl  items-start  border-[--color-border-line] border p-4">
                     <HStack className="items-center h-10 gap-2">
-                        <RightIcon />
+                        {userInfo?.two_fa_enabled ? (
+                            <RightIcon />
+                        ) : (
+                            <View style={{ paddingLeft: 2 }}>
+                                <NotIcon />
+                            </View>
+                        )}
                         <Text className="text-[--color-text]">身份验证器App</Text>
                     </HStack>
                     <HStack className="items-center h-10 gap-2 ">
-                        <View style={{ paddingLeft: 1 }}>
-                            <NotIcon />
-                        </View>
-                        <Text className="text-[--color-text]">邮箱验证</Text>
-                    </HStack>
-                    <HStack className="items-center h-10 gap-2 ">
-                        <View style={{ paddingLeft: 2 }}>
-                            <NotIcon />
-                        </View>
+                        {isKyc ? (
+                            <RightIcon />
+                        ) : (
+                            <View style={{ paddingLeft: 2 }}>
+                                <NotIcon />
+                            </View>
+                        )}
                         <Text className="text-[--color-text]">KYC认证</Text>
                     </HStack>
                 </VStack>
-                <Text className="text-[--color-text] text-[22px] mt-6">双重验证(2FA)</Text>
+                <Text className="text-[--color-text] text-[20px] font-medium mt-6">
+                    双重验证(2FA)
+                </Text>
 
                 <VStack className="w-full  rounded-2xl items-start mt-4 h-48 border-[--color-border-line] border">
                     <TouchableOpacity
@@ -125,16 +130,7 @@ const AccountSecurity = () => {
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                     </TouchableOpacity>
                 </VStack>
-                {/* <HStack className="items-center gap-2">
-                        <Text className="text-[--color-text] text-[12px]">{userInfo?.email}</Text>
-                        <TouchableOpacity
-                            onPress={() => {
-                                navigation.push('EmailEdit')
-                            }}
-                        >
-                            <Text className="text-[--color-text-blue] text-[12px]">更换</Text>
-                        </TouchableOpacity>
-                    </HStack> */}
+
                 <TouchableOpacity
                     onPress={() => {
                         logOut()
@@ -182,8 +178,8 @@ const AccountSecurity = () => {
                 }}
                 size="md"
             >
-                <ModalBackdrop className="bg-[--color-background-primary50]" />
-                <ModalContent className="bg-[--bg-color]">
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('no_permission')}
