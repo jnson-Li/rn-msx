@@ -20,6 +20,7 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import avatar from '@/assets/images/avatar.png'
 import { useTranslation } from 'react-i18next'
 import { obfuscateEmail } from '@/utils/utils'
+import BottomDrawer from '@/components/BottomDrawer'
 
 const languageList = [
     {
@@ -54,6 +55,8 @@ const HomeDrawer = () => {
     const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
 
+    const [languageModal, setLanguageModal] = useState(false)
+
     // const connectWellet = async () => {
     //     const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
     //         message
@@ -63,10 +66,10 @@ const HomeDrawer = () => {
     // }
 
     const handlePressOpen = () => {
-        bottomCardRef.current?.open()
+        setLanguageModal(true)
     }
     const handlePressclose = () => {
-        bottomCardRef.current?.close()
+        setLanguageModal(false)
     }
 
     return (
@@ -160,20 +163,19 @@ const HomeDrawer = () => {
                         <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                     </TouchableOpacity>
                 </VStack>
-                <BottomCard ref={bottomCardRef} snapPoints={['50%']}>
+
+                <BottomDrawer
+                    title={'切换语言'}
+                    isOpen={languageModal}
+                    snapPoints={50}
+                    close={() => {
+                        setLanguageModal(false)
+                    }}
+                >
                     <VStack className="w-full h-full ">
-                        <HStack className="justify-between w-full px-4">
-                            <Text className="text-[--color-text] font-medium text-lg">
-                                切换语言
-                            </Text>
-                            <TouchableOpacity onPress={() => handlePressclose()}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                            </TouchableOpacity>
-                        </HStack>
-                        <View className="border-b my-4 border-[--color-background-primary100]"></View>
                         {languageList.map((item) => (
                             <TouchableOpacity
-                                className="w-full h-12 flex-row justify-between items-center px-4 bg-[--bg-color] "
+                                className="w-full h-12 flex-row justify-between items-center bg-[--bg-color] "
                                 onPress={() => {
                                     dispatch(setLanguage(item))
                                 }}
@@ -194,7 +196,7 @@ const HomeDrawer = () => {
                             </TouchableOpacity>
                         ))}
                     </VStack>
-                </BottomCard>
+                </BottomDrawer>
             </VStack>
         </SafeAreaView>
     )

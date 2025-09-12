@@ -16,7 +16,16 @@ const VerificationCodeInput = ({ getCodeValue }) => {
     const [code, setCode] = useState(['', '', '', '', '', ''])
     const inputs = useRef([])
     const { theme, userInfo } = useSelector((state) => state.user)
+    // 组件挂载后自动聚焦
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (inputs.current[0] && inputs.current[0].focus) {
+                inputs.current[0].focus()
+            }
+        }, 150)
 
+        return () => clearTimeout(timer)
+    }, [])
     // 处理文本变化
     const handleChangeText = (text, index) => {
         // 只允许数字输入
