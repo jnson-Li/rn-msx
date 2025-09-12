@@ -12,7 +12,6 @@ class WebViewInjector {
 
     // 初始化TradingView图表
     initTradingView(config = {}) {
-
         // symbol = options.symbol || 'AAPL',
         // interval = options.interval || '15',
         // dataUrl = options.dataUrl || getParameterByName('dataUrl') || 'https://demo-feed-data.tradingview.com',
@@ -24,24 +23,25 @@ class WebViewInjector {
         // showBuySell = options.showBuySell || false,
         // showBuyText = options.showBuyText || '买入',
         // showSellText = options.showSellText || '卖出',
-        
+        console.log('config>>>>>>>>>>>>>>', config)
+
         const tradingviewConfig = {
-          symbol: config.symbol || 'AAPL',
-          interval: config.interval || '15',
-          theme: config.theme || 'light',
-          upColor: '#26a69a',
-          downColor: '#ef5350',
-          sType: config.sType || 1,
-        //   baseUrl: 'https://api9528mystks.mystonks.org',
-          baseUrl: process.env.EXPO_PUBLIC_VITE_API_PATH,
-        //   showBuySell: true,
-        //   datafeed: datafeed,
-          ...config,
-        };
+            ...config,
+            symbol: config.symbol || 'AAPL',
+            interval: config.interval || '15',
+            theme: config.theme || 'light',
+            upColor: '#26a69a',
+            downColor: '#ef5350',
+            sType: config.type || 1,
+            //   baseUrl: 'https://api9528mystks.mystonks.org',
+            baseUrl: process.env.EXPO_PUBLIC_VITE_API_PATH,
+            //   showBuySell: true,
+            //   datafeed: datafeed,
+        }
 
-        const code = this.getInitTradingView(tradingviewConfig);
+        const code = this.getInitTradingView(tradingviewConfig)
 
-        this.inject(code);
+        this.inject(code)
     }
 
     // 设置图表分辨率
@@ -116,7 +116,7 @@ class WebViewInjector {
 
     sendMessageToWeb = (message) => {
         if (this.webViewRef.current) {
-            this.webViewRef.current.postMessage(JSON.stringify(message));
+            this.webViewRef.current.postMessage(JSON.stringify(message))
         }
     }
     // 获取所有需要初始化的脚本
@@ -154,8 +154,6 @@ class WebViewInjector {
     }
 
     getInitTradingView(options) {
-        
-        
         return `
             try {
                 if (typeof initOnReady === "function") {   

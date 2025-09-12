@@ -86,67 +86,49 @@
                     console.error('加载配置失败:', error);
                 });
         })();
-
         class CustomDataFeed {
             constructor(options) {
                 this.sType = options.sType || 1; // 1 美股 2 港股 3 加密货币
-                this.resolutionSub = null;
                 this.resolution = null;
                 this.pageNum = 1;
                 this.apiUrl = `${options.baseUrl}/api/v1/stockhome/newKline`;
                 this.lastBar = null;
 
-                this._events = new Map();
-                this.subscriptions = new Map(); //管理活跃订阅
+                // 单订阅模式 - 只保存当前的订阅信息
+                this.currentSubscription = null;
+
                 this.initMessageListener();
             }
+
             initMessageListener() {
                 document.addEventListener("message", (event) => {
                     try {
                         const data = JSON.parse(event.data);
-                        // console.log('收到数据 推送k线>>>>>>', data);
-                        this.emit('getLatestPrice', data);
-                        // this.handleRealtimeData(data);
+                        console.log('收到实时数据:', data);
+                        this.handleRealtimeData(data);
                     } catch (error) {
                         console.error('解析实时数据失败:', error);
                     }
-
                 });
             }
 
-            on(event, fn) {
-                if (this._events.has(event)) {
-                    this._events.get(event).push(fn);
-                } else {
-                    this._events.set(event, [fn]);
+            handleRealtimeData(data) {
+                if (!this.currentSubscription) {
+                    return;
                 }
-            }
 
-            off(event, fn) {
-                if (this._events.has(event)) {
-                    const listeners = this._events.get(event);
-                    const index = listeners.indexOf(fn);
-                    if (index > -1) {
-                        listeners.splice(index, 1);
-                    }
-                    if (listeners.length === 0) {
-                        this._events.delete(event);
-                    }
-                }
-            }
+                const bar = {
+                    open: Number(data.open),
+                    high: Number(data.high),
+                    low: Number(data.low),
+                    close: Number(data.close),
+                    time: data.timestamp,
+                    volume: Number(data.volume),
+                };
 
-            emit(event, ...args) {
-                if (this._events.has(event)) {
-                    // 创建副本避免在迭代过程中修改数组的问题
-                    const listeners = [...this._events.get(event)];
-                    listeners.forEach((fn) => {
-                        try {
-                            fn(...args);
-                        } catch (error) {
-                            console.error(`Error in event listener for '${event}':`, error);
-                        }
-                    });
-                }
+                this.lastBar = bar;
+                console.log('推送K线数据:', this.lastBar);
+                this.currentSubscription.callback(this.lastBar);
             }
 
             timeFormat(time) {
@@ -217,11 +199,11 @@
                         exchanges: [],
                         symbols_types: [],
                         supported_resolutions: ['1', '5', '15', '30', '45', '60', '120', '240', '1D', '1W'],
-                        supports_marks: false,
-                        supports_timescale_marks: false,
-                        supports_time: true,
-                        supports_search: false,
-                        supports_group_request: false,
+                        // supports_marks: false,
+                        // supports_timescale_marks: false,
+                        // supports_time: true,
+                        // supports_search: false,
+                        // supports_group_request: false,
                     });
                 }, 0);
             }
@@ -232,22 +214,30 @@
                 setTimeout(() => {
                     try {
                         onResolve({
-                            ticker: symbolName,
-                            name: symbolName,
-                            description: symbolName,
-                            session: '24x7',
-                            // timezone: 'Asia/Shanghai', //时区
-                            exchange: '',
-                            minmov: 1,
+                            // ticker: symbolName,
+                            // name: symbolName,
+                            // description: symbolName,
+                            // session: '24x7',
+                            // exchange: '',
+                            // minmov: 1,
+                            // minmov2: 0,
+                            // pricescale: 100000,
+                            // has_intraday: true,
+                            // has_daily: true,
+                            // has_weekly_and_monthly: true,
+                            // intraday_multipliers: ['1', '5', '15', '30', '45', '60', '120', '240'],
+                            // supported_resolutions: ['1', '5', '15', '30', '45', '60', '120', '240', '1D', '1W'],
+                            // volume_precision: 6,
+                            // data_status: 'streaming',
+
+                            ticker: symbolName, // TradingView 内部标识
+                            minmov: 1, // 最小价格变动单位
                             minmov2: 0,
                             pricescale: 100000, // 价格缩放，100 表示两位小数（1 USDT = 100）
                             has_intraday: true, // 是否支持分钟级数据
                             has_daily: true, // 是否支持日线数据
-                            has_weekly_and_monthly: true,
-                            intraday_multipliers: ['1', '5', '15', '30', '45', '60', '120', '240'], // 支持的分钟级别
-                            supported_resolutions: ['1', '5', '15', '30', '45', '60', '120', '240', '1D', '1W'], // 可选时间周期
+                            session: '24x7', // 交易时段，24小时开放
                             volume_precision: 6, // 成交量精度
-                            data_status: 'streaming',
                         });
                     } catch (error) {
                         console.error('resolveSymbol error:', error);
@@ -257,13 +247,6 @@
             }
 
             async getBars(symbolInfo, resolution, periodParams, onResult, onError) {
-                // console.log('getBars called:', {
-                //     symbol: symbolInfo.ticker,
-                //     resolution,
-                //     from: new Date(from * 1000).toISOString(),
-                //     to: new Date(to * 1000).toISOString()
-                // });
-
                 try {
                     if (this.resolution != this.timeFormat(resolution).timespan) {
                         this.pageNum = 1
@@ -277,7 +260,14 @@
                         pageIndex: this.pageNum,
                         pageSize: 600,
                     });
-                    console.log("获取k线数据总长度", symbolInfo.ticker, res.data.length, '最后一条K线数据', res.data[res.data.length - 1]);
+                    console.log("查看k线参数", {
+                        symbol: symbolInfo.ticker,
+                        kType: this.resolution,
+                        sType: this.sType,
+                        pageIndex: this.pageNum,
+                        pageSize: 600,
+                    });
+                    console.log("获取k线数据最后一根数据", symbolInfo.ticker, res.data[res.data.length - 1], res.data.length);
 
                     let bars = [];
                     if (res.data) {
@@ -290,13 +280,13 @@
                                 close: Number(bar.c),
                                 time: bar.t,
                                 volume: Number(bar.v),
-                            })
+                            });
                         }
-                        bars.sort((a, b) => a.time - b.time)
 
-                        // 缓存最后一根K线
-                        this.lastBar = bars[bars.length - 1];
+                        bars.sort((a, b) => a.time - b.time);
+                        // this.lastBar = bars[bars.length - 1];
                     }
+
                     this.pageNum++
                     onResult(bars, { noData: bars.length === 0 })
 
@@ -307,52 +297,52 @@
             }
 
             subscribeBars(symbolInfo, resolution, onRealtimeCallback, subscriberUID) {
-               
-                if (this.subscriptions.has(subscriberUID)) {
-                    console.log('发现重复订阅，先取消:', subscriberUID);
-                    this.unsubscribeBars(subscriberUID);
+                console.log('订阅K线:', symbolInfo.ticker, resolution);
+
+                if (this.currentSubscription) {
+                    this.unsubscribeBars(this.currentSubscription.subscriberUID);
                 }
 
-                 this.subscriptions.set(subscriberUID, {
-                    symbolInfo,
-                    resolution,
-                    onRealtimeCallback,
-                    subscriberUID
-                })
+                this.currentSubscription = {
+                    symbol: symbolInfo.ticker,
+                    resolution: resolution,
+                    callback: onRealtimeCallback,
+                    subscriberUID: subscriberUID
+                };
 
+                // 通知原生端开始推送数据
                 window.ReactNativeWebView.postMessage(JSON.stringify({
                     type: 'SUBSCRIBE_BARS',
                     symbol: symbolInfo.ticker,
                     resolution: this.timeFormat(resolution).timespan,
                     subscriberUID
                 }));
-
-                this.on('getLatestPrice', (data) => {
-                    const subscription = this.subscriptions.get(subscriberUID)
-                    const bar = {
-                        open: Number(data.open),
-                        high: Number(data.high),
-                        low: Number(data.low),
-                        close: Number(data.close),
-                        time: data.timestamp,
-                        volume: Number(data.volume),
-                    }
-                    this.lastBar = bar
-                    console.log('推送K线数据', bar);
-
-                    subscription.onRealtimeCallback(bar)
-                })
             }
 
-            unsubscribeBars(unSubscriberUID) {
-                this.subscriptions.delete(unSubscriberUID) // 移除订阅
+            unsubscribeBars(subscriberUID) {
+                console.log('取消订阅:', subscriberUID);
+
+                // 清空当前订阅
+                this.currentSubscription = null;
+
+                // 通知原生端停止推送
                 window.ReactNativeWebView.postMessage(JSON.stringify({
                     type: 'UNSUBSCRIBE_BARS',
-                    unSubscriberUID
+                    subscriberUID
                 }));
             }
         }
+        // 格式化
+        const truncateDecimals = (value, decimals) => {
+            if (!value) return '0'
 
+            const strValue = String(value)
+            if (!strValue.includes('.')) return strValue
+            const [integerPart, decimalPart] = strValue.split('.')
+            if (decimalPart.length <= decimals) return strValue
+
+            return `${integerPart}.${decimalPart.substring(0, decimals)}`
+        }
 
         function initOnReady(options = {}) {
             const {
@@ -360,7 +350,7 @@
                 interval = options.interval || '15',
                 theme = options.theme || 'dark',
                 locale = options.locale || 'en',
-                datafeed = options.datafeed || new CustomDataFeed({ sType: options.sType, baseUrl: options.baseUrl }),
+                datafeed = new CustomDataFeed({ sType: options.sType, baseUrl: options.baseUrl }),
                 // datafeed = options.datafeed || new CustomDataFeed({sType: 1, baseUrl: 'https://test.test9527.xyz'}),
                 upColor = options.upColor || '#26a69a',
                 downColor = options.downColor || '#ef5350',
@@ -388,37 +378,44 @@
                 library_path: "charting_library/",
                 locale: options.locale,
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                custom_formatters: {
+                    priceFormatterFactory: (symbolInfo, minTick) => {
+                        // 例子：把价格除以 1000，并加上 k
+                        return {
+                            format: (price) => {
+                                return truncateDecimals(price, options.pricePrecision)
+                            },
+                        }
+                    },
+                },
                 disabled_features: [
-                    // "use_localstorage_for_settings",
-                    // "header_widget",
+                    "use_localstorage_for_settings",
                     "volume_force_overlay", // 禁用默认成交量图
-                    "legend",
-                    "left_toolbar", // 禁用左侧工具栏
-                    "symbol_info",
-                    "move_logo_to_main_pane",
-                    "timeframes_toolbar", // 禁用时间线工具栏
-                    // "main_series_scale_menu", // 禁用右下角设置
-                    "remove_library_container_border",
-                    "edit_buttons_in_legend",
+                    "create_volume_indicator_by_default", // 禁用默认创建成交量指标
+                    "left_toolbar", // 禁用左侧工具栏           
                     'symbol_search_hot_key', // 禁用快捷搜索
                     'header_symbol_search', // 隐藏代码搜索
                     'compare_symbol', // 禁用“对比”功能
-                    'header_compare', // 禁用顶部“对比”按钮
-                    'show_interval_dialog_on_key_press', // 禁用快捷键时间周期切换
+                    'header_compare', // 禁用顶部“对比”按钮         
                     'header_screenshot',
                     'header_undo_redo',
                     'header_quick_search',
-                    'header_saveload',
                     'header_resolutions', // 禁用事件周期
-                    // 'legend_widget', // 禁用图例工具栏 
                     'hide_resolution_in_legend',
+                    // 'show_interval_dialog_on_key_press', // 禁用快捷键时间周期切换
+                    // "header_widget",
+                    // "timeframes_toolbar", // 禁用时间线工具栏
+                    // "main_series_scale_menu", // 禁用右下角设置
+                    // "edit_buttons_in_legend",
+                    // 'legend_widget', // 禁用图例工具栏 
+                    // 'header_saveload',
                 ],
                 enabled_features: [
                     "hide_left_toolbar_by_default", // 隐藏左侧工具栏
                 ],
                 theme: theme,
                 overrides: {
-                    'paneProperties.background': theme === 'dark' ? '#000000' : '#ffffff',
+                    "paneProperties.background": theme === 'dark' ? '#000000' : '#ffffff',
                     "paneProperties.backgroundType": "solid",
                     // 蜡烛图颜色配置
                     "mainSeriesProperties.candleStyle.borderUpColor": upColor,
@@ -427,63 +424,64 @@
                     "mainSeriesProperties.candleStyle.downColor": downColor,
                     "mainSeriesProperties.candleStyle.borderDownColor": downColor,
                     "mainSeriesProperties.candleStyle.wickDownColor": downColor,
-                    "volumePaneSize": "medium", // 或 "large", "medium" "small", "tiny"
+                    "volumePaneSize": "tiny", // 或 "large", "medium" "small", "tiny"
                     "mainSeriesProperties.style": 8
                 },
-                studies: ["Volume@tv-basicstudies"],
-                studies_overrides: {
-                    "volume.volume.showVolume": true,
-                    "volume.volume.color.0": upColor,
-                    "volume.volume.color.1": downColor,
-                },
+                // studies: ["Volume@tv-basicstudies"],
+                // studies_overrides: {
+                //     "volume.volume.showVolume": true,
+                //     "volume.volume.color.0": upColor,
+                //     "volume.volume.color.1": downColor,
+                // },
             });
 
             widget.onChartReady(async () => {
                 console.log('Chart onChartReady successfullys >>>>>');
 
                 const chart = widget.activeChart()
+                chart.setChartType(1); // 1 = 蜡烛图
                 try {
-                    let savedStateState
-                    if (savedState) {
-                        console.log("savedState is not null");
-                        savedStateState = JSON.parse(savedState)
-                    } else {
-                        console.log("savedState is null, using default config");
-                        savedStateState = tradingViewConfig
-                    }
-                    savedStateState.charts[0].panes[0].sources[0].state.symbol = symbol
+                // let savedStateState
+                // if (savedState) {
+                //     console.log("savedState is not null");
+                //     savedStateState = JSON.parse(savedState)
+                // } else {
+                //     console.log("savedState is null, using default config");
+                //     savedStateState = tradingViewConfig
+                // }
+                // savedStateState.charts[0].panes[0].sources[0].state.symbol = symbol
 
-                    let paneProperties = savedStateState.charts[0].chartProperties.paneProperties
-                    let candleStyle =
-                        savedStateState.charts[0].panes[0].sources[0].state.candleStyle
-                    let scalesProperties =
-                        savedStateState.charts[0].chartProperties.scalesProperties
-                    if (theme === 'dark') {
-                        paneProperties.background = '#000000'
-                        paneProperties.separatorColor = 'rgba(255, 255, 255, 0.25)'
-                        scalesProperties.textColor = '#ffffff'
-                        paneProperties.vertGridProperties.color = '#0d0d0d'
-                        paneProperties.horzGridProperties.color = '#0d0d0d'
-                        candleStyle.borderUpColor = '#27ad75'
-                        candleStyle.wickUpColor = '#27ad75'
-                        candleStyle.upColor = '#27ad75'
-                        candleStyle.downColor = '#f0616d'
-                        candleStyle.borderDownColor = '#f0616d'
-                        candleStyle.wickDownColor = '#f0616d'
-                    } else {
-                        paneProperties.background = '#ffffff'
-                        paneProperties.separatorColor = '#d1d1d1'
-                        paneProperties.vertGridProperties.color = '#f2f2f2'
-                        paneProperties.horzGridProperties.color = '#f2f2f2'
-                        scalesProperties.textColor = '#000000'
-                        candleStyle.borderUpColor = '#3b8356'
-                        candleStyle.wickUpColor = '#3b8356'
-                        candleStyle.upColor = '#3b8356'
-                        candleStyle.downColor = '#be3437'
-                        candleStyle.borderDownColor = '#be3437'
-                        candleStyle.wickDownColor = '#be3437'
-                    }
-                    widget.load(savedStateState)
+                // let paneProperties = savedStateState.charts[0].chartProperties.paneProperties
+                // let candleStyle =
+                //     savedStateState.charts[0].panes[0].sources[0].state.candleStyle
+                // let scalesProperties =
+                //     savedStateState.charts[0].chartProperties.scalesProperties
+                // if (theme === 'dark') {
+                //     paneProperties.background = '#000000'
+                //     paneProperties.separatorColor = 'rgba(255, 255, 255, 0.25)'
+                //     scalesProperties.textColor = '#ffffff'
+                //     paneProperties.vertGridProperties.color = '#0d0d0d'
+                //     paneProperties.horzGridProperties.color = '#0d0d0d'
+                //     candleStyle.borderUpColor = '#27ad75'
+                //     candleStyle.wickUpColor = '#27ad75'
+                //     candleStyle.upColor = '#27ad75'
+                //     candleStyle.downColor = '#f0616d'
+                //     candleStyle.borderDownColor = '#f0616d'
+                //     candleStyle.wickDownColor = '#f0616d'
+                // } else {
+                //     paneProperties.background = '#ffffff'
+                //     paneProperties.separatorColor = '#d1d1d1'
+                //     paneProperties.vertGridProperties.color = '#f2f2f2'
+                //     paneProperties.horzGridProperties.color = '#f2f2f2'
+                //     scalesProperties.textColor = '#000000'
+                //     candleStyle.borderUpColor = '#3b8356'
+                //     candleStyle.wickUpColor = '#3b8356'
+                //     candleStyle.upColor = '#3b8356'
+                //     candleStyle.downColor = '#be3437'
+                //     candleStyle.borderDownColor = '#be3437'
+                //     candleStyle.wickDownColor = '#be3437'
+                // }
+                    // widget.load(savedStateState)
                     console.log('USTradingViewResolution', USTradingViewResolution);
 
                     if (USTradingViewResolution != '30') {
@@ -505,8 +503,27 @@
                         localStorage.setItem('tv_chart_state', JSON.stringify(state))
                     })
                 })
-                // 255, 152, 0
-                // rgba(255, 255, 255, 0.12)
+
+                widget.chart().createStudy('Volume', false, false) // false 表示新 pane
+                widget.onChartReady(() => {
+                    widget.activeChart().createStudy(
+                        'MA Cross', // 指标名称，可能就是“EMA Cross”
+                        true, // forceOverlay
+                        false, // lock
+                        false, // inputs
+                        {
+                            'short:input': 5,
+                            'long:input': 10,
+                            'crosses.display': 0, // 隐藏交叉点
+                            'short:plot.display': 1, // 显示短线
+                            'long:plot.display': 1, // 显示长线
+                            'short:plot.color': '#43a047', // 短期均线绿色
+                            'long:plot.color': '#ffed4f', // 长期均线橙色
+                        }
+                    )
+                })
+
+
                 widget.setCSSCustomProperty(
                     '--tv-color-platform-background',
                     theme === 'dark' ? '#000000' : '#ffffff'
