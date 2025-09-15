@@ -1,139 +1,250 @@
 import { View, Text, TouchableOpacity, Pressable } from 'react-native'
-import { HStack, VStack } from '@/components/ui'
+import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
-import { useSelector, useDispatch } from 'react-redux'
-import { useEffect, useState, useCallback, useRef, useMemo, use } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import navigation from '@/navigation/navigation'
 import {
     getContractFundingRate,
     getStockContractUserConfig,
+    getStockContractDetailBySymbol,
     favoriteAdd,
     favoriteDelete,
 } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
-import { setContractPublicInfo, setContractUserConfig } from '@/store/slices/contractslices'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useTradingData } from '@/hooks/useTradingData'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useIsFocused } from '@react-navigation/native'
-export default function ContractHeader({
+import { useSelector, useDispatch } from 'react-redux'
+import { setContractUserConfig } from '@/store/slices/contractslices'
+
+const ContractHeader = ({
+    symbol,
     onPressOpen,
     previewContractAssetsRef,
     moneyRateRef,
     switchMarginRef,
     leverageRef,
-    isFocused,
-    isShow = true
-}) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const [currentPageContract, setCurrentPageContract] = useState(currentContract)
-    const [isCollection, setIsCollection] = useState(false)
+    isShow = true,
+    realTimeData: externalRealTimeData = null, // 外部传入的实时数据
+    useInternalData = true,
+    marklist = [],
+}) => {
+    const [contractDetail, setContractDetail] = useState(null)
     const [moneyRate, setMoneyRate] = useState({})
-    const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
-    const { t } = useTranslation()
+    const [isCollection, setIsCollection] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
+
     const dispatch = useDispatch()
+    const resolution = useSelector((state) => state.contract.resolution || '15m')
+
+    const userConfig = useSelector((state) => state.contract.contractUserConfig)
+
+    const isFocused = useIsFocused()
+    const { t } = useTranslation()
     const toast = useToast()
 
-    const refreshMoneyRate = useCallback(() => {
-        if (!currentContract?.symbol) return
+    const countdownTimeoutRef = useRef(null)
 
-        setCurrentPageContract(currentContract)
-        getContractFundingRate({
-            coType: currentContract?.type,
-            symbol: String(currentContract?.symbol).replace('.M-USD', ''),
-        }).then((res) => {
-            setMoneyRate(res.data)
-        })
-    }, [currentContract?.symbol, currentContract?.type])
+    const cleanSymbol = useMemo(
+        () => (symbol ? String(symbol).replace('.M-USD', '') : null),
+        [symbol],
+    )
 
-    // useEffect(() => {          
-    //     const {  change, change_prec, close } = symbolData || {}
-    //     if (change && change_prec && close) {
-    //         dispatch(updateCurrentContractFields({
-    //             price: close,
-    //             diffValue: change,
-    //             upDownsScope: change_prec
-    //         }))
-    //     }   
-    // }, [symbolData])
-    
-    // 初始化请求
+    const shouldUseInternalHook = useInternalData && !externalRealTimeData
+    const { data: internalRealTimeData, isConnected } = useTradingData(
+        shouldUseInternalHook ? contractDetail?.symbol : null,
+        shouldUseInternalHook ? contractDetail?.type : null,
+        shouldUseInternalHook ? resolution : null,
+        marklist,
+    )
+
+    const activeRealTimeData = useMemo(() => {
+        // 优先使用外部传入的数据，如果没有则使用内部数据
+        return externalRealTimeData || internalRealTimeData
+    }, [externalRealTimeData, internalRealTimeData])
+
+    const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
+
+    // 获取合约详情
+    const fetchContractDetail = useCallback(async () => {
+        if (!cleanSymbol || !isFocused) return
+
+        setLoading(true)
+        setError(null)
+
+        try {
+            const result = await getStockContractDetailBySymbol(cleanSymbol)
+
+            if (result?.data) {
+                setContractDetail(result.data)
+                setIsCollection(result.data.is_favorite === 1)
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('fetchContractDetail error:', err)
+                setError(err)
+            }
+        } finally {
+            setLoading(false)
+        }
+    }, [cleanSymbol, isFocused])
+
+    // 获取用户配置
+    const fetchUserConfig = useCallback(async () => {
+        if (!contractDetail?.symbol || !contractDetail?.type) return
+
+        try {
+            const res = await getStockContractUserConfig({
+                coType: contractDetail.type,
+                symbol: String(contractDetail.symbol),
+            })
+
+            if (res?.data) {
+                dispatch(setContractUserConfig(res.data))
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('fetchUserConfig error:', err)
+            }
+        }
+    }, [contractDetail?.symbol, contractDetail?.type, isFocused])
+
+    // 获取资金费率
+    const fetchFundingRate = useCallback(async () => {
+        if (!contractDetail?.symbol || !contractDetail?.type) return
+
+        try {
+            const res = await getContractFundingRate({
+                coType: contractDetail.type,
+                symbol: String(contractDetail.symbol),
+            })
+
+            if (res?.data) {
+                setMoneyRate(res.data)
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('fetchFundingRate error:', err)
+            }
+        }
+    }, [contractDetail?.symbol, contractDetail?.type, isFocused])
+
+    // 处理收藏/取消收藏
+    const handleToggleFavorite = useCallback(async () => {
+        if (!contractDetail?.symbol || !contractDetail?.type) return
+
+        const apiCall = isCollection ? favoriteDelete : favoriteAdd
+        const message = isCollection ? t('取消收藏') : t('添加收藏')
+
+        try {
+            await apiCall({
+                symbol: String(contractDetail.symbol),
+                type: contractDetail.type === 3 ? 3 : 2,
+            })
+
+            toast.show({
+                message,
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+
+            setIsCollection(!isCollection)
+        } catch (error) {
+            console.error('Toggle favorite error:', error)
+            toast.show({
+                message: t('未能添加收藏'),
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+        }
+    }, [contractDetail, isCollection, toast, t])
+
     useEffect(() => {
-        if (!isFocused) return
-        refreshMoneyRate()
-    }, [refreshMoneyRate, isFocused])
+        fetchContractDetail()
+    }, [fetchContractDetail])
 
-    // 监听倒计时结束
+    useEffect(() => {
+        if (contractDetail) {
+            fetchUserConfig()
+            fetchFundingRate()
+        }
+    }, [contractDetail, fetchUserConfig, fetchFundingRate])
+
     useEffect(() => {
         const isZero = (value) => value === 0 || value === '0' || value === '00'
-        if (isZero(hours) && isZero(minutes) && isZero(seconds)) {
-            refreshMoneyRate()
+
+        if (isZero(hours) && isZero(minutes) && isZero(seconds) && moneyRate?.fundingTime) {
+            if (countdownTimeoutRef.current) {
+                clearTimeout(countdownTimeoutRef.current)
+            }
+
+            countdownTimeoutRef.current = setTimeout(() => {
+                fetchFundingRate()
+            }, 1000)
         }
-    }, [hours, minutes, seconds, refreshMoneyRate, moneyRate?.fundingTime])
 
-    useEffect(() => {
-        if (!currentContract?.symbol) return
-        getStockContractUserConfig({
-            coType: currentContract?.type,
-            // marginMode: contractUserConfig?.marginMode || 1,  // 不要传这个字段了
-            symbol: String(currentContract?.symbol).replace('.M-USD', ''),
-        }).then((res) => {     
-            dispatch(setContractUserConfig(res.data))
-        })
-    }, [currentContract?.symbol, contractUserConfig?.marginMode, currentContract?.type])
-
-    useEffect(() => {
-        
-        setIsCollection(currentContract?.is_favorite == 0 ? false : true) // 1 收藏  0 未收藏
-    }, [currentContract?.is_favorite])
-
-    useEffect(() => {
-        dispatch(
-            setContractPublicInfo({
-                ...contractPublicInfo,
-                fundingRate: moneyRate.fundingRate,
-            }),
-        )
-    }, [moneyRate])
-
-    const handleAddFavoriteOrCancel = useCallback(() => {
-        if (isCollection) {
-            favoriteDelete({
-                symbol: String(currentContract?.symbol).replace('.M-USD', ''),
-                type: currentContract?.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: '取消收藏',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                setIsCollection(false)
-            })
-        } else {
-            favoriteAdd({
-                symbol: String(currentContract?.symbol).replace('.M-USD', ''),
-                type: currentContract?.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: '添加收藏地址',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-                setIsCollection(true)
-            })
+        return () => {
+            if (countdownTimeoutRef.current) {
+                clearTimeout(countdownTimeoutRef.current)
+            }
         }
-    }, [currentContract?.type, isCollection, currentContract?.symbol, toast])
+    }, [hours, minutes, seconds, moneyRate?.fundingTime, fetchFundingRate])
 
-    return (
-        <View className="">
-            <HStack className="items-center justify-between pt-4 pb-4">
-                {!currentContract?.symbol ? (
+    useEffect(() => {
+        return () => {
+            if (countdownTimeoutRef.current) {
+                clearTimeout(countdownTimeoutRef.current)
+            }
+        }
+    }, [])
+
+    const displayData = useMemo(() => {
+        if (!contractDetail) return null
+
+        const baseData = { ...contractDetail }
+
+        if (activeRealTimeData) {
+            const { close, change, change_prec } = activeRealTimeData
+            if (close) baseData.price = close
+            if (change) baseData.diffValue = change
+            if (change_prec) baseData.upDownsScope = change_prec
+        }
+
+        return baseData
+    }, [contractDetail, activeRealTimeData])
+
+    // 缓存合约符号
+    const displaySymbol = useMemo(() => {
+        if (!displayData?.symbol) return ''
+        return displayData.type === 1 ? displayData.symbol + '.M-USD' : displayData.symbol
+    }, [displayData?.symbol, displayData?.type])
+
+    // 缓存价格
+    const priceDisplay = useMemo(() => {
+        if (!displayData?.price) return '$0.00'
+        return '$' + (Math.floor(Number(displayData.price) * 100) / 100).toFixed(2)
+    }, [displayData?.price])
+
+    // 缓存涨跌幅
+    const changeDisplay = useMemo(() => {
+        const diffValue = displayData?.diffValue || 0
+        const upDownsScope = displayData?.upDownsScope || '0.00'
+        const prefix = diffValue > 0 ? '+$' : '-$'
+        const value = Number(Math.abs(diffValue)).toFixed(2)
+        return `${prefix}${value} (${upDownsScope}%)`
+    }, [displayData?.diffValue, displayData?.upDownsScope])
+
+    if (loading || !displayData) {
+        return (
+            <View className="">
+                <HStack className="items-center justify-between pt-4 pb-4">
                     <SkeletonLoading background="#adadad" highlight="#ffffff">
                         <View className="gap-[8px]">
                             <View className="flex-row items-center justify-between w-full">
@@ -148,100 +259,91 @@ export default function ContractHeader({
                                     <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
                                 </View>
                             </View>
-
                             <View className="flex-row items-center gap-[4px]">
                                 <View className="w-[80px] h-[16px] rounded-[4px] bg-[#adadad]" />
                                 <View className="w-[100px] h-[14px] rounded-[4px] bg-[#adadad]" />
                             </View>
                         </View>
                     </SkeletonLoading>
-                ) : (
-                    <View>
-                        <View className="flex-row items-center justify-between w-full">
-                            <Pressable onPress={onPressOpen}>
-                                <View className="flex-row items-center gap-[4px]">
-                                    <Text className="text-[20px] font-bold text-[--color-text]">
-                                        {currentContract.type === 1 ? currentContract?.symbol + '.M-USD' : currentContract?.symbol}
-                                    </Text>
-                                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
-                                        <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
-                                            {t('trade_pricelist_subtab_perpetual')}
-                                        </Text>
-                                    </View>
-                                    <Icon size={16} color="--color-text" icon="&#xe638;" />
-                                </View>
-                            </Pressable>
-                            <View className="flex-row items-center gap-[16px]">
-                                <TouchableOpacity hitSlop={40} onPress={() => handleAddFavoriteOrCancel()}>
-                                    {
-                                        isCollection ? (    
-                                            <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                                &#xe604;
-                                            </Text>
-                                        ) : (
-                                            <Text className="iconfont text-[--color-text] text-[22px]">
-                                                &#xe603;
-                                            </Text>
-                                        )
-                                    }
-                                </TouchableOpacity>
-                                {isShow && (
-                                    <>
-                                        <TouchableOpacity
-                                            onPress={() => previewContractAssetsRef.current?.open()}
-                                        >
-                                            <Icon size={22} color="--color-text" icon="&#xe670;" />
-                                        </TouchableOpacity>
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                navigation.navigate('ContractDetails', {
-                                                    currentContract: currentContract,
-                                                })
-                                            }}
-                                        >
-                                            <Text className="iconfont text-[--color-text] text-[22px]">
-                                                &#xe671;
-                                            </Text>
-                                        </TouchableOpacity>
-                                    </>
-                                )}
-                            </View>
-                        </View>
+                </HStack>
+            </View>
+        )
+    }
 
-                        <View className="flex-row items-center gap-[4px]">
-                            {/* <Text className="text-[--color-text]">{currentContract?.name} + 111</Text> */}
-                            <Text className="text-[--color-text] text-[14px]">
-                                {'$' + (Math.floor(Number(currentContract?.price) * 100) / 100).toFixed(2)}
-                            </Text>
-                            <Text
-                                className={`text-[${currentContract?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
-                            >
-                                {currentContract?.diffValue > 0
-                                    ? '+$' +
-                                    Number(Math.abs(currentContract?.diffValue || 0)).toFixed(2)
-                                    : '-$' +
-                                    Number(Math.abs(currentContract?.diffValue || 0)).toFixed(
-                                        2,
-                                    )}{' '}
-                                {`(${currentContract?.upDownsScope}%)`}
-                            </Text>
-                            {/* <TouchableOpacity onPress={() => useCopyToClipboard(currentContract?.name)}>
-                            <Icon size={16} color="--color-text" icon="&#xe624;" />
-                        </TouchableOpacity> */}
+    return (
+        <View className="">
+            <HStack className="items-center justify-between pt-4 pb-4">
+                <View>
+                    <View className="flex-row items-center justify-between w-full">
+                        <Pressable onPress={onPressOpen}>
+                            <View className="flex-row items-center gap-[4px]">
+                                <Text className="text-[20px] font-bold text-[--color-text]">
+                                    {displaySymbol}
+                                </Text>
+                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
+                                    <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
+                                        {t('trade_pricelist_subtab_perpetual')}
+                                    </Text>
+                                </View>
+                                <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            </View>
+                        </Pressable>
+                        <View className="flex-row items-center gap-[16px]">
+                            <TouchableOpacity hitSlop={40} onPress={handleToggleFavorite}>
+                                {isCollection ? (
+                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                        &#xe604;
+                                    </Text>
+                                ) : (
+                                    <Text className="iconfont text-[--color-text] text-[22px]">
+                                        &#xe603;
+                                    </Text>
+                                )}
+                            </TouchableOpacity>
+                            {isShow && (
+                                <>
+                                    <TouchableOpacity
+                                        onPress={() => previewContractAssetsRef?.current?.open()}
+                                    >
+                                        <Icon size={22} color="--color-text" icon="&#xe670;" />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            navigation.navigate('ContractDetails', {
+                                                currentContract: displayData,
+                                            })
+                                        }}
+                                    >
+                                        <Text className="iconfont text-[--color-text] text-[22px]">
+                                            &#xe671;
+                                        </Text>
+                                    </TouchableOpacity>
+                                </>
+                            )}
                         </View>
                     </View>
-                )}
+
+                    <View className="flex-row items-center gap-[4px]">
+                        <Text className="text-[--color-text] text-[14px]">{priceDisplay}</Text>
+                        <Text
+                            className={`text-[${displayData?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                        >
+                            {changeDisplay}
+                        </Text>
+                    </View>
+                </View>
             </HStack>
-            {isShow && (
+
+            {isShow && userConfig && (
                 <HStack className="items-center justify-between w-full gap-3">
                     <View className="flex-row items-center gap-2" style={{ width: '65%' }}>
                         <TouchableOpacity
-                            onPress={() => switchMarginRef.current?.open()}
+                            onPress={() => switchMarginRef?.current?.open()}
                             style={{ width: '60%' }}
                             className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                         >
                             <Text className="text-[14px] text-[--color-text] font-[500]">
-                                {contractUserConfig?.marginMode === 1
+                                {userConfig?.marginMode === 1
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                             </Text>
@@ -249,31 +351,32 @@ export default function ContractHeader({
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                            onPress={() => leverageRef.current?.open()}
+                            onPress={() => leverageRef?.current?.open()}
                             style={{ width: '40%' }}
                             className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                         >
                             <Text className="text-[14px] text-[--color-text] font-[500]">
-                                {contractUserConfig?.leverage || 1}X
+                                {userConfig?.leverage || 1}X
                             </Text>
                             <Icon size={16} color="--color-text" icon="&#xe638;" />
                         </TouchableOpacity>
                     </View>
 
                     <TouchableOpacity
-                        onPress={() => moneyRateRef.current?.open()}
+                        onPress={() => moneyRateRef?.current?.open()}
                         className="flex-col items-end flex-1 flex-nowrap"
                     >
                         <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
                             {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
                         </Text>
                         <Text className="text-[--color-text] text-[12px] font-[500] truncate ">
-                            {moneyRate?.fundingRate || 0 + '%'}/{hours}:{minutes}:{seconds}
+                            {(moneyRate?.fundingRate || 0) + '%'}/{hours}:{minutes}:{seconds}
                         </Text>
                     </TouchableOpacity>
                 </HStack>
-            )
-            }
+            )}
         </View>
     )
 }
+
+export default ContractHeader

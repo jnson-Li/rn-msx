@@ -45,9 +45,9 @@ function ContractLeverageDialog(props, ref) {
         // 确认修改杠杆倍数
         updateStockContractUserLeverage({
             leverage: leverage,
-            symbol: (contract?.symbol || '').replace('.M-USD', ''),
+            symbol: currentContract?.symbol,
             marginMode: contract.marginMode,
-            coType: 1,
+            coType: currentContract?.type,
         })
             .then((res) => {
                 toast.show({

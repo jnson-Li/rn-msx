@@ -22,11 +22,11 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const handleConfirm = () => {
         let params = {
             coType: currentContract?.type,
-            symbol: (String(currentContract?.symbol)).replace('.M-USD', ''),
+            symbol: currentContract?.symbol,
             marginMode: activeMarginMode,
         }
         updateStockContractUserMargin(params)
-            .then((res) => {        
+            .then((res) => {
                 if (res.extra.code === 0) {
                     toast.show({
                         message: t('stonks_margin_mode_changed_successfully'),
@@ -48,8 +48,8 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
             .catch((error) => {
                 // 保证金切换失败 改回状态
                 setActiveMarginMode(contractUserConfig?.marginMode)
-                console.log('error', error);
-                
+                console.log('error', error)
+
                 if (error.code === 8010) {
                     toast.show({
                         message: '当前合约存在持仓,不支持调正保证金模式',

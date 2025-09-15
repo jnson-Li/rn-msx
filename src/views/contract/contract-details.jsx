@@ -4,8 +4,8 @@ import TopTabs from '@/components/Toptabs'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
 import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
 import Stonk100About from '@/views/contract/components/Stonk100About'
-import { useSelector,useDispatch } from 'react-redux'
-import { useRef, useState, useEffect, use } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import navigation from '@/navigation/navigation'
 import { queryContractDetail } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
-import {  updateCurrentContractFields } from '@/store/slices/contractslices'
+import { updateCurrentContractFields } from '@/store/slices/contractslices'
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -24,8 +24,13 @@ export default function ContractDetails({ route }) {
     const [contractSummary, setContractSummary] = useState({})
     const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
-    const { data:symbolData } = useTradingData(currentContract?.symbol, currentContract.type, resolution)
-    const [wsData,setData]  = useState({})
+    const { data: symbolData } = useTradingData(
+        currentContract?.symbol,
+        currentContract.type,
+        resolution,
+    )
+
+    const [wsData, setData] = useState({})
     const handleTradePress = () => {
         navigation.goBack()
         // navigation.navigate('TestComponents')
@@ -40,19 +45,24 @@ export default function ContractDetails({ route }) {
         })
     }, [currentContract])
 
-
-    useEffect(() => {          
-        const {  change, change_prec, close } = symbolData || {}
-        if (change && change_prec && close) {
-            dispatch(updateCurrentContractFields({
-                price: close,
-                diffValue: change,
-                upDownsScope: change_prec
-            }))
-        }  
-        setData(symbolData) 
+    useEffect(() => {
+        const { change, change_prec, close } = symbolData || {}
+        // if (change && change_prec && close) {
+        //     dispatch(
+        //         updateCurrentContractFields({
+        //             price: close,
+        //             diffValue: change,
+        //             upDownsScope: change_prec,
+        //         }),
+        //     )
+        // }
+        setData(symbolData)
     }, [symbolData])
 
+    const tabsConfig = useMemo(
+        () => [t('commonall_resultpage_title_details'), t('stonks_summary'), t('stonks_about')],
+        [t],
+    )
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
@@ -65,17 +75,21 @@ export default function ContractDetails({ route }) {
                             &#xe672;
                         </Text>
                     </Pressable>
-                    <View style={{flex:1}}>
-                        <ContractHeader onPressOpen={() => bottomCardRef.current?.snapToIndex(0)} previewContractAssetsRef={bottomCardRef} isFocused={isFocused}  isShow={false}/>
+                    <View style={{ flex: 1 }}>
+                        <ContractHeader
+                            symbol={currentContract?.symbol}
+                            onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
+                            previewContractAssetsRef={bottomCardRef}
+                            isFocused={isFocused}
+                            isShow={false}
+                            realTimeData={wsData}
+                            useInternalData={false}
+                        />
                     </View>
                 </HStack>
-                
+
                 <TopTabs
-                    tabs={[
-                        t('commonall_resultpage_title_details'),
-                        t('stonks_summary'),
-                        t('stonks_about'),
-                    ]}
+                    tabs={tabsConfig}
                     shouldAnimate={true}
                     topTabsText="text-[16px]"
                     initial={0}
