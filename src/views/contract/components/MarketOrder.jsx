@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import Order from '@/views/contract/components/Order'
 import { setContractMarketOrderInfo } from '@/store/slices/contractslices.js'
 import { useDispatch, useSelector } from 'react-redux'
@@ -11,20 +11,24 @@ export default function MarketOrder({
 }) {
     const contractMarketOrderInfo = useSelector((state) => state.contract.contractMarketOrderInfo)
     const currentContract = useSelector((state) => state.contract.currentContract)
-    const [marketOrderInfo, setMarketOrderInfo] = useState({
-        price: contractMarketOrderInfo?.price || currentContract?.price || '',
-        number: contractMarketOrderInfo?.number || '',
-        leverage: contractMarketOrderInfo?.leverage || '',
-    })
+
     const dispatch = useDispatch()
 
-    const handleChangeOrderInputInfo = (userInputInfo) => {
-        setMarketOrderInfo(userInputInfo)
-    }
+    const marketOrderData = useMemo(
+        () => ({
+            price: currentContract?.price || '',
+            number: contractMarketOrderInfo?.number || '',
+            leverage: contractMarketOrderInfo?.leverage || '',
+        }),
+        [currentContract?.price],
+    )
 
-    useEffect(() => {
-        dispatch(setContractMarketOrderInfo(marketOrderInfo))
-    }, [marketOrderInfo])
+    const handleChangeOrderInputInfo = useCallback(
+        (userInputInfo) => {
+            dispatch(setContractMarketOrderInfo(userInputInfo))
+        },
+        [dispatch],
+    )
 
     return (
         <>
@@ -35,7 +39,7 @@ export default function MarketOrder({
                 closeThePositionSellRef={closeThePositionSellRef}
                 adjustMarginRef={adjustMarginRef}
                 orderType="market"
-                orderInputInfo={marketOrderInfo}
+                orderInputInfo={marketOrderData}
                 changeOrderInputInfo={handleChangeOrderInputInfo}
             />
         </>

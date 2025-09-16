@@ -1,4 +1,4 @@
-import React, { useState, useEffect, use } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Order from '@/views/contract/components/Order'
 import { setContractLimitOrderInfo } from '@/store/slices/contractslices.js'
 import { useDispatch, useSelector } from 'react-redux'
@@ -11,21 +11,27 @@ export default function LimitOrder({
 }) {
     const contractLimitOrderInfo = useSelector((state) => state.contract.contractLimitOrderInfo)
     const currentContract = useSelector((state) => state.contract.currentContract)
-    const [limitOrderInfo, setLimitOrderInfo] = useState({
-        price: contractLimitOrderInfo?.price || currentContract?.price || '',
-        number: contractLimitOrderInfo?.number || '',
-        leverage: contractLimitOrderInfo?.leverage || '',
-    })
-
     const dispatch = useDispatch()
 
-    const handleChangeOrderInputInfo = (userInputInfo) => {
-        setLimitOrderInfo(userInputInfo)
-    }
+    const handleChangeOrderInputInfo = useCallback(
+        (userInputInfo) => {
+            dispatch(setContractLimitOrderInfo(userInputInfo))
+        },
+        [dispatch],
+    )
 
+    // 初始化数据
     useEffect(() => {
-        dispatch(setContractLimitOrderInfo(limitOrderInfo))
-    }, [limitOrderInfo])
+        if (!contractLimitOrderInfo?.price && currentContract?.price) {
+            dispatch(
+                setContractLimitOrderInfo({
+                    price: currentContract?.price,
+                    number: '',
+                    leverage: '',
+                }),
+            )
+        }
+    }, [currentContract?.price, contractLimitOrderInfo?.price, dispatch])
 
     return (
         <>
@@ -36,7 +42,7 @@ export default function LimitOrder({
                 closeThePositionSellRef={closeThePositionSellRef}
                 adjustMarginRef={adjustMarginRef}
                 orderType="limit"
-                orderInputInfo={limitOrderInfo}
+                orderInputInfo={contractLimitOrderInfo || {}}
                 changeOrderInputInfo={handleChangeOrderInputInfo}
             />
         </>
