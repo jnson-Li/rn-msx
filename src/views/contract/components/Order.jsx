@@ -1,18 +1,12 @@
 import { View, Text, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import DropdownSelector from '@/components/DropdownSelector'
-import MyPosition from '@/views/contract/components/MyPosition'
-import CurrentCommission from '@/views/contract/components/CurrentCommission'
-import HistoryTrade from '@/views/contract/components/HistoryTrade'
-import ContractMoneyRate from '@/views/contract/components/ContractMoneyRate'
-import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, shallowEqual } from 'react-redux'
 import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
@@ -20,186 +14,296 @@ import { calculateActualMargin } from '@/views/contract/utils'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 
-export default function Order({
-    stopProfitRef,
-    closeThePositionRef,
+const selectContractData = (state) => ({
+    symbol: state.contract.currentContract?.symbol,
+    price: state.contract.currentContract?.price,
+    holdMarginRate: state.contract.currentContract?.holdMarginRate,
+    leverage: state.contract.contractUserConfig?.leverage,
+    marginMode: state.contract.contractUserConfig?.marginMode,
+})
+
+const selectBalance = (state) => state.contract.contractPublicInfo?.balance
+
+// 计算强平价  避免每次渲染重建
+const calculateLiquidationPricesHelper = (
+    price,
+    totalAmount,
+    holdMarginRate,
+    balance,
+    marginMode,
+    leverage,
+) => {
+    if (!price || !totalAmount || !holdMarginRate) {
+        return { longPrice: '', shortPrice: '' }
+    }
+
+    const openPrice = parseFloat(price)
+    const openValue = parseFloat(totalAmount)
+    const holdMarginRateValue = parseFloat(holdMarginRate)
+    const maintainMargin = openValue * holdMarginRateValue
+
+    let totalMargin = 0
+    if (marginMode === 1) {
+        totalMargin = balance ? parseFloat(balance) : 0
+    } else {
+        const margin = calculateActualMargin(
+            Number(totalAmount),
+            Number(leverage) || 1,
+        )?.actualMargin
+        totalMargin = margin ? margin : 0
+    }
+
+    let longLiquidationPrice = openPrice * (1 - (totalMargin - maintainMargin) / openValue)
+    let shortLiquidationPrice = openPrice * (1 + (totalMargin - maintainMargin) / openValue)
+
+    if (
+        isNaN(longLiquidationPrice) ||
+        !isFinite(longLiquidationPrice) ||
+        longLiquidationPrice <= 0
+    ) {
+        longLiquidationPrice = 0
+    }
+    if (
+        isNaN(shortLiquidationPrice) ||
+        !isFinite(shortLiquidationPrice) ||
+        shortLiquidationPrice <= 0
+    ) {
+        shortLiquidationPrice = 0
+    }
+
+    return {
+        longPrice: String(longLiquidationPrice),
+        shortPrice: String(shortLiquidationPrice),
+    }
+}
+// 用户输入状态
+const useOrderInput = (initialValue = {}) => {
+    const [userInputInfo, setUserInputInfo] = useState(initialValue)
+
+    const updateField = useCallback((field, value) => {
+        setUserInputInfo((prev) => ({
+            ...prev,
+            [field]: value,
+        }))
+    }, [])
+
+    const updateMultipleFields = useCallback((updates) => {
+        setUserInputInfo((prev) => ({
+            ...prev,
+            ...updates,
+        }))
+    }, [])
+
+    return [userInputInfo, updateField, updateMultipleFields, setUserInputInfo]
+}
+// 余额组件
+const BalanceDisplay = React.memo(({ balance }) => (
+    <VStack className="flex-row items-center">
+        <Icon size={12} color="--color-text" icon="&#xe653;" />
+        <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">{balance} USD</Text>
+    </VStack>
+))
+// 价格输入组件 - 抽离出来避免重渲染
+const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPrice, t }) => (
+    <>
+        <Text className="text-[--color-text-primary] text-[14px] font-[500]">
+            {t('investment_price')} (USD)
+        </Text>
+        {orderType === 'limit' && (
+            <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
+                <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
+                    <Input
+                        variant="outline"
+                        isDisabled={false}
+                        isInvalid={false}
+                        isReadOnly={false}
+                        className="w-full border-0 h-[25px] ml-[-10px] flex-1"
+                    >
+                        <InputField
+                            placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
+                            keyboardType="numeric"
+                            maxLength={11}
+                            value={price}
+                            placeholderTextColor="#afafaf"
+                            onChangeText={onPriceChange}
+                            className="text-[--color-text]"
+                        />
+                    </Input>
+                </View>
+                <TouchableOpacity onPress={onSetLatestPrice}>
+                    <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
+                        <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
+                            {t('chart_tooltip_triggerprice_lastprice')}
+                        </Text>
+                    </View>
+                </TouchableOpacity>
+            </VStack>
+        )}
+        {orderType === 'market' && (
+            <View
+                key="market-order"
+                className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
+            >
+                <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                    {t('swaptrade_modal_dialog_option_market')}
+                </Text>
+            </View>
+        )}
+    </>
+))
+// 交易信息组件
+const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }) => (
+    <View className="py-4">
+        <SettingRow
+            leftContent={{
+                value: t('stonks_opening_prices'),
+                color: 'grey',
+                size: 'sm',
+            }}
+            rightContent={{
+                value: (openingPrice || '--') + ' USD',
+                size: 'sm',
+                weight: 'bold',
+            }}
+        />
+        <SettingRow
+            leftContent={{
+                value: t('stonks_liquidation_price'),
+                color: 'grey',
+                size: 'sm',
+            }}
+            rightContent={{
+                value: truncateDecimals(Number(liquidationPrice), 2) + ' USD',
+                size: 'sm',
+                weight: 'bold',
+            }}
+            className="py-3"
+        />
+        <SettingRow
+            leftContent={{
+                value: t('stonks_margin'),
+                color: 'grey',
+                size: 'sm',
+            }}
+            rightContent={{
+                value: marginValue + ' USD',
+                size: 'sm',
+                weight: 'bold',
+            }}
+        />
+    </View>
+))
+const Order = ({
     closeThePositionBuyRef,
     closeThePositionSellRef,
-    adjustMarginRef,
     orderType = 'limit',
     orderInputInfo,
     changeOrderInputInfo,
-}) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
-    const marginMode = useSelector((state) => state.contract.contractUserConfig?.marginMode)
-    const [options, setOptions] = useState([
-        { key: 'amount', label: 'USDT' },
-        { key: 'number', label: currentContract?.symbol },
-    ])
+}) => {
+    const contractData = useSelector(selectContractData, shallowEqual)
+    const balance = useSelector(selectBalance)
+
+    const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
+
+    // 使用 useMemo 优化 options 计算
+    const options = useMemo(
+        () => [
+            { key: 'amount', label: 'USDT' },
+            { key: 'number', label: symbol || '' },
+        ],
+        [symbol],
+    )
 
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const toast = useToast()
-    // 切换币种
-    const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
-    const [walletBalance, setWalletBalance] = useState(contractPublicInfo?.balance || 0) // 钱包余额
-    const [userInputInfo, setUserInputInfo] = useState(orderInputInfo || {})
 
+    // 使用自定义Hook管理输入状态
+    const [userInputInfo, updateInputField, updateMultipleInputFields] = useOrderInput(
+        orderInputInfo || {},
+    )
+
+    const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
     const [scroolValue, setScroolValue] = useState(0)
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
 
-    const inputValue = useRef(null)
-    //杠杆倍数
-    const handleLeargeChange = (number) => {
-        setUserInputInfo({
-            ...userInputInfo,
-            number: number, //
-        })
-    }
+    const handleLeargeChange = useCallback(
+        (number) => {
+            updateInputField('number', number)
+        },
+        [updateInputField],
+    )
 
-    useEffect(() => {
-        const newOptions = [
-            { key: 'amount', label: 'USDT' },
-            { key: 'number', label: currentContract?.symbol },
-        ]
-        setOptions(newOptions)
-        setCurrencyTypeSelect(newOptions[0])
-        setWalletBalance(contractPublicInfo?.balance || 0)
-    }, [currentContract?.symbol, contractPublicInfo?.balance])
+    const handlePriceChange = useCallback(
+        (text) => {
+            updateInputField('price', formatDecimalInput(text, 2))
+        },
+        [updateInputField],
+    )
 
-    useEffect(() => {
-        changeOrderInputInfo(userInputInfo)
-    }, [userInputInfo])
+    // 设置最新价格
+    const setLatestPrice = useCallback(() => {
+        updateInputField('price', formatDecimalInput(price || '0', 2))
+    }, [price, updateInputField])
 
-    useEffect(() => {
-        dispatch(setContractOrderType(orderType))
-    }, [orderType])
+    // 缓存强平价格计算
+    const liquidationPrices = useMemo(() => {
+        return calculateLiquidationPricesHelper(
+            price,
+            totalAmount,
+            holdMarginRate,
+            balance,
+            marginMode,
+            leverage,
+        )
+    }, [price, totalAmount, holdMarginRate, balance, marginMode, leverage])
 
-    useEffect(() => {
-        if (!currentContract?.price) return
-        if (orderType === 'limit') {
-            // 限价单 价格不跟随最新价格变化
-            setUserInputInfo({
-                ...userInputInfo,
-                price: formatDecimalInput(userInputInfo?.price, 2),
-            })
-        }else{
-            // 市价单 价格跟随最新价格变化
-            setUserInputInfo({
-                    ...userInputInfo,
-                    price: formatDecimalInput(currentContract?.price, 2),
-            })
-        }
-     
-    }, [currentContract?.price,orderType])
-
-    const calculateLiquidationPrices = () => {
-        if (!currentContract.price || !totalAmount || !currentContract?.holdMarginRate) {
-            return { longPrice: '', shortPrice: '' }
-        }
-        const openPrice = parseFloat(currentContract.price)
-        const openValue = parseFloat(totalAmount)
-        const holdMarginRate = parseFloat(currentContract?.holdMarginRate)
-        // 维持保证金 = 开仓价值 * 维持保证金率
-        const maintainMargin = openValue * holdMarginRate
-
-        // 区分全仓/逐仓
-        let totalMargin = 0
-        if (marginMode === 1) {
-            // 全仓，取账户余额
-            totalMargin = contractPublicInfo?.balance ? parseFloat(contractPublicInfo?.balance) : 0
-        } else {
-            // 逐仓，取用户输入的保证金（和杠杆相关，和下方保证金算法一致）
-            const margin = calculateActualMargin(
-                Number(totalAmount),
-                Number(leverage) || 1,
-            )?.actualMargin
-            totalMargin = margin ? margin : 0
-        }
-
-        // 多仓强平价
-        let longLiquidationPrice = openPrice * (1 - (totalMargin - maintainMargin) / openValue)
-        // 空仓强平价
-        let shortLiquidationPrice = openPrice * (1 + (totalMargin - maintainMargin) / openValue)
-
-        // 校验
-        if (
-            isNaN(longLiquidationPrice) ||
-            !isFinite(longLiquidationPrice) ||
-            longLiquidationPrice <= 0
-        ) {
-            longLiquidationPrice = 0
-        }
-        if (
-            isNaN(shortLiquidationPrice) ||
-            !isFinite(shortLiquidationPrice) ||
-            shortLiquidationPrice <= 0
-        ) {
-            shortLiquidationPrice = 0
-        }
-
-        return {
-            longPrice: String(longLiquidationPrice),
-            shortPrice: String(shortLiquidationPrice),
-        }
-    }
-
-    useEffect(() => {
-        const { longPrice, shortPrice } = calculateLiquidationPrices()
-        setUserInputInfo((prev) => {
-            return {
-                ...prev,
-                longPrice,
-                shortPrice,
-            }
-        })
-    }, [currentContract, contractPublicInfo?.balance, totalAmount, leverage, marginMode])
-
-    const calculateBuyMode = (mode = 'auto', value, isScroolValueChange) => {
-        let newTotalAmount, caculateNumber
-        const isAmountMode = currencyTypeSelect.key === 'amount'
-        if (mode === 'auto') {
+    const calculateBuyMode = useMemo(() => {
+        return (mode = 'auto', value, isScroolValueChange) => {
+            let newTotalAmount, caculateNumber
+            const isAmountMode = currencyTypeSelect.key === 'amount'
             // 自动计算 判断当前是用户输入还是滑动
-            newTotalAmount = isScroolValueChange
-                ? truncateDecimals(walletBalance * (scroolValue / 100) * leverage, 2)
-                : truncateDecimals(totalAmount, 2)
-            caculateNumber = truncateDecimals(newTotalAmount / currentContract?.price, 9)
-            setTotalAmount(truncateDecimals(newTotalAmount, 2))
-        } else {
-            // 切换币种 手动输入的时候计算
-            newTotalAmount = value
-            caculateNumber = value
-            isAmountMode
-                ? setTotalAmount(truncateDecimals(newTotalAmount, 2))
-                : setTotalAmount(truncateDecimals(newTotalAmount * currentContract?.price, 2))
+            if (mode === 'auto') {
+                newTotalAmount = isScroolValueChange
+                    ? truncateDecimals(balance * (scroolValue / 100) * leverage, 2)
+                    : truncateDecimals(totalAmount, 2)
+                caculateNumber = truncateDecimals(newTotalAmount / (price || 1), 9)
+                setTotalAmount(truncateDecimals(newTotalAmount, 2))
+            } else {
+                // 切换币种 手动输入的时候计算
+                newTotalAmount = value
+                caculateNumber = value
+                isAmountMode
+                    ? setTotalAmount(truncateDecimals(newTotalAmount, 2))
+                    : setTotalAmount(truncateDecimals(newTotalAmount * (price || 1), 2))
+            }
+
+            setUserSelectMode(isAmountMode ? 'amount' : 'number')
+            handleLeargeChange(isAmountMode ? newTotalAmount : caculateNumber)
         }
+    }, [
+        currencyTypeSelect.key,
+        balance,
+        scroolValue,
+        leverage,
+        totalAmount,
+        price,
+        handleLeargeChange,
+    ])
 
-        setUserSelectMode(isAmountMode ? 'amount' : 'number')
-        handleLeargeChange(isAmountMode ? newTotalAmount : caculateNumber)
-    }
-
-    useEffect(() => {
-        calculateBuyMode('auto', 0, false)
-    }, [leverage, walletBalance, currencyTypeSelect?.key])
-
-    useEffect(() => {
-        calculateBuyMode('auto', 0, true)
-    }, [scroolValue])
-
-    const verifyFunc = () => {
-        const price = Number(userInputInfo?.price)
+    // 其他缓存函数
+    const verifyFunc = useCallback(() => {
+        const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
-        if (!price || price <= 0) {
+
+        if (!priceValue || priceValue <= 0) {
             if (orderType === 'limit') {
                 toast.show({
                     message: '请输入有效合约价格',
                     type: 'warning',
                     position: 'top',
                     offset: -80,
-                    // theme: 'dark',
                 })
                 return false
             }
@@ -211,86 +315,115 @@ export default function Order({
                 type: 'warning',
                 position: 'top',
                 offset: -80,
-                // theme: 'dark',
             })
             return false
         }
         return true
-    }
+    }, [userInputInfo?.price, userInputInfo?.number, orderType, toast])
 
-    const validatePayment = (mode) => {
-        if (mode === 'amount') {
-            return (
-                calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
-                    .originalBalance > Number(walletBalance)
-            )
-        }
-        if (mode === 'number') {
-            return (
-                (Number(userInputInfo.number) * Number(userInputInfo.price)) / Number(leverage) >
-                Number(walletBalance)
-            )
-        }
-    }
-    // console.log('leverage>>>>>>>>>>>', leverage)
+    const validatePayment = useCallback(
+        (mode) => {
+            if (mode === 'amount') {
+                return (
+                    calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
+                        .originalBalance > Number(balance)
+                )
+            }
+            if (mode === 'number') {
+                return (
+                    (Number(userInputInfo.number) * Number(userInputInfo.price)) /
+                        Number(leverage) >
+                    Number(balance)
+                )
+            }
+        },
+        [userInputInfo.number, userInputInfo.price, leverage, balance],
+    )
+
+    const handleBuyClick = useCallback(() => {
+        verifyFunc() && closeThePositionBuyRef.current?.open(userSelectMode, totalAmount)
+    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount])
+
+    const handleSellClick = useCallback(() => {
+        verifyFunc() && closeThePositionSellRef.current?.open(userSelectMode, totalAmount, 1)
+    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount])
+
+    //用户手动输入金额或数量
+    const handleInputChange = useCallback(
+        (text) => {
+            const num = formatDecimalInput(text, 9)
+
+            calculateBuyMode('manual', num, false)
+        },
+        [calculateBuyMode],
+    )
+
+    const handleCurrencySelect = useCallback((option) => {
+        setCurrencyTypeSelect(option)
+    }, [])
+
+    // 缓存计算结果
+    const marginValue = useMemo(() => {
+        return userInputInfo?.number
+            ? truncateDecimals(
+                  calculateActualMargin(Number(totalAmount || 0), Number(leverage || 1))
+                      .actualMargin,
+                  2,
+              )
+            : '--'
+    }, [userInputInfo?.number, totalAmount, leverage])
+
+    // 优化后的 useEffect
+    useEffect(() => {
+        setCurrencyTypeSelect(options[0])
+    }, [options])
+
+    //回传父组件
+    useEffect(() => {
+        changeOrderInputInfo?.(userInputInfo)
+    }, [userInputInfo, changeOrderInputInfo])
+
+    useEffect(() => {
+        dispatch(setContractOrderType(orderType))
+    }, [dispatch, orderType])
+
+    // 不在进行处理  交由父组件来处理
+    // useEffect(() => {
+    //     if (!price) return
+
+    //     if (orderType === 'limit') {
+    //         updateInputField('price', formatDecimalInput(userInputInfo?.price, 2))
+    //     } else {
+    //         updateInputField('price', formatDecimalInput(price, 2))
+    //     }
+    // }, [price, orderType, updateInputField, userInputInfo?.price])
+
+    useEffect(() => {
+        updateMultipleInputFields({
+            longPrice: liquidationPrices.longPrice,
+            shortPrice: liquidationPrices.shortPrice,
+        })
+    }, [liquidationPrices, updateMultipleInputFields])
+
+    // 杠杆 余额 币种变化时 - 进行计算
+    useEffect(() => {
+        calculateBuyMode('auto', 0, false)
+    }, [leverage, balance, currencyTypeSelect?.key])
+
+    //滑动滑块进行计算 - 进行计算
+    useEffect(() => {
+        calculateBuyMode('auto', 0, true)
+    }, [scroolValue])
+
     return (
         <>
-            <Text className="text-[--color-text-primary] text-[14px] font-[500]">
-                {t('investment_price')} (USD)
-            </Text>
-            {orderType === 'limit' && (
-                <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
-                    <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
-                        <Input
-                            variant="outline"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            className="w-full border-0 h-[25px] ml-[-10px] flex-1"
-                        >
-                            <InputField
-                                placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
-                                keyboardType="numeric"
-                                maxLength={11}
-                                value={userInputInfo.price}
-                                placeholderTextColor="#afafaf"
-                                onChangeText={(text) => {
-                                    setUserInputInfo({
-                                        ...userInputInfo,
-                                        price: formatDecimalInput(text, 2),
-                                    })
-                                }}
-                                className="text-[--color-text]"
-                            />
-                        </Input>
-                    </View>
-                    <TouchableOpacity
-                        onPress={() => {
-                            // console.log('最新价格a', currentContract?.price)
-                            setUserInputInfo({
-                                ...userInputInfo,
-                                price: formatDecimalInput(currentContract?.price || '0', 2),
-                            })
-                        }}
-                    >
-                        <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
-                            <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                                {t('chart_tooltip_triggerprice_lastprice')}
-                            </Text>
-                        </View>
-                    </TouchableOpacity>
-                </VStack>
-            )}
-            {orderType === 'market' && (
-                <View
-                    key="market-order"
-                    className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
-                >
-                    <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
-                        {t('swaptrade_modal_dialog_option_market')}
-                    </Text>
-                </View>
-            )}
+            <PriceInput
+                orderType={orderType}
+                price={userInputInfo.price}
+                onPriceChange={handlePriceChange}
+                onSetLatestPrice={setLatestPrice}
+                t={t}
+            />
 
             <HStack className="justify-between pt-5 pb-3">
                 <Text className="text-[--color-text-subtle] text-[12px]">
@@ -299,13 +432,9 @@ export default function Order({
                         : t('swaptrade_input_placeholder_label_amount')}{' '}
                     {`(${currencyTypeSelect?.label})`}
                 </Text>
-                <VStack className="flex-row items-center">
-                    <Icon size={12} color="--color-text" icon="&#xe653;" />
-                    <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
-                        {walletBalance} USD
-                    </Text>
-                </VStack>
+                <BalanceDisplay balance={balance} />
             </HStack>
+
             <VStack>
                 <View className="bg-[--color-background-primary100] flex-col  py-[12px] px-[16px] rounded-[6]">
                     <View className="flex-row items-center justify-between ">
@@ -319,14 +448,9 @@ export default function Order({
                             <InputField
                                 placeholder={t('swaptrade_input_placeholder_label_amount')}
                                 keyboardType="numeric"
-                                // maxLength={11}
                                 value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
-                                onChangeText={(text) => {
-                                    const num = formatDecimalInput(text, 9)
-                                    inputValue.current = num
-                                    calculateBuyMode('manual', num, false)
-                                }}
+                                onChangeText={handleInputChange}
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
                         </Input>
@@ -354,9 +478,7 @@ export default function Order({
                             }}
                             options={options}
                             defaultSelectedKey={currencyTypeSelect?.key}
-                            onSelect={(opction) => {
-                                setCurrencyTypeSelect(opction)
-                            }}
+                            onSelect={handleCurrencySelect}
                         />
                     </View>
                     <Text
@@ -367,6 +489,7 @@ export default function Order({
                     </Text>
                 </View>
             </VStack>
+
             <View className="w-full px-4 pt-2">
                 <StepSelector
                     steps={[0, 25, 50, 75, 100]}
@@ -375,35 +498,8 @@ export default function Order({
                     customSymbol="%"
                 />
             </View>
-            {/**** 是否到交易时间 1751423677919  targetTime */}
+
             <View className="py-3">
-                {/* {userInputInfo?.number > walletBalance && (
-                    <View className="mb-3">
-                        <VStack className="flex-row mb-3 pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]  gap-[8px]">
-                            <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
-                                <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
-                                    !
-                                </Text>
-                            </View>
-                            <Text className="text-[--color-text-weak] leading-[16px] text-[14px] font-[500]">
-                                你没有足够多的{currencyTypeSelect.label}
-                            </Text>
-                        </VStack>
-                        <Button
-                            title={`${currencyTypeSelect.label}余额不足`}
-                            type="disable"
-                            isRounded
-                            fontColor="--color-text-subtle-weak"
-                            isDisabled
-                        ></Button>
-                    </View>
-                )} */}
-                {/* 钱包余额大于0 且大于用户输入的数量 */}
-                {/* {walletBalance > 0 && walletBalance >= userInputInfo?.number && (
-                    <>
-                        
-                    </>
-                )} */}
                 <Button
                     title={
                         validatePayment(currencyTypeSelect.key)
@@ -414,62 +510,16 @@ export default function Order({
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
                     fontColor="--color-text-white"
-                    onPress={() => {
-                        verifyFunc() &&
-                            closeThePositionBuyRef.current?.open(userSelectMode, totalAmount)
-                    }}
-                ></Button>
+                    onPress={handleBuyClick}
+                />
 
-                <View className="py-4">
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_opening_prices'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: (userInputInfo?.price ? userInputInfo?.price : '--') + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        // className="py-1"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_liquidation_price'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: truncateDecimals(Number(userInputInfo?.longPrice), 2) + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-3"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_margin'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value:
-                                (userInputInfo?.number
-                                    ? truncateDecimals(
-                                          calculateActualMargin(
-                                              Number(totalAmount || 0),
-                                              Number(leverage || 1),
-                                          ).actualMargin,
-                                          2,
-                                      )
-                                    : '--') + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        // className="py-2"
-                    />
-                </View>
+                <TradeInfo
+                    openingPrice={userInputInfo?.price}
+                    liquidationPrice={userInputInfo?.longPrice}
+                    marginValue={marginValue}
+                    t={t}
+                />
+
                 <Button
                     title={
                         validatePayment(currencyTypeSelect.key)
@@ -480,61 +530,16 @@ export default function Order({
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
                     fontColor="--color-text-white"
-                    onPress={() => {
-                        verifyFunc() &&
-                            closeThePositionSellRef.current?.open(userSelectMode, totalAmount, 1)
-                    }}
-                ></Button>
-                <View className="py-4">
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_opening_prices'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: (userInputInfo?.price ? userInputInfo?.price : '--') + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        // className="py-1"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_liquidation_price'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: truncateDecimals(Number(userInputInfo?.shortPrice), 2) + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-3"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_margin'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value:
-                                (userInputInfo?.number
-                                    ? truncateDecimals(
-                                          calculateActualMargin(
-                                              Number(totalAmount || 0),
-                                              Number(leverage || 1),
-                                          ).actualMargin,
-                                          2,
-                                      )
-                                    : '--') + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        // className="py-2"
-                    />
-                </View>
+                    onPress={handleSellClick}
+                />
+
+                <TradeInfo
+                    openingPrice={userInputInfo?.price}
+                    liquidationPrice={userInputInfo?.shortPrice}
+                    marginValue={marginValue}
+                    t={t}
+                />
+
                 <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
                     {t('stonks_current_market_conditions')}
                 </Text>
@@ -542,3 +547,5 @@ export default function Order({
         </>
     )
 }
+
+export default React.memo(Order)

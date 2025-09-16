@@ -35,30 +35,33 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         position: 'top',
                         offset: -80,
                     })
+                    dispatch(
+                        setContractUserConfig((prev) => {
+                            return {
+                                ...prev,
+                                marginMode: activeMarginMode,
+                            }
+                        }),
+                    )
+                } else {
+                    // 保证金切换失败 改回状态
+                    setActiveMarginMode(contractUserConfig?.marginMode)
+                    if (res.extra.code === 8010) {
+                        toast.show({
+                            message: '当前合约存在持仓,不支持调正保证金模式',
+                            type: 'error',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    }
                 }
-                dispatch(
-                    setContractUserConfig((prev) => {
-                        return {
-                            ...prev,
-                            marginMode: activeMarginMode,
-                        }
-                    }),
-                )
             })
             .catch((error) => {
-                // 保证金切换失败 改回状态
-                setActiveMarginMode(contractUserConfig?.marginMode)
-                console.log('error', error)
-
-                if (error.code === 8010) {
-                    toast.show({
-                        message: '当前合约存在持仓,不支持调正保证金模式',
-                        type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
-                    })
-                }
+                console.log(
+                    'ContractSwitchMarginDialog/updateStockContractUserMargin>>>>>>error',
+                    error,
+                )
             })
         ref.current?.close()
     }

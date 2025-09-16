@@ -9,13 +9,7 @@ const CHART_HEIGHT = height * 0.55 // 固定图表高度为屏幕高度的55%
 const TradingViewWebView = React.memo((props) => {
     const { detail, interval, theme, onChangeInterval, wsData } = props
 
-    const uri = useMemo(
-        () =>
-            Platform.OS === 'android'
-                ? { uri: 'file:///android_asset/tradingview/tv_index.html' }
-                : { uri: 'tradingview/tv_index.html' },
-        [],
-    )
+    const uri = useMemo(() => process.env.EXPO_PUBLIC_TRADINGVIEW_URI, [])
 
     const webViewRef = useRef(null)
     const webViewInjectorRef = useRef(null)
@@ -187,7 +181,7 @@ const TradingViewWebView = React.memo((props) => {
             <WebView
                 ref={webViewRef}
                 source={{
-                    uri: 'http://192.168.31.101:5500/assets/tradingview/tv_index.html',
+                    uri: uri,
                 }}
                 javaScriptEnabled={true}
                 domStorageEnabled={true}
