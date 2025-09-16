@@ -319,7 +319,9 @@ const FavoriteList = ({ categoryPosition }) => {
                                     <Spinner size="small" color="#afafaf" />
                                 ) : stonkFavoriteList.length < totalRef.current ? (
                                     <TouchableOpacity onPress={loadMoreThrottled}>
-                                        <Text className="text-[--color-text-subtle]">查看更多</Text>
+                                        <Text className="text-[--color-text-subtle]">
+                                            {t('commonall_text_btn_view_more')}
+                                        </Text>
                                     </TouchableOpacity>
                                 ) : (
                                     <Text className="text-[--color-text-subtle]">
@@ -335,8 +337,8 @@ const FavoriteList = ({ categoryPosition }) => {
                                 <Image
                                     source={theme == 'light' ? frameLightPic : frameDarkPic}
                                     style={{
-                                        width: 200,
-                                        height: 200,
+                                        width: 150,
+                                        height: 150,
                                     }}
                                     contentFit="contain"
                                 />

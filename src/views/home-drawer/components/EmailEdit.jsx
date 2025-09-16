@@ -201,7 +201,9 @@ const EmailEdit = () => {
     return (
         <View className="flex-1 p-4">
             <VStack className="w-full">
-                <Text className="text-[--color-text]">新邮箱</Text>
+                <Text className="text-[--color-text]">
+                    {t('change_email_step2_new_email_label')}
+                </Text>
                 <Input
                     className={`rounded-xl h-14 bg-[--color-background-primary50] mt-3 ${isFocus ? '' : 'border-0'} `}
                     variant="outline"
@@ -219,17 +221,17 @@ const EmailEdit = () => {
                                 ? jsTheme.dark.colorTextSubtle
                                 : jsTheme.light.colorTextSubtle
                         }
-                        placeholder={'请输入新邮箱地址'}
+                        placeholder={t('input_new_email_address')}
                         value={newEmail}
                         onChangeText={(text) => setNewEmail(text)}
                     />
                 </Input>
                 {emailError && (
                     <Text className="text-[--color-text-error] text-[12px] mt-2 ">
-                        邮箱格式不正确
+                        {t('bind_email_validation_format')}
                     </Text>
                 )}
-                <Text className="text-[--color-text] mt-10">验证新邮箱</Text>
+                <Text className="text-[--color-text] mt-10">{t('verification_new_email')}</Text>
                 <HStack className="items-center gap-6">
                     <Input
                         className={`flex-1 h-14 rounded-xl mt-3 bg-[--color-background-primary50] ${isFocusCode ? '' : 'border-0'} `}
@@ -249,7 +251,7 @@ const EmailEdit = () => {
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={'请输入新邮箱验证码'}
+                            placeholder={t('input_new_email_code')}
                             value={newCode}
                             onChangeText={(text) => setNewCode(text)}
                         />
@@ -269,15 +271,15 @@ const EmailEdit = () => {
                                         className={`${newCountdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                     >
                                         {newCountdown > 0
-                                            ? `重新发送(${newCountdown}S)`
-                                            : '发送验证码'}
+                                            ? `${t('bind_email_resend_code')}(${newCountdown}S)`
+                                            : t('bind_email_send_code')}
                                     </ButtonText>
                                 )}
                             </Button>
                         </InputSlot>
                     </Input>
                 </HStack>
-                <Text className="text-[--color-text] mt-10">验证原邮箱</Text>
+                <Text className="text-[--color-text] mt-10">{t('verification_old_email')}</Text>
                 <HStack className="items-center gap-6">
                     <Input
                         className={`flex-1 rounded-xl h-14 mt-3 bg-[--color-background-primary50] ${isOldFocusCode ? '' : 'border-0'} `}
@@ -297,7 +299,7 @@ const EmailEdit = () => {
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={'请输入原邮箱验证码'}
+                            placeholder={t('input_new_email_code')}
                             value={oldCode}
                             onChangeText={(text) => setOldCode(text)}
                         />
@@ -316,8 +318,8 @@ const EmailEdit = () => {
                                         className={`${oldCountdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                     >
                                         {oldCountdown > 0
-                                            ? `重新发送(${oldCountdown}S)`
-                                            : '发送验证码'}
+                                            ? `${t('bind_email_resend_code')}(${oldCountdown}S)`
+                                            : t('bind_email_send_code')}
                                     </ButtonText>
                                 )}
                             </Button>
@@ -333,7 +335,9 @@ const EmailEdit = () => {
                 >
                     {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
-                    <ButtonText className="text-[--color-text-high] text-lg">确定</ButtonText>
+                    <ButtonText className="text-[--color-text-high] text-lg">
+                        {t('ok_component_okline_common_confirm')}
+                    </ButtonText>
                 </Button>
             </VStack>
         </View>

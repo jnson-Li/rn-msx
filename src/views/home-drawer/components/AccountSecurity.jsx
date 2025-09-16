@@ -43,15 +43,15 @@ const AccountSecurity = () => {
         setShowModal(false)
         dispatch(setBiometricIdentification(true))
     }
-    console.log('[ userInfo ] >', userInfo)
-    const onSwitchChange = (isOpen) => {
-        console.log('[ isOpen ] >', isOpen)
-        if (!isOpen) {
-            setShowModal(true)
-        } else {
-            dispatch(setBiometricIdentification(false))
-        }
-    }
+    // console.log('[ userInfo ] >', userInfo)
+    // const onSwitchChange = (isOpen) => {
+    //     console.log('[ isOpen ] >', isOpen)
+    //     if (!isOpen) {
+    //         setShowModal(true)
+    //     } else {
+    //         dispatch(setBiometricIdentification(false))
+    //     }
+    // }
     const logOut = async () => {
         await AsyncStorage.removeItem('token')
         dispatch(clearUser())
@@ -76,7 +76,9 @@ const AccountSecurity = () => {
                 >
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </TouchableOpacity> */}
-                <Text className="text-[--color-text] text-[20px] font-medium ">安全中心</Text>
+                <Text className="text-[--color-text] text-[20px] font-medium ">
+                    {t('security_center_title')}
+                </Text>
 
                 <VStack className="w-full mt-4 rounded-2xl  items-start  border-[--color-border-line] border p-4">
                     <HStack className="items-center h-10 gap-2">
@@ -87,7 +89,9 @@ const AccountSecurity = () => {
                                 <NotIcon />
                             </View>
                         )}
-                        <Text className="text-[--color-text]">身份验证器App</Text>
+                        <Text className="text-[--color-text]">
+                            {t('security_authenticator_app')}
+                        </Text>
                     </HStack>
                     <HStack className="items-center h-10 gap-2 ">
                         {isKyc ? (
@@ -97,11 +101,13 @@ const AccountSecurity = () => {
                                 <NotIcon />
                             </View>
                         )}
-                        <Text className="text-[--color-text]">KYC认证</Text>
+                        <Text className="text-[--color-text]">
+                            {t('security_kyc_verification')}
+                        </Text>
                     </HStack>
                 </VStack>
                 <Text className="text-[--color-text] text-[20px] font-medium mt-6">
-                    双重验证(2FA)
+                    {t('security_center_2fa_title')}
                 </Text>
 
                 <VStack className="w-full  rounded-2xl items-start mt-4 h-48 border-[--color-border-line] border">
@@ -109,10 +115,12 @@ const AccountSecurity = () => {
                         onPress={() => setEmailModal(true)}
                         className="items-center flex-row h-1/2 justify-between px-4  w-full border-[--color-border-line] border-b "
                     >
-                        <VStack className="items-start justify-center gap-2 ">
-                            <Text className="text-[--color-text] font-medium">邮箱验证</Text>
+                        <VStack className="items-start justify-center w-5/6 gap-2 ">
+                            <Text className="text-[--color-text] font-medium">
+                                {t('security_email_verification')}
+                            </Text>
                             <Text className="text-[--color-text-weak]">
-                                使用邮箱保护您的账户与交易
+                                {t('security_email_protection_desc')}
                             </Text>
                         </VStack>
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
@@ -122,9 +130,11 @@ const AccountSecurity = () => {
                         className="flex-row items-center justify-between w-full px-4 h-1/2"
                     >
                         <VStack className="items-start gap-2">
-                            <Text className="text-[--color-text] font-medium ">身份验证器App</Text>
+                            <Text className="text-[--color-text] font-medium ">
+                                {t('security_authenticator_app')}
+                            </Text>
                             <Text className="text-[--color-text-weak]">
-                                使用谷歌验证器保护您的账户和交易
+                                {t('security_authenticator_app')}
                             </Text>
                         </VStack>
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
@@ -142,12 +152,12 @@ const AccountSecurity = () => {
                     }}
                 >
                     <Text className="text-[--color-text-error] w-full text-center text-[12px]">
-                        退出登录
+                        {t('log_out')}
                     </Text>
                 </TouchableOpacity>
             </VStack>
             <BottomDrawer
-                title={'更换邮箱'}
+                title={t('change_email_address')}
                 isOpen={emailModal}
                 snapPoints={40}
                 close={() => {
@@ -155,7 +165,7 @@ const AccountSecurity = () => {
                 }}
             >
                 <HStack className="items-center justify-between gap-2">
-                    <Text className="text-[--color-text]">邮箱已绑定：</Text>
+                    <Text className="text-[--color-text]">{t('email_binding')}：</Text>
                     <Text className="text-[--color-text]">{obfuscateEmail(userInfo?.email)}</Text>
                 </HStack>
                 <Button
@@ -167,7 +177,7 @@ const AccountSecurity = () => {
                     }}
                 >
                     <ButtonText className="text-[--color-text-high] text-[14px]">
-                        更换邮箱
+                        {t('change_email_address')}
                     </ButtonText>
                 </Button>
             </BottomDrawer>
@@ -212,7 +222,7 @@ const AccountSecurity = () => {
                                 aonfirmActivation()
                             }}
                         >
-                            <ButtonText>确认</ButtonText>
+                            <ButtonText>{t('commonall_filter_btn_apply')}</ButtonText>
                         </Button>
                     </ModalFooter>
                 </ModalContent>

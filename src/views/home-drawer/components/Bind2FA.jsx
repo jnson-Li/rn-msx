@@ -216,10 +216,10 @@ const Bind2FA = () => {
                 <VStack className="flex-1 mt-4 ">
                     <Text className="text-[--color-text-subtle] text-[18px] font-bold">1/2</Text>
                     <Text className="text-[--color-text] text-[18px] font-bold mt-4">
-                        下载身份验证App
+                        {t('download_the_identity_verification_app')}
                     </Text>
                     <Text className="text-[--color-text-weak] mt-4">
-                        请下载 Google/Microsoft 验证器，或自行搜索添加
+                        {t('download_the_identity_verification_app_tip1')}
                     </Text>
                     <View className="items-center justify-center flex-1 ">
                         <Button
@@ -232,7 +232,7 @@ const Bind2FA = () => {
                             {codeLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                             <ButtonText className="text-[--color-text-high] text-lg">
-                                我已下载
+                                {t('download_the_identity_verification_app_confirm')}
                             </ButtonText>
                         </Button>
                     </View>
@@ -243,11 +243,11 @@ const Bind2FA = () => {
                     <VStack className="w-full">
                         <Text className="text-[--color-text-subtle] text-2xl font-bold">2/2</Text>
                         <Text className="text-[--color-text] text-[18px] font-medium mt-4">
-                            绑定身份验证 App
+                            {t('bind_the_identity_verification_app')}
                         </Text>
                         <Text className="text-[--color-text-weak] mt-4">
-                            使用身份验证 App
-                            扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。
+                            {t('bind_the_identity_verification_app_tip1')}
+                            {t('bind_the_identity_verification_app_tip2')}
                         </Text>
                     </VStack>
                     <HStack className="items-center justify-center w-full my-8 ">
@@ -282,7 +282,9 @@ const Bind2FA = () => {
                             onPress={() => copyToClipboard(secret?.secret)}
                             className="px-4 py-2  bg-[--color-background-primary100] rounded-full "
                         >
-                            <Text className="text-[--color-text]">复制</Text>
+                            <Text className="text-[--color-text]">
+                                {t('colisting_share_btn_copy_link')}
+                            </Text>
                         </TouchableOpacity>
                     </HStack>
                     <Button
@@ -295,7 +297,7 @@ const Bind2FA = () => {
                         {step2Loading && <ButtonSpinner color={'#d9d9d9'} />}
 
                         <ButtonText className="text-[--color-text-high] text-lg">
-                            我已绑定
+                            {t('bind_the_identity_verification_app_confirm')}
                         </ButtonText>
                     </Button>
                 </VStack>
@@ -306,9 +308,11 @@ const Bind2FA = () => {
                     <HStack className="items-center justify-center w-full ">
                         <SuccessIcon />
                     </HStack>
-                    <Text className="text-[--color-text] text-[18px] font-bold mt-4">绑定成功</Text>
+                    <Text className="text-[--color-text] text-[18px] font-bold mt-4">
+                        {t('bind_the_identity_verification_app_success')}
+                    </Text>
                     <Text className="text-[--color-text-weak] mt-4">
-                        身份验证 App 将保护您的账户和交易
+                        {t('bind_the_identity_verification_app_success_tip1')}
                     </Text>
                     <Button
                         className="w-full h-14 mt-40 rounded-full bg-[--color-text] items-center justify-center"
@@ -316,7 +320,9 @@ const Bind2FA = () => {
                             navigation.goBack()
                         }}
                     >
-                        <ButtonText className="text-[--color-text-high] text-lg">确定</ButtonText>
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {t('ok_component_okline_common_confirm')}
+                        </ButtonText>
                     </Button>
                 </VStack>
             )}
@@ -332,7 +338,7 @@ const Bind2FA = () => {
                 <ModalContent className="bg-[--bg-color] border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
-                            使用邮箱验证
+                            {t('change_email_step1_title')}
                         </Heading>
                         <ModalCloseButton>
                             <GUIcon
@@ -344,13 +350,14 @@ const Bind2FA = () => {
                     </ModalHeader>
                     <ModalBody>
                         <Text className="text-[--color-text-weak] text-[14px] ">
-                            {`请输入发送到邮箱 ${obfuscateEmail(userInfo?.email)} 的 6 位验证码`}
+                            {t('input_email_code1')} {obfuscateEmail(userInfo?.email)}
+                            {t('input_email_code1')}
                         </Text>
                         <VerificationCodeInput getCodeValue={getCodeValue} />
                         <HStack className="items-center justify-between">
                             {emailCodeError ? (
                                 <Text className="text-[--color-text-error] text-[12px]">
-                                    验证码错误
+                                    {t('verification_code_error')}
                                 </Text>
                             ) : (
                                 <View></View>
@@ -360,7 +367,7 @@ const Bind2FA = () => {
                                     <Text
                                         className={` text-[--color-text-weak] text-right text-[12px]`}
                                     >
-                                        重新发送(
+                                        {t('bind_email_resend_code')}(
                                     </Text>
                                     <Text className="w-6 text-[--color-text-weak] text-center text-[12px]">
                                         {newCountdown}
@@ -376,7 +383,7 @@ const Bind2FA = () => {
                                     }}
                                 >
                                     <Text className={`text-[--color-text] text-right text-[12px]`}>
-                                        重新发送
+                                        {t('bind_email_resend_code')}
                                     </Text>
                                 </TouchableOpacity>
                             )}
@@ -390,7 +397,7 @@ const Bind2FA = () => {
                             }}
                         >
                             <ButtonText className="text-[--color-text] text-[14px]">
-                                取消
+                                {t('colisting_general_btn_cancel')}
                             </ButtonText>
                         </Button>
                         <Button
@@ -404,7 +411,7 @@ const Bind2FA = () => {
                                 <ButtonSpinner color={'#d9d9d9'} />
                             ) : (
                                 <ButtonText className="text-[--color-text-high] text-[14px]">
-                                    确定
+                                    {t('ok_component_okline_common_confirm')}
                                 </ButtonText>
                             )}
                         </Button>
@@ -422,7 +429,7 @@ const Bind2FA = () => {
                 <ModalContent className="bg-[--bg-color] border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
-                            验证新的身份验证 App
+                            {t('verification_bind_the_identity')}
                         </Heading>
                         <ModalCloseButton>
                             <GUIcon
@@ -433,11 +440,13 @@ const Bind2FA = () => {
                         </ModalCloseButton>
                     </ModalHeader>
                     <ModalBody>
-                        <Text className="text-[--color-text]">请输入此 App 生成的 6 位验证码</Text>
+                        <Text className="text-[--color-text]">
+                            {t('input_verification_code_the_identity')}
+                        </Text>
                         <VerificationCodeInput getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
                             <Text className="text-[--color-text-error] mt-2 text-[12px]">
-                                验证码错误
+                                {t('verification_code_error')}
                             </Text>
                         )}
                     </ModalBody>
@@ -453,7 +462,7 @@ const Bind2FA = () => {
                                 <ButtonSpinner color={'#d9d9d9'} />
                             ) : (
                                 <ButtonText className="text-[--color-text-high] text-lg">
-                                    确定
+                                    {t('ok_component_okline_common_confirm')}
                                 </ButtonText>
                             )}
                         </Button>
