@@ -22,6 +22,7 @@ import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
 import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
 import RenderSummaryContent from './components/RenderSummaryContent'
 import { useWebSocket } from '@/hooks/useWebSocket'
+import TradingView from '@/views/tradingview'
 const wait = (timeout) => {
     return new Promise((resolve) => {
         setTimeout(resolve, timeout)
@@ -37,7 +38,6 @@ const Stonks100Details = ({ route }) => {
     const dispatch = useDispatch()
     const toast = useToast()
 
-    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
     const [currentUS, setCurrentUS] = useState({})
     const [refreshing, setRefreshing] = useState(false)
@@ -187,6 +187,11 @@ const Stonks100Details = ({ route }) => {
                 customProps: { detailInfo: currentUS },
             },
             {
+                title: t('commonall_resultpage_title_details'),
+                component: StonksKLineDetails,
+                customProps: { symbol: currentUS?.symbol },
+            },
+            {
                 title: t('stonks_my_token'),
                 component: CurrentHoldings,
             },
@@ -213,11 +218,6 @@ const Stonks100Details = ({ route }) => {
     ])
 
     const handleFollow = async () => {
-        if (!isAuthenticated) {
-            return showAlert(`${t('swaptrade_selecttoken_toast_connect_wallet')}`, {
-                type: 'error',
-            })
-        }
         if (isLoading) return
         setIsLoading(true)
         if (isFavorite && currentUS.symbol) {
@@ -351,6 +351,70 @@ const Stonks100Details = ({ route }) => {
                 </VStack>
             </HStack>
             <TabView tabs={routes} />
+        </View>
+    )
+}
+
+const StonksKLineDetails = ({ symbol }) => {
+    const isFocused = useIsFocused()
+    const [latestTradeInfo, setLatestTradeInfo] = useState({})
+    const { theme } = useSelector((state) => state.user)
+
+    const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
+        onMessage: (message) => {
+            // console.log('Received:', message)
+            setLatestTradeInfo(message)
+        },
+        onError: (error) => {
+            console.error('WebSocket error:', error)
+        },
+        autoReconnect: true,
+        reconnectInterval: 10000,
+    })
+    const handleSendSubscribe = () => {
+        if (isConnected && symbol) {
+            console.log('[ K线开始订阅 ] >', 'subscribe', symbol)
+            send({
+                action: 'subscribe',
+                symbol: `${
+                    (symbol || '').includes('.HK') ? 2 : (symbol || '').includes('USDT') ? 3 : 1
+                }_${symbol}_15m`,
+                marklist: [],
+            })
+        }
+    }
+    const handleSendUnsubscribe = () => {
+        if (isConnected && symbol) {
+            console.log('[ K线取消订阅 ] >', 'unsubscribe', symbol)
+            send({
+                action: 'unsubscribe',
+                symbol: `${
+                    (symbol || '').includes('.HK') ? 2 : (symbol || '').includes('USDT') ? 3 : 1
+                }_${symbol}_15m`,
+            })
+        }
+    }
+
+    useEffect(() => {
+        if (!isConnected) {
+            resetReconnectAttempts()
+            connect()
+        }
+        let isMounted = true
+
+        if (isMounted && isFocused) {
+            handleSendSubscribe()
+        }
+
+        return () => {
+            isMounted = false
+            handleSendUnsubscribe()
+        }
+    }, [symbol, isConnected, isFocused])
+
+    return (
+        <View style={{ flex: 1 }}>
+            <TradingView symbol={symbol} theme={theme} wsData={latestTradeInfo} />
         </View>
     )
 }

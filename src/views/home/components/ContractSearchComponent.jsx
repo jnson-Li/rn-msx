@@ -49,7 +49,7 @@ const ContractSearchComponent = ({ navigation, close }) => {
             customProps: { close },
         },
         {
-            title: 'RWA合约',
+            title: 'RWA' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
             customProps: { close },
         },

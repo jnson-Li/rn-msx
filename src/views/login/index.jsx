@@ -14,7 +14,8 @@ import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { Text, View } from 'react-native'
+import { View, Text } from 'react-native'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
@@ -56,7 +57,7 @@ const Login = () => {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
             if (!emailRegex.test(email)) {
                 toast.show({
-                    message: '请先输入正确邮箱地址',
+                    message: t('agent_application_invalid_email'),
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -73,7 +74,7 @@ const Login = () => {
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
-                    message: '验证码已发送，请查收邮箱',
+                    message: t('bind_email_success_sent'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -92,7 +93,7 @@ const Login = () => {
                 }, 1000)
             } else {
                 toast.show({
-                    message: response.msg || '发送验证码失败',
+                    message: response.msg || t('change_email_error_send_failed'),
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -102,7 +103,7 @@ const Login = () => {
         } catch (error) {
             console.error('发送验证码失败:', error)
             toast.show({
-                message: '发送验证码失败，请稍后重试',
+                message: t('change_email_error_send_failed'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -119,7 +120,7 @@ const Login = () => {
         const codeRegex = /^\d{6}$/
         if (!codeRegex.test(code)) {
             toast.show({
-                message: '请输入6位数字验证码',
+                message: t('change_email_validation_code_length'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -188,164 +189,175 @@ const Login = () => {
         }
     }
     return (
-        <View className="flex-1 p-4 pt-20 bg-[--color-background-primary100] ">
-            <VStack className="items-center justify-center w-full my-14 ">
-                <Image
-                    source={iconbg}
-                    style={{
-                        width: 80,
-                        height: 80,
-                        backgroundColor: '#fff',
-                        borderRadius: 10,
-                    }}
-                    contentFit="contain"
-                />
-                <Text className="text-[--color-text] text-[24px] mt-6 font-bold">
-                    {t('login_tip1')}
-                </Text>
-                <Text className="text-[--color-text-weak] mt-6 text-lg">{t('login_tip1')}</Text>
-                <Text className="text-[--color-text-weak] mt-6 ">{t('login_tip2')}</Text>
-            </VStack>
-
-            <VStack className="w-full rounded-2xl bg-[--bg-color] border-[--color-border-line] border p-4 ">
-                <Text className="text-[--color-text]">{t('commonall_enterfield_title_email')}</Text>
-                <Input
-                    className={`mb-4 rounded-xl h-14 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
-                    variant="outline"
-                    size="md"
-                    isDisabled={false}
-                    isInvalid={false}
-                    isReadOnly={false}
-                    onFocus={() => setIsFocus(true)}
-                    onBlur={() => setIsFocus(false)}
-                >
-                    <InputField
-                        className="text-[--color-text]"
-                        placeholderTextColor={
-                            theme == 'dark'
-                                ? jsTheme.dark.colorTextSubtle
-                                : jsTheme.light.colorTextSubtle
-                        }
-                        placeholder={t('bind_email_validation_required')}
-                        value={email}
-                        onChangeText={(text) => setEmail(text)}
+        <KeyboardAwareScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ flexGrow: 1 }}
+            enableOnAndroid={true}
+            extraHeight={100}
+            keyboardShouldPersistTaps="handled"
+            enableAutomaticScroll={true}
+        >
+            <View className="flex-1 p-4 pt-20 bg-[--color-background-primary100] ">
+                <VStack className="items-center justify-center w-full my-14 ">
+                    <Image
+                        source={iconbg}
+                        style={{
+                            width: 80,
+                            height: 80,
+                            backgroundColor: '#fff',
+                            borderRadius: 10,
+                        }}
+                        contentFit="contain"
                     />
-                </Input>
-                <HStack className="items-center gap-6">
+                    <Text className="text-[--color-text] text-[24px] mt-6 font-bold">
+                        {t('login_tip1')}
+                    </Text>
+                    <Text className="text-[--color-text-weak] mt-6 text-lg">{t('login_tip1')}</Text>
+                    <Text className="text-[--color-text-weak] mt-6 ">{t('login_tip2')}</Text>
+                </VStack>
+
+                <VStack className="w-full rounded-2xl bg-[--bg-color] border-[--color-border-line] border p-4 ">
+                    <Text className="text-[--color-text]">
+                        {t('commonall_enterfield_title_email')}
+                    </Text>
                     <Input
-                        className={`flex-1 h-14 rounded-xl bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
+                        className={`mb-4 rounded-xl h-14 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
                         isInvalid={false}
                         isReadOnly={false}
-                        onFocus={() => setIsFocusCode(true)}
-                        onBlur={() => setIsFocusCode(false)}
+                        onFocus={() => setIsFocus(true)}
+                        onBlur={() => setIsFocus(false)}
                     >
                         <InputField
                             className="text-[--color-text]"
-                            keyboardType="numeric"
                             placeholderTextColor={
                                 theme == 'dark'
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={t('bind_email_validation_code_required')}
-                            value={code}
-                            onChangeText={(text) => setCode(text)}
+                            placeholder={t('bind_email_validation_required')}
+                            value={email}
+                            onChangeText={(text) => setEmail(text)}
                         />
-                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                    </Input>
+                    <HStack className="items-center gap-6">
+                        <Input
+                            className={`flex-1 h-14 rounded-xl bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
+                            variant="outline"
+                            size="md"
+                            isDisabled={false}
+                            isInvalid={false}
+                            isReadOnly={false}
+                            onFocus={() => setIsFocusCode(true)}
+                            onBlur={() => setIsFocusCode(false)}
+                        >
+                            <InputField
+                                className="text-[--color-text]"
+                                keyboardType="numeric"
+                                placeholderTextColor={
+                                    theme == 'dark'
+                                        ? jsTheme.dark.colorTextSubtle
+                                        : jsTheme.light.colorTextSubtle
+                                }
+                                placeholder={t('bind_email_validation_code_required')}
+                                value={code}
+                                onChangeText={(text) => setCode(text)}
+                            />
+                            <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                                <Button
+                                    className={` ${countdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border h-10 rounded-full px-2 min-w-24 items-center justify-center`}
+                                    onPress={() => {
+                                        handleSendCode('new')
+                                    }}
+                                    disabled={countdown > 0}
+                                >
+                                    {codeLoading ? (
+                                        <ButtonSpinner className="text-[--color-text]" />
+                                    ) : (
+                                        <ButtonText
+                                            className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
+                                        >
+                                            {countdown > 0
+                                                ? `${t('bind_email_resend_code')} (${countdown}S)`
+                                                : t('bind_email_send_code')}
+                                        </ButtonText>
+                                    )}
+                                </Button>
+                            </InputSlot>
+                        </Input>
+                    </HStack>
+                </VStack>
+                <Button
+                    className="w-full h-14 mt-10 rounded-full  px-4 bg-[--color-text] items-center justify-center"
+                    onPress={() => {
+                        handleLogin()
+                    }}
+                    disabled={loginLoading}
+                >
+                    {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                    <ButtonText className="text-[--color-text-high] text-lg">
+                        {t('commonall_modal_btn_log_in')}
+                    </ButtonText>
+                </Button>
+
+                <Modal
+                    isOpen={show2FAModal}
+                    onClose={() => {
+                        setCode2FA('')
+                        setCodeError2FA(false)
+                        setShow2FAModal(false)
+                    }}
+                    size="md"
+                >
+                    <ModalBackdrop className="bg-[#222]" />
+                    <ModalContent className="bg-[--bg-color] border-0">
+                        <ModalHeader>
+                            <Heading size="md" className="text-[--color-text]">
+                                {t('bind_the_identity_verification_app_tip1')}
+                            </Heading>
+                            <ModalCloseButton>
+                                <GUIcon
+                                    as={CloseIcon}
+                                    size="md"
+                                    className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                                />
+                            </ModalCloseButton>
+                        </ModalHeader>
+                        <ModalBody>
+                            <Text className="text-[--color-text]">
+                                {t('input_verification_code_the_identity_login')}
+                            </Text>
+                            <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                            {codeError2FA && (
+                                <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                                    {t('verification_code_error')}
+                                </Text>
+                            )}
+                        </ModalBody>
+                        <ModalFooter>
                             <Button
-                                className={` ${countdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border h-10 rounded-full px-2 min-w-24 items-center justify-center`}
+                                className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
                                 onPress={() => {
-                                    handleSendCode('new')
+                                    handleLogin()
                                 }}
-                                disabled={countdown > 0}
+                                disabled={loginLoading}
                             >
-                                {codeLoading ? (
+                                {loginLoading ? (
                                     <ButtonSpinner className="text-[--color-text]" />
                                 ) : (
-                                    <ButtonText
-                                        className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
-                                    >
-                                        {countdown > 0
-                                            ? `${t('bind_email_resend_code')} (${countdown}S)`
-                                            : t('bind_email_send_code')}
+                                    <ButtonText className="text-[--color-text-high] text-lg">
+                                        {t('ok_component_okline_common_confirm')}
                                     </ButtonText>
                                 )}
                             </Button>
-                        </InputSlot>
-                    </Input>
-                </HStack>
-            </VStack>
-            <Button
-                className="w-full h-14 mt-10 rounded-full  px-4 bg-[--color-text] items-center justify-center"
-                onPress={() => {
-                    handleLogin()
-                }}
-                disabled={loginLoading}
-            >
-                {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
-
-                <ButtonText className="text-[--color-text-high] text-lg">
-                    {t('commonall_modal_btn_log_in')}
-                </ButtonText>
-            </Button>
-
-            <Modal
-                isOpen={show2FAModal}
-                onClose={() => {
-                    setCode2FA('')
-                    setCodeError2FA(false)
-                    setShow2FAModal(false)
-                }}
-                size="md"
-            >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('bind_the_identity_verification_app_tip1')}
-                        </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                            />
-                        </ModalCloseButton>
-                    </ModalHeader>
-                    <ModalBody>
-                        <Text className="text-[--color-text]">
-                            {t('input_verification_code_the_identity_login')}
-                        </Text>
-                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
-                        {codeError2FA && (
-                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
-                                {t('verification_code_error')}
-                            </Text>
-                        )}
-                    </ModalBody>
-                    <ModalFooter>
-                        <Button
-                            className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
-                            onPress={() => {
-                                handleLogin()
-                            }}
-                            disabled={loginLoading}
-                        >
-                            {loginLoading ? (
-                                <ButtonSpinner className="text-[--color-text]" />
-                            ) : (
-                                <ButtonText className="text-[--color-text-high] text-lg">
-                                    {t('ok_component_okline_common_confirm')}
-                                </ButtonText>
-                            )}
-                        </Button>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
-        </View>
+                        </ModalFooter>
+                    </ModalContent>
+                </Modal>
+            </View>
+        </KeyboardAwareScrollView>
     )
 }
 export default Login

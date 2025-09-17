@@ -8,8 +8,14 @@ import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast'
 import * as Notifications from 'expo-notifications'
-import { setTheme, setFollowTheSystem } from '@/store/slices/userslices'
-
+import {
+    setTheme,
+    setFollowTheSystem,
+    setLanguage,
+    setIsFirstOpenApp,
+} from '@/store/slices/userslices'
+import { useLocales } from 'expo-localization'
+import { languageList } from '@/assets/locales/language'
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
         shouldPlaySound: true,
@@ -19,12 +25,24 @@ Notifications.setNotificationHandler({
     }),
 })
 export function GluestackUIProvider(props) {
-    const { theme, followTheSystem } = useSelector((state) => state.user)
-    const language = useSelector((state) => state.user.language)
+    const { theme, followTheSystem, language, isFirstOpenApp } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const colorScheme = useColorScheme()
+    const locale = useLocales()
     // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
+    // console.log('[ locale ] >', locale)
+
+    useEffect(() => {
+        if (locale && locale.languageCode && !isFirstOpenApp) {
+            const found = languageList.find((item) => item.id === locale.languageCode)
+            if (found) {
+                dispatch(setLanguage(found))
+                dispatch(setIsFirstOpenApp(true))
+            }
+        }
+    }, [locale])
+
     useEffect(() => {
         if (followTheSystem == 'auto') {
             dispatch(setTheme(colorScheme))

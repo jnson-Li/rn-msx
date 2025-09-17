@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
-import { Card } from '@/components/ui/card'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
@@ -111,7 +110,7 @@ const EmailEdit = () => {
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
-                    message: '验证码已发送，请查收邮箱',
+                    message: t('bind_email_success_sent'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -125,7 +124,7 @@ const EmailEdit = () => {
                 }
             } else {
                 toast.show({
-                    message: response.msg || '发送验证码失败',
+                    message: response.msg || t('change_email_error_send_failed'),
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -135,7 +134,7 @@ const EmailEdit = () => {
         } catch (error) {
             console.error('发送验证码失败:', error)
             toast.show({
-                message: '发送验证码失败，请稍后重试',
+                message: t('change_email_error_send_failed'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -150,7 +149,7 @@ const EmailEdit = () => {
     const handleBindEmail = async (values) => {
         if (!codeRegex.test(oldCode) || !codeRegex.test(newCode) || !emailRegex.test(newEmail)) {
             toast.show({
-                message: '请输入正确的邮箱和验证码格式',
+                message: t('agent_application_invalid_email'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -174,7 +173,7 @@ const EmailEdit = () => {
 
             if (response.extra.code === 0) {
                 toast.show({
-                    message: '更换成功',
+                    message: t('change_email_success'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -187,7 +186,7 @@ const EmailEdit = () => {
         } catch (error) {
             console.error('操作失败:', error)
             toast.show({
-                message: error.message || '更换失败请稍后重试',
+                message: error.message || t('change_email_error'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',

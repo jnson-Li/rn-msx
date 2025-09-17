@@ -39,7 +39,8 @@ import {
     setCurrentAmount,
     setStonkTransactionChangeStore,
 } from '@/store/slices/homeslices'
-import { setIsKyc} from '@/store/slices/userslices'
+import { setIsKyc } from '@/store/slices/userslices'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
@@ -397,9 +398,13 @@ const Transaction = memo(({ detailInfo }) => {
     }
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] ">
-            <ScrollView
-                automaticallyAdjustKeyboardInsets={true}
-                showsVerticalScrollIndicator={false}
+            <KeyboardAwareScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ flexGrow: 1 }}
+                enableOnAndroid={true}
+                extraHeight={100}
+                keyboardShouldPersistTaps="handled"
+                enableAutomaticScroll={true}
             >
                 <VStack className="w-full rounded-2xl  border-[--color-border-line] border p-4 pb-8">
                     <ButtonTabs
@@ -715,8 +720,7 @@ const Transaction = memo(({ detailInfo }) => {
                     </HStack>
                 </VStack>
                 <View className="w-full h-20"></View>
-            </ScrollView>
-
+            </KeyboardAwareScrollView>
             <Actionsheet
                 isOpen={searchListModel}
                 snapPoints={[80]}

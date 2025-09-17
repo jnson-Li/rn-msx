@@ -40,7 +40,7 @@ const HistoryPop = ({ route, navigation }) => {
                 type: type === 'receive' ? 2 : 1,
             })
             console.log('[ 充值历史 ] >', res)
-            if (res.extra.code == 0) {
+            if (res.extra.code == 0 && res.data != null && res.data != undefined) {
                 // 如果type是'send'或者'receive'，过滤掉coin为STONKS的记录
                 if (type === 'send' || type === 'receive') {
                     const filteredData =

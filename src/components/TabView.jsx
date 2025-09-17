@@ -81,7 +81,6 @@ export default function TabView({
     )
 }
 
-
 function MyTabBar({ state, descriptors, navigation, onChange, position }) {
     const [textWidths, setTextWidths] = useState({})
     const [containerWidth, setContainerWidth] = useState(width - 30)
@@ -99,7 +98,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
                 left,
                 width: routeWidth,
                 center: left + routeWidth / 2,
-                right: left + routeWidth
+                right: left + routeWidth,
             }
             left += routeWidth
         })
@@ -109,42 +108,70 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
     // 滚动到当前Tab - 这是关键修改
     const scrollToTab = (index) => {
         if (!scrollViewRef.current || !tabLayouts[state.routes[index]?.key]) return
-        
+
         const tabLayout = tabLayouts[state.routes[index].key]
         const scrollViewWidth = containerWidth
-        
+
         // 计算目标位置：让当前tab在可视区域居中
         const targetX = tabLayout.center - scrollViewWidth / 2
-        
+
         // 确保滚动范围在合理区间
-        const maxScroll = Math.max(0, tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth)
+        const maxScroll = Math.max(
+            0,
+            tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth,
+        )
         const clampedX = Math.max(0, Math.min(targetX, maxScroll))
-        
+
         scrollViewRef.current.scrollTo({
             x: clampedX,
             animated: true,
         })
     }
 
-    // 当index变化时自动滚动
+    // 检查全部 textWidths 是否有值
+    const allTabWidthsMeasured = state.routes.every((route) => textWidths[route.name])
+
     useEffect(() => {
-        scrollToTab(state.index)
-    }, [state.index, tabLayouts, containerWidth])
+        if (allTabWidthsMeasured) {
+            scrollToTab(state.index)
+        }
+    }, [state.index, tabLayouts, containerWidth, allTabWidthsMeasured])
 
-    React.useEffect(() => {
-        const route = state.routes[state.index]
-        if (!route || !tabLayouts[route.key]) return
+    useEffect(() => {
+        if (allTabWidthsMeasured) {
+            const route = state.routes[state.index]
+            if (!route || !tabLayouts[route.key]) return
+            const { center } = tabLayouts[route.key]
+            const indicatorWidth = textWidths[route.name] || 0
 
-        const { center } = tabLayouts[route.key]
-        const indicatorWidth = textWidths[route.name] || 0
+            Animated.timing(translateX, {
+                toValue: center - indicatorWidth / 2,
+                duration: 250,
+                easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
+                useNativeDriver: true,
+            }).start()
+        }
+    }, [state.index, tabLayouts, allTabWidthsMeasured])
 
-        Animated.timing(translateX, {
-            toValue: center - indicatorWidth / 2,
-            duration: 250,
-            easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
-            useNativeDriver: true,
-        }).start()
-    }, [state.index, tabLayouts])
+    // 当index变化时自动滚动
+    // useEffect(() => {
+    //     scrollToTab(state.index)
+    // }, [state.index, tabLayouts, containerWidth])
+
+    // React.useEffect(() => {
+    //     const route = state.routes[state.index]
+    //     if (!route || !tabLayouts[route.key]) return
+
+    //     const { center } = tabLayouts[route.key]
+    //     const indicatorWidth = textWidths[route.name] || 0
+
+    //     Animated.timing(translateX, {
+    //         toValue: center - indicatorWidth / 2,
+    //         duration: 250,
+    //         easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
+    //         useNativeDriver: true,
+    //     }).start()
+    // }, [state.index, tabLayouts])
 
     const onTextLayout =
         (routeName) =>

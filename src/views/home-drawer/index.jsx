@@ -1,53 +1,19 @@
 import React, { useRef, useState, useEffect } from 'react'
-import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-} from 'react-native'
+import { Text, View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { HStack, VStack } from '@/components/ui'
 import { useNavigation } from '@react-navigation/core'
-import BottomCard from '@/components/BottomCard'
 import { setTheme, setLanguage } from '@/store/slices/userslices'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
-import avatar from '@/assets/images/avatar.png'
 import { useTranslation } from 'react-i18next'
 import { obfuscateEmail } from '@/utils/utils'
 import BottomDrawer from '@/components/BottomDrawer'
+import { languageList } from '@/assets/locales/language'
 
-const languageList = [
-    {
-        id: 'zh',
-        title: '简体中文',
-    },
-    {
-        id: 'en',
-        title: 'English',
-    },
-    {
-        id: 'ko',
-        title: '한국인',
-    },
-    {
-        id: 'ja',
-        title: '日本語',
-    },
-    {
-        id: 'ru',
-        title: 'Việt Nam',
-    },
-    {
-        id: 'zh-TW',
-        title: '繁體中文',
-    },
-]
 const HomeDrawer = () => {
     const dispatch = useDispatch()
     const { theme, language, userInfo } = useSelector((state) => state.user)
@@ -165,7 +131,9 @@ const HomeDrawer = () => {
                             navigation.push('About')
                         }}
                     >
-                        <Text className="text-[--color-text] font-medium text-lg">关于STONKS</Text>
+                        <Text className="text-[--color-text] font-medium text-lg">
+                            {t('stonks_about_us')}
+                        </Text>
                         <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                     </TouchableOpacity>
                 </VStack>
@@ -175,7 +143,7 @@ const HomeDrawer = () => {
                     isOpen={languageModal}
                     snapPoints={50}
                     close={() => {
-                        setLanguageModal(false)
+                        handlePressclose()
                     }}
                 >
                     <VStack className="w-full h-full ">
