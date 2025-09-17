@@ -142,7 +142,7 @@ const Login = () => {
             console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0 && response.data.token) {
                 toast.show({
-                    message: '登录成功',
+                    message: t('login_success'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -164,7 +164,7 @@ const Login = () => {
             }
         } catch (error) {
             toast.show({
-                message: error.msg || '登录失败,请稍后再试',
+                message: error.msg || t('login_error'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -200,17 +200,15 @@ const Login = () => {
                     }}
                     contentFit="contain"
                 />
-                <Text className="text-[--color-text] text-[24px] mt-6 font-bold">最全RWA</Text>
-                <Text className="text-[--color-text-weak] mt-6 text-lg">
-                    交易多达 178 个RWA & 62 个合约
+                <Text className="text-[--color-text] text-[24px] mt-6 font-bold">
+                    {t('login_tip1')}
                 </Text>
-                <Text className="text-[--color-text-weak] mt-6 ">
-                    无需注册，使用邮箱验证码即刻登录
-                </Text>
+                <Text className="text-[--color-text-weak] mt-6 text-lg">{t('login_tip1')}</Text>
+                <Text className="text-[--color-text-weak] mt-6 ">{t('login_tip2')}</Text>
             </VStack>
 
             <VStack className="w-full rounded-2xl bg-[--bg-color] border-[--color-border-line] border p-4 ">
-                <Text className="text-[--color-text]">Email</Text>
+                <Text className="text-[--color-text]">{t('commonall_enterfield_title_email')}</Text>
                 <Input
                     className={`mb-4 rounded-xl h-14 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
                     variant="outline"
@@ -228,7 +226,7 @@ const Login = () => {
                                 ? jsTheme.dark.colorTextSubtle
                                 : jsTheme.light.colorTextSubtle
                         }
-                        placeholder={'请输入Email'}
+                        placeholder={t('bind_email_validation_required')}
                         value={email}
                         onChangeText={(text) => setEmail(text)}
                     />
@@ -252,7 +250,7 @@ const Login = () => {
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={'请输入验证码'}
+                            placeholder={t('bind_email_validation_code_required')}
                             value={code}
                             onChangeText={(text) => setCode(text)}
                         />
@@ -270,7 +268,9 @@ const Login = () => {
                                     <ButtonText
                                         className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                     >
-                                        {countdown > 0 ? `重新发送(${countdown}S)` : '发送验证码'}
+                                        {countdown > 0
+                                            ? `${t('bind_email_resend_code')} (${countdown}S)`
+                                            : t('bind_email_send_code')}
                                     </ButtonText>
                                 )}
                             </Button>
@@ -287,7 +287,9 @@ const Login = () => {
             >
                 {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
-                <ButtonText className="text-[--color-text-high] text-lg">Login</ButtonText>
+                <ButtonText className="text-[--color-text-high] text-lg">
+                    {t('commonall_modal_btn_log_in')}
+                </ButtonText>
             </Button>
 
             <Modal
@@ -303,7 +305,7 @@ const Login = () => {
                 <ModalContent className="bg-[--bg-color] border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
-                            身份验证 App
+                            {t('bind_the_identity_verification_app_tip1')}
                         </Heading>
                         <ModalCloseButton>
                             <GUIcon
@@ -314,11 +316,13 @@ const Login = () => {
                         </ModalCloseButton>
                     </ModalHeader>
                     <ModalBody>
-                        <Text className="text-[--color-text]">请输入此 App 生成的 6 位验证码</Text>
+                        <Text className="text-[--color-text]">
+                            {t('input_verification_code_the_identity_login')}
+                        </Text>
                         <VerificationCodeInput getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
                             <Text className="text-[--color-text-error] mt-2 text-[12px]">
-                                验证码错误
+                                {t('verification_code_error')}
                             </Text>
                         )}
                     </ModalBody>
@@ -334,7 +338,7 @@ const Login = () => {
                                 <ButtonSpinner className="text-[--color-text]" />
                             ) : (
                                 <ButtonText className="text-[--color-text-high] text-lg">
-                                    确定
+                                    {t('ok_component_okline_common_confirm')}
                                 </ButtonText>
                             )}
                         </Button>

@@ -93,7 +93,9 @@ const HomeDrawer = () => {
             <HStack className="w-full mt-6 bg-[--bg-color] items-center justify-between  px-4">
                 <HStack className="items-center gap-4">
                     <Image
-                        source={avatar}
+                        source={
+                            'https://api.dicebear.com/9.x/identicon/svg?seed=' + userInfo?.email
+                        }
                         style={{
                             width: 54,
                             height: 54,
@@ -110,7 +112,7 @@ const HomeDrawer = () => {
             </HStack>
             <VStack className="flex-1 px-4 mt-4">
                 <VStack className="w-full">
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                         className="flex-row items-center justify-between mt-8"
                         onPress={() => {
                             navigation.push('NotificationsModel')
@@ -118,7 +120,7 @@ const HomeDrawer = () => {
                     >
                         <Text className="text-[--color-text] font-medium text-lg">消息通知</Text>
                         <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
 
                     {/* <TouchableOpacity className="flex-row items-center justify-between mt-8">
                         <Text className="text-[--color-text] font-medium text-lg">签到</Text>
@@ -130,7 +132,9 @@ const HomeDrawer = () => {
                             navigation.push('AccountSecurity')
                         }}
                     >
-                        <Text className="text-[--color-text] font-medium text-lg">安全中心</Text>
+                        <Text className="text-[--color-text] font-medium text-lg">
+                            {t('security_center_title')}
+                        </Text>
                         <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                     </TouchableOpacity>
 
@@ -150,7 +154,9 @@ const HomeDrawer = () => {
                         onPress={() => navigation.push('ChangeTopic')}
                         className="flex-row items-center justify-between mt-8"
                     >
-                        <Text className="text-[--color-text] font-medium text-lg">主题模式</Text>
+                        <Text className="text-[--color-text] font-medium text-lg">
+                            {t('trade_charts_select_btn_rightmenu_theme')}
+                        </Text>
                         <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -165,7 +171,7 @@ const HomeDrawer = () => {
                 </VStack>
 
                 <BottomDrawer
-                    title={'切换语言'}
+                    title={t('commonall_title_tab_language')}
                     isOpen={languageModal}
                     snapPoints={50}
                     close={() => {

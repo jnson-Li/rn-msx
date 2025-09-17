@@ -303,7 +303,9 @@ const Stonks100List = ({ categoryPosition }) => {
                                 <Spinner size="small" color="#afafaf" />
                             ) : stonkList.length !== totalRef.current ? (
                                 <TouchableOpacity onPress={loadMoreThrottled}>
-                                    <Text className="text-[--color-text-subtle]">查看更多</Text>
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('commonall_text_btn_view_more')}
+                                    </Text>
                                 </TouchableOpacity>
                             ) : (
                                 <Text className="text-[--color-text-subtle]">

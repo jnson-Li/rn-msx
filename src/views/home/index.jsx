@@ -83,7 +83,7 @@ export default function HomePage() {
             customProps: { categoryPosition: 'right' },
         },
         {
-            title: 'RWA合约',
+            title: 'RWA' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
         },
     ]
@@ -247,7 +247,7 @@ export default function HomePage() {
                 </HStack>
             </TouchableOpacity>
             {/* 中间图标 */}
-            <HStack className="justify-around w-full gap-2 my-7 ">
+            <HStack className="justify-around w-1/2 gap-2 my-7 ">
                 <TouchableOpacity
                     onPress={() => sendModuleOpen()}
                     className="flex-col items-center justify-center"
@@ -270,7 +270,7 @@ export default function HomePage() {
                         {t('commonall_column_tab_receive')}
                     </Text>
                 </TouchableOpacity>
-                <VStack className="items-center justify-center">
+                {/* <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
                     </View>
@@ -285,7 +285,7 @@ export default function HomePage() {
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_modal_btn_more')}
                     </Text>
-                </VStack>
+                </VStack> */}
             </HStack>
             <View className="relative flex-1">
                 <TabView

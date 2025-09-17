@@ -189,17 +189,17 @@ const Validator2FA = () => {
     }
 
     // 复制备份码
-    const copyBackupCodes = () => {
-        const codesText = backupCodes.join('\n')
-        navigator.clipboard
-            .writeText(codesText)
-            .then(() => {
-                message.success('备份码已复制到剪贴板')
-            })
-            .catch(() => {
-                message.error('复制失败')
-            })
-    }
+    // const copyBackupCodes = () => {
+    //     const codesText = backupCodes.join('\n')
+    //     navigator.clipboard
+    //         .writeText(codesText)
+    //         .then(() => {
+    //             message.success('备份码已复制到剪贴板')
+    //         })
+    //         .catch(() => {
+    //             message.error('复制失败')
+    //         })
+    // }
 
     // 完成设置
     const handleComplete = () => {

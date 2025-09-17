@@ -27,99 +27,9 @@ export default function DividendDistribution({ navigation }) {
         setLoading(false)
     }
     useEffect(() => {
-        // if (type == 'DividendDistribution') {
         getStockEvent()
-        // }
     }, [])
-    // const columns = [
-    //     {
-    //         title: `${t('stonks_asset')}`,
-    //         dataIndex: 'name',
-    //         key: 'name',
-    //         minWidth: 180,
-    //         render: (value, record, index) => {
-    //             return (
-    //                 <div className="flex items-center gap-[8px]">
-    //                     <img
-    //                         className="w-[28px] h-[28px] rounded-full"
-    //                         src={record.logo}
-    //                         alt=""
-    //                         onError={(e) => {
-    //                             e.target.onerror = null // 防止死循环
 
-    //                             const parent = e.target.parentNode // 获取父节点
-    //                             if (parent) {
-    //                                 const placeholder = document.createElement('div') // 创建一个 div 元素
-    //                                 placeholder.className =
-    //                                     'w-[22px] h-[22px] rounded-full flex items-center justify-center text-sm bg-[#000] text-[#fff] border border-[#fff]' // 设置样式
-    //                                 placeholder.innerText = `${record.symbol
-    //                                     .charAt(0)
-    //                                     .toUpperCase()}` // 设置占位内容
-    //                                 parent.replaceChild(placeholder, e.target) // 替换图片为占位元素
-    //                             }
-    //                         }}
-    //                     />
-    //                     <div className="font-[400] flex items-center gap-[8px]">
-    //                         {record.ticker + ' - MyStonks'}
-    //                     </div>
-    //                 </div>
-    //             )
-    //         },
-    //     },
-    //     {
-    //         title: `${t('stonks_code')}`,
-    //         dataIndex: 'symbol',
-    //         key: 'symbol',
-    //         minWidth: 110,
-    //         render: (value, record, index) => {
-    //             return <div className="font-[400]">{record.ticker + '.M'}</div>
-    //         },
-    //     },
-    //     {
-    //         title: `${t('stonks_dividend_per_share')}`,
-    //         dataIndex: 'price',
-    //         key: 'price',
-    //         minWidth: 110,
-    //         render: (value, record, index) => <div>{record.cash_amount || '--'}</div>,
-    //     },
-    //     {
-    //         title: `${t('stonks_split_ratio')}`,
-    //         dataIndex: 'split_rate',
-    //         key: 'split_rate',
-    //         minWidth: 100,
-    //         render: (value, record, index) => <div>{record.split_rate || '--'}</div>,
-    //     },
-    //     {
-    //         title: `${t('stonks_record_date')}`,
-    //         dataIndex: 'price',
-    //         key: 'price',
-    //         minWidth: 120,
-    //         render: (value, record, index) => <div>{record.ex_dividend_date}</div>,
-    //     },
-    //     {
-    //         title: `${t('stonks_execution_date')}`,
-    //         dataIndex: 'price',
-    //         key: 'price',
-    //         minWidth: 120,
-    //         render: (value, record, index) => <div>{record.pay_date}</div>,
-    //     },
-    //     {
-    //         title: `${t('stonks_my_position')}`,
-    //         dataIndex: 'price',
-    //         key: 'price',
-    //         minWidth: 100,
-    //         render: (value, record, index) => <div>{record.balance}</div>,
-    //     },
-    //     {
-    //         title: <div className="text-end">{t('swaptrade_token_detail_label_pnl')}</div>,
-    //         dataIndex: 'price',
-    //         key: 'price',
-    //         minWidth: 90,
-    //         render: (value, record, index) => (
-    //             <div className="text-end pr-[6px]">{record.total_amount}</div>
-    //         ),
-    //     },
-    // ]
     const handleRowClick = (record) => {
         console.log('handleRowClick', record)
         navigation.navigate('Stonks100Details', { symbol: record.ticker })
@@ -221,8 +131,8 @@ export default function DividendDistribution({ navigation }) {
                     <Image
                         source={theme == 'light' ? frameLightPic : frameDarkPic}
                         style={{
-                            width: 200,
-                            height: 200,
+                            width: 150,
+                            height: 150,
                         }}
                         contentFit="contain"
                     />

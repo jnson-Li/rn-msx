@@ -38,7 +38,7 @@ export default function Main({ navigation }) {
             component: ContractCollectionList,
         },
         {
-            title: 'RWA合约',
+            title: 'RWA' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
         },
         {
@@ -52,7 +52,7 @@ export default function Main({ navigation }) {
     ]
     return (
         <View className="h-full w-full bg-[--bg-color] px-4">
-            <Input
+            {/* <Input
                 className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
                 variant="outline"
                 size="md"
@@ -72,7 +72,7 @@ export default function Main({ navigation }) {
                         'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
                     )}
                 />
-            </Input>
+            </Input> */}
 
             <TabView tabs={routes} />
         </View>
