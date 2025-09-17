@@ -80,7 +80,7 @@ export default ({ config }) => {
                 : './assets/google-services-pre.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
-            versionCode: 15,
+            versionCode: 21,
         },
         web: {
             favicon: './assets/icon.png',

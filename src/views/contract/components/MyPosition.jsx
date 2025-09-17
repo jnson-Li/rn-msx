@@ -27,7 +27,7 @@ export default function MyPosition({
     const toast = useToast()
 
     const positions = useMemo(
-        () => contractPublicInfo?.myPositions,
+        () => contractPublicInfo?.myPositions || [],
         [contractPublicInfo?.myPositions],
     )
 
@@ -46,7 +46,7 @@ export default function MyPosition({
             return
         }
 
-        const updatedPositions = positions.map((item) => {
+        const updatedPositions = positions?.map((item) => {
             // 如果没有对应的标记价格，直接返回原item
             if (!realTimeData.mark_prices || !realTimeData.mark_prices[item.symbol]) {
                 return item
@@ -170,7 +170,7 @@ export default function MyPosition({
 
     return (
         <>
-            {positionList.map((item) => (
+            {positionList?.map((item) => (
                 <View
                     key={item.id}
                     className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"

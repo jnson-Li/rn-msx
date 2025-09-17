@@ -28,6 +28,7 @@ export default function ContractTabsContent({
     adjustMarginRef,
     leverageRef,
     shareDialogRef,
+    loadInitialData,
     props,
 }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
@@ -86,6 +87,9 @@ export default function ContractTabsContent({
 
     const handleRefresh = () => {
         switch (currentTab) {
+            case 0:
+                loadInitialData()
+                break
             case 1:
                 CurrentCommissionLoadmore.current
                     ?.refresh()
