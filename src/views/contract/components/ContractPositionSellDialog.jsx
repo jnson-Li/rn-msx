@@ -8,12 +8,15 @@ import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
+import { useTranslation } from 'react-i18next'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
+    const { t } = useTranslation()
+
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
         mode: 'amount',
