@@ -31,12 +31,7 @@ export default function MyPosition({
         [contractPublicInfo?.myPositions],
     )
 
-    const { data: realTimeData } = useTradingData(
-        currentContract?.symbol,
-        currentContract.type,
-        resolution,
-        marklist || [],
-    )
+    const { data: realTimeData } = useTradingData()
 
     const [positionList, setPositionList] = useState(positions)
 
@@ -47,6 +42,8 @@ export default function MyPosition({
         }
 
         const updatedPositions = positions?.map((item) => {
+            // console.log('realTimeData', marklist)
+
             // 如果没有对应的标记价格，直接返回原item
             if (!realTimeData.mark_prices || !realTimeData.mark_prices[item.symbol]) {
                 return item

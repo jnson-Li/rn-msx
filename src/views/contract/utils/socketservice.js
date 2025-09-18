@@ -79,6 +79,15 @@ class SocketService {
         // 如果当前订阅的key相同，直接添加回调函数
         if (this.currentSubscription && this.currentSubscription.key === subscriptionKey) {
             this.currentSubscription.callbacks.add(callback)
+            // 检查 marklist 是否需要更新
+            if (JSON.stringify(this.currentSubscription.marklist) !== JSON.stringify(marklist)) {
+                console.log(`更新订阅的 marklist: ${subscriptionKey}`)
+                this.currentSubscription.marklist = marklist
+                // 重新发送订阅请求以更新 marklist
+                if (this.isConnected) {
+                    this.sendSubscriptionRequest(subscriptionKey, marklist)
+                }
+            }
         } else {
             // 如果有当前订阅且不同于新订阅，先取消当前订阅
             if (this.currentSubscription && this.currentSubscription.key !== subscriptionKey) {

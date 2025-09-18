@@ -1,29 +1,57 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { useSelector } from 'react-redux'
 import tradingSocketService from '@/views/contract/utils/socketservice'
-import { useIsFocused, useRoute } from '@react-navigation/native'
+import { useIsFocused } from '@react-navigation/native'
 
-const isunSunbWhitelist = ['ContractDetails']
-export const useTradingData = (symbol, sType, resolution, marklist) => {
+function isArrayEqual(arr1, arr2) {
+    if (arr1 === arr2) return true
+    if (!arr1 || !arr2) return false
+    if (arr1.length !== arr2.length) return false
+    for (let i = 0; i < arr1.length; i++) {
+        if (arr1[i] !== arr2[i]) return false
+    }
+    return true
+}
+
+export const useTradingData = () => {
     const [data, setData] = useState(null)
     const [isConnected, setIsConnected] = useState(false)
     const [error, setError] = useState(null)
     const isFocused = useIsFocused()
 
-    // 使用最新的引
-    const marklistRef = useRef(marklist)
-    marklistRef.current = marklist
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const resolution = useSelector((state) => state.contract.resolution || '15m')
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
 
-    // const unsubscribe = ()=>{
-    //   tradingSocketService.unsubscribe()
-    // }
+    const symbol = currentContract?.symbol
+    const sType = currentContract?.type
+
+    const stableMarklistRef = useRef([])
+
+    // 获取当前 marklist
+    const currentMarklist = useMemo(() => {
+        return contractPublicInfo?.myPositions?.map((item) => item.symbol) || []
+    }, [contractPublicInfo?.myPositions])
+
+    // **重要：对比前后 marklist，只有真正变化时才更新**
+    if (!isArrayEqual(stableMarklistRef.current, currentMarklist)) {
+        stableMarklistRef.current = currentMarklist
+    }
+
+    const stableMarklist = stableMarklistRef.current
 
     useEffect(() => {
-        if (!symbol || !sType || !resolution || !isFocused) return
+        if (!symbol || !sType || !resolution || !isFocused) {
+            return
+        }
 
-        // 数据回调函数
         const handleData = (newData) => {
             setData(newData)
             setError(null)
+        }
+
+        const handleError = (errorData) => {
+            setError(errorData)
         }
 
         // 订阅数据
@@ -32,26 +60,41 @@ export const useTradingData = (symbol, sType, resolution, marklist) => {
             sType,
             resolution,
             handleData,
-            marklistRef.current,
+            stableMarklist,
+            handleError,
         )
 
-        // 监听连接状态
         const checkConnectionStatus = () => {
             setIsConnected(tradingSocketService.getConnectionStatus())
         }
 
-        // 初始检查
         checkConnectionStatus()
 
-        // 定期检查连接状态
         const statusTimer = setInterval(checkConnectionStatus, 5000)
 
-        // 清理函数
         return () => {
-            unsubscribe()
+            if (unsubscribe) {
+                unsubscribe()
+            }
             clearInterval(statusTimer)
         }
-    }, [symbol, sType, resolution, isFocused]) //需要根据页面是否聚焦取消订阅
+    }, [symbol, sType, resolution, isFocused, stableMarklist])
 
-    return { data, isConnected, error }
+    // 切换 symbol 时 重置数据
+    useEffect(() => {
+        if (symbol) {
+            setData(null)
+            setError(null)
+        }
+    }, [symbol])
+
+    return {
+        data,
+        isConnected,
+        error,
+        symbol,
+        sType,
+        resolution,
+        marklist: stableMarklist,
+    }
 }

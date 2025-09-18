@@ -25,12 +25,12 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     const createSellOrder = (currentmode) => {
         let params = {
             symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
-            orderType: contract.contractOrderType === 'limit' ? 1 : 2,
+            orderType: contract.contractOrderType === 'limit' ? 1 : 2, // 1 限价单 2 市价单
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
             side: 2,
             leverage: leverage || 1,
-            coType: 1,
+            coType: contract.currentContract?.type,
         }
         if (contract.contractOrderType === 'limit') {
             params = {
@@ -92,16 +92,18 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     offset: -80,
                 })
             })
+        showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块
         bottomSheetRef.current?.close()
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount) => {
+        open: (mode, totalAmount, setScroolValue) => {
             setShowdata({
                 mode,
                 totalAmount,
+                setScroolValue,
             })
-            console.log('showdata', mode, totalAmount)
+            // console.log('showdata', mode, totalAmount)
 
             bottomSheetRef.current?.open()
         },

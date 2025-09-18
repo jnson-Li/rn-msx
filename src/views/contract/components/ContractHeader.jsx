@@ -38,7 +38,8 @@ const ContractHeader = ({
     const [error, setError] = useState(null)
 
     const dispatch = useDispatch()
-    const resolution = useSelector((state) => state.contract.resolution || '15m')
+
+    // const resolution = useSelector((state) => state.contract.resolution || '15m')
 
     const userConfig = useSelector((state) => state.contract.contractUserConfig)
 
@@ -53,18 +54,23 @@ const ContractHeader = ({
         [symbol],
     )
 
-    const shouldUseInternalHook = useInternalData && !externalRealTimeData
-    const { data: internalRealTimeData, isConnected } = useTradingData(
-        shouldUseInternalHook ? contractDetail?.symbol : null,
-        shouldUseInternalHook ? contractDetail?.type : null,
-        shouldUseInternalHook ? resolution : null,
-        marklist,
-    )
+    //  不在区分内部数据和外部数据
+    // const shouldUseInternalHook = useInternalData && !externalRealTimeData
 
-    const activeRealTimeData = useMemo(() => {
-        // 优先使用外部传入的数据，如果没有则使用内部数据
-        return externalRealTimeData || internalRealTimeData
-    }, [externalRealTimeData, internalRealTimeData])
+    // const { data: internalRealTimeData, isConnected } = useTradingData(
+    //     shouldUseInternalHook ? contractDetail?.symbol : null,
+    //     shouldUseInternalHook ? contractDetail?.type : null,
+    //     shouldUseInternalHook ? resolution : null,
+    //     marklist,
+    // )
+
+    // const activeRealTimeData = useMemo(() => {
+    //     // 优先使用外部传入的数据，如果没有则使用内部数据
+    //     return externalRealTimeData || internalRealTimeData
+    // }, [externalRealTimeData, internalRealTimeData])
+
+    // 使用稳定的hook 获取k线
+    const { data: RealTimeData } = useTradingData()
 
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
 
@@ -210,15 +216,15 @@ const ContractHeader = ({
 
         const baseData = { ...contractDetail }
 
-        if (activeRealTimeData) {
-            const { close, change, change_prec } = activeRealTimeData
+        if (RealTimeData) {
+            const { close, change, change_prec } = RealTimeData
             if (close) baseData.price = close
             if (change) baseData.diffValue = change
             if (change_prec) baseData.upDownsScope = change_prec
         }
 
         return baseData
-    }, [contractDetail, activeRealTimeData])
+    }, [contractDetail, RealTimeData])
 
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
