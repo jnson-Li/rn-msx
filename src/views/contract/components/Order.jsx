@@ -341,11 +341,13 @@ const Order = ({
     )
 
     const handleBuyClick = useCallback(() => {
-        verifyFunc() && closeThePositionBuyRef.current?.open(userSelectMode, totalAmount)
+        verifyFunc() &&
+            closeThePositionBuyRef.current?.open(userSelectMode, totalAmount, setScroolValue)
     }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount])
 
     const handleSellClick = useCallback(() => {
-        verifyFunc() && closeThePositionSellRef.current?.open(userSelectMode, totalAmount, 1)
+        verifyFunc() &&
+            closeThePositionSellRef.current?.open(userSelectMode, totalAmount, setScroolValue)
     }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount])
 
     //用户手动输入金额或数量
@@ -493,7 +495,7 @@ const Order = ({
             <View className="w-full px-4 pt-2">
                 <StepSelector
                     steps={[0, 25, 50, 75, 100]}
-                    disableSliding={false}
+                    value={scroolValue}
                     onValueChange={setScroolValue}
                     customSymbol="%"
                 />

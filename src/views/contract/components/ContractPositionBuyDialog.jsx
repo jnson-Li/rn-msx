@@ -52,8 +52,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
         if (currentmode === 'amount') {
             params = {
                 ...params,
-                amt: calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
-                    .actualMargin,
+                amt: showdata.totalAmount, // 交易金额
             }
         }
 
@@ -100,18 +99,20 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
-            }).finally((err) => {
-                console.log('err', err);
-                
             })
+            .finally((err) => {
+                console.log('err', err)
+            })
+        showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块
         bottomSheetRef.current?.close()
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount) => {
+        open: (mode, totalAmount, setScroolValue) => {
             setShowdata({
                 mode,
                 totalAmount,
+                setScroolValue,
             })
             bottomSheetRef.current?.open()
         },
@@ -136,18 +137,22 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                 <View className="flex-row items-center gap-[8px]">
                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
                         <Text className="text-[#fff] text-center text-[12px] font-[600]">
-                           {t('stonks_open_long')}
+                            {t('stonks_open_long')}
                         </Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                        {currentContract?.type === 1 ? currentContract?.symbol + '.M-USD' : currentContract?.symbol}
+                        {currentContract?.type === 1
+                            ? currentContract?.symbol + '.M-USD'
+                            : currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                       {contract.contractUserConfig?.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}
-                       {leverage + 'X'}
+                        {contract.contractUserConfig?.marginMode === 1
+                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                            : t('trade_charts_subtitle_riskreward_isoposition')}
+                        {leverage + 'X'}
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px]">
@@ -166,7 +171,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     />
                     <SettingRow
                         leftContent={{
-                            value: showdata.mode === 'amount' ? t('swaptrade_input_placeholder_label_total') : t('swaptrade_input_placeholder_label_amount'),
+                            value:
+                                showdata.mode === 'amount'
+                                    ? t('swaptrade_input_placeholder_label_total')
+                                    : t('swaptrade_input_placeholder_label_amount'),
                             color: 'grey',
                         }}
                         rightContent={{

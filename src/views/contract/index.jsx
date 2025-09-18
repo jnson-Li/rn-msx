@@ -64,7 +64,7 @@ export default function ContractPage({ route }) {
     // const { days, hours, minutes, seconds } = useCountDown(targetTime)
     const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
     // console.log('days', days, hours, minutes, seconds)
-    const [changePositionLength, SetChangePositionLength] = useState(0) //监听持仓变化
+    // const [changePositionLength, SetChangePositionLength] = useState(0) //监听持仓变化
     // 是否到交易时间
     // const isTradeTime = (time) => {
     //     // if (Date.now() > time
@@ -158,31 +158,31 @@ export default function ContractPage({ route }) {
     }, [contractSelected, fetchContractDetail, hasInitialized, route.params?.symbol])
 
     //首次加载
-    const loadInitialData = useCallback(() => {
-        getStockContractPositions({
-            PageIndex: 1,
-            PageSize: 10000,
-            time: Date.now(),
-        })
-            .then((res) => {
-                dispatch(
-                    setContractPublicInfo((prev) => ({
-                        ...prev,
-                        balance: res?.data.balance,
-                        pnlTotal: res?.data.pnlTotal,
-                        myPositions: res?.data.posList,
-                    })),
-                )
-                // setMypositionList(res?.data.posList)
-            })
-            .catch((err) => {
-                console.error('初始化数据加载失败:', err)
-            })
-    }, [dispatch, setContractPublicInfo])
+    // const loadInitialData = useCallback(() => {
+    //     getStockContractPositions({
+    //         PageIndex: 1,
+    //         PageSize: 10000,
+    //         time: Date.now(),
+    //     })
+    //         .then((res) => {
+    //             dispatch(
+    //                 setContractPublicInfo((prev) => ({
+    //                     ...prev,
+    //                     balance: res?.data.balance,
+    //                     pnlTotal: res?.data.pnlTotal,
+    //                     myPositions: res?.data.posList,
+    //                 })),
+    //             )
+    //             // setMypositionList(res?.data.posList)
+    //         })
+    //         .catch((err) => {
+    //             console.error('初始化数据加载失败:', err)
+    //         })
+    // }, [dispatch, setContractPublicInfo])
 
     const refreshContractList = useCallback(() => {
         if (retryCountRef.current >= maxRetries) {
-            console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询l`)
+            console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
             return
         }
 
@@ -191,13 +191,48 @@ export default function ContractPage({ route }) {
             PageSize: 10000,
         })
             .then((res) => {
-                SetChangePositionLength(res?.data.posList.length)
+                // SetChangePositionLength(res?.data.posList.length)
+
                 dispatch(
                     setContractPublicInfo((prev) => {
+                        const currentPositions = prev.myPositions || []
+                        const newPositions = res?.data.posList || []
+
+                        // 如果当前没有持仓数据 直接使用新数据
+                        if (currentPositions.length === 0) {
+                            return {
+                                ...prev,
+                                balance: res?.data.balance,
+                                pnlTotal: res?.data.pnlTotal,
+                                myPositions: newPositions,
+                            }
+                        }
+
+                        // 如果有现有数据 进行合并
+                        const mergedPositions = newPositions.map((newPos) => {
+                            const existingPos = currentPositions.find(
+                                (pos) => pos.posNo === newPos.posNo,
+                            )
+
+                            if (existingPos) {
+                                // 如果找到对应持仓，保留 pnl、rateReturn、markPrice
+                                return {
+                                    ...newPos,
+                                    pnl: existingPos.pnl, // 盈亏
+                                    rateReturn: existingPos.rateReturn, // 回报率
+                                    markPrice: existingPos.markPrice, //标记价
+                                }
+                            }
+
+                            // 新持仓，直接返回新数据
+                            return newPos
+                        })
+
                         return {
                             ...prev,
                             balance: res?.data.balance,
                             pnlTotal: res?.data.pnlTotal,
+                            myPositions: mergedPositions,
                         }
                     }),
                 )
@@ -223,7 +258,7 @@ export default function ContractPage({ route }) {
             retryCountRef.current = 0
             return
         }
-        const interval = setInterval(refreshContractList, 3000)
+        const interval = setInterval(refreshContractList, 4000)
         return () => {
             clearInterval(interval)
             // unsubscribe()
@@ -232,9 +267,9 @@ export default function ContractPage({ route }) {
     }, [refreshContractList, isFocused])
 
     //监听持仓变化
-    useEffect(() => {
-        loadInitialData()
-    }, [changePositionLength, isFocused])
+    // useEffect(() => {
+    //     loadInitialData()
+    // }, [changePositionLength, isFocused])
 
     return (
         <>
@@ -253,7 +288,7 @@ export default function ContractPage({ route }) {
                     adjustMarginRef={adjustMarginRef}
                     leverageRef={leverageRef}
                     shareDialogRef={shareDialogRef}
-                    loadInitialData={loadInitialData}
+                    // loadInitialData={loadInitialData}
                     onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
                 />
             </TouchableWithoutFeedback>

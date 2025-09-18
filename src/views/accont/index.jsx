@@ -1,131 +1,105 @@
-import { Text, View, Box, Image, Modal, Pressable } from 'react-native'
-import { useState, useRef, useEffect } from 'react'
-import { useNavigation } from '@react-navigation/native'
-import { HStack, VStack, Input, InputField, Button } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
-import Icon from '@/components/Icon'
+import { Text, TouchableOpacity, Image, View } from 'react-native'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Get } from '@/api/request'
-import { useSelector, useDispatch } from 'react-redux'
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
-import { t } from 'i18next'
-import TokenHoldingList from '@/views/accont/components/TokenHoldingList'
-import TradeHistory from '@/views/accont/components/TradeHistory'
+import { useSelector } from 'react-redux'
+import { HStack, VStack } from '@/components/ui'
+import Icon from '@/components/Icon'
+import { get24hTradeInfo } from '@/api/overview'
+import { formatNumber } from '@/utils/utils'
+import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
+export default function AccountPage() {
+    const { t } = useTranslation()
+    const userInfo = useSelector((state) => state.user.userInfo)
 
-export default function AccontPage() {
-    const { t, i18n } = useTranslation()
-    const theme = useSelector((state) => state.user.theme)
-    const navigation = useNavigation()
-    const [tokenHoldingList, setTokenHoldingList] = useState([])
-    const [tradeHistory, setTradeHistory] = useState([])
+    const [showBalance, setShowBalance] = useState(true)
+    const [platformInfo, setPlatformInfo] = useState({
+        amount: '0',
+        fee: '0',
+    })
 
     useEffect(() => {
-        fetchData()
+        const fetchPlatformData = async () => {
+            try {
+                const response = await get24hTradeInfo()
+                setPlatformInfo({
+                    amount: formatNumber(response.data.amount, 2),
+                    fee: formatNumber(response.data.fee, 2),
+                })
+            } catch (error) {
+                console.error('Failed to fetch 24h trade info:', error)
+            }
+        }
+
+        fetchPlatformData()
     }, [])
 
-    const fetchData = async () => {
-        try {
-            const wallet = 'Cct7WYk9cfCbE7qmmpdtN4vfhqgWDvfhSUhyxF4enG6w'
-            const tokenholdingRes = await Get(`/api/v1/wallet/balance/${wallet}`)
+    const maskedEmail = userInfo?.email?.replace(/(.{4})(?=@)/, '****') || ''
 
-            console.log('TokenHoldingList:', tokenholdingRes)
-
-            if (tokenholdingRes?.data?.tokenList) {
-                setTokenHoldingList(tokenholdingRes.data.tokenList)
-            }
-        } catch (error) {
-            console.log('获取资产数据失败:', error)
-        }
-    }
+    const toggleBalanceVisibility = () => setShowBalance(!showBalance)
 
     return (
-        <SafeAreaView style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] px-4">
-            <TopTabs
-                tabs={[t('account_overview'), t('account_crypto'), t('dela_stonks100')]}
-                onChange={(index) => console.log('切换到：', index)}
-                className="w-full"
-                shouldAnimate={true}
-            >
-                {/* 跨链桥 Tab 内容 */}
-                <VStack px={4} mb={2} space={2} style={{ flex: 1 }}>
-                    <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                        <Image
-                            source={require('@/assets/images/wallet.png')}
-                            className="w-6 h-6 mr-1"
-                            resizeMode="contain"
-                        />
-                        <Text className="text-[--color-text] text-[14px]">钱包Ash..G5 </Text>
-                        <Icon size={18} className=" text-[--color-text]" icon="&#xe624;" />
-                    </HStack>
-                    <View>
-                        <Text className="text-[--color-text-subtle] text-[12px] pt-[10px]">
-                            {t('account_balance')}
+        <VStack className="flex-1 px-4">
+            <HStack className="items-center w-full gap-2 mt-4 mb-4">
+                <Image
+                    source={{
+                        uri: `https://api.dicebear.com/9.x/identicon/png?seed=${userInfo?.email || 'default'}`,
+                    }}
+                    style={{
+                        width: 25,
+                        height: 25,
+                    }}
+                    contentFit="contain"
+                />
+                <Text className="text-[--color-text] text-[14px]">{maskedEmail}</Text>
+            </HStack>
+
+            <HStack className="items-center w-full gap-2 mb-2">
+                <Text className="text-[--color-text-weak] font-medium text-[16px]">
+                    {t('stonks_stock_account_balance')}
+                </Text>
+                <TouchableOpacity onPress={toggleBalanceVisibility}>
+                    <Icon
+                        size={20}
+                        className="text-[--color-text-weak]"
+                        icon={showBalance ? '\ue679' : '\ue67a'}
+                    />
+                </TouchableOpacity>
+            </HStack>
+
+            <HStack className="w-full my-2">
+                <Text className="text-[--color-text] text-[32px] font-semibold">
+                    {showBalance ? '****' : '$0'}
+                </Text>
+            </HStack>
+
+            <VStack className="mt-4">
+                <HStack className="flex-row items-center justify-between mb-2">
+                    <View className="flex-1">
+                        <Text className="text-[--color-text-subtle] text-[14px]">
+                            平台成交量(24h)
                         </Text>
                     </View>
-                    <View>
-                        <Text className="text-[--color-text] text-[24px] font-bold pt-[10px]">
-                            $129.12
+                    <View className="flex-1">
+                        <Text className="text-[--color-text-subtle] text-[14px]">
+                            平台手续费(24h)
                         </Text>
                     </View>
-                    <HStack className="w-full justify-between items-center mt-6">
-                        <VStack>
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {t('account_stonksbalance')}
-                            </Text>
-                            <Text className="text-[--color-text] text-[20px] font-bold pt-[20px]">
-                                22752.867732
-                            </Text>
-                        </VStack>
-                        <HStack>
-                            <Button
-                                className="bg-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1 mr-2"
-                                onPress={() => navigation.navigate('ReceivePage')}
-                            >
-                                <Text className="text-[--color-text-high] text-sm font-bold">
-                                    {t('account_receive')}
-                                </Text>
-                                <Ionicons
-                                    name="server-outline"
-                                    size={16}
-                                    color={theme === 'light' ? '#fff' : '#000'}
-                                />
-                            </Button>
+                </HStack>
 
-                            <Button
-                                className="bg-[--color-background] border border-[--color-background-w] rounded-full px-4 py-0 flex-row items-center space-x-1"
-                                onPress={() => navigation.navigate('SendPage')}
-                            >
-                                <Text className="text-[--color-text] text-sm font-bold">
-                                    {t('account_send')}
-                                </Text>
-                            </Button>
-                        </HStack>
-                    </HStack>
-                    <TopTabs
-                        className="mt-6 border-b border-gray-200"
-                        tabs={[t('account_investment'), t('account_history')]}
-                        shouldAnimate={true}
-                    >
-                        <View style={{ flex: 1 }}>
-                            <TokenHoldingList data={tokenHoldingList} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <TradeHistory />
-                        </View>
-                    </TopTabs>
-                </VStack>
-
-                {/* 现货 Tab 内容 */}
-                <View style={{ flex: 1 }}>
-                    <Text>代币</Text>
-                </View>
-
-                {/* STONKS100 Tab 内容 */}
-                <View style={{ flex: 1 }}>
-                    <Text>STONKS100</Text>
-                </View>
-            </TopTabs>
-        </SafeAreaView>
+                <HStack className="flex-row items-center justify-between">
+                    <View className="flex-1">
+                        <Text className="text-[--color-text] text-[16px] font-bold py-2">
+                            {platformInfo.amount}
+                        </Text>
+                    </View>
+                    <View className="flex-1">
+                        <Text className="text-[--color-text] text-[16px] font-bold py-2">
+                            {platformInfo.fee}
+                        </Text>
+                    </View>
+                </HStack>
+            </VStack>
+            <CurrentHoldings />
+        </VStack>
     )
 }

@@ -16,7 +16,7 @@ import { useTradingData } from '@/hooks/useTradingData'
 import { updateCurrentContractFields } from '@/store/slices/contractslices'
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
-    const resolution = useSelector((state) => state.contract.resolution || '15m')
+    // const resolution = useSelector((state) => state.contract.resolution || '15m')
     const language = useSelector((state) => state.user.language)
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
@@ -24,11 +24,7 @@ export default function ContractDetails({ route }) {
     const [contractSummary, setContractSummary] = useState({})
     const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
-    const { data: symbolData } = useTradingData(
-        currentContract?.symbol,
-        currentContract.type,
-        resolution,
-    )
+    const { data: symbolData } = useTradingData()
 
     const [wsData, setData] = useState({})
     const handleTradePress = () => {
