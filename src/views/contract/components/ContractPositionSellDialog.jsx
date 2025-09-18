@@ -71,7 +71,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         createStockContractOrder(params)
             .then((res) => {
                 toast.show({
-                    message: '合约交易成功',
+                    message: t('stonks_contract_trade_successful'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -124,32 +124,40 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     <View
                         className={`pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]`}
                     >
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">空</Text>
+                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                            {t('stonks_open_short')}
+                        </Text>
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
                         {currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
-                        永续
+                        {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                        全仓3x
+                        {t('trade_charts_subtitle_riskreward_crossposition')}3x
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px]">
                     <SettingRow
-                        leftContent={{ value: '价格', color: 'grey' }}
+                        leftContent={{
+                            value: t('commonall_enterfield_title_price'),
+                            color: 'grey',
+                        }}
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
                                     ? contract.contractLimitOrderInfo?.price + 'USD'
-                                    : '市价',
+                                    : t('swaptrade_modal_dialog_option_market'),
                             weight: 'bold',
                         }}
                     />
                     <SettingRow
                         leftContent={{
-                            value: showdata.mode === 'amount' ? '金额' : '数量',
+                            value:
+                                showdata.mode === 'amount'
+                                    ? t('commonall_enterfield_text_amount_ccy')
+                                    : t('commonall_enterfield_text_quantity'),
                             color: 'grey',
                         }}
                         rightContent={{
@@ -162,7 +170,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         }}
                     />
                     <SettingRow
-                        leftContent={{ value: '保证金', color: 'grey' }}
+                        leftContent={{ value: t('stonks_margin'), color: 'grey' }}
                         rightContent={{
                             value:
                                 calculateActualMargin(
@@ -176,7 +184,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
             </View>
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
-                    title="卖出"
+                    title={t('commonall_enterfield_title_sell')}
                     type="red"
                     isRounded
                     fontColor={'--color-text-white'}
