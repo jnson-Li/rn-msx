@@ -6,9 +6,8 @@ import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSelector, useDispatch } from 'react-redux'
 import { navigationRef } from './navigation'
-import { Text, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import Login from '@/views/login'
 import { authRouteList } from './model/auth'
 
 export default function RootRouter() {
@@ -58,7 +57,7 @@ export default function RootRouter() {
                                     },
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft,
-                                    headerTitleAlign: 'center',
+                                    headerTitleAlign: Platform == 'ios' ? 'left' : 'center',
                                     presentation: router.presentation,
                                 }}
                                 key={router.routeName}

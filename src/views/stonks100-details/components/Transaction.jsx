@@ -676,25 +676,9 @@ const Transaction = memo(({ detailInfo }) => {
                         {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                         <ButtonText className="text-[--color-text-high] text-lg">
-                            {isLoggedIn
-                                ? `${
-                                      !isSwapped
-                                          ? t('swaptrade_market_placeorder_btn_buy_symbol').replace(
-                                                '{symbol}',
-                                                usSharesObj?.symbol
-                                                    ? `${usSharesObj.symbol}.M`
-                                                    : '',
-                                            )
-                                          : t(
-                                                'swaptrade_market_placeorder_btn_sell_symbol',
-                                            ).replace(
-                                                '{symbol}',
-                                                usSharesObj?.symbol
-                                                    ? `${usSharesObj.symbol}.M`
-                                                    : '',
-                                            )
-                                  }`
-                                : t('swaptrade_general_btn_connect_wallet')}
+                            {!isSwapped
+                                ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+                                : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`}
                         </ButtonText>
                     </Button>
                     <HStack className="items-center gap-2">

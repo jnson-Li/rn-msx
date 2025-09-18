@@ -334,6 +334,7 @@
     "input_verification_code_the_identity_login": "pp에서 만든 6 비트 인증 코드를 입력하십시오.",
     "input_email_code1": "메일함으로 보내주세요",
     "input_new_email_code": "새로운 메일 인증 코드를 입력하십시오.",
+    "input_old_email_code": "원본 편지함 인증 코드를 입력하십시오",
     "input_new_email_address": "이메일 주소를 입력해주세요.",
     "verification_new_email": "새 편지함 인증",
     "verification_old_email": "원본 메일박스 인증",
@@ -346,5 +347,6 @@
     "change_email_error": "변경에 실패했습니다. 나중에 다시 시도하십시오",
     "login_tip1": "최대 178 rwa & 62 계약",
     "login_tip2": "등록하지 않고 메일박스 인증 코드를 사용하여 즉시 로그인",
+    "security_authenticator_protection_desc": "Google 인증기를 사용하여 계정과 거래를 보호하세요.",
     "bind_the_identity_verification_app_tip2": "다음 qr 코드를 스캔하거나 키를 입력한 후 바인딩 설정을 다시 시작합니다."
 }

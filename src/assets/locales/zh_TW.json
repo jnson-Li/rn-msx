@@ -334,6 +334,7 @@
     "input_verification_code_the_identity_login": "請輸入身份驗證pp 生成的 6 位驗證碼",
     "input_email_code1": "請輸入發送到郵箱",
     "input_new_email_code": "請輸入新郵箱驗證碼",
+    "input_old_email_code": "請輸入原郵箱驗證碼",
     "input_new_email_address": "請輸入新郵箱地址",
     "verification_new_email": "驗證新郵箱",
     "verification_old_email": "驗證原郵箱",
@@ -346,5 +347,6 @@
     "change_email_error": "更換失敗，請稍後重試'",
     "login_tip1": "交易多達 178 個RWA & 62 個合約",
     "login_tip2": "無需註冊，使用郵箱驗證碼即刻登錄",
+    "security_authenticator_protection_desc": "使用谷歌驗證器保護您的賬戶和交易。",
     "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。"
 }

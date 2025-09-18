@@ -298,7 +298,7 @@ const EmailEdit = () => {
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={t('input_new_email_code')}
+                            placeholder={t('input_old_email_code')}
                             value={oldCode}
                             onChangeText={(text) => setOldCode(text)}
                         />

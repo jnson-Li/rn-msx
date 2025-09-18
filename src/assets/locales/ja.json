@@ -327,6 +327,7 @@
     "input_verification_code_the_identity_login": " id認証pp生成の6ビット認証コードを入力してください",
     "input_email_code1": "メールに送信すると入力してください",
     "input_new_email_code": "新しい電子メールの認証コードを入力してください",
+    "input_old_email_code": "メール認証コードを入力します",
     "input_new_email_address": "新しいメールアドレスを入力してください」です。",
     "verification_new_email": "新しいメールボックスを検証します。",
     "verification_old_email": "元のメールボックスを検証します。",
@@ -338,5 +339,6 @@
     "change_email_success": "メールボックスの交換に成功しました。",
     "change_email_error": "交換に失敗しました,後で再試行してください'",
     "login_tip1": "取引は178 RWA & 62契約にも及びます",
+    "security_authenticator_protection_desc": "Google認証システムを使用してアカウントと取引を保護します。",
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }

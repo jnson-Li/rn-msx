@@ -130,12 +130,12 @@ const AccountSecurity = () => {
                         onPress={() => navigation.push('Bind2FA')}
                         className="flex-row items-center justify-between w-full px-4 h-1/2"
                     >
-                        <VStack className="items-start gap-2">
+                        <VStack className="items-start w-5/6 gap-2">
                             <Text className="text-[--color-text] font-medium ">
                                 {t('security_authenticator_app')}
                             </Text>
                             <Text className="text-[--color-text-weak]">
-                                {t('security_authenticator_app')}
+                                {t('security_authenticator_protection_desc')}
                             </Text>
                         </VStack>
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />

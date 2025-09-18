@@ -55,7 +55,6 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'trade_settings_icon_text_setting',
-        type: 't',
     },
     {
         routeName: 'ChangeLanguage',
@@ -90,7 +89,7 @@ export const publicRoutes = [
         component: ChangeTopic,
         headerShown: true,
         presentation: 'card',
-        title: 'theme_mode',
+        title: 'trade_charts_select_btn_rightmenu_theme',
     },
 
     {
@@ -98,7 +97,7 @@ export const publicRoutes = [
         component: About,
         headerShown: true,
         presentation: 'card',
-        title: 'swaptrade_servicefee_about_us',
+        title: 'stonks_about_us',
     },
     {
         routeName: 'EmailEdit',
