@@ -18,10 +18,10 @@ const HomeDrawer = () => {
     const dispatch = useDispatch()
     const { theme, language, userInfo } = useSelector((state) => state.user)
     const navigation = useNavigation()
-    const bottomCardRef = useRef(null)
+    // const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
 
-    const [languageModal, setLanguageModal] = useState(false)
+    // const [languageModal, setLanguageModal] = useState(false)
 
     // const connectWellet = async () => {
     //     const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
@@ -31,12 +31,12 @@ const HomeDrawer = () => {
     //     Linking.openURL(deepLink)
     // }
 
-    const handlePressOpen = () => {
-        setLanguageModal(true)
-    }
-    const handlePressclose = () => {
-        setLanguageModal(false)
-    }
+    // const handlePressOpen = () => {
+    //     setLanguageModal(true)
+    // }
+    // const handlePressclose = () => {
+    //     setLanguageModal(false)
+    // }
 
     return (
         <SafeAreaView className="w-full h-full">
@@ -105,7 +105,7 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                        onPress={handlePressOpen}
+                        onPress={() => navigation.push('ChangeLanguage')}
                         className="flex-row items-center justify-between mt-8"
                     >
                         <Text className="text-[--color-text] font-medium text-lg">
@@ -138,7 +138,7 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                 </VStack>
 
-                <BottomDrawer
+                {/* <BottomDrawer
                     title={t('commonall_title_tab_language')}
                     isOpen={languageModal}
                     snapPoints={50}
@@ -170,7 +170,7 @@ const HomeDrawer = () => {
                             </TouchableOpacity>
                         ))}
                     </VStack>
-                </BottomDrawer>
+                </BottomDrawer> */}
             </VStack>
         </SafeAreaView>
     )

@@ -226,8 +226,6 @@ export default function Toast({
             >
                 {!!type && ICONS[type] && <Text style={styles.icon}>{ICONS[type]}</Text>}
                 <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
                     className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
                     style={styles.toastText}
                 >
@@ -241,7 +239,6 @@ export default function Toast({
 const styles = StyleSheet.create({
     toastContainer: {
         position: 'absolute',
-        // backgroundColor: '#333',
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 10,

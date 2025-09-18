@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "237766929669",
+    "project_id": "mystonks-production",
+    "storage_bucket": "mystonks-production.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:237766929669:android:58a12166e9845bdaea1b6c",
+        "android_client_info": {
+          "package_name": "com.mystks.mystonks"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0HmuRYHgrFHDCd5uPg00ioTeu6cILktQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

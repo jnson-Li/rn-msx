@@ -136,7 +136,7 @@ const ShareModal = ({ route }) => {
                         </View>
                         <Text className="text-[#fff]">
                             {/* {addressAbbreviationOther(address, 6, 4)} */}
-                            jksjfkhvksnv k
+                            {/* jksjfkhvksnv k */}
                         </Text>
                     </HStack>
                     <HStack className="items-center justify-center w-full">

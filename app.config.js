@@ -9,20 +9,20 @@ const getUniqueIdentifier = () => {
         return 'com.mystks.preview'
     }
 
-    return 'com.mystks'
+    return 'com.mystks.mystonks'
 }
-console.log('ios标识符', getUniqueIdentifier())
+console.log('Packaging environment', getUniqueIdentifier())
 
 const getAppName = () => {
     if (IS_DEV) {
-        return 'mystks (Dev)'
+        return 'MyStonks (Dev)'
     }
 
     if (IS_PREVIEW) {
-        return 'mystks (Preview)'
+        return 'MyStonks (Preview)'
     }
 
-    return 'mystonks'
+    return 'MyStonks'
 }
 
 export default ({ config }) => {
@@ -47,9 +47,9 @@ export default ({ config }) => {
             },
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
-            googleServicesFile: IS_DEV
-                ? './assets/GoogleService-Info-dev.plist'
-                : './assets/GoogleService-Info-pre.plist',
+            googleServicesFile: IS_PREVIEW
+                ? './assets/GoogleService-Info-pre.plist'
+                : './assets/GoogleService-Info-pro.plist',
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
@@ -68,9 +68,9 @@ export default ({ config }) => {
                 backgroundColor: '#ffffff',
             },
             package: getUniqueIdentifier(),
-            googleServicesFile: IS_DEV
-                ? './assets/google-services-dev.json'
-                : './assets/google-services-pre.json',
+            googleServicesFile: IS_PREVIEW
+                ? './assets/google-services-pre.json'
+                : './assets/google-services-pro.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             versionCode: 21,

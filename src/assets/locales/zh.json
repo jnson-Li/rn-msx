@@ -3773,6 +3773,7 @@
     "email_binding": "邮箱已绑定",
     "change_email_address": " 更换邮箱",
     "log_out": "退出登录",
+    "log_out_tip": "确定退出登录？",
     "login_success": "登录成功",
     "change_email_success": "更换邮箱成功",
     "change_email_error": "更换失败，请稍后重试'",

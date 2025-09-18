@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
+import crashlytics from '@react-native-firebase/crashlytics'
 import {
     Modal,
     ModalBackdrop,
@@ -36,15 +37,12 @@ const Login = () => {
     const { t, i18n } = useTranslation()
     const dispatch = useDispatch()
     const [show2FAModal, setShow2FAModal] = useState(false)
-
-    // verification code (OTP - One-Time-Passcode)
     const [code, setCode] = useState('')
     const [loginLoading, setLoginLoading] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
     const [code2FA, setCode2FA] = useState('')
     const [codeError2FA, setCodeError2FA] = useState(false)
-    const [step2Loading, setStep2Loading] = useState(false)
 
     const get2FACodeValue = (value) => {
         setCode2FA(value)
@@ -134,6 +132,7 @@ const Login = () => {
             return
         }
         try {
+            crashlytics().log('User signed in.')
             setLoginLoading(true)
             const response = await emailLogin({
                 email: email,
@@ -165,7 +164,7 @@ const Login = () => {
             }
         } catch (error) {
             toast.show({
-                message: error.msg || t('login_error'),
+                message: error.msg || t('login_failed'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -183,6 +182,7 @@ const Login = () => {
             dispatch(setIsLoggedIn(true))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            crashlytics().setAttribute(res.data)
         } catch (e) {
             // saving error
             console.error('保存token失败:', e)
@@ -210,7 +210,7 @@ const Login = () => {
                         contentFit="contain"
                     />
                     <Text className="text-[--color-text] text-[24px] mt-6 font-bold">
-                        {t('login_tip1')}
+                        {t('stonks_all_rwa')}
                     </Text>
                     <Text className="text-[--color-text-weak] mt-6 text-lg">{t('login_tip1')}</Text>
                     <Text className="text-[--color-text-weak] mt-6 ">{t('login_tip2')}</Text>

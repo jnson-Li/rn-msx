@@ -38,6 +38,7 @@ const AccountSecurity = () => {
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
     const [emailModal, setEmailModal] = useState(false)
+    const [logOutModal, setLogOutModal] = useState(false)
 
     const aonfirmActivation = () => {
         setShowModal(false)
@@ -143,7 +144,7 @@ const AccountSecurity = () => {
 
                 <TouchableOpacity
                     onPress={() => {
-                        logOut()
+                        setLogOutModal(true)
                     }}
                     style={{
                         position: 'absolute',
@@ -181,6 +182,53 @@ const AccountSecurity = () => {
                     </ButtonText>
                 </Button>
             </BottomDrawer>
+            <Modal
+                isOpen={logOutModal}
+                onClose={() => {
+                    setLogOutModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('log_out')}
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody className="py-6">
+                        <Text className="text-[--color-text] font-bold text-[18px] ">
+                            {t('log_out_tip')}
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            onPress={() => {
+                                setLogOutModal(false)
+                            }}
+                        >
+                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
+                        </Button>
+                        <Button
+                            className="ml-2 border rounded-full"
+                            onPress={() => {
+                                logOut()
+                            }}
+                        >
+                            <ButtonText className="text-[--color-text-error]">
+                                {t('ok_component_okline_common_confirm')}
+                            </ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
             <Modal
                 isOpen={showModal}
                 onClose={() => {

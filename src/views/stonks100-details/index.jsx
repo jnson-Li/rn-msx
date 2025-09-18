@@ -308,7 +308,7 @@ const Stonks100Details = ({ route }) => {
                     )}
                 </HStack>
                 <VStack className="items-end flex-1 gap-2">
-                    {currentUS?.price ? (
+                    {currentUS?.price && latestTradeInfo?.close ? (
                         <Text className="text-[--color-text] font-semibold text-[16px]">
                             {'$' + (latestTradeInfo?.close || currentUS?.price)}
                         </Text>
@@ -345,7 +345,7 @@ const Stonks100Details = ({ route }) => {
                         </Text>
                     ) : (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                            <View className="w-16 h-4 bg-[--color-background-primary100] rounded"></View>
+                            <View className="w-24 h-4 bg-[--color-background-primary100] rounded"></View>
                         </SkeletonLoading>
                     )}
                 </VStack>

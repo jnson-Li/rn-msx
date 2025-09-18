@@ -270,14 +270,17 @@ export default function HomePage() {
                         {t('commonall_column_tab_receive')}
                     </Text>
                 </TouchableOpacity>
-                {/* <VStack className="items-center justify-center">
+                {/* <TouchableOpacity
+                    onPress={() => navigation.navigate('ShareModal', item)}
+                    className="flex-col items-center justify-center"
+                >
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
                     </View>
                     <Text className="text-[--color-text]  text-[12px]">
                         {t('commonall_filter_title_history')}
                     </Text>
-                </VStack>
+                </TouchableOpacity>
                 <VStack className="items-center justify-center">
                     <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
                         <Icon size={20} className="text-[--color-text]" icon="&#xe667;" />
