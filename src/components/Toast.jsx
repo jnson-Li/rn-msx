@@ -142,7 +142,7 @@ export default function Toast({
     const [toastWidth, setToastWidth] = useState(0)
     const reduxTheme = useSelector((state) => state.user.theme)
     const toastTheme = theme || reduxTheme || 'dark'
-    const backgroundColor = toastTheme === 'light' ? '#FFFFFF' : '#1F1F1F'
+    const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
     useEffect(() => {
         if (visible) {
             setIsAnimating(true)
@@ -185,7 +185,7 @@ export default function Toast({
         setToastWidth(width)
     }
     const getShadowStyle = (theme) => {
-        if (theme === 'light') {
+        if (theme === 'dark') {
             return {
                 shadowColor: '#000',
                 shadowOffset: { width: 0, height: 4 },
@@ -226,9 +226,7 @@ export default function Toast({
             >
                 {!!type && ICONS[type] && <Text style={styles.icon}>{ICONS[type]}</Text>}
                 <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    className={`${toastTheme === 'light' ? 'text-[#000]' : 'text-[#fff]'}`}
+                    className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
                     style={styles.toastText}
                 >
                     {message}
@@ -241,7 +239,6 @@ export default function Toast({
 const styles = StyleSheet.create({
     toastContainer: {
         position: 'absolute',
-        // backgroundColor: '#333',
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 10,

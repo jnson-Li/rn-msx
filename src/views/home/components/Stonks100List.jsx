@@ -319,8 +319,8 @@ const Stonks100List = ({ categoryPosition }) => {
                             <Image
                                 source={theme == 'light' ? frameLightPic : frameDarkPic}
                                 style={{
-                                    width: 200,
-                                    height: 200,
+                                    width: 150,
+                                    height: 150,
                                 }}
                                 contentFit="contain"
                             />

@@ -20,19 +20,19 @@ service.interceptors.request.use(
             const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
-            console.log('[ 有token么 ] >', token)
+            // console.log('[ 有token么 ] >', token)
             if (token !== null) {
                 config.headers.Authorization = token
             }
             PendingQueen.addPending(config)
             await httpMetric.start()
 
-            console.log(`
-                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-                [请求url] - ${config.url} \n
-                [请求参数] - ${JSON.stringify(config.data)}\n
-                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-                `)
+            // console.log(`
+            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            //     [请求url] - ${config.url} \n
+            //     [请求参数] - ${JSON.stringify(config.data)}\n
+            //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            //     `)
         } catch (error) {
             config.headers['Authorization'] = ''
         } finally {
@@ -59,13 +59,13 @@ service.interceptors.response.use(
         try {
             const { httpMetric } = response.config.metadata
             const { status, data } = response
-            console.log(`
-                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-                [响应url] - ${response.config.url} \n
-                [response.config.data] - ${response.config.data}\n
-                [响应数据] - ${JSON.stringify(response.data)}\n
-               <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-                `)
+            // console.log(`
+            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            //     [响应url] - ${response.config.url} \n
+            //     [response.config.data] - ${response.config.data}\n
+            //     [响应数据] - ${JSON.stringify(response.data)}\n
+            //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            //     `)
             httpMetric.setHttpResponseCode(response.status)
             httpMetric.setResponseContentType(response.headers['content-type'])
             await httpMetric.stop()

@@ -47,7 +47,7 @@ const ContractShareDialog = ({}, ref) => {
             await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
             if (localUri) {
                 toast.show({
-                    message: '图片已保存到相册',
+                    message: t('picture_saved__album'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
@@ -164,7 +164,6 @@ const ContractShareDialog = ({}, ref) => {
                             </View>
                             <Text className="text-[#fff]">
                                 {/* {addressAbbreviationOther(address, 6, 4)} */}
-                                jksjfkhvksnv k
                             </Text>
                         </HStack>
                         <HStack className="items-center justify-between w-full">

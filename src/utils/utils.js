@@ -294,18 +294,26 @@ export const truncateDecimalTrimZero = (number, decimalPlaces) => {
 
 // 邮箱脱敏函数
 export const obfuscateEmail = (email) => {
+    // 安全判断：如果email为空或不是字符串，返回默认值
+    if (!email || typeof email !== 'string') {
+        return '****@****.***'
+    }
+
+    // 检查邮箱格式是否有效
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+        return '****@****.***'
+    }
+
     // 分割本地部分和域名部分
     const [localPart, domain] = email.split('@')
 
     // 处理本地部分
     if (localPart.length <= 2) {
-        // 如果本地部分很短，直接显示
         return `${localPart}****@${domain}`
     } else if (localPart.length <= 5) {
-        // 中等长度，保留前2位
         return `${localPart.substring(0, 2)}****@${domain}`
     } else {
-        // 较长邮箱，保留前3位
         return `${localPart.substring(0, 3)}****@${domain}`
     }
 }

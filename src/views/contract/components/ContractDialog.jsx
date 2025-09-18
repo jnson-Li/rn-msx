@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { jsTheme } from '@/theme/jstheme'
+import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
     const header = favorite ? ['美股', '港股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
@@ -740,7 +741,7 @@ const HKStockContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '取消收藏',
+                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -758,7 +759,7 @@ const HKStockContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '添加收藏地址',
+                            message: t('swaptrade_token_detail_dialog_title_add_address'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -1170,7 +1171,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const tabs = useMemo(
         () => [
             {
-                title: '收藏',
+                title: t('trade_stonks_favorite'),
                 component: () => (
                     <FavoritesListComponents
                         searchText={searchContract}
@@ -1184,7 +1185,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 ),
             },
             {
-                title: 'RWA合约',
+                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
                 component: () => (
                     <RWAContractsListComponents
                         searchText={searchContract}
@@ -1198,7 +1199,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 ),
             },
             {
-                title: '港股合约',
+                title: t('stonks_hk_stock_contract'),
                 component: () => (
                     <HKStockContractsListComponents
                         searchText={searchContract}
@@ -1212,7 +1213,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 ),
             },
             {
-                title: '加密货币',
+                title: t('stonks_cryptocurrency'),
                 component: () => (
                     <CryptoCurrencyListComponents
                         searchText={searchContract}
@@ -1270,7 +1271,7 @@ const ContractDialog = forwardRef((props, ref) => {
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
-                            value: 'RWA合约',
+                            value: 'RWA' + t('trade_chart_function_filter_options_futures'),
                             size: 'lg',
                             weight: 'bold',
                         }}

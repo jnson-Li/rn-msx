@@ -16,7 +16,7 @@ import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Button, ButtonText } from '@/components/ui/button'
 import * as Sharing from 'expo-sharing'
-import { AlertContext } from '@/layout/AlertContext'
+import { useToast } from '@/hooks/useToast.jsx'
 import useCopyText from '@/hooks/useCopyText'
 import crashlytics from '@react-native-firebase/crashlytics'
 
@@ -32,7 +32,8 @@ import {
 
 const ShareModal = ({ route }) => {
     const [status, requestPermission] = MediaLibrary.usePermissions()
-    const { showAlert } = useContext(AlertContext)
+    const toast = useToast()
+
     const { copyToClipboard } = useCopyText()
 
     const shareInfo = route.params
@@ -72,7 +73,13 @@ const ShareModal = ({ route }) => {
             const localUri = await imageRef.current.capture()
             await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
             if (localUri) {
-                showAlert(t('picture_saved__album'))
+                toast.show({
+                    message: t('picture_saved__album'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
             }
         } catch (e) {
             console.error('保存分享错误', e)
@@ -136,7 +143,7 @@ const ShareModal = ({ route }) => {
                         </View>
                         <Text className="text-[#fff]">
                             {/* {addressAbbreviationOther(address, 6, 4)} */}
-                            jksjfkhvksnv k
+                            {/* jksjfkhvksnv k */}
                         </Text>
                     </HStack>
                     <HStack className="items-center justify-center w-full">

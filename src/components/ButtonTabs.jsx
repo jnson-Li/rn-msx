@@ -39,7 +39,6 @@ export default function ButtonTabs({
     children,
     initial = 0, // 初始选中
     onChange,
-    type = 'green', // 按钮类型
     className = '', // 外层自定义 class
 }) {
     const [selected, setSelected] = useState(initial)
@@ -47,12 +46,6 @@ export default function ButtonTabs({
     const tabCount = options.length
     const tabWidthPercent = 100 / tabCount
 
-    const ButtonbgColorMap = {
-        green: '--color-text-up',
-        red: '--color-text-down',
-        black: '#000',
-        disable: '--color-background-primary100',
-    }
     const handlePress = (i) => {
         if (selected === i) return
         setSelected(i)
@@ -63,15 +56,14 @@ export default function ButtonTabs({
     const animatedSliderStyle = useAnimatedStyle(() => ({
         left: `${sliderX.value * tabWidthPercent}%`,
     }))
-
     return (
         <>
             <View
-                className={`p-2 bg-[--color-background-primary100] mt-[12px] mb-[8px] rounded-[4] ${className}`}
+                className={`p-2 bg-[--color-background-primary100] mt-[12px] mb-[8px] rounded-lg ${className}`}
             >
                 <View className="relative flex-row py-2 overflow-hidden">
                     <Animated.View
-                        className={`absolute top-0 bottom-0 w-1/2 rounded-[4] bg-[${ButtonbgColorMap[type]}]`}
+                        className={`absolute top-0 bottom-0 w-1/2 rounded-lg  bg-[#000000]`}
                         style={[
                             {
                                 width: `${tabWidthPercent}%`,
@@ -82,7 +74,7 @@ export default function ButtonTabs({
                     {options.map((text, i) => (
                         <Pressable
                             key={text}
-                            className={`'items-center px-3 py-2 rounded-[4]',
+                            className={`'items-center px-3 py-1 rounded-lg ',
                             w-[${tabWidthPercent}%],
                             selected === i ? 'z-10' : ''`}
                             onPress={() => handlePress(i)}

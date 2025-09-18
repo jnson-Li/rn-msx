@@ -66,7 +66,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
     const isFirstMount = useRef(false)
 
     useEffect(() => {
-        totalRef.current = 50
+        // totalRef.current = 50
         getData('type')
         if (isFocused) {
             timerAccectRef.current = setInterval(() => {
@@ -103,21 +103,25 @@ const ContractCollectionList = ({ categoryPosition }) => {
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
+    console.log('[ 合约收藏] >', pageRef.current, contractStonkList.length, totalRef.current)
     const getData = (isMore) => {
         if (!hasMore) {
             if (refreshing) return
             if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
                 setRefreshing(true)
         }
-        // if (isMore == 'type') {
-        //     totalRef.current = 50
-        // }
-
-        paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
+        if (isMore == 'type') {
+            paramsRef.current.pageSize = 50
+        } else if (isMore == 'interval') {
+            paramsRef.current.pageSize = pageRef.current
+        } else if (isMore == 'more') {
+            paramsRef.current.pageSize = totalRef.current
+        }
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log('[ 合约收藏] >', res.data)
+                console.log('[ HK--合约---收藏] >', res.data, isMore)
+
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
                     pageRef.current = res.data.list.length
@@ -126,7 +130,8 @@ const ContractCollectionList = ({ categoryPosition }) => {
                     pageRef.current = 0
                 }
 
-                if (res.data?.count && isMore !== 'interval') {
+                if (res.data?.count >= 0 && isMore != 'interval') {
+                    console.log('[ HK--合约---收藏--数量] >', res.data.count)
                     totalRef.current = res.data?.count
                 }
             })
@@ -296,26 +301,28 @@ const ContractCollectionList = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center w-full pt-3 pb-10 h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : contractStonkList.length < totalRef.current ? (
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        // tagsRef.current = 'more'
-                                        loadMoreThrottled()
-                                    }}
-                                >
+                        contractStonkList.length > 0 && (
+                            <View className="items-center w-full pt-3 pb-10 h-28">
+                                {loadMoreLoading ? (
+                                    <Spinner size="small" color="#afafaf" />
+                                ) : contractStonkList.length < totalRef.current ? (
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            // tagsRef.current = 'more'
+                                            loadMoreThrottled()
+                                        }}
+                                    >
+                                        <Text className="text-[--color-text-subtle]">
+                                            {t('commonall_text_btn_view_more')}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ) : (
                                     <Text className="text-[--color-text-subtle]">
-                                        {t('commonall_text_btn_view_more')}
+                                        {t('no_more_data')}
                                     </Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )}
-                        </View>
+                                )}
+                            </View>
+                        )
                     }
                     ListEmptyComponent={
                         <View className="flex-col items-center justify-center flex-1">

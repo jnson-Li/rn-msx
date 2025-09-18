@@ -192,7 +192,9 @@ export default function MyPosition({
                             <Text
                                 className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
                             >
-                                {item.marginMode === 1 ? '全仓' : '逐仓'}
+                                {item.marginMode === 1
+                                    ? t('trade_charts_subtitle_riskreward_crossposition')
+                                    : t('trade_charts_subtitle_riskreward_isoposition')}
                                 {item.leverage + 'X'}
                             </Text>
                         </View>
@@ -324,7 +326,7 @@ export default function MyPosition({
                             className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                         >
                             <Text className="text-[--color-text] text-center text-[14px]">
-                                一键平仓
+                                {t('stonks_oneClick_close')}
                             </Text>
                         </Pressable>
                         <Pressable
@@ -332,7 +334,7 @@ export default function MyPosition({
                             className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                         >
                             <Text className="text-[--color-text] text-center text-[14px]">
-                                平仓
+                                {t('trade_stop_order_chart_tp_sl_hover_close')}
                             </Text>
                         </Pressable>
                     </HStack>

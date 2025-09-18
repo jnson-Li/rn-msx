@@ -15,6 +15,7 @@ import EmailEdit from '@/views/home-drawer/components/EmailEdit'
 import About from '@/views/home-drawer/components/About'
 import Validator2FA from '@/views/home-drawer/components/Validator2FA'
 import Bind2FA from '@/views/home-drawer/components/Bind2FA'
+import ChangeLanguage from '@/views/home-drawer/components/ChangeLanguage'
 const Other = () => {
     return (
         <View>
@@ -57,25 +58,25 @@ export const publicRoutes = [
         type: 't',
     },
     {
-        routeName: 'Validator2FA',
-        component: Validator2FA,
-        headerShown: false,
+        routeName: 'ChangeLanguage',
+        component: ChangeLanguage,
+        headerShown: true,
         presentation: 'card',
-        title: 'Validator2FA',
+        title: 'commonall_title_tab_language',
     },
     {
         routeName: 'Bind2FA',
         component: Bind2FA,
         headerShown: true,
         presentation: 'card',
-        title: '绑定身份验证App',
+        title: 'bind_the_identity_verification_app',
     },
     {
         routeName: 'ShareModal',
         component: ShareModal,
         headerShown: true,
         presentation: 'card',
-        title: '分享',
+        title: 'commonall_button_text_share',
     },
     {
         routeName: 'HistoryPop',
@@ -90,7 +91,6 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'theme_mode',
-        type: 't',
     },
 
     {
@@ -98,16 +98,14 @@ export const publicRoutes = [
         component: About,
         headerShown: true,
         presentation: 'card',
-        title: 'About',
-        type: 't',
+        title: 'swaptrade_servicefee_about_us',
     },
     {
         routeName: 'EmailEdit',
         component: EmailEdit,
         headerShown: true,
         presentation: 'card',
-        title: 'Email Edit',
-        type: 't',
+        title: 'change_email_address',
     },
     {
         routeName: 'AccountSecurity',
@@ -116,21 +114,7 @@ export const publicRoutes = [
         presentation: 'card',
         title: '',
     },
-    // {
-    //     routeName: 'AssetDetails',
-    //     component: AssetDetails,
-    //     headerShown: true,
-    //     presentation: 'card',
-    //     title: 'stonks_assets_view_assets',
-    //     type: 't',
-    // },
-    {
-        routeName: 'NotificationsModel',
-        component: NotificationsModel,
-        headerShown: true,
-        presentation: 'card',
-        title: '通知',
-    },
+
     {
         routeName: 'ContractDetails',
         component: withSafeArea(ContractDetails),

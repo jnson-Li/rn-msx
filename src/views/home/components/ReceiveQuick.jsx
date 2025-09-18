@@ -135,7 +135,7 @@ export default function ReceiveQuick() {
 
     return (
         <View className="flex-1 px-4">
-            <Text className=" text-[--color-text] mb-4">支持网络</Text>
+            <Text className=" text-[--color-text] mb-4">{t('stonks_support_network')}</Text>
             <HStack className="items-center w-full h-14 px-4 rounded bg-[--color-background-primary100] gap-2">
                 <Image
                     source={Base}
@@ -149,7 +149,7 @@ export default function ReceiveQuick() {
                 <Text className="text-[--color-text] text-[14px] font-[500]">Base</Text>
             </HStack>
 
-            <Text className=" text-[--color-text] mt-6 mb-4">接收详情</Text>
+            <Text className=" text-[--color-text] mt-6 mb-4">{t('stonks_receiving_details')}</Text>
             <DropdownMenu
                 trigger={({ ...props }) => (
                     <TouchableOpacity {...props}>
