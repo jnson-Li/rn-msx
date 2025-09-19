@@ -143,7 +143,6 @@ const ShareModal = ({ route }) => {
                         </View>
                         <Text className="text-[#fff]">
                             {/* {addressAbbreviationOther(address, 6, 4)} */}
-                            {/* jksjfkhvksnv k */}
                         </Text>
                     </HStack>
                     <HStack className="items-center justify-center w-full">
@@ -248,7 +247,7 @@ const ShareModal = ({ route }) => {
                 <HStack className=" items-start gap-[16px]">
                     <View className="flex flex-col gap-[4px] items-center">
                         <TouchableOpacity
-                            className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
+                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full cursor-pointer"
                             onPress={() => {
                                 checkHandle()
                             }}
@@ -261,7 +260,7 @@ const ShareModal = ({ route }) => {
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
                         <TouchableOpacity
-                            className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
+                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
                             onPress={handleCopyLink}
                         >
                             <Icon className=" text-[--color-text]" size={24} icon="&#xe64d;" />
@@ -272,7 +271,7 @@ const ShareModal = ({ route }) => {
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
                         <TouchableOpacity
-                            className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
+                            className="flex items-center justify-center w-[44px] h-[44px]  rounded-full bg-[--color-text]"
                             onPress={() => handleNavigate('X')}
                         >
                             <Icon className=" text-[--bg-color]" size={24} icon="&#xe64f;" />
@@ -294,7 +293,7 @@ const ShareModal = ({ route }) => {
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
                         <TouchableOpacity
-                            className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
+                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
                             onPress={() => moreHandle()}
                         >
                             <Icon className="text-[--color-text]" size={20} icon="&#xe667;" />

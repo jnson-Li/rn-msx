@@ -27,7 +27,7 @@ const languageGroups = {
     'zh-CN': 'zh',
     'zh-SG': 'zh',
 
-    zh_tw: 'zh-TW',
+    zh_TW: 'zh-TW',
     'zh-TW': 'zh-TW',
     'zh-HK': 'zh-TW',
 
@@ -42,7 +42,7 @@ const languageGroups = {
 const getLanguage = (userLang) => {
     const mappedLanguage = languageGroups[userLang]
     // 检查映射后的语言是否是六种支持的语言之一
-    if (mappedLanguage && ['en', 'zh', 'zh-TW', 'ru', 'ja', 'ko'].includes(mappedLanguage)) {
+    if (mappedLanguage && ['en', 'zh', 'zh_TW', 'ru', 'ja', 'ko'].includes(mappedLanguage)) {
         return mappedLanguage
     }
     return 'en' // 默认返回英语

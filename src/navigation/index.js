@@ -20,7 +20,6 @@ export default function RootRouter() {
     const baseTheme = isDark ? DarkTheme : DefaultTheme
 
     const routers = isLoggedIn ? publicRoutes : authRouteList
-
     const themeLay = useMemo(() => {
         return {
             ...baseTheme,
@@ -57,7 +56,7 @@ export default function RootRouter() {
                                     },
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft,
-                                    headerTitleAlign: Platform == 'ios' ? 'left' : 'center',
+                                    headerTitleAlign: 'left',
                                     presentation: router.presentation,
                                 }}
                                 key={router.routeName}

@@ -20,7 +20,7 @@ export const languageList = [
         title: 'Việt Nam',
     },
     {
-        id: 'zh-TW',
+        id: 'zh_TW',
         title: '繁體中文',
     },
 ]

@@ -63,7 +63,7 @@
     "swaptrade_market_dropdown_5m": "5 мин",
     "swaptrade_market_dropdown_24h": "24 ч",
     "swaptrade_market_input_label_period": "Период",
-    "swaptrade_market_item_favorites": "Избранное",
+    "swaptrade_market_item_favorites": "вниман",
     "swaptrade_market_item_name": "Название",
     "swaptrade_market_placeorder_btn_buy_symbol": "Покупка {symbol}",
     "swaptrade_market_placeorder_label_balance": "Баланс",
@@ -340,5 +340,10 @@
     "login_tip1": "до 178 транзакций между RWA и 62 контрактами ",
     "login_tip2": "нет необходимости регистрироваться, используйте идентификационный код почтового ящика для немедленного входа",
     "security_authenticator_protection_desc": "Используйте Google Authenticator для защиты вашего аккаунта и транзакций.",
+    "swaptrade_extension_wallet_address_receive_address": "Адрес для получения",
+    "stonks_minimum_receiving_amount": "Минимальная сумма получения",
+    "stonks_infor_verify_your_identity": "Нам необходима ваша информация для подтверждения личности",
+    "stonks_confirm_your_identity": "Подтвердите свою личность",
+    "stonks_upload_your_document": "Загрузите документ",
     "bind_the_identity_verification_app_tip2": " сканируйте следующие два пространственного кода или введите ключ, чтобы завершить установку связывания и вернуться сюда для продолжения работы "
 }

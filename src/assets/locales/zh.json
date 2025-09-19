@@ -349,5 +349,10 @@
     "login_tip1": "交易多达 178 个RWA & 62 个合约",
     "login_tip2": "无需注册，使用邮箱验证码即刻登录",
     "security_authenticator_protection_desc": "使用谷歌验证器保护您的账户和交易。",
+    "swaptrade_extension_wallet_address_receive_address": "充值地址",
+    "stonks_minimum_receiving_amount": "最小充值金额",
+    "stonks_infor_verify_your_identity": "我们需要你的信息以便于验证身份",
+    "stonks_confirm_your_identity": "确认你的身份",
+    "stonks_upload_your_document": "上传证件",
     "bind_the_identity_verification_app_tip2": "扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。"
 }

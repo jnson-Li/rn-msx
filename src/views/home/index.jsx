@@ -48,10 +48,8 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
-    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [showBalance, setShowBalance] = useState(true)
     const [showActionsheet, setShowActionsheet] = useState(false)
-    // const [contractSearch, setContractSearch] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
     const [tabIndex, setTabIndex] = useState(0)
@@ -83,7 +81,7 @@ export default function HomePage() {
             customProps: { categoryPosition: 'right' },
         },
         {
-            title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
         },
     ]
@@ -198,44 +196,33 @@ export default function HomePage() {
             >
                 <HStack className="items-center w-full gap-2 mt-2">
                     {!showBalance ? (
-                        <HStack className="items-center gap-2">
-                            {!isAuthenticated ? (
-                                <>
-                                    <Text className="text-[--color-text-weak]">$0</Text>
-                                    <Text className="ml-[4px] mr-[8px] text-[--color-text-weak]">
-                                        (0%)
-                                    </Text>
-                                </>
-                            ) : (
-                                <HStack className="items-center ">
-                                    <Text
-                                        className={`leading-5 ${
-                                            Number(currentAmount?.pnlTotal) < 0
-                                                ? 'text-[--color-text-down]'
-                                                : Number(currentAmount?.pnlTotal) > 0
-                                                  ? 'text-[--color-text-up]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                            ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                            : Number(currentAmount?.pnlTotal) > 0
-                                              ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                              : '$' + Number(currentAmount?.pnlTotal)}
-                                    </Text>
-                                    <Text
-                                        className={`ml-[4px] mr-[8px]  ${
-                                            Number(currentAmount?.pnlRate) < 0
-                                                ? 'text-[--color-text-down]'
-                                                : Number(currentAmount?.pnlRate) > 0
-                                                  ? 'text-[--color-text-up]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                                    </Text>
-                                </HStack>
-                            )}
+                        <HStack className="items-center ">
+                            <Text
+                                className={`leading-5 ${
+                                    Number(currentAmount?.pnlTotal) < 0
+                                        ? 'text-[--color-text-down]'
+                                        : Number(currentAmount?.pnlTotal) > 0
+                                          ? 'text-[--color-text-up]'
+                                          : 'text-[--color-text-weak]'
+                                }`}
+                            >
+                                {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                    : Number(currentAmount?.pnlTotal) > 0
+                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                      : '$' + Number(currentAmount?.pnlTotal)}
+                            </Text>
+                            <Text
+                                className={`ml-[4px] mr-[8px]  ${
+                                    Number(currentAmount?.pnlRate) < 0
+                                        ? 'text-[--color-text-down]'
+                                        : Number(currentAmount?.pnlRate) > 0
+                                          ? 'text-[--color-text-up]'
+                                          : 'text-[--color-text-weak]'
+                                }`}
+                            >
+                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                            </Text>
                         </HStack>
                     ) : (
                         <Text className="text-[--color-text]  font-semibold">****</Text>

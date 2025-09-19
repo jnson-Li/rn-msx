@@ -75,7 +75,7 @@ export const publicRoutes = [
         component: ShareModal,
         headerShown: true,
         presentation: 'card',
-        title: 'commonall_button_text_share',
+        title: 'swaptrade_share_header_share',
     },
     {
         routeName: 'HistoryPop',

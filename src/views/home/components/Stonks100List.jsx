@@ -8,10 +8,8 @@ import {
     FlatList,
     Dimensions,
 } from 'react-native'
-import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
-
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -38,7 +36,6 @@ const Stonks100List = ({ categoryPosition }) => {
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = [
         {
             key: 'ALL',
@@ -96,18 +93,21 @@ const Stonks100List = ({ categoryPosition }) => {
     const pageRef = useRef(50)
     const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    const isFirstMount = useRef(false)
+    const isFirstMount = useRef(0)
 
     useEffect(() => {
         getData('type')
-        if (isFocused) {
+        if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
+        } else {
+            isFirstMount.current = 0
+
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = null
         }
         return () => {
-            isFirstMount.current = false
-            loadMoreThrottled.cancel()
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
@@ -115,56 +115,58 @@ const Stonks100List = ({ categoryPosition }) => {
         }
     }, [isFocused, tagsRef.current, styleStatusBar, stonkFavoriteChange])
 
-    const loadMoreThrottled = useMemo(
-        () =>
-            throttle(
-                () => {
-                    setLoadMoreLoading(true)
-                    getData('more')
-                },
-                3000,
-                { leading: true },
-            ), // 禁用首次立即执行
-        [loadMoreLoading, pageRef.current],
-    )
+    // const loadMoreThrottled = useMemo(
+    //     () =>
+    //         throttle(
+    //             () => {
+    //                 setLoadMoreLoading(true)
+    //                 getData('more')
+    //             },
+    //             3000,
+    //             { leading: true },
+    //         ), // 禁用首次立即执行
+    //     [loadMoreLoading, pageRef.current],
+    // )
+
     const getData = (isMore) => {
+        console.log('[ RWA列表 ] >', isMore, pageRef.current, totalRef.current, stonkList.length)
+
         if (!hasMore) {
             if (refreshing) return
-            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
-                setRefreshing(true)
+            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
         }
-        if (isMore == 'type') {
-            totalRef.current = 50
-        }
+        // if (isMore == 'type') {
+        //     totalRef.current = 50
+        // }
         queryUsStocksList({
             page: 1,
-            pageSize: isMore == 'interval' ? pageRef.current : totalRef.current,
+            pageSize: 200,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
             tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
             search: '',
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ res.data?.total ] >', res.data?.total)
+                // console.log('[ res.data.total ] >', res.data.total, res.data.data)c
                 if (res.data.data.length && res.data.data.length > 0) {
                     dispatch(setStonk100ListStore(res.data.data))
-                    pageRef.current = res.data.data.length
+                    // pageRef.current = res.data.data.length
                 } else {
                     dispatch(setStonk100ListStore([]))
-                    pageRef.current = 0
+                    // pageRef.current = 0
                 }
 
-                if (res.data?.total && isMore !== 'interval') {
-                    totalRef.current = res.data?.total
-                }
+                // if (res.data?.total >= 0 && isMore !== 'interval') {
+                //     totalRef.current = res.data?.total
+                // }
             })
             .catch((err) => {
-                console.error('Stonks100List', err)
+                console.error('RWA列表', err)
             })
             .finally(() => {
                 setRefreshing(false)
-                setLoadMoreLoading(false)
                 setHasMore(false)
+                isFirstMount.current += 1
             })
     }
 
@@ -172,7 +174,7 @@ const Stonks100List = ({ categoryPosition }) => {
         getData('refresh')
     }
     return (
-        <View>
+        <View className="flex-1 ">
             <HStack className="items-center justify-between w-full my-4">
                 <DropdownSelector
                     renderTrigger={() => (
@@ -298,21 +300,7 @@ const Stonks100List = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        <View className="items-center w-full pt-3 pb-10 h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : stonkList.length !== totalRef.current ? (
-                                <TouchableOpacity onPress={loadMoreThrottled}>
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('commonall_text_btn_view_more')}
-                                    </Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )}
-                        </View>
+                        <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
                         <View className="flex-col items-center justify-center flex-1">
@@ -331,7 +319,9 @@ const Stonks100List = ({ categoryPosition }) => {
                     }
                     keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                     refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()

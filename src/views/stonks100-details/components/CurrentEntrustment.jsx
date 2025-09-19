@@ -60,102 +60,87 @@ const CurrentEntrustment = ({ times }) => {
     }
     return (
         <View className="flex-1">
-            <View>
-                {currentOrderList.length > 0 ? (
-                    <FlatList
-                        data={currentOrderList}
-                        renderItem={({ item, index }) => (
-                            <View
-                                key={index}
-                                className="flex flex-col gap-[8px] py-[16px] border-b border-[--color-border-line]"
+            <FlatList
+                data={currentOrderList}
+                renderItem={({ item, index }) => (
+                    <View
+                        key={index}
+                        className="flex flex-col gap-[8px] py-[16px] border-b border-[--color-border-line]"
+                    >
+                        <HStack className="items-center justify-between ">
+                            <HStack className="items-center gap-2">
+                                <View
+                                    className={`w-11 rounded-md h-6 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                >
+                                    <Text className={`text-[#fff]`}>
+                                        {item.side === 'BUY'
+                                            ? `${t('swaptrade_home_txs_buy')}`
+                                            : `${t('swaptrade_home_txs_sell')}`}
+                                    </Text>
+                                </View>
+                                <Text className="font-[500] text-[--color-text]">
+                                    {item.symbol}.M
+                                </Text>
+                            </HStack>
+                            <TouchableOpacity
+                                className="bg-[--color-background-primary100] px-2 rounded-md h-6 flex-row items-center justify-center "
+                                onPress={() => handleCancelOrder(item)}
                             >
-                                <HStack className="items-center justify-between ">
-                                    <HStack className="items-center gap-2">
-                                        <View
-                                            className={`w-11 rounded-md h-6 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
-                                        >
-                                            <Text className={`text-[#fff]`}>
-                                                {item.side === 'BUY'
-                                                    ? `${t('swaptrade_home_txs_buy')}`
-                                                    : `${t('swaptrade_home_txs_sell')}`}
-                                            </Text>
-                                        </View>
-                                        <Text className="font-[500] text-[--color-text]">
-                                            {item.symbol}.M
-                                        </Text>
-                                    </HStack>
-                                    <TouchableOpacity
-                                        className="bg-[--color-background-primary100] px-2 rounded-md h-6 flex-row items-center justify-center "
-                                        onPress={() => handleCancelOrder(item)}
-                                    >
-                                        <Text className="text-[12px] text-[--color-text] font-[500]">
-                                            {/* 撤单 */}
-                                            {t('stonks_cancelled_order')}
-                                        </Text>
-                                    </TouchableOpacity>
-                                </HStack>
-                                <HStack className=" items-center justify-between text-[12px]">
-                                    <HStack>
-                                        <Text className="text-[--color-text-weak]">{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
-                                        <Text className="text-[--color-text-weak]">(USD)</Text>
-                                    </HStack>
-                                    <Text className="font-[500] text-[--color-text]">
-                                        {item.price}
-                                    </Text>
-                                </HStack>
-                                <HStack className=" items-center justify-between text-[12px]">
-                                    <HStack className="text-[--color-text-weak]">
-                                        <Text className="text-[--color-text-weak]">
-                                            {t(
-                                                'ok_component_okline_onchart_tooltip_order_quantity',
-                                            )}
-                                        </Text>
-                                        <Text className="text-[--color-text-weak]">
-                                            ({item.symbol}.M)
-                                        </Text>
-                                    </HStack>
-                                    <Text className="text-[--color-text]">{item.volume}</Text>
-                                </HStack>
+                                <Text className="text-[12px] text-[--color-text] font-[500]">
+                                    {/* 撤单 */}
+                                    {t('stonks_cancelled_order')}
+                                </Text>
+                            </TouchableOpacity>
+                        </HStack>
+                        <HStack className=" items-center justify-between text-[12px]">
+                            <HStack>
+                                <Text className="text-[--color-text-weak]">{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
+                                <Text className="text-[--color-text-weak]">(USD)</Text>
+                            </HStack>
+                            <Text className="font-[500] text-[--color-text]">{item.price}</Text>
+                        </HStack>
+                        <HStack className=" items-center justify-between text-[12px]">
+                            <HStack className="text-[--color-text-weak]">
+                                <Text className="text-[--color-text-weak]">
+                                    {t('ok_component_okline_onchart_tooltip_order_quantity')}
+                                </Text>
+                                <Text className="text-[--color-text-weak]">({item.symbol}.M)</Text>
+                            </HStack>
+                            <Text className="text-[--color-text]">{item.volume}</Text>
+                        </HStack>
 
-                                <HStack className=" items-center justify-between text-[12px]">
-                                    <HStack className="text-[--color-text-weak]">
-                                        <Text className="text-[--color-text-weak]">{`${t('stonks_average_fill_price')}`}</Text>
-                                        <Text className="text-[--color-text-weak]">(USD)</Text>
-                                    </HStack>
-                                    <Text className="font-[500] text-[--color-text]">
-                                        {item.avgPrice || '--'}
-                                    </Text>
-                                </HStack>
+                        <HStack className=" items-center justify-between text-[12px]">
+                            <HStack className="text-[--color-text-weak]">
+                                <Text className="text-[--color-text-weak]">{`${t('stonks_average_fill_price')}`}</Text>
+                                <Text className="text-[--color-text-weak]">(USD)</Text>
+                            </HStack>
+                            <Text className="font-[500] text-[--color-text]">
+                                {item.avgPrice || '--'}
+                            </Text>
+                        </HStack>
 
-                                <HStack className=" items-center justify-between text-[12px]">
-                                    <Text className="text-[--color-text-weak]">
-                                        {`${t('commonall_enterfield_text_amount_ccy')}`}
-                                    </Text>
-                                    <Text className="font-[500] text-[--color-text]">
-                                        {item.avgPrice && item.volume
-                                            ? `$${(item.avgPrice * item.volume).toFixed(2)}`
-                                            : '--'}
-                                    </Text>
-                                </HStack>
+                        <HStack className=" items-center justify-between text-[12px]">
+                            <Text className="text-[--color-text-weak]">
+                                {`${t('commonall_enterfield_text_amount_ccy')}`}
+                            </Text>
+                            <Text className="font-[500] text-[--color-text]">
+                                {item.avgPrice && item.volume
+                                    ? `$${(item.avgPrice * item.volume).toFixed(2)}`
+                                    : '--'}
+                            </Text>
+                        </HStack>
 
-                                <HStack className=" items-center justify-between text-[12px]">
-                                    <Text className="text-[--color-text-weak]">{`${t(
-                                        'swaptrade_home_txs_time',
-                                    )}`}</Text>
-                                    <Text className="text-[--color-text]">
-                                        {getFormatTimeStr(item.createTime)}
-                                    </Text>
-                                </HStack>
-                            </View>
-                        )}
-                        keyExtractor={(item, index) => index.toString()}
-                        showsVerticalScrollIndicator={false}
-                        refreshing={loading}
-                        onRefresh={() => {
-                            getStockLimitOrders()
-                        }}
-                    />
-                ) : (
+                        <HStack className=" items-center justify-between text-[12px]">
+                            <Text className="text-[--color-text-weak]">{`${t(
+                                'swaptrade_home_txs_time',
+                            )}`}</Text>
+                            <Text className="text-[--color-text]">
+                                {getFormatTimeStr(item.createTime)}
+                            </Text>
+                        </HStack>
+                    </View>
+                )}
+                ListEmptyComponent={
                     <View className="flex-col items-center justify-center">
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
@@ -169,8 +154,14 @@ const CurrentEntrustment = ({ times }) => {
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
-                )}
-            </View>
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                refreshing={loading}
+                onRefresh={() => {
+                    getStockLimitOrders()
+                }}
+            />
         </View>
     )
 }
