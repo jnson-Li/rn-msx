@@ -39,8 +39,12 @@ export function useLoadMore(fetchFunction, options = {}) {
             const loadingState = isRefresh ? setRefreshing : setLoading
             loadingState(true)
 
+            // 如果是刷新，先清空数据
+            if (isRefresh) {
+                setData([])
+            }
+
             try {
-                // 合并分页参数、额外参数和临时参数
                 const finalParams = {
                     ...extraParamsRef.current,
                     ...additionalParams,
@@ -50,9 +54,14 @@ export function useLoadMore(fetchFunction, options = {}) {
                 const res = await fetchFunction(finalParams)
                 const formatted = formatter(res)
 
-                setData((current) => (isRefresh ? formatted : [...current, ...formatted]))
-                setHasMore(formatted.length >= paginationParams.PageSize)
+                // 简化逻辑：刷新时直接设置新数据，加载更多时追加
+                if (isRefresh) {
+                    setData(formatted)
+                } else {
+                    setData((current) => [...current, ...formatted])
+                }
 
+                setHasMore(formatted.length >= paginationParams.PageSize)
                 return formatted
             } catch (err) {
                 console.error('请求失败:', err)

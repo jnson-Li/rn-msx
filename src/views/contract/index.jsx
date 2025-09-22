@@ -54,7 +54,7 @@ export default function ContractPage({ route }) {
 
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
-    const [hasInitialized, setHasInitialized] = useState(false)
+    const hasProcessedRouteParams = useRef(false)
 
     const retryCountRef = useRef(0)
     const maxRetries = 3
@@ -144,18 +144,20 @@ export default function ContractPage({ route }) {
 
     useEffect(() => {
         let symbol
-        if (!hasInitialized) {
-            // 第一次进入：优先使用路由参数
-            symbol = route.params?.symbol || contractSelected || 'AMAT'
-            setHasInitialized(true)
-        } else {
-            // 后续更新：只使用 contractSelected
+        if (route.params?.symbol && !hasProcessedRouteParams.current) {
+            symbol = route.params.symbol
+            hasProcessedRouteParams.current = true
+        } else if (contractSelected) {
             symbol = contractSelected
+        } else {
+            // 默认值
+            symbol = 'AMAT'
         }
+
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [contractSelected, fetchContractDetail, hasInitialized, route.params?.symbol])
+    }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
     //首次加载
     // const loadInitialData = useCallback(() => {
@@ -261,7 +263,7 @@ export default function ContractPage({ route }) {
         const interval = setInterval(refreshContractList, 4000)
         return () => {
             clearInterval(interval)
-            // unsubscribe()
+            hasProcessedRouteParams.current = false // 重置
             pubSub.clear()
         }
     }, [refreshContractList, isFocused])

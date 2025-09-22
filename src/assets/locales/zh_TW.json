@@ -346,5 +346,6 @@
     "change_email_error": "更換失敗，請稍後重試'",
     "login_tip1": "交易多達 178 個RWA & 62 個合約",
     "login_tip2": "無需註冊，使用郵箱驗證碼即刻登錄",
+    "stonks_order_cancelled_successfully": "撤單成功",
     "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。"
 }

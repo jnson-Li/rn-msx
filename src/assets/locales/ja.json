@@ -338,5 +338,6 @@
     "change_email_success": "メールボックスの交換に成功しました。",
     "change_email_error": "交換に失敗しました,後で再試行してください'",
     "login_tip1": "取引は178 RWA & 62契約にも及びます",
+    "stonks_order_cancelled_successfully": "注文のキャンセルが成功しました",
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }

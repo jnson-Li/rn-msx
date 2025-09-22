@@ -27,11 +27,19 @@ const SettingRow = ({ leftContent = {}, rightContent = {}, className = '' }) => 
     <HStack className={`items-center justify-between  ${className}`}>
         <HStack className="flex-row items-end gap-1">
             <Text className={getStyle(leftContent)}>{leftContent.value}</Text>
-            {leftContent.icon && <View>{leftContent.icon}</View>}
+            {/* The specified child already has a parent. You must call removeView() on the child's parent first. 解决这个报错 */}
+            {leftContent.icon && (
+                <View>{React.cloneElement(leftContent.icon, { key: 'left-icon' })}</View>
+            )}
+            {/* {leftContent.icon && <View>{leftContent.icon}</View>} */}
         </HStack>
         <HStack className="flex-row items-center gap-1">
             <Text className={getStyle(rightContent)}>{rightContent.value}</Text>
-            {rightContent.icon && <View>{rightContent.icon}</View>}
+            {/* The specified child already has a parent. You must call removeView() on the child's parent first */}
+            {rightContent.icon && (
+                <View>{React.cloneElement(rightContent.icon, { key: 'right-icon' })}</View>
+            )}
+            {/* {rightContent.icon && <View>{rightContent.icon}</View>} */}
         </HStack>
     </HStack>
 )
