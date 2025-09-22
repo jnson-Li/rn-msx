@@ -347,6 +347,7 @@
     "change_email_error": "Change failed. Please try again later'",
     "login_tip1": "The transactions involved as many as 178 RWA and 62 contracts.",
     "login_tip2": "No registration required. Log in immediately with email verification code",
+    "stonks_order_cancelled_successfully": "Order Cancelled Successfully",
     "security_authenticator_protection_desc": "Use Google Authenticator to protect your account and transactions.",
     "swaptrade_extension_wallet_address_receive_address": "Receiving address",
     "stonks_minimum_receiving_amount": "Minimum Deposit Amount",

@@ -348,6 +348,7 @@
     "change_email_error": "更换失败，请稍后重试'",
     "login_tip1": "交易多达 178 个RWA & 62 个合约",
     "login_tip2": "无需注册，使用邮箱验证码即刻登录",
+    "stonks_order_cancelled_successfully": "撤单成功",
     "security_authenticator_protection_desc": "使用谷歌验证器保护您的账户和交易。",
     "swaptrade_extension_wallet_address_receive_address": "充值地址",
     "stonks_minimum_receiving_amount": "最小充值金额",

@@ -339,6 +339,7 @@
     "change_email_error": "замена не удалась, пожалуйста, попробуйте позже",
     "login_tip1": "до 178 транзакций между RWA и 62 контрактами ",
     "login_tip2": "нет необходимости регистрироваться, используйте идентификационный код почтового ящика для немедленного входа",
+    "stonks_order_cancelled_successfully": "Отмена ордера прошла успешно",
     "security_authenticator_protection_desc": "Используйте Google Authenticator для защиты вашего аккаунта и транзакций.",
     "swaptrade_extension_wallet_address_receive_address": "Адрес для получения",
     "stonks_minimum_receiving_amount": "Минимальная сумма получения",
