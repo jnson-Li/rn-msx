@@ -37,9 +37,12 @@ export function GluestackUIProvider(props) {
         if (locale && locale.length > 0 && !isFirstOpenApp) {
             const found = languageList.find((item) => item.id === locale[0].languageCode)
             if (found) {
+                i18n.changeLanguage(found.id)
                 dispatch(setLanguage(found))
                 dispatch(setIsFirstOpenApp(true))
             }
+        } else {
+            i18n.changeLanguage(language.id)
         }
     }, [locale])
 
@@ -49,9 +52,9 @@ export function GluestackUIProvider(props) {
         }
     }, [colorScheme, followTheSystem])
 
-    useEffect(() => {
-        i18n.changeLanguage(language.id)
-    }, [language.id])
+    // useEffect(() => {
+    //     i18n.changeLanguage(language.id)
+    // }, [])
 
     return (
         <View

@@ -32,7 +32,7 @@ export default function TabView({
         <View
             style={{
                 flex: 1,
-                width: width - 30,
+                // width: width - 30,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}

@@ -390,7 +390,7 @@ const Transaction = memo(({ detailInfo }) => {
         }
     }
     return (
-        <View style={{ flex: 1 }} className="bg-[--bg-color] text-[--color-text] ">
+        <View style={{ flex: 1 }} className="bg-[--bg-color] p-4 text-[--color-text] ">
             <KeyboardAwareScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ flexGrow: 1 }}

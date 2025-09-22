@@ -63,7 +63,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
     }
     return (
         <ScrollView automaticallyAdjustKeyboardInsets={true} showsVerticalScrollIndicator={false}>
-            <VStack>
+            <VStack className="w-full p-4 ">
                 <VStack className={'w-full mt-4'}>
                     <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0 rounded-t-[16px]">
                         <Text className="text-[--color-text]">{`${t('stonks_opening_price')}`}</Text>
