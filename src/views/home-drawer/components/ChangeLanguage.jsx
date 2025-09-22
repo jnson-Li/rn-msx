@@ -10,7 +10,13 @@ const ChangeLanguage = () => {
     const dispatch = useDispatch()
     const { language } = useSelector((state) => state.user)
 
-    const [currentLanguage, setCurrentLanguage] = useState(language)
+    const [currentLanguage, setCurrentLanguage] = useState({ id: 'en', title: 'English' })
+
+    useEffect(() => {
+        if (language.id !== currentLanguage.id) {
+            setCurrentLanguage(language)
+        }
+    }, [])
 
     const changeLanguageHandler = (item) => {
         setCurrentLanguage(item)

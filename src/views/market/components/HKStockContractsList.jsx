@@ -56,40 +56,37 @@ const HKStockContractsList = ({ categoryPosition }) => {
             label: t('stonks_top_losers'),
         },
     ]
-    const tagsRef = useRef('all')
+    const [tags, setTags] = useState('all')
+    const isFirstMount = useRef(0)
+
     const paramsRef = useRef({
         pageIndex: 1,
-        pageSize: 50,
+        pageSize: 200,
         coType: 2,
         favorite: 2,
     })
 
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(50)
-    const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    const isFirstMount = useRef(false)
 
     useEffect(() => {
-        totalRef.current = 50
         getData('type')
-        if (isFocused) {
+        if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
         } else {
+            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
         return () => {
-            isFirstMount.current = false
-            // loadMoreThrottled.cancel()
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, tagsRef.current])
+    }, [isFocused, tags])
 
     const loadMoreThrottled = () => {
         setLoadMoreLoading(true)
@@ -111,15 +108,14 @@ const HKStockContractsList = ({ categoryPosition }) => {
     const getData = (isMore) => {
         if (!hasMore) {
             if (refreshing) return
-            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
-                setRefreshing(true)
+            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
         }
         // if (isMore == 'type') {
         //     totalRef.current = 50
         // }
 
-        paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
-        switch (tagsRef.current) {
+        // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
+        switch (tags) {
             case 'newest':
                 paramsRef.current.sorted_by = 'newest'
                 paramsRef.current.rank = 'desc'
@@ -136,26 +132,26 @@ const HKStockContractsList = ({ categoryPosition }) => {
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log('[ HK----港股合约] >', res.data?.list[0])
+                console.log('[ HK----港股合约列表] >', res.data?.count)
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
-                    pageRef.current = res.data.list.length
+                    // pageRef.current = res.data.list.length
                 } else {
                     setContractStonkList([])
-                    pageRef.current = 0
+                    // pageRef.current = 0
                 }
 
-                if (res.data?.count && isMore !== 'interval') {
-                    totalRef.current = res.data?.count
-                }
+                // if (res.data?.count && isMore !== 'interval') {
+                //     totalRef.current = res.data?.count
+                // }
             })
             .catch((err) => {
                 console.error('HK-----港股合约-error', err)
             })
             .finally(() => {
                 setRefreshing(false)
-                setLoadMoreLoading(false)
                 setHasMore(false)
+                isFirstMount.current += 1
             })
     }
 
@@ -210,12 +206,11 @@ const HKStockContractsList = ({ categoryPosition }) => {
                         <TouchableOpacity
                             key={index}
                             onPress={() => {
-                                getData(item.key)
-                                tagsRef.current = item.key
+                                setTags(item.key)
                             }}
                         >
                             <Text
-                                className={`${tagsRef.current == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
+                                className={`${tags == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
                             >
                                 {item.label}
                             </Text>
@@ -263,78 +258,63 @@ const HKStockContractsList = ({ categoryPosition }) => {
                 <FlatList
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
-                        <TouchableOpacity
-                            className="flex flex-row items-center justify-between"
+                        <HStack
+                            className="flex items-center flex-1 gap-2"
                             style={{ height: ITEM_HEIGHT }}
-                            onPress={() => {
-                                navigation.navigate('Stonks100Details', item)
-                            }}
                         >
-                            <View className="flex-row items-center w-1/2 gap-3 ">
-                                <TouchableOpacity
-                                    onPress={() => collectHandle(item)}
-                                    className="flex-row items-center justify-center p-1"
-                                >
-                                    <FavoriteIcon
-                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
-                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                                    />
-                                </TouchableOpacity>
-                                <View className="flex-col gap-2 ">
-                                    <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol +
-                                            `${item.type == 1 || item.coType == 1 ? '.M-USD' : ''}`}
-                                    </Text>
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {i18n.language == 'zh' ? item.nameZh : item.name}
+                            <TouchableOpacity
+                                onPress={() => collectHandle(item)}
+                                className="flex-row items-center justify-center p-1"
+                            >
+                                <FavoriteIcon
+                                    borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                    fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    navigation.navigate('ContractPage', item)
+                                }}
+                                className="flex-row items-center justify-between flex-1"
+                            >
+                                <View className="flex-row items-center w-1/2 gap-3 ">
+                                    <View className="flex-col gap-2 ">
+                                        <Text className="text-[14px] font-medium  text-[--color-text]">
+                                            {item.symbol +
+                                                `${item.type == 1 || item.coType == 1 ? '.M-USD' : ''}`}
                                         </Text>
+                                        <View className="flex flex-row items-center">
+                                            <Text className="text-[--color-text-subtle] text-[12px]">
+                                                {i18n.language == 'zh' ? item.nameZh : item.name}
+                                            </Text>
+                                        </View>
                                     </View>
                                 </View>
-                            </View>
-                            <VStack className="items-end justify-center gap-2 ">
-                                <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {'$' + truncateDecimals(item.price, 2)}
-                                </Text>
-                                <Text
-                                    className={`font-medium text-right  ${
-                                        item.upDownsScope > 0
-                                            ? 'text-[--color-text-up]'
-                                            : item.upDownsScope < 0
-                                              ? 'text-[--color-text-down]'
-                                              : 'text-[--color-text-subtle]'
-                                    }`}
-                                >
-                                    {item.upDownsScope > 0
-                                        ? '+' + formatNumber(item.upDownsScope, 2) + '%'
-                                        : item.upDownsScope == 0
-                                          ? '0%'
-                                          : formatNumber(item.upDownsScope, 2) + '%'}
-                                </Text>
-                            </VStack>
-                        </TouchableOpacity>
+                                <VStack className="items-end justify-center gap-2 ">
+                                    <Text className="text-[14px] font-medium  text-[--color-text]">
+                                        {'$' + truncateDecimals(item.price, 2)}
+                                    </Text>
+                                    <Text
+                                        className={`font-medium text-right  ${
+                                            item.upDownsScope > 0
+                                                ? 'text-[--color-text-up]'
+                                                : item.upDownsScope < 0
+                                                  ? 'text-[--color-text-down]'
+                                                  : 'text-[--color-text-subtle]'
+                                        }`}
+                                    >
+                                        {item.upDownsScope > 0
+                                            ? '+' + formatNumber(item.upDownsScope, 2) + '%'
+                                            : item.upDownsScope == 0
+                                              ? '0%'
+                                              : formatNumber(item.upDownsScope, 2) + '%'}
+                                    </Text>
+                                </VStack>
+                            </TouchableOpacity>
+                        </HStack>
                     )}
                     ListFooterComponent={
-                        <View className="items-center w-full pt-3 pb-10 h-28">
-                            {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : contractStonkList.length < totalRef.current ? (
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        tagsRef.current = 'more'
-                                        loadMoreThrottled()
-                                    }}
-                                >
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('commonall_text_btn_view_more')}
-                                    </Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )}
-                        </View>
+                        <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
                         <View className="flex-col items-center justify-center flex-1">

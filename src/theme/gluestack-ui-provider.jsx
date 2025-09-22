@@ -31,7 +31,7 @@ export function GluestackUIProvider(props) {
     const colorScheme = useColorScheme()
     const locale = useLocales()
     // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
-    // console.log('[ locale ] >', isFirstOpenApp, locale)
+    console.log('[ locale ] >', isFirstOpenApp, language, locale[0].languageCode)
 
     useEffect(() => {
         if (locale && locale.length > 0 && !isFirstOpenApp) {

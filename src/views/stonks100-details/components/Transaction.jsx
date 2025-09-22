@@ -124,7 +124,6 @@ const Transaction = memo(({ detailInfo }) => {
 
     const getIsTrade = async () => {
         const res = await isTrade()
-        // console.log('[ isTraderes ] >', res)
         if (res.extra.code == 0) {
             setNotUsTradeTime(!res.data.isTrade)
             if (res.data.startTradeTime && !res?.data?.isTrade) {
@@ -232,7 +231,7 @@ const Transaction = memo(({ detailInfo }) => {
     }
 
     useEffect(() => {
-        if (isLoggedIn && usSharesObj.symbol) {
+        if (isLoggedIn && detailInfo.symbol) {
             getStockMyAcctPos()
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
@@ -311,12 +310,6 @@ const Transaction = memo(({ detailInfo }) => {
             })
             console.log('[ 现货交易返回 ] >', res)
             if (res.extra.code == 0) {
-                // eventBus.emit('US_TRADE_SUCCESS', {
-                //     side: isSwapped ? 'SELL' : 'BUY',
-                //     symbol: usSharesObj.symbol,
-                //     entrustType: priceType === 1 ? 1 : 2, // 委托类型：1 limit，2 market
-                // })
-
                 showAlert(t('swaptrade_orders_text_details_success'))
                 dispatch(setStonkTransactionChangeStore(stonkTransactionChanges + 1))
                 handleLegalTenderInput('')
@@ -676,25 +669,9 @@ const Transaction = memo(({ detailInfo }) => {
                         {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                         <ButtonText className="text-[--color-text-high] text-lg">
-                            {isLoggedIn
-                                ? `${
-                                      !isSwapped
-                                          ? t('swaptrade_market_placeorder_btn_buy_symbol').replace(
-                                                '{symbol}',
-                                                usSharesObj?.symbol
-                                                    ? `${usSharesObj.symbol}.M`
-                                                    : '',
-                                            )
-                                          : t(
-                                                'swaptrade_market_placeorder_btn_sell_symbol',
-                                            ).replace(
-                                                '{symbol}',
-                                                usSharesObj?.symbol
-                                                    ? `${usSharesObj.symbol}.M`
-                                                    : '',
-                                            )
-                                  }`
-                                : t('swaptrade_general_btn_connect_wallet')}
+                            {!isSwapped
+                                ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+                                : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`}
                         </ButtonText>
                     </Button>
                     <HStack className="items-center gap-2">

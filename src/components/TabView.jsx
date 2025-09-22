@@ -1,18 +1,4 @@
-// 使用示例
-// <TabView
-//   tabs={[
-//     { title: 'A', component: MyTabA, customProps: { foo: 1, bar: 2 } },
-//     { title: 'B', component: MyTabB, customProps: { someData: 'hello' } },
-//   ]}
-// />
-// 或者:
-{
-    /* <TabView tabs={['A', 'B']}>
-    <View>Tab A</View>
-    <View>Tab B</View>
-</TabView> */
-}
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs'
 import {
     Animated,
@@ -23,12 +9,16 @@ import {
     StyleSheet,
     ScrollView,
     Easing,
+    Platform,
+    InteractionManager,
+    FlatList,
+    VirtualizedList,
 } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 
 const Tab = createMaterialTopTabNavigator()
-const { width, height } = Dimensions.get('window')
+const { width } = Dimensions.get('window')
 
 export default function TabView({
     tabs,
@@ -38,15 +28,6 @@ export default function TabView({
     onChange = () => {},
     disabledScroll = false,
 }) {
-    const isObjectTabList = (tabs) => {
-        return (
-            Array.isArray(tabs) &&
-            typeof tabs[0] === 'object' &&
-            tabs[0] !== null &&
-            'title' in tabs[0]
-        )
-    }
-
     return (
         <View
             style={{
@@ -59,6 +40,9 @@ export default function TabView({
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
                 tabBar={(props) => <MyTabBar onChange={onChange} {...props} />}
+                lazy={true} // 启用懒加载
+                lazyPreloadDistance={1} // 预加载距离
+                removeClippedSubviews={Platform.OS === 'android'} // Android上移除不可见视图
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
@@ -66,7 +50,11 @@ export default function TabView({
                             name={item.title}
                             key={index}
                             children={(navProps) => (
-                                <item.component {...navProps} {...(item.customProps || {})} />
+                                <item.component
+                                    {...navProps}
+                                    {...(item.customProps || {})}
+                                    isFocused={navProps.route.state?.index === index}
+                                />
                             )}
                         />
                     ))
@@ -84,16 +72,29 @@ export default function TabView({
 function MyTabBar({ state, descriptors, navigation, onChange, position }) {
     const [textWidths, setTextWidths] = useState({})
     const [containerWidth, setContainerWidth] = useState(width - 30)
-    const translateX = React.useRef(new Animated.Value(0)).current
+    const [isInitialized, setIsInitialized] = useState(false)
+    const translateX = useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
 
-    // 计算每个tab的位置和宽度
+    const animatingRef = useRef(false)
+    const lastIndexRef = useRef(state.index)
+
+    // 使用 InteractionManager 延迟非关键操作
+    const [isInteractionComplete, setIsInteractionComplete] = useState(false)
+
+    useEffect(() => {
+        const handle = InteractionManager.runAfterInteractions(() => {
+            setIsInteractionComplete(true)
+        })
+        return () => handle.cancel()
+    }, [])
+
     const tabLayouts = React.useMemo(() => {
         let layouts = {}
         let left = 0
         state.routes.forEach((route) => {
-            const routeWidth = (textWidths[route.name] || 0) + 30 // 包括paddingRight
+            const routeWidth = (textWidths[route.name] || 0) + 30
             layouts[route.key] = {
                 left,
                 width: routeWidth,
@@ -105,86 +106,109 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         return layouts
     }, [state.routes, textWidths])
 
-    // 滚动到当前Tab - 这是关键修改
-    const scrollToTab = (index) => {
-        if (!scrollViewRef.current || !tabLayouts[state.routes[index]?.key]) return
-
-        const tabLayout = tabLayouts[state.routes[index].key]
-        const scrollViewWidth = containerWidth
-
-        // 计算目标位置：让当前tab在可视区域居中
-        const targetX = tabLayout.center - scrollViewWidth / 2
-
-        // 确保滚动范围在合理区间
-        const maxScroll = Math.max(
-            0,
-            tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth,
-        )
-        const clampedX = Math.max(0, Math.min(targetX, maxScroll))
-
-        scrollViewRef.current.scrollTo({
-            x: clampedX,
-            animated: true,
-        })
-    }
-
-    // 检查全部 textWidths 是否有值
     const allTabWidthsMeasured = state.routes.every((route) => textWidths[route.name])
 
-    useEffect(() => {
-        if (allTabWidthsMeasured) {
-            scrollToTab(state.index)
-        }
-    }, [state.index, tabLayouts, containerWidth, allTabWidthsMeasured])
+    // 优化滚动函数
+    const scrollToTab = useCallback(
+        (index, animated = true) => {
+            if (!scrollViewRef.current || !tabLayouts[state.routes[index]?.key]) return
 
-    useEffect(() => {
-        if (allTabWidthsMeasured) {
-            const route = state.routes[state.index]
+            // 使用 requestAnimationFrame 确保平滑滚动
+            requestAnimationFrame(() => {
+                const tabLayout = tabLayouts[state.routes[index].key]
+                const scrollViewWidth = containerWidth
+                const targetX = tabLayout.center - scrollViewWidth / 2
+                const maxScroll = Math.max(
+                    0,
+                    tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth,
+                )
+                const clampedX = Math.max(0, Math.min(targetX, maxScroll))
+
+                scrollViewRef.current.scrollTo({
+                    x: clampedX,
+                    animated: animated && isInteractionComplete, // 只在交互完成后使用动画
+                })
+            })
+        },
+        [tabLayouts, containerWidth, state.routes, isInteractionComplete],
+    )
+
+    // 优化指示器动画
+    const updateIndicator = useCallback(
+        (targetIndex, animated = true) => {
+            if (!allTabWidthsMeasured || animatingRef.current) return
+
+            const route = state.routes[targetIndex]
             if (!route || !tabLayouts[route.key]) return
+
             const { center } = tabLayouts[route.key]
             const indicatorWidth = textWidths[route.name] || 0
+            const targetValue = center - indicatorWidth / 2
 
-            Animated.timing(translateX, {
-                toValue: center - indicatorWidth / 2,
-                duration: 250,
-                easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
-                useNativeDriver: true,
-            }).start()
+            // 使用轻量级动画
+            if (animated && isInteractionComplete) {
+                animatingRef.current = true
+                Animated.timing(translateX, {
+                    toValue: targetValue,
+                    duration: 150, // 更短的动画时间
+                    easing: Easing.out(Easing.quad), // 更轻量的缓动函数
+                    useNativeDriver: true,
+                }).start(() => {
+                    animatingRef.current = false
+                })
+            } else {
+                translateX.setValue(targetValue)
+                animatingRef.current = false
+            }
+        },
+        [
+            allTabWidthsMeasured,
+            tabLayouts,
+            textWidths,
+            translateX,
+            state.routes,
+            isInteractionComplete,
+        ],
+    )
+
+    useEffect(() => {
+        if (allTabWidthsMeasured && !isInitialized) {
+            updateIndicator(state.index, false)
+            scrollToTab(state.index, false)
+            setIsInitialized(true)
+            lastIndexRef.current = state.index
         }
-    }, [state.index, tabLayouts, allTabWidthsMeasured])
+    }, [allTabWidthsMeasured, isInitialized, state.index, updateIndicator, scrollToTab])
 
-    // 当index变化时自动滚动
-    // useEffect(() => {
-    //     scrollToTab(state.index)
-    // }, [state.index, tabLayouts, containerWidth])
+    useEffect(() => {
+        if (isInitialized && lastIndexRef.current !== state.index && allTabWidthsMeasured) {
+            lastIndexRef.current = state.index
 
-    // React.useEffect(() => {
-    //     const route = state.routes[state.index]
-    //     if (!route || !tabLayouts[route.key]) return
+            // 使用 setTimeout 延迟动画，确保UI线程空闲
+            setTimeout(() => {
+                updateIndicator(state.index, true)
+                setTimeout(() => {
+                    scrollToTab(state.index, true)
+                }, 50) // 更短的延迟
+            }, 0)
+        }
+    }, [state.index, isInitialized, allTabWidthsMeasured, updateIndicator, scrollToTab])
 
-    //     const { center } = tabLayouts[route.key]
-    //     const indicatorWidth = textWidths[route.name] || 0
-
-    //     Animated.timing(translateX, {
-    //         toValue: center - indicatorWidth / 2,
-    //         duration: 250,
-    //         easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
-    //         useNativeDriver: true,
-    //     }).start()
-    // }, [state.index, tabLayouts])
-
-    const onTextLayout =
+    const onTextLayout = useCallback(
         (routeName) =>
-        ({ nativeEvent }) => {
-            setTextWidths((prev) => ({
-                ...prev,
-                [routeName]: nativeEvent.layout.width,
-            }))
-        }
+            ({ nativeEvent }) => {
+                const newWidth = nativeEvent.layout.width
+                setTextWidths((prev) => {
+                    if (prev[routeName] === newWidth) return prev
+                    return { ...prev, [routeName]: newWidth }
+                })
+            },
+        [],
+    )
 
-    const onContainerLayout = ({ nativeEvent }) => {
+    const onContainerLayout = useCallback(({ nativeEvent }) => {
         setContainerWidth(nativeEvent.layout.width)
-    }
+    }, [])
 
     const styles = StyleSheet.create({
         tabBarContainer: {
@@ -194,20 +218,20 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         tabsWrapper: {
             flexDirection: 'row',
             position: 'relative',
-            minWidth: '100%', // 确保内容足够宽以支持滚动
+            minWidth: '100%',
         },
         tabItem: {
             paddingVertical: 12,
-            paddingHorizontal: 15, // 改为对称padding
+            paddingHorizontal: 15,
         },
         tabContent: {
             alignItems: 'center',
         },
         tabLabel: {
-            fontSize: 18,
+            fontSize: 16, // 稍小的字体减少渲染压力
             color: jsTheme[theme].colorTextSubtle,
             fontWeight: '600',
-            lineHeight: 24,
+            lineHeight: 20,
         },
         activeTabLabel: {
             color: jsTheme[theme].colorText,
@@ -218,23 +242,30 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
             bottom: 0,
             height: 2,
             backgroundColor: jsTheme[theme].colorText,
+            opacity: isInitialized ? 1 : 0,
         },
     })
 
-    const onPress = (route, index, isFocused) => {
-        const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-        })
+    const onPress = useCallback(
+        (route, index, isFocused) => {
+            if (animatingRef.current || !isInitialized) return
 
-        if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name)
-            onChange(index, route.name)
-            // 立即滚动到点击的tab
-            scrollToTab(index)
-        }
-    }
+            const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+            })
+
+            if (!isFocused && !event.defaultPrevented) {
+                // 延迟导航以优先处理动画
+                setTimeout(() => {
+                    navigation.navigate(route.name)
+                    onChange(index, route.name)
+                }, 10)
+            }
+        },
+        [navigation, onChange, isInitialized],
+    )
 
     return (
         <View style={styles.tabBarContainer} onLayout={onContainerLayout}>
@@ -243,6 +274,9 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.tabsWrapper}
+                scrollEventThrottle={32} // 降低滚动事件频率
+                decelerationRate="fast" // 更快的减速
+                bounces={false} // 禁用弹跳效果
             >
                 {state.routes.map((route, index) => {
                     const { options } = descriptors[route.key]
@@ -256,11 +290,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
                             accessibilityState={isFocused ? { selected: true } : {}}
                             onPress={() => onPress(route, index, isFocused)}
                             style={styles.tabItem}
+                            activeOpacity={0.7} // 降低点击反馈透明度变化
                         >
                             <View style={styles.tabContent}>
                                 <Text
                                     style={[styles.tabLabel, isFocused && styles.activeTabLabel]}
                                     onLayout={onTextLayout(route.name)}
+                                    numberOfLines={1}
                                 >
                                     {label}
                                 </Text>
@@ -268,8 +304,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
                         </TouchableOpacity>
                     )
                 })}
-                {/* 下划线指示器 */}
-                {state.routes[state.index] && (
+
+                {isInitialized && allTabWidthsMeasured && state.routes[state.index] && (
                     <Animated.View
                         style={[
                             styles.indicator,
@@ -284,7 +320,6 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
         </View>
     )
 }
-
 // ... Tab1, Tab2 组件保持不变
 const Tab1 = () => {
     return (

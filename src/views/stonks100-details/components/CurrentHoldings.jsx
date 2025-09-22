@@ -90,90 +90,73 @@ const CurrentHoldings = ({ route }) => {
                     {t('swaptrade_share_header_share')}
                 </Text>
             </HStack>
-            <View>
-                {myAcctPosList?.length > 0 ? (
-                    <FlatList
-                        data={myAcctPosList}
-                        renderItem={({ item, index }) => (
-                            <HStack key={index} className="items-center justify-between mt-3">
-                                <VStack className="items-start w-1/5 h-14 justify-evenly ">
-                                    <Text className="font-[500] text-[--color-text]">
-                                        {item?.symbol === 'USDT'
-                                            ? item?.symbol
-                                            : item?.symbol + '.M'}
-                                    </Text>
-                                    <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
-                                        {'$' + item?.price}
-                                    </Text>
-                                </VStack>
-                                <VStack className="w-1/5 tems-start h-14 justify-evenly">
-                                    <Text className="font-[500] text-[--color-text]">
-                                        {item?.balance}
-                                    </Text>
-                                    <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
-                                        {'$' + item.amtTotal}
-                                    </Text>
-                                </VStack>
-                                <VStack className="w-1/5 tems-start h-14 justify-evenly">
-                                    <Text
-                                        className={`font-[500] text-left ${
-                                            Number(item?.pnlRatio) > 0
-                                                ? 'text-[--color-text-up]'
-                                                : Number(item?.pnlRatio) < 0
-                                                  ? 'text-[--color-text-down]'
-                                                  : ''
-                                        }`}
-                                    >
-                                        {Number(item?.pnlRatio) > 0
-                                            ? '+' + Number(item?.pnlRatio) + '%'
-                                            : Number(item?.pnlRatio) + '%'}
-                                    </Text>
-                                    <Text
-                                        className={`font-[500] text-left text-[12px] ${
-                                            Number(item?.pnlAmt) > 0
-                                                ? 'text-[--color-text-up]'
-                                                : Number(item?.pnlAmt) < 0
-                                                  ? 'text-[--color-text-down]'
-                                                  : ''
-                                        }`}
-                                    >
-                                        {Number(item?.pnlAmt) > 0
-                                            ? '+$' + Number(item?.pnlAmt).toFixed(2)
-                                            : Number(item?.pnlAmt) < 0
-                                              ? '-$' + Math.abs(Number(item?.pnlAmt)).toFixed(2)
-                                              : '$' + Number(item?.pnlAmt).toFixed(2)}
-                                    </Text>
-                                </VStack>
+            <FlatList
+                data={myAcctPosList}
+                renderItem={({ item, index }) => (
+                    <HStack key={index} className="items-center justify-between mt-3">
+                        <VStack className="items-start w-1/5 h-14 justify-evenly ">
+                            <Text className="font-[500] text-[--color-text]">
+                                {item?.symbol === 'USDT' ? item?.symbol : item?.symbol + '.M'}
+                            </Text>
+                            <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
+                                {'$' + item?.price}
+                            </Text>
+                        </VStack>
+                        <VStack className="w-1/5 h-14 justify-evenly">
+                            <Text className="font-[500] text-[--color-text]">{item?.balance}</Text>
+                            <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
+                                {'$' + item.amtTotal}
+                            </Text>
+                        </VStack>
+                        <VStack className="items-center w-1/5 h-14 justify-evenly">
+                            <Text
+                                className={`font-[500] text-left ${
+                                    Number(item?.pnlRatio) > 0
+                                        ? 'text-[--color-text-up]'
+                                        : Number(item?.pnlRatio) < 0
+                                          ? 'text-[--color-text-down]'
+                                          : ''
+                                }`}
+                            >
+                                {Number(item?.pnlRatio) > 0
+                                    ? '+' + Number(item?.pnlRatio) + '%'
+                                    : Number(item?.pnlRatio) + '%'}
+                            </Text>
+                            <Text
+                                className={`font-[500] text-left text-[12px] ${
+                                    Number(item?.pnlAmt) > 0
+                                        ? 'text-[--color-text-up]'
+                                        : Number(item?.pnlAmt) < 0
+                                          ? 'text-[--color-text-down]'
+                                          : ''
+                                }`}
+                            >
+                                {Number(item?.pnlAmt) > 0
+                                    ? '+$' + Number(item?.pnlAmt).toFixed(2)
+                                    : Number(item?.pnlAmt) < 0
+                                      ? '-$' + Math.abs(Number(item?.pnlAmt)).toFixed(2)
+                                      : '$' + Number(item?.pnlAmt).toFixed(2)}
+                            </Text>
+                        </VStack>
 
-                                <VStack className="items-center justify-center w-1/5 h-14">
-                                    <Text className="font-[500] text-[--color-text-weak]">
-                                        ${item?.costPrice}
-                                    </Text>
-                                </VStack>
+                        <VStack className="items-center justify-center w-1/5 h-14">
+                            <Text className="font-[500] text-[--color-text-weak]">
+                                ${item?.costPrice}
+                            </Text>
+                        </VStack>
 
-                                <TouchableOpacity
-                                    className="items-center justify-center w-1/5 h-14"
-                                    onPress={() => {
-                                        setShareInfo(item)
-                                        navigation.navigate('ShareModal', item)
-                                    }}
-                                >
-                                    <Icon
-                                        size={20}
-                                        className=" text-[--color-text-weak]"
-                                        icon="&#xe606;"
-                                    />
-                                </TouchableOpacity>
-                            </HStack>
-                        )}
-                        keyExtractor={(item, index) => index.toString()}
-                        showsVerticalScrollIndicator={false}
-                        refreshing={loading}
-                        onRefresh={() => {
-                            getStockLimitOrders()
-                        }}
-                    />
-                ) : (
+                        <TouchableOpacity
+                            className="items-center justify-center w-1/5 h-14"
+                            onPress={() => {
+                                setShareInfo(item)
+                                navigation.navigate('ShareModal', item)
+                            }}
+                        >
+                            <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe606;" />
+                        </TouchableOpacity>
+                    </HStack>
+                )}
+                ListEmptyComponent={
                     <View className="flex-col items-center justify-center">
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
@@ -187,8 +170,14 @@ const CurrentHoldings = ({ route }) => {
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
-                )}
-            </View>
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                refreshing={loading}
+                onRefresh={() => {
+                    getStockLimitOrders()
+                }}
+            />
             <Actionsheet
                 isOpen={shareModuleShow}
                 snapPoints={[100]}

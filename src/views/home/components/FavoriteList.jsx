@@ -95,7 +95,7 @@ const FavoriteList = ({ categoryPosition }) => {
     const timerAccectRef = useRef(null) // 定时器引用
     const pageRef = useRef(50)
     const totalRef = useRef(50)
-    const isFirstMount = useRef(false)
+    const isFirstMount = useRef(0)
     useEffect(() => {
         if (isFocused && pageRef.current > 0) {
             getData('type')
@@ -103,13 +103,12 @@ const FavoriteList = ({ categoryPosition }) => {
                 getData('interval')
             }, 5000)
         }
-        if (pageRef.current == 0 && timerAccectRef.current) {
+        if (!isFocused && timerAccectRef.current) {
+            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
         return () => {
-            isFirstMount.current = false
-            loadMoreThrottled.cancel()
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
@@ -127,30 +126,29 @@ const FavoriteList = ({ categoryPosition }) => {
         stonkFavoriteList.length,
     )
 
-    const loadMoreThrottled = useMemo(
-        () =>
-            throttle(
-                () => {
-                    setLoadMoreLoading(true)
-                    getData('more')
-                },
-                3000,
-                { leading: true },
-            ),
-        [loadMoreLoading],
-    )
+    // const loadMoreThrottled = useMemo(
+    //     () =>
+    //         throttle(
+    //             () => {
+    //                 setLoadMoreLoading(true)
+    //                 getData('more')
+    //             },
+    //             3000,
+    //             { leading: true },
+    //         ),
+    //     [loadMoreLoading],
+    // )
     const getData = (isMore) => {
         if (!firstLoading) {
             if (refreshing) return
-            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
-                setRefreshing(true)
+            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
         }
-        if (isMore != 'interval') {
-            totalRef.current = 50
-        }
+        // if (isMore != 'interval') {
+        //     totalRef.current = 50
+        // }
         queryUsStocksList({
             page: 1,
-            pageSize: isMore == 'interval' ? pageRef.current : totalRef.current,
+            pageSize: 200,
             rank: styleStatusBar == 'default' ? '' : styleStatusBar,
             tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
             search: '',
@@ -158,28 +156,27 @@ const FavoriteList = ({ categoryPosition }) => {
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                console.log('[ 关注列表 ] >', typeof res.data?.total)
+                console.log('[ RWA关注列表 ] >', typeof res.data?.total)
                 if (res.data.data.length && res.data.data.length > 0) {
                     dispatch(setStonkFavoriteListStore(res.data.data))
-                    pageRef.current = res.data.data.length
+                    // pageRef.current = res.data.data.length
                 } else {
                     dispatch(setStonkFavoriteListStore([]))
-                    pageRef.current = 0
+                    // pageRef.current = 0
                 }
 
-                console.log('[ isMore ] >', isMore)
-                if (res.data?.total >= 0 && isMore !== 'interval') {
-                    totalRef.current = res.data?.total
-                }
+                // console.log('[ isMore ] >', isMore)
+                // if (res.data?.total >= 0 && isMore !== 'interval') {
+                //     totalRef.current = res.data?.total
+                // }
             })
             .catch((err) => {
                 console.error('Stonks100FavoriteList', err)
             })
             .finally(() => {
                 setRefreshing(false)
-                setLoadMoreLoading(false)
                 setFirstLoading(false)
-                isFirstMount.current = true
+                isFirstMount.current += 1
             })
     }
 
@@ -269,7 +266,7 @@ const FavoriteList = ({ categoryPosition }) => {
                                 navigation.navigate('Stonks100Details', item)
                             }}
                         >
-                            <View className="flex-row items-center w-1/2 gap-1 ">
+                            <View className="flex-row items-center w-1/2 gap-3 ">
                                 <Image
                                     source={item.icon}
                                     style={{
@@ -313,23 +310,7 @@ const FavoriteList = ({ categoryPosition }) => {
                         </TouchableOpacity>
                     )}
                     ListFooterComponent={
-                        pageRef.current != 0 && (
-                            <View className="items-center w-full pt-3 pb-10 h-28">
-                                {loadMoreLoading ? (
-                                    <Spinner size="small" color="#afafaf" />
-                                ) : stonkFavoriteList.length < totalRef.current ? (
-                                    <TouchableOpacity onPress={loadMoreThrottled}>
-                                        <Text className="text-[--color-text-subtle]">
-                                            {t('commonall_text_btn_view_more')}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('no_more_data')}
-                                    </Text>
-                                )}
-                            </View>
-                        )
+                        <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
                         !firstLoading && (
@@ -352,7 +333,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={15}
                     refreshing={refreshing}
-                    onEndReached={() => loadMoreThrottled()}
+                    // onEndReached={() => loadMoreThrottled()}
                     onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,

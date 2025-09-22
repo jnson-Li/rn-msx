@@ -25,6 +25,30 @@ const getAppName = () => {
     return 'MyStonks'
 }
 
+const getGoogleServicesFile = () => {
+    if (IS_DEV) {
+        return './assets/google-services-dev.json'
+    }
+
+    if (IS_PREVIEW) {
+        return './assets/google-services-pre.json'
+    }
+
+    return './assets/google-services-pro.json'
+}
+
+const getGoogleInfoPlistFile = () => {
+    if (IS_DEV) {
+        return './assets/GoogleService-Info-dev.plist'
+    }
+
+    if (IS_PREVIEW) {
+        return './assets/GoogleService-Info-pre.plist'
+    }
+
+    return './assets/GoogleService-Info-pro.plist'
+}
+
 export default ({ config }) => {
     return {
         ...config,
@@ -47,9 +71,7 @@ export default ({ config }) => {
             },
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
-            googleServicesFile: IS_PREVIEW
-                ? './assets/GoogleService-Info-pre.plist'
-                : './assets/GoogleService-Info-pro.plist',
+            googleServicesFile: getGoogleInfoPlistFile(),
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
@@ -68,9 +90,7 @@ export default ({ config }) => {
                 backgroundColor: '#ffffff',
             },
             package: getUniqueIdentifier(),
-            googleServicesFile: IS_PREVIEW
-                ? './assets/google-services-pre.json'
-                : './assets/google-services-pro.json',
+            googleServicesFile: getGoogleServicesFile(),
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             versionCode: 21,

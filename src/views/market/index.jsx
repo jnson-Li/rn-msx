@@ -23,7 +23,7 @@ export default function Main({ navigation }) {
     const { t, i18n } = useTranslation()
 
     const routes = [
-        { title: t('swaptrade_market_item_favorites'), component: FavoriteList },
+        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
@@ -34,11 +34,11 @@ export default function Main({ navigation }) {
             component: DividendDistribution,
         },
         {
-            title: t('trade_stonks_favorite'),
+            title: t('tab_bar_text_contract') + t('trade_stonks_favorite'),
             component: ContractCollectionList,
         },
         {
-            title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
         },
         {

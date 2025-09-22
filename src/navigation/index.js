@@ -6,9 +6,8 @@ import { useMemo } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSelector, useDispatch } from 'react-redux'
 import { navigationRef } from './navigation'
-import { Text, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import Login from '@/views/login'
 import { authRouteList } from './model/auth'
 
 export default function RootRouter() {
@@ -21,7 +20,6 @@ export default function RootRouter() {
     const baseTheme = isDark ? DarkTheme : DefaultTheme
 
     const routers = isLoggedIn ? publicRoutes : authRouteList
-
     const themeLay = useMemo(() => {
         return {
             ...baseTheme,
@@ -58,7 +56,7 @@ export default function RootRouter() {
                                     },
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft,
-                                    headerTitleAlign: 'center',
+                                    headerTitleAlign: 'left',
                                     presentation: router.presentation,
                                 }}
                                 key={router.routeName}

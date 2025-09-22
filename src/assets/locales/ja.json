@@ -63,7 +63,7 @@
     "swaptrade_market_dropdown_5m": "5分",
     "swaptrade_market_dropdown_24h": "24時間",
     "swaptrade_market_input_label_period": "直近",
-    "swaptrade_market_item_favorites": "お気に入り",
+    "swaptrade_market_item_favorites": "関心を持ちます",
     "swaptrade_market_item_name": "名称",
     "swaptrade_market_placeorder_btn_buy_symbol": "{symbol} を購入する",
     "swaptrade_market_placeorder_label_balance": "残高",
@@ -327,6 +327,7 @@
     "input_verification_code_the_identity_login": " id認証pp生成の6ビット認証コードを入力してください",
     "input_email_code1": "メールに送信すると入力してください",
     "input_new_email_code": "新しい電子メールの認証コードを入力してください",
+    "input_old_email_code": "メール認証コードを入力します",
     "input_new_email_address": "新しいメールアドレスを入力してください」です。",
     "verification_new_email": "新しいメールボックスを検証します。",
     "verification_old_email": "元のメールボックスを検証します。",
@@ -339,5 +340,11 @@
     "change_email_error": "交換に失敗しました,後で再試行してください'",
     "login_tip1": "取引は178 RWA & 62契約にも及びます",
     "stonks_order_cancelled_successfully": "注文のキャンセルが成功しました",
+    "security_authenticator_protection_desc": "Google認証システムを使用してアカウントと取引を保護します。",
+    "swaptrade_extension_wallet_address_receive_address": "受取アドレス",
+    "stonks_minimum_receiving_amount": "最低受け取り金額",
+    "stonks_infor_verify_your_identity": "本人確認のためにあなたの情報が必要です",
+    "stonks_confirm_your_identity": "本人確認を行ってください",
+    "stonks_upload_your_document": "書類をアップロードしてください",
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }

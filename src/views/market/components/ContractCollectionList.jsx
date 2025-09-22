@@ -35,9 +35,10 @@ const ContractCollectionList = ({ categoryPosition }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
+    const [tags, setTags] = useState(1)
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
+    // const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = [
         {
             key: 1,
@@ -52,44 +53,41 @@ const ContractCollectionList = ({ categoryPosition }) => {
             label: t('stonks_cryptocurrency'),
         },
     ]
-    const tagsRef = useRef(1)
+    const isFirstMount = useRef(0)
     const paramsRef = useRef({
         pageIndex: 1,
-        pageSize: 50,
+        pageSize: 200,
         favorite: 1,
     })
 
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(50)
-    const totalRef = useRef(50)
+    // const pageRef = useRef(50)
+    // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    const isFirstMount = useRef(false)
 
     useEffect(() => {
-        // totalRef.current = 50
         getData('type')
-        if (isFocused) {
+        if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
         } else {
+            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
         return () => {
-            isFirstMount.current = false
-            // loadMoreThrottled.cancel()
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current])
+    }, [isFocused, tags])
 
-    const loadMoreThrottled = () => {
-        setLoadMoreLoading(true)
-        getData('more')
-    }
+    // const loadMoreThrottled = () => {
+    //     setLoadMoreLoading(true)
+    //     getData('more')
+    // }
 
     // const loadMoreThrottled = useMemo(
     //     () =>
@@ -103,45 +101,44 @@ const ContractCollectionList = ({ categoryPosition }) => {
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
-    console.log('[ 合约收藏] >', pageRef.current, contractStonkList.length, totalRef.current)
+    // console.log('[ 合约收藏] >', pageRef.current, contractStonkList.length, totalRef.current)
     const getData = (isMore) => {
         if (!hasMore) {
             if (refreshing) return
-            if (isMore === 'refresh' || (isMore === 'type' && isFirstMount.current))
-                setRefreshing(true)
+            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
         }
-        if (isMore == 'type') {
-            paramsRef.current.pageSize = 50
-        } else if (isMore == 'interval') {
-            paramsRef.current.pageSize = pageRef.current
-        } else if (isMore == 'more') {
-            paramsRef.current.pageSize = totalRef.current
-        }
+        // if (isMore == 'type') {
+        //     paramsRef.current.pageSize = 50
+        // } else if (isMore == 'interval') {
+        //     paramsRef.current.pageSize = pageRef.current
+        // } else if (isMore == 'more') {
+        //     paramsRef.current.pageSize = totalRef.current
+        // }
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log('[ HK--合约---收藏] >', res.data, isMore)
+                console.log('[ 合约收藏列表] >', res.data.count)
 
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
-                    pageRef.current = res.data.list.length
+                    // pageRef.current = res.data.list.length
                 } else {
                     setContractStonkList([])
-                    pageRef.current = 0
+                    // pageRef.current = 0
                 }
 
-                if (res.data?.count >= 0 && isMore != 'interval') {
-                    console.log('[ HK--合约---收藏--数量] >', res.data.count)
-                    totalRef.current = res.data?.count
-                }
+                // if (res.data?.count >= 0 && isMore != 'interval') {
+                //     console.log('[ 合约---收藏--数量] >', res.data.count)
+                //     totalRef.current = res.data?.count
+                // }
             })
             .catch((err) => {
-                console.error('HK-----合约收藏-error', err)
+                console.error('合约收藏-error', err)
             })
             .finally(() => {
                 setRefreshing(false)
-                setLoadMoreLoading(false)
                 setHasMore(false)
+                isFirstMount.current++
             })
     }
 
@@ -196,12 +193,12 @@ const ContractCollectionList = ({ categoryPosition }) => {
                         <TouchableOpacity
                             key={index}
                             onPress={() => {
-                                getData(item.key)
+                                setTags(item.key)
                                 paramsRef.current.coType = item.key
                             }}
                         >
                             <Text
-                                className={`${tagsRef.current == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
+                                className={`${tags == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
                             >
                                 {item.label}
                             </Text>
@@ -249,80 +246,85 @@ const ContractCollectionList = ({ categoryPosition }) => {
                 <FlatList
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
-                        <TouchableOpacity
-                            className="flex flex-row items-center justify-between"
+                        <HStack
+                            className="flex items-center flex-1 gap-3"
                             style={{ height: ITEM_HEIGHT }}
-                            onPress={() => {
-                                navigation.navigate('Stonks100Details', item)
-                            }}
                         >
-                            <View className="flex-row items-center w-1/2 gap-3 ">
-                                <TouchableOpacity
-                                    onPress={() => collectHandle(item)}
-                                    className="flex-row items-center justify-center p-1"
-                                >
-                                    <FavoriteIcon
-                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
-                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                                    />
-                                </TouchableOpacity>
-                                <View className="flex-col gap-2 ">
-                                    <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol +
-                                            `${item.type == 1 || item.coType == 1 ? '.M-USD' : ''}`}
-                                    </Text>
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {i18n.language == 'zh' ? item.nameZh : item.name}
+                            <TouchableOpacity
+                                onPress={() => collectHandle(item)}
+                                className="flex-row items-center justify-center p-1"
+                            >
+                                <FavoriteIcon
+                                    borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                    fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    navigation.navigate('ContractPage', item)
+                                }}
+                                className="flex-row items-center justify-between flex-1"
+                            >
+                                <View className="flex-row items-center w-1/2 gap-3 ">
+                                    <View className="flex-col gap-2 ">
+                                        <Text className="text-[14px] font-medium  text-[--color-text]">
+                                            {item.symbol +
+                                                `${item.type == 1 || item.coType == 1 ? '.M-USD' : ''}`}
                                         </Text>
+                                        <View className="flex flex-row items-center">
+                                            <Text className="text-[--color-text-subtle] text-[12px]">
+                                                {i18n.language == 'zh' ? item.nameZh : item.name}
+                                            </Text>
+                                        </View>
                                     </View>
                                 </View>
-                            </View>
-                            <VStack className="items-end justify-center gap-2 ">
-                                <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {'$' + truncateDecimals(item.price, 2)}
-                                </Text>
-                                <Text
-                                    className={`font-medium text-right  ${
-                                        item.upDownsScope > 0
-                                            ? 'text-[--color-text-up]'
-                                            : item.upDownsScope < 0
-                                              ? 'text-[--color-text-down]'
-                                              : 'text-[--color-text-subtle]'
-                                    }`}
-                                >
-                                    {item.upDownsScope > 0
-                                        ? '+' + formatNumber(item.upDownsScope, 2) + '%'
-                                        : item.upDownsScope == 0
-                                          ? '0%'
-                                          : formatNumber(item.upDownsScope, 2) + '%'}
-                                </Text>
-                            </VStack>
-                        </TouchableOpacity>
+                                <VStack className="items-end justify-center gap-2 ">
+                                    <Text className="text-[14px] font-medium  text-[--color-text]">
+                                        {'$' + truncateDecimals(item.price, 2)}
+                                    </Text>
+                                    <Text
+                                        className={`font-medium text-right  ${
+                                            item.upDownsScope > 0
+                                                ? 'text-[--color-text-up]'
+                                                : item.upDownsScope < 0
+                                                  ? 'text-[--color-text-down]'
+                                                  : 'text-[--color-text-subtle]'
+                                        }`}
+                                    >
+                                        {item.upDownsScope > 0
+                                            ? '+' + formatNumber(item.upDownsScope, 2) + '%'
+                                            : item.upDownsScope == 0
+                                              ? '0%'
+                                              : formatNumber(item.upDownsScope, 2) + '%'}
+                                    </Text>
+                                </VStack>
+                            </TouchableOpacity>
+                        </HStack>
                     )}
                     ListFooterComponent={
-                        contractStonkList.length > 0 && (
-                            <View className="items-center w-full pt-3 pb-10 h-28">
-                                {loadMoreLoading ? (
-                                    <Spinner size="small" color="#afafaf" />
-                                ) : contractStonkList.length < totalRef.current ? (
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            // tagsRef.current = 'more'
-                                            loadMoreThrottled()
-                                        }}
-                                    >
-                                        <Text className="text-[--color-text-subtle]">
-                                            {t('commonall_text_btn_view_more')}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('no_more_data')}
-                                    </Text>
-                                )}
-                            </View>
-                        )
+                        // contractStonkList.length > 0 && (
+                        //     <View className="items-center w-full pt-3 pb-10 h-28">
+                        //         {loadMoreLoading ? (
+                        //             <Spinner size="small" color="#afafaf" />
+                        //         ) : contractStonkList.length < totalRef.current ? (
+                        //             <TouchableOpacity
+                        //                 onPress={() => {
+                        //                     // tagsRef.current = 'more'
+                        //                     loadMoreThrottled()
+                        //                 }}
+                        //             >
+                        //                 <Text className="text-[--color-text-subtle]">
+                        //                     {t('commonall_text_btn_view_more')}
+                        //                 </Text>
+                        //             </TouchableOpacity>
+                        //         ) : (
+                        //             <Text className="text-[--color-text-subtle]">
+                        //                 {t('no_more_data')}
+                        //             </Text>
+                        //         )}
+                        //     </View>
+                        // )
+                        <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
                         <View className="flex-col items-center justify-center flex-1">
