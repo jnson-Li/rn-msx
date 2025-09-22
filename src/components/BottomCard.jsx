@@ -16,11 +16,12 @@ import { jsTheme } from '@/theme/jstheme'
 import { View, Text, Dimensions } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
 const BottomCard = forwardRef(
     ({ snapPoints, clickisable = true, children, handleChanges }, ref) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
-        const [visible, setVisible] = useState(false)
+        const [isAnimating, setIsAnimating] = useState(false)
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
@@ -40,24 +41,29 @@ const BottomCard = forwardRef(
         }, [snapPoints, keyboardHeight])
 
         useImperativeHandle(ref, () => ({
+            // 防止重复点击
             open: () => {
-                setVisible(true)
-                // bottomSheetRef.current?.open()
+                if (isAnimating) return
+                setIsAnimating(true)
+                bottomSheetRef.current?.snapToIndex(0)
+                setTimeout(() => setIsAnimating(false), 300)
             },
             close: () => {
-                if (visible) {
-                    bottomSheetRef.current?.close()
-                }
+                if (isAnimating) return
+                setIsAnimating(true)
+                bottomSheetRef.current?.close()
+                setTimeout(() => setIsAnimating(false), 300)
             },
         }))
 
-        const handleSheetChanges = useCallback((index) => {
-            // console.log('handleSheetChanges', index)
-
-            if (index === -1) {
-                setTimeout(() => setVisible(false), 50)
-            }
-        }, [])
+        const handleSheetChanges = useCallback(
+            (index) => {
+                if (handleChanges) {
+                    handleChanges(index >= 0, index)
+                }
+            },
+            [handleChanges],
+        )
 
         const renderBackdrop = useCallback(
             (props) => (
@@ -71,42 +77,32 @@ const BottomCard = forwardRef(
             ),
             [clickisable],
         )
-        useEffect(() => {
-            if (handleChanges) {
-                handleChanges(visible)
-            }
-        }, [visible])
+
         return (
-            <>
-                {visible && (
-                    <View className="absolute top-0 bottom-0 left-0 right-0 z-[999]">
-                        <BottomSheet
-                            ref={bottomSheetRef}
-                            onChange={handleSheetChanges}
-                            snapPoints={finalSnapPoints}
-                            enablePanDownToClose={true}
-                            enableContentPanningGesture={true}
-                            enableDynamicSizing={false}
-                            index={visible ? 0 : -1}
-                            keyboardBehavior="interactive"
-                            backgroundStyle={{
-                                backgroundColor: jsTheme[theme].bgColor,
-                                borderRadius: 10,
-                            }}
-                            backdropComponent={renderBackdrop}
-                        >
-                            <BottomSheetScrollView
-                                contentContainerStyle={{
-                                    paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
-                                }}
-                                className="flex-1"
-                            >
-                                {children}
-                            </BottomSheetScrollView>
-                        </BottomSheet>
-                    </View>
-                )}
-            </>
+            <BottomSheet
+                ref={bottomSheetRef}
+                onChange={handleSheetChanges}
+                snapPoints={finalSnapPoints}
+                enablePanDownToClose={true}
+                enableContentPanningGesture={true}
+                enableDynamicSizing={false}
+                index={-1} // 初始状态为关闭
+                keyboardBehavior="interactive"
+                backgroundStyle={{
+                    backgroundColor: jsTheme[theme].bgColor,
+                    borderRadius: 10,
+                }}
+                backdropComponent={renderBackdrop}
+            >
+                <BottomSheetScrollView
+                    contentContainerStyle={{
+                        paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
+                    }}
+                    className="flex-1"
+                >
+                    {children}
+                </BottomSheetScrollView>
+            </BottomSheet>
         )
     },
 )

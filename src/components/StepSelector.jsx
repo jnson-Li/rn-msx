@@ -141,12 +141,26 @@ const StepSelector = React.memo(
         }, [currentStepIndex, trackWidth, steps, dotSize, stepSpacing, updateValue])
 
         // 活跃索引计算
+        // const activeIndex = useDerivedValue(() => {
+        //     const currentX = translateX.value
+        //     return steps.findIndex((_, idx) => {
+        //         const expectedX = dotSize / 2 + idx * stepSpacing
+        //         return Math.abs(currentX - expectedX) < stepSpacing / 2
+        //     })
+        // })
+
+        // 修复版
         const activeIndex = useDerivedValue(() => {
             const currentX = translateX.value
-            return steps.findIndex((_, idx) => {
-                const expectedX = dotSize / 2 + idx * stepSpacing
-                return Math.abs(currentX - expectedX) < stepSpacing / 2
-            })
+
+            // 根据当前X位置计算对应的实际值
+            const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
+            const clampedPercent = Math.min(1, Math.max(0, percent))
+            const currentVal = minStepValue + (maxStepValue - minStepValue) * clampedPercent
+            const roundedVal = Math.round(currentVal)
+
+            // 只有当滑块正好在某个步骤点上时才激活对应的标签
+            return steps.findIndex((step) => step === roundedVal)
         })
 
         // 点击手势
@@ -294,119 +308,124 @@ const StepSelector = React.memo(
             zIndex: 100,
         }))
 
-        return (
-            <View
-                style={[styles.container, style]}
-                onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-                accessibilityLabel={accessibilityLabel}
-            >
-                <GestureDetector gesture={combinedGesture}>
-                    <Animated.View style={{ width: '100%', height: 60 }}>
-                        {/* Track background */}
-                        <View
-                            style={{
-                                position: 'absolute',
-                                backgroundColor: colors.inactive,
-                                top: 30,
-                                left: dotSize / 2,
-                                width: trackWidth - dotSize,
-                                height: trackHeight,
-                                borderRadius: trackHeight / 2,
-                                opacity: disabled ? 0.6 : 1,
-                            }}
-                        />
+        const animatedLabelStyles = steps.map((_, idx) =>
+            useAnimatedStyle(() => ({
+                color: activeIndex.value === idx ? colors.active : colors.inactive,
+            })),
+        )
 
-                        {/* Active track */}
-                        <Animated.View
-                            style={[
-                                {
+        return (
+            <>
+                <View
+                    style={[styles.container, style]}
+                    onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+                    accessibilityLabel={accessibilityLabel}
+                >
+                    <GestureDetector gesture={combinedGesture}>
+                        <Animated.View style={{ width: '100%', height: 60 }}>
+                            {/* Track background */}
+                            <View
+                                style={{
                                     position: 'absolute',
+                                    backgroundColor: colors.inactive,
                                     top: 30,
                                     left: dotSize / 2,
+                                    width: trackWidth - dotSize,
                                     height: trackHeight,
                                     borderRadius: trackHeight / 2,
-                                },
-                                highlightStyle,
-                            ]}
-                        />
+                                    opacity: disabled ? 0.6 : 1,
+                                }}
+                            />
 
-                        {/* Step dots */}
-                        <View style={styles.stepsContainer}>
-                            {steps.map((step, idx) => (
-                                <View
-                                    key={`dot-${idx}`}
-                                    style={{
-                                        position: 'absolute',
-                                        top: 30 - dotSize / 2 + trackHeight / 2,
-                                        left: getPositionFromValue(step) - dotSize / 2,
-                                        width: dotSize,
-                                        height: dotSize,
-                                        borderRadius: dotSize / 2,
-                                        borderWidth: 1,
-                                        borderColor: colors.inactive,
-                                        backgroundColor: colors.thumbBg,
-                                        zIndex: 2,
-                                        opacity: disabled ? 0.6 : 1,
-                                    }}
-                                />
-                            ))}
-
-                            {/* Thumb */}
-                            <Animated.View style={thumbStyle} />
-                        </View>
-
-                        {/* Tooltip */}
-                        <Animated.View style={tooltipStyle}>
-                            <Text
+                            {/* Active track */}
+                            <Animated.View
                                 style={[
                                     {
-                                        backgroundColor: '#333',
-                                        color: 'white',
-                                        paddingHorizontal: 6,
-                                        paddingVertical: 2,
-                                        fontSize: 12,
-                                        borderRadius: 4,
-                                        textAlign: 'center',
+                                        position: 'absolute',
+                                        top: 30,
+                                        left: dotSize / 2,
+                                        height: trackHeight,
+                                        borderRadius: trackHeight / 2,
                                     },
+                                    highlightStyle,
+                                ]}
+                            />
+
+                            {/* Step dots */}
+                            <View style={styles.stepsContainer}>
+                                {steps.map((step, idx) => (
+                                    <View
+                                        key={`dot-${idx}`}
+                                        style={{
+                                            position: 'absolute',
+                                            top: 30 - dotSize / 2 + trackHeight / 2,
+                                            left: getPositionFromValue(step) - dotSize / 2,
+                                            width: dotSize,
+                                            height: dotSize,
+                                            borderRadius: dotSize / 2,
+                                            borderWidth: 1,
+                                            borderColor: colors.inactive,
+                                            backgroundColor: colors.thumbBg,
+                                            zIndex: 2,
+                                            opacity: disabled ? 0.6 : 1,
+                                        }}
+                                    />
+                                ))}
+
+                                {/* Thumb */}
+                                <Animated.View style={thumbStyle} />
+                            </View>
+
+                            {/* Tooltip */}
+                            <Animated.View style={tooltipStyle}>
+                                <Text
+                                    style={[
+                                        {
+                                            backgroundColor: '#333',
+                                            color: 'white',
+                                            paddingHorizontal: 6,
+                                            paddingVertical: 2,
+                                            fontSize: 12,
+                                            borderRadius: 4,
+                                            textAlign: 'center',
+                                        },
+                                    ]}
+                                >
+                                    {tooltipValue}
+                                </Text>
+                            </Animated.View>
+                        </Animated.View>
+                    </GestureDetector>
+
+                    {/* Labels */}
+                    <View
+                        style={{
+                            width: trackWidth,
+                            top: 30 + dotSize / 2 + 8,
+                        }}
+                        className="absolute left-0 flex-row justify-start"
+                    >
+                        {steps.map((step, idx) => (
+                            <Animated.Text
+                                key={`label-${idx}`}
+                                style={[
+                                    {
+                                        position: 'absolute',
+                                        left: getPositionFromValue(step) - 16,
+                                        width: 38,
+                                        textAlign: 'center',
+                                        opacity: disabled ? 0.6 : 1,
+                                    },
+                                    textStyle,
+                                    animatedLabelStyles[idx],
                                 ]}
                             >
-                                {tooltipValue}
-                            </Text>
-                        </Animated.View>
-                    </Animated.View>
-                </GestureDetector>
-
-                {/* Labels */}
-                <View
-                    style={{
-                        width: trackWidth,
-                        top: 30 + dotSize / 2 + 8,
-                    }}
-                    className="absolute left-0 flex-row justify-start"
-                >
-                    {steps.map((step, idx) => (
-                        <Animated.Text
-                            key={`label-${idx}`}
-                            style={[
-                                {
-                                    position: 'absolute',
-                                    left: getPositionFromValue(step) - 16,
-                                    width: 38,
-                                    textAlign: 'center',
-                                    opacity: disabled ? 0.6 : 1,
-                                },
-                                textStyle,
-                                useAnimatedStyle(() => ({
-                                    color:
-                                        activeIndex.value === idx ? colors.active : colors.inactive,
-                                })),
-                            ]}
-                        >
-                            {step + (customSymbol ? customSymbol : '')}
-                        </Animated.Text>
-                    ))}
+                                {step + (customSymbol ? customSymbol : '')}
+                            </Animated.Text>
+                        ))}
+                    </View>
                 </View>
-            </View>
+            </>
         )
     },
 )

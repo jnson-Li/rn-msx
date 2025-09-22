@@ -276,7 +276,7 @@ export default function ContractPage({ route }) {
     return (
         <>
             <TouchableWithoutFeedback
-                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                // keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
                 onPress={Keyboard.dismiss}
             >
                 <ContractTabsContent

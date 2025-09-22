@@ -189,15 +189,15 @@ function ContractLeverageDialog(props, ref) {
                 </TouchableOpacity>
             </View>
             <View className="px-3">
-                <StepSelector
-                    steps={marks}
-                    value={leverage}
-                    onValueChange={(value) => {
-                        console.log('点击按钮时还是触发了', value)
-                        setLeverage(value)
-                    }}
-                    customSymbol="X"
-                />
+                {/* 由于 marks 是动态生成的 所以一定要早准备好的前提下渲染 不然会出错 严重 *****  */}
+                {marks.length > 0 && (
+                    <StepSelector
+                        steps={marks}
+                        value={leverage}
+                        onValueChange={setLeverage}
+                        customSymbol="X"
+                    />
+                )}
             </View>
             <View className="mt-[20px] px-3">
                 <SettingRow
