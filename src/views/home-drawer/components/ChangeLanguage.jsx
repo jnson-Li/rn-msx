@@ -38,9 +38,7 @@ const ChangeLanguage = ({ navigation }) => {
             await i18n.changeLanguage(item.id)
             await dispatch(setLanguage(item))
             setLoading(false)
-            navigation.dispatch(() => {
-                navigation.goBack()
-            })
+            navigation.goBack()
         } catch (error) {
             setCurrentLanguage(language)
             setLoading(false)

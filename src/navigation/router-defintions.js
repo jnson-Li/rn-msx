@@ -54,7 +54,7 @@ export const publicRoutes = [
         component: HomeDrawer,
         headerShown: false,
         presentation: 'card',
-        title: 'trade_settings_icon_text_setting',
+        title: '',
     },
     {
         routeName: 'ChangeLanguage',
