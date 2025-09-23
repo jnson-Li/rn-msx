@@ -1,26 +1,58 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native'
+import React, { useCallback, useState, useEffect } from 'react'
+import { Text, View, TouchableOpacity, StyleSheet, Alert } from 'react-native'
 import { setTheme, setLanguage } from '@/store/slices/userslices'
 import { languageList } from '@/assets/locales/language'
 import { useSelector, useDispatch } from 'react-redux'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
+import { Spinner } from '@/components/ui/spinner'
+import { useTranslation } from 'react-i18next'
+import { useToast } from '@/hooks/useToast.jsx'
 
-const ChangeLanguage = () => {
+const wait = (timeout) => {
+    return new Promise((resolve) => {
+        setTimeout(resolve, timeout)
+    })
+}
+
+const ChangeLanguage = ({ navigation }) => {
     const dispatch = useDispatch()
     const { language } = useSelector((state) => state.user)
+    const { t, i18n } = useTranslation()
+    const toast = useToast()
 
     const [currentLanguage, setCurrentLanguage] = useState({ id: 'en', title: 'English' })
-
+    const [loading, setLoading] = useState(false)
     useEffect(() => {
         if (language.id !== currentLanguage.id) {
             setCurrentLanguage(language)
         }
     }, [])
 
-    const changeLanguageHandler = (item) => {
+    const changeLanguageHandler = async (item) => {
+        setLoading(true)
         setCurrentLanguage(item)
-        dispatch(setLanguage(item))
+
+        try {
+            await wait(500)
+            await i18n.changeLanguage(item.id)
+            await dispatch(setLanguage(item))
+            setLoading(false)
+            navigation.dispatch(() => {
+                navigation.goBack()
+            })
+        } catch (error) {
+            setCurrentLanguage(language)
+            setLoading(false)
+            toast.show({
+                message: 'Failed to change language. Please try again.',
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+            console.error('Language change error:', error)
+        }
     }
 
     return (
@@ -32,6 +64,7 @@ const ChangeLanguage = () => {
                         changeLanguageHandler(item)
                     }}
                     key={item.id}
+                    disabled={loading}
                 >
                     <Text
                         className={`${currentLanguage.id == item.id ? 'text-[--color-text] font-medium' : 'text-[--color-text-weak]'} text-lg`}
@@ -43,7 +76,9 @@ const ChangeLanguage = () => {
                     )}
                 </TouchableOpacity>
             ))}
+            {loading && <Spinner size="large" color="grey" className="absolute top-1/3 left-1/2" />}
         </VStack>
     )
 }
+
 export default ChangeLanguage

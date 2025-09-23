@@ -1,7 +1,6 @@
-import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native'
+import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native'
 import { useState, useCallback, useEffect, useContext, useMemo } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
+import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -9,7 +8,6 @@ import { useToast } from '@/hooks/useToast.jsx'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { useIsFocused } from '@react-navigation/native'
 
-import { AlertContext } from '@/layout/AlertContext'
 import TabView from '@/components/TabView'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
@@ -23,13 +21,14 @@ import CurrentHoldings from '@/views/stonks100-details/components/CurrentHolding
 import RenderSummaryContent from './components/RenderSummaryContent'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import TradingView from '@/views/tradingview'
+const { width } = Dimensions.get('window')
+
 const wait = (timeout) => {
     return new Promise((resolve) => {
         setTimeout(resolve, timeout)
     })
 }
 const Stonks100Details = ({ route }) => {
-    const { showAlert } = useContext(AlertContext)
     const detailInfo = route?.params
     const { t, i18n } = useTranslation()
     const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
@@ -162,7 +161,7 @@ const Stonks100Details = ({ route }) => {
         if (isMounted && isFocused) {
             timerId = setTimeout(() => {
                 handleSendSubscribe()
-            }, 1000)
+            }, 500)
         }
 
         return () => {
@@ -269,8 +268,8 @@ const Stonks100Details = ({ route }) => {
     }
 
     return (
-        <View style={{ flex: 1, paddingHorizontal: 16 }} className="bg-[--bg-color]">
-            <HStack className="items-center justify-between w-full mb-4">
+        <View style={{ flex: 1 }} className="bg-[--bg-color]">
+            <HStack className="items-center justify-between w-full px-4 mb-4">
                 <HStack className="items-center justify-between gap-1">
                     <TouchableOpacity
                         onPress={() => handleFollow()}
@@ -413,8 +412,13 @@ const StonksKLineDetails = ({ symbol }) => {
     }, [symbol, isConnected, isFocused])
 
     return (
-        <View style={{ flex: 1 }}>
-            <TradingView symbol={symbol} theme={theme} wsData={latestTradeInfo} />
+        <View style={{ width: width, height: '100%' }} className="bg-[--bg-color]">
+            <TradingView
+                symbol={symbol}
+                theme={theme}
+                wsData={latestTradeInfo}
+                style={{ flex: 1 }}
+            />
         </View>
     )
 }
