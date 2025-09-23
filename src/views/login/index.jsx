@@ -182,7 +182,7 @@ const Login = () => {
             dispatch(setIsLoggedIn(true))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
-            crashlytics().setAttribute(res.data)
+            crashlytics().setAttributes(res.data)
         } catch (e) {
             // saving error
             console.error('保存token失败:', e)

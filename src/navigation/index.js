@@ -56,7 +56,7 @@ export default function RootRouter() {
                                     },
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft,
-                                    headerTitleAlign: 'left',
+                                    headerTitleAlign: 'center',
                                     presentation: router.presentation,
                                 }}
                                 key={router.routeName}
