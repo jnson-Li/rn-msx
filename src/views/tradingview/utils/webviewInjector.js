@@ -1,7 +1,9 @@
 // WebViewInjector.js
+import { Platform } from 'react-native'
 class WebViewInjector {
     constructor(webViewRef) {
         this.webViewRef = webViewRef
+        this.platfrom = Platform.OS ? 'ios' : 'android'
     }
 
     // 初始化方法：先注入脚本，然后初始化图表
@@ -33,6 +35,7 @@ class WebViewInjector {
             upColor: '#26a69a',
             downColor: '#ef5350',
             sType: config.type || 1,
+            platfrom: this.platfrom,
             //   baseUrl: 'https://api9528mystks.mystonks.org',
             baseUrl: process.env.EXPO_PUBLIC_VITE_API_PATH,
             //   showBuySell: true,
