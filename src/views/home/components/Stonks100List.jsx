@@ -128,16 +128,10 @@ const Stonks100List = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
 
+    console.log('[ RWA列表------1111 ] >', pageRef.current, totalRef.current, stonkList.length)
     const getData = (isMore) => {
-        console.log('[ RWA列表 ] >', isMore, pageRef.current, totalRef.current, stonkList.length)
+        if (!hasMore && refreshing) return
 
-        if (!hasMore) {
-            if (refreshing) return
-            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
-        }
-        // if (isMore == 'type') {
-        //     totalRef.current = 50
-        // }
         queryUsStocksList({
             page: 1,
             pageSize: 200,
@@ -171,6 +165,7 @@ const Stonks100List = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
+        setRefreshing(true)
         getData('refresh')
     }
     return (

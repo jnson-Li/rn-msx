@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
     <head>
         <title>MyStonks</title>
@@ -7,7 +7,7 @@
             name="viewport"
             content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0"
         />
-        <meta charset="UTF-8">
+        <meta charset="UTF-8" />
         <script
             type="text/javascript"
             src="charting_library/charting_library.standalone.js"
@@ -110,26 +110,29 @@
                 }
 
                 initMessageListener() {
+                    console.log('[ this.platfrom ] >', this.platfrom)
+
                     const handleMessage = (event) => {
                         try {
                             const data = JSON.parse(event.data)
-                            console.log('收到消息:', data)
+                            // console.log('收到消息:', data)
                             // 处理消息逻辑
                             this.handleRealtimeData(data)
                         } catch (err) {
                             console.error('消息解析错误:', err)
                         }
                     }
-        
+
                     if (this.platfrom == 'ios') {
                         window.addEventListener('message', handleMessage, false)
-                    }else{
+                    } else {
                         // 标准方式（Android 适用）
                         document.addEventListener('message', handleMessage, false)
                     }
                 }
 
                 handleRealtimeData(data) {
+                    console.log('[ this.currentSubscription ] >', this.currentSubscription)
                     if (!this.currentSubscription) {
                         return
                     }
@@ -144,7 +147,7 @@
                     }
 
                     this.lastBar = bar
-                    console.log('推送K线数据:', this.lastBar)
+                    // console.log('推送K线数据:', this.lastBar)
                     this.currentSubscription.callback(this.lastBar)
                 }
 
@@ -190,6 +193,7 @@
                 }
 
                 async httpRequest(url, data) {
+                    console.log('[ 请求数据 ] >', url, data)
                     try {
                         const response = await fetch(url, {
                             method: 'POST',
@@ -216,7 +220,7 @@
                 }
 
                 onReady(callback) {
-                    console.log('DataFeed onReady called')
+                    console.log('Data Feed onReady called')
                     setTimeout(() => {
                         callback({
                             exchanges: [],
@@ -281,6 +285,13 @@
                 }
 
                 async getBars(symbolInfo, resolution, periodParams, onResult, onError) {
+                    console.log('查看k线参数', {
+                        symbol: symbolInfo.ticker,
+                        kType: this.resolution,
+                        sType: this.sType,
+                        pageIndex: this.pageNum,
+                        pageSize: 600,
+                    })
                     try {
                         if (this.resolution != this.timeFormat(resolution).timespan) {
                             this.pageNum = 1
@@ -294,13 +305,7 @@
                             pageIndex: this.pageNum,
                             pageSize: 600,
                         })
-                        console.log('查看k线参数', {
-                            symbol: symbolInfo.ticker,
-                            kType: this.resolution,
-                            sType: this.sType,
-                            pageIndex: this.pageNum,
-                            pageSize: 600,
-                        })
+
                         console.log(
                             '获取k线数据最后一根数据',
                             symbolInfo.ticker,
@@ -326,6 +331,7 @@
                             // this.lastBar = bars[bars.length - 1];
                         }
 
+                        console.log('获取k线数据', bars[0])
                         this.pageNum++
                         onResult(bars, { noData: bars.length === 0 })
                     } catch (error) {
@@ -337,9 +343,9 @@
                 subscribeBars(symbolInfo, resolution, onRealtimeCallback, subscriberUID) {
                     console.log('订阅K线:', symbolInfo.ticker, resolution)
 
-                    if (this.currentSubscription) {
-                        this.unsubscribeBars(this.currentSubscription.subscriberUID)
-                    }
+                    // if (this.currentSubscription) {
+                    //     this.unsubscribeBars(this.currentSubscription.subscriberUID)
+                    // }
 
                     this.currentSubscription = {
                         symbol: symbolInfo.ticker,
@@ -360,18 +366,16 @@
                 }
 
                 unsubscribeBars(subscriberUID) {
-                    console.log('取消订阅:', subscriberUID)
-
-                    // 清空当前订阅
-                    this.currentSubscription = null
-
-                    // 通知原生端停止推送
-                    window.ReactNativeWebView.postMessage(
-                        JSON.stringify({
-                            type: 'UNSUBSCRIBE_BARS',
-                            subscriberUID,
-                        }),
-                    )
+                    // console.log('取消订阅:', subscriberUID)
+                    // // 清空当前订阅
+                    // this.currentSubscription = null
+                    // // 通知原生端停止推送
+                    // window.ReactNativeWebView.postMessage(
+                    //     JSON.stringify({
+                    //         type: 'UNSUBSCRIBE_BARS',
+                    //         subscriberUID,
+                    //     }),
+                    // )
                 }
             }
             // 格式化

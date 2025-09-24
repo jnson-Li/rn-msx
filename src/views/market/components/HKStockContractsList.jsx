@@ -106,13 +106,7 @@ const HKStockContractsList = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
     const getData = (isMore) => {
-        if (!hasMore) {
-            if (refreshing) return
-            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
-        }
-        // if (isMore == 'type') {
-        //     totalRef.current = 50
-        // }
+        if (!hasMore && refreshing) return
 
         // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tags) {
@@ -156,6 +150,7 @@ const HKStockContractsList = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
+        setRefreshing(true)
         getData('refresh')
     }
 

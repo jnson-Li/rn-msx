@@ -8,9 +8,10 @@ import { AlertContext } from '@/layout/AlertContext'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { setStonkTransactionChangeStore } from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/homeslices'
 import Separator from '@/components/Separator'
 import { useNavigation } from '@react-navigation/core'
+import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 
 import useSortType from '@/hooks/useSortType'
 import SortIcon from '@/assets/icon/SortIcon'
@@ -37,12 +38,33 @@ const CurrentHoldings = ({ route }) => {
 
     const { stonkTransactionChanges, myAcctPosList } = useSelector((state) => state.home)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const shareModuleClose = useCallback(() => {
-        setShareModuleShow(false)
-    }, [])
-    const shareModuleOpen = useCallback(() => {
-        setShareModuleShow(true)
-    }, [])
+    // const shareModuleClose = useCallback(() => {
+    //     setShareModuleShow(false)
+    // }, [])
+    // const shareModuleOpen = useCallback(() => {
+    //     setShareModuleShow(true)
+    // }, [])
+    const getStockMyAcctPos = async () => {
+        const res = await stockMyAcctPos({
+            symbol: '',
+            userId: 1,
+        })
+        // console.log('[ 我的持仓首页 ] >', res.data)
+        if (res.extra.code == 0) {
+            dispatch(
+                setCurrentAmount({
+                    nowAmtTotal: res.data.nowAmtTotal,
+                    pnlRate: res.data.pnlRate,
+                    pnlTotal: res.data.pnlTotal,
+                }),
+            )
+            if (res.data.items == null) {
+                dispatch(setMyAcctPosList([]))
+            } else {
+                dispatch(setMyAcctPosList(res.data.items))
+            }
+        }
+    }
 
     return (
         <View className="flex-1 p-4">
@@ -175,10 +197,10 @@ const CurrentHoldings = ({ route }) => {
                 showsVerticalScrollIndicator={false}
                 refreshing={loading}
                 onRefresh={() => {
-                    getStockLimitOrders()
+                    getStockMyAcctPos()
                 }}
             />
-            <Actionsheet
+            {/* <Actionsheet
                 isOpen={shareModuleShow}
                 snapPoints={[100]}
                 onClose={() => shareModuleClose()}
@@ -202,7 +224,7 @@ const CurrentHoldings = ({ route }) => {
                         <ShareModal shareInfo={shareInfo} close={shareModuleClose} />
                     </View>
                 </ActionsheetContent>
-            </Actionsheet>
+            </Actionsheet> */}
         </View>
     )
 }

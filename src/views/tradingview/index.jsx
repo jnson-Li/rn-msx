@@ -18,7 +18,7 @@ const TradingView = React.memo(({ symbol, theme = 'light', wsData }) => {
     const [symbolDetail, setSymbolDetail] = useState({})
     const [loading, setLoading] = useState(false)
     const prevSymbolRef = useRef(null)
-
+    // console.log('[ sysymbolDetail ] >', symbol, symbolDetail)
     // 处理时间间隔变化
     const onChangeInterval = useCallback(
         (newInterval) => {
@@ -50,28 +50,24 @@ const TradingView = React.memo(({ symbol, theme = 'light', wsData }) => {
     }, [symbol])
 
     //  TradingView
-    const tradingViewComponent = useMemo(() => {
-        // 数据未准备好时显示加载
-        if (loading || !Object.keys(symbolDetail).length) {
-            return (
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <ActivityIndicator size="large" />
-                </View>
-            )
-        }
-
+    // 数据未准备好时显示加载
+    if (loading || !Object.keys(symbolDetail).length) {
         return (
-            <TradingViewWebView
-                theme={theme}
-                detail={symbolDetail}
-                wsData={wsData}
-                interval={resolution}
-                onChangeInterval={onChangeInterval}
-            />
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" />
+            </View>
         )
-    }, [theme, symbolDetail, wsData, resolution, onChangeInterval, loading])
+    }
 
-    return <View style={{ flex: 1 }}>{tradingViewComponent}</View>
+    return (
+        <TradingViewWebView
+            theme={theme}
+            detail={symbolDetail}
+            wsData={wsData}
+            interval={resolution}
+            onChangeInterval={onChangeInterval}
+        />
+    )
 })
 
 TradingView.displayName = 'TradingView'

@@ -23,9 +23,8 @@ import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 const ContractPositionDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
-    const allPositions = useSelector(
-        (state) => state.contract.contractPublicInfo?.myPositions || [],
-    )
+    const allPositions =
+        useSelector((state) => state.contract.contractPublicInfo?.myPositions) || []
     const [positionId, setPositionId] = useState(null)
     const options = [
         { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },

@@ -101,12 +101,9 @@ const ContractCollectionList = ({ categoryPosition }) => {
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
-    // console.log('[ 合约收藏] >', pageRef.current, contractStonkList.length, totalRef.current)
+    console.log('[ 合约收藏] >', contractStonkList.length)
     const getData = (isMore) => {
-        if (!hasMore) {
-            if (refreshing) return
-            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
-        }
+        if (!hasMore && refreshing) return
         // if (isMore == 'type') {
         //     paramsRef.current.pageSize = 50
         // } else if (isMore == 'interval') {
@@ -143,6 +140,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
+        setRefreshing(true)
         getData('refresh')
     }
 

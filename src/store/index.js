@@ -28,7 +28,7 @@ const safePersist = createTransform(
 const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['user', 'contract'], // 需要持久化的模块
+    whitelist: ['user'], // 需要持久化的模块
     // debug: true, // 打印持久化日志
     //transforms: [safePersist], // 添加安全转换
     // stateReconciler: (state, inboundState) => {

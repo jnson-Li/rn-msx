@@ -20,9 +20,8 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
 const ContractStopProfitDialog = forwardRef((props, ref) => {
-    const allPositions = useSelector(
-        (state) => state.contract.contractPublicInfo?.myPositions || [],
-    )
+    const allPositions =
+        useSelector((state) => state.contract.contractPublicInfo?.myPositions) || []
     const [positionId, setPositionId] = useState(null)
     const [currentPosition, setCurrentPosition] = useState({})
     const [stopProfitNumber, setStopProfitNumber] = useState('') // 止盈价格

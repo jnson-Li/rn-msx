@@ -23,12 +23,12 @@ export default function Main({ navigation }) {
     const { t, i18n } = useTranslation()
 
     const routes = [
-        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
         {
             title: t('dela_stonks100'),
             component: Stonks100List,
             customProps: { categoryPosition: 'bottom start' },
         },
+        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
         {
             title: t('stonks_dividend'),
             component: DividendDistribution,

@@ -53,7 +53,13 @@ const Stonks100Details = ({ route }) => {
         autoReconnect: true,
         reconnectInterval: 10000,
     })
-    // console.log('[ 收到messages ] >', isConnected, latestTradeInfo)
+    // console.log(
+    //     '[ 收到messages ] >',
+    //     isConnected,
+    //     currentUS?.price,
+    //     latestTradeInfo?.close,
+    //     latestTradeInfo,
+    // )
     // console.log('[ detailInfo ] >', isConnected)
     const onRefresh = useCallback(() => {
         setRefreshing(true)

@@ -139,10 +139,7 @@ const FavoriteList = ({ categoryPosition }) => {
     //     [loadMoreLoading],
     // )
     const getData = (isMore) => {
-        if (!firstLoading) {
-            if (refreshing) return
-            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
-        }
+        if (!firstLoading && refreshing) return
         // if (isMore != 'interval') {
         //     totalRef.current = 50
         // }
@@ -181,6 +178,7 @@ const FavoriteList = ({ categoryPosition }) => {
     }
 
     const refreshData = () => {
+        setRefreshing(true)
         getData('refresh')
     }
     return (

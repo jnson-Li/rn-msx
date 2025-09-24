@@ -36,6 +36,7 @@ import {
 import { getStockContractDetailBySymbol } from '@/api/contract'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useTradingData } from '@/hooks/useTradingData'
+import { log } from '@react-native-firebase/crashlytics'
 
 export default function ContractPage({ route }) {
     const bottomCardRef = useRef(null)
@@ -60,74 +61,6 @@ export default function ContractPage({ route }) {
     const maxRetries = 3
     const baseDelay = 3000
 
-    const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
-    // const { days, hours, minutes, seconds } = useCountDown(targetTime)
-    const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
-    // console.log('days', days, hours, minutes, seconds)
-    // const [changePositionLength, SetChangePositionLength] = useState(0) //监听持仓变化
-    // 是否到交易时间
-    // const isTradeTime = (time) => {
-    //     // if (Date.now() > time
-    //     return (
-    //         <>
-    //             <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
-    //                 <VStack className="flex-row   gap-[8px]">
-    //                     <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
-    //                         <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
-    //                             !
-    //                         </Text>
-    //                     </View>
-    //                     <View className="flex-col mt-[-1px] items-start gap-[8px]">
-    //                         <Text className="text-[--color-text] leading-[16px] text-[14px]  font-[500]">
-    //                             非美国交易时段内
-    //                         </Text>
-    //                         <View className="flex-row items-center gap-[8px]">
-    //                             <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
-    //                                 开盘倒计时:
-    //                             </Text>
-    //                             <View className="flex-row items-center gap-[4px]">
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {hours}
-    //                                     </Text>
-    //                                 </View>
-    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-    //                                     :
-    //                                 </Text>
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {minutes}
-    //                                     </Text>
-    //                                 </View>
-    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-    //                                     :
-    //                                 </Text>
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {seconds}
-    //                                     </Text>
-    //                                 </View>
-    //                             </View>
-    //                         </View>
-    //                         <Text className="text-[--color-text] text-[12px] font-[400]">
-    //                             下单的订单将在下一交易时段成交
-    //                         </Text>
-    //                     </View>
-    //                 </VStack>
-    //             </VStack>
-    //             <VStack className="">
-    //                 <Text className="text-[--color-text-weak] text-[12px]">
-    //                     金额均基于当前市场状况估算
-    //                 </Text>
-    //             </VStack>
-    //             <View className="py-3">
-    //                 <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
-    //                     <Text className="text-[--bg-color] text-[16px] font-[500]">连接钱包</Text>
-    //                 </Pressable>
-    //             </View>
-    //         </>
-    //     )
-    // }
     const fetchContractDetail = useCallback(
         async (symbol) => {
             if (!symbol) return
@@ -159,29 +92,6 @@ export default function ContractPage({ route }) {
         }
     }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
-    //首次加载
-    // const loadInitialData = useCallback(() => {
-    //     getStockContractPositions({
-    //         PageIndex: 1,
-    //         PageSize: 10000,
-    //         time: Date.now(),
-    //     })
-    //         .then((res) => {
-    //             dispatch(
-    //                 setContractPublicInfo((prev) => ({
-    //                     ...prev,
-    //                     balance: res?.data.balance,
-    //                     pnlTotal: res?.data.pnlTotal,
-    //                     myPositions: res?.data.posList,
-    //                 })),
-    //             )
-    //             // setMypositionList(res?.data.posList)
-    //         })
-    //         .catch((err) => {
-    //             console.error('初始化数据加载失败:', err)
-    //         })
-    // }, [dispatch, setContractPublicInfo])
-
     const refreshContractList = useCallback(() => {
         if (retryCountRef.current >= maxRetries) {
             console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
@@ -194,7 +104,7 @@ export default function ContractPage({ route }) {
         })
             .then((res) => {
                 // SetChangePositionLength(res?.data.posList.length)
-
+                console.log('[ 11111111------ ] >')
                 dispatch(
                     setContractPublicInfo((prev) => {
                         const currentPositions = prev.myPositions || []

@@ -3,13 +3,12 @@ import { View, Dimensions, Platform } from 'react-native'
 import { WebView } from 'react-native-webview'
 import WebViewInjector from '@/views/tradingview/utils/webviewInjector'
 const { width, height } = Dimensions.get('window')
+const uri = process.env.EXPO_PUBLIC_TRADINGVIEW_URI
 
 const CHART_HEIGHT = height * 0.55 // 固定图表高度为屏幕高度的55%
 
-const TradingViewWebView = React.memo((props) => {
+const TradingViewWebView = (props) => {
     const { detail, interval, theme, onChangeInterval, wsData } = props
-
-    const uri = useMemo(() => process.env.EXPO_PUBLIC_TRADINGVIEW_URI, [])
 
     const webViewRef = useRef(null)
     const webViewInjectorRef = useRef(null)
@@ -130,22 +129,22 @@ const TradingViewWebView = React.memo((props) => {
     const wsDataTimeoutRef = useRef(null)
     useEffect(() => {
         if (isWebViewLoaded && webViewInjectorRef.current && wsData) {
-            // 清除之前的定时器
-            if (wsDataTimeoutRef.current) {
-                clearTimeout(wsDataTimeoutRef.current)
-            }
+            // // 清除之前的定时器
+            // if (wsDataTimeoutRef.current) {
+            //     clearTimeout(wsDataTimeoutRef.current)
+            // }
 
-            // 避免频繁更新
-            wsDataTimeoutRef.current = setTimeout(() => {
-                webViewInjectorRef.current.sendMessageToWeb(wsData)
-            }, 50) // 50ms 防抖
+            // // 避免频繁更新
+            // wsDataTimeoutRef.current = setTimeout(() => {
+            webViewInjectorRef.current.sendMessageToWeb(wsData)
+            // }, 50) // 50ms 防抖
         }
-
-        return () => {
-            if (wsDataTimeoutRef.current) {
-                clearTimeout(wsDataTimeoutRef.current)
-            }
-        }
+        console.log('wsData>>>>>>>>', wsData)
+        // return () => {
+        //     if (wsDataTimeoutRef.current) {
+        //         clearTimeout(wsDataTimeoutRef.current)
+        //     }
+        // }
     }, [wsData, isWebViewLoaded])
 
     // 错误处理
@@ -181,7 +180,8 @@ const TradingViewWebView = React.memo((props) => {
             <WebView
                 ref={webViewRef}
                 source={{
-                    uri: uri,
+                    uri: 'http://192.168.31.175:5500/tradingview/tv_index.html',
+                    // uri: uri,
                 }}
                 javaScriptEnabled={true}
                 domStorageEnabled={true}
@@ -205,7 +205,7 @@ const TradingViewWebView = React.memo((props) => {
             />
         </View>
     )
-})
+}
 
 TradingViewWebView.displayName = 'TradingViewWebView'
 

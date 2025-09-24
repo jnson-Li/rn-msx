@@ -107,13 +107,7 @@ const StockContractsList = ({ close }) => {
     )
     console.log('[ refreshing ] >', refreshing)
     const getData = (isMore) => {
-        if (!hasMore) {
-            if (refreshing) return
-            if (isMore != 'interval' && isFirstMount.current > 1) setRefreshing(true)
-        }
-        // if (isMore == 'type') {
-        //     totalRef.current = 50
-        // }
+        if (!hasMore && refreshing) return
 
         // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tags) {
@@ -162,6 +156,7 @@ const StockContractsList = ({ close }) => {
     }
 
     const refreshData = () => {
+        setRefreshing(true)
         getData('refresh')
     }
 
@@ -212,9 +207,7 @@ const StockContractsList = ({ close }) => {
                         <TouchableOpacity
                             key={index}
                             onPress={() => {
-                                // getData(item.key)
                                 setTags(item.key)
-                                // tagsRef.current = item.key
                             }}
                         >
                             <Text
