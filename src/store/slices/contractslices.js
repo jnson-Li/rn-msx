@@ -33,7 +33,8 @@ const contractslices = createSlice({
         contractPublicInfo: {
             balance: null, //余额
             pnlTotal: null, //总盈亏
-            myPositions: null //持仓
+            myPositions: null, //原有持仓
+            computedPositions: null, //更新后持仓
         },
         contractSelected: '',
         resolution: '15m',
@@ -54,7 +55,7 @@ const contractslices = createSlice({
         },
         updateCurrentContractFields: (state, action) => {
             const updates = action.payload
-            Object.keys(updates).forEach(key => {
+            Object.keys(updates).forEach((key) => {
                 if (key in state.currentContract) {
                     state.currentContract[key] = updates[key]
                 }
@@ -91,23 +92,33 @@ const contractslices = createSlice({
         },
 
         updataContractPublicInfo: (state, action) => {
-            const updates = action.payload;
+            const updates = action.payload
             if (Array.isArray(state.contractPublicInfo.myPositions)) {
-                state.contractPublicInfo.myPositions = state.contractPublicInfo.myPositions.map((position) => {
-                    // （批量更新）          
-                    if (Array.isArray(updates)) {
-                        const updateForPosition = updates.find(update => update.symbol === position.symbol);
-                        if (updateForPosition) {
-                            return {
-                                ...position,
-                                ...(updateForPosition.markPrice !== undefined && { markPrice: updateForPosition.markPrice }),
-                                ...(updateForPosition.pnl !== undefined && { pnl: updateForPosition.pnl }),
-                                ...(updateForPosition.rateReturn !== undefined && { rateReturn: updateForPosition.rateReturn })
-                            };
+                state.contractPublicInfo.myPositions = state.contractPublicInfo.myPositions.map(
+                    (position) => {
+                        // （批量更新）
+                        if (Array.isArray(updates)) {
+                            const updateForPosition = updates.find(
+                                (update) => update.symbol === position.symbol,
+                            )
+                            if (updateForPosition) {
+                                return {
+                                    ...position,
+                                    ...(updateForPosition.markPrice !== undefined && {
+                                        markPrice: updateForPosition.markPrice,
+                                    }),
+                                    ...(updateForPosition.pnl !== undefined && {
+                                        pnl: updateForPosition.pnl,
+                                    }),
+                                    ...(updateForPosition.rateReturn !== undefined && {
+                                        rateReturn: updateForPosition.rateReturn,
+                                    }),
+                                }
+                            }
+                            return position
                         }
-                        return position;
-                    }
-                });
+                    },
+                )
             }
         },
         setContractSelected: (state, action) => {
@@ -124,6 +135,15 @@ const contractslices = createSlice({
         },
         setSubscriptionError: (state, action) => {
             state.subscriptionError = action.payload
+        },
+        setComputedPositions: (state, action) => {
+            if (typeof action.payload === 'function') {
+                state.contractPublicInfo.computedPositions = action.payload(
+                    state.contractPublicInfo.computedPositions,
+                )
+            } else {
+                state.contractPublicInfo.computedPositions = action.payload
+            }
         },
     },
 })
@@ -145,5 +165,6 @@ export const {
     setRealtimeData,
     setSubscriptionStatus,
     setSubscriptionError,
+    setComputedPositions,
 } = contractslices.actions
 export default contractslices.reducer

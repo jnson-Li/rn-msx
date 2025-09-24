@@ -24,12 +24,12 @@ import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwit
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import { setContractPublicInfo } from '@/store/slices/contractslices.js'
 import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
 import {
     setCurrentContract,
+    setContractPublicInfo,
     updateCurrentContractFields,
     updataContractPublicInfo,
 } from '@/store/slices/contractslices.js'

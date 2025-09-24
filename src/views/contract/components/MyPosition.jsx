@@ -9,7 +9,7 @@ import { truncateDecimals } from '@/utils/utils.js'
 import Icon from '../../../components/Icon'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
-import { isEmpty } from '@/views/contract/utils/index.js'
+import { setComputedPositions } from '@/store/slices/contractslices.js'
 import { useTradingData } from '@/hooks/useTradingData'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 export default function MyPosition({
@@ -25,6 +25,7 @@ export default function MyPosition({
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const { t } = useTranslation()
     const toast = useToast()
+    const dispath = useDispatch()
 
     const positions = useMemo(
         () => contractPublicInfo?.myPositions || [],
@@ -69,7 +70,7 @@ export default function MyPosition({
                 rateReturn: returnRate.toFixed(2),
             }
         })
-
+        dispath(setComputedPositions(updatedPositions))
         setPositionList(updatedPositions)
     }, [positions, realTimeData])
 
