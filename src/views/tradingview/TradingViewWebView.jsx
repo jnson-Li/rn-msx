@@ -4,6 +4,7 @@ import { WebView } from 'react-native-webview'
 import WebViewInjector from '@/views/tradingview/utils/webviewInjector'
 const { width, height } = Dimensions.get('window')
 const uri = process.env.EXPO_PUBLIC_TRADINGVIEW_URI
+const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 
 const CHART_HEIGHT = height * 0.55 // 固定图表高度为屏幕高度的55%
 
@@ -40,7 +41,7 @@ const TradingViewWebView = (props) => {
         },
         [onChangeInterval],
     )
-
+    // console.log('[ webViewInjectorRef.current ] >', webViewInjectorRef.current)
     // 处理 WebView 消息
     const handleWebViewMessage = useCallback(
         (event) => {
@@ -126,7 +127,7 @@ const TradingViewWebView = (props) => {
     }, [detail?.symbol, isWebViewLoaded, interval, theme, colors])
 
     // 处理实时数据更新  防抖
-    const wsDataTimeoutRef = useRef(null)
+    // const wsDataTimeoutRef = useRef(null)
     useEffect(() => {
         if (isWebViewLoaded && webViewInjectorRef.current && wsData) {
             // // 清除之前的定时器
@@ -166,9 +167,9 @@ const TradingViewWebView = (props) => {
     // 清理函数
     useEffect(() => {
         return () => {
-            if (wsDataTimeoutRef.current) {
-                clearTimeout(wsDataTimeoutRef.current)
-            }
+            // if (wsDataTimeoutRef.current) {
+            //     clearTimeout(wsDataTimeoutRef.current)
+            // }
             // 重置状态
             initializationRef.current = false
             lastSymbolRef.current = null
@@ -180,7 +181,7 @@ const TradingViewWebView = (props) => {
             <WebView
                 ref={webViewRef}
                 source={{
-                    uri: 'http://192.168.31.175:5500/tradingview/tv_index.html',
+                    uri: 'http://192.168.31.175:5500/assets/tradingview/tv_index.html',
                     // uri: uri,
                 }}
                 javaScriptEnabled={true}
@@ -202,6 +203,7 @@ const TradingViewWebView = (props) => {
                 onHttpError={handleHttpError}
                 onMessage={handleWebViewMessage}
                 containerStyle={{ backgroundColor: 'transparent' }}
+                webviewDebuggingEnabled={true}
             />
         </View>
     )

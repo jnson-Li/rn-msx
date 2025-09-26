@@ -262,33 +262,33 @@ const Transaction = memo(({ detailInfo }) => {
             //     setBuyLoading(false)
             //     return
             // }
-            const resKYC = await queryKycStatus()
-            console.log('[ resKYC ] >', resKYC)
+            // const resKYC = await queryKycStatus()
+            // console.log('[ resKYC ] >', resKYC)
 
-            if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
-                switch (resKYC.data) {
-                    case 1:
-                        setBuyLoading(false)
-                        setStatusKYC('pending')
-                        KYCOpen()
-                        return // 添加return阻止后续代码执行
-                    case 3:
-                        setBuyLoading(false)
-                        setStatusKYC('unpass')
-                        KYCOpen()
-                        dispatch(setIsKyc(false))
-                        return // 添加return阻止后续代码执行
-                    default:
-                        dispatch(setIsKyc(true))
-                        break
-                }
-            } else {
-                // 未开始审核，显示上传界面
-                setBuyLoading(false)
-                setStatusKYC('home')
-                KYCOpen()
-                return
-            }
+            // if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+            //     switch (resKYC.data) {
+            //         case 1:
+            //             setBuyLoading(false)
+            //             setStatusKYC('pending')
+            //             KYCOpen()
+            //             return // 添加return阻止后续代码执行
+            //         case 3:
+            //             setBuyLoading(false)
+            //             setStatusKYC('unpass')
+            //             KYCOpen()
+            //             dispatch(setIsKyc(false))
+            //             return // 添加return阻止后续代码执行
+            //         default:
+            //             dispatch(setIsKyc(true))
+            //             break
+            //     }
+            // } else {
+            //     // 未开始审核，显示上传界面
+            //     setBuyLoading(false)
+            //     setStatusKYC('home')
+            //     KYCOpen()
+            //     return
+            // }
 
             if (!usSharesInput) {
                 setBuyLoading(false)
@@ -749,7 +749,7 @@ const Transaction = memo(({ detailInfo }) => {
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
-            <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
+            {/* <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
@@ -772,13 +772,13 @@ const Transaction = memo(({ detailInfo }) => {
                                     </TouchableOpacity>
                                 )
                             )}
-                            {/* <TouchableOpacity onPress={() => KYCRef.current?.close()}>
+                            <TouchableOpacity onPress={() => KYCRef.current?.close()}>
                                     <Icon
                                         size={20}
                                         className=" text-[--color-text]"
                                         icon="&#xe63e;"
                                     />
-                                </TouchableOpacity> */}
+                                </TouchableOpacity>
                         </HStack>
                         <Separator />
                         <IdVerificationModal
@@ -788,7 +788,7 @@ const Transaction = memo(({ detailInfo }) => {
                         />
                     </View>
                 </ActionsheetContent>
-            </Actionsheet>
+            </Actionsheet> */}
         </View>
     )
 })

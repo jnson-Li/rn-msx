@@ -60,7 +60,7 @@ const Stonks100Details = ({ route }) => {
     //     latestTradeInfo?.close,
     //     latestTradeInfo,
     // )
-    // console.log('[ detailInfo ] >', isConnected)
+    // console.log('[ detailInfo ] >', currentUS)
     const onRefresh = useCallback(() => {
         setRefreshing(true)
         wait(2000).then(async () => {
@@ -355,7 +355,7 @@ const Stonks100Details = ({ route }) => {
                     )}
                 </VStack>
             </HStack>
-            <TabView tabs={routes} />
+            {isFocused && <TabView tabs={routes} />}
         </View>
     )
 }
@@ -420,10 +420,11 @@ const StonksKLineDetails = ({ symbol }) => {
     return (
         <View style={{ width: width, height: '100%' }} className="bg-[--bg-color]">
             <TradingView
-                symbol={symbol}
+                symbol={{ symbol: symbol }}
                 theme={theme}
                 wsData={latestTradeInfo}
                 style={{ flex: 1 }}
+                isRWA={true}
             />
         </View>
     )

@@ -346,5 +346,9 @@
     "stonks_infor_verify_your_identity": "Нам необходима ваша информация для подтверждения личности",
     "stonks_confirm_your_identity": "Подтвердите свою личность",
     "stonks_upload_your_document": "Загрузите документ",
+    "ok_component_okline_onchart_tooltip_order_quantity": "Количество ордеров",
+    "swaptrade_home_txs_time": "Время",
+    "swaptrade_list_colored_canceled": "Отменено",
+
     "bind_the_identity_verification_app_tip2": " сканируйте следующие два пространственного кода или введите ключ, чтобы завершить установку связывания и вернуться сюда для продолжения работы "
 }

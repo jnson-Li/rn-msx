@@ -37,7 +37,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
     const [contractStonkList, setContractStonkList] = useState([])
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = [
         {
             key: 'all',
@@ -57,7 +56,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
         },
     ]
     const [tags, setTags] = useState('all')
-    const isFirstMount = useRef(0)
 
     const paramsRef = useRef({
         pageIndex: 1,
@@ -76,7 +74,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
                 getData('interval')
             }, 5000)
         } else {
-            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -87,11 +84,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
             }
         }
     }, [isFocused, tags])
-
-    const loadMoreThrottled = () => {
-        setLoadMoreLoading(true)
-        getData('more')
-    }
 
     // const loadMoreThrottled = useMemo(
     //     () =>
@@ -106,7 +98,7 @@ const HKStockContractsList = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
     const getData = (isMore) => {
-        if (!hasMore && refreshing) return
+        if (refreshing) return
 
         // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tags) {
@@ -145,7 +137,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
             .finally(() => {
                 setRefreshing(false)
                 setHasMore(false)
-                isFirstMount.current += 1
             })
     }
 

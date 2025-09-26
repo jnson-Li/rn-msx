@@ -3,10 +3,8 @@ import React, { useEffect, useState } from 'react'
 import { Text, View, Button, Pressable, TouchableWithoutFeedback } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { setTheme, setLanguage } from '@/store/slices/userslices'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
-import TokenList from '@/views/home/components/TokenList'
 import FavoriteList from '@/views/home/components/FavoriteList'
 import { jsTheme } from '@/theme/jstheme'
 import Stonks100List from '@/views/home/components/Stonks100List'
@@ -16,11 +14,13 @@ import StockContractsList from './components/StockContractsList'
 import HKStockContractsList from './components/HKStockContractsList'
 import CryptocurrencyList from './components/CryptocurrencyList'
 import ContractCollectionList from './components/ContractCollectionList'
+import { useIsFocused } from '@react-navigation/native'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const { t, i18n } = useTranslation()
+    const isFocused = useIsFocused()
 
     const routes = [
         {
@@ -41,10 +41,10 @@ export default function Main({ navigation }) {
             title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
         },
-        {
-            title: t('stonks_hk_stock_contract'),
-            component: HKStockContractsList,
-        },
+        // {
+        //     title: t('stonks_hk_stock_contract'),
+        //     component: HKStockContractsList,
+        // },
         {
             title: t('stonks_cryptocurrency'),
             component: CryptocurrencyList,
@@ -74,7 +74,7 @@ export default function Main({ navigation }) {
                 />
             </Input> */}
 
-            <TabView tabs={routes} />
+            {isFocused && <TabView tabs={routes} />}
         </View>
     )
 }

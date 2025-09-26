@@ -354,5 +354,9 @@
     "stonks_infor_verify_your_identity": "我們需要你的資訊以便驗證身份",
     "stonks_confirm_your_identity": "確認你的身份",
     "stonks_upload_your_document": "上傳證件",
+    "ok_component_okline_onchart_tooltip_order_quantity": "委託數量",
+    "swaptrade_home_txs_time": "時間",
+    "swaptrade_list_colored_canceled": "已取消",
+
     "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。"
 }

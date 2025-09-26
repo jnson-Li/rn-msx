@@ -34,12 +34,11 @@ const FavoriteList = ({ categoryPosition }) => {
     const isFocused = useIsFocused()
 
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { stonkFavoriteList, stonkFavoriteChange } = useSelector((state) => state.home)
+    const { stonkFavoriteList } = useSelector((state) => state.home)
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
     const [firstLoading, setFirstLoading] = useState(true)
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const tagsRef = useRef('ALL')
     const items = [
         {
@@ -95,7 +94,6 @@ const FavoriteList = ({ categoryPosition }) => {
     const timerAccectRef = useRef(null) // 定时器引用
     const pageRef = useRef(50)
     const totalRef = useRef(50)
-    const isFirstMount = useRef(0)
     useEffect(() => {
         if (isFocused && pageRef.current > 0) {
             getData('type')
@@ -104,7 +102,6 @@ const FavoriteList = ({ categoryPosition }) => {
             }, 5000)
         }
         if (!isFocused && timerAccectRef.current) {
-            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -114,24 +111,19 @@ const FavoriteList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, pageRef.current, styleStatusBar, stonkFavoriteChange])
+    }, [isFocused, tagsRef.current, pageRef.current, styleStatusBar])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
     // console.log('[ stonkFavorite-store1111 ] >', stonkFavoriteList)
-    console.log(
-        '[ pageRef.current ] >',
-        pageRef.current,
-        totalRef.current,
-        stonkFavoriteList.length,
-    )
+    console.log('[ RWA关注定时器 ] >', timerAccectRef.current)
 
     // const loadMoreThrottled = useMemo(
     //     () =>
     //         throttle(
     //             () => {
-    //                 setLoadMoreLoading(true)
-    //                 getData('more')
+    //                 setLoadMoreLoading(true)·
+    //                 getData('mor·e')
     //             },
     //             3000,
     //             { leading: true },
@@ -139,7 +131,7 @@ const FavoriteList = ({ categoryPosition }) => {
     //     [loadMoreLoading],
     // )
     const getData = (isMore) => {
-        if (!firstLoading && refreshing) return
+        if (refreshing) return
         // if (isMore != 'interval') {
         //     totalRef.current = 50
         // }
@@ -173,7 +165,6 @@ const FavoriteList = ({ categoryPosition }) => {
             .finally(() => {
                 setRefreshing(false)
                 setFirstLoading(false)
-                isFirstMount.current += 1
             })
     }
 

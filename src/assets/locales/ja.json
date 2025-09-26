@@ -346,5 +346,9 @@
     "stonks_infor_verify_your_identity": "本人確認のためにあなたの情報が必要です",
     "stonks_confirm_your_identity": "本人確認を行ってください",
     "stonks_upload_your_document": "書類をアップロードしてください",
+    "ok_component_okline_onchart_tooltip_order_quantity": "注文数量",
+    "swaptrade_home_txs_time": "約定時",
+    "swaptrade_list_colored_canceled": "キャンセル済み",
+
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }

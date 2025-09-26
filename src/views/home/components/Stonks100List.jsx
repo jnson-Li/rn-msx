@@ -32,7 +32,7 @@ const Stonks100List = ({ categoryPosition }) => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
+    const { stonkList } = useSelector((state) => state.home)
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
@@ -90,10 +90,9 @@ const Stonks100List = ({ categoryPosition }) => {
     const tagsRef = useRef('ALL')
 
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(50)
-    const totalRef = useRef(50)
+    // const pageRef = useRef(50)
+    // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    const isFirstMount = useRef(0)
 
     useEffect(() => {
         getData('type')
@@ -102,8 +101,6 @@ const Stonks100List = ({ categoryPosition }) => {
                 getData('interval')
             }, 5000)
         } else {
-            isFirstMount.current = 0
-
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -113,7 +110,7 @@ const Stonks100List = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, styleStatusBar, stonkFavoriteChange])
+    }, [isFocused, tagsRef.current, styleStatusBar])
 
     // const loadMoreThrottled = useMemo(
     //     () =>
@@ -128,10 +125,9 @@ const Stonks100List = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
 
-    console.log('[ RWA列表------1111 ] >', pageRef.current, totalRef.current, stonkList.length)
+    // console.log('[ RWA列表------1111 ] >', pageRef.current, totalRef.current, stonkList.length)
     const getData = (isMore) => {
-        if (!hasMore && refreshing) return
-
+        if (refreshing) return
         queryUsStocksList({
             page: 1,
             pageSize: 200,
@@ -141,7 +137,7 @@ const Stonks100List = ({ categoryPosition }) => {
             key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
         })
             .then((res) => {
-                // console.log('[ res.data.total ] >', res.data.total, res.data.data)c
+                console.log('[ res.data.totalRWA ] >', res.data.total)
                 if (res.data.data.length && res.data.data.length > 0) {
                     dispatch(setStonk100ListStore(res.data.data))
                     // pageRef.current = res.data.data.length
@@ -160,7 +156,6 @@ const Stonks100List = ({ categoryPosition }) => {
             .finally(() => {
                 setRefreshing(false)
                 setHasMore(false)
-                isFirstMount.current += 1
             })
     }
 

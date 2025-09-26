@@ -354,5 +354,9 @@
     "stonks_infor_verify_your_identity": "신원 확인을 위해 귀하의 정보가 필요합니다",
     "stonks_confirm_your_identity": "신원을 확인하세요",
     "stonks_upload_your_document": "서류를 업로드하세요",
+    "ok_component_okline_onchart_tooltip_order_quantity": "주문 수량",
+    "swaptrade_home_txs_time": "시간",
+    "swaptrade_list_colored_canceled": "취소됨",
+
     "bind_the_identity_verification_app_tip2": "다음 qr 코드를 스캔하거나 키를 입력한 후 바인딩 설정을 다시 시작합니다."
 }

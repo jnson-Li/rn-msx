@@ -59,8 +59,6 @@ const StockContractsList = ({ close }) => {
         },
     ]
     const [tags, setTags] = useState('all')
-    const isFirstMount = useRef(0)
-
     const paramsRef = useRef({
         pageIndex: 1,
         pageSize: 200,
@@ -69,8 +67,8 @@ const StockContractsList = ({ close }) => {
     })
 
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(50)
-    const totalRef = useRef(50)
+    // const pageRef = useRef(50)
+    // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
 
     useEffect(() => {
@@ -80,7 +78,6 @@ const StockContractsList = ({ close }) => {
                 getData('interval')
             }, 5000)
         } else {
-            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -103,11 +100,11 @@ const StockContractsList = ({ close }) => {
                 3000,
                 { leading: true },
             ), // 禁用首次立即执行
-        [loadMoreLoading, pageRef.current],
+        [loadMoreLoading],
     )
-    console.log('[ refreshing ] >', refreshing)
+    console.log('[ RWA合约定时器 ] >', timerAccectRef.current)
     const getData = (isMore) => {
-        if (!hasMore && refreshing) return
+        if (refreshing) return
 
         // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tags) {
@@ -127,12 +124,7 @@ const StockContractsList = ({ close }) => {
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log(
-                    '[ RWA美股列表] >',
-                    contractStonkList.length,
-                    totalRef.current,
-                    res.data?.count,
-                )
+                console.log('[ RWA合约列表] >', contractStonkList.length, res.data?.count)
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
                     // pageRef.current = res.data.list.length
@@ -151,7 +143,6 @@ const StockContractsList = ({ close }) => {
             .finally(() => {
                 setRefreshing(false)
                 setHasMore(false)
-                isFirstMount.current += 1
             })
     }
 

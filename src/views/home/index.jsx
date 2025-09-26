@@ -278,13 +278,15 @@ export default function HomePage() {
                 </VStack> */}
             </HStack>
             <View className="relative flex-1">
-                <TabView
-                    tabs={routes}
-                    onChange={(index, tabName) => {
-                        console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
-                        setTabIndex(index)
-                    }}
-                />
+                {isFocused && (
+                    <TabView
+                        tabs={routes}
+                        onChange={(index, tabName) => {
+                            console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
+                            setTabIndex(index)
+                        }}
+                    />
+                )}
                 {tabIndex == 0 && (
                     <TouchableOpacity
                         className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "

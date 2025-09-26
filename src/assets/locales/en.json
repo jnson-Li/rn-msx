@@ -354,5 +354,9 @@
     "stonks_infor_verify_your_identity": "We need your information to verify your identity",
     "stonks_confirm_your_identity": "Confirm your identity",
     "stonks_upload_your_document": "Upload your document",
+    "ok_component_okline_onchart_tooltip_order_quantity": "Order quantity",
+    "swaptrade_home_txs_time": "Time",
+    "swaptrade_list_colored_canceled": "Canceled",
+
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

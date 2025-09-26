@@ -53,7 +53,6 @@ const ContractCollectionList = ({ categoryPosition }) => {
             label: t('stonks_cryptocurrency'),
         },
     ]
-    const isFirstMount = useRef(0)
     const paramsRef = useRef({
         pageIndex: 1,
         pageSize: 200,
@@ -72,7 +71,6 @@ const ContractCollectionList = ({ categoryPosition }) => {
                 getData('interval')
             }, 5000)
         } else {
-            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -103,7 +101,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
     // )
     console.log('[ 合约收藏] >', contractStonkList.length)
     const getData = (isMore) => {
-        if (!hasMore && refreshing) return
+        if (refreshing) return
         // if (isMore == 'type') {
         //     paramsRef.current.pageSize = 50
         // } else if (isMore == 'interval') {
@@ -135,7 +133,6 @@ const ContractCollectionList = ({ categoryPosition }) => {
             .finally(() => {
                 setRefreshing(false)
                 setHasMore(false)
-                isFirstMount.current++
             })
     }
 

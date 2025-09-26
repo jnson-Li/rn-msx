@@ -54,7 +54,6 @@ const CryptocurrencyList = ({ categoryPosition }) => {
             label: t('stonks_top_losers'),
         },
     ]
-    const tagsRef = useRef('all')
     const [tags, setTags] = useState('all')
 
     const paramsRef = useRef({
@@ -68,7 +67,6 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     const pageRef = useRef(50)
     const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    const isFirstMount = useRef(0)
     console.log('[ 加密货币列表] >', totalRef.current)
 
     useEffect(() => {
@@ -78,7 +76,6 @@ const CryptocurrencyList = ({ categoryPosition }) => {
                 getData('interval')
             }, 5000)
         } else {
-            isFirstMount.current = 0
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -108,7 +105,7 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
     const getData = (isMore) => {
-        if (!hasMore && refreshing) return
+        if (refreshing) return
 
         // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
         switch (tags) {
@@ -145,7 +142,6 @@ const CryptocurrencyList = ({ categoryPosition }) => {
             .finally(() => {
                 setRefreshing(false)
                 setHasMore(false)
-                isFirstMount.current += 1
             })
     }
 

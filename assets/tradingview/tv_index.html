@@ -145,7 +145,7 @@
                         time: data.timestamp,
                         volume: Number(data.volume),
                     }
-
+                    console.log('[ map解析websocket数据bar ] >', bar)
                     this.lastBar = bar
                     // console.log('推送K线数据:', this.lastBar)
                     this.currentSubscription.callback(this.lastBar)

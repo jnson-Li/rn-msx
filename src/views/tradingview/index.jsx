@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from 'react-redux'
  * @param {string} theme - 主题 ('light' | 'dark')
  * @param {Object} wsData - 实时数据
  */
-const TradingView = React.memo(({ symbol, theme = 'light', wsData }) => {
+const TradingView = React.memo(({ symbol, theme = 'light', wsData, isRWA }) => {
     const dispatch = useDispatch()
     const resolution = useSelector((state) => state.contract.resolution || '15m')
 
@@ -28,41 +28,42 @@ const TradingView = React.memo(({ symbol, theme = 'light', wsData }) => {
     )
 
     // 获取品种详情
-    useEffect(() => {
-        if (!symbol || symbol === prevSymbolRef.current) return
+    // useEffect(() => {
+    //     if (!symbol || symbol === prevSymbolRef.current) return
 
-        setLoading(true)
-        prevSymbolRef.current = symbol
+    //     setLoading(true)
+    //     prevSymbolRef.current = symbol
 
-        getStockContractDetailBySymbol(symbol)
-            .then((result) => {
-                if (result?.data) {
-                    setSymbolDetail(result.data)
-                }
-            })
-            .catch((err) => {
-                console.log('getStockContractDetailBySymbol error:', err)
-                setSymbolDetail({})
-            })
-            .finally(() => {
-                setLoading(false)
-            })
-    }, [symbol])
+    //     getStockContractDetailBySymbol(symbol)
+    //         .then((result) => {
+    //             if (result?.data) {
+    //                 console.log('[  查询symbol详情 ] >', result)
+    //                 setSymbolDetail(result.data)
+    //             }
+    //         })
+    //         .catch((err) => {
+    //             console.log('getStockContractDetailBySymbol error:', err)
+    //             setSymbolDetail({})
+    //         })
+    //         .finally(() => {
+    //             setLoading(false)
+    //         })
+    // }, [symbol])
 
     //  TradingView
     // 数据未准备好时显示加载
-    if (loading || !Object.keys(symbolDetail).length) {
-        return (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <ActivityIndicator size="large" />
-            </View>
-        )
-    }
+    // if (loading || !Object.keys(symbolDetail).length) {
+    //     return (
+    //         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    //             <ActivityIndicator size="large" />
+    //         </View>
+    //     )
+    // }
 
     return (
         <TradingViewWebView
             theme={theme}
-            detail={symbolDetail}
+            detail={symbol}
             wsData={wsData}
             interval={resolution}
             onChangeInterval={onChangeInterval}

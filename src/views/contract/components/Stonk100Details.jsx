@@ -10,7 +10,7 @@ export default function Stonk100Details({ wsData }) {
     return (
         <View style={{ flex: 1 }} className="px-0">
             <TradingView
-                symbol={String(currentContract.symbol)}
+                symbol={currentContract}
                 theme={theme}
                 wsData={wsData}
                 style={{ flex: 1 }}
