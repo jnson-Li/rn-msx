@@ -132,7 +132,7 @@ const CurrentHoldings = ({ route }) => {
                         </VStack>
                         <VStack className="items-center w-1/5 h-14 justify-evenly">
                             <Text
-                                className={`font-[500] text-left ${
+                                className={`font-[500] text-[--color-text] text-left ${
                                     Number(item?.pnlRatio) > 0
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlRatio) < 0
@@ -145,7 +145,7 @@ const CurrentHoldings = ({ route }) => {
                                     : Number(item?.pnlRatio) + '%'}
                             </Text>
                             <Text
-                                className={`font-[500] text-left text-[12px] ${
+                                className={`font-[500] text-[--color-text-weak] text-left text-[12px] ${
                                     Number(item?.pnlAmt) > 0
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlAmt) < 0

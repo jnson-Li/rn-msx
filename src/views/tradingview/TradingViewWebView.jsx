@@ -177,7 +177,7 @@ const TradingViewWebView = (props) => {
     }, [])
 
     return (
-        <View style={{ width: width, height: CHART_HEIGHT }}>
+        <View style={{ width: width, height: CHART_HEIGHT }} className="bg-[--bg-color]">
             <WebView
                 ref={webViewRef}
                 source={{

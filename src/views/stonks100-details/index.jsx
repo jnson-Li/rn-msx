@@ -418,7 +418,7 @@ const StonksKLineDetails = ({ symbol }) => {
     }, [symbol, isConnected, isFocused])
 
     return (
-        <View style={{ width: width, height: '100%' }} className="bg-[--bg-color]">
+        <View style={{ width: width, height: '100%' }}>
             <TradingView
                 symbol={{ symbol: symbol }}
                 theme={theme}
