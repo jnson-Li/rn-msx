@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useRef } from 'react'
+import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
@@ -34,74 +34,97 @@ const FavoriteList = ({ categoryPosition }) => {
     const isFocused = useIsFocused()
 
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { stonkFavoriteList } = useSelector((state) => state.home)
+    const [stonkFavoriteList, setStonkFavoriteList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t } = useTranslation()
-    const [firstLoading, setFirstLoading] = useState(true)
     const tagsRef = useRef('ALL')
-    const items = [
-        {
-            key: 'ALL',
-            label: t('commonall_column_tab_all'),
-        },
-        {
-            key: 'ETF',
-            label: t('stonks_us_tag_etf'),
-        },
-        {
-            key: 'CCS',
-            label: t('stonks_us_tag_ccs'),
-        },
-        {
-            key: 'Pharmaceuticals',
-            label: t('stonks_us_tag_pharmaceuticals'),
-        },
-        {
-            key: 'Semiconductors',
-            label: t('stonks_us_tag_semiconductors'),
-        },
-        {
-            key: 'Crypto',
-            label: t('stonks_us_tag_crypto'),
-        },
-        {
-            key: 'Consumer',
-            label: t('stonks_us_tag_consumer'),
-        },
-        {
-            key: 'Gaming',
-            label: t('stonks_us_tag_gaming'),
-        },
-        {
-            key: 'Technology',
-            label: t('stonks_us_tag_technology'),
-        },
-        {
-            key: 'Energy',
-            label: t('stonks_us_tag_energy'),
-        },
-        {
-            key: 'Aviation',
-            label: t('stonks_us_tag_aviation'),
-        },
-        {
-            key: 'Finance',
-            label: t('stonks_us_tag_finance'),
-        },
-    ]
+    const items = useMemo(
+        () => [
+            {
+                key: 'ALL',
+                label: t('commonall_column_tab_all'),
+            },
+            {
+                key: 'ETF',
+                label: t('stonks_us_tag_etf'),
+            },
+            {
+                key: 'CCS',
+                label: t('stonks_us_tag_ccs'),
+            },
+            {
+                key: 'Pharmaceuticals',
+                label: t('stonks_us_tag_pharmaceuticals'),
+            },
+            {
+                key: 'Semiconductors',
+                label: t('stonks_us_tag_semiconductors'),
+            },
+            {
+                key: 'Crypto',
+                label: t('stonks_us_tag_crypto'),
+            },
+            {
+                key: 'Consumer',
+                label: t('stonks_us_tag_consumer'),
+            },
+            {
+                key: 'Gaming',
+                label: t('stonks_us_tag_gaming'),
+            },
+            {
+                key: 'Technology',
+                label: t('stonks_us_tag_technology'),
+            },
+            {
+                key: 'Energy',
+                label: t('stonks_us_tag_energy'),
+            },
+            {
+                key: 'Aviation',
+                label: t('stonks_us_tag_aviation'),
+            },
+            {
+                key: 'Finance',
+                label: t('stonks_us_tag_finance'),
+            },
+        ],
+        [t],
+    )
     const [tagsLabel, setTagsLabel] = useState(items[0])
     const timerAccectRef = useRef(null) // 定时器引用
-    const pageRef = useRef(50)
-    const totalRef = useRef(50)
+    // const pageRef = useRef(50)
+
+    const styleStatusBarRef = useRef(styleStatusBar)
+    const isMountedRef = useRef(true)
+
+    const [hasMore, setHasMore] = useState(true)
     useEffect(() => {
-        if (isFocused && pageRef.current > 0) {
-            getData('type')
+        styleStatusBarRef.current = styleStatusBar
+    }, [styleStatusBar])
+
+    useEffect(() => {
+        getData('type')
+        if (!hasMore && stonkFavoriteList.length == 0) {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+            return
+        }
+        if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
-        }
-        if (!isFocused && timerAccectRef.current) {
+        } else if (isFocused && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = setInterval(() => {
+                if (isMountedRef.current) {
+                    getData('interval')
+                }
+            }, 5000)
+        } else if (!isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
@@ -111,62 +134,51 @@ const FavoriteList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, pageRef.current, styleStatusBar])
+    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, stonkFavoriteList.length])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
     // console.log('[ stonkFavorite-store1111 ] >', stonkFavoriteList)
     console.log('[ RWA关注定时器 ] >', timerAccectRef.current)
 
-    // const loadMoreThrottled = useMemo(
-    //     () =>
-    //         throttle(
-    //             () => {
-    //                 setLoadMoreLoading(true)·
-    //                 getData('mor·e')
-    //             },
-    //             3000,
-    //             { leading: true },
-    //         ),
-    //     [loadMoreLoading],
-    // )
-    const getData = (isMore) => {
-        if (refreshing) return
-        // if (isMore != 'interval') {
-        //     totalRef.current = 50
-        // }
-        queryUsStocksList({
-            page: 1,
-            pageSize: 200,
-            rank: styleStatusBar == 'default' ? '' : styleStatusBar,
-            tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
-            search: '',
-            is_favorite: 1,
-            key: styleStatusBar == 'default' ? '' : 'todaysChangePerc',
-        })
-            .then((res) => {
-                console.log('[ RWA关注列表 ] >', typeof res.data?.total)
-                if (res.data.data.length && res.data.data.length > 0) {
-                    dispatch(setStonkFavoriteListStore(res.data.data))
-                    // pageRef.current = res.data.data.length
-                } else {
-                    dispatch(setStonkFavoriteListStore([]))
-                    // pageRef.current = 0
-                }
+    const getData = useCallback(
+        (isMore) => {
+            if (refreshing) return
+            queryUsStocksList({
+                page: 1,
+                pageSize: 200,
+                rank: styleStatusBarRef.current == 'default' ? '' : styleStatusBarRef.current,
+                tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
+                search: '',
+                is_favorite: 1,
+                key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
+            })
+                .then((res) => {
+                    // if (!isMountedRef.current) return
+                    console.log('[ RWA关注列表 ] >', typeof res.data?.total)
+                    if (res.data.data.length && res.data.data.length > 0) {
+                        setStonkFavoriteList(res.data.data)
+                        // pageRef.current = res.data.data.length
+                    } else {
+                        setStonkFavoriteList([])
+                        // pageRef.current = 0
+                    }
 
-                // console.log('[ isMore ] >', isMore)
-                // if (res.data?.total >= 0 && isMore !== 'interval') {
-                //     totalRef.current = res.data?.total
-                // }
-            })
-            .catch((err) => {
-                console.error('Stonks100FavoriteList', err)
-            })
-            .finally(() => {
-                setRefreshing(false)
-                setFirstLoading(false)
-            })
-    }
+                    // console.log('[ isMore ] >', isMore)
+                    // if (res.data?.total >= 0 && isMore !== 'interval') {
+                    //     totalRef.current = res.data?.total
+                    // }
+                })
+                .catch((err) => {
+                    console.error('RWA关注', err)
+                })
+                .finally(() => {
+                    setRefreshing(false)
+                    setHasMore(false)
+                })
+        },
+        [tagsRef.current, styleStatusBarRef.current, setStonkFavoriteList, refreshing, hasMore],
+    )
 
     const refreshData = () => {
         setRefreshing(true)
@@ -216,7 +228,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     </HStack>
                 </TouchableOpacity>
             </HStack>
-            {firstLoading ? (
+            {hasMore ? (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
@@ -302,7 +314,7 @@ const FavoriteList = ({ categoryPosition }) => {
                         <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
-                        !firstLoading && (
+                        !hasMore && (
                             <View className="flex-col items-center justify-center flex-1">
                                 <Image
                                     source={theme == 'light' ? frameLightPic : frameDarkPic}

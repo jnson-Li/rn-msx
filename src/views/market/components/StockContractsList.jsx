@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useRef } from 'react'
+import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
@@ -8,7 +8,6 @@ import {
     FlatList,
     Dimensions,
 } from 'react-native'
-import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 
@@ -39,25 +38,29 @@ const StockContractsList = ({ close }) => {
     const [contractStonkList, setContractStonkList] = useState([])
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-    const items = [
-        {
-            key: 'all',
-            label: t('commonall_column_tab_all'),
-        },
-        {
-            key: 'newest',
-            label: t('chart_tooltip_triggerprice_lastprice'),
-        },
-        {
-            key: 'desc',
-            label: t('stonks_top_gainers'),
-        },
-        {
-            key: 'asc',
-            label: t('stonks_top_losers'),
-        },
-    ]
+    const items = useMemo(
+        () => [
+            {
+                key: 'all',
+                label: t('commonall_column_tab_all'),
+            },
+            {
+                key: 'newest',
+                label: t('chart_tooltip_triggerprice_lastprice'),
+            },
+            {
+                key: 'desc',
+                label: t('stonks_top_gainers'),
+            },
+            {
+                key: 'asc',
+                label: t('stonks_top_losers'),
+            },
+        ],
+        [t],
+    )
+
+    const tagsRef = useRef('all')
     const [tags, setTags] = useState('all')
     const paramsRef = useRef({
         pageIndex: 1,
@@ -73,78 +76,66 @@ const StockContractsList = ({ close }) => {
 
     useEffect(() => {
         getData('type')
+        if (!hasMore && contractStonkList.length == 0) {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+            return
+        }
         if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
-        } else {
+        } else if (isFocused && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = setInterval(() => {
+                if (isMountedRef.current) {
+                    getData('interval')
+                }
+            }, 5000)
+        } else if (!isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
         }
         return () => {
-            loadMoreThrottled.cancel()
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tags])
+    }, [isFocused, tags, hasMore, contractStonkList.length])
 
-    const loadMoreThrottled = useMemo(
-        () =>
-            throttle(
-                () => {
-                    setLoadMoreLoading(true)
-                    getData('more')
-                },
-                3000,
-                { leading: true },
-            ), // 禁用首次立即执行
-        [loadMoreLoading],
-    )
     console.log('[ RWA合约定时器 ] >', timerAccectRef.current)
-    const getData = (isMore) => {
-        if (refreshing) return
+    const getData = useCallback(
+        (isMore) => {
+            if (refreshing) return
 
-        // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
-        switch (tags) {
-            case 'newest':
-                paramsRef.current.sorted_by = 'newest'
-                paramsRef.current.rank = 'desc'
-                break
-            case 'desc':
-                paramsRef.current.sorted_by = 'upDownsScope'
-                paramsRef.current.rank = 'desc'
-                break
-            case 'asc':
-                paramsRef.current.sorted_by = 'upDownsScope'
-                paramsRef.current.rank = 'asc'
-                break
-        }
+            getStockContractProducts(paramsRef.current)
+                .then((res) => {
+                    console.log('[ RWA合约列表] >', contractStonkList.length, res.data?.count)
+                    if (res.data?.list?.length && res.data?.list?.length > 0) {
+                        setContractStonkList(res.data.list)
+                        // pageRef.current = res.data.list.length
+                    } else {
+                        setContractStonkList([])
+                        // pageRef.current = 0
+                    }
 
-        getStockContractProducts(paramsRef.current)
-            .then((res) => {
-                console.log('[ RWA合约列表] >', contractStonkList.length, res.data?.count)
-                if (res.data?.list?.length && res.data?.list?.length > 0) {
-                    setContractStonkList(res.data.list)
-                    // pageRef.current = res.data.list.length
-                } else {
-                    setContractStonkList([])
-                    // pageRef.current = 0
-                }
-
-                // if (res.data?.count && isMore !== 'interval') {
-                //     totalRef.current = res.data?.count
-                // }
-            })
-            .catch((err) => {
-                console.error('RWA美股列表-error', err)
-            })
-            .finally(() => {
-                setRefreshing(false)
-                setHasMore(false)
-            })
-    }
+                    // if (res.data?.count && isMore !== 'interval') {
+                    //     totalRef.current = res.data?.count
+                    // }
+                })
+                .catch((err) => {
+                    console.error('RWA美股列表-error', err)
+                })
+                .finally(() => {
+                    setRefreshing(false)
+                    setHasMore(false)
+                })
+        },
+        [tagsRef.current, tagsRef.current, setContractStonkList, refreshing, hasMore],
+    )
 
     const refreshData = () => {
         setRefreshing(true)
@@ -198,7 +189,22 @@ const StockContractsList = ({ close }) => {
                         <TouchableOpacity
                             key={index}
                             onPress={() => {
+                                // tagsRef.current = item.key
                                 setTags(item.key)
+                                switch (item.key) {
+                                    case 'newest':
+                                        paramsRef.current.sorted_by = 'newest'
+                                        paramsRef.current.rank = 'desc'
+                                        break
+                                    case 'desc':
+                                        paramsRef.current.sorted_by = 'upDownsScope'
+                                        paramsRef.current.rank = 'desc'
+                                        break
+                                    case 'asc':
+                                        paramsRef.current.sorted_by = 'upDownsScope'
+                                        paramsRef.current.rank = 'asc'
+                                        break
+                                }
                             }}
                         >
                             <Text

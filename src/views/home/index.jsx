@@ -43,12 +43,14 @@ import * as MediaLibrary from 'expo-media-library'
 export default function HomePage() {
     const dispatch = useDispatch()
     // const { showAlert } = useContext(AlertContext)
-    const { stonkTransactionChanges, currentAmount } = useSelector((state) => state.home)
+    const { stonkTransactionChanges } = useSelector((state) => state.home)
+
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const [showBalance, setShowBalance] = useState(true)
+    const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
@@ -89,20 +91,24 @@ export default function HomePage() {
     // console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
 
     useEffect(() => {
-        if (isFocused) {
-            getStockMyAcctPos()
+        getStockMyAcctPos()
+
+        if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
-            }, 8000)
-        } else {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
+            }, 10000)
+        } else if (isFocused && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = setInterval(() => {
+                if (isMountedRef.current) {
+                    getStockMyAcctPos()
+                }
+            }, 10000)
+        } else if (!isFocused && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = null
         }
-        // if (stonkList.length === 0) {
-        //     getData()
-        // }
+
         // 获取所有键值对
         // AsyncStorage.getAllKeys().then((keys) => {
         //     AsyncStorage.multiGet(keys).then((stores) => {
@@ -117,37 +123,20 @@ export default function HomePage() {
         }
     }, [isFocused, stonkTransactionChanges])
 
-    const getStockMyAcctPos = async () => {
+    const getStockMyAcctPos = useCallback(async () => {
         const res = await stockMyAcctPos({
             symbol: '',
             userId: 1,
         })
-        // console.log('[ 我的持仓首页 ] >', res.data)
+        console.log('[ 我的持仓首页 ] >', res.data)
         if (res.extra.code == 0) {
-            dispatch(
-                setCurrentAmount({
-                    nowAmtTotal: res.data.nowAmtTotal,
-                    pnlRate: res.data.pnlRate,
-                    pnlTotal: res.data.pnlTotal,
-                }),
-            )
-            if (res.data.items == null) {
-                dispatch(setMyAcctPosList([]))
-            } else {
-                dispatch(setMyAcctPosList(res.data.items))
+            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
+                return
             }
+            setCurrentAmount(res.data)
         }
-    }
-    // const getData = () => {
-    //     queryUsStocksList({ page: 1, pageSize: 10 })
-    //         .then((res) => {
-    //             // console.log('Stonks100Listhome', res.data.data)
-    //             dispatch(setStonk100ListStore(res.data.data))
-    //         })
-    //         .catch((err) => {
-    //             console.error('Stonks100ListError', err)
-    //         })
-    // }
+    }, [setCurrentAmount])
+
     return (
         <View className="flex-1 bg-[--bg-color] px-4">
             <View className="flex-row items-center justify-between h-12 ">

@@ -16,7 +16,8 @@ import { useSelector } from 'react-redux'
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
-
+    const Tab = createBottomTabNavigator()
+    const theme = useSelector((state) => state.user.theme)
     const getTabs = (t) => [
         {
             routename: 'HomePage',
@@ -59,76 +60,70 @@ export default function BottomTabs() {
             inactiveIcon: '\ue610',
         },
     ]
-    const tabList = useMemo(() => getTabs(t), [i18n.language])
-    const Tab = createBottomTabNavigator()
-    const theme = useSelector((state) => state.user.theme)
-    const [tabs, setTabs] = useState(() => tabList)
-    useEffect(() => {
-        setTabs(tabList)
-    }, [i18n.language])
+    const tabs = useMemo(() => getTabs(t), [i18n.language])
 
     return (
-        <SafeAreaProvider>
-            <Tab.Navigator
-                screenOptions={({ route }) => {
-                    const currentTab = tabs.find((tab) => tab.routename === route.name)
-                    return {
-                        tabBarIcon: ({ focused, color, size }) => {
-                            return (
-                                <Text
-                                    style={{
-                                        fontFamily: 'iconfont',
-                                        fontSize: size,
-                                        color: focused
-                                            ? jsTheme[theme].tabBarActiveColor
-                                            : jsTheme[theme].colorTextSubtle,
-                                    }}
-                                >
-                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
-                                </Text>
-                            )
-                        },
-                        tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
-                        tabBarInactiveTintColor: jsTheme[theme].colorTextSubtle,
-                        // tabBarStyle: {
-                        //     backgroundColor: '#25292e',
-                        // },
-                        tabBarButton: (props) => (
-                            <Pressable
-                                {...props}
-                                android_ripple={{ color: 'transparent' }}
-                                style={props.style}
-                            />
+        <Tab.Navigator
+            lazy={true} // 启用懒加载
+            lazyPreloadDistance={1} // 预加载距离
+            screenOptions={({ route }) => {
+                const currentTab = tabs.find((tab) => tab.routename === route.name)
+                return {
+                    tabBarIcon: ({ focused, color, size }) => {
+                        return (
+                            <Text
+                                style={{
+                                    fontFamily: 'iconfont',
+                                    fontSize: size,
+                                    color: focused
+                                        ? jsTheme[theme].tabBarActiveColor
+                                        : jsTheme[theme].colorTextSubtle,
+                                }}
+                            >
+                                {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
+                            </Text>
+                        )
+                    },
+                    tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
+                    tabBarInactiveTintColor: jsTheme[theme].colorTextSubtle,
+                    // tabBarStyle: {
+                    //     backgroundColor: '#25292e',
+                    // },
+                    tabBarButton: (props) => (
+                        <Pressable
+                            {...props}
+                            android_ripple={{ color: 'transparent' }}
+                            style={props.style}
+                        />
+                    ),
+                }
+            }}
+        >
+            {tabs.map((tab) => (
+                <Tab.Screen
+                    key={tab.routename}
+                    name={tab.routename}
+                    component={tab.component}
+                    options={{
+                        headerShown: tab.headerShown,
+                        tabBarLabel: ({ focused, color }) => (
+                            <Text
+                                style={{
+                                    color: focused
+                                        ? jsTheme[theme].tabBarActiveColor
+                                        : jsTheme[theme].colorTextSubtle,
+                                    textAlign: 'center',
+                                    flexWrap: 'wrap',
+                                    width: 'auto',
+                                    fontSize: 12,
+                                }}
+                            >
+                                {tab.title}
+                            </Text>
                         ),
-                    }
-                }}
-            >
-                {tabs.map((tab) => (
-                    <Tab.Screen
-                        key={tab.routename}
-                        name={tab.routename}
-                        component={tab.component}
-                        options={{
-                            headerShown: tab.headerShown,
-                            tabBarLabel: ({ focused, color }) => (
-                                <Text
-                                    style={{
-                                        color: focused
-                                            ? jsTheme[theme].tabBarActiveColor
-                                            : jsTheme[theme].colorTextSubtle,
-                                        textAlign: 'center',
-                                        flexWrap: 'wrap',
-                                        width: 'auto',
-                                        fontSize: 12,
-                                    }}
-                                >
-                                    {tab.title}
-                                </Text>
-                            ),
-                        }}
-                    />
-                ))}
-            </Tab.Navigator>
-        </SafeAreaProvider>
+                    }}
+                />
+            ))}
+        </Tab.Navigator>
     )
 }

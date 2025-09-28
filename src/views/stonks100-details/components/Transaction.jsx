@@ -231,7 +231,7 @@ const Transaction = memo(({ detailInfo }) => {
     }
 
     useEffect(() => {
-        if (isLoggedIn && detailInfo.symbol) {
+        if (detailInfo.symbol) {
             getStockMyAcctPos()
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
@@ -243,10 +243,9 @@ const Transaction = memo(({ detailInfo }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isLoggedIn, detailInfo.symbol])
+    }, [detailInfo.symbol])
 
     const handlePlaceOrder = async () => {
-        console.log('[ kkkkk ] >')
         if (!stonksTermsConfirmation) {
             showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
             setBuyLoading(false)
@@ -515,7 +514,7 @@ const Transaction = memo(({ detailInfo }) => {
 
                             <TouchableOpacity
                                 style={{
-                                    transform: [{ translateX: -9 }, { translateY: -9 }],
+                                    transform: [{ translateY: -9 }],
                                     position: 'absolute',
                                     bottom: -30,
                                     left: '50%',

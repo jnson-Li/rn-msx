@@ -13,9 +13,6 @@ let service = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
     async (config) => {
-        // config.url = import.meta.env.DEV ? config.url : replaceUrl(config.url)
-        // config.headers['my-stonks-lang'] = localStorage.getItem('i18nextLng') || 'en'
-
         try {
             const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             config.metadata = { httpMetric }
@@ -43,16 +40,7 @@ service.interceptors.request.use(
         Promise.reject(error)
     },
 )
-// function replaceUrl(configUrl) {
-//     if (configUrl.includes('geckoterminal')) {
-//         return configUrl
-//     } else if (configUrl.includes('/api')) {
-//         configUrl = configUrl.replace('/api', `${import.meta.env.VITE_API_PATH}/api/v1`)
-//         return configUrl
-//     } else {
-//         return configUrl
-//     }
-// }
+
 //响应拦截器
 service.interceptors.response.use(
     async (response) => {
@@ -107,8 +95,6 @@ service.interceptors.response.use(
             }
 
             return Promise.reject(error)
-
-            // throw error
         } catch (innerError) {
             // 这里可以处理try块中可能出现的其他错误
             console.error('处理错误时发生异常:', innerError)

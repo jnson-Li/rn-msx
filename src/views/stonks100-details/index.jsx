@@ -11,7 +11,13 @@ import { useIsFocused } from '@react-navigation/native'
 import TabView from '@/components/TabView'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
-import { favoriteAdd, favoriteDelete, favoriteCheck, queryUsStocksDetail } from '@/api/us-trade.js'
+import {
+    favoriteAdd,
+    favoriteDelete,
+    favoriteCheck,
+    queryUsStocksDetail,
+    queryUsStocksList,
+} from '@/api/us-trade.js'
 import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
@@ -129,6 +135,7 @@ const Stonks100Details = ({ route }) => {
         })
     }
     const fetchData = async () => {
+        console.log('[ detailInfo ]', detailInfo, '< [ detailInfo] ] >')
         if (detailInfo && typeof detailInfo === 'object') {
             if (Object.keys(detailInfo)?.length > 1) {
                 setCurrentUS(detailInfo)
@@ -138,23 +145,16 @@ const Stonks100Details = ({ route }) => {
                 if (res) return
             }
         }
-        if (stonkList[0]) {
-            setCurrentUS(stonkList[0])
-            return
-        }
+        // if (stonkList[0]) {
+        //     setCurrentUS(stonkList[0])
+        //     return
+        // }
         await getStock()
     }
 
     useEffect(() => {
         fetchData()
     }, [detailInfo?.symbol])
-
-    // useEffect(() => {
-    //     handleSendSubscribe()
-    //     return () => {
-    //         handleSendUnsubscribe()
-    //     }
-    // }, [currentUS?.symbol, isConnected])
 
     useEffect(() => {
         if (!isConnected) {
