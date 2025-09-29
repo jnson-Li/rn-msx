@@ -14,10 +14,14 @@ import EmptyDataComponent from '@/components/EmptyDataComponent'
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
+    withSpring,
     useDerivedValue,
+    useAnimatedProps,
     withTiming,
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
+
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
 const PositionListItem = React.memo(
     ({ item, t, handleClose, handleClosePosition, handleShare }) => {
@@ -25,6 +29,25 @@ const PositionListItem = React.memo(
         const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
         const theme = useSelector((state) => state.user.theme)
+
+        const formatPnl = (value) => {
+            'worklet'
+            const absValue = Math.abs(value)
+            if (value === 0) return '$0'
+            return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
+        }
+
+        const formatRate = (value) => {
+            'worklet'
+            const absValue = Math.abs(value)
+            if (value === 0) return '0%'
+            return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
+        }
+
+        const formatPrice = (value) => {
+            'worklet'
+            return value.toFixed(2)
+        }
 
         // 监听实时数据更新
         useEffect(() => {
@@ -47,7 +70,7 @@ const PositionListItem = React.memo(
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
 
-                markPriceValue.value = withTiming(newMarkPrice, { duration: 0 })
+                markPriceValue.value = withTiming(newMarkPrice, { duration: 100 })
                 pnlValue.value = withTiming(unrealizedPnL, { duration: 0 })
                 rateValue.value = withTiming(returnRate, { duration: 0 })
             })
@@ -83,24 +106,20 @@ const PositionListItem = React.memo(
         )
 
         // 格式化文本
-        const pnlText = useDerivedValue(() => {
-            const value = pnlValue.value
-            const absValue = Math.abs(value)
-            if (value === 0) return '$0'
-            return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
-        })
+        const pnlText = useDerivedValue(() => formatPnl(pnlValue.value))
+        const rateText = useDerivedValue(() => formatRate(rateValue.value))
 
-        const rateText = useDerivedValue(() => {
-            const value = rateValue.value
-            const absValue = Math.abs(value)
-            if (value === 0) return '0%'
+        const pnlAnimatedProps = useAnimatedProps(() => ({
+            text: pnlText.value,
+        }))
 
-            return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
-        })
+        const rateAnimatedProps = useAnimatedProps(() => ({
+            text: rateText.value,
+        }))
 
-        const markPriceText = useDerivedValue(() => {
-            return markPriceValue.value.toFixed(2)
-        })
+        const markPriceAnimatedProps = useAnimatedProps(() => ({
+            text: formatPrice(markPriceValue.value),
+        }))
 
         return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
@@ -150,12 +169,18 @@ const PositionListItem = React.memo(
                 />
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Animated.Text style={[pnlAnimatedStyle, { padding: 0 }]}>
-                        {pnlText.value}
-                    </Animated.Text>
-                    <Animated.Text style={[rateAnimatedStyle, { padding: 0 }]}>
-                        {rateText.value}
-                    </Animated.Text>
+                    <AnimatedTextInput
+                        style={[pnlAnimatedStyle, { padding: 0 }]}
+                        animatedProps={pnlAnimatedProps}
+                        editable={false}
+                        defaultValue={formatPnl(parseFloat(item.pnl || 0))}
+                    ></AnimatedTextInput>
+                    <AnimatedTextInput
+                        style={[rateAnimatedStyle, { padding: 0 }]}
+                        animatedProps={rateAnimatedProps}
+                        editable={false}
+                        defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
+                    ></AnimatedTextInput>
                 </View>
 
                 <SettingRow
@@ -205,12 +230,13 @@ const PositionListItem = React.memo(
                     <Text className="text-[--color-text] text-[14px] font-bold">
                         {item.avgPrice}
                     </Text>
-                    <Animated.Text
+                    <AnimatedTextInput
                         className="text-[--color-text] text-[14px] font-bold"
+                        editable={false}
                         style={{ padding: 0 }}
-                    >
-                        {markPriceText.value}
-                    </Animated.Text>
+                        animatedProps={markPriceAnimatedProps}
+                        defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
+                    ></AnimatedTextInput>
                 </View>
 
                 <SettingRow
