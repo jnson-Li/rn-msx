@@ -94,7 +94,7 @@ const AccountSecurity = () => {
                             {t('security_authenticator_app')}
                         </Text>
                     </HStack>
-                    <HStack className="items-center h-10 gap-2 ">
+                    {/* <HStack className="items-center h-10 gap-2 ">
                         {isKyc ? (
                             <RightIcon />
                         ) : (
@@ -105,7 +105,7 @@ const AccountSecurity = () => {
                         <Text className="text-[--color-text]">
                             {t('security_kyc_verification')}
                         </Text>
-                    </HStack>
+                    </HStack> */}
                 </VStack>
                 <Text className="text-[--color-text] text-[20px] font-medium mt-6">
                     {t('security_center_2fa_title')}

@@ -14,15 +14,15 @@ let service = axios.create({
 service.interceptors.request.use(
     async (config) => {
         try {
-            const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
-            config.metadata = { httpMetric }
+            // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
+            // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
             // console.log('[ 有token么 ] >', token)
             if (token !== null) {
                 config.headers.Authorization = token
             }
-            PendingQueen.addPending(config)
-            await httpMetric.start()
+            // PendingQueen.addPending(config)
+            // await httpMetric.start()
 
             console.log(`
                 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
@@ -45,7 +45,7 @@ service.interceptors.request.use(
 service.interceptors.response.use(
     async (response) => {
         try {
-            const { httpMetric } = response.config.metadata
+            // const { httpMetric } = response.config.metadata
             const { status, data } = response
             // console.log(`
             //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
@@ -54,10 +54,10 @@ service.interceptors.response.use(
             //     [响应数据] - ${JSON.stringify(response.data)}\n
             //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
             //     `)
-            httpMetric.setHttpResponseCode(response.status)
-            httpMetric.setResponseContentType(response.headers['content-type'])
-            await httpMetric.stop()
-            PendingQueen.removePending(response.config)
+            // httpMetric.setHttpResponseCode(response.status)
+            // httpMetric.setResponseContentType(response.headers['content-type'])
+            // await httpMetric.stop()
+            // PendingQueen.removePending(response.config)
             if (status === 200 && data && typeof data === 'object') {
                 let { code, msg, data: responseData } = data
                 responseData = data?.data ?? {}
@@ -101,20 +101,20 @@ service.interceptors.response.use(
             throw innerError
         } finally {
             // finally块中的代码无论try/catch结果如何都会执行
-            if (error.config) {
-                const { httpMetric } = error.config.metadata
-                try {
-                    // 设置响应信息
-                    if (error.response) {
-                        httpMetric.setHttpResponseCode(error.response.status)
-                        httpMetric.setResponseContentType(error.response.headers['content-type'])
-                    }
-                    await httpMetric.stop()
-                    PendingQueen.removePending(error.config)
-                } catch (metricError) {
-                    console.warn('记录性能指标时出错:', metricError)
-                }
-            }
+            // if (error.config) {
+            //     const { httpMetric } = error.config.metadata
+            //     try {
+            //         // 设置响应信息
+            //         if (error.response) {
+            //             httpMetric.setHttpResponseCode(error.response.status)
+            //             httpMetric.setResponseContentType(error.response.headers['content-type'])
+            //         }
+            //         await httpMetric.stop()
+            //         PendingQueen.removePending(error.config)
+            //     } catch (metricError) {
+            //         console.warn('记录性能指标时出错:', metricError)
+            //     }
+            // }
         }
     },
 )

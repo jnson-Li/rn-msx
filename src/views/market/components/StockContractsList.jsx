@@ -350,7 +350,9 @@ const StockContractsList = ({ close }) => {
                     }
                     keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                     refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()

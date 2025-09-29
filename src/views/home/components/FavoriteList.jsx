@@ -105,6 +105,7 @@ const FavoriteList = ({ categoryPosition }) => {
     }, [styleStatusBar])
 
     useEffect(() => {
+        isMountedRef.current = true
         getData('type')
         if (!hasMore && stonkFavoriteList.length == 0) {
             if (timerAccectRef.current) {
@@ -115,7 +116,9 @@ const FavoriteList = ({ categoryPosition }) => {
         }
         if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
-                getData('interval')
+                if (isMountedRef.current) {
+                    getData('interval')
+                }
             }, 5000)
         } else if (isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
@@ -127,8 +130,10 @@ const FavoriteList = ({ categoryPosition }) => {
         } else if (!isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
+            isMountedRef.current = false
         }
         return () => {
+            isMountedRef.current = false
             if (timerAccectRef.current) {
                 clearInterval(timerAccectRef.current)
                 timerAccectRef.current = null
@@ -154,7 +159,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
                 .then((res) => {
-                    // if (!isMountedRef.current) return
+                    if (!isMountedRef.current) return
                     console.log('[ RWA关注列表 ] >', typeof res.data?.total)
                     if (res.data.data.length && res.data.data.length > 0) {
                         setStonkFavoriteList(res.data.data)
@@ -332,7 +337,9 @@ const FavoriteList = ({ categoryPosition }) => {
                     }
                     keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                     refreshing={refreshing}
                     // onEndReached={() => loadMoreThrottled()}
                     onEndReachedThreshold={0.1}

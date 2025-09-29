@@ -67,7 +67,7 @@ const CurrentHoldings = ({ route }) => {
     }
 
     return (
-        <View className="flex-1 p-4">
+        <View className="flex-1 px-4">
             <HStack className="items-center justify-between mt-4">
                 <Text className="text-[14px] text-[--color-text-weak] w-1/5">
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}

@@ -28,79 +28,50 @@ const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
     const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
     const { stonkList } = useSelector((state) => state.home)
-    const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
     const [data, setData] = useState(stonkList)
     const theme = useSelector((state) => state.user.theme)
-    const [page, setPage] = useState(1)
     const [isFocus, setIsFocus] = useState(false)
-    const [firstLoading, setFirstLoading] = useState(true)
     const debouncedSearch = useMemo(
         () =>
             debounce((text) => {
                 console.log('实际搜索:', searchText)
-                if (!firstLoading) {
-                    if (firstLoading) return
-                    setRefreshing(true)
-                }
+                setRefreshing(true)
 
-                fetchResults(text, false)
+                fetchResults(false)
             }, 1000),
         [searchText], // 空依赖确保只创建一次
     )
 
-    const loadMoreThrottled = useMemo(
-        () =>
-            throttle(
-                () => {
-                    if (loadMoreLoading || page <= 1 || data.length < 20) return
-                    setLoadMoreLoading(true)
-                    fetchResults('', true)
-                },
-                3000,
-                { leading: true },
-            ),
-        [loadMoreLoading, page],
-    )
+    // const loadMoreThrottled = useMemo(
+    //     () =>
+    //         throttle(
+    //             () => {
+    //                 if (loadMoreLoading || page <= 1 || data.length < 20) return
+    //                 setLoadMoreLoading(true)
+    //                 fetchResults(true)
+    //             },
+    //             3000,
+    //             { leading: true },
+    //         ),
+    //     [loadMoreLoading, page],
+    // )
 
-    const handleTextChange = (text, isMore) => {
-        setSearchText(text)
-        // debouncedSearch(text)
-    }
-
-    const fetchResults = (text, isMore) => {
+    const fetchResults = (isMore) => {
         console.log('[ 更多 ] >', isMore)
-        const newPage = !isMore ? 1 : page
         queryUsStocksList({
-            page: newPage,
-            pageSize: 20,
+            page: 1,
+            pageSize: 200,
             search: searchText || '',
         })
             .then((res) => {
                 console.log('[ Stonks100搜索List数据 ] >', res.data.total)
-
                 if (res.data.data.length && res.data.data.length > 0) {
-                    if (newPage > 1) {
-                        const newData = [...data, ...res.data.data]
-                        const uniqueData = uniqBy(newData, 'symbol')
-                        setData(uniqueData)
-                    } else {
-                        setData(res.data.data)
-                    }
+                    setData(res.data.data)
+
                     // console.log('[ newDatasetStonk100ListStore ] >', newData)
                 } else {
                     setData([])
-                }
-                if (res.data.total >= 20) {
-                    setPage((pre) => {
-                        if (!isMore) {
-                            return 2
-                        } else {
-                            return pre + 1
-                        }
-                    })
-                } else {
-                    setPage(1)
                 }
             })
             .catch((err) => {
@@ -108,8 +79,6 @@ const SearchStonksList = ({ navigation, close }) => {
             })
             .finally(() => {
                 setRefreshing(false)
-                setLoadMoreLoading(false)
-                setFirstLoading(false)
             })
     }
 
@@ -118,7 +87,6 @@ const SearchStonksList = ({ navigation, close }) => {
         debouncedSearch()
         return () => {
             debouncedSearch.cancel()
-            loadMoreThrottled.cancel()
         }
     }, [searchText])
 
@@ -204,14 +172,8 @@ const SearchStonksList = ({ navigation, close }) => {
                 )}
                 ListFooterComponent={
                     <View className="items-center justify-center w-full h-24">
-                        {loadMoreLoading ? (
-                            <Spinner size="small" color="#afafaf" />
-                        ) : (
-                            data.length !== 0 && (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )
+                        {data.length > 0 && (
+                            <Text className="text-[--color-text-subtle]">{t('no_more_data')}</Text>
                         )}
                     </View>
                 }
@@ -220,8 +182,8 @@ const SearchStonksList = ({ navigation, close }) => {
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
                             style={{
-                                width: 200,
-                                height: 200,
+                                width: 150,
+                                height: 150,
                             }}
                             contentFit="contain"
                         />
@@ -237,7 +199,7 @@ const SearchStonksList = ({ navigation, close }) => {
                 onRefresh={() => {
                     debouncedSearch()
                 }}
-                onEndReached={() => loadMoreThrottled()}
+                // onEndReached={() => loadMoreThrottled()}
                 onEndReachedThreshold={0.1}
                 getItemLayout={(data, index) => ({
                     length: ITEM_HEIGHT,

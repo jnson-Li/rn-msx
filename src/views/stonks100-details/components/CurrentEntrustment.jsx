@@ -59,7 +59,7 @@ const CurrentEntrustment = ({ times }) => {
         }
     }
     return (
-        <View className="flex-1 p-4">
+        <View className="flex-1 px-4">
             <FlatList
                 data={currentOrderList}
                 renderItem={({ item, index }) => (

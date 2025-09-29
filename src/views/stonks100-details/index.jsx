@@ -18,7 +18,7 @@ import {
     queryUsStocksDetail,
     queryUsStocksList,
 } from '@/api/us-trade.js'
-import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
+// import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
 import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
@@ -37,10 +37,10 @@ const wait = (timeout) => {
 const Stonks100Details = ({ route }) => {
     const detailInfo = route?.params
     const { t, i18n } = useTranslation()
-    const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
+    // const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
     const isFocused = useIsFocused()
 
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     const toast = useToast()
 
     const [isLoading, setIsLoading] = useState(false)
@@ -169,7 +169,7 @@ const Stonks100Details = ({ route }) => {
                 handleSendSubscribe()
             }, 500)
         }
-
+        getFavoriteCheck()
         return () => {
             isMounted = false
             if (timerId) {
@@ -212,15 +212,11 @@ const Stonks100Details = ({ route }) => {
                 title: t('stonks_summary'),
                 component: RenderSummaryContent,
                 customProps: {
-                    symbol: currentUS?.symbol, // 安全访问
+                    symbol: currentUS?.symbol,
                 },
             },
         ]
-    }, [
-        currentUS?.symbol,
-        t, // t 函数变化时更新
-        i18n.language,
-    ])
+    }, [currentUS?.symbol, t, i18n.language])
 
     const handleFollow = async () => {
         if (isLoading) return
@@ -258,6 +254,7 @@ const Stonks100Details = ({ route }) => {
         }
         getFavoriteCheck()
         setIsLoading(false)
+        // dispatch(setStonkFavoriteChangeStore(stonkFavoriteChange + 1))
     }
 
     const getFavoriteCheck = async () => {
@@ -269,7 +266,6 @@ const Stonks100Details = ({ route }) => {
         const res = await favoriteCheck(params)
         if (res.extra.code == 0) {
             setIsFavorite(res.data.is_favorite)
-            dispatch(setStonkFavoriteChangeStore(stonkFavoriteChange + 1))
         }
     }
 

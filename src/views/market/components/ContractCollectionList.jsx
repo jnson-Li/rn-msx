@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useRef } from 'react'
+import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
@@ -39,20 +39,23 @@ const ContractCollectionList = ({ categoryPosition }) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     // const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-    const items = [
-        {
-            key: 1,
-            label: t('stonks_stonks100'),
-        },
-        {
-            key: 2,
-            label: t('stonks_hk_stonks'),
-        },
-        {
-            key: 3,
-            label: t('stonks_cryptocurrency'),
-        },
-    ]
+    const items = useMemo(
+        () => [
+            {
+                key: 1,
+                label: t('stonks_stonks100'),
+            },
+            // {
+            //     key: 2,
+            //     label: t('stonks_hk_stonks'),
+            // },
+            {
+                key: 3,
+                label: t('stonks_cryptocurrency'),
+            },
+        ],
+        [t],
+    )
     const paramsRef = useRef({
         pageIndex: 1,
         pageSize: 200,
@@ -100,41 +103,44 @@ const ContractCollectionList = ({ categoryPosition }) => {
     //     [loadMoreLoading, pageRef.current],
     // )
     console.log('[ 合约收藏] >', contractStonkList.length)
-    const getData = (isMore) => {
-        if (refreshing) return
-        // if (isMore == 'type') {
-        //     paramsRef.current.pageSize = 50
-        // } else if (isMore == 'interval') {
-        //     paramsRef.current.pageSize = pageRef.current
-        // } else if (isMore == 'more') {
-        //     paramsRef.current.pageSize = totalRef.current
-        // }
+    const getData = useCallback(
+        (isMore) => {
+            if (refreshing) return
+            // if (isMore == 'type') {
+            //     paramsRef.current.pageSize = 50
+            // } else if (isMore == 'interval') {
+            //     paramsRef.current.pageSize = pageRef.current
+            // } else if (isMore == 'more') {
+            //     paramsRef.current.pageSize = totalRef.current
+            // }
 
-        getStockContractProducts(paramsRef.current)
-            .then((res) => {
-                console.log('[ 合约收藏列表] >', res.data.count)
+            getStockContractProducts(paramsRef.current)
+                .then((res) => {
+                    console.log('[ 合约收藏列表] >', res.data.count)
 
-                if (res.data?.list?.length && res.data?.list?.length > 0) {
-                    setContractStonkList(res.data.list)
-                    // pageRef.current = res.data.list.length
-                } else {
-                    setContractStonkList([])
-                    // pageRef.current = 0
-                }
+                    if (res.data?.list?.length && res.data?.list?.length > 0) {
+                        setContractStonkList(res.data.list)
+                        // pageRef.current = res.data.list.length
+                    } else {
+                        setContractStonkList([])
+                        // pageRef.current = 0
+                    }
 
-                // if (res.data?.count >= 0 && isMore != 'interval') {
-                //     console.log('[ 合约---收藏--数量] >', res.data.count)
-                //     totalRef.current = res.data?.count
-                // }
-            })
-            .catch((err) => {
-                console.error('合约收藏-error', err)
-            })
-            .finally(() => {
-                setRefreshing(false)
-                setHasMore(false)
-            })
-    }
+                    // if (res.data?.count >= 0 && isMore != 'interval') {
+                    //     console.log('[ 合约---收藏--数量] >', res.data.count)
+                    //     totalRef.current = res.data?.count
+                    // }
+                })
+                .catch((err) => {
+                    console.error('合约收藏-error', err)
+                })
+                .finally(() => {
+                    setRefreshing(false)
+                    setHasMore(false)
+                })
+        },
+        [refreshing, setContractStonkList, hasMore, tags],
+    )
 
     const refreshData = () => {
         setRefreshing(true)
@@ -338,7 +344,9 @@ const ContractCollectionList = ({ categoryPosition }) => {
                     }
                     keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                     refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()

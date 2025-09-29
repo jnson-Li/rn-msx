@@ -203,7 +203,6 @@ const TradingViewWebView = (props) => {
                 onHttpError={handleHttpError}
                 onMessage={handleWebViewMessage}
                 containerStyle={{ backgroundColor: 'transparent' }}
-                webviewDebuggingEnabled={true}
             />
         </View>
     )

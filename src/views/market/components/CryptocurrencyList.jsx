@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useRef } from 'react'
+import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
@@ -36,24 +36,27 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
-    const items = [
-        {
-            key: 'all',
-            label: t('commonall_column_tab_all'),
-        },
-        {
-            key: 'newest',
-            label: t('chart_tooltip_triggerprice_lastprice'),
-        },
-        {
-            key: 'desc',
-            label: t('stonks_top_gainers'),
-        },
-        {
-            key: 'asc',
-            label: t('stonks_top_losers'),
-        },
-    ]
+    const items = useMemo(
+        () => [
+            {
+                key: 'all',
+                label: t('commonall_column_tab_all'),
+            },
+            {
+                key: 'newest',
+                label: t('chart_tooltip_triggerprice_lastprice'),
+            },
+            {
+                key: 'desc',
+                label: t('stonks_top_gainers'),
+            },
+            {
+                key: 'asc',
+                label: t('stonks_top_losers'),
+            },
+        ],
+        [t],
+    )
     const [tags, setTags] = useState('all')
 
     const paramsRef = useRef({
@@ -64,7 +67,6 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     })
 
     const [hasMore, setHasMore] = useState(true)
-    const pageRef = useRef(50)
     const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
     console.log('[ 加密货币列表] >', totalRef.current)
@@ -104,46 +106,33 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
-    const getData = (isMore) => {
-        if (refreshing) return
+    const getData = useCallback(
+        (isMore) => {
+            if (refreshing) return
 
-        // paramsRef.current.pageSize = isMore == 'more' ? pageRef.current : totalRef.current
-        switch (tags) {
-            case 'newest':
-                paramsRef.current.sorted_by = 'newest'
-                paramsRef.current.rank = 'desc'
-                break
-            case 'desc':
-                paramsRef.current.sorted_by = 'upDownsScope'
-                paramsRef.current.rank = 'desc'
-                break
-            case 'asc':
-                paramsRef.current.sorted_by = 'upDownsScope'
-                paramsRef.current.rank = 'asc'
-                break
-        }
+            getStockContractProducts(paramsRef.current)
+                .then((res) => {
+                    console.log('[ 加密货币列表] >', res.data?.count)
+                    if (res.data?.list?.length && res.data?.list?.length > 0) {
+                        setContractStonkList(res.data.list)
+                    } else {
+                        setContractStonkList([])
+                    }
 
-        getStockContractProducts(paramsRef.current)
-            .then((res) => {
-                console.log('[ 加密货币列表] >', res.data?.count)
-                if (res.data?.list?.length && res.data?.list?.length > 0) {
-                    setContractStonkList(res.data.list)
-                } else {
-                    setContractStonkList([])
-                }
-
-                // if (res.data?.count && isMore !== 'interval') {
-                //     totalRef.current = res.data?.count
-                // }
-            })
-            .catch((err) => {
-                console.error('加密货币列表]-error', err)
-            })
-            .finally(() => {
-                setRefreshing(false)
-                setHasMore(false)
-            })
-    }
+                    // if (res.data?.count && isMore !== 'interval') {
+                    //     totalRef.current = res.data?.count
+                    // }
+                })
+                .catch((err) => {
+                    console.error('加密货币列表]-error', err)
+                })
+                .finally(() => {
+                    setRefreshing(false)
+                    setHasMore(false)
+                })
+        },
+        [refreshing, setContractStonkList, hasMore, tags],
+    )
 
     const refreshData = () => {
         setRefreshing(true)
@@ -198,6 +187,20 @@ const CryptocurrencyList = ({ categoryPosition }) => {
                             key={index}
                             onPress={() => {
                                 setTags(item.key)
+                                switch (item.key) {
+                                    case 'newest':
+                                        paramsRef.current.sorted_by = 'newest'
+                                        paramsRef.current.rank = 'desc'
+                                        break
+                                    case 'desc':
+                                        paramsRef.current.sorted_by = 'upDownsScope'
+                                        paramsRef.current.rank = 'desc'
+                                        break
+                                    case 'asc':
+                                        paramsRef.current.sorted_by = 'upDownsScope'
+                                        paramsRef.current.rank = 'asc'
+                                        break
+                                }
                             }}
                         >
                             <Text
@@ -324,7 +327,9 @@ const CryptocurrencyList = ({ categoryPosition }) => {
                     }
                     keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
-                    initialNumToRender={15}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                     refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()

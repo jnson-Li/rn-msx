@@ -379,15 +379,14 @@
                 }
             }
             // 格式化
-            const truncateDecimals = (value, decimals) => {
-                if (!value) return '0'
 
-                const strValue = String(value)
-                if (!strValue.includes('.')) return strValue
-                const [integerPart, decimalPart] = strValue.split('.')
-                if (decimalPart.length <= decimals) return strValue
-
-                return `${integerPart}.${decimalPart.substring(0, decimals)}`
+            const truncateDecimals = (value, decimals = 2) => {
+                if (value === null || value === undefined || isNaN(value)) return '0'
+                const factor = Math.pow(10, decimals)
+                // 先转成 Number 避免科学计数法，再截断小数
+                const truncated = Math.trunc(Number(value) * factor) / factor
+                // 保证返回和输入一致的字符串格式（不会丢小数位）
+                return truncated.toFixed(decimals).replace(/\.?0+$/, '')
             }
 
             function initOnReady(options = {}) {
