@@ -65,6 +65,7 @@ class SocketService {
         if (this.currentSubscription && this.currentSubscription.callbacks) {
             this.currentSubscription.callbacks.forEach((callback) => {
                 try {
+                    // console.log('handleMessage', callback)
                     callback(data)
                 } catch (error) {
                     console.error('回调函数执行错误:', error)

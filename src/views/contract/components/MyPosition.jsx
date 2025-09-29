@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
-import { View, Text, Pressable, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, Pressable, TouchableOpacity, FlatList, TextInput } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -9,164 +9,100 @@ import { truncateDecimals } from '@/utils/utils.js'
 import Icon from '../../../components/Icon'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
-import { setComputedPositions } from '@/store/slices/contractslices.js'
-import { useTradingData } from '@/hooks/useTradingData'
+import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-export default function MyPosition({
-    stopProfitRef,
-    closeThePositionRef,
-    adjustMarginRef,
-    handleDataEmpty,
-    shareDialogRef,
-    marklist,
-}) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const resolution = useSelector((state) => state.contract.resolution || '15m')
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const { t } = useTranslation()
-    const toast = useToast()
-    const dispath = useDispatch()
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    useDerivedValue,
+    withTiming,
+} from 'react-native-reanimated'
+import { jsTheme } from '@/theme/jstheme'
 
-    const positions = useMemo(
-        () => contractPublicInfo?.myPositions || [],
-        [contractPublicInfo?.myPositions],
-    )
+const PositionListItem = React.memo(
+    ({ item, t, handleClose, handleClosePosition, handleShare }) => {
+        const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
+        const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
+        const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
+        const theme = useSelector((state) => state.user.theme)
 
-    const { data: realTimeData } = useTradingData()
+        // 监听实时数据更新
+        useEffect(() => {
+            const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
+                // console.log('[ RealTimeData ] >', realTimeData)
 
-    const [positionList, setPositionList] = useState(positions)
+                if (!realTimeData?.mark_prices?.[item.symbol]) return
 
-    useEffect(() => {
-        if (!realTimeData?.mark_prices || !positions.length) {
-            setPositionList(positions)
-            return
+                const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
+
+                const avgPrice = parseFloat(item.avgPrice)
+                const quantity = parseFloat(item.nowVolTotal)
+                const usedMargin = parseFloat(item.useMargin)
+                const isLong = item.longFlag === 1
+
+                // 计算价格差
+                const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
+                // 计算未实现盈亏
+                const unrealizedPnL = priceDiff * quantity
+                // 计算回报率
+                const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
+
+                markPriceValue.value = withTiming(newMarkPrice, { duration: 0 })
+                pnlValue.value = withTiming(unrealizedPnL, { duration: 0 })
+                rateValue.value = withTiming(returnRate, { duration: 0 })
+            })
+
+            return unsubscribe
+        }, [item.symbol])
+
+        // 获取颜色
+        const getColor = (value) => {
+            'worklet'
+            if (value > 0) return jsTheme[theme].colorTextUp
+            if (value < 0) return jsTheme[theme].colorTextDown
+            return jsTheme[theme].colorText
         }
 
-        const updatedPositions = positions?.map((item) => {
-            // 如果没有对应的标记价格，直接返回原item
-            if (!realTimeData.mark_prices || !realTimeData.mark_prices[item.symbol]) {
-                return item
-            }
+        // 动画样式
+        const pnlAnimatedStyle = useAnimatedStyle(
+            () => ({
+                color: getColor(pnlValue.value),
+                fontSize: 18,
+                fontWeight: 'bold',
+            }),
+            [pnlValue.value],
+        )
 
-            const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
-            const avgPrice = parseFloat(item.avgPrice)
-            const quantity = parseFloat(item.nowVolTotal)
-            const usedMargin = parseFloat(item.useMargin)
-            const isLong = item.longFlag === 1
+        const rateAnimatedStyle = useAnimatedStyle(
+            () => ({
+                color: getColor(rateValue.value),
+                fontSize: 18,
+                fontWeight: 'bold',
+            }),
+            [rateValue.value],
+        )
 
-            // 计算价格差
-            const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
-
-            // 计算未实现盈亏
-            const unrealizedPnL = priceDiff * quantity
-
-            // 计算回报率
-            const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-
-            return {
-                ...item,
-                markPrice: newMarkPrice.toString(),
-                pnl: unrealizedPnL.toFixed(2),
-                rateReturn: returnRate.toFixed(2),
-            }
+        // 格式化文本
+        const pnlText = useDerivedValue(() => {
+            const value = pnlValue.value
+            const absValue = Math.abs(value)
+            if (value === 0) return '$0'
+            return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
         })
-        dispath(setComputedPositions(updatedPositions))
-        setPositionList(updatedPositions)
-    }, [positions, realTimeData])
 
-    // 通知父组件数据是否为空
-    // useEffect(() => {
-    //     handleDataEmpty(isEmpty(positionList))
-    // }, [positionList, handleDataEmpty])
+        const rateText = useDerivedValue(() => {
+            const value = rateValue.value
+            const absValue = Math.abs(value)
+            if (value === 0) return '0%'
 
-    const handleClose = useCallback(
-        (currentPosition, modelType) => {
-            pubSub.publish('updatePosition', currentPosition)
+            return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
+        })
 
-            switch (modelType) {
-                case 'adjustMargin':
-                    adjustMarginRef.current?.open(currentPosition)
-                    break
-                case 'setStopProfit':
-                    stopProfitRef.current?.open(currentPosition)
-                    break
-                case 'stopLoss':
-                    closeThePositionRef.current?.open(currentPosition)
-                    break
-            }
-        },
-        [adjustMarginRef, stopProfitRef, closeThePositionRef],
-    )
+        const markPriceText = useDerivedValue(() => {
+            return markPriceValue.value.toFixed(2)
+        })
 
-    const handleClosePosition = useCallback(
-        async (currentPosition) => {
-            const params = {
-                symbol: currentPosition?.symbol,
-                posId: currentPosition?.id,
-                orderType: 2, // 2 市价
-                openType: 2, // 1 开仓 2 平仓
-                side: currentPosition.longFlag,
-                vol: currentPosition.nowVolTotal,
-                coType: currentPosition.coType,
-            }
-
-            try {
-                await createStockContractOrder(params)
-                toast.show({
-                    message: '平仓成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-            } catch (err) {
-                console.error('平仓失败:', err)
-                toast.show({
-                    message: '平仓失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
-            }
-        },
-        [toast],
-    )
-
-    const handleShare = useCallback(
-        (item) => {
-            shareDialogRef.current?.open({
-                ...item,
-                entrance: 'myPosition',
-            })
-        },
-        [shareDialogRef],
-    )
-
-    // 格式化价格显示
-    const formatPrice = useCallback((price, isPositive) => {
-        const absValue = Math.abs(price)
-        if (price === 0) return '$0'
-        return isPositive ? `$${absValue}` : `-$${absValue}`
-    }, [])
-
-    // 格式化百分比显示
-    const formatPercentage = useCallback((rate) => {
-        const absValue = Math.abs(rate)
-        if (rate === 0) return '0%'
-        return rate > 0 ? `+${absValue}%` : `-${absValue}%`
-    }, [])
-
-    // 获取颜色样式
-    const getColorStyle = useCallback((value) => {
-        if (value > 0) return 'green'
-        if (value < 0) return 'red'
-        return 'grey'
-    }, [])
-
-    // 渲染每个持仓项
-    const renderItem = useCallback(
-        ({ item }) => (
+        return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
                 <View className="flex-row items-center justify-between">
                     <View className="flex-row items-center gap-[8px] mb-[10px]">
@@ -212,21 +148,16 @@ export default function MyPosition({
                     }}
                     className="py-1"
                 />
-                <SettingRow
-                    leftContent={{
-                        value: formatPrice(item.pnl, item.pnl > 0),
-                        color: getColorStyle(item.pnl),
-                        fontSize: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: formatPercentage(item.rateReturn),
-                        color: getColorStyle(item.rateReturn),
-                        fontSize: 'lg',
-                        weight: 'bold',
-                    }}
-                    className="py-1"
-                />
+
+                <View className="flex-row items-center justify-between py-1">
+                    <Animated.Text style={[pnlAnimatedStyle, { padding: 0 }]}>
+                        {pnlText.value}
+                    </Animated.Text>
+                    <Animated.Text style={[rateAnimatedStyle, { padding: 0 }]}>
+                        {rateText.value}
+                    </Animated.Text>
+                </View>
+
                 <SettingRow
                     leftContent={{
                         value: t('commonall_enterfield_text_amount_ccy'),
@@ -269,16 +200,19 @@ export default function MyPosition({
                     }}
                     className="py-1"
                 />
-                <SettingRow
-                    leftContent={{
-                        value: item.avgPrice,
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: item.markPrice,
-                        weight: 'bold',
-                    }}
-                />
+
+                <View className="flex-row items-center justify-between py-1">
+                    <Text className="text-[--color-text] text-[14px] font-bold">
+                        {item.avgPrice}
+                    </Text>
+                    <Animated.Text
+                        className="text-[--color-text] text-[14px] font-bold"
+                        style={{ padding: 0 }}
+                    >
+                        {markPriceText.value}
+                    </Animated.Text>
+                </View>
+
                 <SettingRow
                     leftContent={{
                         value: t('stonks_liquidation_price'),
@@ -335,31 +269,117 @@ export default function MyPosition({
                     </Pressable>
                 </HStack>
             </View>
-        ),
-        [
-            t,
-            handleShare,
-            formatPrice,
-            getColorStyle,
-            formatPercentage,
-            truncateDecimals,
-            handleClose,
-            handleClosePosition,
-        ],
+        )
+    },
+)
+
+export default function MyPosition({
+    stopProfitRef,
+    closeThePositionRef,
+    adjustMarginRef,
+    handleDataEmpty,
+    shareDialogRef,
+    marklist,
+}) {
+    const { t } = useTranslation()
+    const toast = useToast()
+    const dispath = useDispatch()
+    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+
+    const positions = useMemo(
+        () => contractPublicInfo?.myPositions || [],
+        [contractPublicInfo?.myPositions],
     )
 
+    const handleClose = useCallback(
+        (currentPosition, modelType) => {
+            pubSub.publish('updatePosition', currentPosition)
+
+            switch (modelType) {
+                case 'adjustMargin':
+                    adjustMarginRef.current?.open(currentPosition)
+                    break
+                case 'setStopProfit':
+                    stopProfitRef.current?.open(currentPosition)
+                    break
+                case 'stopLoss':
+                    closeThePositionRef.current?.open(currentPosition)
+                    break
+            }
+        },
+        [adjustMarginRef, stopProfitRef, closeThePositionRef],
+    )
+
+    const handleClosePosition = useCallback(
+        async (currentPosition) => {
+            const params = {
+                symbol: currentPosition?.symbol,
+                posId: currentPosition?.id,
+                orderType: 2, // 2 市价
+                openType: 2, // 1 开仓 2 平仓
+                side: currentPosition.longFlag,
+                vol: currentPosition.nowVolTotal,
+                coType: currentPosition.coType,
+            }
+
+            try {
+                await createStockContractOrder(params)
+                dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
+                toast.show({
+                    message: '平仓成功',
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            } catch (err) {
+                console.error('平仓失败:', err)
+                toast.show({
+                    message: '平仓失败',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }
+        },
+        [toast],
+    )
+
+    const handleShare = useCallback(
+        (item) => {
+            shareDialogRef.current?.open({
+                ...item,
+                entrance: 'myPosition',
+            })
+        },
+        [shareDialogRef],
+    )
+
+    // 渲染每个持仓项
+    const renderItem = ({ item }) => {
+        return (
+            <PositionListItem
+                item={item}
+                t={t}
+                handleClose={handleClose}
+                handleClosePosition={handleClosePosition}
+                handleShare={handleShare}
+            />
+        )
+    }
     // 空状态渲染
     const renderEmptyComponent = useCallback(() => <EmptyDataComponent showEmpty={true} />, [t])
 
     return (
         <FlatList
             style={{ flex: 1 }}
-            data={positionList || []}
+            data={positions || []}
             renderItem={renderItem}
             keyExtractor={(item) => item.id.toString()}
             ListEmptyComponent={renderEmptyComponent}
             contentContainerStyle={
-                positionList.length === 0 ? { flex: 1, justifyContent: 'center' } : {}
+                positions.length === 0 ? { flex: 1, justifyContent: 'center' } : {}
             }
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled={true} // 开启内部滚动

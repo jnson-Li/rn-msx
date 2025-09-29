@@ -13,7 +13,8 @@ import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { calculateActualMargin } from '@/views/contract/utils'
@@ -24,6 +25,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
@@ -80,9 +82,11 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             })
             return
         }
+        console.log('params', params)
 
         createStockContractOrder(params)
             .then((res) => {
+                dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
                     message: '合约交易成功',
                     type: 'success',

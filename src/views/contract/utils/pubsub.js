@@ -59,8 +59,6 @@ class PubSub {
      * @param {...any} args - 传递给回调的参数
      */
     publish(eventName, ...args) {
-        console.log('[ eventName ] >', this.events.has(eventName))
-
         if (this.events.has(eventName)) {
             this.events.get(eventName).forEach((callback) => {
                 try {
@@ -98,6 +96,8 @@ class PubSub {
      * 清除所有订阅
      */
     clear() {
+        console.log('[ clear ] >', this.events)
+
         this.events.clear()
     }
 }

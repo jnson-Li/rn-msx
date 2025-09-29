@@ -4,7 +4,8 @@ import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
@@ -16,6 +17,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
     const { t } = useTranslation()
+    const dispatch = useDispatch()
 
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
@@ -73,6 +75,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
 
         createStockContractOrder(params)
             .then((res) => {
+                dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
                     message: t('stonks_contract_trade_successful'),
                     type: 'success',

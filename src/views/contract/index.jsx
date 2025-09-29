@@ -1,17 +1,5 @@
-import {
-    View,
-    Text,
-    ScrollView,
-    Pressable,
-    TouchableWithoutFeedback,
-    Keyboard,
-    Platform,
-    FlatList,
-} from 'react-native'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
+import { TouchableWithoutFeedback, Keyboard } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useCountDown } from '@/hooks/useCountDown'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
 import ContractPositionBuyDialog from '@/views/contract/components/ContractPositionBuyDialog'
@@ -24,17 +12,14 @@ import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwit
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
 import {
     setCurrentContract,
-    setContractPublicInfo,
-    updateCurrentContractFields,
-    updataContractPublicInfo,
+    startPollingContractInfo,
+    stopPollingContractInfo,
 } from '@/store/slices/contractslices.js'
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import { pubSub } from '@/views/contract/utils/pubsub'
 import { useTradingData } from '@/hooks/useTradingData'
 
 export default function ContractPage({ route }) {
@@ -56,78 +41,9 @@ export default function ContractPage({ route }) {
     const isFocused = useIsFocused()
     const hasProcessedRouteParams = useRef(false)
 
-    const retryCountRef = useRef(0)
-    const maxRetries = 3
-    const baseDelay = 3000
+    // 数据来源
+    useTradingData()
 
-    const targetTime = useMemo(() => Date.now() + 18 * 60 * 60 * 1000 + 5 * 60 * 1000, [])
-    // const { days, hours, minutes, seconds } = useCountDown(targetTime)
-    const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
-    // console.log('days', days, hours, minutes, seconds)
-    // const [changePositionLength, SetChangePositionLength] = useState(0) //监听持仓变化
-    // 是否到交易时间
-    // const isTradeTime = (time) => {
-    //     // if (Date.now() > time
-    //     return (
-    //         <>
-    //             <VStack className="my-[20px] pt-[8px] pb-[8px] px-3 rounded-[8px] bg-[--background-color-bg-tip]">
-    //                 <VStack className="flex-row   gap-[8px]">
-    //                     <View className="w-[16px] h-[16px] bg-[#febe55]  rounded-full">
-    //                         <Text className="text-[--bg-color] leading-[16px] text-[14px] font-[500] text-center">
-    //                             !
-    //                         </Text>
-    //                     </View>
-    //                     <View className="flex-col mt-[-1px] items-start gap-[8px]">
-    //                         <Text className="text-[--color-text] leading-[16px] text-[14px]  font-[500]">
-    //                             非美国交易时段内
-    //                         </Text>
-    //                         <View className="flex-row items-center gap-[8px]">
-    //                             <Text className="leading-[20px] text-[--color-text] text-[14px] font-[500] ">
-    //                                 开盘倒计时:
-    //                             </Text>
-    //                             <View className="flex-row items-center gap-[4px]">
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {hours}
-    //                                     </Text>
-    //                                 </View>
-    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-    //                                     :
-    //                                 </Text>
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {minutes}
-    //                                     </Text>
-    //                                 </View>
-    //                                 <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
-    //                                     :
-    //                                 </Text>
-    //                                 <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center flex">
-    //                                     <Text className="text-[--bg-color] text-[14px] font-[500]">
-    //                                         {seconds}
-    //                                     </Text>
-    //                                 </View>
-    //                             </View>
-    //                         </View>
-    //                         <Text className="text-[--color-text] text-[12px] font-[400]">
-    //                             下单的订单将在下一交易时段成交
-    //                         </Text>
-    //                     </View>
-    //                 </VStack>
-    //             </VStack>
-    //             <VStack className="">
-    //                 <Text className="text-[--color-text-weak] text-[12px]">
-    //                     金额均基于当前市场状况估算
-    //                 </Text>
-    //             </VStack>
-    //             <View className="py-3">
-    //                 <Pressable className="bg-[--color-text] py-5 w-full px-3 items-center rounded-full">
-    //                     <Text className="text-[--bg-color] text-[16px] font-[500]">连接钱包</Text>
-    //                 </Pressable>
-    //             </View>
-    //         </>
-    //     )
-    // }
     const fetchContractDetail = useCallback(
         async (symbol) => {
             if (!symbol) return
@@ -159,119 +75,18 @@ export default function ContractPage({ route }) {
         }
     }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
-    //首次加载
-    // const loadInitialData = useCallback(() => {
-    //     getStockContractPositions({
-    //         PageIndex: 1,
-    //         PageSize: 10000,
-    //         time: Date.now(),
-    //     })
-    //         .then((res) => {
-    //             dispatch(
-    //                 setContractPublicInfo((prev) => ({
-    //                     ...prev,
-    //                     balance: res?.data.balance,
-    //                     pnlTotal: res?.data.pnlTotal,
-    //                     myPositions: res?.data.posList,
-    //                 })),
-    //             )
-    //             // setMypositionList(res?.data.posList)
-    //         })
-    //         .catch((err) => {
-    //             console.error('初始化数据加载失败:', err)
-    //         })
-    // }, [dispatch, setContractPublicInfo])
-
-    const refreshContractList = useCallback(() => {
-        if (retryCountRef.current >= maxRetries) {
-            console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
-            return
-        }
-
-        getStockContractPositions({
-            PageIndex: 1,
-            PageSize: 10000,
-        })
-            .then((res) => {
-                // SetChangePositionLength(res?.data.posList.length)
-
-                dispatch(
-                    setContractPublicInfo((prev) => {
-                        const currentPositions = prev.myPositions || []
-                        const newPositions = res?.data.posList || []
-
-                        // 如果当前没有持仓数据 直接使用新数据
-                        if (currentPositions.length === 0) {
-                            return {
-                                ...prev,
-                                balance: res?.data.balance,
-                                pnlTotal: res?.data.pnlTotal,
-                                myPositions: newPositions,
-                            }
-                        }
-
-                        // 如果有现有数据 进行合并
-                        const mergedPositions = newPositions.map((newPos) => {
-                            const existingPos = currentPositions.find(
-                                (pos) => pos.posNo === newPos.posNo,
-                            )
-
-                            if (existingPos) {
-                                // 如果找到对应持仓，保留 pnl、rateReturn、markPrice
-                                return {
-                                    ...newPos,
-                                    pnl: existingPos.pnl, // 盈亏
-                                    rateReturn: existingPos.rateReturn, // 回报率
-                                    markPrice: existingPos.markPrice, //标记价
-                                }
-                            }
-
-                            // 新持仓，直接返回新数据
-                            return newPos
-                        })
-
-                        return {
-                            ...prev,
-                            balance: res?.data.balance,
-                            pnlTotal: res?.data.pnlTotal,
-                            myPositions: mergedPositions,
-                        }
-                    }),
-                )
-                retryCountRef.current = 0
-            })
-            .catch((err) => {
-                retryCountRef.current += 1
-                const delay = baseDelay * Math.pow(2, retryCountRef.current)
-                setTimeout(refreshContractList, delay)
-                dispatch(
-                    setContractPublicInfo((prev) => {
-                        return {
-                            ...prev,
-                            myPositions: [],
-                        }
-                    }),
-                )
-            })
-    }, [dispatch, setContractPublicInfo])
-
+    // 实时获取合约持仓信息
     useEffect(() => {
-        if (!isFocused) {
-            retryCountRef.current = 0
-            return
-        }
-        const interval = setInterval(refreshContractList, 4000)
+        if (!isFocused) return
+        dispatch(
+            startPollingContractInfo({
+                options: { PageIndex: 1, PageSize: 10000 },
+            }),
+        )
         return () => {
-            clearInterval(interval)
-            hasProcessedRouteParams.current = false // 重置
-            pubSub.clear()
+            dispatch(stopPollingContractInfo())
         }
-    }, [refreshContractList, isFocused])
-
-    //监听持仓变化
-    // useEffect(() => {
-    //     loadInitialData()
-    // }, [changePositionLength, isFocused])
+    }, [isFocused])
 
     return (
         <>

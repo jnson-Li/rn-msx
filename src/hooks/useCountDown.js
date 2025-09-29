@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useIsFocused } from '@react-navigation/native'
 
 /**
  * 倒计时 Hook
@@ -8,8 +9,11 @@ import { useEffect, useState } from 'react'
  */
 export const useCountDown = (targetTime, isRemainingMs = false) => {
     const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(targetTime, isRemainingMs))
+    const isFocused = useIsFocused()
 
     useEffect(() => {
+        if (!isFocused) return
+
         const numericTime = Number(targetTime)
 
         // 输入验证
@@ -37,7 +41,7 @@ export const useCountDown = (targetTime, isRemainingMs = false) => {
         }, 1000)
 
         return () => clearInterval(timer)
-    }, [targetTime, isRemainingMs])
+    }, [targetTime, isRemainingMs, isFocused])
 
     return {
         days: padZero(timeLeft.days),
