@@ -13,7 +13,7 @@ export default function ContractTrading({
     closeThePositionSellRef,
     adjustMarginRef,
 }) {
-    const [tabIndex, setTabIndex] = useState(0)
+    const [tabIndex, setTabIndex] = useState(1) // 默认市价
     const [buyAndSell, setBuyAndSell] = useState(0) // 0 买入 1 卖出
     const { t } = useTranslation()
     // console.log('stopProfitRefsss', stopProfitRef)

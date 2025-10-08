@@ -70,9 +70,9 @@ const PositionListItem = React.memo(
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
 
-                markPriceValue.value = withTiming(newMarkPrice, { duration: 100 })
-                pnlValue.value = withTiming(unrealizedPnL, { duration: 0 })
-                rateValue.value = withTiming(returnRate, { duration: 0 })
+                markPriceValue.value = withTiming(newMarkPrice, { duration: 10 })
+                pnlValue.value = withTiming(unrealizedPnL, { duration: 10 })
+                rateValue.value = withTiming(returnRate, { duration: 10 })
             })
 
             return unsubscribe

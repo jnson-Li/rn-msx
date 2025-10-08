@@ -168,7 +168,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.price + 'USD'
+                                    ? contract.contractLimitOrderInfo?.price + ' USDT'
                                     : t('swaptrade_modal_dialog_option_market'),
                             weight: 'bold',
                         }}
@@ -186,7 +186,9 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                                 (contract.contractOrderType === 'limit'
                                     ? contract.contractLimitOrderInfo?.number
                                     : contract.contractMarketOrderInfo?.number) +
-                                currentContract?.symbol,
+                                (showdata.mode === 'amount'
+                                    ? ' USDT'
+                                    : ' ' + currentContract?.symbol.replace('USDT', '')),
                             weight: 'bold',
                         }}
                         fontSize="14px"
@@ -202,7 +204,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                                 calculateActualMargin(
                                     Number(showdata.totalAmount),
                                     Number(leverage) || 1,
-                                ).actualMargin + ' USD',
+                                ).actualMargin + ' USDT',
                             weight: 'bold',
                         }}
                     />

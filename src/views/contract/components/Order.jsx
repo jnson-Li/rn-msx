@@ -13,6 +13,7 @@ import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
+import { pubSub } from '@/views/contract/utils/pubsub'
 
 const selectContractData = (state) => ({
     symbol: state.contract.currentContract?.symbol,
@@ -202,9 +203,17 @@ const Order = ({
 }) => {
     const contractData = useSelector(selectContractData, shallowEqual)
     const balance = useSelector(selectBalance)
-
+    const RealTimeDataRef = useRef({})
     const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
 
+    useEffect(() => {
+        pubSub.subscribe('RealTimeData', (data) => {
+            RealTimeDataRef.current = data
+            console.log('order', data)
+
+            // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
+        })
+    }, [])
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [

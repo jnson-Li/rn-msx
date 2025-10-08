@@ -173,7 +173,9 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                                 (contract.contractOrderType === 'limit'
                                     ? contract.contractLimitOrderInfo?.number
                                     : contract.contractMarketOrderInfo?.number) +
-                                currentContract?.symbol,
+                                (showdata.mode === 'amount'
+                                    ? ' USDT'
+                                    : ' ' + currentContract?.symbol.replace('USDT', '')),
                             weight: 'bold',
                         }}
                     />
@@ -184,7 +186,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                                 calculateActualMargin(
                                     Number(showdata.totalAmount),
                                     Number(leverage) || 1,
-                                ).actualMargin + ' USD',
+                                ).actualMargin + ' USDT',
                             weight: 'bold',
                         }}
                     />

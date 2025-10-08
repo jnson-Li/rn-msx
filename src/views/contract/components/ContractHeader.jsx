@@ -71,9 +71,11 @@ const ContractHeader = ({
 
     // 获取合约详情
     const fetchContractDetail = useCallback(async () => {
+        console.log('cleanSymbol:', cleanSymbol, 'isFocused:', isFocused)
         if (!cleanSymbol || !isFocused) return
 
         setLoading(true)
+        console.log('asdasadasda')
         setError(null)
 
         try {
