@@ -49,6 +49,7 @@ class PubSub {
 
             if (callbacks.size === 0) {
                 this.events.delete(eventName)
+                console.log(`已取消 ${eventName} 订阅`)
             }
         }
     }

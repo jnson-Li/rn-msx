@@ -308,11 +308,11 @@ const StepSelector = React.memo(
             zIndex: 100,
         }))
         // hooks 不可以再循环中使用
-        const animatedLabelStyles = steps.map((_, idx) =>
-            useAnimatedStyle(() => ({
-                color: activeIndex.value === idx ? colors.active : colors.inactive,
-            })),
-        )
+        // const animatedLabelStyles = steps.map((_, idx) =>
+        //     useAnimatedStyle(() => ({
+        //         color: activeIndex.value === idx ? colors.active : colors.inactive,
+        //     })),
+        // )
         const getLabelColor = (index) => {
             'worklet'
             return activeIndex.value === index ? colors.active : colors.inactive

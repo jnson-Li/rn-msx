@@ -88,54 +88,36 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
         // initialParams: { coType: 1 },
     })
 
-    //   // 暴露给父组件的方法
-    //   useImperativeHandle(ref, () => ({
-    //     loadMore: () => loadMore(),
-    //     refresh: () => Promise.resolve(onRefresh),
-    //   }), [loadMore, onRefresh])
+    // 暴露给父组件的方法
+    useImperativeHandle(
+        ref,
+        () => ({
+            loadMore: () => loadMore(),
+            refresh: () => Promise.resolve(onRefresh),
+        }),
+        [loadMore, onRefresh],
+    )
 
-    //   // 处理加载更多状态
-    //   useEffect(() => {
-    //     loadingMoreState(loadingMore)
-    //   }, [loadingMore, loadingMoreState])
+    // 处理加载更多状态
+    useEffect(() => {
+        loadingMoreState(loadingMore)
+    }, [loadingMore, loadingMoreState])
 
     //   // 处理数据为空的状态
     //   useEffect(() => {
     //     handleDataEmpty(isEmpty(moneyRate))
     //   }, [moneyRate, handleDataEmpty])
 
-    const renderItem = ({ item }) => <MoneyRateItem item={item} t={t} />
-
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
-    // 处理加载更多
-    const handleLoadMore = useCallback(() => {
-        if (isFirstLoad) {
-            setIsFirstLoad(false)
-            return
-        }
-
-        if (!loadingMore) {
-            loadMore()
-        }
-    }, [loadMore, loadingMore, isFirstLoad])
-
-    const EmptyComponent = useMemo(() => <EmptyDataComponent showEmpty={true} />, [t])
+    if (moneyRate.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
-        <FlatList
-            data={moneyRate || []}
-            renderItem={renderItem}
-            keyExtractor={keyExtractor}
-            onEndReached={handleLoadMore}
-            showsVerticalScrollIndicator={false}
-            onEndReachedThreshold={0.1}
-            ListEmptyComponent={EmptyComponent}
-            ListFooterComponent={() => {
-                return loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
-            }}
-            nestedScrollEnabled={true}
-        />
+        <>
+            {moneyRate.map((item) => (
+                <MoneyRateItem key={keyExtractor(item)} item={item} t={t} />
+            ))}
+        </>
     )
 }
 

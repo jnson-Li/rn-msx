@@ -70,12 +70,12 @@ const PositionListItem = React.memo(
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
 
-                markPriceValue.value = withTiming(newMarkPrice, { duration: 10 })
-                pnlValue.value = withTiming(unrealizedPnL, { duration: 10 })
-                rateValue.value = withTiming(returnRate, { duration: 10 })
+                markPriceValue.value = newMarkPrice
+                pnlValue.value = unrealizedPnL
+                rateValue.value = returnRate
             })
 
-            return unsubscribe
+            return () => unsubscribe()
         }, [item.symbol])
 
         // 获取颜色
@@ -382,33 +382,20 @@ export default function MyPosition({
         [shareDialogRef],
     )
 
-    // 渲染每个持仓项
-    const renderItem = ({ item }) => {
-        return (
-            <PositionListItem
-                item={item}
-                t={t}
-                handleClose={handleClose}
-                handleClosePosition={handleClosePosition}
-                handleShare={handleShare}
-            />
-        )
-    }
-    // 空状态渲染
-    const renderEmptyComponent = useCallback(() => <EmptyDataComponent showEmpty={true} />, [t])
+    if (positions.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
-        <FlatList
-            style={{ flex: 1 }}
-            data={positions || []}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
-            ListEmptyComponent={renderEmptyComponent}
-            contentContainerStyle={
-                positions.length === 0 ? { flex: 1, justifyContent: 'center' } : {}
-            }
-            showsVerticalScrollIndicator={false}
-            nestedScrollEnabled={true} // 开启内部滚动
-        />
+        <>
+            {positions.map((item) => (
+                <PositionListItem
+                    key={item.id}
+                    item={item}
+                    t={t}
+                    handleClose={handleClose}
+                    handleClosePosition={handleClosePosition}
+                    handleShare={handleShare}
+                />
+            ))}
+        </>
     )
 }

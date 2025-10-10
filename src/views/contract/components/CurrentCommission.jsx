@@ -18,9 +18,8 @@ import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 
 // 当前委托
-function CurrentCommission({ loadingMoreState, handleDataEmpty }, ref) {
+function CurrentCommission({ loadingMoreState }, ref) {
     const contract = useSelector((state) => state.contract)
-    const [isFirstLoad, setIsFirstLoad] = useState(true)
     const { t } = useTranslation()
     const toast = useToast()
     const symbol = contract.currentContract?.symbol
@@ -36,14 +35,18 @@ function CurrentCommission({ loadingMoreState, handleDataEmpty }, ref) {
         formatter: (res) => res.data,
     })
 
-    // useImperativeHandle(ref, () => ({
-    //     loadMore: () => {
-    //         loadMore()
-    //     },
-    //     refresh: () => {
-    //         return Promise.resolve(onRefresh)
-    //     },
-    // }))
+    useImperativeHandle(ref, () => ({
+        loadMore: () => {
+            loadMore()
+        },
+        refresh: () => {
+            return Promise.resolve(onRefresh)
+        },
+    }))
+
+    useEffect(() => {
+        loadingMoreState(loadingMore)
+    }, [loadingMore, loadingMoreState])
 
     // 使用 useCallback 缓存取消订单函数
     const cancelOrder = useCallback(
@@ -277,37 +280,14 @@ function CurrentCommission({ loadingMoreState, handleDataEmpty }, ref) {
         return `${item.orderId}-${item.ctime}-${index}`
     }, [])
 
-    // 优化：处理加载更多
-    const handleLoadMore = useCallback(() => {
-        if (isFirstLoad) {
-            setIsFirstLoad(false)
-            return
-        }
-
-        if (!loadingMore) {
-            console.log('loadMore', loadingMore)
-
-            loadMore()
-        }
-    }, [loadMore, loadingMore, isFirstLoad])
-
-    // 空列表组件
-    const EmptyComponent = useMemo(() => <EmptyDataComponent showEmpty={true} />, [t])
+    if (currentCommissionList.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
-        <FlatList
-            data={currentCommissionList || []}
-            renderItem={OrderItem}
-            keyExtractor={keyExtractor}
-            onEndReached={handleLoadMore}
-            showsVerticalScrollIndicator={false}
-            onEndReachedThreshold={0.1}
-            ListEmptyComponent={EmptyComponent}
-            ListFooterComponent={() => {
-                return loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
-            }}
-            nestedScrollEnabled={true}
-        />
+        <>
+            {currentCommissionList.map((item, index) => (
+                <OrderItem key={keyExtractor(item, index)} item={item} index={index} />
+            ))}
+        </>
     )
 }
 
