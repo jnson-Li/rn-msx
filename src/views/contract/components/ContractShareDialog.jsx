@@ -184,8 +184,10 @@ const ContractShareDialog = ({}, ref) => {
                                         {`${
                                             Number(currentPosition?.pnl) > 0
                                                 ? '+' + currentPosition?.pnl + '%'
-                                                : Number(currentPosition?.pnl) < 0
-                                                  ? '-' + Math.abs(currentPosition?.pnl) + '%'
+                                                : Number(currentPosition?.pnl).toFixed(2) < 0
+                                                  ? '-' +
+                                                    Math.abs(currentPosition?.pnl).toFixed(2) +
+                                                    '%'
                                                   : currentPosition?.pnl + '%'
                                         }`}
                                     </Text>
