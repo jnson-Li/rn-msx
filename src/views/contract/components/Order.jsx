@@ -2,7 +2,7 @@ import { View, Text, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import React, { useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
 import DropdownSelector from '@/components/DropdownSelector'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
@@ -13,6 +13,8 @@ import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
+import { pubSub } from '@/views/contract/utils/pubsub'
+import { useIsFocused } from '@react-navigation/native'
 
 const selectContractData = (state) => ({
     symbol: state.contract.currentContract?.symbol,
@@ -202,9 +204,10 @@ const Order = ({
 }) => {
     const contractData = useSelector(selectContractData, shallowEqual)
     const balance = useSelector(selectBalance)
-
+    const RealTimeDataRef = useRef({})
     const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
-
+    const isFocused = useIsFocused()
+    const limitFirstTime = useRef(true)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
@@ -228,6 +231,35 @@ const Order = ({
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
 
+    useEffect(() => {
+        if (orderType === 'limit') {
+            limitFirstTime.current = true
+        }
+    }, [orderType])
+    useEffect(() => {
+        if (!isFocused) return
+
+        const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
+            const oldData = RealTimeDataRef.current
+
+            // 仅当价格变化时更新 --- 市价单
+            if (orderType === 'market') {
+                if (oldData.close !== data.close) {
+                    updateInputField('price', formatDecimalInput(data.close, 2))
+                }
+            }
+
+            if (limitFirstTime.current && orderType === 'limit') {
+                // 限价单进来时设置一次最新价
+                limitFirstTime.current = false
+                updateInputField('price', formatDecimalInput(data.close || '0', 2))
+            }
+            RealTimeDataRef.current = data
+        })
+
+        return () => unsubscribe()
+    }, [isFocused])
+
     const handleLeargeChange = useCallback(
         (number) => {
             updateInputField('number', number)
@@ -242,22 +274,23 @@ const Order = ({
         [updateInputField],
     )
 
-    // 设置最新价格
+    // 设置最新价格 --- 限价单
     const setLatestPrice = useCallback(() => {
-        updateInputField('price', formatDecimalInput(price || '0', 2))
-    }, [price, updateInputField])
+        const latestPrice = RealTimeDataRef.current?.close
+        updateInputField('price', formatDecimalInput(latestPrice || '0', 2))
+    }, [updateInputField])
 
     // 缓存强平价格计算
     const liquidationPrices = useMemo(() => {
         return calculateLiquidationPricesHelper(
-            price,
+            userInputInfo?.price,
             totalAmount,
             holdMarginRate,
             balance,
             marginMode,
             leverage,
         )
-    }, [price, totalAmount, holdMarginRate, balance, marginMode, leverage])
+    }, [userInputInfo?.price, totalAmount, holdMarginRate, balance, marginMode, leverage])
 
     const calculateBuyMode = useMemo(() => {
         return (mode = 'auto', value, isScroolValueChange) => {
@@ -388,17 +421,6 @@ const Order = ({
     useEffect(() => {
         dispatch(setContractOrderType(orderType))
     }, [dispatch, orderType])
-
-    // 不在进行处理  交由父组件来处理
-    // useEffect(() => {
-    //     if (!price) return
-
-    //     if (orderType === 'limit') {
-    //         updateInputField('price', formatDecimalInput(userInputInfo?.price, 2))
-    //     } else {
-    //         updateInputField('price', formatDecimalInput(price, 2))
-    //     }
-    // }, [price, orderType, updateInputField, userInputInfo?.price])
 
     useEffect(() => {
         updateMultipleInputFields({

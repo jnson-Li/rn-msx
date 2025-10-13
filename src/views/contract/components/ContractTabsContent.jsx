@@ -1,17 +1,19 @@
-import React, { useRef, useState, useMemo } from 'react'
-import { View, ScrollView, useWindowDimensions, StyleSheet } from 'react-native'
+import React, { useRef, useState } from 'react'
+import { View, Text, FlatList, ActivityIndicator, Image } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
-import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import HistoryTrade from '@/views/contract/components/HistoryTrade'
 import ContractMoneyRate from '@/views/contract/components/ContractMoneyRate'
+import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import ContractTrading from '@/views/contract/components/ContractTrading'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
-
+import EmptyDataComponent from '@/components/EmptyDataComponent'
 export default function ContractTabsContent({
     onPressOpen,
     stopProfitRef,
@@ -24,21 +26,21 @@ export default function ContractTabsContent({
     adjustMarginRef,
     leverageRef,
     shareDialogRef,
+    props,
 }) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const isFocused = useIsFocused()
-    const { height: screenHeight } = useWindowDimensions()
-
+    const theme = useSelector((state) => state.user.theme)
+    const symbol = useSelector((state) => state.contract.currentContract?.symbol)
+    const [loadingMore, setLoadingMore] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
+    const [showEmpty, setShowEmpty] = useState(false)
+    const [currentTab, setCurrentTab] = useState(0)
+    const CurrentCommissionLoadmore = useRef(null)
+    const ContractHoldingHistoryLoadmore = useRef(null)
+    const HistoryTradeLoadmore = useRef(null)
+    const ContractMoneyRateLoadmore = useRef(null)
     const { t } = useTranslation()
+    const isFocused = useIsFocused()
 
-    const [headerHeight, setHeaderHeight] = useState(0)
-
-    // 计算可滚动内容的高度
-    const scrollableContentHeight = useMemo(() => {
-        return screenHeight - headerHeight
-    }, [screenHeight, headerHeight])
-
-    // 常量配置
     const tabs = [
         t('stonks_my_token'),
         t('ok_component_okline_trade_settings_show_order_line'),
@@ -46,41 +48,93 @@ export default function ContractTabsContent({
         t('stonks_trade_history'),
         t('stonks_funding_rate'),
     ]
+    const handleTradePress = () => {
+        // console.log('交易按钮被点击')
+    }
+
+    const handleLoadMore = () => {
+        switch (currentTab) {
+            case 1:
+                CurrentCommissionLoadmore.current?.loadMore()
+                break
+            case 2:
+                ContractHoldingHistoryLoadmore.current?.loadMore()
+                break
+            case 3:
+                HistoryTradeLoadmore.current?.loadMore()
+                break
+            case 4:
+                ContractMoneyRateLoadmore.current?.loadMore()
+                break
+            default:
+                break
+        }
+    }
+
+    const handleRefresh = () => {
+        switch (currentTab) {
+            case 1:
+                CurrentCommissionLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+
+                break
+            case 2:
+                ContractHoldingHistoryLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+                break
+            case 3:
+                HistoryTradeLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+                break
+            case 4:
+                ContractMoneyRateLoadmore.current
+                    ?.refresh()
+                    .then((onRefresh) => {
+                        setRefreshing(true)
+                        onRefresh()
+                    })
+                    .finally(() => setRefreshing(false))
+                break
+            default:
+                break
+        }
+    }
 
     return (
-        <View style={{ flex: 1 }}>
-            {/* 固定的头部 */}
-            <View
-                style={styles.fixedHeader}
-                onLayout={(event) => {
-                    const { height } = event.nativeEvent.layout
-                    setHeaderHeight(height)
-                }}
-            >
-                <View className="px-4 bg-[--color-bg]">
-                    <ContractHeader
-                        symbol={currentContract?.symbol}
-                        previewContractAssetsRef={previewContractAssetsRef}
-                        moneyRateRef={moneyRateRef}
-                        switchMarginRef={switchMarginRef}
-                        leverageRef={leverageRef}
-                        onPressOpen={onPressOpen}
-                        isFocused={isFocused}
-                    />
-                </View>
-            </View>
-
-            {/* 可滚动的内容区域 */}
-            <ScrollView
-                style={{ flex: 1 }}
-                scrollEventThrottle={16}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{
-                    flexGrow: 1,
-                    paddingBottom: 20,
-                }}
-            >
-                <View>
+        <FlatList
+            contentContainerStyle={{
+                flexGrow: 1,
+                paddingBottom: 20,
+            }}
+            data={[1]}
+            renderItem={() => (
+                <View className="flex-1">
+                    <View className="px-4">
+                        <ContractHeader
+                            previewContractAssetsRef={previewContractAssetsRef}
+                            moneyRateRef={moneyRateRef}
+                            switchMarginRef={switchMarginRef}
+                            leverageRef={leverageRef}
+                            onPressOpen={onPressOpen}
+                            isFocused={isFocused}
+                            symbol={symbol}
+                        />
+                    </View>
                     <ContractTrading
                         stopProfitRef={stopProfitRef}
                         closeThePositionRef={closeThePositionRef}
@@ -88,21 +142,13 @@ export default function ContractTabsContent({
                         closeThePositionSellRef={closeThePositionSellRef}
                         adjustMarginRef={adjustMarginRef}
                     />
-                </View>
-
-                {/* Tab内容区域 - 占据剩余空间并可滚动 */}
-                <View className="px-4" style={{ height: scrollableContentHeight - 120 }}>
-                    <TopTabs
-                        tabs={tabs}
-                        topTabsText="text-[14px]"
-                        shouldAnimate={true}
-                        lazyLoad={true}
-                    >
-                        {/* 我的持仓 */}
-                        <View
-                            style={{
-                                flex: 1,
-                            }}
+                    <View className="px-4">
+                        <TopTabs
+                            tabs={tabs}
+                            topTabsText="text-[14px]"
+                            shouldAnimate={true}
+                            lazyLoad={true}
+                            onChange={(index) => setCurrentTab(index)}
                         >
                             <MyPosition
                                 stopProfitRef={stopProfitRef}
@@ -110,40 +156,38 @@ export default function ContractTabsContent({
                                 adjustMarginRef={adjustMarginRef}
                                 shareDialogRef={shareDialogRef}
                             />
-                        </View>
-                        {/* 当前委托 */}
-                        <View style={{ flex: 1 }}>
-                            <CurrentCommission />
-                        </View>
-                        {/* 持仓历史 */}
-                        <View style={{ flex: 1 }}>
-                            <ContractHoldingHistory shareDialogRef={shareDialogRef} />
-                        </View>
-                        {/* 历史成交 */}
-                        <View style={{ flex: 1 }}>
-                            <HistoryTrade />
-                        </View>
-                        {/* 资金费率 */}
-                        <View style={{ flex: 1 }}>
-                            <ContractMoneyRate />
-                        </View>
-                    </TopTabs>
+                            <CurrentCommission
+                                ref={CurrentCommissionLoadmore}
+                                loadingMoreState={setLoadingMore}
+                            />
+                            <ContractHoldingHistory
+                                ref={ContractHoldingHistoryLoadmore}
+                                loadingMoreState={setLoadingMore}
+                                shareDialogRef={shareDialogRef}
+                            />
+                            <HistoryTrade
+                                ref={HistoryTradeLoadmore}
+                                loadingMoreState={setLoadingMore}
+                            />
+                            <ContractMoneyRate
+                                ref={ContractMoneyRateLoadmore}
+                                loadingMoreState={setLoadingMore}
+                            />
+                        </TopTabs>
+                    </View>
                 </View>
-            </ScrollView>
-        </View>
+            )}
+            keyExtractor={() => 'static-content'} // 静态内容使用固定key
+            showsVerticalScrollIndicator={false}
+            onEndReached={handleLoadMore}
+            refreshing={refreshing}
+            onEndReachedThreshold={0.3}
+            onRefresh={() => {
+                handleRefresh()
+            }}
+            ListFooterComponent={
+                loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
+            }
+        />
     )
 }
-
-const styles = StyleSheet.create({
-    fixedHeader: {
-        backgroundColor: 'transparent',
-        zIndex: -1,
-    },
-    emptyState: {
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 40,
-        minHeight: 300,
-    },
-})

@@ -307,12 +307,16 @@ const StepSelector = React.memo(
             opacity: tooltipOpacity.value,
             zIndex: 100,
         }))
-
-        const animatedLabelStyles = steps.map((_, idx) =>
-            useAnimatedStyle(() => ({
-                color: activeIndex.value === idx ? colors.active : colors.inactive,
-            })),
-        )
+        // hooks 不可以再循环中使用
+        // const animatedLabelStyles = steps.map((_, idx) =>
+        //     useAnimatedStyle(() => ({
+        //         color: activeIndex.value === idx ? colors.active : colors.inactive,
+        //     })),
+        // )
+        const getLabelColor = (index) => {
+            'worklet'
+            return activeIndex.value === index ? colors.active : colors.inactive
+        }
 
         return (
             <>
@@ -415,9 +419,10 @@ const StepSelector = React.memo(
                                         width: 38,
                                         textAlign: 'center',
                                         opacity: disabled ? 0.6 : 1,
+                                        color: getLabelColor(idx),
                                     },
                                     textStyle,
-                                    animatedLabelStyles[idx],
+                                    // animatedLabelStyles[idx],
                                 ]}
                             >
                                 {step + (customSymbol ? customSymbol : '')}

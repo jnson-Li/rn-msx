@@ -20,13 +20,12 @@ export default function ContractDetails({ route }) {
     const language = useSelector((state) => state.user.language)
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
-    const dispatch = useDispatch()
     const [contractSummary, setContractSummary] = useState({})
     const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
-    const { data: symbolData } = useTradingData()
 
-    const [wsData, setData] = useState({})
+    useTradingData()
+
     const handleTradePress = () => {
         navigation.goBack()
         // navigation.navigate('TestComponents')
@@ -40,20 +39,6 @@ export default function ContractDetails({ route }) {
             setConstractDetail(res.data.intro)
         })
     }, [currentContract])
-
-    useEffect(() => {
-        const { change, change_prec, close } = symbolData || {}
-        // if (change && change_prec && close) {
-        //     dispatch(
-        //         updateCurrentContractFields({
-        //             price: close,
-        //             diffValue: change,
-        //             upDownsScope: change_prec,
-        //         }),
-        //     )
-        // }
-        setData(symbolData)
-    }, [symbolData])
 
     const tabsConfig = useMemo(
         () => [t('commonall_resultpage_title_details'), t('stonks_summary'), t('stonks_about')],
@@ -78,7 +63,6 @@ export default function ContractDetails({ route }) {
                             previewContractAssetsRef={bottomCardRef}
                             isFocused={isFocused}
                             isShow={false}
-                            realTimeData={wsData}
                             useInternalData={false}
                         />
                     </View>
@@ -92,7 +76,7 @@ export default function ContractDetails({ route }) {
                     className="px-4"
                     border="partial"
                 >
-                    <Stonk100Details handleTradePress={handleTradePress} wsData={wsData} />
+                    <Stonk100Details handleTradePress={handleTradePress} />
                     <Stonk100Abstract
                         handleTradePress={handleTradePress}
                         summary={contractSummary || {}}

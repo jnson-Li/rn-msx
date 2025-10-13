@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs'
 import {
     Animated,
@@ -24,8 +24,9 @@ export default function TabView({
     tabs,
     children,
     border = 'none',
-    textSize = 'lg',
+    textSize = 'md',
     onChange = () => {},
+    initialTab = 0,
     disabledScroll = false,
 }) {
     return (
@@ -39,10 +40,11 @@ export default function TabView({
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => <MyTabBar onChange={onChange} {...props} />}
+                tabBar={(props) => <MyTabBar textSize={textSize} onChange={onChange} {...props} />}
                 lazy={true} // 启用懒加载
                 lazyPreloadDistance={1} // 预加载距离
                 removeClippedSubviews={Platform.OS === 'android'} // Android上移除不可见视图
+                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined} // 设置默认tab
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
@@ -69,7 +71,7 @@ export default function TabView({
     )
 }
 
-function MyTabBar({ state, descriptors, navigation, onChange, position }) {
+function MyTabBar({ state, descriptors, navigation, onChange, position, textSize }) {
     const [textWidths, setTextWidths] = useState({})
     const [containerWidth, setContainerWidth] = useState(width - 30)
     const [isInitialized, setIsInitialized] = useState(false)
@@ -82,7 +84,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
 
     // 使用 InteractionManager 延迟非关键操作
     const [isInteractionComplete, setIsInteractionComplete] = useState(false)
-
+    const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     useEffect(() => {
         const handle = InteractionManager.runAfterInteractions(() => {
             setIsInteractionComplete(true)
@@ -228,7 +230,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position }) {
             alignItems: 'center',
         },
         tabLabel: {
-            fontSize: 16, // 稍小的字体减少渲染压力
+            fontSize: fontSizeMap[textSize], // 稍小的字体减少渲染压力
             color: jsTheme[theme].colorTextSubtle,
             fontWeight: '600',
             lineHeight: 20,
