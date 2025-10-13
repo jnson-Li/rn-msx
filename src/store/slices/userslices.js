@@ -17,6 +17,7 @@ const userSlice = createSlice({
         validatorApp: false,
         isKyc: false,
         isFirstOpenApp: false,
+        period: '15m',
     },
     reducers: {
         setToken: (state, action) => {
@@ -52,6 +53,9 @@ const userSlice = createSlice({
         setIsFirstOpenApp(state, action) {
             state.isFirstOpenApp = action.payload
         },
+        setPeriod(state, action) {
+            state.period = action.payload
+        },
         clearUser: (state) => {
             state.userInfo = {}
             state.token = ''
@@ -79,5 +83,6 @@ export const {
     setValidatorApp,
     setIsKyc,
     setIsFirstOpenApp,
+    setPeriod,
 } = userSlice.actions
 export default userSlice.reducer

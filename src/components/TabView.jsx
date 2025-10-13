@@ -42,7 +42,10 @@ export default function TabView({
                 tabBar={(props) => <MyTabBar onChange={onChange} {...props} />}
                 lazy={true} // 启用懒加载
                 lazyPreloadDistance={1} // 预加载距离
-                removeClippedSubviews={Platform.OS === 'android'} // Android上移除不可见视图
+                removeClippedSubviews={Platform.OS === 'android'}
+                screenOptions={{
+                    swipeEnabled: false, // 禁用滑动
+                }}
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (

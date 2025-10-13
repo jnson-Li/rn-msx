@@ -29,7 +29,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
             if (res.extra.code == 0) {
                 setDetailInfo(res.data)
             }
-            setBaseTotalSupply(await getBaseTotalSupply(res.data.contract))
+            // setBaseTotalSupply(await getBaseTotalSupply(res.data.contract))
         } catch (error) {
             console.error('Error fetching stock details:', error)
         } finally {
@@ -49,7 +49,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
             // 将BigNumber转换为字符串
             return ethers.formatUnits(totalSupply, 9)
         } catch (error) {
-            // console.error('获取totalSupply失败:', error)
+            console.error('获取totalSupply失败:', error)
             return '0'
         }
     }

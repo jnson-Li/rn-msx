@@ -39,11 +39,10 @@ import {
     setCurrentAmount,
     setStonkTransactionChangeStore,
 } from '@/store/slices/homeslices'
-import { setIsKyc } from '@/store/slices/userslices'
+// import { setIsKyc } from '@/store/slices/userslices'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
-import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
+// import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'

@@ -165,3 +165,12 @@ export const stockhomeStockEvent = () => {
         method: 'get',
     })
 }
+export const getKLineData = (data) => {
+    // return service({
+    //     url: `/api/v1/stockhome/newKline`,
+    //     method: 'post',
+    //     data,
+    // })
+
+    return service.post('https://api9528mystks.mystonks.org/api/v1/stockhome/newKline', data)
+}

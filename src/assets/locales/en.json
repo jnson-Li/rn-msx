@@ -357,6 +357,17 @@
     "ok_component_okline_onchart_tooltip_order_quantity": "Order quantity",
     "swaptrade_home_txs_time": "Time",
     "swaptrade_list_colored_canceled": "Canceled",
-
+    "kline_period_1min": "1 minute",
+    "kline_period_5min": "5 minutes",
+    "kline_period_15min": "15 minutes",
+    "kline_period_30min": "30 minutes",
+    "kline_period_1h": "1 hour",
+    "kline_period_2h": "2 hours",
+    "kline_period_1day": "1 day",
+    "kline_period_1week": "1 week",
+    "kline_period_1mon": "1 month",
+    "kline_period_1year": "1 year",
+    "kline_type_candle": "k-line chart",
+    "kline_type_line": "time series chart",
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

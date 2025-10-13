@@ -2,7 +2,7 @@ const IS_DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development'
 const IS_PREVIEW = process.env.EXPO_PUBLIC_APP_VARIANT === 'preview'
 const getUniqueIdentifier = () => {
     if (IS_DEV) {
-        return 'com.mystks.dev'
+        return 'com.mystks.mystksdev'
     }
 
     if (IS_PREVIEW) {
@@ -81,7 +81,7 @@ export default ({ config }) => {
                         ? 'production'
                         : 'development',
             },
-            buildNumber: '1',
+            buildNumber: '2',
         },
         android: {
             ...config.android,

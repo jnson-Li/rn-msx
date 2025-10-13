@@ -1,0 +1,284 @@
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { KLineChart, KLineState } from 'rn-kline'
+import type { KLineChartRef, KLineChartProps } from 'rn-kline'
+import { type IPeriod } from './config'
+import { getKLineData } from '@/api/us-trade'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { KLinePeriod } from './components/KLinePeriod'
+import { KLineLocale } from './components/KLineLocale'
+import { dateTimeFormatter } from './config'
+import { useTranslation } from 'react-i18next'
+import dayjs from 'dayjs'
+import { useSelector, useDispatch } from 'react-redux'
+// import { setPeriod } from '@/store/slices/userslices'
+
+export interface KLineItem {
+    /** 秒时间戳 */
+    id: Number
+    /** 开盘价 */
+    open: Number
+    /** 最高价 */
+    high: Number
+    /** 最低价 */
+    low: Number
+    /** 收盘价 */
+    close: Number
+    /** 成交量 */
+    vol: Number
+    time?: Number
+}
+export function KLinePage({ symbol }) {
+    const { t } = useTranslation()
+    const [loading, setLoading] = useState(false)
+    // const [period, setPeriod] = useState<IPeriod>('15m')
+    const { theme, period } = useSelector((state) => state.user)
+
+    const [kLineState, setKLineState] = useState(KLineState.K_LINE)
+    const { goodsRWA } = useSelector((state) => state.home)
+    const kLineRef = useRef<KLineChartRef>(null)
+    const lastId = useRef<number>(undefined)
+    const isLoadingHistory = useRef(false)
+    const updateId = useRef(0)
+
+    const klineDataFormatter = (res: any) => {
+        const arr = res.data
+        const len = arr.length
+        const newData = new Array(len)
+
+        for (let i = len - 1, j = 0; i >= 0; i--, j++) {
+            const it = arr[i]
+            const v = +it.v
+            const o = +it.o
+            const h = +it.h
+            const c = +it.c
+            const l = +it.l
+            const t = it.t
+
+            newData[j] = {
+                vol: v,
+                open: o,
+                high: h,
+                close: c,
+                low: l,
+                id: t / 1000,
+                time: t / 1000,
+            }
+        }
+        return newData
+    }
+
+    const initKLineList = async () => {
+        setLoading(true)
+        try {
+            // const res = await fetch_kline_list(period)
+            const res = await getKLineData({
+                symbol: symbol,
+                kType: period,
+                sType: 1,
+                pageIndex: 1,
+                pageSize: 600,
+            })
+            // console.log('[ k线数据res ] >', res)
+            if (!res || !res.data || !res.data.length) {
+                return
+            }
+            const newData = klineDataFormatter(res)
+            console.log('[ newData[0] ] >', newData[0])
+            lastId.current = newData[0]?.id
+            kLineRef.current?.resetData(newData, true, true)
+        } catch (err) {
+            console.error('[ K线数据加载失败 ] >', err)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const simulationUpdate = () => {
+        if (isLoadingHistory.current) return
+        let diff = 0
+        const list = kLineRef.current?.getData()
+        if (!list || !list.length) return
+        if (list.length >= 2) {
+            diff = list[1]!.id - list[0]!.id
+        }
+        if (diff < 0) {
+            diff = Math.abs(diff)
+        }
+        const item = list.pop()
+        if (!item) return
+        updateId.current += 1
+        const rate = Number((Math.random() / 1000).toFixed(3))
+        if (updateId.current % 2) {
+            item.open -= Math.ceil(item.open * rate)
+            item.high -= Math.ceil(item.high * rate)
+            item.low -= Math.ceil(item.low * rate)
+            item.close -= Math.ceil(item.close * rate)
+            item.vol -= Math.ceil(item.vol * rate)
+        } else {
+            item.open += Math.ceil(item.open * rate)
+            item.high += Math.ceil(item.high * rate)
+            item.low += Math.ceil(item.low * rate)
+            item.close += Math.ceil(item.close * rate)
+            item.vol += Math.ceil(item.vol * rate)
+        }
+        const updateTime = item.id + diff
+        const now = Math.ceil(Date.now() / 1000)
+        if (updateTime < now) {
+            item.id = updateTime
+            console.log('addNewData', dayjs(item.id * 1000).format('YYYY-MM-DD HH:mm'), item)
+            kLineRef.current?.addNewData(item)
+        } else {
+            console.log('changeItem', item)
+            kLineRef.current?.changeItem(list.length - 1, item)
+        }
+    }
+
+    console.log('[ goodsRWA ] >', goodsRWA)
+    const goodsWebSocket = () => {
+        if (!goodsRWA || !goodsRWA.close) return
+        const newgoodsRWA = {
+            vol: Number(goodsRWA.volume),
+            open: Number(goodsRWA.open),
+            high: Number(goodsRWA.high),
+            close: Number(goodsRWA.close),
+            low: Number(goodsRWA.low),
+            id: Math.floor(Number(goodsRWA.timestamp) / 1000),
+            time: Math.floor(Number(goodsRWA.timestamp) / 1000),
+        }
+        if (isLoadingHistory.current) return
+        let diff = 0
+        const list = kLineRef.current?.getData()
+        if (!list || !list.length) return
+        // if (list.length >= 2) {
+        //     diff = list[1]!.id - list[0]!.id
+        // }
+        // if (diff < 0) {
+        //     diff = Math.abs(diff)
+        // }
+
+        const item = list[list.length - 1]
+        // console.log('[ list[0] ] >', list[0], item)
+        if (!item) return
+        // console.log('[ newgoodsRWA.id > item.id ] >', newgoodsRWA.id, item.id)
+        if (newgoodsRWA.id > item.id) {
+            // console.log('addNewData', dayjs(item.id * 1000).format('YYYY-MM-DD HH:mm'), newgoodsRWA)
+            kLineRef.current?.addNewData(newgoodsRWA)
+        } else {
+            // console.log('changeItem', newgoodsRWA)
+            kLineRef.current?.changeItem(list.length - 1, newgoodsRWA)
+        }
+    }
+
+    useEffect(() => {
+        goodsWebSocket()
+    }, [goodsRWA?.close, goodsRWA?.volume])
+
+    useEffect(() => {
+        initKLineList()
+        // const interval = setInterval(simulationUpdate, 25000)
+        // return () => {
+        //     clearInterval(interval)
+        // }
+    }, [period, symbol])
+
+    const onLoadingHistory = async () => {
+        if (isLoadingHistory.current) return
+        isLoadingHistory.current = true
+        // const res = await fetch_kline_list(period, lastId.current)
+        const res = await getKLineData({
+            symbol: symbol,
+            kType: period,
+            sType: 1,
+            pageIndex: 1,
+            pageSize: 60,
+        })
+        isLoadingHistory.current = false
+        console.log('[ k线加载更多数据 ] >', res)
+        if (!res || !res.data || !res.data.length) {
+            return
+        }
+        const newData = klineDataFormatter(res)
+        lastId.current = newData[0]?.id
+        kLineRef.current?.addHistoryData(newData)
+    }
+
+    const onSlidLeft: KLineChartProps['onSlidLeft'] = () => {
+        // onLoadingHistory()
+        console.log('onSlidLeft')
+    }
+
+    const onSlidRight: KLineChartProps['onSlidRight'] = () => {
+        console.log('onSlidRight')
+    }
+
+    const labels = ['时间', '开', '高', '低', '收', '涨跌额', '涨跌幅', '成交量']
+
+    return (
+        <View style={styles.page}>
+            <KLineLocale
+                kLineState={kLineState}
+                setKLineState={setKLineState}
+                // setPeriod={setPeriod}
+            />
+            <View style={styles.kline}>
+                <KLineChart
+                    ref={kLineRef}
+                    loading={loading}
+                    style={styles.kline}
+                    kLineState={kLineState}
+                    onSlidLeft={onSlidLeft}
+                    onSlidRight={onSlidRight}
+                    dateTimeFormatter={dateTimeFormatter[period]}
+                    selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
+                    backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#111b26'}
+                    backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#111b26'}
+                    gridLineColor="#d9d9d9"
+                    // priceLabelRightTextColor="#66CDAA"
+                    // priceLabelRightBackgroundColor="#FF0000"
+                    // priceLabelInLineBoxBorderColor="#FFFFFF"
+                    // priceLabelInLineBoxBackgroundColor="#000000"
+                    // priceLabelInLineBoxPadding={8}
+                    // priceLabelInLineBoxMarginRight={100}
+                    // priceLabelInLineBoxBorderWidth={1}
+                    // priceLabelInLineBoxHeight={20}
+                    // timeLineFillBottomColor="#1677ff"
+                    // timeLineFillTopColor="#eb2f96"
+                    // timeLineColor="#722ed1"
+                    // increaseColor="#eb2f96"
+                    // decreaseColor='#722ed1'
+                    gridColumns={3}
+                    // gridRows={3}
+                    // volFormatter="%.02f"
+                    // valueFormatter="%.04f"
+                    // mainValueFormatter="%.03f"
+                />
+                {loading ? (
+                    <View style={styles.loading}>
+                        <ActivityIndicator color={'#fff'} />
+                    </View>
+                ) : null}
+            </View>
+            <KLinePeriod period={period} loading={loading} />
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    page: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        paddingTop: 150,
+    },
+    kline: {
+        height: '100%',
+        width: '100%',
+    },
+    loading: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+})

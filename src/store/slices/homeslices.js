@@ -15,7 +15,7 @@ const homeSlice = createSlice({
             pnlTotal: '0',
             pnlRate: '0',
         },
-        KYCstate: 'home',
+        goodsRWA: {},
     },
     reducers: {
         setTokenListStore(state, action) {
@@ -45,8 +45,8 @@ const homeSlice = createSlice({
         setCurrentAmount: (state, action) => {
             state.currentAmount = action.payload
         },
-        setKYCstate: (state, action) => {
-            state.KYCstate = action.payload
+        setGoodsRWA: (state, action) => {
+            state.goodsRWA = action.payload
         },
     },
 })
@@ -57,7 +57,7 @@ export const {
     setMyAcctPosList,
     setAllUsSharesList,
     setCurrentAmount,
-    setKYCstate,
+    setGoodsRWA,
     setStonkFavoriteListStore,
     setStonkFavoriteChangeStore,
     setStonkTransactionChangeStore,

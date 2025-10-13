@@ -18,7 +18,7 @@ import {
     queryUsStocksDetail,
     queryUsStocksList,
 } from '@/api/us-trade.js'
-// import { setStonkFavoriteChangeStore } from '@/store/slices/homeslices'
+import { setGoodsRWA } from '@/store/slices/homeslices'
 import Transaction from '@/views/stonks100-details/components/Transaction'
 import { useSelector, useDispatch } from 'react-redux'
 import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
@@ -28,6 +28,7 @@ import RenderSummaryContent from './components/RenderSummaryContent'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import TradingView from '@/views/tradingview'
 const { width } = Dimensions.get('window')
+import { KLinePage } from '../KLine'
 
 const wait = (timeout) => {
     return new Promise((resolve) => {
@@ -37,21 +38,22 @@ const wait = (timeout) => {
 const Stonks100Details = ({ route }) => {
     const detailInfo = route?.params
     const { t, i18n } = useTranslation()
-    // const { stonkList, stonkFavoriteChange } = useSelector((state) => state.home)
+    const { goodsRWA } = useSelector((state) => state.home)
     const isFocused = useIsFocused()
+    const { period } = useSelector((state) => state.user)
 
-    // const dispatch = useDispatch()
+    const dispatch = useDispatch()
     const toast = useToast()
 
     const [isLoading, setIsLoading] = useState(false)
     const [currentUS, setCurrentUS] = useState({})
     const [refreshing, setRefreshing] = useState(false)
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
-    const [latestTradeInfo, setLatestTradeInfo] = useState({})
+
     const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
             // console.log('Received:', message)
-            setLatestTradeInfo(message)
+            dispatch(setGoodsRWA(message))
         },
         onError: (error) => {
             console.error('WebSocket error:', error)
@@ -59,13 +61,7 @@ const Stonks100Details = ({ route }) => {
         autoReconnect: true,
         reconnectInterval: 10000,
     })
-    // console.log(
-    //     '[ 收到messages ] >',
-    //     isConnected,
-    //     currentUS?.price,
-    //     latestTradeInfo?.close,
-    //     latestTradeInfo,
-    // )
+    // console.log('[ 收到messages ] >', isConnected, currentUS?.price, goodsRWA)
     // console.log('[ detailInfo ] >', currentUS)
     const onRefresh = useCallback(() => {
         setRefreshing(true)
@@ -76,7 +72,7 @@ const Stonks100Details = ({ route }) => {
     }, [detailInfo?.symbol])
     const handleSendSubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol)
+            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
             send({
                 action: 'subscribe',
                 symbol: `${
@@ -85,14 +81,14 @@ const Stonks100Details = ({ route }) => {
                         : (currentUS?.symbol || '').includes('USDT')
                           ? 3
                           : 1
-                }_${currentUS.symbol}_15m`,
+                }_${currentUS.symbol}_${period}`,
                 marklist: [],
             })
         }
     }
     const handleSendUnsubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol)
+            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
             send({
                 action: 'unsubscribe',
                 symbol: `${
@@ -101,7 +97,7 @@ const Stonks100Details = ({ route }) => {
                         : (currentUS?.symbol || '').includes('USDT')
                           ? 3
                           : 1
-                }_${currentUS.symbol}_15m`,
+                }_${currentUS.symbol}_${period}`,
             })
         }
     }
@@ -177,7 +173,7 @@ const Stonks100Details = ({ route }) => {
             }
             handleSendUnsubscribe()
         }
-    }, [currentUS?.symbol, isConnected, isFocused])
+    }, [currentUS?.symbol, isConnected, isFocused, period])
 
     // console.log('[ searchValue ] >', searchValue)
     // console.warn('[ index---detailInfo ] >', detailInfo, currentUS?.symbol)
@@ -193,7 +189,7 @@ const Stonks100Details = ({ route }) => {
             },
             {
                 title: t('commonall_resultpage_title_details'),
-                component: StonksKLineDetails,
+                component: KLinePage,
                 customProps: { symbol: currentUS?.symbol },
             },
             {
@@ -271,8 +267,8 @@ const Stonks100Details = ({ route }) => {
 
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color]">
-            <HStack className="items-center justify-between w-full px-4 mb-4">
-                <HStack className="items-center justify-between gap-1">
+            <HStack className="items-center justify-between w-full h-20 px-4">
+                <HStack className="items-center justify-between w-7/12 gap-1">
                     <TouchableOpacity
                         onPress={() => handleFollow()}
                         className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid"
@@ -309,16 +305,16 @@ const Stonks100Details = ({ route }) => {
                     )}
                 </HStack>
                 <VStack className="items-end flex-1 gap-2">
-                    {currentUS?.price && latestTradeInfo?.close ? (
+                    {currentUS?.price && goodsRWA?.close ? (
                         <Text className="text-[--color-text] font-semibold text-[16px]">
-                            {'$' + (latestTradeInfo?.close || currentUS?.price)}
+                            {'$' + (goodsRWA?.close || currentUS?.price)}
                         </Text>
                     ) : (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
                             <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
                         </SkeletonLoading>
                     )}
-                    {latestTradeInfo.change_prec !== undefined &&
+                    {goodsRWA.change_prec !== undefined &&
                     currentUS.todaysChange !== undefined &&
                     currentUS.todaysChangePerc !== undefined ? (
                         <Text
@@ -328,18 +324,16 @@ const Stonks100Details = ({ route }) => {
                                     : 'text-[--color-text-up]'
                             }`}
                         >
-                            {latestTradeInfo.change < 0 || currentUS.todaysChange < 0
+                            {goodsRWA.change < 0 || currentUS.todaysChange < 0
                                 ? '-$' +
-                                  formatNumber(
-                                      Math.abs(latestTradeInfo.change || currentUS.todaysChange),
-                                  )
+                                  formatNumber(Math.abs(goodsRWA.change || currentUS.todaysChange))
                                 : '$' +
                                   formatNumber(
-                                      Math.abs(latestTradeInfo.change || currentUS.todaysChange),
+                                      Math.abs(goodsRWA.change || currentUS.todaysChange),
                                   )}{' '}
                             (
                             {truncateDecimals(
-                                latestTradeInfo.change_prec || currentUS.todaysChangePerc,
+                                goodsRWA.change_prec || currentUS.todaysChangePerc,
                                 2,
                             ) + '%'}
                             )

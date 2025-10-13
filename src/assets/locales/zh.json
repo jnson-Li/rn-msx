@@ -358,6 +358,18 @@
     "ok_component_okline_onchart_tooltip_order_quantity": "委托数量",
     "swaptrade_home_txs_time": "时间",
     "swaptrade_list_colored_canceled": "已取消",
+    "kline_period_1min": "1分钟",
+    "kline_period_5min": "5分钟",
+    "kline_period_15min": "15分钟",
+    "kline_period_30min": "30分钟",
+    "kline_period_1h": "1小时",
+    "kline_period_2h": "2小时",
+    "kline_period_1day": "1天",
+    "kline_period_1week": "1周",
+    "kline_period_1mon": "1月",
+    "kline_period_1year": "1年",
+    "kline_type_candle": "k线图",
+    "kline_type_line": "分时图",
 
     "bind_the_identity_verification_app_tip2": "扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。"
 }

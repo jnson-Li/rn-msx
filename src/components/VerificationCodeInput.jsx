@@ -77,7 +77,7 @@ const VerificationCodeInput = ({ getCodeValue }) => {
                     value={digit}
                     onChangeText={(text) => handleChangeText(text, index)}
                     onKeyPress={(e) => handleKeyPress(e, index)}
-                    keyboardType="number-pad"
+                    keyboardType="numeric"
                     maxLength={1}
                     selectTextOnFocus
                     textContentType="oneTimeCode"
