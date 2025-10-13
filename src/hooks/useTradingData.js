@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
-import { useSelector } from 'react-redux'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import tradingSocketService from '@/views/contract/utils/socketservice'
 import { useIsFocused } from '@react-navigation/native'
+import { pubSub } from '@/views/contract/utils/pubsub'
 
 function isArrayEqual(arr1, arr2) {
     if (arr1 === arr2) return true
@@ -14,47 +15,58 @@ function isArrayEqual(arr1, arr2) {
 }
 
 export const useTradingData = () => {
-    const [data, setData] = useState(null)
-    const [isConnected, setIsConnected] = useState(false)
-    const [error, setError] = useState(null)
+    const dispatch = useDispatch()
+
+    const dataRef = useRef(null)
+    const errorRef = useRef(null)
+    const isConnecting = useRef(false)
     const isFocused = useIsFocused()
 
     const currentContract = useSelector((state) => state.contract.currentContract)
-    const resolution = useSelector((state) => state.contract.resolution || '15m')
+    const resolution = useSelector((state) => state.contract.resolution) || '15m'
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
 
     const symbol = currentContract?.symbol
     const sType = currentContract?.type
 
+    const currentPositionsRef = useRef(contractPublicInfo?.myPositions)
     const stableMarklistRef = useRef([])
 
-    // 获取当前 marklist
+    useEffect(() => {
+        currentPositionsRef.current = contractPublicInfo?.myPositions
+    }, [contractPublicInfo?.myPositions])
+
     const currentMarklist = useMemo(() => {
         return contractPublicInfo?.myPositions?.map((item) => item.symbol) || []
     }, [contractPublicInfo?.myPositions])
 
-    // **重要：对比前后 marklist，只有真正变化时才更新**
     if (!isArrayEqual(stableMarklistRef.current, currentMarklist)) {
         stableMarklistRef.current = currentMarklist
     }
 
     const stableMarklist = stableMarklistRef.current
 
+    const handleData = useCallback(
+        (newData) => {
+            dataRef.current = newData
+            errorRef.current = null
+
+            // console.log('useTradingData', newData)
+
+            pubSub.publish('RealTimeData', newData)
+        },
+        [dispatch],
+    )
+
     useEffect(() => {
         if (!symbol || !sType || !resolution || !isFocused) {
             return
         }
 
-        const handleData = (newData) => {
-            setData(newData)
-            setError(null)
-        }
-
         const handleError = (errorData) => {
-            setError(errorData)
+            errorRef.current = errorData
         }
 
-        // 订阅数据
         const unsubscribe = tradingSocketService.subscribe(
             symbol,
             sType,
@@ -65,33 +77,33 @@ export const useTradingData = () => {
         )
 
         const checkConnectionStatus = () => {
-            setIsConnected(tradingSocketService.getConnectionStatus())
+            // setIsConnected(tradingSocketService.getConnectionStatus())
+            isConnecting.current = tradingSocketService.getConnectionStatus()
         }
 
         checkConnectionStatus()
-
         const statusTimer = setInterval(checkConnectionStatus, 5000)
 
         return () => {
+            // pubSub.clear()
             if (unsubscribe) {
                 unsubscribe()
             }
             clearInterval(statusTimer)
         }
-    }, [symbol, sType, resolution, isFocused, stableMarklist])
+    }, [symbol, sType, resolution, isFocused, stableMarklist, handleData])
 
-    // 切换 symbol 时 重置数据
     useEffect(() => {
         if (symbol) {
-            setData(null)
-            setError(null)
+            dataRef.current = null
+            errorRef.current = null
         }
     }, [symbol])
 
     return {
-        data,
-        isConnected,
-        error,
+        data: dataRef.current,
+        isConnected: isConnecting.current,
+        error: errorRef.current,
         symbol,
         sType,
         resolution,

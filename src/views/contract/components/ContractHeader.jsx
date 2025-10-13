@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, Pressable } from 'react-native'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo, use } from 'react'
 import navigation from '@/navigation/navigation'
 import {
     getContractFundingRate,
@@ -18,7 +18,7 @@ import SkeletonLoading from 'expo-skeleton-loading'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices'
-
+import { pubSub } from '@/views/contract/utils/pubsub'
 const ContractHeader = ({
     symbol,
     onPressOpen,
@@ -48,37 +48,34 @@ const ContractHeader = ({
     const toast = useToast()
 
     const countdownTimeoutRef = useRef(null)
-
+    const RealTimeDataRef = useRef(null)
     const cleanSymbol = useMemo(
         () => (symbol ? String(symbol).replace('.M-USD', '') : null),
         [symbol],
     )
 
-    //  不在区分内部数据和外部数据
-    // const shouldUseInternalHook = useInternalData && !externalRealTimeData
+    useEffect(() => {
+        pubSub.subscribe('RealTimeData', (data) => {
+            RealTimeDataRef.current = data
+            // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
+        })
+    }, [])
 
-    // const { data: internalRealTimeData, isConnected } = useTradingData(
-    //     shouldUseInternalHook ? contractDetail?.symbol : null,
-    //     shouldUseInternalHook ? contractDetail?.type : null,
-    //     shouldUseInternalHook ? resolution : null,
-    //     marklist,
-    // )
+    const RealTimeData = RealTimeDataRef.current
 
-    // const activeRealTimeData = useMemo(() => {
-    //     // 优先使用外部传入的数据，如果没有则使用内部数据
-    //     return externalRealTimeData || internalRealTimeData
-    // }, [externalRealTimeData, internalRealTimeData])
-
-    // 使用稳定的hook 获取k线
-    const { data: RealTimeData } = useTradingData()
+    const currentPrice = RealTimeData?.close || contractDetail?.price
+    const currentChange = RealTimeData?.change || contractDetail?.diffValue
+    const currentChangePercent = RealTimeData?.change_prec || contractDetail?.upDownsScope
 
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
 
     // 获取合约详情
     const fetchContractDetail = useCallback(async () => {
+        console.log('cleanSymbol:', cleanSymbol, 'isFocused:', isFocused)
         if (!cleanSymbol || !isFocused) return
 
         setLoading(true)
+        console.log('asdasadasda')
         setError(null)
 
         try {
@@ -100,6 +97,7 @@ const ContractHeader = ({
 
     // 获取用户配置
     const fetchUserConfig = useCallback(async () => {
+        if (!isFocused) return
         if (!contractDetail?.symbol || !contractDetail?.type) return
 
         try {
@@ -120,6 +118,7 @@ const ContractHeader = ({
 
     // 获取资金费率
     const fetchFundingRate = useCallback(async () => {
+        if (!isFocused) return
         if (!contractDetail?.symbol || !contractDetail?.type) return
 
         try {
@@ -184,6 +183,9 @@ const ContractHeader = ({
     }, [contractDetail, fetchUserConfig, fetchFundingRate])
 
     useEffect(() => {
+        // 优化 提前返回 避免不必要的计算
+        if (hours > 0 || minutes > 0 || seconds > 1) return
+
         const isZero = (value) => value === 0 || value === '0' || value === '00'
 
         if (isZero(hours) && isZero(minutes) && isZero(seconds) && moneyRate?.fundingTime) {
@@ -195,59 +197,54 @@ const ContractHeader = ({
                 fetchFundingRate()
             }, 1000)
         }
-
-        return () => {
-            if (countdownTimeoutRef.current) {
-                clearTimeout(countdownTimeoutRef.current)
-            }
-        }
     }, [hours, minutes, seconds, moneyRate?.fundingTime, fetchFundingRate])
 
     useEffect(() => {
+        if (!isFocused) return
         return () => {
             if (countdownTimeoutRef.current) {
                 clearTimeout(countdownTimeoutRef.current)
             }
         }
-    }, [])
+    }, [isFocused])
 
-    const displayData = useMemo(() => {
-        if (!contractDetail) return null
+    // const displayData = useMemo(() => {
+    //     if (!contractDetail) return null
 
-        const baseData = { ...contractDetail }
+    //     const baseData = { ...contractDetail }
 
-        if (RealTimeData) {
-            const { close, change, change_prec } = RealTimeData
-            if (close) baseData.price = close
-            if (change) baseData.diffValue = change
-            if (change_prec) baseData.upDownsScope = change_prec
-        }
+    //     if (RealTimeData) {
+    //         const { close, change, change_prec } = RealTimeData
+    //         if (close) baseData.price = close
+    //         if (change) baseData.diffValue = change
+    //         if (change_prec) baseData.upDownsScope = change_prec
+    //     }
 
-        return baseData
-    }, [contractDetail, RealTimeData])
+    //     return baseData
+    // }, [contractDetail, RealTimeData])
 
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
-        if (!displayData?.symbol) return ''
-        return displayData.type === 1 ? displayData.symbol + '.M-USD' : displayData.symbol
-    }, [displayData?.symbol, displayData?.type])
+        if (!contractDetail?.symbol) return ''
+        return contractDetail.type === 1 ? contractDetail.symbol + '.M-USD' : contractDetail.symbol
+    }, [contractDetail?.symbol, contractDetail?.type])
 
     // 缓存价格
     const priceDisplay = useMemo(() => {
-        if (!displayData?.price) return '$0.00'
-        return '$' + (Math.floor(Number(displayData.price) * 100) / 100).toFixed(2)
-    }, [displayData?.price])
+        if (!currentPrice) return '$0.00'
+        return '$' + (Math.floor(Number(currentPrice) * 100) / 100).toFixed(2)
+    }, [currentPrice])
 
     // 缓存涨跌幅
     const changeDisplay = useMemo(() => {
-        const diffValue = displayData?.diffValue || 0
-        const upDownsScope = displayData?.upDownsScope || '0.00'
+        const diffValue = currentChange || 0
+        const upDownsScope = currentChangePercent || '0.00'
         const prefix = diffValue > 0 ? '+$' : '-$'
         const value = Number(Math.abs(diffValue)).toFixed(2)
         return `${prefix}${value} (${upDownsScope}%)`
-    }, [displayData?.diffValue, displayData?.upDownsScope])
+    }, [currentChange, currentChangePercent])
 
-    if (loading || !displayData) {
+    if (loading) {
         return (
             <View className="">
                 <HStack className="items-center justify-between pt-4 pb-4">
@@ -315,9 +312,7 @@ const ContractHeader = ({
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            navigation.navigate('ContractDetails', {
-                                                currentContract: displayData,
-                                            })
+                                            navigation.navigate('ContractDetails')
                                         }}
                                     >
                                         <Text className="iconfont text-[--color-text] text-[22px]">
@@ -332,7 +327,7 @@ const ContractHeader = ({
                     <View className="flex-row items-center gap-[4px]">
                         <Text className="text-[--color-text] text-[14px]">{priceDisplay}</Text>
                         <Text
-                            className={`text-[${displayData?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                            className={`text-[${currentChange?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
                         >
                             {changeDisplay}
                         </Text>

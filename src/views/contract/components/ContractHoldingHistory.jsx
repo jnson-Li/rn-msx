@@ -175,7 +175,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
     )
 }
 
-function ContractHoldingHistory({ loadingMoreState, handleDataEmpty, shareDialogRef }, ref) {
+function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
     const toast = useToast()
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
@@ -190,67 +190,45 @@ function ContractHoldingHistory({ loadingMoreState, handleDataEmpty, shareDialog
         formatter: (res) => res.data?.list,
     })
 
-    //   // 暴露给父组件的方法
-    //   useImperativeHandle(ref, () => ({
-    //     loadMore: () => loadMore(),
-    //     refresh: () => Promise.resolve(onRefresh),
-    //   }), [loadMore, onRefresh])
+    // 暴露给父组件的方法
+    useImperativeHandle(
+        ref,
+        () => ({
+            loadMore: () => loadMore(),
+            refresh: () => Promise.resolve(onRefresh),
+        }),
+        [loadMore, onRefresh],
+    )
 
-    //   // 处理加载更多状态
-    //   useEffect(() => {
-    //     loadingMoreState(loadingMore)
-    //   }, [loadingMore, loadingMoreState])
-
-    //   // 处理数据为空的状态
-    //   useEffect(() => {
-    //     handleDataEmpty(isEmpty(positionHistory))
-    //   }, [positionHistory, handleDataEmpty])
+    // 处理加载更多状态
+    useEffect(() => {
+        loadingMoreState(loadingMore)
+    }, [loadingMore, loadingMoreState])
 
     // 分享处理函数
     const handleShare = (shareData) => {
         shareDialogRef.current?.open(shareData)
     }
 
-    // 渲染单个列表项
-    const renderItem = ({ item }) => <PositionHistoryItem item={item} t={t} onShare={handleShare} />
-
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
-    // 加载更多处理
-    const handleLoadMore = useCallback(() => {
-        if (isFirstLoad) {
-            setIsFirstLoad(false)
-            return
-        }
-
-        if (!loadingMore) {
-            loadMore()
-        }
-    }, [loadMore, loadingMore, isFirstLoad])
-
-    // 下拉刷新处理
-    const handleRefresh = () => {
-        onRefresh()
+    // 列表空状态组件
+    if (positionHistory.length === 0) {
+        return <EmptyDataComponent showEmpty={true} />
     }
 
-    const EmptyComponent = useMemo(() => <EmptyDataComponent showEmpty={true} />, [t])
-
     return (
-        <FlatList
-            data={positionHistory || []}
-            renderItem={renderItem}
-            keyExtractor={keyExtractor}
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.1}
-            //   refreshing={refreshing}
-            //   onRefresh={handleRefresh}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={EmptyComponent}
-            ListFooterComponent={() => {
-                return loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
-            }}
-            nestedScrollEnabled={true}
-        />
+        <>
+            {positionHistory.length > 0 &&
+                positionHistory.map((item) => (
+                    <PositionHistoryItem
+                        key={keyExtractor(item)}
+                        item={item}
+                        t={t}
+                        onShare={handleShare}
+                    />
+                ))}
+        </>
     )
 }
 

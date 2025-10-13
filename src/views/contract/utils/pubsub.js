@@ -49,6 +49,7 @@ class PubSub {
 
             if (callbacks.size === 0) {
                 this.events.delete(eventName)
+                console.log(`已取消 ${eventName} 订阅`)
             }
         }
     }
@@ -59,8 +60,6 @@ class PubSub {
      * @param {...any} args - 传递给回调的参数
      */
     publish(eventName, ...args) {
-        console.log('[ eventName ] >', this.events.has(eventName))
-
         if (this.events.has(eventName)) {
             this.events.get(eventName).forEach((callback) => {
                 try {
@@ -98,6 +97,8 @@ class PubSub {
      * 清除所有订阅
      */
     clear() {
+        console.log('[ clear ] >', this.events)
+
         this.events.clear()
     }
 }

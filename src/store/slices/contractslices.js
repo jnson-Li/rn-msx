@@ -1,4 +1,45 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { getStockContractPositions } from '@/api/contract.js'
+
+// 轮询控制器
+let pollingIntervalId = null
+
+export const updataContractPublicInfo = createAsyncThunk(
+    'contract/updataContractPublicInfo',
+    async (options, thunkAPI) => {
+        const response = await getStockContractPositions(options)
+
+        return response.data
+    },
+)
+
+export const startPollingContractInfo = createAsyncThunk(
+    'contract/startPolling',
+    async ({ options, interval = 4000 }, { dispatch }) => {
+        if (pollingIntervalId) {
+            clearInterval(pollingIntervalId)
+        }
+        await dispatch(updataContractPublicInfo(options))
+
+        // 每隔4s中刷新
+        pollingIntervalId = setInterval(() => {
+            dispatch(updataContractPublicInfo(options))
+        }, interval)
+
+        return { status: 'polling started' }
+    },
+)
+
+export const stopPollingContractInfo = createAsyncThunk(
+    'contract/stopPolling',
+    async (_, thunkAPI) => {
+        if (pollingIntervalId) {
+            clearInterval(pollingIntervalId)
+            pollingIntervalId = null
+        }
+        return { status: 'polling stopped' }
+    },
+)
 
 const contractslices = createSlice({
     name: 'contract',
@@ -90,37 +131,6 @@ const contractslices = createSlice({
                 state.contractPublicInfo = action.payload
             }
         },
-
-        updataContractPublicInfo: (state, action) => {
-            const updates = action.payload
-            if (Array.isArray(state.contractPublicInfo.myPositions)) {
-                state.contractPublicInfo.myPositions = state.contractPublicInfo.myPositions.map(
-                    (position) => {
-                        // （批量更新）
-                        if (Array.isArray(updates)) {
-                            const updateForPosition = updates.find(
-                                (update) => update.symbol === position.symbol,
-                            )
-                            if (updateForPosition) {
-                                return {
-                                    ...position,
-                                    ...(updateForPosition.markPrice !== undefined && {
-                                        markPrice: updateForPosition.markPrice,
-                                    }),
-                                    ...(updateForPosition.pnl !== undefined && {
-                                        pnl: updateForPosition.pnl,
-                                    }),
-                                    ...(updateForPosition.rateReturn !== undefined && {
-                                        rateReturn: updateForPosition.rateReturn,
-                                    }),
-                                }
-                            }
-                            return position
-                        }
-                    },
-                )
-            }
-        },
         setContractSelected: (state, action) => {
             state.contractSelected = action.payload
         },
@@ -146,6 +156,43 @@ const contractslices = createSlice({
             }
         },
     },
+    extraReducers: (builder) => {
+        builder.addCase(updataContractPublicInfo.fulfilled, (state, action) => {
+            //                     const newPositions = res?.data.posList || []
+
+            //                     const existingMap = new Map(currentPositions.map((pos) => [pos.posNo, pos]))
+
+            //                     const mergedPositions = newPositions.map((newPos) => {
+            //                         const existing = existingMap.get(newPos.posNo)
+            //                         return existing
+            //                             ? {
+            //                                   ...newPos,
+            //                                   pnl: existing.pnl,
+            //                                   rateReturn: existing.rateReturn,
+            //                                   markPrice: existing.markPrice,
+            //                               }
+            //                             : newPos
+            //                     })
+
+            //                     if (JSON.stringify(mergedPositions) === JSON.stringify(currentPositions)) {
+            //                         return prev // 不更新状态
+            //                     }
+
+            //                     return {
+            //                         ...prev,
+            //                         balance: res?.data.balance,
+            //                         pnlTotal: res?.data.pnlTotal,
+            //                         myPositions: mergedPositions,
+            //                     }
+            //                 }),
+            state.contractPublicInfo.balance = action.payload.balance
+            state.contractPublicInfo.pnlTotal = action.payload.pnlTotal
+            state.contractPublicInfo.myPositions = action.payload.posList
+        })
+        builder.addCase(updataContractPublicInfo.rejected, (state, action) => {
+            console.log('[ 持仓列表失败 ] >', action)
+        })
+    },
 })
 
 export const {
@@ -159,7 +206,6 @@ export const {
     setContractMarginMode,
     setContractPublicInfo,
     setContractUserConfig,
-    updataContractPublicInfo,
     setContractSelected,
     setResolution,
     setRealtimeData,
@@ -167,4 +213,5 @@ export const {
     setSubscriptionError,
     setComputedPositions,
 } = contractslices.actions
+
 export default contractslices.reducer

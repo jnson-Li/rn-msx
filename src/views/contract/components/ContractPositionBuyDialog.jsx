@@ -13,7 +13,8 @@ import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
 import { createStockContractOrder } from '@/api/contract.js'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { calculateActualMargin } from '@/views/contract/utils'
@@ -24,6 +25,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const leverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
@@ -80,9 +82,11 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             })
             return
         }
+        console.log('params', params)
 
         createStockContractOrder(params)
             .then((res) => {
+                dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
                     message: '合约交易成功',
                     type: 'success',
@@ -164,7 +168,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         rightContent={{
                             value:
                                 contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.price + 'USD'
+                                    ? contract.contractLimitOrderInfo?.price + ' USDT'
                                     : t('swaptrade_modal_dialog_option_market'),
                             weight: 'bold',
                         }}
@@ -182,7 +186,9 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                                 (contract.contractOrderType === 'limit'
                                     ? contract.contractLimitOrderInfo?.number
                                     : contract.contractMarketOrderInfo?.number) +
-                                currentContract?.symbol,
+                                (showdata.mode === 'amount'
+                                    ? ' USDT'
+                                    : ' ' + currentContract?.symbol.replace('USDT', '')),
                             weight: 'bold',
                         }}
                         fontSize="14px"
@@ -198,7 +204,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                                 calculateActualMargin(
                                     Number(showdata.totalAmount),
                                     Number(leverage) || 1,
-                                ).actualMargin + ' USD',
+                                ).actualMargin + ' USDT',
                             weight: 'bold',
                         }}
                     />

@@ -1,17 +1,5 @@
-import {
-    View,
-    Text,
-    ScrollView,
-    Pressable,
-    TouchableWithoutFeedback,
-    Keyboard,
-    Platform,
-    FlatList,
-} from 'react-native'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
+import { TouchableWithoutFeedback, Keyboard } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useCountDown } from '@/hooks/useCountDown'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
 import ContractPositionBuyDialog from '@/views/contract/components/ContractPositionBuyDialog'
@@ -24,19 +12,15 @@ import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwit
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import { getStockContractPositions } from '@/api/contract.js'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
 import {
     setCurrentContract,
-    setContractPublicInfo,
-    updateCurrentContractFields,
-    updataContractPublicInfo,
+    startPollingContractInfo,
+    stopPollingContractInfo,
 } from '@/store/slices/contractslices.js'
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import { pubSub } from '@/views/contract/utils/pubsub'
 import { useTradingData } from '@/hooks/useTradingData'
-import { log } from '@react-native-firebase/crashlytics'
 
 export default function ContractPage({ route }) {
     const bottomCardRef = useRef(null)
@@ -57,9 +41,8 @@ export default function ContractPage({ route }) {
     const isFocused = useIsFocused()
     const hasProcessedRouteParams = useRef(false)
 
-    const retryCountRef = useRef(0)
-    const maxRetries = 3
-    const baseDelay = 3000
+    // 数据来源
+    useTradingData()
 
     const fetchContractDetail = useCallback(
         async (symbol) => {
@@ -92,96 +75,18 @@ export default function ContractPage({ route }) {
         }
     }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
-    const refreshContractList = useCallback(() => {
-        if (retryCountRef.current >= maxRetries) {
-            console.warn(`已达到最大重试次数（${maxRetries}次），停止轮询`)
-            return
-        }
-
-        getStockContractPositions({
-            PageIndex: 1,
-            PageSize: 10000,
-        })
-            .then((res) => {
-                // SetChangePositionLength(res?.data.posList.length)
-                console.log('[ 11111111------ ] >')
-                dispatch(
-                    setContractPublicInfo((prev) => {
-                        const currentPositions = prev.myPositions || []
-                        const newPositions = res?.data.posList || []
-
-                        // 如果当前没有持仓数据 直接使用新数据
-                        if (currentPositions.length === 0) {
-                            return {
-                                ...prev,
-                                balance: res?.data.balance,
-                                pnlTotal: res?.data.pnlTotal,
-                                myPositions: newPositions,
-                            }
-                        }
-
-                        // 如果有现有数据 进行合并
-                        const mergedPositions = newPositions.map((newPos) => {
-                            const existingPos = currentPositions.find(
-                                (pos) => pos.posNo === newPos.posNo,
-                            )
-
-                            if (existingPos) {
-                                // 如果找到对应持仓，保留 pnl、rateReturn、markPrice
-                                return {
-                                    ...newPos,
-                                    pnl: existingPos.pnl, // 盈亏
-                                    rateReturn: existingPos.rateReturn, // 回报率
-                                    markPrice: existingPos.markPrice, //标记价
-                                }
-                            }
-
-                            // 新持仓，直接返回新数据
-                            return newPos
-                        })
-
-                        return {
-                            ...prev,
-                            balance: res?.data.balance,
-                            pnlTotal: res?.data.pnlTotal,
-                            myPositions: mergedPositions,
-                        }
-                    }),
-                )
-                retryCountRef.current = 0
-            })
-            .catch((err) => {
-                retryCountRef.current += 1
-                const delay = baseDelay * Math.pow(2, retryCountRef.current)
-                setTimeout(refreshContractList, delay)
-                dispatch(
-                    setContractPublicInfo((prev) => {
-                        return {
-                            ...prev,
-                            myPositions: [],
-                        }
-                    }),
-                )
-            })
-    }, [dispatch, setContractPublicInfo])
-
+    // 实时获取合约持仓信息
     useEffect(() => {
-        if (!isFocused) {
-            retryCountRef.current = 0
-            return
-        }
-        const interval = setInterval(refreshContractList, 4000)
+        if (!isFocused) return
+        dispatch(
+            startPollingContractInfo({
+                options: { PageIndex: 1, PageSize: 10000 },
+            }),
+        )
         return () => {
-            clearInterval(interval)
-            hasProcessedRouteParams.current = false // 重置
-            pubSub.clear()
+            dispatch(stopPollingContractInfo())
         }
-    }, [refreshContractList, isFocused])
-
-    //监听持仓变化
-    // useEffect(() => {
-    //     loadInitialData()
-    // }, [changePositionLength, isFocused])
+    }, [isFocused])
 
     return (
         <>
@@ -200,7 +105,6 @@ export default function ContractPage({ route }) {
                     adjustMarginRef={adjustMarginRef}
                     leverageRef={leverageRef}
                     shareDialogRef={shareDialogRef}
-                    // loadInitialData={loadInitialData}
                     onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
                 />
             </TouchableWithoutFeedback>

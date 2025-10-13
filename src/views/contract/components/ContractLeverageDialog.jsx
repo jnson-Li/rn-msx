@@ -94,53 +94,46 @@ function ContractLeverageDialog(props, ref) {
         let newMarks = []
         const range = maxLeverage - minLeverage
 
-        // 根据不同范围生成特定的分段点
         if (minLeverage === 1 && maxLeverage === 5) {
-            // 1-5: 显示每个整数
-            newMarks = [1, 2, 3, 4, 5]
+            // 1,5 → 1,2,3,4,5
+            for (let i = minLeverage; i <= maxLeverage; i++) {
+                newMarks.push(i)
+            }
         } else if (minLeverage === 1 && maxLeverage === 50) {
-            // 1-50: 6个均匀分布的点
+            // 1,50 → 1,10,20,30,40,50
             newMarks = [1, 10, 20, 30, 40, 50]
+        } else if (minLeverage === 1 && maxLeverage === 75) {
+            // 1,75 → 1,15,30,45,60,75
+            newMarks = [1, 15, 30, 45, 60, 75]
         } else if (minLeverage === 1 && maxLeverage === 100) {
-            // 1-100: 5个均匀分布的点
+            // 1,100 → 1,25,50,75,100
             newMarks = [1, 25, 50, 75, 100]
         } else if (minLeverage === 1 && maxLeverage === 125) {
-            // 1-125: 6个均匀分布的点
+            // 1,125 → 1,25,50,75,100,125
             newMarks = [1, 25, 50, 75, 100, 125]
         } else if (range <= 10) {
-            // 小范围: 显示所有整数
-            newMarks = []
+            // 对于小范围，直接显示所有整数点
             for (let i = minLeverage; i <= maxLeverage; i++) {
                 newMarks.push(i)
             }
         } else {
-            // 其他范围: 动态生成分段
-            newMarks = [minLeverage]
-
-            if (range > 100) {
-                // 大范围: 按25单位分段
-                const step = 25
-                for (let point = minLeverage + step; point < maxLeverage; point += step) {
-                    newMarks.push(point)
-                }
-            } else if (range > 20) {
-                // 中等范围: 动态计算步长(4段)
-                const segments = 4
-                const step = Math.floor(range / segments)
-                for (let i = 1; i < segments; i++) {
-                    const point = minLeverage + i * step
-                    newMarks.push(point)
-                }
-            } else {
-                // 较小范围: 分为4段
-                const step = Math.floor(range / 4)
-                for (let i = 1; i < 4; i++) {
-                    const point = minLeverage + i * step
-                    newMarks.push(point)
+            // 分段点为minLeverage、所有5的倍数、maxLeverage
+            newMarks.push(minLeverage)
+            for (let i = 5; i < maxLeverage; i += 5) {
+                if (i > minLeverage) {
+                    newMarks.push(i)
                 }
             }
+            if (newMarks[newMarks.length - 1] !== maxLeverage) {
+                newMarks.push(maxLeverage)
+            }
+        }
 
-            // 添加最大值
+        // 确保最小值和最大值一定包含在标记点中
+        if (!newMarks.includes(minLeverage)) {
+            newMarks.unshift(minLeverage)
+        }
+        if (!newMarks.includes(maxLeverage)) {
             newMarks.push(maxLeverage)
         }
 

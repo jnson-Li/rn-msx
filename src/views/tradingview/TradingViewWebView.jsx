@@ -181,8 +181,8 @@ const TradingViewWebView = (props) => {
             <WebView
                 ref={webViewRef}
                 source={{
-                    uri: 'http://192.168.31.175:5500/assets/tradingview/tv_index.html',
-                    // uri: uri,
+                    // uri: 'http://192.168.31.175:5500/assets/tradingview/tv_index.html',
+                    uri: uri,
                 }}
                 javaScriptEnabled={true}
                 domStorageEnabled={true}

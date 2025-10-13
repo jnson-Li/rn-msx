@@ -176,7 +176,7 @@ const HistoryTradeItem = ({ item, t }) => {
     )
 }
 
-function HistoryTrade({ loadingMoreState, handleDataEmpty }, ref) {
+function HistoryTrade({ loadingMoreState }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
@@ -192,53 +192,49 @@ function HistoryTrade({ loadingMoreState, handleDataEmpty }, ref) {
         formatter: (res) => res.data?.list,
     })
 
-    //   // 暴露给父组件的方法
-    //   useImperativeHandle(ref, () => ({
-    //     loadMore: () => loadMore(),
-    //     refresh: () => Promise.resolve(onRefresh),
-    //   }), [loadMore, onRefresh])
+    // 暴露给父组件的方法
+    useImperativeHandle(
+        ref,
+        () => ({
+            loadMore: () => loadMore(),
+            refresh: () => Promise.resolve(onRefresh),
+        }),
+        [loadMore, onRefresh],
+    )
 
-    //   // 处理加载更多状态
-    //   useEffect(() => {
-    //     loadingMoreState(loadingMore)
-    //   }, [loadingMore, loadingMoreState])
+    // 处理加载更多状态
+    useEffect(() => {
+        loadingMoreState(loadingMore)
+    }, [loadingMore, loadingMoreState])
 
     //   // 处理数据为空的状态
     //   useEffect(() => {
     //     handleDataEmpty(isEmpty(orderList))
     //   }, [orderList, handleDataEmpty])
 
-    const OrderItem = ({ item }) => <HistoryTradeItem item={item} t={t} />
-
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
-    const handleLoadMore = useCallback(() => {
-        if (isFirstLoad) {
-            setIsFirstLoad(false)
-            return
-        }
-
-        if (!loadingMore) {
-            loadMore()
-        }
-    }, [loadMore, loadingMore, isFirstLoad])
-
-    const EmptyComponent = useMemo(() => <EmptyDataComponent showEmpty={true} />, [t])
+    if (orderList.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
-        <FlatList
-            data={orderList || []}
-            renderItem={OrderItem}
-            keyExtractor={keyExtractor}
-            onEndReached={handleLoadMore}
-            showsVerticalScrollIndicator={false}
-            onEndReachedThreshold={0.1}
-            ListEmptyComponent={EmptyComponent}
-            ListFooterComponent={() => {
-                return loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
-            }}
-            nestedScrollEnabled={true}
-        />
+        <>
+            {orderList.map((item) => (
+                <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
+            ))}
+        </>
+        // <FlatList
+        //     data={orderList || []}
+        //     renderItem={OrderItem}
+        //     keyExtractor={keyExtractor}
+        //     onEndReached={handleLoadMore}
+        //     showsVerticalScrollIndicator={false}
+        //     onEndReachedThreshold={0.1}
+        //     ListEmptyComponent={EmptyComponent}
+        //     ListFooterComponent={() => {
+        //         return loadingMore ? <ActivityIndicator size="small" color="#999" /> : null
+        //     }}
+        //     nestedScrollEnabled={true}
+        // />
     )
 }
 
