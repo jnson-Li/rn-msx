@@ -44,8 +44,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         if (currentmode === 'amount') {
             params = {
                 ...params,
-                amt: calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
-                    .actualMargin,
+                amt: showdata.totalAmount,
             }
         }
 

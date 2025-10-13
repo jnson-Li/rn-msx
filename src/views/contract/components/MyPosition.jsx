@@ -20,6 +20,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
+import { log } from '@react-native-firebase/crashlytics'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -149,7 +150,17 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    <TouchableOpacity hitSlop={50} onPress={() => handleShare(item)}>
+                    <TouchableOpacity
+                        hitSlop={50}
+                        onPress={() =>
+                            handleShare({
+                                ...item,
+                                avgPrice: formatPrice(markPriceValue.value, 2),
+                                pnl: pnlValue.value,
+                                rateReturn: rateValue.value,
+                            })
+                        }
+                    >
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
                     </TouchableOpacity>
                 </View>
@@ -269,7 +280,10 @@ const PositionListItem = React.memo(
                         weight: 'bold',
                         color: 'grey',
                         icon: (
-                            <Pressable onPress={() => handleClose(item, 'setStopProfit')}>
+                            <Pressable
+                                hitSlop={30}
+                                onPress={() => handleClose(item, 'setStopProfit')}
+                            >
                                 <Icon size={24} color="--color-text" icon="&#xe630;" />
                             </Pressable>
                         ),
@@ -374,6 +388,8 @@ export default function MyPosition({
 
     const handleShare = useCallback(
         (item) => {
+            console.log('handleShare>>>', item)
+
             shareDialogRef.current?.open({
                 ...item,
                 entrance: 'myPosition',

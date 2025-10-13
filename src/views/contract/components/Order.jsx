@@ -539,7 +539,7 @@ const Order = ({
 
                 <TradeInfo
                     openingPrice={userInputInfo?.price}
-                    liquidationPrice={userInputInfo?.shortPrice}
+                    liquidationPrice={userInputInfo?.longPrice}
                     marginValue={marginValue}
                     t={t}
                 />

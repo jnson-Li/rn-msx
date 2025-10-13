@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs'
 import {
     Animated,
@@ -26,6 +26,7 @@ export default function TabView({
     border = 'none',
     textSize = 'md',
     onChange = () => {},
+    initialTab = 0,
     disabledScroll = false,
 }) {
     return (
@@ -43,6 +44,7 @@ export default function TabView({
                 lazy={true} // 启用懒加载
                 lazyPreloadDistance={1} // 预加载距离
                 removeClippedSubviews={Platform.OS === 'android'} // Android上移除不可见视图
+                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined} // 设置默认tab
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
