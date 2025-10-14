@@ -369,5 +369,19 @@
     "kline_period_1year": "1 year",
     "kline_type_candle": "k-line chart",
     "kline_type_line": "time series chart",
+    "kline_label_open": "open",
+    "kline_label_close": "close",
+    "kline_label_high": "high",
+    "kline_label_low": "low",
+    "kline_label_volume": "volume",
+    "kline_label_Change": "change",
+    "kline_label_change_rate": "change rate",
+
+    "stonks_withdraw_confirm": "Confirmar Retiro",
+    "stonks_withdraw_network": "Red de Retiro",
+    "stonks_withdraw_currency": "Moneda de Retiro",
+    "stonks_withdraw_address": "Dirección de Retiro",
+    "stonks_withdraw_amount": "Cantidad de Retiro",
+
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

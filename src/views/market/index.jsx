@@ -28,27 +28,28 @@ export default function Main({ navigation }) {
             component: Stonks100List,
             customProps: { categoryPosition: 'bottom start' },
         },
-        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
         {
-            title: t('stonks_dividend'),
-            component: DividendDistribution,
+            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
+            component: StockContractsList,
         },
+        {
+            title: t('stonks_cryptocurrency'),
+            component: CryptocurrencyList,
+        },
+        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
         {
             title: t('tab_bar_text_contract') + t('trade_stonks_favorite'),
             component: ContractCollectionList,
         },
         {
-            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
-            component: StockContractsList,
+            title: t('stonks_dividend'),
+            component: DividendDistribution,
         },
+
         // {
         //     title: t('stonks_hk_stock_contract'),
         //     component: HKStockContractsList,
         // },
-        {
-            title: t('stonks_cryptocurrency'),
-            component: CryptocurrencyList,
-        },
     ]
     return (
         <View className="h-full w-full bg-[--bg-color] px-4">

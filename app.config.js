@@ -81,7 +81,7 @@ export default ({ config }) => {
                         ? 'production'
                         : 'development',
             },
-            buildNumber: '2',
+            buildNumber: '4',
         },
         android: {
             ...config.android,
