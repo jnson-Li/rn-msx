@@ -373,5 +373,19 @@
     "stonks_lower_current_market_price": "When setting a take profit price for a short position, the take profit price must be lower than the current market price",
     "stonks_stoploss_long_position": "When setting a stop loss price for a long position, the stop loss price must be lower than the current market price",
     "stonks_stoploss_short_position": "When setting a stop loss price for a short position, the stop loss price must be higher than the current market price",
+    "kline_label_open": "open",
+    "kline_label_close": "close",
+    "kline_label_high": "high",
+    "kline_label_low": "low",
+    "kline_label_volume": "volume",
+    "kline_label_Change": "change",
+    "kline_label_change_rate": "change rate",
+
+    "stonks_withdraw_confirm": "Confirmar Retiro",
+    "stonks_withdraw_network": "Red de Retiro",
+    "stonks_withdraw_currency": "Moneda de Retiro",
+    "stonks_withdraw_address": "Dirección de Retiro",
+    "stonks_withdraw_amount": "Cantidad de Retiro",
+
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

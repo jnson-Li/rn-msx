@@ -16,7 +16,7 @@ import {
 } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
-
+import { LinearGradient } from 'expo-linear-gradient'
 const Tab = createMaterialTopTabNavigator()
 const { width } = Dimensions.get('window')
 
@@ -27,7 +27,7 @@ export default function TabView({
     textSize = 'md',
     onChange = () => {},
     initialTab = 0,
-    disabledScroll = false,
+    disabledScroll = true,
 }) {
     return (
         <View
@@ -45,7 +45,7 @@ export default function TabView({
                 lazyPreloadDistance={1} // 预加载距离
                 removeClippedSubviews={Platform.OS === 'android'}
                 screenOptions={{
-                    swipeEnabled: false, // 禁用滑动
+                    swipeEnabled: disabledScroll, // 禁用滑动
                 }}
                 initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined} // 设置默认tab
             >
@@ -99,7 +99,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
         let layouts = {}
         let left = 0
         state.routes.forEach((route) => {
-            const routeWidth = (textWidths[route.name] || 0) + 30
+            const routeWidth = (textWidths[route.name] || 0) + 16
             layouts[route.key] = {
                 left,
                 width: routeWidth,
@@ -219,6 +219,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
         tabBarContainer: {
             backgroundColor: jsTheme[theme].bgColor,
             marginBottom: 10,
+            overflow: 'hidden',
         },
         tabsWrapper: {
             flexDirection: 'row',
@@ -227,7 +228,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
         },
         tabItem: {
             paddingVertical: 12,
-            paddingHorizontal: 15,
+            paddingHorizontal: 8,
         },
         tabContent: {
             alignItems: 'center',
@@ -248,6 +249,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
             height: 2,
             backgroundColor: jsTheme[theme].colorText,
             opacity: isInitialized ? 1 : 0,
+        },
+        rightFade: {
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 40, // 渐变宽度，可按需调整
         },
     })
 
@@ -322,6 +330,16 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
                     />
                 )}
             </ScrollView>
+            <LinearGradient
+                pointerEvents="none"
+                colors={[
+                    `${jsTheme[theme].bgColor}00`, // 背景透明（末尾 00 表示 alpha = 0）
+                    `${jsTheme[theme].bgColor}FF`, // 完全不透明
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.rightFade}
+            />
         </View>
     )
 }

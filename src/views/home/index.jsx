@@ -427,6 +427,7 @@ export default function HomePage() {
                             navigation={navigation}
                             isFocused={isFocused}
                             close={sendModuleClose}
+                            currentAmount={currentAmount}
                         />
                     </View>
                 </ActionsheetContent>

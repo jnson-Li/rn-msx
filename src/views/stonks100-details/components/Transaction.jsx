@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext, useCallback, memo } from 'react'
+import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +29,7 @@ import {
     queryKycStatus,
     queryUsStocksDetail,
 } from '@/api/us-trade.js'
-import crashlytics from '@react-native-firebase/crashlytics'
+import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
@@ -101,6 +101,22 @@ const Transaction = memo(({ detailInfo }) => {
         setSearchListModel(false)
     }, [])
 
+    const handleSwap = useMemo(() => {
+        // return isLoggedIn && priceType !== 0 && notUsTradeTime && !stonksTermsConfirmation
+        if (priceType == 1) {
+            return stonksTermsConfirmation
+        } else {
+            return stonksTermsConfirmation && !notUsTradeTime
+        }
+    }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
+    console.log(
+        '[ handleSwap ] >',
+        handleSwap,
+        isLoggedIn,
+        priceType,
+        notUsTradeTime,
+        stonksTermsConfirmation,
+    )
     const swapTexts = () => {
         topOffset.value = withTiming(isSwapped ? 0 : ExchangeDistance, { duration: 300 })
         bottomOffset.value = withTiming(isSwapped ? 0 : -ExchangeDistance, { duration: 300 })
@@ -658,15 +674,17 @@ const Transaction = memo(({ detailInfo }) => {
                         </View>
                     )}
                     <Button
-                        className="w-full h-14 rounded-full my-4 px-4 bg-[--color-text] items-center justify-center"
+                        className={`w-full h-14 rounded-full my-4 px-4 ${!handleSwap ? 'bg-[--color-text-weak]' : 'bg-[--color-text]'} items-center justify-center`}
                         onPress={() => {
                             handlePlaceOrder()
                         }}
-                        disabled={isLoggedIn && priceType === 0 && notUsTradeTime}
+                        disabled={!handleSwap || buyLoading}
                     >
                         {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
-                        <ButtonText className="text-[--color-text-high] text-lg">
+                        <ButtonText
+                            className={`${handleSwap ? 'text-[--color-text-high]' : 'text-[--color-text-subtle]'} text-lg`}
+                        >
                             {!isSwapped
                                 ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
                                 : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`}

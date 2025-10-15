@@ -181,7 +181,9 @@ const Alert = ({ message, type = 'info', duration = 3000, onClose, showCloseButt
         >
             <View className="flex-row items-center flex-1 gap-2">
                 {iconMap[type]}
-                <Text style={{ color: theme == 'light' ? '#fff' : '#000' }}>{message}</Text>
+                <Text style={{ color: theme == 'light' ? '#fff' : '#000', lineHeight: 22 }}>
+                    {message}
+                </Text>
             </View>
             {showCloseButton && (
                 <TouchableOpacity onPress={hideAlert} style={styles.closeButton}>
@@ -200,7 +202,8 @@ const styles = StyleSheet.create({
     container: {
         position: 'absolute',
         width: 300,
-        padding: 15,
+        height: 50,
+        paddingHorizontal: 15,
         borderRadius: 5,
         flexDirection: 'row',
         alignItems: 'center',

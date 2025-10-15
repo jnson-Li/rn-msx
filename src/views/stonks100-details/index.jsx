@@ -190,7 +190,7 @@ const Stonks100Details = ({ route }) => {
             {
                 title: t('commonall_resultpage_title_details'),
                 component: KLinePage,
-                customProps: { symbol: currentUS?.symbol },
+                customProps: { symbol: currentUS?.symbol, type: 1 },
             },
             {
                 title: t('stonks_my_token'),
@@ -345,7 +345,7 @@ const Stonks100Details = ({ route }) => {
                     )}
                 </VStack>
             </HStack>
-            {isFocused && <TabView tabs={routes} />}
+            {isFocused && <TabView tabs={routes} disabledScroll={false} />}
         </View>
     )
 }

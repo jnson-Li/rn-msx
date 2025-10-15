@@ -43,8 +43,9 @@ export function GluestackUIProvider(props) {
             }
         } else {
             i18n.changeLanguage(language.id)
+            console.log('[ GluestackUIProviderlanguage ] >', language)
         }
-    }, [locale])
+    }, [locale, language.id, isFirstOpenApp])
 
     useEffect(() => {
         if (followTheSystem == 'auto') {

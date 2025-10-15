@@ -17,7 +17,7 @@ service.interceptors.request.use(
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
-            // console.log('[ 有token么 ] >', token)
+            console.log('[ 有token么 ] >', token)
             if (token !== null) {
                 config.headers.Authorization = token
             }

@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
+
 import Icon from '@/components/Icon'
 import { AlertContext } from '@/layout/AlertContext'
 import Separator from '@/components/Separator'
@@ -21,6 +22,13 @@ import { stockWithdraw } from '@/api/us-trade.js'
 import BigNumber from 'bignumber.js'
 import { setMyAcctPosList } from '@/store/slices/homeslices'
 import { Button, ButtonText, ButtonSpinner } from '@/components/ui/button'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
 import SOL from '@/assets/images/chain-logo/SOL.png'
 import ETH from '@/assets/images/chain-logo/ETH.png'
 import BSC from '@/assets/images/chain-logo/BSC.png'
@@ -57,10 +65,10 @@ const chainList = [
         ChainId: '195',
     },
 ]
-export default function SendModule({ isFocused, navigation, close }) {
+export default function SendModule({ isFocused, navigation, close, currentAmount }) {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
-    const { myAcctPosList } = useSelector((state) => state.home)
+    // const { myAcctPosList } = useSelector((state) => state.home)
 
     const { t, i18n } = useTranslation()
 
@@ -78,13 +86,18 @@ export default function SendModule({ isFocused, navigation, close }) {
     const [sendIptValue, setSendIptValue] = useState('') // 输入框发送代币数量的值
     const [networkTransactionFee, setNetworkTransactionFee] = useState(0.5)
     const [buyLoading, setBuyLoading] = useState(false)
+    const [confirmSendModule, setConfirmSendModule] = useState(false)
 
     const [currentSelectInfo, setCurrentSelectInfo] = useState({
         icon: '',
         symbol: '',
         availableAssets: '',
     }) // 当前可使用的资产值·
-    console.log('[ 我的持仓 ] >', myAcctPosList)
+    // console.log('[ 我的持仓 ] >', myAcctPosList)
+
+    const confirmSendModuleClose = () => {
+        setConfirmSendModule(false)
+    }
 
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
@@ -119,8 +132,8 @@ export default function SendModule({ isFocused, navigation, close }) {
     }
 
     useEffect(() => {
-        if (myAcctPosList.length > 0) {
-            const resultArray = myAcctPosList.map((item) => {
+        if (currentAmount?.items && currentAmount?.items?.length > 0) {
+            const resultArray = currentAmount?.items?.map((item) => {
                 if (item.symbol === 'USDT') {
                     return {
                         label: USDT,
@@ -140,7 +153,7 @@ export default function SendModule({ isFocused, navigation, close }) {
         } else {
             getStockMyAcctPos()
         }
-    }, [isFocused])
+    }, [currentAmount])
     const handleSendIptValue = (value) => {
         const reg = /^\d+(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
@@ -173,48 +186,11 @@ export default function SendModule({ isFocused, navigation, close }) {
     const handelSend = async () => {
         try {
             setBuyLoading(true)
-            if (iptValue.trim() == '')
-                return showAlert(t('stonks_please_enter_recipient_address'), { type: 'warning' })
 
-            // 根据选择的链验证地址
-            let isValidAddress = false
-            switch (currentChain.key) {
-                case 'Ethereum':
-                case 'Base':
-                    isValidAddress = isEthAddress(iptValue)
-                    if (!isValidAddress)
-                        showAlert(t('stonks_please_enter_ethereum_address'), { type: 'warning' })
-                    return
-                    break
-                case 'Solana':
-                    isValidAddress = isSolanaAddress(iptValue)
-                    if (!isValidAddress)
-                        showAlert(t('stonks_please_enter_solana_address'), { type: 'warning' })
-
-                    return
-                case 'BNB':
-                    isValidAddress = isBnbAddress(iptValue)
-                    if (!isValidAddress)
-                        showAlert(t('stonks_please_enter_bnb_address'), { type: 'warning' })
-
-                    return
-                default:
-                    break
-            }
-
-            if (!sendIptValue || Number(sendIptValue) <= 0)
-                return showAlert(t('stonks_please_enter_amount_send'), { type: 'warning' })
-
-            if (Number(sendIptValue) > Number(currentSelectInfo.availableAssets))
-                return showAlert(t('stonks_insufficient_balance'), { type: 'warning' })
-
-            if (sendIptValue - networkTransactionFee < 0) {
-                return showAlert(t('stonks_error_insufficient_reserve'), { type: 'warning' })
-            }
             const coin =
-                currentSelectInfo.symbol === 'USDT'
-                    ? currentSelectInfo.symbol
-                    : currentSelectInfo.symbol + '.M'
+                currentCoinList.symbol === 'USDT'
+                    ? currentCoinList.symbol
+                    : currentCoinList.symbol + '.M'
             let params = {
                 chainType: currentChain.ChainId,
                 addressTo: iptValue,
@@ -223,17 +199,57 @@ export default function SendModule({ isFocused, navigation, close }) {
             }
 
             const res = await stockWithdraw({ ...params })
-            if (res.code == 0) {
+            console.log('[ restibi ] >', res)
+            if (res.extra.code == 0) {
                 showAlert(`${t('stonks_withdrawal_successful')}`)
-                setOpenSend(false)
+                setConfirmSendModule(false)
             } else {
-                showAlert(res.msg || '发送失败', { type: 'error' })
+                showAlert(res.extra.msg || '发送失败', { type: 'error' })
             }
         } catch (error) {
             console.error('[ 提币失败 ] >', error)
         } finally {
             setBuyLoading(false)
         }
+    }
+
+    const sendBtn = () => {
+        if (iptValue.trim() == '')
+            return showAlert(t('stonks_please_enter_recipient_address'), { type: 'warning' })
+
+        // 根据选择的链验证地址
+        let isValidAddress = false
+        switch (currentChain.key) {
+            case 'Ethereum':
+            case 'Base':
+                isValidAddress = isEthAddress(iptValue)
+                if (!isValidAddress)
+                    return showAlert(t('stonks_please_enter_ethereum_address'), { type: 'warning' })
+                break
+            case 'Solana':
+                isValidAddress = isSolanaAddress(iptValue)
+                if (!isValidAddress)
+                    return showAlert(t('stonks_please_enter_solana_address'), { type: 'warning' })
+                break
+            case 'BNB':
+                isValidAddress = isBnbAddress(iptValue)
+                if (!isValidAddress)
+                    return showAlert(t('stonks_please_enter_bnb_address'), { type: 'warning' })
+
+            default:
+                break
+        }
+        // console.log('[ 111111 ] >', sendIptValue, currentSelectInfo)
+        if (!sendIptValue || Number(sendIptValue) <= 0)
+            return showAlert(t('stonks_please_enter_amount_send'), { type: 'warning' })
+
+        if (Number(sendIptValue) > Number(currentCoinList.balance))
+            return showAlert(t('stonks_insufficient_balance'), { type: 'warning' })
+
+        if (sendIptValue - networkTransactionFee < 0) {
+            return showAlert(t('stonks_error_insufficient_reserve'), { type: 'warning' })
+        }
+        setConfirmSendModule(true)
     }
 
     return (
@@ -403,7 +419,7 @@ export default function SendModule({ isFocused, navigation, close }) {
                         onSelect={(opction) => {
                             setCurrentCoinList(opction)
                             handleSelectTokenInfo(opction)
-                            // console.log('选中:', opction)
+                            console.log('选中:', opction)
                         }}
                     />
 
@@ -458,7 +474,7 @@ export default function SendModule({ isFocused, navigation, close }) {
                             </Text>
                         </HStack>
                         <HStack className="items-center justify-between mt-4">
-                            <Text className="flex-row gap-[5px]">
+                            <Text className="text-[--color-text] ">
                                 {t('commonall_column_tab_network_fee')}
                             </Text>
                             <Text className="text-[--color-text]">
@@ -473,16 +489,87 @@ export default function SendModule({ isFocused, navigation, close }) {
                 <Button
                     className="w-full h-14 rounded-full mt-10 px-4 bg-[--color-text] items-center justify-center"
                     onPress={() => {
-                        handelSend()
+                        sendBtn()
                     }}
-                    disabled={buyLoading}
+                    // disabled={buyLoading}
                 >
-                    {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
+                    {/* {buyLoading && <ButtonSpinner color={'#d9d9d9'} />} */}
 
                     <ButtonText className="text-[--color-text-high] text-lg">
                         {t('commonall_button_text_send')}
                     </ButtonText>
                 </Button>
+                <Actionsheet
+                    isOpen={confirmSendModule}
+                    snapPoints={[50]}
+                    onClose={confirmSendModuleClose}
+                >
+                    <ActionsheetBackdrop className="bg-[#444]" />
+                    <ActionsheetContent className="bg-[--bg-color] border-0">
+                        <ActionsheetDragIndicatorWrapper>
+                            <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                        </ActionsheetDragIndicatorWrapper>
+                        <View className="flex-1">
+                            <HStack className="items-center justify-between w-full">
+                                <Text className="text-[--color-text] text-[20px] font-[500]">
+                                    {t('stonks_withdraw_confirm')}
+                                </Text>
+
+                                <TouchableOpacity onPress={() => confirmSendModuleClose()}>
+                                    <Icon
+                                        size={20}
+                                        className=" text-[--color-text]"
+                                        icon="&#xe63e;"
+                                    />
+                                </TouchableOpacity>
+                            </HStack>
+                            <Separator />
+                            <VStack>
+                                <HStack className="items-center justify-between w-full mt-6">
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('stonks_withdraw_network')}
+                                    </Text>
+                                    <Text className="text-[--color-text]">{currentChain.key}</Text>
+                                </HStack>
+                                <HStack className="items-center justify-between w-full mt-4">
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('stonks_withdraw_currency')}
+                                    </Text>
+                                    <Text className="text-[--color-text]">
+                                        {currentCoinList.key}
+                                    </Text>
+                                </HStack>
+                                <HStack className="items-center justify-between w-full mt-4">
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('stonks_withdraw_address')}
+                                    </Text>
+                                    <Text className="text-[--color-text] w-3/5 text-right ">
+                                        {iptValue}
+                                    </Text>
+                                </HStack>
+                                <HStack className="items-center justify-between w-full mt-4">
+                                    <Text className="text-[--color-text-subtle]">
+                                        {t('stonks_withdraw_amount')}
+                                    </Text>
+                                    <Text className="text-[--color-text]">{sendIptValue}</Text>
+                                </HStack>
+                            </VStack>
+                        </View>
+                        <Button
+                            className="w-full h-14 rounded-full mt-10 mb-10 px-4 bg-[--color-text] items-center justify-center"
+                            onPress={() => {
+                                handelSend()
+                            }}
+                            disabled={buyLoading}
+                        >
+                            {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                            <ButtonText className="text-[--color-text-high] text-lg">
+                                {t('commonall_filter_btn_apply')}
+                            </ButtonText>
+                        </Button>
+                    </ActionsheetContent>
+                </Actionsheet>
             </View>
         </DismissKeyboard>
     )

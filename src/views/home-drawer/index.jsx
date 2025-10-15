@@ -22,7 +22,7 @@ const HomeDrawer = () => {
     const { t, i18n } = useTranslation()
 
     // const [languageModal, setLanguageModal] = useState(false)
-
+    console.log('[ HomeDrawerlanguage ] >', language)
     // const connectWellet = async () => {
     //     const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
     //         message

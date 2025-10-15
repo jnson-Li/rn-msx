@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { IPeriod } from '../config'
 import { useSelector, useDispatch } from 'react-redux'
 import { setPeriod } from '@/store/slices/userslices'
+import { setResolution } from '@/store/slices/contractslices'
+
 interface ItemT {
     title: string
     period: IPeriod
@@ -21,6 +23,7 @@ export function KLinePeriod(props: Props) {
     const onPress = (item: ItemT) => {
         if (period === item.period) return
         dispatch(setPeriod(item.period))
+        dispatch(setResolution(item.period))
     }
 
     const periodList: ItemT[] = [

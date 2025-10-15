@@ -28,7 +28,7 @@ export interface KLineItem {
     vol: Number
     time?: Number
 }
-export function KLinePage({ symbol }) {
+export function KLinePage({ symbol, type }) {
     const { t } = useTranslation()
     const [loading, setLoading] = useState(false)
     // const [period, setPeriod] = useState<IPeriod>('15m')
@@ -75,7 +75,7 @@ export function KLinePage({ symbol }) {
             const res = await getKLineData({
                 symbol: symbol,
                 kType: period,
-                sType: 1,
+                sType: type,
                 pageIndex: 1,
                 pageSize: 600,
             })
@@ -84,7 +84,7 @@ export function KLinePage({ symbol }) {
                 return
             }
             const newData = klineDataFormatter(res)
-            console.log('[ newData[0] ] >', newData[0])
+            // console.log('[ newData[0] ] >', newData[0])
             lastId.current = newData[0]?.id
             kLineRef.current?.resetData(newData, true, true)
         } catch (err) {
@@ -134,7 +134,8 @@ export function KLinePage({ symbol }) {
         }
     }
 
-    console.log('[ goodsRWA ] >', goodsRWA)
+    // console.log('[ goodsRWA ] >', goodsRWA)
+    // console.log('[ symbol ] >', symbol)
     const goodsWebSocket = () => {
         if (!goodsRWA || !goodsRWA.close) return
         const newgoodsRWA = {
@@ -212,7 +213,16 @@ export function KLinePage({ symbol }) {
         console.log('onSlidRight')
     }
 
-    const labels = ['时间', '开', '高', '低', '收', '涨跌额', '涨跌幅', '成交量']
+    const labels = [
+        t('commonall_text_title_time'),
+        t('kline_label_open'),
+        t('kline_label_high'),
+        t('kline_label_low'),
+        t('kline_label_close'),
+        t('kline_label_Change'),
+        t('kline_label_change_rate'),
+        t('kline_label_volume'),
+    ]
 
     return (
         <View style={styles.page}>
@@ -234,9 +244,9 @@ export function KLinePage({ symbol }) {
                     backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#111b26'}
                     backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#111b26'}
                     gridLineColor="#d9d9d9"
-                    // priceLabelRightTextColor="#66CDAA"
-                    // priceLabelRightBackgroundColor="#FF0000"
-                    // priceLabelInLineBoxBorderColor="#FFFFFF"
+                    priceLabelRightTextColor={theme == 'light' ? '#ffffff' : '#000000'}
+                    priceLabelRightBackgroundColor={theme == 'light' ? '#000000' : '#ffffff'}
+                    showRightDotPriceLine={true}
                     // priceLabelInLineBoxBackgroundColor="#000000"
                     // priceLabelInLineBoxPadding={8}
                     // priceLabelInLineBoxMarginRight={100}
@@ -245,8 +255,8 @@ export function KLinePage({ symbol }) {
                     // timeLineFillBottomColor="#1677ff"
                     // timeLineFillTopColor="#eb2f96"
                     // timeLineColor="#722ed1"
-                    // increaseColor="#eb2f96"
-                    // decreaseColor='#722ed1'
+                    increaseColor="#26AD75"
+                    decreaseColor="#F0616D"
                     gridColumns={3}
                     // gridRows={3}
                     // volFormatter="%.02f"
@@ -255,7 +265,7 @@ export function KLinePage({ symbol }) {
                 />
                 {loading ? (
                     <View style={styles.loading}>
-                        <ActivityIndicator color={'#fff'} />
+                        <ActivityIndicator color={'grey'} />
                     </View>
                 ) : null}
             </View>
