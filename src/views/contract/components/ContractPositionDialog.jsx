@@ -169,10 +169,10 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             })
     }
 
-    useEffect(() => {
-        setlimitClosePosition(limitClosePosition)
-        setmarketClosePosition(marketClosePosition)
-    }, [limitClosePosition, marketClosePosition])
+    // useEffect(() => {
+    //     setlimitClosePosition(limitClosePosition)
+    //     setmarketClosePosition(marketClosePosition)
+    // }, [limitClosePosition, marketClosePosition])
 
     useImperativeHandle(ref, () => ({
         open: (data) => {

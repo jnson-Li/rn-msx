@@ -385,5 +385,9 @@
     "stonks_withdraw_amount": "提现金额",
     "stonks_filled": "已成交",
 
+    "stonks_higher_current_market_price": "设置做多止盈价格时，止盈价格必须高于当前市价",
+    "stonks_lower_current_market_price": "设置做空止盈价格时，止盈价格必须低于当前市价",
+    "stonks_stoploss_long_position": "设置做多止损价格时，止损价格必须低于当前市价",
+    "stonks_stoploss_short_position": "设置做空止损价格时，止损价格必须高于当前市价",
     "bind_the_identity_verification_app_tip2": "扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。"
 }

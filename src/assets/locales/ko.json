@@ -384,5 +384,9 @@
     "stonks_withdraw_amount": "출금 금액",
     "stonks_filled": "체결됨",
 
+    "stonks_higher_current_market_price": "롱 포지션의 이익 실현 가격을 설정할 때, 이익 실현 가격은 현재 시장 가격보다 높아야 합니다.",
+    "stonks_lower_current_market_price": "숏 포지션의 이익 실현 가격을 설정할 때, 이익 실현 가격은 현재 시장 가격보다 낮아야 합니다.",
+    "stonks_stoploss_long_position": "롱 포지션의 손절 가격을 설정할 때, 손절 가격은 현재 시장 가격보다 낮아야 합니다.",
+    "stonks_stoploss_short_position": "숏 포지션의 손절 가격을 설정할 때, 손절 가격은 현재 시장 가격보다 높아야 합니다.",
     "bind_the_identity_verification_app_tip2": "다음 qr 코드를 스캔하거나 키를 입력한 후 바인딩 설정을 다시 시작합니다."
 }

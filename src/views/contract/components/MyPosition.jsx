@@ -156,8 +156,8 @@ const PositionListItem = React.memo(
                             handleShare({
                                 ...item,
                                 avgPrice: formatPrice(markPriceValue.value, 2),
-                                pnl: pnlValue.value,
-                                rateReturn: rateValue.value,
+                                pnl: formatPrice(pnlValue.value, 2),
+                                rateReturn: formatPrice(rateValue.value, 2),
                             })
                         }
                     >

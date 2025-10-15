@@ -142,19 +142,19 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             // 止盈价格验证
             if (isLong && numPrice <= openPrice) {
                 isValid = false
-                message = '设置做多止盈价格时，止盈价格必须高于开仓价格'
+                message = t('stonks_higher_current_market_price')
             } else if (!isLong && numPrice >= openPrice) {
                 isValid = false
-                message = '设置做空止盈价格时，止盈价格必须低于开仓价格'
+                message = t('stonks_lower_current_market_price')
             }
         } else {
             // 止损价格验证
             if (isLong && numPrice >= openPrice) {
                 isValid = false
-                message = '设置做多止损价格时，止损价格必须低于开仓价格'
+                message = t('stonks_stoploss_long_position')
             } else if (!isLong && numPrice <= openPrice) {
                 isValid = false
-                message = '设置做空止损价格时，止损价格必须高于开仓价格'
+                message = t('stonks_stoploss_short_position')
             }
         }
 
