@@ -71,7 +71,7 @@ const VerificationCodeInput = ({ getCodeValue }) => {
         return code.map((digit, index) => (
             <View key={index} style={styles.inputContainer}>
                 <TextInput
-                    className="bg-[--color-background-primary100]"
+                    className="bg-[--color-background-primary100] text-[--color-text]"
                     ref={(ref) => (inputs.current[index] = ref)}
                     style={styles.input}
                     value={digit}
@@ -121,9 +121,7 @@ const styles = StyleSheet.create({
         height: 45,
         borderRadius: 10,
         textAlign: 'center',
-        fontSize: 22,
-        fontWeight: 'bold',
-        color: '#333',
+        fontSize: 18,
     },
     cursor: {
         width: 2,
