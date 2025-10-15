@@ -383,6 +383,7 @@
     "stonks_withdraw_currency": "提现币种",
     "stonks_withdraw_address": "提现地址",
     "stonks_withdraw_amount": "提现金额",
+    "stonks_filled": "已成交",
 
     "bind_the_identity_verification_app_tip2": "扫描以下二维码或输入密钥完成绑定设置，之后返回此处继续操作。"
 }

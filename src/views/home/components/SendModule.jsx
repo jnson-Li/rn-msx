@@ -192,7 +192,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                     ? currentCoinList.symbol
                     : currentCoinList.symbol + '.M'
             let params = {
-                chainType: currentChain.ChainId,
+                chainType: Number(currentChain.ChainId),
                 addressTo: iptValue,
                 amount: Number(sendIptValue),
                 coin: coin,
@@ -205,6 +205,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                 setConfirmSendModule(false)
             } else {
                 showAlert(res.extra.msg || '发送失败', { type: 'error' })
+                console.error('[ 提币失败 ] >', res.extra.raw)
             }
         } catch (error) {
             console.error('[ 提币失败 ] >', error)

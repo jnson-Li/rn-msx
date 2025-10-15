@@ -374,6 +374,7 @@
     "stonks_withdraw_currency": "Валюта вывода",
     "stonks_withdraw_address": "Адрес вывода",
     "stonks_withdraw_amount": "Сумма вывода",
+    "stonks_filled": "Исполнено",
 
     "bind_the_identity_verification_app_tip2": " сканируйте следующие два пространственного кода или введите ключ, чтобы завершить установку связывания и вернуться сюда для продолжения работы "
 }

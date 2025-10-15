@@ -37,7 +37,7 @@ const FavoriteList = ({ categoryPosition }) => {
     const [stonkFavoriteList, setStonkFavoriteList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const tagsRef = useRef('ALL')
     const items = useMemo(
         () => [
@@ -286,11 +286,12 @@ const FavoriteList = ({ categoryPosition }) => {
                                 />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol + '.D'}
+                                        {(i18n.language == 'zh' ? item.name_zh : item.name) +
+                                            ' - MSX'}
                                     </Text>
                                     <View className="flex flex-row items-center">
                                         <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {item.name + ' - DINARI'}
+                                            {item.symbol + '.M'}
                                         </Text>
                                     </View>
                                 </View>

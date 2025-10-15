@@ -237,7 +237,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
             fontSize: fontSizeMap[textSize], // 稍小的字体减少渲染压力
             color: jsTheme[theme].colorTextSubtle,
             fontWeight: '600',
-            lineHeight: 20,
+            // lineHeight: 24,
+            textAlignVertical: 'bottom',
         },
         activeTabLabel: {
             color: jsTheme[theme].colorText,

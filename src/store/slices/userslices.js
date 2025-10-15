@@ -60,12 +60,6 @@ const userSlice = createSlice({
             state.userInfo = {}
             state.token = ''
             state.isLoggedIn = false
-            state.theme = 'light'
-            state.language = {
-                id: 'en',
-                title: 'English',
-            }
-            state.followTheSystem = 'auto'
         },
     },
 })

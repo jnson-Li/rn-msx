@@ -382,6 +382,7 @@
     "stonks_withdraw_currency": "Moneda de Retiro",
     "stonks_withdraw_address": "Dirección de Retiro",
     "stonks_withdraw_amount": "Cantidad de Retiro",
+    "stonks_filled": "Filled",
 
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

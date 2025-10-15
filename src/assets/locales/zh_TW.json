@@ -381,6 +381,7 @@
     "stonks_withdraw_currency": "提現幣種",
     "stonks_withdraw_address": "提現地址",
     "stonks_withdraw_amount": "提現金額",
+    "stonks_filled": "已成交",
 
     "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。"
 }

@@ -187,7 +187,7 @@ export default function HomePage() {
                     {!showBalance ? (
                         <HStack className="items-center ">
                             <Text
-                                className={`leading-5 ${
+                                className={`${
                                     Number(currentAmount?.pnlTotal) < 0
                                         ? 'text-[--color-text-down]'
                                         : Number(currentAmount?.pnlTotal) > 0

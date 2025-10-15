@@ -382,6 +382,7 @@
     "stonks_withdraw_currency": "출금 화폐",
     "stonks_withdraw_address": "출금 주소",
     "stonks_withdraw_amount": "출금 금액",
+    "stonks_filled": "체결됨",
 
     "bind_the_identity_verification_app_tip2": "다음 qr 코드를 스캔하거나 키를 입력한 후 바인딩 설정을 다시 시작합니다."
 }

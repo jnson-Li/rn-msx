@@ -268,7 +268,7 @@ const Stonks100Details = ({ route }) => {
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color]">
             <HStack className="items-center justify-between w-full h-20 px-4">
-                <HStack className="items-center justify-between w-7/12 gap-1">
+                <HStack className="items-center w-7/12 gap-1">
                     <TouchableOpacity
                         onPress={() => handleFollow()}
                         className="flex-row items-center justify-center rounded-[4] p-1 border border-[--color-text-subtle-weak] border-solid"
@@ -346,76 +346,6 @@ const Stonks100Details = ({ route }) => {
                 </VStack>
             </HStack>
             {isFocused && <TabView tabs={routes} disabledScroll={false} />}
-        </View>
-    )
-}
-
-const StonksKLineDetails = ({ symbol }) => {
-    const isFocused = useIsFocused()
-    const [latestTradeInfo, setLatestTradeInfo] = useState({})
-    const { theme } = useSelector((state) => state.user)
-
-    const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
-        onMessage: (message) => {
-            // console.log('Received:', message)
-            setLatestTradeInfo(message)
-        },
-        onError: (error) => {
-            console.error('WebSocket error:', error)
-        },
-        autoReconnect: true,
-        reconnectInterval: 10000,
-    })
-    const handleSendSubscribe = () => {
-        if (isConnected && symbol) {
-            console.log('[ K线开始订阅 ] >', 'subscribe', symbol)
-            send({
-                action: 'subscribe',
-                symbol: `${
-                    (symbol || '').includes('.HK') ? 2 : (symbol || '').includes('USDT') ? 3 : 1
-                }_${symbol}_15m`,
-                marklist: [],
-            })
-        }
-    }
-    const handleSendUnsubscribe = () => {
-        if (isConnected && symbol) {
-            console.log('[ K线取消订阅 ] >', 'unsubscribe', symbol)
-            send({
-                action: 'unsubscribe',
-                symbol: `${
-                    (symbol || '').includes('.HK') ? 2 : (symbol || '').includes('USDT') ? 3 : 1
-                }_${symbol}_15m`,
-            })
-        }
-    }
-
-    useEffect(() => {
-        if (!isConnected) {
-            resetReconnectAttempts()
-            connect()
-        }
-        let isMounted = true
-
-        if (isMounted && isFocused) {
-            handleSendSubscribe()
-        }
-
-        return () => {
-            isMounted = false
-            handleSendUnsubscribe()
-        }
-    }, [symbol, isConnected, isFocused])
-
-    return (
-        <View style={{ width: width, height: '100%' }}>
-            <TradingView
-                symbol={{ symbol: symbol }}
-                theme={theme}
-                wsData={latestTradeInfo}
-                style={{ flex: 1 }}
-                isRWA={true}
-            />
         </View>
     )
 }

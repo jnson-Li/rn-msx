@@ -35,7 +35,7 @@ const Stonks100List = ({ categoryPosition }) => {
     const [stonkList, setStonkList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const items = useMemo(
         () => [
             {
@@ -132,7 +132,7 @@ const Stonks100List = ({ categoryPosition }) => {
         }
     }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, stonkList.length])
 
-    console.log('[ RWA列表------1111 ] >', hasMore, timerAccectRef.current, stonkList.length)
+    // console.log('[ RWA列表------1111 ] >', hasMore, timerAccectRef.current, stonkList.length)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
@@ -146,7 +146,7 @@ const Stonks100List = ({ categoryPosition }) => {
             })
                 .then((res) => {
                     // if (!isMountedRef.current) return
-                    console.log('[ res.data.totalRWA ] >', res.data.total)
+                    console.log('[ res.data.totalRWA ] >', res.data.data[0])
                     if (res.data.data.length && res.data.data.length > 0) {
                         setStonkList(res.data.data)
                         // pageRef.current = res.data.data.length
@@ -271,11 +271,12 @@ const Stonks100List = ({ categoryPosition }) => {
                                 />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
-                                        {item.symbol + '.D'}
+                                        {(i18n.language == 'zh' ? item.name_zh : item.name) +
+                                            ' - MSX'}
                                     </Text>
                                     <View className="flex flex-row items-center">
                                         <Text className="text-[--color-text-subtle] text-[12px]">
-                                            {item.name + ' - DINARI'}
+                                            {item.symbol + '.M'}
                                         </Text>
                                     </View>
                                 </View>

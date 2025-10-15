@@ -374,6 +374,7 @@
     "stonks_withdraw_currency": "出金通貨",
     "stonks_withdraw_address": "出金アドレス",
     "stonks_withdraw_amount": "出金金額",
+    "stonks_filled": "やくじょうずみ",
 
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }
