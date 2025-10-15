@@ -107,16 +107,17 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     //   useEffect(() => {
     //     handleDataEmpty(isEmpty(moneyRate))
     //   }, [moneyRate, handleDataEmpty])
-
-    const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
+    console.log('[ moneyRate ] >', moneyRate)
+    // const keyExtractor = (item, index) => `key-${index}`
 
     if (moneyRate.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
         <>
-            {moneyRate.map((item) => (
-                <MoneyRateItem key={keyExtractor(item)} item={item} t={t} />
-            ))}
+            {moneyRate.length > 0 &&
+                moneyRate.map((item, index) => (
+                    <MoneyRateItem key={String(item.settleTime)} item={item} t={t} />
+                ))}
         </>
     )
 }

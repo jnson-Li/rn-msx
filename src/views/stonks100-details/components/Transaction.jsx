@@ -109,14 +109,14 @@ const Transaction = memo(({ detailInfo }) => {
             return stonksTermsConfirmation && !notUsTradeTime
         }
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
-    console.log(
-        '[ handleSwap ] >',
-        handleSwap,
-        isLoggedIn,
-        priceType,
-        notUsTradeTime,
-        stonksTermsConfirmation,
-    )
+    // console.log(
+    //     '[ handleSwap ] >',
+    //     handleSwap,
+    //     isLoggedIn,
+    //     priceType,
+    //     notUsTradeTime,
+    //     stonksTermsConfirmation,
+    // )
     const swapTexts = () => {
         topOffset.value = withTiming(isSwapped ? 0 : ExchangeDistance, { duration: 300 })
         bottomOffset.value = withTiming(isSwapped ? 0 : -ExchangeDistance, { duration: 300 })
@@ -661,7 +661,7 @@ const Transaction = memo(({ detailInfo }) => {
                     {notUsTradeTime && (
                         <View className="flex-row items-center gap-[8px] py-[8px] px-[12px] bg-[--background-color-bg-tip] rounded-[8px] mt-[16px]">
                             <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
-                            <View className="text-[--color-text-weak]">
+                            <View className="w-4/5 flex flex-col gap-[4px]">
                                 <Text className="font-[500] text-[--color-text]">{`${t('stonks_outside_trading_hours')}`}</Text>
                                 <View className="font-[500] flex-row flex-wrap items-center w-[90%]">
                                     <Text className="mr-[8px] text-[--color-text]">

@@ -31,8 +31,9 @@ const Stonks100List = ({ categoryPosition }) => {
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
+    const { stonkList } = useSelector((state) => state.home)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const [stonkList, setStonkList] = useState([])
+    // const [stonkList, setStonkList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
@@ -148,10 +149,10 @@ const Stonks100List = ({ categoryPosition }) => {
                     // if (!isMountedRef.current) return
                     console.log('[ res.data.totalRWA ] >', res.data.data[0])
                     if (res.data.data.length && res.data.data.length > 0) {
-                        setStonkList(res.data.data)
+                        dispatch(setStonk100ListStore(res.data.data))
                         // pageRef.current = res.data.data.length
                     } else {
-                        setStonkList([])
+                        dispatch(setStonk100ListStore([]))
                         // pageRef.current = 0
                     }
 
@@ -167,7 +168,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     setHasMore(false)
                 })
         },
-        [tagsRef.current, styleStatusBarRef.current, setStonkList, refreshing, hasMore],
+        [tagsRef.current, styleStatusBarRef.current, refreshing, hasMore],
     )
 
     const refreshData = () => {

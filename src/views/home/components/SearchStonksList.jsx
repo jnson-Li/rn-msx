@@ -9,7 +9,7 @@ import {
     Dimensions,
 } from 'react-native'
 import { Image } from 'expo-image'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { HStack, VStack, Spinner } from '@/components/ui'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -22,7 +22,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 import { queryUsStocksList } from '@/api/us-trade'
-import { debounce, throttle, uniqBy } from 'lodash-es'
+import { debounce } from 'lodash-es'
 
 const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
@@ -32,15 +32,16 @@ const SearchStonksList = ({ navigation, close }) => {
     const [data, setData] = useState(stonkList)
     const theme = useSelector((state) => state.user.theme)
     const [isFocus, setIsFocus] = useState(false)
+    const isFirstRun = useRef(true)
     const debouncedSearch = useMemo(
         () =>
             debounce((text) => {
                 console.log('实际搜索:', searchText)
                 setRefreshing(true)
 
-                fetchResults(false)
+                fetchResults()
             }, 1000),
-        [searchText], // 空依赖确保只创建一次
+        [searchText],
     )
 
     // const loadMoreThrottled = useMemo(
@@ -58,10 +59,9 @@ const SearchStonksList = ({ navigation, close }) => {
     // )
 
     const fetchResults = (isMore) => {
-        console.log('[ 更多 ] >', isMore)
         queryUsStocksList({
             page: 1,
-            pageSize: 200,
+            pageSize: 260,
             search: searchText || '',
         })
             .then((res) => {
@@ -83,7 +83,17 @@ const SearchStonksList = ({ navigation, close }) => {
     }
 
     useEffect(() => {
-        // fetchResults()
+        if (stonkList && stonkList.length > 0) {
+            setData(stonkList)
+        } else {
+            fetchResults()
+        }
+    }, [])
+    useEffect(() => {
+        if (isFirstRun.current) {
+            isFirstRun.current = false
+            return
+        }
         debouncedSearch()
         return () => {
             debouncedSearch.cancel()
@@ -141,11 +151,11 @@ const SearchStonksList = ({ navigation, close }) => {
                             />
                             <View className="flex-col gap-2 ">
                                 <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {item.symbol + '.D'}
+                                    {(i18n.language == 'zh' ? item.name_zh : item.name) + ' - MSX'}
                                 </Text>
                                 <View className="flex flex-row items-center">
                                     <Text className="text-[--color-text-subtle] text-[12px]">
-                                        {item.name + ' - DINARI'}
+                                        {item.symbol + '.M'}
                                     </Text>
                                 </View>
                             </View>

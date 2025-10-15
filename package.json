@@ -4,6 +4,7 @@
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
+        "postinstall": "patch-package",
         "dev": "expo start",
         "start": "expo start",
         "android": "expo run:android",
@@ -115,6 +116,7 @@
         "lodash-es": "^4.17.21",
         "nativewind": "^4.1.23",
         "normalize-css-color": "^1.0.2",
+        "patch-package": "^8.0.1",
         "react": "19.0.0",
         "react-dom": "19.0.0",
         "react-i18next": "^15.5.2",
