@@ -142,7 +142,10 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
-                        {t('trade_charts_subtitle_riskreward_crossposition')}3x
+                        {contract.contractUserConfig?.marginMode === 1
+                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                            : t('trade_charts_subtitle_riskreward_isoposition')}
+                        {leverage + 'X'}
                     </Text>
                 </View>
                 <View className="flex-col gap-[8px]">

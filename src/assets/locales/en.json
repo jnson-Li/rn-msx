@@ -369,5 +369,9 @@
     "kline_period_1year": "1 year",
     "kline_type_candle": "k-line chart",
     "kline_type_line": "time series chart",
+    "stonks_higher_current_market_price": "When setting a take profit price for a long position, the take profit price must be higher than the current market price",
+    "stonks_lower_current_market_price": "When setting a take profit price for a short position, the take profit price must be lower than the current market price",
+    "stonks_stoploss_long_position": "When setting a stop loss price for a long position, the stop loss price must be lower than the current market price",
+    "stonks_stoploss_short_position": "When setting a stop loss price for a short position, the stop loss price must be higher than the current market price",
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
 }

@@ -349,6 +349,9 @@
     "ok_component_okline_onchart_tooltip_order_quantity": "注文数量",
     "swaptrade_home_txs_time": "約定時",
     "swaptrade_list_colored_canceled": "キャンセル済み",
-
+    "stonks_higher_current_market_price": "ロングポジションの利益確定価格を設定する場合、利益確定価格は現在の市場価格よりも高くなければなりません。",
+    "stonks_lower_current_market_price": "ショートポジションの利益確定価格を設定する場合、利益確定価格は現在の市場価格よりも低くなければなりません。",
+    "stonks_stoploss_long_position": "ロングポジションの損切り価格を設定する場合、損切り価格は現在の市場価格よりも低くなければなりません。",
+    "stonks_stoploss_short_position": "ショートポジションの損切り価格を設定する場合、損切り価格は現在の市場価格よりも高くなければなりません。",
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。"
 }
