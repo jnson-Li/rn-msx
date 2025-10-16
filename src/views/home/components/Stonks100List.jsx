@@ -11,7 +11,7 @@ import {
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
-import { HStack, VStack, Spinner } from '@/components/ui'
+import { HStack, VStack, Text as GUIText } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
@@ -181,7 +181,15 @@ const Stonks100List = ({ categoryPosition }) => {
                 <DropdownSelector
                     renderTrigger={() => (
                         <View className="flex-row items-center justify-center px-2 gap-1 min-w-20 h-8 rounded-3xl bg-[--color-background-primary100]">
-                            <Text className="text-[--color-text-weak] text-[12px]">
+                            <Text
+                                className="text-[--color-text-weak]"
+                                style={{
+                                    textAlign: 'center',
+                                    includeFontPadding: false,
+                                    height: 20,
+                                    fontSize: 12,
+                                }}
+                            >
                                 {tagsLabel.label}
                             </Text>
                             <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
@@ -212,7 +220,15 @@ const Stonks100List = ({ categoryPosition }) => {
                     }}
                 >
                     <HStack className="items-center gap-1">
-                        <Text className="text-[--color-text-weak] text-[14px]">
+                        <Text
+                            className="text-[--color-text-weak]"
+                            style={{
+                                textAlign: 'center',
+                                includeFontPadding: false,
+                                height: 22,
+                                fontSize: 14,
+                            }}
+                        >
                             {t('swaptrade_market_price_24hchange')}
                         </Text>
                         <SortIcon themeType={styleStatusBar} />
@@ -223,7 +239,10 @@ const Stonks100List = ({ categoryPosition }) => {
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
-                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                        <SkeletonLoading
+                            background={theme === 'light' ? '#d9d9d9' : '#555555'}
+                            highlight={theme === 'light' ? '#ffffff' : '#666666'}
+                        >
                             <View className="flex flex-row items-center justify-between py-4">
                                 <View className="flex-row items-center justify-between flex-1">
                                     <View className="flex flex-row items-center justify-between">

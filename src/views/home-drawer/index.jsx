@@ -112,7 +112,17 @@ const HomeDrawer = () => {
                             {t('commonall_title_tab_language')}
                         </Text>
                         <HStack className="items-center gap-2">
-                            <Text className="text-[--color-text-subtle]">{language?.title}</Text>
+                            <Text
+                                className="text-[--color-text-subtle]"
+                                style={{
+                                    textAlign: 'center',
+                                    includeFontPadding: false,
+                                    height: 22,
+                                    fontSize: 14,
+                                }}
+                            >
+                                {language?.title}
+                            </Text>
                             <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                         </HStack>
                     </TouchableOpacity>

@@ -388,5 +388,6 @@
     "stonks_withdraw_amount": "Cantidad de Retiro",
     "stonks_filled": "Filled",
 
-    "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation."
+    "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",
+    "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered."
 }

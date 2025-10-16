@@ -291,12 +291,15 @@ export default function ReceiveCommon({ navigation, close }) {
                     </View>
                 </View>
             </HStack>
-            <HStack className="justify-between items-start mt-4 text-[12px]">
+            <HStack className="justify-between items-start mt-4 mb-4 text-[12px]">
                 <Text className="text-[--color-text-weak]">{`${t(
                     'stonks_minimum_receiving_amount',
                 )}`}</Text>
-                <Text className="font-[500]">0.01 USDT</Text>
+                <Text className="font-[500] text-[--color-text]">0.01 USDT</Text>
             </HStack>
+            <Text className="text-[14px] text-[--color-text-subtle]">
+                *{t('stonks_deposit_network_token_warning')}
+            </Text>
         </View>
     )
 }

@@ -263,11 +263,11 @@ export function KLinePage({ symbol, type }) {
                     // valueFormatter="%.04f"
                     // mainValueFormatter="%.03f"
                 />
-                {loading ? (
+                {/* {loading ? (
                     <View style={styles.loading}>
                         <ActivityIndicator color={'grey'} />
                     </View>
-                ) : null}
+                ) : null} */}
             </View>
             <KLinePeriod period={period} loading={loading} />
         </View>

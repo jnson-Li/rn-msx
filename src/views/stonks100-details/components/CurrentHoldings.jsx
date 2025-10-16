@@ -1,10 +1,9 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
 import { useState, useCallback, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { AlertContext } from '@/layout/AlertContext'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
@@ -16,27 +15,27 @@ import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import useSortType from '@/hooks/useSortType'
 import SortIcon from '@/assets/icon/SortIcon'
 import Icon from '@/components/Icon'
-import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetItem,
-    ActionsheetItemText,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
-import ShareModal from './ShareModal'
+// import {
+//     Actionsheet,
+//     ActionsheetContent,
+//     ActionsheetItem,
+//     ActionsheetItemText,
+//     ActionsheetDragIndicator,
+//     ActionsheetDragIndicatorWrapper,
+//     ActionsheetBackdrop,
+// } from '@/components/ui/actionsheet'
+// import ShareModal from './ShareModal'
 
 const CurrentHoldings = ({ route }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const [shareModuleShow, setShareModuleShow] = useState(false)
+    // const [shareModuleShow, setShareModuleShow] = useState(false)
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
     const [shareInfo, setShareInfo] = useState({})
 
-    const { stonkTransactionChanges, myAcctPosList } = useSelector((state) => state.home)
+    const { myAcctPosList } = useSelector((state) => state.home)
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
     // const shareModuleClose = useCallback(() => {
     //     setShareModuleShow(false)
@@ -49,15 +48,8 @@ const CurrentHoldings = ({ route }) => {
             symbol: '',
             userId: 1,
         })
-        // console.log('[ 我的持仓首页 ] >', res.data)
+        console.log('[ 我的持仓详情 ] >', res.data)
         if (res.extra.code == 0) {
-            dispatch(
-                setCurrentAmount({
-                    nowAmtTotal: res.data.nowAmtTotal,
-                    pnlRate: res.data.pnlRate,
-                    pnlTotal: res.data.pnlTotal,
-                }),
-            )
             if (res.data.items == null) {
                 dispatch(setMyAcctPosList([]))
             } else {
@@ -65,6 +57,16 @@ const CurrentHoldings = ({ route }) => {
             }
         }
     }
+
+    useEffect(() => {
+        if (myAcctPosList.length == 0) {
+            getStockMyAcctPos()
+        }
+        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
+            getStockMyAcctPos()
+        })
+        return () => sub.remove()
+    }, [])
 
     return (
         <View className="flex-1 px-4">

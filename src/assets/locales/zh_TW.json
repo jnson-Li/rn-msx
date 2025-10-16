@@ -387,5 +387,6 @@
     "stonks_lower_current_market_price": "設置做空止盈價格時，止盈價格必須低於當前市價",
     "stonks_stoploss_long_position": "設置做多止損價格時，止損價格必須低於當前市價",
     "stonks_stoploss_short_position": "設置做空止損價格時，止損價格必須高於當前市價",
-    "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。"
+    "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。",
+    "stonks_deposit_network_token_warning": "請僅通過我們支持的網絡與代幣進行充值，非列表內的鏈或代幣充值將無法到賬且無法找回。"
 }

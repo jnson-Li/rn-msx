@@ -442,7 +442,15 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                                 {Number(currentCoinList.balance).toLocaleString() || 0.0}
                             </Text>
                             <TouchableOpacity onPress={() => handleMaxAmount()}>
-                                <Text className="text-[--sys-tertiary-tertiary-500] text-[14px]">
+                                <Text
+                                    className="text-[--sys-tertiary-tertiary-500]"
+                                    style={{
+                                        textAlign: 'center',
+                                        includeFontPadding: false,
+                                        height: 20,
+                                        fontSize: 14,
+                                    }}
+                                >
                                     {t('commonall_enterfield_btn_max')}
                                 </Text>
                             </TouchableOpacity>

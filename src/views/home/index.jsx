@@ -185,7 +185,7 @@ export default function HomePage() {
             >
                 <HStack className="items-center w-full gap-2 mt-2">
                     {!showBalance ? (
-                        <HStack className="items-center ">
+                        <>
                             <Text
                                 className={`${
                                     Number(currentAmount?.pnlTotal) < 0
@@ -202,7 +202,7 @@ export default function HomePage() {
                                       : '$' + Number(currentAmount?.pnlTotal)}
                             </Text>
                             <Text
-                                className={`ml-[4px] mr-[8px]  ${
+                                className={` mr-[8px]  ${
                                     Number(currentAmount?.pnlRate) < 0
                                         ? 'text-[--color-text-down]'
                                         : Number(currentAmount?.pnlRate) > 0
@@ -212,12 +212,22 @@ export default function HomePage() {
                             >
                                 ({(Number(currentAmount?.pnlRate) || 0) + '%'})
                             </Text>
-                        </HStack>
+                        </>
                     ) : (
                         <Text className="text-[--color-text]  font-semibold">****</Text>
                     )}
 
-                    <Text className="text-[--color-text] mt-[2px] text-[14px]">24H</Text>
+                    <Text
+                        className="text-[--color-text] "
+                        style={{
+                            textAlign: 'center',
+                            // includeFontPadding: false,
+                            // height: 20,
+                            fontSize: 14,
+                        }}
+                    >
+                        24H
+                    </Text>
 
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </HStack>

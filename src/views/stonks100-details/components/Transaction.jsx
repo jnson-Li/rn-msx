@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, TouchableOpacity, DeviceEventEmitter } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -21,24 +21,14 @@ import { CheckIcon } from '@/components/ui/icon'
 import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
-import {
-    stockTrade,
-    stockMyAcctPos,
-    queryUsStocksList,
-    isTrade,
-    queryKycStatus,
-    queryUsStocksDetail,
-} from '@/api/us-trade.js'
+import SkeletonLoading from 'expo-skeleton-loading'
+
+import { stockTrade, stockMyAcctPos, queryUsStocksList, isTrade } from '@/api/us-trade.js'
 import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
-import {
-    setMyAcctPosList,
-    setAllUsSharesList,
-    setCurrentAmount,
-    setStonkTransactionChangeStore,
-} from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/homeslices'
 // import { setIsKyc } from '@/store/slices/userslices'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
@@ -49,7 +39,7 @@ import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModa
 import CountDown from '@/views/stonks100-details/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 
-const Transaction = memo(({ detailInfo }) => {
+const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
@@ -57,37 +47,37 @@ const Transaction = memo(({ detailInfo }) => {
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
-    const { stonkTransactionChanges } = useSelector((state) => state.home)
+    // const { stonkTransactionChanges } = useSelector((state) => state.home)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
     const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
-    const { biometricIdentification, isLoggedIn } = useSelector((state) => state.user)
+    const { biometricIdentification, isLoggedIn, theme } = useSelector((state) => state.user)
 
     const topOffset = useSharedValue(0)
     const bottomOffset = useSharedValue(0)
     const [ExchangeDistance, setExchangeDistance] = useState(166)
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
-    const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
+    // const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
     const [searchListModel, setSearchListModel] = useState(false)
     const [showRateModal, setShowRateModal] = useState(false) // 是否展示汇率弹窗
     const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
-    const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 提供默认值
+    const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 美股提供默认值
     const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
     const [usSharesInput, setUsSharesInput] = useState('') // 美股输入框
     const [countdown, setCountdown] = useState() // 添加倒计时状态
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
-    const [statusKYC, setStatusKYC] = useState('')
+    const [hasSymbol, setHasSymbol] = useState(false)
 
     const timerAccectRef = useRef(null) // 定时器引用
     // console.log('[ searchValue ] >', searchValue)
     // console.log('[ 当前持仓USDT ] >', legalTenderObj)
 
-    const KYCOpen = useCallback(() => {
-        setShowActionsheetKYC(true)
-    }, [])
-    const KYCOClose = useCallback(() => {
-        setShowActionsheetKYC(false)
-    }, [])
+    // const KYCOpen = useCallback(() => {
+    //     setShowActionsheetKYC(true)
+    // }, [])
+    // const KYCOClose = useCallback(() => {
+    //     setShowActionsheetKYC(false)
+    // }, [])
     const termsOfUsModelOpen = useCallback(() => {
         setTermsOfUsModel(true)
     }, [])
@@ -146,18 +136,15 @@ const Transaction = memo(({ detailInfo }) => {
             }
         }
     }
-    useEffect(() => {
-        getQueryUsStocksList()
-        getIsTrade()
-    }, [detailInfo.symbol])
+
     const getQueryUsStocksList = () => {
         setUsSharesInput('')
         setLegalTenderInput('')
 
-        if (detailInfo.symbol) {
-            setUsSharesObj(detailInfo)
-            return
-        }
+        // if (detailInfo.symbol) {
+        //     setUsSharesObj(detailInfo)
+        //     return
+        // }
         // const res = await queryUsStocksList({
         //     pageSize: 10,
         //     page: 1,
@@ -246,7 +233,10 @@ const Transaction = memo(({ detailInfo }) => {
     }
 
     useEffect(() => {
-        if (detailInfo.symbol) {
+        getIsTrade()
+        getQueryUsStocksList()
+        if (currentUS.symbol) {
+            setHasSymbol(true)
             getStockMyAcctPos()
             timerAccectRef.current = setInterval(() => {
                 getStockMyAcctPos()
@@ -258,7 +248,7 @@ const Transaction = memo(({ detailInfo }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [detailInfo.symbol])
+    }, [currentUS.symbol])
 
     const handlePlaceOrder = async () => {
         if (!stonksTermsConfirmation) {
@@ -325,7 +315,7 @@ const Transaction = memo(({ detailInfo }) => {
             console.log('[ 现货交易返回 ] >', res)
             if (res.extra.code == 0) {
                 showAlert(t('swaptrade_orders_text_details_success'))
-                dispatch(setStonkTransactionChangeStore(stonkTransactionChanges + 1))
+                DeviceEventEmitter.emit('DEALS_DONE', { symbol: currentUS.symbol })
                 handleLegalTenderInput('')
                 getStockMyAcctPos()
             } else {
@@ -338,7 +328,7 @@ const Transaction = memo(({ detailInfo }) => {
             setBuyLoading(false)
         }
     }
-
+    // console.log('[ detailInfo11111111 ] >', currentUS, usSharesObj)
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -354,53 +344,55 @@ const Transaction = memo(({ detailInfo }) => {
     // }
 
     const getStockMyAcctPos = async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        if (res.extra.code == 0) {
-            let noUsdt = true
-            let noUsShares = true
-            res.data.items &&
-                res.data.items.map((item) => {
-                    if (item.symbol == 'USD' || item.symbol == 'USDT') {
-                        noUsdt = false
-                        setLegalTenderObj(item)
-                    }
-                    if (item.symbol == detailInfo.symbol) {
-                        noUsShares = false
-                        setUsSharesObj(item)
-                    }
-                })
-            if (noUsdt) {
-                setLegalTenderObj({
-                    symbol: 'USDT',
-                    tokenKey: 'USD',
-                    balance: '0',
-                    pnlAmt: '0',
-                    pnlRatio: '0',
-                    price: '1',
-                    amtTotal: '0',
-                    dayclose: '0',
-                })
-            }
-            if (noUsShares) {
-                setUsSharesObj((prevData) => ({
-                    ...prevData,
-                    balance: '0',
-                    pnlAmt: '0',
-                    amtTotal: '0',
-                }))
+        try {
+            const res = await stockMyAcctPos({ symbol: '', userId: 1 })
+
+            if (res?.extra?.code !== 0) {
+                console.warn('getStockMyAcctPos failed', res)
+                return
             }
 
-            dispatch(setMyAcctPosList(res.data.items))
-            dispatch(
-                setCurrentAmount({
-                    nowAmtTotal: res.data.nowAmtTotal,
-                    pnlRate: res.data.pnlRate,
-                    pnlTotal: res.data.pnlTotal,
-                }),
-            )
+            const items = res?.data?.items ?? []
+            dispatch(setMyAcctPosList(items))
+            let foundLegal = null
+            let foundUsShares = null
+
+            for (const item of items) {
+                if (!foundLegal && (item.symbol === 'USD' || item.symbol === 'USDT')) {
+                    foundLegal = item
+                }
+                if (!foundUsShares && item.symbol === currentUS.symbol) {
+                    foundUsShares = item
+                }
+                if (foundLegal && foundUsShares) break
+            }
+
+            const defaultLegal = {
+                symbol: 'USDT',
+                tokenKey: 'USD',
+                balance: '0',
+                pnlAmt: '0',
+                pnlRatio: '0',
+                price: '1',
+                amtTotal: '0',
+                dayclose: '0',
+            }
+
+            const defaultUsShares = {
+                ...currentUS,
+                balance: '0',
+                pnlAmt: '0',
+                amtTotal: '0',
+            }
+
+            setLegalTenderObj(foundLegal ?? defaultLegal)
+            setUsSharesObj(foundUsShares ?? defaultUsShares)
+
+            console.log('[ noUsShares ] >', foundUsShares == null, foundLegal == null)
+        } catch (error) {
+            console.error('getStockMyAcctPos error:', error)
+        } finally {
+            setHasSymbol(false)
         }
     }
     return (
@@ -450,7 +442,15 @@ const Transaction = memo(({ detailInfo }) => {
                                             isSwapped ? handleMaxUSAmount() : handleMaxAmount()
                                         }
                                     >
-                                        <Text className="text-[--sys-tertiary-tertiary-500] text-[14px]">
+                                        <Text
+                                            className="text-[--sys-tertiary-tertiary-500]"
+                                            style={{
+                                                textAlign: 'center',
+                                                includeFontPadding: false,
+                                                height: 20,
+                                                fontSize: 14,
+                                            }}
+                                        >
                                             {t('commonall_enterfield_btn_max')}
                                         </Text>
                                     </TouchableOpacity>
@@ -574,16 +574,31 @@ const Transaction = memo(({ detailInfo }) => {
                                             }}
                                             contentFit="contain"
                                         />
-                                        <Text
-                                            className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'} text-[18px] font-semibold`}
-                                        >
-                                            {usSharesObj.symbol + '.M'}
-                                        </Text>
-                                        <Icon
-                                            size={22}
-                                            className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'}`}
-                                            icon="&#xe62a;"
-                                        />
+                                        {!hasSymbol ? (
+                                            <>
+                                                <Text
+                                                    className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'} text-[18px] font-semibold`}
+                                                >
+                                                    {usSharesObj.symbol + '.M'}
+                                                </Text>
+                                                <Icon
+                                                    size={22}
+                                                    className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'}`}
+                                                    icon="&#xe62a;"
+                                                />
+                                            </>
+                                        ) : (
+                                            <SkeletonLoading
+                                                background={
+                                                    theme === 'light' ? '#d9d9d9' : '#555555'
+                                                }
+                                                highlight={
+                                                    theme === 'light' ? '#ffffff' : '#666666'
+                                                }
+                                            >
+                                                <View className="w-28 h-5 bg-[--color-background-primary100] rounded"></View>
+                                            </SkeletonLoading>
+                                        )}
                                     </TouchableOpacity>
                                     <Input
                                         className=" flex-1 h-16 border-0 bg-[transparent] "

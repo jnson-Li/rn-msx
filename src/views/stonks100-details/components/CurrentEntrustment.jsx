@@ -1,8 +1,7 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import { useCountDown } from '@/hooks/useCountDown'
 import { Image } from 'expo-image'
 import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
@@ -11,8 +10,6 @@ import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { useIsFocused } from '@react-navigation/native'
-import { setStonkTransactionChangeStore } from '@/store/slices/homeslices'
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
@@ -20,14 +17,20 @@ const CurrentEntrustment = ({ times }) => {
     const [loading, setLoading] = useState(false)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
     const dispatch = useDispatch()
-    const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     useEffect(() => {
-        if (isLoggedIn) {
+        if (currentOrderList.length == 0 && isLoggedIn) {
             getStockLimitOrders()
         }
-    }, [isLoggedIn, stonkTransactionChanges])
+    }, [isLoggedIn])
 
+    useEffect(() => {
+        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
+            getStockLimitOrders()
+        })
+        return () => sub.remove()
+    }, [])
+    console.log('[ CurrentEntrustment ] >')
     const getStockLimitOrders = async () => {
         setLoading(true)
         try {
@@ -52,10 +55,10 @@ const CurrentEntrustment = ({ times }) => {
             orderId: item.id,
         })
         if (res.extra.code == 0) {
-            dispatch(setStonkTransactionChangeStore(stonkTransactionChanges + 1))
             showAlert(t('swaptrade_orders_text_details_canceled'))
+            getStockLimitOrders()
         } else {
-            showAlert(res.msg, { type: 'error' })
+            showAlert(res.extra.msg, { type: 'error' })
         }
     }
     return (
@@ -70,9 +73,17 @@ const CurrentEntrustment = ({ times }) => {
                         <HStack className="items-center justify-between ">
                             <HStack className="items-center gap-2">
                                 <View
-                                    className={`w-11 rounded-md h-6 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className={`w-11 rounded-md flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
-                                    <Text className={`text-[#fff]`}>
+                                    <Text
+                                        className={`text-[#fff]`}
+                                        style={{
+                                            textAlign: 'center',
+                                            includeFontPadding: false,
+                                            height: 20,
+                                            fontSize: 12,
+                                        }}
+                                    >
                                         {item.side === 'BUY'
                                             ? `${t('swaptrade_home_txs_buy')}`
                                             : `${t('swaptrade_home_txs_sell')}`}
@@ -83,10 +94,18 @@ const CurrentEntrustment = ({ times }) => {
                                 </Text>
                             </HStack>
                             <TouchableOpacity
-                                className="bg-[--color-background-primary100] px-2 rounded-md h-6 flex-row items-center justify-center "
+                                className="bg-[--color-background-primary100] px-2 rounded-md flex-row items-center justify-center "
                                 onPress={() => handleCancelOrder(item)}
                             >
-                                <Text className="text-[12px] text-[--color-text] font-[500]">
+                                <Text
+                                    className=" text-[--color-text]"
+                                    style={{
+                                        textAlign: 'center',
+                                        includeFontPadding: false,
+                                        height: 20,
+                                        fontSize: 12,
+                                    }}
+                                >
                                     {/* 撤单 */}
                                     {t('stonks_cancelled_order')}
                                 </Text>
