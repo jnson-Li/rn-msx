@@ -13,23 +13,67 @@ export const ToastProvider = ({ children }) => {
         offset: 0,
         duration: 3000,
     })
+
+    // ✅ 添加队列管理
+    const queueRef = useRef([])
+    const isShowingRef = useRef(false)
+
     const { t } = useTranslation()
-    const show = useCallback((options) => {
-        setToastState((prev) => ({ ...prev, visible: true, ...options }))
+
+    // ✅ 显示下一个 Toast
+    const showNext = useCallback(() => {
+        if (queueRef.current.length === 0) {
+            isShowingRef.current = false
+            return
+        }
+
+        isShowingRef.current = true
+        const nextToast = queueRef.current.shift()
+
+        setToastState({
+            visible: true,
+            ...nextToast,
+        })
     }, [])
 
-    const hide = () => {
-        setToastState((prev) => ({ ...prev, visible: false }))
-    }
+    // ✅ 改进的 show 方法 - 支持队列
+    const show = useCallback((options) => {
+        const toastConfig = {
+            message: '',
+            type: 'info',
+            position: 'center',
+            offset: 0,
+            duration: 3000,
+            ...options,
+        }
 
-    const toast = useRef({
-        show,
-        hide,
-    }).current
+        // 加入队列
+        queueRef.current.push(toastConfig)
+
+        // 如果当前没有显示 Toast,立即显示
+        if (!isShowingRef.current) {
+            showNext()
+        }
+    }, [showNext])
+
+    // ✅ 改进的 hide 方法 - 显示队列中的下一个
+    const hide = useCallback(() => {
+        setToastState((prev) => ({ ...prev, visible: false }))
+
+        // 延迟一小段时间后显示下一个,避免动画重叠
+        setTimeout(() => {
+            showNext()
+        }, 300) // 等待淡出动画完成
+    }, [showNext])
+
+    // const toast = useRef({
+    //     show,
+    //     hide,
+    // }).current
 
     useEffect(() => {
-        setGlobalToast(toast)
-    }, [])
+        setGlobalToast({ show, hide })
+    }, [show, hide])
 
     useEffect(() => {
         if (t) {

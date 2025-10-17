@@ -16,37 +16,39 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { log } from '@react-native-firebase/crashlytics'
 
 // 当前委托
-function CurrentCommission({ loadingMoreState }, ref) {
+function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const toast = useToast()
     const symbol = contract.currentContract?.symbol
 
-    const {
-        data: currentCommissionList,
-        loadMore,
-        refreshing,
-        onRefresh,
-        loadingMore,
-    } = useLoadMore(getStockContractLimitOrders, {
-        initialPageSize: 10,
-        formatter: (res) => res.data,
-    })
+    // const {
+    //     data: currentCommissionList,
+    //     loadMore,
+    //     refreshing,
+    //     onRefresh,
+    //     loadingMore,
+    // } = useLoadMore(getStockContractLimitOrders, {
+    //     initialPageSize: 100,
+    //     formatter: (res) => res.data,
+    // })
 
-    useImperativeHandle(ref, () => ({
-        loadMore: () => {
-            loadMore()
-        },
-        refresh: () => {
-            return Promise.resolve(onRefresh)
-        },
-    }))
+    // useImperativeHandle(ref, () => ({
+    //     loadMore: () => {
+    //         loadMore()
+    //     },
+    //     refresh: () => {
+    //         return Promise.resolve(onRefresh)
+    //     },
+    // }))
 
-    useEffect(() => {
-        loadingMoreState(loadingMore)
-    }, [loadingMore, loadingMoreState])
+    // useEffect(() => {
+    //     loadingMoreState(loadingMore)
+    // }, [loadingMore, loadingMoreState])
+
 
     // 使用 useCallback 缓存取消订单函数
     const cancelOrder = useCallback(
@@ -60,7 +62,7 @@ function CurrentCommission({ loadingMoreState }, ref) {
                         position: 'top',
                         offset: -80,
                     })
-                    onRefresh()
+                    cancleOrderOnChange()
                 })
                 .catch((error) => {
                     toast.show({
@@ -73,7 +75,7 @@ function CurrentCommission({ loadingMoreState }, ref) {
                     console.error('Cancel order error:', error)
                 })
         },
-        [onRefresh, toast, t],
+        [toast, t],
     )
 
     const OrderItem = useCallback(
@@ -116,13 +118,13 @@ function CurrentCommission({ loadingMoreState }, ref) {
                 if (item.triggerType === 2) {
                     operator =
                         (item.openFlag === 1 && item.longFlag === 1) ||
-                        (item.openFlag === 2 && item.longFlag === 2)
+                            (item.openFlag === 2 && item.longFlag === 2)
                             ? '>='
                             : '<='
                 } else if (item.triggerType === 3) {
                     operator =
                         (item.openFlag === 1 && item.longFlag === 1) ||
-                        (item.openFlag === 2 && item.longFlag === 2)
+                            (item.openFlag === 2 && item.longFlag === 2)
                             ? '<='
                             : '>='
                 }
@@ -135,8 +137,8 @@ function CurrentCommission({ loadingMoreState }, ref) {
                 return item.coType === 1
                     ? `${item.symbol}.M`
                     : item.coType === 2
-                      ? item.symbol
-                      : String(item.symbol).replace('USDT', '')
+                        ? item.symbol
+                        : String(item.symbol).replace('USDT', '')
             }
 
             return (

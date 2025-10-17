@@ -236,7 +236,7 @@ export const formatTimestamp = (timestamp, format = 'YYYY-MM-DD HH:mm:ss') => {
  */
 export const formatDecimalInput = (text, decimalPlaces = 2) => {
     if (decimalPlaces < 0) decimalPlaces = 0
-    let cleaned = text.replace(/[^0-9.]/g, '')
+    let cleaned = String(text).replace(/[^0-9.]/g, '')
     const parts = cleaned.split('.')
     if (parts.length > 2) {
         cleaned = parts[0] + '.' + parts.slice(1).join('')
