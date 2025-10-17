@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
@@ -28,7 +28,7 @@ export interface KLineItem {
     vol: Number
     time?: Number
 }
-export function KLinePage({ symbol, type }) {
+export function KLinePage({ symbol, type, isContract = true }) {
     const { t } = useTranslation()
     const [loading, setLoading] = useState(false)
     // const [period, setPeriod] = useState<IPeriod>('15m')
@@ -79,7 +79,7 @@ export function KLinePage({ symbol, type }) {
                 pageIndex: 1,
                 pageSize: 600,
             })
-            // console.log('[ k线数据res ] >', res)
+            // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }
@@ -173,7 +173,7 @@ export function KLinePage({ symbol, type }) {
 
     useEffect(() => {
         goodsWebSocket()
-    }, [goodsRWA?.close, goodsRWA?.volume])
+    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
 
     useEffect(() => {
         initKLineList()
@@ -243,7 +243,7 @@ export function KLinePage({ symbol, type }) {
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
                     backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#111b26'}
                     backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#111b26'}
-                    gridLineColor="#d9d9d9"
+                    gridLineColor={theme == 'light' ? '#e4e5eb' : '#3d3a3a'}
                     priceLabelRightTextColor={theme == 'light' ? '#ffffff' : '#000000'}
                     priceLabelRightBackgroundColor={theme == 'light' ? '#000000' : '#ffffff'}
                     showRightDotPriceLine={true}
@@ -257,19 +257,19 @@ export function KLinePage({ symbol, type }) {
                     // timeLineColor="#722ed1"
                     increaseColor="#26AD75"
                     decreaseColor="#F0616D"
-                    gridColumns={3}
+                    gridColumns={4}
                     // gridRows={3}
                     // volFormatter="%.02f"
                     // valueFormatter="%.04f"
                     // mainValueFormatter="%.03f"
                 />
-                {/* {loading ? (
+                {loading && isContract ? (
                     <View style={styles.loading}>
-                        <ActivityIndicator color={'grey'} />
+                        <ActivityIndicator color={'#26AD75'} size={40} />
                     </View>
-                ) : null} */}
+                ) : null}
             </View>
-            <KLinePeriod period={period} loading={loading} />
+            <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
         </View>
     )
 }

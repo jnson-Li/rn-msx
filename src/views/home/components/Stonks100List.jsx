@@ -6,7 +6,7 @@ import {
     TouchableOpacity,
     StyleSheet,
     FlatList,
-    Dimensions,
+    Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
@@ -186,8 +186,8 @@ const Stonks100List = ({ categoryPosition }) => {
                                 style={{
                                     textAlign: 'center',
                                     includeFontPadding: false,
-                                    height: 20,
-                                    fontSize: 12,
+                                    height: Platform.OS === 'ios' ? 18 : 22,
+                                    fontSize: 14,
                                 }}
                             >
                                 {tagsLabel.label}
@@ -225,7 +225,7 @@ const Stonks100List = ({ categoryPosition }) => {
                             style={{
                                 textAlign: 'center',
                                 includeFontPadding: false,
-                                height: 22,
+                                height: Platform.OS === 'ios' ? 18 : 22,
                                 fontSize: 14,
                             }}
                         >

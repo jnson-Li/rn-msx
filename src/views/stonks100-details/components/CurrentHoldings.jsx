@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter, Platform } from 'react-native'
 import { useState, useCallback, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -71,46 +71,73 @@ const CurrentHoldings = ({ route }) => {
     return (
         <View className="flex-1 px-4">
             <HStack className="items-center justify-between mt-4">
-                <Text className="text-[14px] text-[--color-text-weak] w-1/5">
+                <Text
+                    className="text-[14px] text-[--color-text-weak]"
+                    style={{
+                        width: '20%',
+                        height: Platform.OS === 'ios' ? 18 : 22,
+                    }}
+                >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
                 </Text>
                 <TouchableOpacity
                     onPress={() => {
                         changeStyleStatusBar()
                     }}
-                    className="w-1/5"
+                    className="flex-row items-center justify-center gap-1"
+                    style={{
+                        width: '20%',
+                        height: Platform.OS === 'ios' ? 18 : 22,
+                    }}
                 >
-                    <HStack className="items-center justify-center gap-1">
-                        <Text className="text-[--color-text-weak] text-[14px]">
-                            {t('commonall_enterfield_title_balance')}
-                        </Text>
-                        <SortIcon themeType={styleStatusBar} />
-                    </HStack>
+                    <Text
+                        className="text-[--color-text-weak]"
+                        style={{
+                            textAlign: 'center',
+                            includeFontPadding: false,
+                            height: Platform.OS === 'ios' ? 18 : 22,
+                            fontSize: 14,
+                        }}
+                    >
+                        {t('commonall_enterfield_title_balance')}
+                    </Text>
+                    <SortIcon themeType={styleStatusBar} />
                 </TouchableOpacity>
                 <TouchableOpacity
                     onPress={() => {
                         changeStyleStatusBar()
                     }}
-                    style={{
-                        width: '20%',
-                    }}
+                    className="flex-row items-center justify-center w-1/5 gap-1"
                 >
-                    <HStack className="items-center justify-center gap-1">
-                        <Text className="text-[--color-text-weak] text-[14px]">
-                            {t('stonks_unrealized_profit_loss')}
-                        </Text>
-                        <SortIcon themeType={styleStatusBar} />
-                    </HStack>
+                    <Text
+                        className="text-[--color-text-weak] "
+                        style={{
+                            textAlign: 'center',
+                            includeFontPadding: false,
+                            height: Platform.OS === 'ios' ? 18 : 22,
+                            fontSize: 14,
+                        }}
+                    >
+                        {t('stonks_unrealized_profit_loss')}
+                    </Text>
+                    <SortIcon themeType={styleStatusBar} />
                 </TouchableOpacity>
                 <Text
                     className="text-[--color-text-weak] text-center"
                     style={{
                         width: '20%',
+                        height: Platform.OS === 'ios' ? 18 : 22,
                     }}
                 >
                     {t('stonks_cost_price')}
                 </Text>
-                <Text className="text-[--color-text-weak] w-1/5 text-center">
+                <Text
+                    className="text-[--color-text-weak]  text-center"
+                    style={{
+                        width: '20%',
+                        height: Platform.OS === 'ios' ? 18 : 22,
+                    }}
+                >
                     {t('swaptrade_share_header_share')}
                 </Text>
             </HStack>
@@ -134,7 +161,7 @@ const CurrentHoldings = ({ route }) => {
                         </VStack>
                         <VStack className="items-center w-1/5 h-14 justify-evenly">
                             <Text
-                                className={`font-[500] text-[--color-text] text-left ${
+                                className={`font-[500]  text-left ${
                                     Number(item?.pnlRatio) > 0
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlRatio) < 0
@@ -147,7 +174,7 @@ const CurrentHoldings = ({ route }) => {
                                     : Number(item?.pnlRatio) + '%'}
                             </Text>
                             <Text
-                                className={`font-[500] text-[--color-text-weak] text-left text-[12px] ${
+                                className={`font-[500]  text-left text-[12px] ${
                                     Number(item?.pnlAmt) > 0
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlAmt) < 0

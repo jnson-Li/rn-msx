@@ -5,7 +5,7 @@ import {
     TouchableOpacity,
     StyleSheet,
     FlatList,
-    Dimensions,
+    Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { PublicKey } from '@solana/web3.js'
@@ -153,7 +153,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
         } else {
             getStockMyAcctPos()
         }
-    }, [currentAmount])
+    }, [])
     const handleSendIptValue = (value) => {
         const reg = /^\d+(\.\d{0,9})?$/
         if (value === '' || reg.test(value)) {
@@ -447,7 +447,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                                     style={{
                                         textAlign: 'center',
                                         includeFontPadding: false,
-                                        height: 20,
+                                        height: Platform.OS === 'ios' ? 18 : 22,
                                         fontSize: 14,
                                     }}
                                 >

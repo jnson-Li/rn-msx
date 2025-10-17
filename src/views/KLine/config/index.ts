@@ -1,12 +1,12 @@
 export const dateTimeFormatter: Record<IPeriod, string> = {
-    '1m': 'MM:dd HH:mm',
-    '5m': 'MM:dd HH:mm',
-    '15m': 'MM:dd HH:mm',
-    '30m': 'MM:dd HH:mm',
+    '1m': 'MM-dd HH:mm',
+    '5m': 'MM-dd HH:mm',
+    '15m': 'MM-dd HH:mm',
+    '30m': 'MM-dd HH:mm',
     '1h': 'MM:dd HH:mm',
     '2h': 'MM:dd HH:mm',
-    '1d': 'yyyy-MM:dd',
-    '1W': 'yyyy-MM:dd',
+    '1d': 'yyyy-MM-dd',
+    '1W': 'yyyy-MM-dd',
     '1mo': 'yyyy-MM',
     '1y': 'yyyy',
 }

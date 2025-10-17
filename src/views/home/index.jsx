@@ -1,11 +1,4 @@
-import {
-    Text,
-    View,
-    TouchableOpacity,
-    StyleSheet,
-    useWindowDimensions,
-    Dimensions,
-} from 'react-native'
+import { Text, View, TouchableOpacity, StyleSheet, Platform, Dimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +19,7 @@ import SearchStonksList from './components/SearchStonksList'
 import { getDepositAddress } from '@/api/us-trade.js'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
 // const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
+// import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
 import ReceiveCommon from './components/ReceiveCommon'
 import StockContractsList from '@/views/market/components/StockContractsList'
 import SendModule from './components/SendModule'
@@ -43,7 +36,7 @@ import * as MediaLibrary from 'expo-media-library'
 export default function HomePage() {
     const dispatch = useDispatch()
     // const { showAlert } = useContext(AlertContext)
-    const { stonkTransactionChanges } = useSelector((state) => state.home)
+    // const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
@@ -121,7 +114,7 @@ export default function HomePage() {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, stonkTransactionChanges])
+    }, [isFocused])
 
     const getStockMyAcctPos = useCallback(async () => {
         const res = await stockMyAcctPos({
@@ -153,7 +146,15 @@ export default function HomePage() {
                 </TouchableOpacity>
             </View>
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <Text className="text-[--color-text-weak] font-medium text-[16px]">
+                <Text
+                    className="text-[--color-text-weak] font-medium"
+                    style={{
+                        textAlign: 'center',
+                        includeFontPadding: false,
+                        height: Platform.OS === 'ios' ? 18 : 26,
+                        fontSize: 16,
+                    }}
+                >
                     {t('stonks_stock_account_balance')}
                 </Text>
                 <TouchableOpacity

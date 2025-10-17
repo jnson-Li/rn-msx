@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter, Platform } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -73,14 +73,14 @@ const CurrentEntrustment = ({ times }) => {
                         <HStack className="items-center justify-between ">
                             <HStack className="items-center gap-2">
                                 <View
-                                    className={`w-11 rounded-md flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className={`w-11 rounded-md h-6  flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
                                     <Text
                                         className={`text-[#fff]`}
                                         style={{
                                             textAlign: 'center',
                                             includeFontPadding: false,
-                                            height: 20,
+                                            height: Platform.OS === 'ios' ? 15 : 18,
                                             fontSize: 12,
                                         }}
                                     >
@@ -94,15 +94,15 @@ const CurrentEntrustment = ({ times }) => {
                                 </Text>
                             </HStack>
                             <TouchableOpacity
-                                className="bg-[--color-background-primary100] px-2 rounded-md flex-row items-center justify-center "
+                                className="bg-[--color-background-primary100] w-11 rounded-md h-6 flex-row items-center justify-center "
                                 onPress={() => handleCancelOrder(item)}
                             >
                                 <Text
-                                    className=" text-[--color-text]"
+                                    className="text-[--color-text]"
                                     style={{
                                         textAlign: 'center',
                                         includeFontPadding: false,
-                                        height: 20,
+                                        height: Platform.OS === 'ios' ? 15 : 20,
                                         fontSize: 12,
                                     }}
                                 >

@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, Platform } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -64,7 +64,15 @@ const OrderHistory = ({ times }) => {
                                 <View
                                     className={`w-11 rounded-md h-6 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
-                                    <Text className={`text-[#fff]`}>
+                                    <Text
+                                        className={`text-[#fff]`}
+                                        style={{
+                                            textAlign: 'center',
+                                            includeFontPadding: false,
+                                            height: Platform.OS === 'ios' ? 15 : 20,
+                                            fontSize: 12,
+                                        }}
+                                    >
                                         {item.side === 'BUY'
                                             ? `${t('swaptrade_home_txs_buy')}`
                                             : `${t('swaptrade_home_txs_sell')}`}

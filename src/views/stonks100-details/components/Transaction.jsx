@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, DeviceEventEmitter } from 'react-native'
+import { View, Text, TouchableOpacity, DeviceEventEmitter, Platform } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -447,7 +447,7 @@ const Transaction = memo(({ currentUS }) => {
                                             style={{
                                                 textAlign: 'center',
                                                 includeFontPadding: false,
-                                                height: 20,
+                                                height: Platform.OS === 'ios' ? 18 : 22,
                                                 fontSize: 14,
                                             }}
                                         >
@@ -640,7 +640,8 @@ const Transaction = memo(({ currentUS }) => {
                                 </Text>
                                 <View className="flex-row items-center justify-between gap-[4px]">
                                     {showRateModal ? (
-                                        <Text>
+                                        <Text className="text-[--color-text] font-[500]">
+                                            {' '}
                                             1 USDT ≈{' '}
                                             {BigNumber(1)
                                                 .div(usSharesObj.price)
@@ -649,7 +650,8 @@ const Transaction = memo(({ currentUS }) => {
                                             {usSharesObj.symbol + '.M'}
                                         </Text>
                                     ) : (
-                                        <Text>
+                                        <Text className="text-[--color-text] font-[500]">
+                                            {' '}
                                             1 {usSharesObj.symbol + '.M'} ≈ {usSharesObj.price} USDT
                                         </Text>
                                     )}
@@ -721,7 +723,14 @@ const Transaction = memo(({ currentUS }) => {
                             </CheckboxIndicator>
                         </Checkbox>
                         <TouchableOpacity onPress={() => termsOfUsModelOpen()}>
-                            <Text className="text-[--color-text]">
+                            <Text
+                                className="text-[--color-text]"
+                                style={{
+                                    textAlign: 'center',
+                                    includeFontPadding: false,
+                                    height: Platform.OS === 'ios' ? 16 : 22,
+                                }}
+                            >
                                 {t('stonks_terms_confirmation')}
                             </Text>
                         </TouchableOpacity>

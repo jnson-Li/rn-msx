@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, ScrollView } from 'react-native'
+import { View, Text, Platform } from 'react-native'
 // import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
 // import TradingView from '@/views/tradingview/index'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -12,7 +12,7 @@ export default function Stonk100Details({}) {
 
     const currentContract = useSelector((state) => state.contract.currentContract)
     const theme = useSelector((state) => state.user.theme)
-    const [realTimeData, setRealTimeData] = useState(null)
+
     useEffect(() => {
         const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
             dispatch(setGoodsRWA(data))
@@ -24,13 +24,11 @@ export default function Stonk100Details({}) {
     }, [])
     return (
         <View style={{ flex: 1 }}>
-            {/* <TradingView
-                symbol={currentContract}
-                theme={theme}
-                wsData={realTimeData}
-                style={{ flex: 1 }}
-            /> */}
-            <KLinePage symbol={currentContract.symbol} type={currentContract.type} />
+            <KLinePage
+                symbol={currentContract.symbol}
+                type={currentContract.type}
+                isContract={Platform.OS === 'ios'}
+            />
         </View>
     )
 }

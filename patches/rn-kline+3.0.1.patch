@@ -1,3 +1,11 @@
+diff --git a/node_modules/rn-kline/.DS_Store b/node_modules/rn-kline/.DS_Store
+new file mode 100644
+index 0000000..b04a719
+Binary files /dev/null and b/node_modules/rn-kline/.DS_Store differ
+diff --git a/node_modules/rn-kline/android/.DS_Store b/node_modules/rn-kline/android/.DS_Store
+new file mode 100644
+index 0000000..498ed2a
+Binary files /dev/null and b/node_modules/rn-kline/android/.DS_Store differ
 diff --git a/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -3916,9 +3924,25 @@ diff --git a/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/com/kl
 new file mode 100644
 index 0000000..b6e7e6f
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/com/kline/SlidListenerEvent.class differ
+diff --git a/node_modules/rn-kline/android/src/.DS_Store b/node_modules/rn-kline/android/src/.DS_Store
+new file mode 100644
+index 0000000..fc77514
+Binary files /dev/null and b/node_modules/rn-kline/android/src/.DS_Store differ
+diff --git a/node_modules/rn-kline/android/src/main/.DS_Store b/node_modules/rn-kline/android/src/main/.DS_Store
+new file mode 100644
+index 0000000..f2a1889
+Binary files /dev/null and b/node_modules/rn-kline/android/src/main/.DS_Store differ
+diff --git a/node_modules/rn-kline/android/src/main/java/.DS_Store b/node_modules/rn-kline/android/src/main/java/.DS_Store
+new file mode 100644
+index 0000000..921c292
+Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/.DS_Store differ
+diff --git a/node_modules/rn-kline/android/src/main/java/com/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/.DS_Store
+new file mode 100644
+index 0000000..d9aee6b
+Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/.DS_Store differ
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store
 new file mode 100644
-index 0000000..2da7303
+index 0000000..ec9bbc4
 Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store differ
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store
 new file mode 100644
@@ -3985,3 +4009,514 @@ index 2c8c3cc..184442f 100644
                  } else if (getX(tempDataCount - 1) < xToTranslateX(renderWidth)) {
                      changeTranslated(getTranslateX() - (tempDataCount - currentCount) * chartItemWidth * getScaleX());
                  }
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+index 9c0d5b3..6cb9df5 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+@@ -15,66 +15,68 @@ NS_ASSUME_NONNULL_BEGIN
+ @protocol KLineDelegate <NSObject>
+ 
+ @required
+-- (void) onSlidLeft;
+-- (void) onSlidRight;
++- (void)onSlidLeft;
++- (void)onSlidRight;
+ 
+ @end
+ 
+ @interface KLineChartView : UIView
+ 
+-@property (nonatomic, weak) id<KLineDelegate> delegate;
++@property(nonatomic, weak) id<KLineDelegate> delegate;
+ 
+-@property(nonatomic,strong) NSArray<KLineModel *> *datas;
++@property(nonatomic, strong) NSArray<KLineModel*>* datas;
+ 
+-@property(nonatomic,assign) CGFloat scrollX;
++@property(nonatomic, assign) CGFloat scrollX;
+ 
+-@property(nonatomic,assign) CGFloat startX;
++@property(nonatomic, assign) CGFloat startX;
+ 
+-@property(nonatomic,assign) BOOL isLine;
++@property(nonatomic, assign) BOOL isLine;
+ 
+-@property(nonatomic,assign) CGFloat scaleX;
++@property(nonatomic, assign) CGFloat scaleX;
+ 
+-@property(nonatomic,assign) BOOL isLongPress;
++@property(nonatomic, assign) BOOL isLongPress;
+ 
+-@property(nonatomic,assign) CGFloat longPressX;
++@property(nonatomic, assign) CGFloat longPressX;
+ 
+-@property(nonatomic,assign) MainState mainState;
++@property(nonatomic, assign) MainState mainState;
+ 
+-@property(nonatomic,assign) VolState volState;
++@property(nonatomic, assign) VolState volState;
+ 
+-@property(nonatomic,assign) SecondaryState secondaryState;
++@property(nonatomic, assign) SecondaryState secondaryState;
+ 
+-@property(nonatomic,assign) KLineDirection direction;
++@property(nonatomic, assign) KLineDirection direction;
+ 
+-@property(nonatomic,assign) NSInteger gridColumns;
++@property(nonatomic, assign) NSInteger gridColumns;
+ 
+-@property(nonatomic,assign) NSInteger gridRows;
++@property(nonatomic, assign) NSInteger gridRows;
+ 
+-@property(nonatomic,strong) UIColor* backgroundFillTopColor;
++@property(nonatomic, strong) UIColor* backgroundFillTopColor;
+ 
+-@property(nonatomic,strong) UIColor* backgroundFillBottomColor;
++@property(nonatomic, strong) UIColor* backgroundFillBottomColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineColor;
++@property(nonatomic, strong) UIColor* timeLineColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineFillTopColor;
++@property(nonatomic, strong) UIColor* timeLineFillTopColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineFillBottomColor;
++@property(nonatomic, strong) UIColor* timeLineFillBottomColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineEndPointColor;
++@property(nonatomic, strong) UIColor* timeLineEndPointColor;
+ 
+-@property(nonatomic,assign) CGFloat timeLineEndRadius;
++@property(nonatomic, assign) CGFloat timeLineEndRadius;
+ 
+-@property(nonatomic,strong) UIColor* increaseColor;
++@property(nonatomic, strong) UIColor* increaseColor;
+ 
+-@property(nonatomic,strong) UIColor* decreaseColor;
++@property(nonatomic, strong) UIColor* decreaseColor;
++@property(nonatomic, strong) UIColor* priceLabelRightTextColor;
++@property(nonatomic, strong) UIColor* priceLabelRightBackgroundColor;
++@property(nonatomic, strong) UIColor* gridLineColor;
++@property(nonatomic, strong) NSString* valueFormatter;
+ 
+-@property(nonatomic,strong) NSString* valueFormatter;
++@property(nonatomic, strong) NSString* volFormatter;
+ 
+-@property(nonatomic,strong) NSString* volFormatter;
++@property(nonatomic, strong) NSString* dateTimeFormatter;
+ 
+-@property(nonatomic,strong) NSString* dateTimeFormatter;
+-
+-@property(nonatomic,strong) NSString* mainValueFormatter;
++@property(nonatomic, strong) NSString* mainValueFormatter;
+ 
+ @end
+ 
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+index f78e0d2..55eebb6 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+@@ -145,6 +145,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
+   self.painterView.decreaseColor = decreaseColor;
+ }
+ 
++-(void)setPriceLabelRightTextColor:(UIColor *)priceLabelRightTextColor{
++  _priceLabelRightTextColor = priceLabelRightTextColor;
++    self.painterView.priceLabelRightTextColor = priceLabelRightTextColor;
++}
++
++-(void)setPriceLabelRightBackgroundColor:(UIColor *)priceLabelRightBackgroundColor{
++  _priceLabelRightBackgroundColor = priceLabelRightBackgroundColor;
++    self.painterView.priceLabelRightBackgroundColor = priceLabelRightBackgroundColor;
++}
++
++-(void)setGridLineColor:(UIColor *)gridLineColor{
++    _gridLineColor = gridLineColor;
++    self.painterView.gridLineColor = gridLineColor;
++}
++
+ -(void)setValueFormatter:(NSString *)valueFormatter{
+   _valueFormatter = valueFormatter;
+   self.painterView.valueFormatter = valueFormatter;
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+index eac0e9f..a28b3d0 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+@@ -14,62 +14,64 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ @interface KLinePainterView : UIView
+ 
+-@property(nonatomic,strong) NSArray<KLineModel *> *datas;
++@property(nonatomic, strong) NSArray<KLineModel*>* datas;
+ 
+-@property(nonatomic,assign) CGFloat scrollX;
++@property(nonatomic, assign) CGFloat scrollX;
+ 
+-@property(nonatomic,assign) CGFloat startX;
++@property(nonatomic, assign) CGFloat startX;
+ 
+-@property(nonatomic,assign) BOOL isLine;
++@property(nonatomic, assign) BOOL isLine;
+ 
+-@property(nonatomic,assign) CGFloat scaleX;
++@property(nonatomic, assign) CGFloat scaleX;
+ 
+-@property(nonatomic,assign) BOOL isLongPress;
++@property(nonatomic, assign) BOOL isLongPress;
+ 
+-@property(nonatomic,assign) CGFloat longPressX;
++@property(nonatomic, assign) CGFloat longPressX;
+ 
+-@property(nonatomic,assign) MainState mainState;
++@property(nonatomic, assign) MainState mainState;
+ 
+-@property(nonatomic,assign) VolState volState;
++@property(nonatomic, assign) VolState volState;
+ 
+-@property(nonatomic,assign) SecondaryState secondaryState;
++@property(nonatomic, assign) SecondaryState secondaryState;
+ 
+-@property(nonatomic,assign) KLineDirection direction;
++@property(nonatomic, assign) KLineDirection direction;
+ 
+-@property(nonatomic,assign) NSInteger gridColumns;
++@property(nonatomic, assign) NSInteger gridColumns;
+ 
+-@property(nonatomic,assign) NSInteger gridRows;
++@property(nonatomic, assign) NSInteger gridRows;
+ 
+-@property(nonatomic,strong) UIColor* backgroundFillTopColor;
++@property(nonatomic, strong) UIColor* backgroundFillTopColor;
+ 
+-@property(nonatomic,strong) UIColor* backgroundFillBottomColor;
++@property(nonatomic, strong) UIColor* backgroundFillBottomColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineColor;
++@property(nonatomic, strong) UIColor* timeLineColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineFillTopColor;
++@property(nonatomic, strong) UIColor* timeLineFillTopColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineFillBottomColor;
++@property(nonatomic, strong) UIColor* timeLineFillBottomColor;
+ 
+-@property(nonatomic,strong) UIColor* timeLineEndPointColor;
++@property(nonatomic, strong) UIColor* timeLineEndPointColor;
+ 
+-@property(nonatomic,assign) CGFloat timeLineEndRadius;
++@property(nonatomic, assign) CGFloat timeLineEndRadius;
+ 
+-@property(nonatomic,strong) UIColor* increaseColor;
++@property(nonatomic, strong) UIColor* increaseColor;
+ 
+-@property(nonatomic,strong) UIColor* decreaseColor;
++@property(nonatomic, strong) UIColor* decreaseColor;
++@property(nonatomic, strong) UIColor* priceLabelRightTextColor;
++@property(nonatomic, strong) UIColor* priceLabelRightBackgroundColor;
++@property(nonatomic, strong) UIColor* gridLineColor;
++@property(nonatomic, strong) NSString* valueFormatter;
+ 
+-@property(nonatomic,strong) NSString* valueFormatter;
++@property(nonatomic, strong) NSString* volFormatter;
+ 
+-@property(nonatomic,strong) NSString* volFormatter;
++@property(nonatomic, strong) NSString* dateTimeFormatter;
+ 
+-@property(nonatomic,strong) NSString* dateTimeFormatter;
++@property(nonatomic, strong) NSString* mainValueFormatter;
+ 
+-@property(nonatomic,strong) NSString* mainValueFormatter;
+-
+-@property(nonatomic,copy) void(^showInfoBlock)(KLineModel *model, BOOL isLeft);
++@property(nonatomic, copy) void (^showInfoBlock)(KLineModel* model, BOOL isLeft);
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+-                        datas:(NSArray<KLineModel *> *)datas
++                        datas:(NSArray<KLineModel*>*)datas
+                       scrollX:(CGFloat)scrollX
+                        isLine:(BOOL)isLine
+                        scaleX:(CGFloat)scaleX
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+index cc652e7..a5c92e9 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+@@ -137,6 +137,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
+   [self setNeedsDisplay];
+ }
+ 
++-(void)setPriceLabelRightTextColor:(UIColor *)priceLabelRightTextColor{
++  _priceLabelRightTextColor = priceLabelRightTextColor;
++  [self setNeedsDisplay];
++}
++
++-(void)setPriceLabelRightBackgroundColor:(UIColor *)priceLabelRightBackgroundColor{
++  _priceLabelRightBackgroundColor = priceLabelRightBackgroundColor;
++  [self setNeedsDisplay];
++}
++
++-(void)setGridLineColor:(UIColor *)gridLineColor{
++    _gridLineColor = gridLineColor;
++  [self setNeedsDisplay];
++}
++
+ -(void)setValueFormatter:(NSString *)valueFormatter{
+   _valueFormatter = valueFormatter;
+   [self setNeedsDisplay];
+@@ -187,6 +202,9 @@ - (instancetype)initWithFrame:(CGRect)frame
+         self.timeLineEndRadius = 2.0;
+         self.increaseColor = [UIColor colorWithCGColor:ChartColors_upColor.CGColor];
+         self.decreaseColor = [UIColor colorWithCGColor:ChartColors_dnColor.CGColor];
++        self.priceLabelRightTextColor = [UIColor colorWithCGColor:ChartColors_rightRealTimeTextColor.CGColor];
++        self.priceLabelRightBackgroundColor = [UIColor colorWithCGColor:ChartColors_realTimeBgColor.CGColor];
++        self.gridLineColor = [UIColor colorWithCGColor:ChartColors_gridColor.CGColor];
+         self.valueFormatter = @"%.03f";
+         self.volFormatter = @"%.03f";
+         self.dateTimeFormatter = @"MM-dd HH:mm";
+@@ -374,12 +392,12 @@ -(void)drawBgColor:(CGContextRef)context rect:(CGRect)rect {
+       }
+ }
+ -(void)drawGrid:(CGContextRef)context {
+-    [_mainRenderer drawGrid:context gridRows:_gridRows gridColums:_gridColumns];
++    [_mainRenderer drawGrid:context gridRows:_gridRows gridLineColor:_gridLineColor gridColums:_gridColumns];
+    if(_volRenderer != nil) {
+-       [_volRenderer drawGrid:context gridRows:_gridRows gridColums:_gridColumns];
++       [_volRenderer drawGrid:context gridRows:_gridRows gridLineColor:_gridLineColor gridColums:_gridColumns];
+    }
+    if(_seconderyRender != nil) {
+-       [_seconderyRender drawGrid:context gridRows:_gridRows gridColums:_gridColumns];
++       [_seconderyRender drawGrid:context gridRows:_gridRows gridLineColor:_gridLineColor gridColums:_gridColumns];
+    }
+      CGContextSetLineWidth(context, 1);
+     CGContextAddRect(context, self.bounds);
+@@ -434,11 +452,11 @@ -(void)drawMaxAndMin:(CGContextRef)context {
+     if(x1 < self.frame.size.width / 2) {
+       NSString *text = [NSString stringWithFormat:[str stringByAppendingString: _mainValueFormatter],_mMainHighMaxValue];
+         CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
+-        [self.mainRenderer drawText:text atPoint:CGPointMake(x1, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
++        [self.mainRenderer drawText:text atPoint:CGPointMake(x1, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightBackgroundColor];
+     } else {
+         NSString *text = [NSString stringWithFormat:[_mainValueFormatter stringByAppendingString: str],_mMainHighMaxValue];
+        CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
+-       [self.mainRenderer drawText:text atPoint:CGPointMake(x1 - rect.size.width, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
++       [self.mainRenderer drawText:text atPoint:CGPointMake(x1 - rect.size.width, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightBackgroundColor];
+     }
+     
+     CGFloat y2 = [self.mainRenderer getY:_mMainLowMinValue];
+@@ -446,11 +464,11 @@ -(void)drawMaxAndMin:(CGContextRef)context {
+     if(x2 < self.frame.size.width / 2) {
+         NSString *text = [NSString stringWithFormat:[str stringByAppendingString: _mainValueFormatter],_mMainLowMinValue];
+         CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
+-        [self.mainRenderer drawText:text atPoint:CGPointMake(x2, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
++        [self.mainRenderer drawText:text atPoint:CGPointMake(x2, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightBackgroundColor];
+     } else {
+         NSString *text = [NSString stringWithFormat:[_mainValueFormatter stringByAppendingString: str],_mMainLowMinValue];
+        CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
+-       [self.mainRenderer drawText:text atPoint:CGPointMake(x2 - rect.size.width, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
++       [self.mainRenderer drawText:text atPoint:CGPointMake(x2 - rect.size.width, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightBackgroundColor];
+     }
+ }
+ -(void)drawLongPressCrossLine:(CGContextRef)context {
+@@ -549,6 +567,7 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+         y = [self.mainRenderer getY:self.mMainMinValue];
+     }
+     if((-_scrollX - rect.size.width) > 0) {
++        //实时k线虚线颜色
+         CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
+         CGContextSetLineWidth(context, 0.5);
+         CGFloat locations[] = {5,5};
+@@ -557,15 +576,18 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+         CGContextAddLineToPoint(context, self.frame.size.width, y);
+         CGContextDrawPath(context, kCGPathStroke);
+         CGContextAddRect(context, CGRectMake(self.frame.size.width - rect.size.width, y - rect.size.height / 2, rect.size.width, rect.size.height));
+-        CGContextSetFillColorWithColor(context, ChartColors_bgColor.CGColor);
++        //实时k线背景色
++        CGContextSetFillColorWithColor(context, _priceLabelRightBackgroundColor.CGColor );
+         CGContextDrawPath(context, kCGPathFill);
+-        [self.mainRenderer drawText:text atPoint:CGPointMake(self.frame.size.width - rect.size.width, y - rect.size.height / 2) fontSize:fontSize textColor:ChartColors_reightTextColor];
++        //实时k线文字颜色
++        [self.mainRenderer drawText:text atPoint:CGPointMake(self.frame.size.width - rect.size.width, y - rect.size.height / 2) fontSize:fontSize textColor: _priceLabelRightTextColor];
+         if(_isLine) {
+             CGContextSetFillColorWithColor(context, [UIColor whiteColor].CGColor);
+             CGContextAddArc(context, self.frame.size.width + _scrollX - _candleWidth / 2, y, 2, 0, M_PI_2, true);
+             CGContextDrawPath(context, kCGPathFill);
+         }
+     } else {
++        //实时k线虚线颜色
+       CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
+        CGContextSetLineWidth(context, 0.5);
+        CGFloat locations[] = {5,5};
+@@ -579,7 +601,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+         CGContextSetLineWidth(context, 0.5);
+         CGFloat locations1[] = {};
+         CGContextSetLineDash(context, 0, locations1, 0);
+-        CGContextSetFillColorWithColor(context, ChartColors_bgColor.CGColor);
++        //实时k线背景色
++        CGContextSetFillColorWithColor(context, _priceLabelRightBackgroundColor.CGColor );
+         CGContextMoveToPoint(context,self.frame.size.width * 0.8, y - r);
+         
+         CGFloat curX = self.frame.size.width * 0.8;
+@@ -601,13 +624,15 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+         CGContextDrawPath(context, kCGPathFillStroke);
+         
+         CGFloat startX = CGRectGetMaxX(arcRect) - 4;
++        //侧边栏文字颜色
+         CGContextSetFillColorWithColor(context, ChartColors_reightTextColor.CGColor);
+         CGContextMoveToPoint(context,startX, y);
+         CGContextAddLineToPoint(context, startX - 3, y - 3);
+         CGContextAddLineToPoint(context, startX - 3, y + 3);
+         CGContextClosePath(context);
+         CGContextDrawPath(context, kCGPathFill);
+-        [self.mainRenderer drawText:text atPoint:CGPointMake(curX - rect.size.width / 2 - 4, y - rect.size.height / 2) fontSize:fontSize textColor:ChartColors_reightTextColor];
++        //实时k线文字颜色
++        [self.mainRenderer drawText:text atPoint:CGPointMake(curX - rect.size.width / 2 - 4, y - rect.size.height / 2) fontSize:fontSize textColor: _priceLabelRightTextColor];
+     }
+     
+     
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
+index ab6a3aa..e75a86e 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
+@@ -28,6 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ -(void)drawGrid:(CGContextRef)context
+        gridRows:(NSUInteger)gridRows
++ gridLineColor:(UIColor *)gridLineColor
+      gridColums:(NSUInteger)gridColums;
+ 
+ -(void)drawRightText:(CGContextRef)context
+@@ -36,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
+       valueFormatter:(NSString *)valueFormatter
+         volFormatter:(NSString *)volFormatter;
+ 
++
+ -(void)drawTopText:(CGContextRef)context
+           curPoint:(KLineModel *)curPoint
+ mainValueFormatter:(NSString *)mainValueFormatter
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
+index f32b6ba..e886803 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
+@@ -32,6 +32,7 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue
+ 
+ -(void)drawGrid:(CGContextRef)context
+        gridRows:(NSUInteger)gridRows
++  gridLineColor:(UIColor *)gridLineColor
+      gridColums:(NSUInteger)gridColums {
+     
+ }
+@@ -43,6 +44,7 @@ -(void)drawRightText:(CGContextRef)context
+     
+ }
+ 
++
+ -(void)drawTopText:(CGContextRef)context
+           curPoint:(KLineModel *)curPoint {
+     
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
+index 29f52c3..d263e22 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
+@@ -42,8 +42,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue minValue:(CGFloat)minValue ch
+     return self;
+ }
+ 
+-- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums {
+-    CGContextSetStrokeColorWithColor(context, ChartColors_gridColor.CGColor);
++- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows gridLineColor:(UIColor *)gridLineColor gridColums:(NSUInteger)gridColums {
++    CGContextSetStrokeColorWithColor(context, gridLineColor.CGColor);
+     CGContextSetLineWidth(context, 0.5);
+     CGFloat columsSpace = self.chartRect.size.width / (CGFloat)(gridColums);
+     for (int index = 0;  index < gridColums; index++) {
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
+index 8368368..b9d8d4f 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
+@@ -14,10 +14,14 @@ @interface SecondaryChartRenderer()
+ 
+ @property(nonatomic,assign) SecondaryState state;
+ @property(nonatomic,assign) CGFloat mMACDWidth;
++@property(nonatomic, strong) UIColor* gridLineColor;
+ @end
+ 
+ @implementation SecondaryChartRenderer
+ 
++
++
++
+ - (instancetype)initWithMaxValue:(CGFloat)maxValue
+                         minValue:(CGFloat)minValue
+                        chartRect:(CGRect)chartRect
+@@ -32,8 +36,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue
+     return self;
+ }
+ 
+-- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums {
+-    CGContextSetStrokeColorWithColor(context, ChartColors_gridColor.CGColor);
++- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows gridLineColor:(UIColor *)gridLineColor gridColums:(NSUInteger)gridColums {
++    CGContextSetStrokeColorWithColor(context, gridLineColor.CGColor);
+     CGContextSetLineWidth(context, 0.5);
+     CGFloat columsSpace = self.chartRect.size.width / (CGFloat)(gridColums);
+     for (int index = 0;  index < gridColums; index++) {
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
+index 9deace5..7a37786 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
+@@ -12,7 +12,7 @@
+ 
+ @implementation VolChartRenderer
+ 
+-- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums {
++- (void)drawGrid:(CGContextRef)context gridRows:(NSUInteger)gridRows  gridColums:(NSUInteger)gridColums {
+     CGContextSetStrokeColorWithColor(context, ChartColors_gridColor.CGColor);
+     CGContextSetLineWidth(context, 0.5);
+     CGFloat columsSpace = self.chartRect.size.width / (CGFloat)(gridColums);
+diff --git a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
+index db306a3..b4d9479 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
++++ b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
+@@ -48,8 +48,8 @@
+ #define ChartColors_markerBgColor   Color(0xff0D1722)
+ 
+ //实时线颜色等
+-#define ChartColors_realTimeBgColor   Color(0xff0D1722)
+-#define ChartColors_rightRealTimeTextColor   Color(0xff4C86CD)
++#define ChartColors_realTimeBgColor   Color(0xffffffff)
++#define ChartColors_rightRealTimeTextColor   Color(0xff000000)
+ #define ChartColors_realTimeTextBorderColor   Color(0xffffffff)
+ #define ChartColors_realTimeTextColor   Color(0xffffffff)
+ 
+diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
+index 85835d5..fc03a60 100644
+--- a/node_modules/rn-kline/ios/KlineView.mm
++++ b/node_modules/rn-kline/ios/KlineView.mm
+@@ -250,6 +250,30 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+       _klineCharView.timeLineEndPointColor = [self hexStringToColor:colorToConvert];
+     }
+   }
++    
++    // 实时k线文字的颜色
++    if (oldViewProps.priceLabelRightTextColor != newViewProps.priceLabelRightTextColor) {
++      if (newViewProps.priceLabelRightTextColor.size() != 0) {
++        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightTextColor.c_str()];
++        _klineCharView.priceLabelRightTextColor = [self hexStringToColor:colorToConvert];
++      }
++    }
++    
++    // 实时k线背景的颜色
++    if (oldViewProps.priceLabelRightBackgroundColor != newViewProps.priceLabelRightBackgroundColor) {
++      if (newViewProps.priceLabelRightBackgroundColor.size() != 0) {
++        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightBackgroundColor.c_str()];
++        _klineCharView.priceLabelRightBackgroundColor = [self hexStringToColor:colorToConvert];
++      }
++    }
++    
++    // 实时k线文字的颜色
++    if (oldViewProps.gridLineColor != newViewProps.gridLineColor) {
++      if (newViewProps.gridLineColor.size() != 0) {
++        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.gridLineColor.c_str()];
++        _klineCharView.gridLineColor = [self hexStringToColor:colorToConvert];
++      }
++    }
+   // 分时线呼吸灯的颜色半径
+   if (oldViewProps.timeLineEndRadius != newViewProps.timeLineEndRadius) {
+     _klineCharView.timeLineEndRadius = newViewProps.timeLineEndRadius;

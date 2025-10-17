@@ -4,6 +4,7 @@ import type { IPeriod } from '../config'
 import { useSelector, useDispatch } from 'react-redux'
 import { setPeriod } from '@/store/slices/userslices'
 import { setResolution } from '@/store/slices/contractslices'
+import { KLineState } from 'rn-kline'
 
 interface ItemT {
     title: string
@@ -13,15 +14,19 @@ interface Props {
     period: IPeriod
     // setPeriod: (period: IPeriod) => void
     loading?: boolean
+    setKLineState: (kLineState: KLineState) => void
 }
 export function KLinePeriod(props: Props) {
     const { t } = useTranslation()
-    const { period, loading } = props
+    const { period, loading, setKLineState } = props
     const { theme } = useSelector((state) => state.user)
     const dispatch = useDispatch()
 
     const onPress = (item: ItemT) => {
         if (period === item.period) return
+        // if (item.period !== '1m') {
+        //     setKLineState(KLineState.K_LINE)
+        // }
         dispatch(setPeriod(item.period))
         dispatch(setResolution(item.period))
     }
