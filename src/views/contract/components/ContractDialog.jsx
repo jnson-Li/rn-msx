@@ -22,7 +22,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
-    const header = favorite ? ['美股', '港股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
+    const header = favorite ? ['美股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
     const getSortParams = (index) => {
         switch (index) {
             case 0:
@@ -39,13 +39,14 @@ const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite =
     }
 
     const getFavoriteParams = (index) => {
+        // 1 美股 2 港股 3 加密货币
         switch (index) {
             case 0:
                 return 1
             case 1:
-                return 2
-            case 2:
                 return 3
+            // case 2:
+            //     return 3
             default:
                 return 1
         }
@@ -1137,7 +1138,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const [tabSortStates, setTabSortStates] = useState({
         0: { coType: 1, activeIndex: 0 }, // 收藏
         1: { sortParams: {}, activeIndex: 0 }, // RWA合约
-        2: { sortParams: {}, activeIndex: 0 }, // 港股合约
+        // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
     })
     const handleSearchChange = useCallback((text) => {
@@ -1198,20 +1199,20 @@ const ContractDialog = forwardRef((props, ref) => {
                     />
                 ),
             },
-            {
-                title: t('stonks_hk_stock_contract'),
-                component: () => (
-                    <HKStockContractsListComponents
-                        searchText={searchContract}
-                        isPollingEnabled={isPollingEnabled && activeTab === 2}
-                        sortParams={tabSortStates[2].sortParams}
-                        activeIndex={tabSortStates[2].activeIndex}
-                        onCloseDialog={handleCloseDialog}
-                        onSortChange={createSortChangeHandler(2)}
-                        theme={theme}
-                    />
-                ),
-            },
+            // {
+            //     title: t('stonks_hk_stock_contract'),
+            //     component: () => (
+            //         <HKStockContractsListComponents
+            //             searchText={searchContract}
+            //             isPollingEnabled={isPollingEnabled && activeTab === 2}
+            //             sortParams={tabSortStates[2].sortParams}
+            //             activeIndex={tabSortStates[2].activeIndex}
+            //             onCloseDialog={handleCloseDialog}
+            //             onSortChange={createSortChangeHandler(2)}
+            //             theme={theme}
+            //         />
+            //     ),
+            // },
             {
                 title: t('stonks_cryptocurrency'),
                 component: () => (

@@ -7,7 +7,9 @@ import { Pressable, Text, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
-const ContractPreviewAssetsDialog = forwardRef((props, ref) => {
+import { pubSub } from '@/views/contract/utils/pubsub'
+
+const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
     const { t } = useTranslation()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [unrealizedPnl, setUnrealizedPnl] = useState(0)
@@ -15,8 +17,23 @@ const ContractPreviewAssetsDialog = forwardRef((props, ref) => {
         setUnrealizedPnl(contractPublicInfo.pnlTotal)
     }, [contractPublicInfo.pnlTotal])
 
+
+    const handleBottomChanges = (visable) => {
+        // let unsubscribe;
+        // if (visable) {
+        //     // 打开
+        //     unsubscribe = pubSub.subscribe('ContractPreviewAssetsData', (data) => {
+        //         console.log('ContractPreviewAssetsData', data)
+        //     })
+        // } else {
+        //     // 关闭
+        //     console.log('关闭时调用取消订阅');
+
+        //     unsubscribe && unsubscribe()
+        // }
+    }
     return (
-        <BottomCard ref={ref} snapPoints={['35%']}>
+        <BottomCard ref={ref} snapPoints={['35%']} handleChanges={handleBottomChanges}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{

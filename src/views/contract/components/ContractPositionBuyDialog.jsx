@@ -94,6 +94,9 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     position: 'top',
                     offset: -80,
                 })
+                if (contract.contractOrderType === 'limit') {
+                    showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
+                }
             })
             .catch((error) => {
                 toast.show({
@@ -112,11 +115,12 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue) => {
+        open: (mode, totalAmount, setScroolValue, limitOrderChange) => {
             setShowdata({
                 mode,
                 totalAmount,
                 setScroolValue,
+                limitOrderChange,
             })
             bottomSheetRef.current?.open()
         },

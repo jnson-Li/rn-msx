@@ -200,10 +200,11 @@ const Order = ({
     closeThePositionSellRef,
     orderType = 'limit',
     orderInputInfo,
+    limitOrderChange,
     changeOrderInputInfo,
 }) => {
     const contractData = useSelector(selectContractData, shallowEqual)
-    const balance = useSelector(selectBalance)
+    const balance = useSelector(selectBalance) // || 10000 //测试数据
     const RealTimeDataRef = useRef({})
     const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
     const isFocused = useIsFocused()
@@ -365,7 +366,7 @@ const Order = ({
             if (mode === 'number') {
                 return (
                     (Number(userInputInfo.number) * Number(userInputInfo.price)) /
-                        Number(leverage) >
+                    Number(leverage) >
                     Number(balance)
                 )
             }
@@ -375,13 +376,23 @@ const Order = ({
 
     const handleBuyClick = useCallback(() => {
         verifyFunc() &&
-            closeThePositionBuyRef.current?.open(userSelectMode, totalAmount, setScroolValue)
-    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount])
+            closeThePositionBuyRef.current?.open(
+                userSelectMode,
+                totalAmount,
+                setScroolValue,
+                limitOrderChange,
+            )
+    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount, limitOrderChange])
 
     const handleSellClick = useCallback(() => {
         verifyFunc() &&
-            closeThePositionSellRef.current?.open(userSelectMode, totalAmount, setScroolValue)
-    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount])
+            closeThePositionSellRef.current?.open(
+                userSelectMode,
+                totalAmount,
+                setScroolValue,
+                limitOrderChange,
+            )
+    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount, limitOrderChange])
 
     //用户手动输入金额或数量
     const handleInputChange = useCallback(
@@ -401,10 +412,10 @@ const Order = ({
     const marginValue = useMemo(() => {
         return userInputInfo?.number
             ? truncateDecimals(
-                  calculateActualMargin(Number(totalAmount || 0), Number(leverage || 1))
-                      .actualMargin,
-                  2,
-              )
+                calculateActualMargin(Number(totalAmount || 0), Number(leverage || 1))
+                    .actualMargin,
+                2,
+            )
             : '--'
     }, [userInputInfo?.number, totalAmount, leverage])
 
@@ -564,9 +575,9 @@ const Order = ({
                     t={t}
                 />
 
-                <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
+                {/* <Text className="text-[--color-text-subtle-weak] text-[10px] font-[400]">
                     {t('stonks_current_market_conditions')}
-                </Text>
+                </Text> */}
             </View>
         </>
     )

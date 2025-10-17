@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react'
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { View, Text, Pressable, TouchableOpacity, FlatList, TextInput } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
@@ -25,7 +25,7 @@ import { log } from '@react-native-firebase/crashlytics'
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
 const PositionListItem = React.memo(
-    ({ item, t, handleClose, handleClosePosition, handleShare }) => {
+    ({ item, t, handleClose, handleClosePosition, handleShare, onPnLUpdate }) => {
         const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
         const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
@@ -52,9 +52,9 @@ const PositionListItem = React.memo(
 
         // 监听实时数据更新
         useEffect(() => {
+
             const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                 // console.log('[ RealTimeData ] >', realTimeData)
-
                 if (!realTimeData?.mark_prices?.[item.symbol]) return
 
                 const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
@@ -70,7 +70,8 @@ const PositionListItem = React.memo(
                 const unrealizedPnL = priceDiff * quantity
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-
+                // 更新实时数据未实现盈亏
+                onPnLUpdate?.(item.id, unrealizedPnL)
                 markPriceValue.value = newMarkPrice
                 pnlValue.value = unrealizedPnL
                 rateValue.value = returnRate
@@ -319,12 +320,14 @@ export default function MyPosition({
     adjustMarginRef,
     handleDataEmpty,
     shareDialogRef,
-    marklist,
+    cacleRealtimePnlAndBalance,
+    // positions,
 }) {
     const { t } = useTranslation()
     const toast = useToast()
     const dispath = useDispatch()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const pnlMapRef = useRef({})
 
     const positions = useMemo(
         () => contractPublicInfo?.myPositions || [],
@@ -398,6 +401,15 @@ export default function MyPosition({
         [shareDialogRef],
     )
 
+    const handlePnLUpdate = useCallback((positionId, newPnL) => {
+        pnlMapRef.current[positionId] = newPnL
+
+        // 重新计算总盈亏
+        const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
+
+        // cacleRealtimePnlAndBalance(total)
+    }, [])
+
     if (positions.length === 0) return <EmptyDataComponent showEmpty={true} />
 
     return (
@@ -407,6 +419,7 @@ export default function MyPosition({
                     key={item.id}
                     item={item}
                     t={t}
+                    onPnLUpdate={handlePnLUpdate}
                     handleClose={handleClose}
                     handleClosePosition={handleClosePosition}
                     handleShare={handleShare}

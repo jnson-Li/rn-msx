@@ -8,6 +8,7 @@ export default function LimitOrder({
     closeThePositionBuyRef,
     closeThePositionSellRef,
     adjustMarginRef,
+    limitOrderChange,
 }) {
     const contractLimitOrderInfo = useSelector((state) => state.contract.contractLimitOrderInfo)
     const currentContract = useSelector((state) => state.contract.currentContract)
@@ -40,6 +41,7 @@ export default function LimitOrder({
                 closeThePositionRef={closeThePositionRef}
                 closeThePositionBuyRef={closeThePositionBuyRef}
                 closeThePositionSellRef={closeThePositionSellRef}
+                limitOrderChange={limitOrderChange}
                 adjustMarginRef={adjustMarginRef}
                 orderType="limit"
                 orderInputInfo={contractLimitOrderInfo || {}}

@@ -12,11 +12,12 @@ export default function ContractTrading({
     closeThePositionBuyRef,
     closeThePositionSellRef,
     adjustMarginRef,
+    limitOrderChange,
+    pnlTotal,
 }) {
     const [tabIndex, setTabIndex] = useState(1) // 默认市价
     const [buyAndSell, setBuyAndSell] = useState(0) // 0 买入 1 卖出
     const { t } = useTranslation()
-    // console.log('stopProfitRefsss', stopProfitRef)
 
     return (
         <VStack className="flex-1 px-4">
@@ -47,6 +48,7 @@ export default function ContractTrading({
                     closeThePositionSellRef={closeThePositionSellRef}
                     adjustMarginRef={adjustMarginRef}
                     // buyAndSell={buyAndSell}
+                    limitOrderChange={limitOrderChange}
                     orderType="limit"
                 />
                 <MarketOrder
