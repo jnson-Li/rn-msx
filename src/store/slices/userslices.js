@@ -18,6 +18,7 @@ const userSlice = createSlice({
         isKyc: false,
         isFirstOpenApp: false,
         period: '15m',
+        contractHeaderActiveTab: 0,
     },
     reducers: {
         setToken: (state, action) => {
@@ -61,6 +62,9 @@ const userSlice = createSlice({
             state.token = ''
             state.isLoggedIn = false
         },
+        setContractHeaderActiveTab: (state, action) => {
+            state.contractHeaderActiveTab = action.payload
+        },
     },
 })
 
@@ -78,5 +82,6 @@ export const {
     setIsKyc,
     setIsFirstOpenApp,
     setPeriod,
+    setContractHeaderActiveTab,
 } = userSlice.actions
 export default userSlice.reducer
