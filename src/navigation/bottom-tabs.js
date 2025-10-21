@@ -7,9 +7,8 @@ import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Stonks100Details from '@/views/stonks100-details'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useRef, useState, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -90,10 +89,11 @@ export default function BottomTabs() {
                     //     backgroundColor: '#25292e',
                     // },
                     tabBarButton: (props) => (
-                        <Pressable
+                        <ThrottlePressable
                             {...props}
                             android_ripple={{ color: 'transparent' }}
                             style={props.style}
+                            delay={800} // 限制点击间隔 (毫秒)
                         />
                     ),
                 }
@@ -126,4 +126,18 @@ export default function BottomTabs() {
             ))}
         </Tab.Navigator>
     )
+}
+function ThrottlePressable({ onPress, delay = 800, ...props }) {
+    const lastPress = useRef(0)
+
+    const handlePress = (e) => {
+        const now = Date.now()
+        if (now - lastPress.current > delay) {
+            lastPress.current = now
+            onPress?.(e)
+        }
+        // 否则不触发
+    }
+
+    return <Pressable {...props} onPress={handlePress} />
 }

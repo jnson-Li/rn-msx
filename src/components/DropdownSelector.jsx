@@ -234,6 +234,7 @@ const DropdownSelector = ({
                             keyboardShouldPersistTaps="handled"
                             style={styles.scrollView}
                             nestedScrollEnabled
+                            showsVerticalScrollIndicator={false}
                         >
                             <View
                                 style={{

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
+import { ActivityIndicator, StyleSheet, View, Text, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
@@ -11,6 +11,7 @@ import { dateTimeFormatter } from './config'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useSelector, useDispatch } from 'react-redux'
+import i18n from '../../utils/i18n'
 // import { setPeriod } from '@/store/slices/userslices'
 
 export interface KLineItem {
@@ -29,7 +30,7 @@ export interface KLineItem {
     time?: Number
 }
 export function KLinePage({ symbol, type, isContract = true }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [loading, setLoading] = useState(false)
     // const [period, setPeriod] = useState<IPeriod>('15m')
     const { theme, period } = useSelector((state) => state.user)
@@ -134,7 +135,7 @@ export function KLinePage({ symbol, type, isContract = true }) {
         }
     }
 
-    // console.log('[ goodsRWA ] >', goodsRWA)
+    console.log('[ goodsRWA ] >', goodsRWA)
     // console.log('[ symbol ] >', symbol)
     const goodsWebSocket = () => {
         if (!goodsRWA || !goodsRWA.close) return
@@ -226,11 +227,56 @@ export function KLinePage({ symbol, type, isContract = true }) {
 
     return (
         <View style={styles.page}>
-            <KLineLocale
-                kLineState={kLineState}
-                setKLineState={setKLineState}
-                // setPeriod={setPeriod}
-            />
+            <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
+
+            <View
+                style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                }}
+            >
+                <View
+                    style={{
+                        paddingHorizontal: 8,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 6,
+                    }}
+                >
+                    <Text style={{ fontSize: 12, color: '#F0616D' }}>{goodsRWA?.ask}</Text>
+                    <Text
+                        style={{
+                            fontSize: 12,
+                            color: '#F0616D',
+                            marginTop: Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                        }}
+                    >
+                        {t('swaptrade_home_txs_buy')}
+                    </Text>
+                </View>
+                <View
+                    style={{
+                        paddingHorizontal: 8,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                    }}
+                >
+                    <Text style={{ fontSize: 12, color: '#26AD75' }}>{goodsRWA?.bid}</Text>
+                    <Text
+                        style={{
+                            fontSize: 12,
+                            color: '#26AD75',
+                            marginTop: Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                        }}
+                    >
+                        {t('swaptrade_home_txs_sell')}
+                    </Text>
+                </View>
+            </View>
             <View style={styles.kline}>
                 <KLineChart
                     ref={kLineRef}
@@ -241,12 +287,13 @@ export function KLinePage({ symbol, type, isContract = true }) {
                     onSlidRight={onSlidRight}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
-                    backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#111b26'}
-                    backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#111b26'}
+                    backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#000000'}
+                    backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#000000'}
                     gridLineColor={theme == 'light' ? '#e4e5eb' : '#3d3a3a'}
-                    priceLabelRightTextColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    priceLabelRightBackgroundColor={theme == 'light' ? '#000000' : '#ffffff'}
-                    showRightDotPriceLine={true}
+                    priceLabelRightTextColor={theme == 'light' ? '#000000' : '#ffffff'}
+                    priceLabelRightBackgroundColor={theme == 'light' ? '#ffffff' : '#000000'}
+                    // showRightDotPriceLine={true}
+                    showPriceLabelInLine={true}
                     // priceLabelInLineBoxBackgroundColor="#000000"
                     // priceLabelInLineBoxPadding={8}
                     // priceLabelInLineBoxMarginRight={100}
@@ -263,13 +310,12 @@ export function KLinePage({ symbol, type, isContract = true }) {
                     // valueFormatter="%.04f"
                     // mainValueFormatter="%.03f"
                 />
-                {loading && isContract ? (
-                    <View style={styles.loading}>
+                {loading ? (
+                    <View style={styles.loading} className="bg-[--bg-color]">
                         <ActivityIndicator color={'#26AD75'} size={40} />
                     </View>
                 ) : null}
             </View>
-            <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
         </View>
     )
 }
@@ -278,7 +324,7 @@ const styles = StyleSheet.create({
     page: {
         flex: 1,
         justifyContent: 'flex-end',
-        paddingTop: 150,
+        paddingTop: 50,
     },
     kline: {
         height: '100%',

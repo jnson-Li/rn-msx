@@ -151,7 +151,7 @@ const Login = () => {
                 storeData(response.data.token)
             } else if (response.extra.code === 400) {
                 toast.show({
-                    message: response.extra.message,
+                    message: response.extra.msg,
                     type: 'error',
                     duration: 2000,
                     position: 'top',

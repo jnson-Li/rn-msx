@@ -447,7 +447,8 @@ const Transaction = memo(({ currentUS }) => {
                                             style={{
                                                 textAlign: 'center',
                                                 includeFontPadding: false,
-                                                height: Platform.OS === 'ios' ? 18 : 22,
+                                                textAlignVertical: 'bottom',
+                                                height: 18,
                                                 fontSize: 14,
                                             }}
                                         >
@@ -722,13 +723,14 @@ const Transaction = memo(({ currentUS }) => {
                                 <CheckboxIcon as={CheckIcon} />
                             </CheckboxIndicator>
                         </Checkbox>
-                        <TouchableOpacity onPress={() => termsOfUsModelOpen()}>
+                        <TouchableOpacity
+                            onPress={() => termsOfUsModelOpen()}
+                            style={{ flexShrink: 1 }}
+                        >
                             <Text
                                 className="text-[--color-text]"
                                 style={{
-                                    textAlign: 'center',
-                                    includeFontPadding: false,
-                                    height: Platform.OS === 'ios' ? 16 : 22,
+                                    textAlignVertical: 'top',
                                 }}
                             >
                                 {t('stonks_terms_confirmation')}

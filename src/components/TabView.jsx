@@ -80,7 +80,6 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
     const [isInitialized, setIsInitialized] = useState(false)
     const translateX = useRef(new Animated.Value(0)).current
     const theme = useSelector((state) => state.user.theme)
-    const scrollViewRef = useRef(null)
 
     const animatingRef = useRef(false)
     const lastIndexRef = useRef(state.index)
@@ -88,6 +87,17 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
     // 使用 InteractionManager 延迟非关键操作
     const [isInteractionComplete, setIsInteractionComplete] = useState(false)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
+    const scrollViewRef = useRef(null)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+        mountedRef.current = true
+        return () => {
+            mountedRef.current = false
+        }
+    }, [])
+    const setScrollRef = useCallback((node) => {
+        scrollViewRef.current = node
+    }, [])
     useEffect(() => {
         const handle = InteractionManager.runAfterInteractions(() => {
             setIsInteractionComplete(true)
@@ -114,24 +124,33 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
     const allTabWidthsMeasured = state.routes.every((route) => textWidths[route.name])
 
     // 优化滚动函数
+
     const scrollToTab = useCallback(
         (index, animated = true) => {
-            if (!scrollViewRef.current || !tabLayouts[state.routes[index]?.key]) return
+            const route = state.routes[index]
+            if (!route) return
+            const layout = tabLayouts[route.key]
+            if (!layout) return
 
-            // 使用 requestAnimationFrame 确保平滑滚动
+            // 捕获当下的 ref 引用，避免回调时被置空
+            const node = scrollViewRef.current
+            if (!node) return
+
             requestAnimationFrame(() => {
-                const tabLayout = tabLayouts[state.routes[index].key]
+                if (!mountedRef.current) return
+                // 再次确认 node 还在、方法还在
+                if (!node.scrollTo) return
+
                 const scrollViewWidth = containerWidth
-                const targetX = tabLayout.center - scrollViewWidth / 2
-                const maxScroll = Math.max(
-                    0,
-                    tabLayouts[state.routes[state.routes.length - 1].key].right - scrollViewWidth,
-                )
+                const targetX = layout.center - scrollViewWidth / 2
+                const lastRoute = state.routes[state.routes.length - 1]
+                const lastRight = tabLayouts[lastRoute?.key]?.right ?? 0
+                const maxScroll = Math.max(0, lastRight - scrollViewWidth)
                 const clampedX = Math.max(0, Math.min(targetX, maxScroll))
 
-                scrollViewRef.current.scrollTo({
+                node.scrollTo({
                     x: clampedX,
-                    animated: animated && isInteractionComplete, // 只在交互完成后使用动画
+                    animated: animated && isInteractionComplete,
                 })
             })
         },
@@ -284,7 +303,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
     return (
         <View style={styles.tabBarContainer} onLayout={onContainerLayout}>
             <ScrollView
-                ref={scrollViewRef}
+                ref={setScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.tabsWrapper}

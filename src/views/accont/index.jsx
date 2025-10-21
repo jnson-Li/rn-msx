@@ -12,7 +12,7 @@ import { setMyAcctPosList } from '@/store/slices/homeslices'
 import { useSelector, useDispatch } from 'react-redux'
 
 export default function AccountPage() {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
 
@@ -77,7 +77,7 @@ export default function AccountPage() {
             symbol: '',
             userId: 1,
         })
-        // console.log('[ 我的资产 ] >', res, currentAmount?.nowAmtTotal)
+        // console.log('[ 我的资产 ] >', res.data)
 
         if (res.extra.code == 0) {
             if (res.data.items == null) {
@@ -116,7 +116,8 @@ export default function AccountPage() {
                         style={{
                             textAlign: 'center',
                             includeFontPadding: false,
-                            height: Platform.OS === 'ios' ? 18 : 26,
+                            height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
+                            textAlignVertical: 'bottom',
                             fontSize: 16,
                         }}
                     >
@@ -138,15 +139,15 @@ export default function AccountPage() {
                 </HStack>
 
                 <VStack className="mt-4">
-                    <HStack className="flex-row items-center justify-between mb-2">
+                    <HStack className="flex-row justify-between mb-2">
                         <View className="flex-1">
                             <Text className="text-[--color-text-subtle] text-[14px]">
-                                平台成交量(24h)
+                                {t('stonks_platform_trading_volume24')}
                             </Text>
                         </View>
                         <View className="flex-1">
                             <Text className="text-[--color-text-subtle] text-[14px]">
-                                平台手续费(24h)
+                                {t('stonks_platform_fees24')}
                             </Text>
                         </View>
                     </HStack>
