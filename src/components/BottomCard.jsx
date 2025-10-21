@@ -7,16 +7,15 @@ import React, {
     useImperativeHandle,
     useEffect,
 } from 'react'
-import BottomSheet, {
-    BottomSheetView,
+import {
+    BottomSheetModal,
     BottomSheetBackdrop,
     BottomSheetScrollView,
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { View, Text, Dimensions } from 'react-native'
+import { Dimensions } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
 const BottomCard = forwardRef(
     ({ snapPoints, clickisable = true, children, handleChanges }, ref) => {
         const bottomSheetRef = useRef(null)
@@ -41,17 +40,16 @@ const BottomCard = forwardRef(
         }, [snapPoints, keyboardHeight])
 
         useImperativeHandle(ref, () => ({
-            // 防止重复点击
             open: () => {
                 if (isAnimating) return
                 setIsAnimating(true)
-                bottomSheetRef.current?.snapToIndex(0)
+                bottomSheetRef.current?.present()
                 setTimeout(() => setIsAnimating(false), 300)
             },
             close: () => {
                 if (isAnimating) return
                 setIsAnimating(true)
-                bottomSheetRef.current?.close()
+                bottomSheetRef.current?.dismiss()
                 setTimeout(() => setIsAnimating(false), 300)
             },
         }))
@@ -69,6 +67,7 @@ const BottomCard = forwardRef(
             (props) => (
                 <BottomSheetBackdrop
                     {...props}
+                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
                     disappearsOnIndex={-1}
                     appearsOnIndex={0}
                     pressBehavior={clickisable ? 'close' : 'none'}
@@ -79,18 +78,18 @@ const BottomCard = forwardRef(
         )
 
         return (
-            <BottomSheet
+            <BottomSheetModal
                 ref={bottomSheetRef}
                 onChange={handleSheetChanges}
                 snapPoints={finalSnapPoints}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={true}
                 enableDynamicSizing={false}
-                index={-1} // 初始状态为关闭
                 keyboardBehavior="interactive"
+                handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
                 backgroundStyle={{
                     backgroundColor: jsTheme[theme].bgColor,
-                    borderRadius: 10,
+                    borderRadius: 25,
                 }}
                 backdropComponent={renderBackdrop}
             >
@@ -102,7 +101,7 @@ const BottomCard = forwardRef(
                 >
                     {children}
                 </BottomSheetScrollView>
-            </BottomSheet>
+            </BottomSheetModal>
         )
     },
 )

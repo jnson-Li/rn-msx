@@ -1,5 +1,5 @@
 import React, { useState, useEffect, forwardRef, useCallback, useMemo, useRef, } from 'react'
-import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import BottomSheet, { BottomSheetModal, BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
 import { Pressable, View, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native'
@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { jsTheme } from '@/theme/jstheme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
@@ -1149,6 +1150,8 @@ const ContractDialog = forwardRef((props, ref) => {
         // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
     })
+    const insets = useSafeAreaInsets()
+
     const handleSearchChange = useCallback((text) => {
         setSearchContract(text)
     }, [])
@@ -1252,12 +1255,13 @@ const ContractDialog = forwardRef((props, ref) => {
         ],
     )
 
-    const snapPoints = useMemo(() => ['95%'], [])
+    const snapPoints = useMemo(() => ['90%'], [])
 
     const renderBackdrop = useCallback(
         (props) => (
             <BottomSheetBackdrop
                 {...props}
+                style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
                 disappearsOnIndex={-1}
                 appearsOnIndex={0}
                 pressBehavior={'close'}
@@ -1268,21 +1272,22 @@ const ContractDialog = forwardRef((props, ref) => {
     )
 
     return (
-        <BottomSheet
+        <BottomSheetModal
             ref={ref}
             snapPoints={snapPoints}
-            index={-1}
+            // index={-1}
             onChange={setIsShow}
+            handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
             backdropComponent={renderBackdrop}
             enablePanDownToClose={true}
             enableContentPanningGesture={false}
             enableDynamicSizing={false} //禁用动态尺寸
             backgroundStyle={{
                 backgroundColor: jsTheme[theme].bgColor,
-                borderRadius: 10,
+                borderRadius: 25,
             }}
         >
-            <View className="flex-1">
+            <View className="flex-1 " style={{ paddingBottom: insets.bottom }}>
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
@@ -1321,14 +1326,14 @@ const ContractDialog = forwardRef((props, ref) => {
                     </View>
                 </View>
                 <View className="w-full px-3" style={{ flex: 1 }}>
-                    <TabView tabs={tabs} border="partial" initialTab={activeTab} textSize="sm" onChange={(index) => {
+                    <TabView tabs={tabs} border="partial" independent={true} initialTab={activeTab} textSize="sm" onChange={(index) => {
                         console.log('index', index);
 
                         dispatch(setContractHeaderActiveTab(index))
                     }} />
                 </View>
             </View>
-        </BottomSheet>
+        </BottomSheetModal>
     )
 })
 

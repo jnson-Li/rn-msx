@@ -14,6 +14,7 @@ import {
     FlatList,
     VirtualizedList,
 } from 'react-native'
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -25,15 +26,31 @@ export default function TabView({
     children,
     border = 'none',
     textSize = 'md',
-    onChange = () => {},
+    onChange = () => { },
     initialTab = 0,
     disabledScroll = true,
+    independent = false
 }) {
-    return (
+    const { theme } = useSelector((state) => state.user)
+
+    const isDark = theme === 'dark'
+    const themeVars = isDark ? jsTheme.dark : jsTheme.light
+    const baseTheme = isDark ? DarkTheme : DefaultTheme
+    const themeLay = useMemo(() => {
+        return {
+            ...baseTheme,
+            colors: {
+                ...baseTheme.colors,
+                background: themeVars.bgColor,
+                text: themeVars.colorText,
+            },
+        }
+    }, [isDark])
+
+    const content = (
         <View
             style={{
                 flex: 1,
-                // width: width - 30,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
@@ -41,13 +58,13 @@ export default function TabView({
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
                 tabBar={(props) => <MyTabBar textSize={textSize} onChange={onChange} {...props} />}
-                lazy={true} // 启用懒加载
-                lazyPreloadDistance={1} // 预加载距离
+                lazy={true}
+                lazyPreloadDistance={1}
                 removeClippedSubviews={Platform.OS === 'android'}
                 screenOptions={{
-                    swipeEnabled: disabledScroll, // 禁用滑动
+                    swipeEnabled: disabledScroll,
                 }}
-                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined} // 设置默认tab
+                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined}
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
@@ -72,6 +89,16 @@ export default function TabView({
             </Tab.Navigator>
         </View>
     )
+
+    if (independent) {
+        return (
+            <NavigationContainer independent={true} theme={themeLay}>
+                {content}
+            </NavigationContainer>
+        )
+    }
+
+    return content
 }
 
 function MyTabBar({ state, descriptors, navigation, onChange, position, textSize }) {

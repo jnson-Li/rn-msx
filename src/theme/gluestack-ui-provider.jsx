@@ -16,6 +16,8 @@ import {
 } from '@/store/slices/userslices'
 import { useLocales } from 'expo-localization'
 import { languageList } from '@/assets/locales/language'
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
+
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
         shouldPlaySound: true,
@@ -70,12 +72,14 @@ export function GluestackUIProvider(props) {
             ]}
         >
             <AlertProvider>
-                <OverlayProvider>
-                    <ToastProvider>
-                        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} translucent={true} />
-                        {props.children}
-                    </ToastProvider>
-                </OverlayProvider>
+                <BottomSheetModalProvider>
+                    <OverlayProvider>
+                        <ToastProvider>
+                            <StatusBar style={theme === 'dark' ? 'light' : 'dark'} translucent={true} />
+                            {props.children}
+                        </ToastProvider>
+                    </OverlayProvider>
+                </BottomSheetModalProvider>
             </AlertProvider>
         </View>
     )

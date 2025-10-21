@@ -105,7 +105,9 @@ export default function ContractPage({ route }) {
                     adjustMarginRef={adjustMarginRef}
                     leverageRef={leverageRef}
                     shareDialogRef={shareDialogRef}
-                    onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
+                    onPressOpen={() => {
+                        bottomCardRef.current?.present()
+                    }}
                 />
             </TouchableWithoutFeedback>
 
