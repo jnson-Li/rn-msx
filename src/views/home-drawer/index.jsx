@@ -115,9 +115,9 @@ const HomeDrawer = () => {
                             <Text
                                 className="text-[--color-text-subtle]"
                                 style={{
-                                    textAlign: 'center',
+                                    textAlignVertical: 'bottom',
                                     includeFontPadding: false,
-                                    height: 22,
+                                    height: 18,
                                     fontSize: 14,
                                 }}
                             >

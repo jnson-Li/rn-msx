@@ -62,14 +62,20 @@ const OrderHistory = ({ times }) => {
                         <HStack className="items-center justify-between ">
                             <HStack className="items-center gap-2">
                                 <View
-                                    className={`w-11 rounded-md h-6 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    style={{
+                                        paddingBottom:
+                                            i18n.language !== 'en' && Platform.OS == 'android'
+                                                ? 2
+                                                : 3,
+                                        paddingTop: 2,
+                                    }}
+                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
                                     <Text
                                         className={`text-[#fff]`}
                                         style={{
-                                            textAlign: 'center',
                                             includeFontPadding: false,
-                                            height: Platform.OS === 'ios' ? 15 : 20,
+                                            textAlignVertical: 'bottom',
                                             fontSize: 12,
                                         }}
                                     >

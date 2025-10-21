@@ -25,51 +25,80 @@ export function KLineLocale(props: Props) {
     const isTime = kLineState === KLineState.TIME_LINE
 
     return (
-        <View style={styles.rows}>
-            <TouchableOpacity
-                style={styles.item}
-                className={`${isTime ? 'border-[--color-text]' : 'border-[--color-text-subtle]'} border`}
-                onPress={() => onPress(KLineState.TIME_LINE)}
+        <View style={styles.container}>
+            <View
+                style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    flex: 1,
+                    justifyContent: 'space-around',
+                }}
             >
-                <Text
-                    className={`${isTime ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[12px]`}
+                <View
+                    style={{
+                        borderRadius: 10,
+                        borderColor: '#FF0000',
+                        borderWidth: 1,
+                        paddingHorizontal: 8,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
                 >
-                    {t('kline_type_line')}
-                </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-                style={styles.item}
-                className={`${!isTime ? 'border-[--color-text]' : 'border-[--color-text-subtle]'} border`}
-                onPress={() => onPress(KLineState.K_LINE)}
-            >
-                <Text
-                    className={`${!isTime ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[12px]`}
+                    <Text style={{ fontSize: 12, color: '#F0616D' }}>234.55</Text>
+                    <Text style={{ fontSize: 12, color: '#F0616D' }}>买入</Text>
+                </View>
+                <View
+                    style={{
+                        borderRadius: 10,
+                        borderColor: '#26AD75',
+                        borderWidth: 1,
+                        paddingHorizontal: 8,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
                 >
-                    {t('kline_type_candle')}
-                </Text>
-            </TouchableOpacity>
-            {/* <TouchableOpacity
-                style={[styles.item, { borderColor: !isZh ? '#d9d9d9' : '#1677ff' }]}
-                onPress={() => i18n.changeLanguage('zh_CN')}
-            >
-                <Text style={[styles.text, { color: !isZh ? '#000' : '#1677ff' }]}>中文</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-                style={[styles.item, { borderColor: isZh ? '#d9d9d9' : '#1677ff' }]}
-                onPress={() => i18n.changeLanguage('en_US')}
-            >
-                <Text style={[styles.text, { color: isZh ? '#000' : '#1677ff' }]}>English</Text>
-            </TouchableOpacity> */}
+                    <Text style={{ fontSize: 12, color: '#26AD75' }}>234.55</Text>
+                    <Text style={{ fontSize: 12, color: '#26AD75' }}>买出</Text>
+                </View>
+            </View>
+            <View style={styles.rows}>
+                <TouchableOpacity
+                    style={styles.item}
+                    className={`${isTime ? 'border-[--color-text]' : 'border-[--color-text-subtle]'} border`}
+                    onPress={() => onPress(KLineState.TIME_LINE)}
+                >
+                    <Text
+                        className={`${isTime ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[12px]`}
+                    >
+                        {t('kline_type_line')}
+                    </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    style={styles.item}
+                    className={`${!isTime ? 'border-[--color-text]' : 'border-[--color-text-subtle]'} border`}
+                    onPress={() => onPress(KLineState.K_LINE)}
+                >
+                    <Text
+                        className={`${!isTime ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[12px]`}
+                    >
+                        {t('kline_type_candle')}
+                    </Text>
+                </TouchableOpacity>
+            </View>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    rows: {
+    container: {
         height: 40,
+        width: '100%',
+        display: 'flex',
         flexDirection: 'row',
-        justifyContent: 'flex-end',
-        marginVertical: 16,
+        justifyContent: 'space-between',
+    },
+    rows: {
+        flexDirection: 'row',
     },
     item: {
         height: 36,
@@ -78,6 +107,13 @@ const styles = StyleSheet.create({
         marginHorizontal: 5,
         borderRadius: 6,
         borderWidth: 1,
+    },
+    price: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 8,
+        borderRadius: 6,
+        marginHorizontal: 5,
     },
     text: {
         fontSize: 14,

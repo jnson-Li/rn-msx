@@ -24,9 +24,11 @@ export function KLinePeriod(props: Props) {
 
     const onPress = (item: ItemT) => {
         if (period === item.period) return
-        // if (item.period !== '1m') {
-        //     setKLineState(KLineState.K_LINE)
-        // }
+        if (item.period !== '1m') {
+            setKLineState(KLineState.K_LINE)
+        } else {
+            setKLineState(KLineState.TIME_LINE)
+        }
         dispatch(setPeriod(item.period))
         dispatch(setResolution(item.period))
     }
@@ -113,7 +115,6 @@ export function KLinePeriod(props: Props) {
 const styles = StyleSheet.create({
     container: {
         height: 42,
-        marginVertical: 16,
     },
     btns: {
         flexDirection: 'row',

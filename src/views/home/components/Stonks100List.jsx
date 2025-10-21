@@ -180,14 +180,15 @@ const Stonks100List = ({ categoryPosition }) => {
             <HStack className="items-center justify-between w-full my-4">
                 <DropdownSelector
                     renderTrigger={() => (
-                        <View className="flex-row items-center justify-center px-2 gap-1 min-w-20 h-8 rounded-3xl bg-[--color-background-primary100]">
+                        <View className="flex-row items-center justify-center px-2 gap-1 h-8 min-w-20 rounded-3xl bg-[--color-background-primary100]">
                             <Text
                                 className="text-[--color-text-weak]"
                                 style={{
-                                    textAlign: 'center',
                                     includeFontPadding: false,
-                                    height: Platform.OS === 'ios' ? 18 : 22,
                                     fontSize: 14,
+                                    height:
+                                        Platform.OS == 'android' && i18n.language != 'en' ? 19 : 17,
+                                    textAlignVertical: 'bottom',
                                 }}
                             >
                                 {tagsLabel.label}
@@ -223,10 +224,10 @@ const Stonks100List = ({ categoryPosition }) => {
                         <Text
                             className="text-[--color-text-weak]"
                             style={{
-                                textAlign: 'center',
                                 includeFontPadding: false,
-                                height: Platform.OS === 'ios' ? 18 : 22,
                                 fontSize: 14,
+                                height: Platform.OS == 'android' && i18n.language != 'en' ? 20 : 16,
+                                textAlignVertical: 'bottom',
                             }}
                         >
                             {t('swaptrade_market_price_24hchange')}

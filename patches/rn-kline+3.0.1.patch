@@ -6,6 +6,72 @@ diff --git a/node_modules/rn-kline/android/.DS_Store b/node_modules/rn-kline/and
 new file mode 100644
 index 0000000..498ed2a
 Binary files /dev/null and b/node_modules/rn-kline/android/.DS_Store differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..dd86d9c
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..ed6cb6e
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..b41b2f0
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..2409570
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..2b007ff
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..759cd69
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -17,6 +83,17 @@ diff --git a/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7
 new file mode 100644
 index 0000000..1a4a4ff
 Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..368b9d6
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/rn-kline/android/build/generated/source/buildConfig/debug/com/kline/BuildConfig.java b/node_modules/rn-kline/android/build/generated/source/buildConfig/debug/com/kline/BuildConfig.java
 new file mode 100644
 index 0000000..70fede3
@@ -1650,7 +1727,7 @@ index 0000000..9e26dfe
 \ No newline at end of file
 diff --git a/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
 new file mode 100644
-index 0000000..6616eec
+index 0000000..5af4ef4
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/rn-kline/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
 new file mode 100644
@@ -2633,19 +2710,19 @@ index 0000000..7bd8365
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseDepthView.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class
 new file mode 100644
-index 0000000..1a5d0e5
+index 0000000..d60a854
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class
 new file mode 100644
-index 0000000..8d70e7b
+index 0000000..b9c8df7
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class
 new file mode 100644
-index 0000000..823b68c
+index 0000000..b740fd4
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class
 new file mode 100644
-index 0000000..a553365
+index 0000000..21cd7fd
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseRenderer.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseRenderer.class
 new file mode 100644
@@ -3317,7 +3394,7 @@ index 0000000..875872f
 \ No newline at end of file
 diff --git a/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
 new file mode 100644
-index 0000000..260ef47
+index 0000000..429a4e9
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/rn-kline/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
 new file mode 100644
@@ -3836,7 +3913,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
 new file mode 100644
-index 0000000..eb5545a
+index 0000000..c6a965f
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
 new file mode 100644
@@ -3844,7 +3921,7 @@ index 0000000..fb221d9
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
 new file mode 100644
-index 0000000..06a3fb7
+index 0000000..f07653a
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
 diff --git a/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
@@ -3868,9 +3945,69 @@ index 0000000..74cf5cd
 +		INJECTED from /Users/user/projects/mystks_react_native/node_modules/rn-kline/android/src/main/AndroidManifest.xml
 +	android:minSdkVersion
 +		INJECTED from /Users/user/projects/mystks_react_native/node_modules/rn-kline/android/src/main/AndroidManifest.xml
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3
+new file mode 100644
+index 0000000..d60a854
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4
+new file mode 100644
+index 0000000..b9c8df7
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId8 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId8
+new file mode 100644
+index 0000000..b740fd4
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId8 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0
+new file mode 100644
+index 0000000..b11c2fd
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseRenderer.class.uniqueId1 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseRenderer.class.uniqueId1
+new file mode 100644
+index 0000000..22c224b
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseRenderer.class.uniqueId1 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/EmaRenderer.class.uniqueId9 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/EmaRenderer.class.uniqueId9
+new file mode 100644
+index 0000000..f442fdd
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/EmaRenderer.class.uniqueId9 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId13 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId13
+new file mode 100644
+index 0000000..235be77
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId13 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KDJRenderer.class.uniqueId11 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KDJRenderer.class.uniqueId11
+new file mode 100644
+index 0000000..fbd3b54
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KDJRenderer.class.uniqueId11 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MACDRenderer.class.uniqueId2 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MACDRenderer.class.uniqueId2
+new file mode 100644
+index 0000000..b259304
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MACDRenderer.class.uniqueId2 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MainRenderer.class.uniqueId6 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MainRenderer.class.uniqueId6
+new file mode 100644
+index 0000000..246e47f
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MainRenderer.class.uniqueId6 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/OnSelectedChangedListener.class.uniqueId14 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/OnSelectedChangedListener.class.uniqueId14
+new file mode 100644
+index 0000000..4d6a869
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/OnSelectedChangedListener.class.uniqueId14 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/PriceLabelInLineClickListener.class.uniqueId5 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/PriceLabelInLineClickListener.class.uniqueId5
+new file mode 100644
+index 0000000..6c5dbf2
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/PriceLabelInLineClickListener.class.uniqueId5 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/RSIRenderer.class.uniqueId12 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/RSIRenderer.class.uniqueId12
+new file mode 100644
+index 0000000..a92b809
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/RSIRenderer.class.uniqueId12 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VolumeRenderer.class.uniqueId7 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VolumeRenderer.class.uniqueId7
+new file mode 100644
+index 0000000..eda9036
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/VolumeRenderer.class.uniqueId7 differ
+diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/WRRenderer.class.uniqueId10 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/WRRenderer.class.uniqueId10
+new file mode 100644
+index 0000000..9dff4b7
+Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/WRRenderer.class.uniqueId10 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..445bb53
+index 0000000..d4ca47b
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module b/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module
 new file mode 100644
@@ -3949,10 +4086,18 @@ new file mode 100644
 index 0000000..39751b7
 Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store differ
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-index 2c8c3cc..184442f 100644
+index 2c8c3cc..8a24e77 100644
 --- a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
 +++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-@@ -416,6 +416,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -17,6 +17,7 @@ import android.graphics.Rect;
+ import android.graphics.RectF;
+ import android.graphics.Shader;
+ import android.util.AttributeSet;
++import android.util.Log;
+ import android.view.MotionEvent;
+ import android.view.ScaleGestureDetector;
+ 
+@@ -416,6 +417,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
       */
      protected int mainYMoveUpInterval = 5;
  
@@ -3961,7 +4106,7 @@ index 2c8c3cc..184442f 100644
      /**
       * Y轴label与右边缘距离
       */
-@@ -742,6 +744,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -742,6 +745,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
          priceLineBoxPaint.setStyle(Paint.Style.STROKE);
          selectedXLinePaint.setStyle(Paint.Style.STROKE);
          xLabelPaint.setTextAlign(Paint.Align.CENTER);
@@ -3969,16 +4114,16 @@ index 2c8c3cc..184442f 100644
      }
  
  
-@@ -1267,7 +1270,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
-                             y, priceLinePaint);
-                     if (showPriceLabelInLine) {
-                         float halfPriceBoxHeight = priceLabelInLineBoxHeight / 2;
--                        priceLabelInLineBoxRight = tempRight - priceLineBoxMarginRight;
-+                        priceLabelInLineBoxRight = tempRight - priceLineBoxMarginRight - 260;
-                         priceText = mainRenderer.getValueFormatter().format(lastPrice);
-                         textWidth = commonTextPaint.measureText(priceText);
-                         priceLabelInLineBoxLeft = priceLabelInLineBoxRight - textWidth
-@@ -1591,8 +1594,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -1286,7 +1290,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+                     }
+                 } else {
+                     if (showRightDotPriceLine) {
+-                        textLeft = tempRight - textWidth - yLabelMarginBorder;
++                        textLeft = tempRight - textWidth - yLabelMarginBorder - 200;
+                         renderDotLine(canvas, 0, tempRight - labelSpace, y, priceLinePaint);
+                         renderRightPriceLabel(canvas, y, priceText, textWidth, textLeft);
+                     }
+@@ -1591,8 +1595,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
       * @param translateX canvasTranslateX
       */
      public void changeTranslated(float translateX) {
@@ -3989,7 +4134,7 @@ index 2c8c3cc..184442f 100644
              if (!getForceStopSlid() && null != slidListener
                      && itemsCount > (renderWidth / chartItemWidth)) {
                  setForceStopSlid(true);
-@@ -2201,15 +2204,16 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -2201,15 +2205,16 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
              } else if (currentCount == tempDataCount) { //更新数据
                  BaseKChartView.this.points = points;
                  lastChange();

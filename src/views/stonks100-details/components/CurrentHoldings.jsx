@@ -1,6 +1,6 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter, Platform } from 'react-native'
-import { useState, useCallback, useEffect, useContext } from 'react'
+import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
+import { useState, useCallback, useEffect, memo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -34,8 +34,10 @@ const CurrentHoldings = ({ route }) => {
     const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
     const [shareInfo, setShareInfo] = useState({})
-
     const { myAcctPosList } = useSelector((state) => state.home)
+    const [dataList, setDataList] = useState(myAcctPosList)
+    const [order, setOrder] = useState('default')
+    const [type, setType] = useState('balance')
     const { changeStyleStatusBar, styleStatusBar } = useSortType()
     // const shareModuleClose = useCallback(() => {
     //     setShareModuleShow(false)
@@ -43,6 +45,31 @@ const CurrentHoldings = ({ route }) => {
     // const shareModuleOpen = useCallback(() => {
     //     setShareModuleShow(true)
     // }, [])
+
+    const getSortType = () => {
+        console.log('[ type, order ] >', type, order)
+        let sorted = [...myAcctPosList]
+        switch (order) {
+            case 'asc':
+                sorted.sort(
+                    (a, b) =>
+                        parseFloat(type == 'balance' ? b.balance : b.pnlRatio) -
+                        parseFloat(type == 'balance' ? a.balance : a.pnlRatio),
+                )
+                break
+            case 'desc':
+                sorted.sort(
+                    (a, b) =>
+                        parseFloat(type == 'balance' ? a.balance : a.pnlRatio) -
+                        parseFloat(type == 'balance' ? b.balance : b.pnlRatio),
+                )
+                break
+            case 'default':
+                sorted = myAcctPosList
+                break
+        }
+        setDataList(sorted)
+    }
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
             symbol: '',
@@ -57,6 +84,12 @@ const CurrentHoldings = ({ route }) => {
             }
         }
     }
+
+    useEffect(() => {
+        if (myAcctPosList.length !== 0) {
+            getSortType()
+        }
+    }, [myAcctPosList, order, type])
 
     useEffect(() => {
         if (myAcctPosList.length == 0) {
@@ -75,58 +108,17 @@ const CurrentHoldings = ({ route }) => {
                     className="text-[14px] text-[--color-text-weak]"
                     style={{
                         width: '20%',
-                        height: Platform.OS === 'ios' ? 18 : 22,
                     }}
                 >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
                 </Text>
-                <TouchableOpacity
-                    onPress={() => {
-                        changeStyleStatusBar()
-                    }}
-                    className="flex-row items-center justify-center gap-1"
-                    style={{
-                        width: '20%',
-                        height: Platform.OS === 'ios' ? 18 : 22,
-                    }}
-                >
-                    <Text
-                        className="text-[--color-text-weak]"
-                        style={{
-                            textAlign: 'center',
-                            includeFontPadding: false,
-                            height: Platform.OS === 'ios' ? 18 : 22,
-                            fontSize: 14,
-                        }}
-                    >
-                        {t('commonall_enterfield_title_balance')}
-                    </Text>
-                    <SortIcon themeType={styleStatusBar} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => {
-                        changeStyleStatusBar()
-                    }}
-                    className="flex-row items-center justify-center w-1/5 gap-1"
-                >
-                    <Text
-                        className="text-[--color-text-weak] "
-                        style={{
-                            textAlign: 'center',
-                            includeFontPadding: false,
-                            height: Platform.OS === 'ios' ? 18 : 22,
-                            fontSize: 14,
-                        }}
-                    >
-                        {t('stonks_unrealized_profit_loss')}
-                    </Text>
-                    <SortIcon themeType={styleStatusBar} />
-                </TouchableOpacity>
+                <Balance setType={setType} setOrder={setOrder} />
+                <PnlRatio setType={setType} setOrder={setOrder} />
+
                 <Text
                     className="text-[--color-text-weak] text-center"
                     style={{
                         width: '20%',
-                        height: Platform.OS === 'ios' ? 18 : 22,
                     }}
                 >
                     {t('stonks_cost_price')}
@@ -135,14 +127,14 @@ const CurrentHoldings = ({ route }) => {
                     className="text-[--color-text-weak]  text-center"
                     style={{
                         width: '20%',
-                        height: Platform.OS === 'ios' ? 18 : 22,
+                        // height: 18,
                     }}
                 >
                     {t('swaptrade_share_header_share')}
                 </Text>
             </HStack>
             <FlatList
-                data={myAcctPosList}
+                data={dataList}
                 renderItem={({ item, index }) => (
                     <HStack key={index} className="items-center justify-between mt-3">
                         <VStack className="items-start w-1/5 h-14 justify-evenly ">
@@ -166,7 +158,7 @@ const CurrentHoldings = ({ route }) => {
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlRatio) < 0
                                           ? 'text-[--color-text-down]'
-                                          : ''
+                                          : 'text-[--color-text-weak]'
                                 }`}
                             >
                                 {Number(item?.pnlRatio) > 0
@@ -179,7 +171,7 @@ const CurrentHoldings = ({ route }) => {
                                         ? 'text-[--color-text-up]'
                                         : Number(item?.pnlAmt) < 0
                                           ? 'text-[--color-text-down]'
-                                          : ''
+                                          : 'text-[--color-text-weak]'
                                 }`}
                             >
                                 {Number(item?.pnlAmt) > 0
@@ -259,3 +251,65 @@ const CurrentHoldings = ({ route }) => {
 }
 
 export default CurrentHoldings
+
+const Balance = ({ setType, setOrder }) => {
+    const { changeStyleStatusBar, styleStatusBar } = useSortType()
+    const { t, i18n } = useTranslation()
+    return (
+        <TouchableOpacity
+            onPress={() => {
+                changeStyleStatusBar()
+                setType('balance')
+                setOrder(styleStatusBar)
+            }}
+            className="flex-row items-center justify-center gap-1"
+            style={{
+                width: '20%',
+                height: '100%',
+            }}
+        >
+            <Text
+                className="text-[--color-text-weak]"
+                style={{
+                    fontSize: 14,
+                }}
+            >
+                {t('commonall_enterfield_title_balance')}
+            </Text>
+            <View>
+                <SortIcon themeType={styleStatusBar} />
+            </View>
+        </TouchableOpacity>
+    )
+}
+const PnlRatio = ({ setType, setOrder }) => {
+    const { changeStyleStatusBar, styleStatusBar } = useSortType()
+    const { t, i18n } = useTranslation()
+
+    return (
+        <TouchableOpacity
+            onPress={() => {
+                changeStyleStatusBar()
+                setType('pnlRatio')
+                setOrder(styleStatusBar)
+            }}
+            className="flex-row items-center justify-center gap-1"
+            style={{
+                width: '20%',
+                height: '100%',
+            }}
+        >
+            <Text
+                className="text-[--color-text-weak]"
+                style={{
+                    fontSize: 14,
+                }}
+            >
+                {t('stonks_unrealized_profit_loss')}
+            </Text>
+            <View>
+                <SortIcon themeType={styleStatusBar} />
+            </View>
+        </TouchableOpacity>
+    )
+}

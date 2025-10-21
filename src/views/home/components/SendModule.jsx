@@ -447,7 +447,11 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                                     style={{
                                         textAlign: 'center',
                                         includeFontPadding: false,
-                                        height: Platform.OS === 'ios' ? 18 : 22,
+                                        height:
+                                            Platform.OS === 'android' && i18n.language != 'en'
+                                                ? 19
+                                                : 18,
+                                        textAlignVertical: 'bottom',
                                         fontSize: 14,
                                     }}
                                 >

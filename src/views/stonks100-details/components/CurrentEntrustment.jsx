@@ -30,7 +30,6 @@ const CurrentEntrustment = ({ times }) => {
         })
         return () => sub.remove()
     }, [])
-    console.log('[ CurrentEntrustment ] >')
     const getStockLimitOrders = async () => {
         setLoading(true)
         try {
@@ -73,14 +72,20 @@ const CurrentEntrustment = ({ times }) => {
                         <HStack className="items-center justify-between ">
                             <HStack className="items-center gap-2">
                                 <View
-                                    className={`w-11 rounded-md h-6  flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    style={{
+                                        paddingBottom:
+                                            i18n.language !== 'en' && Platform.OS == 'android'
+                                                ? 2
+                                                : 3,
+                                        paddingTop: 2,
+                                    }}
+                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
                                     <Text
                                         className={`text-[#fff]`}
                                         style={{
-                                            textAlign: 'center',
                                             includeFontPadding: false,
-                                            height: Platform.OS === 'ios' ? 15 : 18,
+                                            textAlignVertical: 'bottom',
                                             fontSize: 12,
                                         }}
                                     >
@@ -94,15 +99,19 @@ const CurrentEntrustment = ({ times }) => {
                                 </Text>
                             </HStack>
                             <TouchableOpacity
-                                className="bg-[--color-background-primary100] w-11 rounded-md h-6 flex-row items-center justify-center "
+                                className="bg-[--color-background-primary100] px-2  rounded-md flex-row items-center justify-center "
                                 onPress={() => handleCancelOrder(item)}
+                                style={{
+                                    paddingBottom:
+                                        i18n.language !== 'en' && Platform.OS == 'android' ? 5 : 3,
+                                    paddingTop: 2,
+                                }}
                             >
                                 <Text
                                     className="text-[--color-text]"
                                     style={{
                                         textAlign: 'center',
                                         includeFontPadding: false,
-                                        height: Platform.OS === 'ios' ? 15 : 20,
                                         fontSize: 12,
                                     }}
                                 >

@@ -41,7 +41,7 @@ export default function HomePage() {
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme } = useSelector((state) => state.user)
     const [showBalance, setShowBalance] = useState(true)
     const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
     const [showActionsheet, setShowActionsheet] = useState(false)
@@ -151,7 +151,8 @@ export default function HomePage() {
                     style={{
                         textAlign: 'center',
                         includeFontPadding: false,
-                        height: Platform.OS === 'ios' ? 18 : 26,
+                        height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
+                        textAlignVertical: 'bottom',
                         fontSize: 16,
                     }}
                 >
