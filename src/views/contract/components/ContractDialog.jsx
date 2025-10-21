@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useCallback, useMemo, useRef, use } from 'react'
+import React, { useState, useEffect, forwardRef, useCallback, useMemo, useRef, } from 'react'
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
@@ -12,6 +12,7 @@ import {
     setCurrentContract,
     setContractListStore,
 } from '@/store/slices/contractslices.js'
+import { setContractHeaderActiveTab } from '@/store/slices/userslices.js'
 import useDebounce from '@/hooks/useDebounce.js'
 import TabView from '@/components/TabView'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -101,17 +102,18 @@ const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite =
 // 收藏列表
 const FavoritesListComponents = React.memo(
     ({ searchText, isPollingEnabled, coType, activeIndex, onSortChange, onCloseDialog, theme }) => {
-        const [contractList, setContractList] = useState([])
+        const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
         const { t } = useTranslation()
         const dispatch = useDispatch()
         const toast = useToast()
         const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
-            setIsLoading(true)
+            if (!isPolling) {
+                setIsLoading(true)
+            }
             if (isPolling && (!isInitialized || isLoading)) return
             if (!isPolling && isLoading) return
-            if (isPolling) setIsLoading(false) // 轮询时不显示加载中
 
             try {
                 let params = {
@@ -175,6 +177,7 @@ const FavoritesListComponents = React.memo(
             } else {
                 fetchData({ coType })
             }
+
         }, [searchText, coType])
 
         useEffect(() => {
@@ -197,7 +200,7 @@ const FavoritesListComponents = React.memo(
                     clearInterval(intervalId)
                 }
             }
-        }, [searchText, coType, isPollingEnabled, isInitialized])
+        }, [isPollingEnabled, isInitialized])
 
         const handleInitAndReload = useCallback(() => {
             if (searchText) {
@@ -301,7 +304,7 @@ const FavoritesListComponents = React.memo(
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
                                 <Text className="text-[--color-text-subtle]">
-                                    {isLoading ? (
+                                    {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
                                         <View className="flex-col items-center justify-center flex-1">
@@ -323,8 +326,8 @@ const FavoritesListComponents = React.memo(
                                 </Text>
                             </View>
                         }
-                        // refreshing={isLoading}
-                        // onRefresh={handleInitAndReload} // 下拉刷新
+                    // refreshing={isLoading}
+                    // onRefresh={handleInitAndReload} // 下拉刷新
                     />
                 </View>
             </View>
@@ -343,7 +346,7 @@ const RWAContractsListComponents = React.memo(
         onCloseDialog,
         theme,
     }) => {
-        const [contractList, setContractList] = useState([])
+        const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
         const dispatch = useDispatch()
@@ -355,13 +358,13 @@ const RWAContractsListComponents = React.memo(
             sortedBy = '',
             isPolling = false,
         } = {}) => {
-            setIsLoading(true)
+            if (!isPolling) {
+                setIsLoading(true)
+            }
 
             if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
 
             if (!isPolling && isLoading) return
-
-            if (isPolling) setIsLoading(false) // 轮询时不显示加载中
 
             try {
                 let params = {
@@ -577,7 +580,7 @@ const RWAContractsListComponents = React.memo(
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
                                 <Text className="text-[--color-text-subtle]">
-                                    {isLoading ? (
+                                    {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
                                         <View className="flex-col items-center justify-center flex-1">
@@ -879,7 +882,7 @@ const CryptoCurrencyListComponents = React.memo(
         onCloseDialog,
         theme,
     }) => {
-        const [contractList, setContractList] = useState([])
+        const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
         const { t } = useTranslation()
@@ -891,10 +894,11 @@ const CryptoCurrencyListComponents = React.memo(
             sortedBy = '',
             isPolling = false,
         } = {}) => {
-            setIsLoading(true)
+            if (!isPolling) {
+                setIsLoading(true)
+            }
             if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
             if (!isPolling && isLoading) return
-            if (isPolling) setIsLoading(false) // 轮询时不显示加载中
 
             try {
                 let params = {
@@ -1099,7 +1103,7 @@ const CryptoCurrencyListComponents = React.memo(
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
                                 <Text className="text-[--color-text-subtle]">
-                                    {isLoading ? (
+                                    {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
                                         <View className="flex-col items-center justify-center flex-1">
@@ -1129,10 +1133,14 @@ const CryptoCurrencyListComponents = React.memo(
 )
 
 const ContractDialog = forwardRef((props, ref) => {
+
+    const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
+
+    const dispatch = useDispatch()
     //搜索合约列表
     const [searchContract, setSearchContract] = useState('')
     const [isShow, setIsShow] = useState(-1)
-    const [activeTab, setActiveTab] = useState(0)
+    // const [activeTab, setActiveTab] = useState(0)
     const [isPollingEnabled, setIsPollingEnabled] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const [tabSortStates, setTabSortStates] = useState({
@@ -1174,29 +1182,33 @@ const ContractDialog = forwardRef((props, ref) => {
             {
                 title: t('trade_stonks_favorite'),
                 component: () => (
-                    <FavoritesListComponents
-                        searchText={searchContract}
-                        isPollingEnabled={isPollingEnabled && activeTab === 0}
-                        coType={tabSortStates[0].coType}
-                        activeIndex={tabSortStates[0].activeIndex}
-                        onSortChange={createSortChangeHandler(0)}
-                        onCloseDialog={handleCloseDialog}
-                        theme={theme}
-                    />
+                    isShow === 0 ? (
+                        <FavoritesListComponents
+                            searchText={searchContract}
+                            isPollingEnabled={isPollingEnabled && activeTab === 0}
+                            coType={tabSortStates[0].coType}
+                            activeIndex={tabSortStates[0].activeIndex}
+                            onSortChange={createSortChangeHandler(0)}
+                            onCloseDialog={handleCloseDialog}
+                            theme={theme}
+                        />
+                    ) : null
                 ),
             },
             {
                 title: 'RWA' + t('trade_chart_function_filter_options_futures'),
                 component: () => (
-                    <RWAContractsListComponents
-                        searchText={searchContract}
-                        isPollingEnabled={isPollingEnabled && activeTab === 1}
-                        sortParams={tabSortStates[1].sortParams}
-                        activeIndex={tabSortStates[1].activeIndex}
-                        onCloseDialog={handleCloseDialog}
-                        onSortChange={createSortChangeHandler(1)}
-                        theme={theme}
-                    />
+                    isShow === 0 ? (
+                        <RWAContractsListComponents
+                            searchText={searchContract}
+                            isPollingEnabled={isPollingEnabled && activeTab === 1}
+                            sortParams={tabSortStates[1].sortParams}
+                            activeIndex={tabSortStates[1].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(1)}
+                            theme={theme}
+                        />
+                    ) : null
                 ),
             },
             // {
@@ -1216,15 +1228,17 @@ const ContractDialog = forwardRef((props, ref) => {
             {
                 title: t('stonks_cryptocurrency'),
                 component: () => (
-                    <CryptoCurrencyListComponents
-                        searchText={searchContract}
-                        isPollingEnabled={isPollingEnabled && activeTab === 3}
-                        sortParams={tabSortStates[3].sortParams}
-                        activeIndex={tabSortStates[3].activeIndex}
-                        onCloseDialog={handleCloseDialog}
-                        onSortChange={createSortChangeHandler(3)}
-                        theme={theme}
-                    />
+                    isShow === 0 ? (
+                        <CryptoCurrencyListComponents
+                            searchText={searchContract}
+                            isPollingEnabled={isPollingEnabled && activeTab === 2}
+                            sortParams={tabSortStates[3].sortParams}
+                            activeIndex={tabSortStates[3].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(3)}
+                            theme={theme}
+                        />
+                    ) : null
                 ),
             },
         ],
@@ -1307,7 +1321,11 @@ const ContractDialog = forwardRef((props, ref) => {
                     </View>
                 </View>
                 <View className="w-full px-3" style={{ flex: 1 }}>
-                    <TabView tabs={tabs} border="partial" textSize="sm" onChange={setActiveTab} />
+                    <TabView tabs={tabs} border="partial" initialTab={activeTab} textSize="sm" onChange={(index) => {
+                        console.log('index', index);
+
+                        dispatch(setContractHeaderActiveTab(index))
+                    }} />
                 </View>
             </View>
         </BottomSheet>
