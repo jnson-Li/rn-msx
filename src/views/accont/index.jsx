@@ -10,13 +10,14 @@ import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import { useIsFocused } from '@react-navigation/native'
 import { setMyAcctPosList } from '@/store/slices/homeslices'
 import { useSelector, useDispatch } from 'react-redux'
+import { setShowBalance } from '@/store/slices/userslices'
 
 export default function AccountPage() {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
 
-    const userInfo = useSelector((state) => state.user.userInfo)
+    const { userInfo, showBalance } = useSelector((state) => state.user)
     const timerAccectRef = useRef(null) // 定时器引用
     const [currentAmount, setCurrentAmount] = useState({
         nowAmtTotal: '0',
@@ -24,7 +25,6 @@ export default function AccountPage() {
         pnlRate: '0',
     })
 
-    const [showBalance, setShowBalance] = useState(true)
     const [platformInfo, setPlatformInfo] = useState({
         amount: '0',
         fee: '0',
@@ -44,7 +44,7 @@ export default function AccountPage() {
     }
     const maskedEmail = userInfo?.email?.replace(/(.{4})(?=@)/, '****') || ''
 
-    const toggleBalanceVisibility = () => setShowBalance(!showBalance)
+    const toggleBalanceVisibility = () => dispatch(setShowBalance(!showBalance))
 
     useEffect(() => {
         getStockMyAcctPos()

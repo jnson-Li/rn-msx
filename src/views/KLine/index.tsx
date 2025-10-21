@@ -135,7 +135,7 @@ export function KLinePage({ symbol, type, isContract = true }) {
         }
     }
 
-    console.log('[ goodsRWA ] >', goodsRWA)
+    // console.log('[ goodsRWA ] >', goodsRWA)
     // console.log('[ symbol ] >', symbol)
     const goodsWebSocket = () => {
         if (!goodsRWA || !goodsRWA.close) return
@@ -229,54 +229,58 @@ export function KLinePage({ symbol, type, isContract = true }) {
         <View style={styles.page}>
             <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
 
-            <View
-                style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                }}
-            >
+            {isContract && (
                 <View
                     style={{
-                        paddingHorizontal: 8,
                         display: 'flex',
                         flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 6,
                     }}
                 >
-                    <Text style={{ fontSize: 12, color: '#F0616D' }}>{goodsRWA?.ask}</Text>
-                    <Text
+                    <View
                         style={{
-                            fontSize: 12,
-                            color: '#F0616D',
-                            marginTop: Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                            paddingHorizontal: 8,
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 6,
                         }}
                     >
-                        {t('swaptrade_home_txs_buy')}
-                    </Text>
-                </View>
-                <View
-                    style={{
-                        paddingHorizontal: 8,
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 6,
-                    }}
-                >
-                    <Text style={{ fontSize: 12, color: '#26AD75' }}>{goodsRWA?.bid}</Text>
-                    <Text
+                        <Text style={{ fontSize: 12, color: '#F0616D' }}>{goodsRWA?.ask}</Text>
+                        <Text
+                            style={{
+                                fontSize: 12,
+                                color: '#F0616D',
+                                marginTop:
+                                    Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                            }}
+                        >
+                            {t('swaptrade_home_txs_buy')}
+                        </Text>
+                    </View>
+                    <View
                         style={{
-                            fontSize: 12,
-                            color: '#26AD75',
-                            marginTop: Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                            paddingHorizontal: 8,
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
                         }}
                     >
-                        {t('swaptrade_home_txs_sell')}
-                    </Text>
+                        <Text style={{ fontSize: 12, color: '#26AD75' }}>{goodsRWA?.bid}</Text>
+                        <Text
+                            style={{
+                                fontSize: 12,
+                                color: '#26AD75',
+                                marginTop:
+                                    Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
+                            }}
+                        >
+                            {t('swaptrade_home_txs_sell')}
+                        </Text>
+                    </View>
                 </View>
-            </View>
+            )}
             <View style={styles.kline}>
                 <KLineChart
                     ref={kLineRef}
@@ -293,11 +297,11 @@ export function KLinePage({ symbol, type, isContract = true }) {
                     priceLabelRightTextColor={theme == 'light' ? '#000000' : '#ffffff'}
                     priceLabelRightBackgroundColor={theme == 'light' ? '#ffffff' : '#000000'}
                     // showRightDotPriceLine={true}
-                    showPriceLabelInLine={true}
-                    // priceLabelInLineBoxBackgroundColor="#000000"
+                    // showPriceLabelInLine={true}
+                    // priceLabelInLineBoxBorderColor="#000000"
                     // priceLabelInLineBoxPadding={8}
                     // priceLabelInLineBoxMarginRight={100}
-                    // priceLabelInLineBoxBorderWidth={1}
+                    // priceLabelInLineBoxBorderWidth={2}
                     // priceLabelInLineBoxHeight={20}
                     // timeLineFillBottomColor="#1677ff"
                     // timeLineFillTopColor="#eb2f96"

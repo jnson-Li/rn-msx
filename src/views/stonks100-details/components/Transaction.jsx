@@ -387,8 +387,6 @@ const Transaction = memo(({ currentUS }) => {
 
             setLegalTenderObj(foundLegal ?? defaultLegal)
             setUsSharesObj(foundUsShares ?? defaultUsShares)
-
-            console.log('[ noUsShares ] >', foundUsShares == null, foundLegal == null)
         } catch (error) {
             console.error('getStockMyAcctPos error:', error)
         } finally {

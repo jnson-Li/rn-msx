@@ -67,7 +67,10 @@ const OrderHistory = ({ times }) => {
                                             i18n.language !== 'en' && Platform.OS == 'android'
                                                 ? 2
                                                 : 3,
-                                        paddingTop: 2,
+                                        paddingTop:
+                                            i18n.language !== 'en' && Platform.OS == 'android'
+                                                ? 4
+                                                : 2,
                                     }}
                                     className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
