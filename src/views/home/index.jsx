@@ -368,7 +368,7 @@ export default function HomePage() {
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
                             <Text className="text-[--color-text] text-[16px] font-[500]">
-                                {t('swaptrade_navigator_input_search_market')}
+                                {t('stonks_search_name_or_code')}
                             </Text>
                         </HStack>
 
