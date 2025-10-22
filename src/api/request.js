@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 import { PendingQueen } from './pending-queen'
-import { handleResponseError } from '@/utils/handle-response-error'
+// import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
@@ -21,7 +21,7 @@ service.interceptors.request.use(
             if (token !== null) {
                 config.headers.Authorization = token
             }
-            // PendingQueen.addPending(config)
+            PendingQueen.addPending(config)
             // await httpMetric.start()
 
             console.log(`
@@ -57,7 +57,7 @@ service.interceptors.response.use(
             // httpMetric.setHttpResponseCode(response.status)
             // httpMetric.setResponseContentType(response.headers['content-type'])
             // await httpMetric.stop()
-            // PendingQueen.removePending(response.config)
+            PendingQueen.removePending(response.config)
             if (status === 200 && data && typeof data === 'object') {
                 let { code, msg, data: responseData } = data
                 responseData = data?.data ?? {}
@@ -101,20 +101,20 @@ service.interceptors.response.use(
             throw innerError
         } finally {
             // finally块中的代码无论try/catch结果如何都会执行
-            // if (error.config) {
-            //     const { httpMetric } = error.config.metadata
-            //     try {
-            //         // 设置响应信息
-            //         if (error.response) {
-            //             httpMetric.setHttpResponseCode(error.response.status)
-            //             httpMetric.setResponseContentType(error.response.headers['content-type'])
-            //         }
-            //         await httpMetric.stop()
-            //         PendingQueen.removePending(error.config)
-            //     } catch (metricError) {
-            //         console.warn('记录性能指标时出错:', metricError)
-            //     }
-            // }
+            if (error.config) {
+                //     const { httpMetric } = error.config.metadata
+                //     try {
+                //         // 设置响应信息
+                //         if (error.response) {
+                //             httpMetric.setHttpResponseCode(error.response.status)
+                //             httpMetric.setResponseContentType(error.response.headers['content-type'])
+                //         }
+                //         await httpMetric.stop()
+                PendingQueen.removePending(error.config)
+                //     } catch (metricError) {
+                //         console.warn('记录性能指标时出错:', metricError)
+                //     }
+            }
         }
     },
 )

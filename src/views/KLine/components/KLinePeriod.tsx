@@ -24,16 +24,15 @@ export function KLinePeriod(props: Props) {
 
     const onPress = (item: ItemT) => {
         if (period === item.period) return
-        if (item.period !== '1m') {
-            setKLineState(KLineState.K_LINE)
-        } else {
-            setKLineState(KLineState.TIME_LINE)
-        }
         dispatch(setPeriod(item.period))
-        dispatch(setResolution(item.period))
+        dispatch(setResolution(item.period == 'time' ? '1m' : item.period))
     }
 
     const periodList: ItemT[] = [
+        {
+            period: 'time',
+            title: t('kline_period_time'),
+        },
         {
             period: '1m',
             title: t('kline_period_1min'),

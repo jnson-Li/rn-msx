@@ -153,8 +153,22 @@ const Transaction = memo(({ currentUS }) => {
 
     const handlepriceLimitInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
+        console.log('[ isSwapped] >', isSwapped)
         if (reg.test(value)) {
             setPriceLimitInput(value)
+            if (isSwapped) {
+                let bigNumberLegalTender = BigNumber(usSharesInput)
+                    .times(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setLegalTenderInput(bigNumberLegalTender)
+            } else {
+                let bigNumberSharesInput = BigNumber(legalTenderInput)
+                    .div(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setUsSharesInput(bigNumberSharesInput)
+            }
         }
     }
 
@@ -746,7 +760,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
-                            <Text className="text-[--color-text] text-[16px] font-[500]">MSX</Text>
+                            <Text className="text-[--color-text] text-[16px] font-[500]">RAW</Text>
                         </HStack>
 
                         <Separator />

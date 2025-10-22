@@ -353,6 +353,7 @@
     "stonks_lower_current_market_price": "ショートポジションの利益確定価格を設定する場合、利益確定価格は現在の市場価格よりも低くなければなりません。",
     "stonks_stoploss_long_position": "ロングポジションの損切り価格を設定する場合、損切り価格は現在の市場価格よりも低くなければなりません。",
     "stonks_stoploss_short_position": "ショートポジションの損切り価格を設定する場合、損切り価格は現在の市場価格よりも高くなければなりません。",
+    "kline_period_time": "Time",
     "klin_perid_1min": "1分です",
     "kline_perid_5min": "5分です",
     "kline_perid_15min": "15分です",

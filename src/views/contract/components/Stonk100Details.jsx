@@ -27,7 +27,7 @@ export default function Stonk100Details({}) {
             <KLinePage
                 symbol={currentContract.symbol}
                 type={currentContract.type}
-                isContract={Platform.OS === 'ios'}
+                isContract={true}
             />
         </View>
     )

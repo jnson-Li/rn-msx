@@ -11,7 +11,6 @@ import { dateTimeFormatter } from './config'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useSelector, useDispatch } from 'react-redux'
-import i18n from '../../utils/i18n'
 // import { setPeriod } from '@/store/slices/userslices'
 
 export interface KLineItem {
@@ -29,7 +28,7 @@ export interface KLineItem {
     vol: Number
     time?: Number
 }
-export function KLinePage({ symbol, type, isContract = true }) {
+export function KLinePage({ symbol, type, isContract = false }) {
     const { t, i18n } = useTranslation()
     const [loading, setLoading] = useState(false)
     // const [period, setPeriod] = useState<IPeriod>('15m')
@@ -75,7 +74,7 @@ export function KLinePage({ symbol, type, isContract = true }) {
             // const res = await fetch_kline_list(period)
             const res = await getKLineData({
                 symbol: symbol,
-                kType: period,
+                kType: period == 'time' ? '1m' : period,
                 sType: type,
                 pageIndex: 1,
                 pageSize: 600,
@@ -177,7 +176,13 @@ export function KLinePage({ symbol, type, isContract = true }) {
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
 
     useEffect(() => {
+        if (period !== 'time') {
+            setKLineState(KLineState.K_LINE)
+        } else {
+            setKLineState(KLineState.TIME_LINE)
+        }
         initKLineList()
+
         // const interval = setInterval(simulationUpdate, 25000)
         // return () => {
         //     clearInterval(interval)
@@ -229,7 +234,7 @@ export function KLinePage({ symbol, type, isContract = true }) {
         <View style={styles.page}>
             <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
 
-            {isContract && (
+            {!isContract && (
                 <View
                     style={{
                         display: 'flex',
@@ -296,23 +301,9 @@ export function KLinePage({ symbol, type, isContract = true }) {
                     gridLineColor={theme == 'light' ? '#e4e5eb' : '#3d3a3a'}
                     priceLabelRightTextColor={theme == 'light' ? '#000000' : '#ffffff'}
                     priceLabelRightBackgroundColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    // showRightDotPriceLine={true}
-                    // showPriceLabelInLine={true}
-                    // priceLabelInLineBoxBorderColor="#000000"
-                    // priceLabelInLineBoxPadding={8}
-                    // priceLabelInLineBoxMarginRight={100}
-                    // priceLabelInLineBoxBorderWidth={2}
-                    // priceLabelInLineBoxHeight={20}
-                    // timeLineFillBottomColor="#1677ff"
-                    // timeLineFillTopColor="#eb2f96"
-                    // timeLineColor="#722ed1"
                     increaseColor="#26AD75"
                     decreaseColor="#F0616D"
                     gridColumns={4}
-                    // gridRows={3}
-                    // volFormatter="%.02f"
-                    // valueFormatter="%.04f"
-                    // mainValueFormatter="%.03f"
                 />
                 {loading ? (
                     <View style={styles.loading} className="bg-[--bg-color]">

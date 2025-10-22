@@ -37,7 +37,7 @@ const CurrentEntrustment = ({ times }) => {
                 symbol: '',
                 userId: 1,
             })
-            console.log('[ 当前委托 ] >', res)
+            console.log('[ 当前委托 ] >', res.data)
             if (res && res.extra.code == 0) {
                 setCurrentOrderList(res.data)
             }
@@ -55,7 +55,8 @@ const CurrentEntrustment = ({ times }) => {
         })
         if (res.extra.code == 0) {
             showAlert(t('swaptrade_orders_text_details_canceled'))
-            getStockLimitOrders()
+            // getStockLimitOrders()
+            DeviceEventEmitter.emit('DEALS_DONE', { symbol: item.id })
         } else {
             showAlert(res.extra.msg, { type: 'error' })
         }
@@ -189,6 +190,9 @@ const CurrentEntrustment = ({ times }) => {
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
                 refreshing={loading}
+                initialNumToRender={10}
+                maxToRenderPerBatch={5}
+                windowSize={5}
                 onRefresh={() => {
                     getStockLimitOrders()
                 }}
