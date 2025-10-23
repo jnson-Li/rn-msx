@@ -180,6 +180,7 @@ export default function ContractTabsContent({
             }}
             onScroll={handleScroll}
             scrollEventThrottle={16} // 控制滚动事件触发频率
+            keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
         >
             <View className="px-4">

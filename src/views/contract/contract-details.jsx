@@ -90,6 +90,7 @@ export default function ContractDetails({ route }) {
                     topTabsText="text-[16px]"
                     className="px-4"
                     border="partial"
+                    disabledScroll={false}
                 >
                     {/* <Stonk100Abstract
                         handleTradePress={handleTradePress}
