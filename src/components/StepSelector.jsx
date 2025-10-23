@@ -228,16 +228,16 @@ const StepSelector = React.memo(
                     let closestStep = steps[0]
                     let minDistance = Math.abs(
                         dotSize / 2 +
-                            ((steps[0] - minStepValue) / (maxStepValue - minStepValue)) *
-                                (trackWidth - dotSize) -
-                            currentX,
+                        ((steps[0] - minStepValue) / (maxStepValue - minStepValue)) *
+                        (trackWidth - dotSize) -
+                        currentX,
                     )
 
                     for (let i = 1; i < steps.length; i++) {
                         const stepPos =
                             dotSize / 2 +
                             ((steps[i] - minStepValue) / (maxStepValue - minStepValue)) *
-                                (trackWidth - dotSize)
+                            (trackWidth - dotSize)
                         const distance = Math.abs(stepPos - currentX)
                         if (distance < minDistance) {
                             minDistance = distance
@@ -249,7 +249,7 @@ const StepSelector = React.memo(
                     const targetPos =
                         dotSize / 2 +
                         ((finalValue - minStepValue) / (maxStepValue - minStepValue)) *
-                            (trackWidth - dotSize)
+                        (trackWidth - dotSize)
                     translateX.value = withTiming(targetPos, {
                         duration: 100,
                     })
@@ -313,11 +313,23 @@ const StepSelector = React.memo(
         //         color: activeIndex.value === idx ? colors.active : colors.inactive,
         //     })),
         // )
-        const getLabelColor = (index) => {
-            'worklet'
-            return activeIndex.value === index ? colors.active : colors.inactive
-        }
 
+        // label激活色
+        const labelAnimatedStyles = steps.map((stepValue) =>
+            useAnimatedStyle(() => ({
+                color: currentValue.value >= stepValue ? colors.active : colors.inactive,
+            }))
+        )
+
+        const dotAnimatedStyles = steps.map((stepValue) =>
+            useAnimatedStyle(() => {
+                const isActive = currentValue.value >= stepValue
+                return {
+                    borderColor: isActive ? colors.active : colors.inactive,
+                    borderWidth: isActive ? 2 : 1,
+                }
+            })
+        )
         return (
             <>
                 <View
@@ -358,21 +370,23 @@ const StepSelector = React.memo(
                             {/* Step dots */}
                             <View style={styles.stepsContainer}>
                                 {steps.map((step, idx) => (
-                                    <View
+                                    <Animated.View
                                         key={`dot-${idx}`}
-                                        style={{
-                                            position: 'absolute',
-                                            top: 30 - dotSize / 2 + trackHeight / 2,
-                                            left: getPositionFromValue(step) - dotSize / 2,
-                                            width: dotSize,
-                                            height: dotSize,
-                                            borderRadius: dotSize / 2,
-                                            borderWidth: 1,
-                                            borderColor: colors.inactive,
-                                            backgroundColor: colors.thumbBg,
-                                            zIndex: 2,
-                                            opacity: disabled ? 0.6 : 1,
-                                        }}
+                                        style={[
+                                            {
+                                                position: 'absolute',
+                                                top: 30 - dotSize / 2 + trackHeight / 2,
+                                                left: getPositionFromValue(step) - dotSize / 2,
+                                                width: dotSize,
+                                                height: dotSize,
+                                                borderRadius: dotSize / 2,
+                                                // borderWidth: 1,
+                                                backgroundColor: colors.thumbBg,
+                                                zIndex: 2,
+                                                opacity: disabled ? 0.6 : 1,
+                                            },
+                                            dotAnimatedStyles[idx],  // 使用预先创建的样式
+                                        ]}
                                     />
                                 ))}
 
@@ -419,10 +433,10 @@ const StepSelector = React.memo(
                                         width: 38,
                                         textAlign: 'center',
                                         opacity: disabled ? 0.6 : 1,
-                                        color: getLabelColor(idx),
+                                        // color: getLabelColor(idx),
                                     },
+                                    labelAnimatedStyles[idx],
                                     textStyle,
-                                    // animatedLabelStyles[idx],
                                 ]}
                             >
                                 {step + (customSymbol ? customSymbol : '')}

@@ -12,25 +12,26 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
     const { t } = useTranslation()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
-    const [unrealizedPnl, setUnrealizedPnl] = useState(0)
-    useEffect(() => {
-        setUnrealizedPnl(contractPublicInfo.pnlTotal)
-    }, [contractPublicInfo.pnlTotal])
-
+    const [assetData, setAssetData] = useState(null)
+    const unsubscribeRef = useRef(null)
 
     const handleBottomChanges = (visable) => {
-        // let unsubscribe;
-        // if (visable) {
-        //     // 打开
-        //     unsubscribe = pubSub.subscribe('ContractPreviewAssetsData', (data) => {
-        //         console.log('ContractPreviewAssetsData', data)
-        //     })
-        // } else {
-        //     // 关闭
-        //     console.log('关闭时调用取消订阅');
+        if (visable) {
+            // 打开
+            unsubscribeRef.current = pubSub.subscribe('balanceData', (data) => {
+                console.log('balanceData', data)
+                setAssetData(data)
+            })
+        } else {
+            // 关闭
+            if (unsubscribeRef.current) {
 
-        //     unsubscribe && unsubscribe()
-        // }
+
+                unsubscribeRef.current()
+                console.log("打印", unsubscribeRef.current);
+                unsubscribeRef.current = null
+            }
+        }
     }
     return (
         <BottomCard ref={ref} snapPoints={['35%']} handleChanges={handleBottomChanges}>
@@ -52,16 +53,20 @@ const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
 
                 <View className="flex-col gap-[8px]">
                     <SettingRow
-                        leftContent={{ value: t('stonks_margin_balance'), color: 'grey' }}
-                        rightContent={{ value: contractPublicInfo?.balance, weight: 'bold' }}
+                        leftContent={{ value: t('stonks_stock_account_balance'), color: 'grey' }}
+                        rightContent={{ value: assetData?.accountBalance + ' USD', weight: 'bold' }}
+                    />
+                    <SettingRow
+                        leftContent={{ value: t('stonks_available_balance'), color: 'grey' }}
+                        rightContent={{ value: truncateDecimals(assetData?.availableBalance, 2) + ' USD', weight: 'bold' }}
                     />
                     <SettingRow
                         leftContent={{ value: t('stonks_unrealized_pnl'), color: 'grey' }}
                         rightContent={{
-                            value: unrealizedPnl
-                                ? truncateDecimals(unrealizedPnl, 2) + ' USD' //contractPublicInfo?.pnlTotal + ' USD'
-                                : '--',
-                            color: unrealizedPnl > 0 ? 'green' : unrealizedPnl < 0 ? 'red' : 'grey',
+                            value: assetData?.unrealizedPnL
+                                ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USD' //contractPublicInfo?.pnlTotal + ' USD'
+                                : '0 USD',
+                            color: assetData?.unrealizedPnL > 0 ? 'green' : assetData?.unrealizedPnL < 0 ? 'red' : 'grey',
                             weight: 'bold',
                         }}
                     />

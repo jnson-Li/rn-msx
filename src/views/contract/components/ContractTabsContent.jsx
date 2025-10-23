@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import { useTradingData } from '@/hooks/useTradingData'
 import { pubSub } from '@/views/contract/utils/pubsub'
+import { truncateDecimals } from '@/utils/utils.js'
 
 const MemoizedContractHeader = React.memo(ContractHeader)
 const MemoizedContractTrading = React.memo(ContractTrading)
@@ -48,15 +49,21 @@ export default function ContractTabsContent({
     const [currentCommissionList, setCurrentCommissionList] = useState([]) // 当前委托列表
 
     const [isNearBottom, setIsNearBottom] = useState(false)
-    const pnlTotal = useRef(0)
+
+    const currentMyPositionRef = useRef({})
+    const pnlTotalRef = useRef(null)
+
 
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
+    // 数据来源
+    useTradingData(currentMyPosition?.posList)
+
     const tabs = useMemo(
         () => [
-            t('stonks_my_token'), // + ' (' + badge0Count + ')',
-            t('ok_component_okline_trade_settings_show_order_line'), // + ' (' + badge1Count + ')',
+            t('stonks_my_token') + ' (' + badge0Count + ')',
+            t('ok_component_okline_trade_settings_show_order_line') + ' (' + badge1Count + ')',
             t('stonks_position_history'),
             t('stonks_trade_history'),
             t('stonks_funding_rate'),
@@ -67,18 +74,17 @@ export default function ContractTabsContent({
     const myPositionList = useCallback(() => {
         return getStockContractPositions({ page: 1, pageSize: 100 })
             .then((res) => {
-                pnlTotal.current = res.data?.pnlTotal
                 setBadge0Count(res.data?.posList.length || 0)
-                setCurrentMyPosition({
+                const positionData = {
                     AcctBalance: res?.data.AcctBalance,
-                    balance: res?.data.balance, //余额
-                    pnlTotal: res?.data.pnlTotal, //总盈亏
-                    posList: res?.data.posList,
-                })
-                // pubSub.publish('ContractPreviewAssetsData', {
-                //     type: 'myPosition',
-                //     data: res.data || [],
-                // })
+                    balance: res?.data.balance,
+                    pnlTotal: res?.data.pnlTotal,
+                    posList: res?.data.posList || [],
+                }
+                setCurrentMyPosition(positionData)
+                // console.log('positionData', positionData);
+
+                currentMyPositionRef.current = positionData // 更新当前持仓
                 return res
             })
     }, [])
@@ -111,8 +117,8 @@ export default function ContractTabsContent({
         let pollFunction;
 
         if (currentTab == 0) {
-            // pollFunction = myPositionList;
-            pollFunction = () => { }
+            pollFunction = myPositionList;
+            // pollFunction = () => { }
         } else if (currentTab == 1) {
             pollFunction = currentPositionList;
         } else {
@@ -127,16 +133,17 @@ export default function ContractTabsContent({
         return () => clearInterval(interval);
     }, [currentTab]);
 
-    // 数据来源
-    // useTradingData(currentMyPosition?.posList)
+
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
+        const position = currentMyPositionRef.current
 
-        pubSub.publish('balanceData', {
-            //未实现盈亏
-            unpnl: pnl,
-            balance: pnl > 0 ? currentMyPosition?.AcctBalance : currentMyPosition?.balance - pnl
-        })
+        pnlTotalRef.current = {
+            accountBalance: truncateDecimals(position?.AcctBalance, 2),
+            availableBalance: truncateDecimals(Math.max(0, Number(position?.AcctBalance) + Math.min(Number(pnl), 0)), 2),
+            unrealizedPnL: position?.posList?.length > 0 ? truncateDecimals(pnl, 2) : 0,
+        }
+        pubSub.publish('balanceData', pnlTotalRef.current)
 
     }, [])
 
@@ -173,6 +180,7 @@ export default function ContractTabsContent({
             }}
             onScroll={handleScroll}
             scrollEventThrottle={16} // 控制滚动事件触发频率
+            keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
         >
             <View className="px-4">
@@ -194,7 +202,7 @@ export default function ContractTabsContent({
                 closeThePositionSellRef={closeThePositionSellRef}
                 adjustMarginRef={adjustMarginRef}
                 limitOrderChange={currentPositionList}
-                pnlTotal={pnlTotal}
+                posListChange={myPositionList}
             />
 
             <View className="px-4">
@@ -210,8 +218,10 @@ export default function ContractTabsContent({
                         closeThePositionRef={closeThePositionRef}
                         adjustMarginRef={adjustMarginRef}
                         shareDialogRef={shareDialogRef}
-                    // positions={currentMyPosition?.posList || []}
-                    // cacleRealtimePnlAndBalance={cacleRealtimePnlAndBalance}
+                        positions={currentMyPosition?.posList || []}
+                        cacleRealtimePnlAndBalance={cacleRealtimePnlAndBalance}
+                        myPositionList={myPositionList}
+                        stopProfitOnChange={currentPositionList}
                     />
                     <CurrentCommission
                         loadingMoreState={setLoadingMore}

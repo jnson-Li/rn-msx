@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, Pressable, ScrollView } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
-import TopTabs from '@/components/Toptabs'
+import TabView from '@/components/TabView'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
 import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
 import Stonk100About from '@/views/contract/components/Stonk100About'
@@ -24,7 +24,7 @@ export default function ContractDetails({ route }) {
     const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
 
-    useTradingData()
+    useTradingData([])
 
     const handleTradePress = () => {
         navigation.goBack()
@@ -41,7 +41,20 @@ export default function ContractDetails({ route }) {
     }, [currentContract])
 
     const tabsConfig = useMemo(
-        () => [t('commonall_resultpage_title_details'), t('stonks_summary'), t('stonks_about')],
+        () => [
+            {
+                title: t('commonall_resultpage_title_details'),
+                component: () => (
+                    <Stonk100Details
+                        onChangeTradePress={handleTradePress}
+                    />
+                ),
+
+            }
+
+            // t('stonks_summary'),
+            // t('stonks_about')
+        ],
         [t],
     )
     return (
@@ -59,7 +72,11 @@ export default function ContractDetails({ route }) {
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             symbol={currentContract?.symbol}
-                            onPressOpen={() => bottomCardRef.current?.snapToIndex(0)}
+                            onPressOpen={() => {
+                                console.log("打印哈哈哈");
+
+                                bottomCardRef.current?.present()
+                            }}
                             previewContractAssetsRef={bottomCardRef}
                             isFocused={isFocused}
                             isShow={false}
@@ -68,26 +85,24 @@ export default function ContractDetails({ route }) {
                     </View>
                 </HStack>
 
-                <TopTabs
+                <TabView
                     tabs={tabsConfig}
-                    shouldAnimate={true}
                     topTabsText="text-[16px]"
-                    initial={0}
                     className="px-4"
                     border="partial"
+                    disabledScroll={false}
                 >
-                    <Stonk100Details handleTradePress={handleTradePress} />
-                    <Stonk100Abstract
+                    {/* <Stonk100Abstract
                         handleTradePress={handleTradePress}
                         summary={contractSummary || {}}
-                    />
-                    {constractDetail && (
+                    /> */}
+                    {/* {constractDetail && (
                         <Stonk100About
                             handleTradePress={handleTradePress}
                             detailinfo={constractDetail}
                         />
-                    )}
-                </TopTabs>
+                    )} */}
+                </TabView>
             </ScrollView>
             <ContractDialog ref={bottomCardRef} />
         </>

@@ -13,6 +13,7 @@ export default function ContractTrading({
     closeThePositionSellRef,
     adjustMarginRef,
     limitOrderChange,
+    posListChange,
     pnlTotal,
 }) {
     const [tabIndex, setTabIndex] = useState(1) // 默认市价
@@ -57,6 +58,7 @@ export default function ContractTrading({
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
                     adjustMarginRef={adjustMarginRef}
+                    posListChange={posListChange}
                     // buyAndSell={buyAndSell}
                     orderType="market"
                 />

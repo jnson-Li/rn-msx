@@ -6,15 +6,20 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
 import { setGoodsRWA } from '@/store/slices/homeslices'
 import { useSelector, useDispatch } from 'react-redux'
+import Button from '@/components/Button'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
 
-export default function Stonk100Details({}) {
+export default function Stonk100Details({ onChangeTradePress }) {
     const dispatch = useDispatch()
-
+    const { t } = useTranslation()
     const currentContract = useSelector((state) => state.contract.currentContract)
     const theme = useSelector((state) => state.user.theme)
-
+    const insets = useSafeAreaInsets()
     useEffect(() => {
         const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
+            console.log('RealTimeData', data);
+
             dispatch(setGoodsRWA(data))
             // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
         })
@@ -23,12 +28,23 @@ export default function Stonk100Details({}) {
         }
     }, [])
     return (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             <KLinePage
                 symbol={currentContract.symbol}
                 type={currentContract.type}
                 isContract={true}
             />
+            <View className="pt-4 border-t border-[--color-border-line] px-4">
+                <Button
+                    title={t('commonall_modal_btn_trade')}
+                    type="black"
+                    isRounded
+                    fontColor="--color-text-high"
+                    onPress={() => {
+                        onChangeTradePress()
+                    }}
+                ></Button>
+            </View>
         </View>
     )
 }

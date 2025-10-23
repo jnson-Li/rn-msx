@@ -68,34 +68,48 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             }
         }
 
-        // 无论现价单还是市价单都需要判断最小交易量
-        if (
-            calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
-                .actualMargin < 10
-        ) {
-            toast.show({
-                message: '最小交易量为:10USD',
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
-            return
-        }
+        // 无论现价单还是市价单都需要判断最小交易量 
+        // 不需要了 根据后端返回的msg直接展示 
+        // if (
+        //     showdata.totalAmount < 10
+        // ) {
+        //     toast.show({
+        //         message: '最小交易量为:10USD',
+        //         type: 'error',
+        //         duration: 2000,
+        //         position: 'top',
+        //         offset: -80,
+        //     })
+        //     return
+        // }
         console.log('params', params)
 
         createStockContractOrder(params)
             .then((res) => {
-                dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
-                toast.show({
-                    message: '合约交易成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
+
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: t('stonks_contract_trade_successful'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+
+                } else {
+                    toast.show({
+                        message: res.extra.msg,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+
                 if (contract.contractOrderType === 'limit') {
                     showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
+                } else {
+                    showdata.posListChange && showdata.posListChange() // 刷新当前持仓
                 }
             })
             .catch((error) => {
@@ -115,12 +129,13 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue, limitOrderChange) => {
+        open: (mode, totalAmount, setScroolValue, limitOrderChange, posListChange) => {
             setShowdata({
                 mode,
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
+                posListChange
             })
             bottomSheetRef.current?.open()
         },

@@ -42,7 +42,7 @@ export default function ContractPage({ route }) {
     const hasProcessedRouteParams = useRef(false)
 
     // 数据来源
-    useTradingData()
+    // useTradingData()
 
     const fetchContractDetail = useCallback(
         async (symbol) => {
@@ -76,17 +76,17 @@ export default function ContractPage({ route }) {
     }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
     // 实时获取合约持仓信息
-    useEffect(() => {
-        if (!isFocused) return
-        dispatch(
-            startPollingContractInfo({
-                options: { PageIndex: 1, PageSize: 10000 },
-            }),
-        )
-        return () => {
-            dispatch(stopPollingContractInfo())
-        }
-    }, [isFocused])
+    // useEffect(() => {
+    //     if (!isFocused) return
+    //     dispatch(
+    //         startPollingContractInfo({
+    //             options: { PageIndex: 1, PageSize: 10000 },
+    //         }),
+    //     )
+    //     return () => {
+    //         dispatch(stopPollingContractInfo())
+    //     }
+    // }, [isFocused])
 
     return (
         <>

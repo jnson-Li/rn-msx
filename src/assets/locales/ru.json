@@ -123,6 +123,7 @@
     "stonks_my_token": "Мои активы",
     "stonks_unrealized_profit_loss": "PNL",
     "stonks_stock_account_balance": "Баланс счёта",
+    "stonks_available_balance": "Доступный баланс",
     "stonks_average_fill_price": "Средняя цена исполнения",
     "stonks_cancelled_order": "Отменённый ордер",
     "stonks_terms_title": "Условия использования",

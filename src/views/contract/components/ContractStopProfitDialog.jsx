@@ -232,6 +232,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
             const response = await stockContractPositionProfitLoss(params)
             showSuccessToast('设置止盈止损成功')
+            currentPosition.stopProfitOnChange() // 更新止盈止损
             bottomSheetRef.current?.close()
 
             return response
@@ -346,12 +347,13 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     useImperativeHandle(
         ref,
         () => ({
-            open: (data) => {
+            open: (data, stopProfitOnChange) => {
                 setPositionId(data.id)
-                setCurrentPosition(data)
+                setCurrentPosition({ ...data, stopProfitOnChange: stopProfitOnChange })
                 const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                     if (realTimeData && realTimeData.mark_prices[data.symbol]) {
                         setCurrentPosition((prev) => ({
+                            stopProfitOnChange: stopProfitOnChange,
                             avgPrice: data.avgPrice,
                             nowVolTotal: data.nowVolTotal,
                             longFlag: data.longFlag,
@@ -397,11 +399,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
                 <View className="flex-row pb-[20px] items-center gap-[8px]">
                     <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${
-                            currentPosition.longFlag === POSITION_TYPE.LONG
-                                ? '--color-text-up'
-                                : '--color-text-down'
-                        }] rounded-[4px]`}
+                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${currentPosition.longFlag === POSITION_TYPE.LONG
+                            ? '--color-text-up'
+                            : '--color-text-down'
+                            }] rounded-[4px]`}
                     >
                         <Text className="text-[#fff] text-center text-[12px] font-[600]">
                             {currentPosition.longFlag === POSITION_TYPE.LONG
@@ -418,11 +419,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text
-                        className={`text-[${
-                            currentPosition.longFlag === POSITION_TYPE.LONG
-                                ? '--color-text-up'
-                                : '--color-text-down'
-                        }] text-[14px] font-[500] leading-[20px]`}
+                        className={`text-[${currentPosition.longFlag === POSITION_TYPE.LONG
+                            ? '--color-text-up'
+                            : '--color-text-down'
+                            }] text-[14px] font-[500] leading-[20px]`}
                     >
                         {currentPosition.marginMode === 1
                             ? t('trade_charts_subtitle_riskreward_crossposition')
@@ -492,8 +492,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                         profitInputMode === 'pl'
                                             ? profitPL
                                             : Number.isNaN(Number(stopProfitPL))
-                                              ? ''
-                                              : stopProfitPL
+                                                ? ''
+                                                : stopProfitPL
                                     }
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopProfitPLChange}
@@ -559,8 +559,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                         lossInputMode === 'pl'
                                             ? lossPL
                                             : Number.isNaN(Number(stopLossPL))
-                                              ? ''
-                                              : stopLossPL
+                                                ? ''
+                                                : stopLossPL
                                     }
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopLossPLChange}
