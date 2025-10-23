@@ -19,7 +19,7 @@ import SearchStonksList from './components/SearchStonksList'
 import { getDepositAddress } from '@/api/us-trade.js'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
 // const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-// import { setMyAcctPosList, setStonk100ListStore, setCurrentAmount } from '@/store/slices/homeslices'
+import { setShowBalance } from '@/store/slices/userslices'
 import ReceiveCommon from './components/ReceiveCommon'
 import StockContractsList from '@/views/market/components/StockContractsList'
 import SendModule from './components/SendModule'
@@ -35,14 +35,11 @@ import * as MediaLibrary from 'expo-media-library'
 
 export default function HomePage() {
     const dispatch = useDispatch()
-    // const { showAlert } = useContext(AlertContext)
-    // const { stonkTransactionChanges } = useSelector((state) => state.home)
-
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const { theme } = useSelector((state) => state.user)
-    const [showBalance, setShowBalance] = useState(true)
+    const { theme, showBalance } = useSelector((state) => state.user)
+    // const [showBalance, setShowBalance] = useState(true)
     const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
@@ -160,7 +157,7 @@ export default function HomePage() {
                 </Text>
                 <TouchableOpacity
                     onPress={() => {
-                        setShowBalance(!showBalance)
+                        dispatch(setShowBalance(!showBalance))
                         console.log('[ 111 ] >', 111)
                     }}
                 >
@@ -371,7 +368,7 @@ export default function HomePage() {
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
                             <Text className="text-[--color-text] text-[16px] font-[500]">
-                                {t('swaptrade_navigator_input_search_market')}
+                                {t('stonks_search_name_or_code')}
                             </Text>
                         </HStack>
 

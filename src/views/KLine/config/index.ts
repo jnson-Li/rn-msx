@@ -1,4 +1,5 @@
 export const dateTimeFormatter: Record<IPeriod, string> = {
+    time: 'MM-dd HH:mm',
     '1m': 'MM-dd HH:mm',
     '5m': 'MM-dd HH:mm',
     '15m': 'MM-dd HH:mm',
@@ -10,4 +11,15 @@ export const dateTimeFormatter: Record<IPeriod, string> = {
     '1mo': 'yyyy-MM',
     '1y': 'yyyy',
 }
-export type IPeriod = '1m' | '5m' | '15m' | '30m' | '1h' | '2h' | '1d' | '1W' | '1mo' | '1y'
+export type IPeriod =
+    | 'time'
+    | '1m'
+    | '5m'
+    | '15m'
+    | '30m'
+    | '1h'
+    | '2h'
+    | '1d'
+    | '1W'
+    | '1mo'
+    | '1y'

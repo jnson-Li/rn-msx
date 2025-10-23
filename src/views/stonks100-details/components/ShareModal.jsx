@@ -48,12 +48,17 @@ const ShareModal = ({ route }) => {
     }, [])
 
     const moreHandle = async () => {
-        const res = await Sharing.isAvailableAsync()
-        if (res) {
-            await Sharing.shareAsync(url)
-        } else {
-            console.error('Sharing is not available on this platform.')
-            crashlytics().recordError('Sharing is not available on this platform.')
+        try {
+            const res = await Sharing.isAvailableAsync()
+            const localUri = await imageRef.current.capture()
+            if (res) {
+                await Sharing.shareAsync(`file://${localUri}`)
+            } else {
+                console.error('Sharing is not available on this platform.')
+                crashlytics().recordError('Sharing is not available on this platform.')
+            }
+        } catch (error) {
+            console.log(error)
         }
     }
 
@@ -299,7 +304,7 @@ const ShareModal = ({ route }) => {
                             <Icon className="text-[--color-text]" size={20} icon="&#xe667;" />
                         </TouchableOpacity>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            {t('commonall_modal_btn_more')}
+                            {t('swaptrade_share_header_share')}
                         </Text>
                     </View>
                 </HStack>

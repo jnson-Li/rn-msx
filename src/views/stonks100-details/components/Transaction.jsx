@@ -47,7 +47,6 @@ const Transaction = memo(({ currentUS }) => {
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
-    // const { stonkTransactionChanges } = useSelector((state) => state.home)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
     const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
     const { biometricIdentification, isLoggedIn, theme } = useSelector((state) => state.user)
@@ -69,8 +68,6 @@ const Transaction = memo(({ currentUS }) => {
     const [hasSymbol, setHasSymbol] = useState(false)
 
     const timerAccectRef = useRef(null) // 定时器引用
-    // console.log('[ searchValue ] >', searchValue)
-    // console.log('[ 当前持仓USDT ] >', legalTenderObj)
 
     // const KYCOpen = useCallback(() => {
     //     setShowActionsheetKYC(true)
@@ -92,7 +89,6 @@ const Transaction = memo(({ currentUS }) => {
     }, [])
 
     const handleSwap = useMemo(() => {
-        // return isLoggedIn && priceType !== 0 && notUsTradeTime && !stonksTermsConfirmation
         if (priceType == 1) {
             return stonksTermsConfirmation
         } else {
@@ -157,8 +153,22 @@ const Transaction = memo(({ currentUS }) => {
 
     const handlepriceLimitInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
+        console.log('[ isSwapped] >', isSwapped)
         if (reg.test(value)) {
             setPriceLimitInput(value)
+            if (isSwapped) {
+                let bigNumberLegalTender = BigNumber(usSharesInput)
+                    .times(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setLegalTenderInput(bigNumberLegalTender)
+            } else {
+                let bigNumberSharesInput = BigNumber(legalTenderInput)
+                    .div(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .toFixed(9)
+                    .replace(/\.?0+$/, '')
+                setUsSharesInput(bigNumberSharesInput)
+            }
         }
     }
 
@@ -387,8 +397,6 @@ const Transaction = memo(({ currentUS }) => {
 
             setLegalTenderObj(foundLegal ?? defaultLegal)
             setUsSharesObj(foundUsShares ?? defaultUsShares)
-
-            console.log('[ noUsShares ] >', foundUsShares == null, foundLegal == null)
         } catch (error) {
             console.error('getStockMyAcctPos error:', error)
         } finally {
@@ -752,9 +760,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
-                            <Text className="text-[--color-text] text-[16px] font-[500]">
-                                Stonks100
-                            </Text>
+                            <Text className="text-[--color-text] text-[16px] font-[500]">RAW</Text>
                         </HStack>
 
                         <Separator />

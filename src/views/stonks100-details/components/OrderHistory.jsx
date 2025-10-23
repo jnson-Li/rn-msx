@@ -1,11 +1,11 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, Platform } from 'react-native'
+import { View, Text, DeviceEventEmitter, FlatList, Platform } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
-import { AlertContext } from '@/layout/AlertContext'
+// import { AlertContext } from '@/layout/AlertContext'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -15,17 +15,19 @@ import { useIsFocused } from '@react-navigation/native'
 const OrderHistory = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
-    const { showAlert } = useContext(AlertContext)
+    // const { showAlert } = useContext(AlertContext)
     const [loading, setLoading] = useState(false)
-    const { theme, isLoggedIn } = useSelector((state) => state.user)
-    const isFocused = useIsFocused()
-    const { stonkTransactionChanges } = useSelector((state) => state.home)
+    const { theme } = useSelector((state) => state.user)
+    // const isFocused = useIsFocused()
+    // const { stonkTransactionChanges } = useSelector((state) => state.home)
 
     useEffect(() => {
-        if (isLoggedIn) {
+        getStockHisOrders()
+        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
             getStockHisOrders()
-        }
-    }, [isLoggedIn, stonkTransactionChanges])
+        })
+        return () => sub.remove()
+    }, [])
     const getStockHisOrders = async () => {
         setLoading(true)
         try {
@@ -67,7 +69,10 @@ const OrderHistory = ({ times }) => {
                                             i18n.language !== 'en' && Platform.OS == 'android'
                                                 ? 2
                                                 : 3,
-                                        paddingTop: 2,
+                                        paddingTop:
+                                            i18n.language !== 'en' && Platform.OS == 'android'
+                                                ? 4
+                                                : 2,
                                     }}
                                     className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
                                 >
@@ -170,6 +175,9 @@ const OrderHistory = ({ times }) => {
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
                 refreshing={loading}
+                initialNumToRender={10}
+                maxToRenderPerBatch={5}
+                windowSize={5}
                 onRefresh={() => {
                     getStockHisOrders()
                 }}

@@ -358,6 +358,7 @@
     "ok_component_okline_onchart_tooltip_order_quantity": "委託數量",
     "swaptrade_home_txs_time": "時間",
     "swaptrade_list_colored_canceled": "已取消",
+    "kline_period_time": "Time",
     "kline_period_1min": "1分鐘",
     "kline_period_5min": "5分鐘",
     "kline_period_15min": "15分鐘",

@@ -89,9 +89,7 @@ export default function DividendDistribution({ navigation }) {
                         </HStack>
 
                         <HStack className="items-center justify-between mt-2">
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {item.balance}
-                            </Text>
+                            <Text className="text-[--color-text] text-[14px]">{item.balance}</Text>
                             <Text className="text-[--color-text-up] text-[14px]">
                                 +${item.total_amount}
                             </Text>

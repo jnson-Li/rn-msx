@@ -274,7 +274,7 @@ const Login = () => {
                                     disabled={countdown > 0}
                                 >
                                     {codeLoading ? (
-                                        <ButtonSpinner className="text-[--color-text]" />
+                                        <ButtonSpinner color={'#d9d9d9'} />
                                     ) : (
                                         <ButtonText
                                             className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
@@ -346,7 +346,7 @@ const Login = () => {
                                 disabled={loginLoading}
                             >
                                 {loginLoading ? (
-                                    <ButtonSpinner className="text-[--color-text]" />
+                                    <ButtonSpinner color={'#d9d9d9'} />
                                 ) : (
                                     <ButtonText className="text-[--color-text-high] text-lg">
                                         {t('ok_component_okline_common_confirm')}

@@ -19,6 +19,7 @@ import {
     FlatList,
     Dimensions,
 } from 'react-native'
+import { HStack } from '@/components/ui'
 const HistoryPop = ({ route, navigation }) => {
     const insets = useSafeAreaInsets()
     const { type, name } = route.params
@@ -52,7 +53,7 @@ const HistoryPop = ({ route, navigation }) => {
                     setHistory(res.data || [])
                 }
             } else {
-                showAlert(res.msg || '获取历史记录失败', { type: 'error' })
+                showAlert(res.extra.msg || '获取历史记录失败', { type: 'error' })
             }
         } catch (error) {
             console.error('获取历史记录失败', error)
@@ -63,7 +64,7 @@ const HistoryPop = ({ route, navigation }) => {
 
     return (
         <View className="flex-1" style={{ paddingTop: insets.top }}>
-            <View className="flex-row items-center justify-center w-full h-16 px-4">
+            <HStack className="items-center justify-center w-full h-16 px-4 ">
                 <TouchableOpacity
                     style={{ position: 'absolute', left: 20 }}
                     onPress={() => {
@@ -73,77 +74,80 @@ const HistoryPop = ({ route, navigation }) => {
                     <Icon size={22} className="text-[--color-text]" icon="&#xe672;" />
                 </TouchableOpacity>
                 <Text className="text-[18px] text-[--color-text] font-bold">{name}</Text>
-            </View>
-            {history && history.length > 0 ? (
-                <FlatList
-                    data={history}
-                    renderItem={({ item, index }) => (
-                        <View
-                            key={index}
-                            className="flex flex-col gap-[8px] py-[16px] border-b border-[--color-border-line]"
-                        >
-                            <View className="flex items-center justify-between">
-                                <Text className="font-[500] text-[--color-text]">
-                                    {Number(item?.amount || 0)
-                                        .toFixed(10)
-                                        .replace(/\.?0+$/, '') +
-                                        ' ' +
-                                        item.coin}
-                                </Text>
-                                <Text
-                                    className={`font-[500] text-[12px] ${
-                                        type === 'receive' || type === 'transferIn'
-                                            ? item.status == 1
-                                                ? 'text-[--color-text-up]'
-                                                : 'text-[--color-text-down]'
-                                            : item.status == 1
-                                              ? 'text-[--color-text-up]'
-                                              : item.status == 2
-                                                ? 'text-[--color-text-down]'
-                                                : 'text-[--color-icon-warning]'
-                                    }`}
-                                >
-                                    {type === 'receive' || type === 'transferIn'
-                                        ? item.status == 1
-                                            ? `${t('notif_autoscale_title_success')}`
-                                            : `${t('okd_upload_list_failed')}`
-                                        : item.status == 1
-                                          ? `${t('notif_autoscale_title_success')}`
-                                          : item.status == 2
-                                            ? `${t('okd_upload_list_failed')}`
-                                            : `${t('stonks_in_progress')}`}
-                                </Text>
-                            </View>
-                            <Text className="text-[12px] text-[--color-icon-subtle]">
-                                {item.timestamp
-                                    ? getFormatTimeStr(item.timestamp, 'YYYY-MM-DD HH:mm:ss')
-                                    : '--'}
+            </HStack>
+            <FlatList
+                data={history}
+                renderItem={({ item, index }) => (
+                    <View
+                        key={index}
+                        className="flex flex-col gap-[8px] p-4 border-b border-[--color-border-line]"
+                    >
+                        <HStack className="items-center justify-between ">
+                            <Text className="font-[500] text-[--color-text]">
+                                {Number(item?.amount || 0)
+                                    .toFixed(10)
+                                    .replace(/\.?0+$/, '') +
+                                    ' ' +
+                                    item.coin}
                             </Text>
-                            {item.address && (
-                                <Text className="text-[12px] text-[--color-icon-subtle]">
-                                    {item.address}
-                                </Text>
-                            )}
-                        </View>
-                    )}
-                    keyExtractor={(item, index) => index.toString()}
-                    showsVerticalScrollIndicator={false}
-                />
-            ) : (
-                <View className="flex-col items-center justify-center flex-1">
-                    <Image
-                        source={theme == 'light' ? frameLightPic : frameDarkPic}
-                        style={{
-                            width: 150,
-                            height: 150,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text className="text-[16px] font-medium text-center text-[--color-text]">
-                        {t('colisting_list_text_nodata')}
-                    </Text>
-                </View>
-            )}
+                            <Text
+                                className={`font-[500]  ${
+                                    type === 'receive' || type === 'transferIn'
+                                        ? item.status == 1
+                                            ? 'text-[--color-text-up]'
+                                            : 'text-[--color-text-down]'
+                                        : item.status == 1
+                                          ? 'text-[--color-text-up]'
+                                          : item.status == 2
+                                            ? 'text-[--color-text-down]'
+                                            : 'text-[--color-icon-warning]'
+                                }`}
+                            >
+                                {type === 'receive' || type === 'transferIn'
+                                    ? item.status == 1
+                                        ? `${t('notif_autoscale_title_success')}`
+                                        : `${t('okd_upload_list_failed')}`
+                                    : item.status == 1
+                                      ? `${t('notif_autoscale_title_success')}`
+                                      : item.status == 2
+                                        ? `${t('okd_upload_list_failed')}`
+                                        : `${t('stonks_in_progress')}`}
+                            </Text>
+                        </HStack>
+                        <Text className="text-[12px] text-[--color-icon-subtle]">
+                            {item.timestamp
+                                ? getFormatTimeStr(item.timestamp, 'YYYY-MM-DD HH:mm:ss')
+                                : '--'}
+                        </Text>
+                        {item.address && (
+                            <Text className="text-[12px] text-[--color-icon-subtle]">
+                                {item.address}
+                            </Text>
+                        )}
+                    </View>
+                )}
+                ListEmptyComponent={
+                    <View className="flex-col items-center justify-center">
+                        <Image
+                            source={theme == 'light' ? frameLightPic : frameDarkPic}
+                            style={{
+                                width: 150,
+                                height: 150,
+                            }}
+                            contentFit="contain"
+                        />
+                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                            {t('colisting_list_text_nodata')}
+                        </Text>
+                    </View>
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                refreshing={loading}
+                onRefresh={() => {
+                    getHistory()
+                }}
+            />
         </View>
     )
 }

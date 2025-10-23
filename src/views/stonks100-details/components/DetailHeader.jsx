@@ -70,7 +70,7 @@ const DetailHeader = ({ currentUS }) => {
                         : (currentUS?.symbol || '').includes('USDT')
                           ? 3
                           : 1
-                }_${currentUS.symbol}_${period}`,
+                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
                 marklist: [],
             })
         }
@@ -86,7 +86,7 @@ const DetailHeader = ({ currentUS }) => {
                         : (currentUS?.symbol || '').includes('USDT')
                           ? 3
                           : 1
-                }_${currentUS.symbol}_${period}`,
+                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
             })
         }
     }

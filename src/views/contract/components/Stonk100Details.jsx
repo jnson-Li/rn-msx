@@ -32,7 +32,7 @@ export default function Stonk100Details({ onChangeTradePress }) {
             <KLinePage
                 symbol={currentContract.symbol}
                 type={currentContract.type}
-                isContract={Platform.OS === 'ios'}
+                isContract={true}
             />
             <View className="pt-4 border-t border-[--color-border-line] px-4">
                 <Button
