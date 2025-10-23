@@ -86,7 +86,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         )}
                     </HStack>
                     <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0">
-                        <Text className="text-[--color-text]">{`${t('stonks_daily_price_range')}`}</Text>
+                        <Text className="text-[--color-text] w-1/2">{`${t('stonks_daily_price_range')}`}</Text>
                         {detailInfo.open !== undefined && detailInfo.preclose !== undefined ? (
                             <Text className="text-[--color-text]">{`$${detailInfo.open || 0} - $${detailInfo.preclose || 0}`}</Text>
                         ) : (

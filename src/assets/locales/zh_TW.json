@@ -386,6 +386,7 @@
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手續費 (24H)",
     "stonks_platform_airdrop24": "本期空投 (24小時)",
+    "exit_application": "再按一次退出應用",
 
     "stonks_higher_current_market_price": "設置做多止盈價格時，止盈價格必須高於當前市價",
     "stonks_lower_current_market_price": "設置做空止盈價格時，止盈價格必須低於當前市價",

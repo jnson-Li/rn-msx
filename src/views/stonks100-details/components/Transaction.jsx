@@ -38,6 +38,8 @@ import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import { useToast } from '@/hooks/useToast.jsx'
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -50,6 +52,7 @@ const Transaction = memo(({ currentUS }) => {
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
     const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
     const { biometricIdentification, isLoggedIn, theme } = useSelector((state) => state.user)
+    const toast = useToast()
 
     const topOffset = useSharedValue(0)
     const bottomOffset = useSharedValue(0)
@@ -157,12 +160,14 @@ const Transaction = memo(({ currentUS }) => {
         if (reg.test(value)) {
             setPriceLimitInput(value)
             if (isSwapped) {
+                if (usSharesInput <= 0) return
                 let bigNumberLegalTender = BigNumber(usSharesInput)
                     .times(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
                     .toFixed(9)
                     .replace(/\.?0+$/, '')
                 setLegalTenderInput(bigNumberLegalTender)
             } else {
+                if (legalTenderInput <= 0) return
                 let bigNumberSharesInput = BigNumber(legalTenderInput)
                     .div(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
                     .toFixed(9)
@@ -263,6 +268,7 @@ const Transaction = memo(({ currentUS }) => {
     const handlePlaceOrder = async () => {
         if (!stonksTermsConfirmation) {
             showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
+            console.log('[ terms_and_conditions_notice ] >')
             setBuyLoading(false)
             return
         }
@@ -306,12 +312,20 @@ const Transaction = memo(({ currentUS }) => {
 
             if (!usSharesInput) {
                 setBuyLoading(false)
-                showAlert(t('stonks_trade_input_us_stock_quantity'), { type: 'error' })
+                toast.show({
+                    message: t('stonks_trade_input_us_stock_quantity'),
+                    type: 'error',
+                })
+                console.log('[ stonks_trade_input_us_stock_quantity ] >')
                 return
             }
             if (priceType === 1 && !priceLimitInput) {
                 setBuyLoading(false)
-                showAlert(t('stonks_trade_input_price'), { type: 'error' })
+                toast.show({
+                    message: t('stonks_trade_input_price'),
+                    type: 'error',
+                })
+                console.log('[ stonks_trade_input_price ] >')
                 return
             }
             const res = await stockTrade({
@@ -324,12 +338,18 @@ const Transaction = memo(({ currentUS }) => {
             })
             console.log('[ 现货交易返回 ] >', res)
             if (res.extra.code == 0) {
-                showAlert(t('swaptrade_orders_text_details_success'))
+                toast.show({
+                    message: t('swaptrade_orders_text_details_success'),
+                    type: 'success',
+                })
                 DeviceEventEmitter.emit('DEALS_DONE', { symbol: currentUS.symbol })
                 handleLegalTenderInput('')
                 getStockMyAcctPos()
             } else {
-                showAlert(res.msg, { type: 'error' })
+                toast.show({
+                    message: res.extra.msg,
+                    type: 'error',
+                })
             }
         } catch (error) {
             console.error('股票交易错误', error)
@@ -687,9 +707,12 @@ const Transaction = memo(({ currentUS }) => {
                     {notUsTradeTime && (
                         <View className="flex-row items-center gap-[8px] py-[8px] px-[12px] bg-[--background-color-bg-tip] rounded-[8px] mt-[16px]">
                             <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
-                            <View className="w-4/5 flex flex-col gap-[4px]">
+                            <View className=" flex flex-col gap-[4px]" style={{ flexShrink: 1 }}>
                                 <Text className="font-[500] text-[--color-text]">{`${t('stonks_outside_trading_hours')}`}</Text>
-                                <View className="font-[500] flex-row flex-wrap items-center w-[90%]">
+                                <View
+                                    className="font-[500] flex-row flex-wrap items-center"
+                                    style={{ flexShrink: 1 }}
+                                >
                                     <Text className="mr-[8px] text-[--color-text]">
                                         {t('stonks_market_countdown_open')}:
                                     </Text>
@@ -735,14 +758,9 @@ const Transaction = memo(({ currentUS }) => {
                             onPress={() => termsOfUsModelOpen()}
                             style={{ flexShrink: 1 }}
                         >
-                            <Text
-                                className="text-[--color-text]"
-                                style={{
-                                    textAlignVertical: 'top',
-                                }}
-                            >
+                            <AlignAndroidText className="text-[--color-text]">
                                 {t('stonks_terms_confirmation')}
-                            </Text>
+                            </AlignAndroidText>
                         </TouchableOpacity>
                     </HStack>
                 </VStack>
@@ -781,7 +799,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full px-4">
-                            <Text className="text-[16px] font-[500]">
+                            <Text className="text-[16px] text-[--color-text] font-[500]">
                                 {t('stonks_terms_title')}
                             </Text>
                             {/* <TouchableOpacity onPress={() => termsOfUsRefClose()}>

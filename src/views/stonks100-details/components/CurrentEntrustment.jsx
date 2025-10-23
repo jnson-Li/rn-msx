@@ -5,18 +5,19 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
-import { AlertContext } from '@/layout/AlertContext'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
+
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
-    const { showAlert } = useContext(AlertContext)
     const [loading, setLoading] = useState(false)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
     const dispatch = useDispatch()
+    const toast = useToast()
 
     useEffect(() => {
         if (currentOrderList.length == 0 && isLoggedIn) {
@@ -54,11 +55,16 @@ const CurrentEntrustment = ({ times }) => {
             orderId: item.id,
         })
         if (res.extra.code == 0) {
-            showAlert(t('swaptrade_orders_text_details_canceled'))
-            // getStockLimitOrders()
+            toast.show({
+                message: t('swaptrade_orders_text_details_canceled'),
+                type: 'success',
+            })
             DeviceEventEmitter.emit('DEALS_DONE', { symbol: item.id })
         } else {
-            showAlert(res.extra.msg, { type: 'error' })
+            toast.show({
+                message: res.extra.msg,
+                type: 'error',
+            })
         }
     }
     return (

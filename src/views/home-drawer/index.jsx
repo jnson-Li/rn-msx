@@ -12,7 +12,7 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import { useTranslation } from 'react-i18next'
 import { obfuscateEmail } from '@/utils/utils'
 import BottomDrawer from '@/components/BottomDrawer'
-import { languageList } from '@/assets/locales/language'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const HomeDrawer = () => {
     const dispatch = useDispatch()
@@ -112,17 +112,14 @@ const HomeDrawer = () => {
                             {t('commonall_title_tab_language')}
                         </Text>
                         <HStack className="items-center gap-2">
-                            <Text
+                            <AlignAndroidText
                                 className="text-[--color-text-subtle]"
                                 style={{
-                                    textAlignVertical: 'bottom',
-                                    includeFontPadding: false,
-                                    height: 18,
-                                    fontSize: 14,
+                                    fontSize: 12,
                                 }}
                             >
                                 {language?.title}
-                            </Text>
+                            </AlignAndroidText>
                             <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                         </HStack>
                     </TouchableOpacity>

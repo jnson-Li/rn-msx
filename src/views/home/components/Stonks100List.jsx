@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
-    TouchableWithoutFeedback,
+    RefreshControl,
     TouchableOpacity,
     StyleSheet,
     FlatList,
@@ -23,6 +23,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/homeslices'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
+import AlignAndroidText from '@/components/AlignAndroidText'
+
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
@@ -181,18 +183,14 @@ const Stonks100List = ({ categoryPosition }) => {
                 <DropdownSelector
                     renderTrigger={() => (
                         <View className="flex-row items-center justify-center px-2 gap-1 h-8 min-w-20 rounded-3xl bg-[--color-background-primary100]">
-                            <Text
+                            <AlignAndroidText
                                 className="text-[--color-text-weak]"
                                 style={{
-                                    includeFontPadding: false,
-                                    fontSize: 14,
-                                    height:
-                                        Platform.OS == 'android' && i18n.language != 'en' ? 19 : 17,
-                                    textAlignVertical: 'bottom',
+                                    fontSize: 12,
                                 }}
                             >
                                 {tagsLabel.label}
-                            </Text>
+                            </AlignAndroidText>
                             <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
                         </View>
                     )}
@@ -221,17 +219,16 @@ const Stonks100List = ({ categoryPosition }) => {
                     }}
                 >
                     <HStack className="items-center gap-1">
-                        <Text
+                        <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={{
-                                includeFontPadding: false,
-                                fontSize: 14,
-                                height: Platform.OS == 'android' && i18n.language != 'en' ? 20 : 16,
-                                textAlignVertical: 'bottom',
+                                fontSize: 12,
+                                // height: Platform.OS == 'android' && i18n.language != 'en' ? 20 : 16,
+                                // textAlignVertical: 'bottom',
                             }}
                         >
                             {t('swaptrade_market_price_24hchange')}
-                        </Text>
+                        </AlignAndroidText>
                         <SortIcon themeType={styleStatusBar} />
                     </HStack>
                 </TouchableOpacity>
@@ -345,7 +342,15 @@ const Stonks100List = ({ categoryPosition }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshing={refreshing}
+                    refreshControl={
+                        <RefreshControl
+                            tintColor="#d9d9d9"
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                refreshData()
+                            }}
+                        />
+                    }
                     // onEndReached={() => {
                     //     loadMoreThrottled()
                     // }}
@@ -355,9 +360,6 @@ const Stonks100List = ({ categoryPosition }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
                 />
             )}
         </View>

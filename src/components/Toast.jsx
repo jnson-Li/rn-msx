@@ -39,13 +39,14 @@ import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const SuccessIcon = ({ themeType }) => {
     return (
         <Svg
-            width="22"
-            height="22"
-            viewBox="0 0 22 22"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
@@ -72,9 +73,9 @@ const ErrorIcon = () => {
     return (
         <Svg
             xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            viewBox="0 0 22 22"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
             fill="none"
         >
             <Circle cx="10.9999" cy="10.9989" r="8.99888" fill="#F0616D" />
@@ -131,8 +132,8 @@ export default function Toast({
     message,
     visible,
     onHide,
-    position = 'center', // 'top' | 'center' | 'bottom'
-    offset = 0,
+    position = 'top', // 'top' | 'center' | 'bottom'
+    offset = -20,
     duration = 2000,
     theme,
 }) {
@@ -232,12 +233,12 @@ export default function Toast({
                         <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
                     ) : null}
                 </View>
-                <Text
+                <AlignAndroidText
                     className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
                     style={styles.toastText}
                 >
                     {message}
-                </Text>
+                </AlignAndroidText>
             </Animated.View>
         </View>
     )
@@ -259,8 +260,6 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         flexWrap: 'wrap',
         fontSize: 14,
-        lineHeight: 22,
-        textAlignVertical: 'center',
     },
     icon: {
         fontSize: 18,

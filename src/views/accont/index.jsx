@@ -11,6 +11,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { setMyAcctPosList } from '@/store/slices/homeslices'
 import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 export default function AccountPage() {
     const { t, i18n } = useTranslation()
@@ -111,18 +112,15 @@ export default function AccountPage() {
                 </HStack>
 
                 <HStack className="items-center w-full gap-2 mb-2">
-                    <Text
+                    <AlignAndroidText
                         className="text-[--color-text-weak] font-medium"
                         style={{
-                            textAlign: 'center',
-                            includeFontPadding: false,
-                            height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
-                            textAlignVertical: 'bottom',
                             fontSize: 16,
                         }}
+                        fontWeight="medium"
                     >
                         {t('stonks_stock_account_balance')}
-                    </Text>
+                    </AlignAndroidText>
                     <TouchableOpacity onPress={toggleBalanceVisibility}>
                         <Icon
                             size={20}

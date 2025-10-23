@@ -4,7 +4,7 @@ import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import AlignAndroidText from '@/components/AlignAndroidText'
 import { KLinePeriod } from './components/KLinePeriod'
 import { KLineLocale } from './components/KLineLocale'
 import { dateTimeFormatter } from './config'
@@ -251,17 +251,17 @@ export function KLinePage({ symbol, type, isContract = false }) {
                             gap: 6,
                         }}
                     >
-                        <Text style={{ fontSize: 12, color: '#F0616D' }}>{goodsRWA?.ask}</Text>
-                        <Text
+                        <AlignAndroidText style={{ fontSize: 12, color: '#F0616D' }}>
+                            {goodsRWA?.ask}
+                        </AlignAndroidText>
+                        <AlignAndroidText
                             style={{
                                 fontSize: 12,
                                 color: '#F0616D',
-                                marginTop:
-                                    Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
-                        </Text>
+                        </AlignAndroidText>
                     </View>
                     <View
                         style={{
@@ -272,17 +272,17 @@ export function KLinePage({ symbol, type, isContract = false }) {
                             gap: 6,
                         }}
                     >
-                        <Text style={{ fontSize: 12, color: '#26AD75' }}>{goodsRWA?.bid}</Text>
-                        <Text
+                        <AlignAndroidText style={{ fontSize: 12, color: '#26AD75' }}>
+                            {goodsRWA?.bid}
+                        </AlignAndroidText>
+                        <AlignAndroidText
                             style={{
                                 fontSize: 12,
                                 color: '#26AD75',
-                                marginTop:
-                                    Platform.OS == 'android' && i18n.language !== 'en' ? -3 : 0,
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
-                        </Text>
+                        </AlignAndroidText>
                     </View>
                 </View>
             )}

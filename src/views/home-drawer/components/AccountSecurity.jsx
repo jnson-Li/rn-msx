@@ -29,6 +29,7 @@ import RightIcon from '@/assets/icon/RightIcon'
 import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
 import { obfuscateEmail } from '@/utils/utils'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
@@ -90,9 +91,9 @@ const AccountSecurity = () => {
                                 <NotIcon />
                             </View>
                         )}
-                        <Text className="text-[--color-text]">
+                        <AlignAndroidText className="text-[--color-text]">
                             {t('security_authenticator_app')}
-                        </Text>
+                        </AlignAndroidText>
                     </HStack>
                     {/* <HStack className="items-center h-10 gap-2 ">
                         {isKyc ? (

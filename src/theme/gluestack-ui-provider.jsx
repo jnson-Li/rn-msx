@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { themes } from '@/theme/theme.js'
-import { View, useColorScheme } from 'react-native'
+import { View, useColorScheme, Text, TextInput } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,11 @@ import {
 import { useLocales } from 'expo-localization'
 import { languageList } from '@/assets/locales/language'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
+if (Text.defaultProps == null) Text.defaultProps = {}
+Text.defaultProps.allowFontScaling = false
 
+if (TextInput.defaultProps == null) TextInput.defaultProps = {}
+TextInput.defaultProps.allowFontScaling = false
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
         shouldPlaySound: true,
@@ -75,7 +79,10 @@ export function GluestackUIProvider(props) {
                 <BottomSheetModalProvider>
                     <OverlayProvider>
                         <ToastProvider>
-                            <StatusBar style={theme === 'dark' ? 'light' : 'dark'} translucent={true} />
+                            <StatusBar
+                                style={theme === 'dark' ? 'light' : 'dark'}
+                                translucent={true}
+                            />
                             {props.children}
                         </ToastProvider>
                     </OverlayProvider>

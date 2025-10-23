@@ -11,6 +11,7 @@ import { setMyAcctPosList } from '@/store/slices/homeslices'
 import Separator from '@/components/Separator'
 import { useNavigation } from '@react-navigation/core'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 import useSortType from '@/hooks/useSortType'
 import SortIcon from '@/assets/icon/SortIcon'
@@ -104,34 +105,33 @@ const CurrentHoldings = ({ route }) => {
     return (
         <View className="flex-1 px-4">
             <HStack className="items-center justify-between mt-4">
-                <Text
-                    className="text-[14px] text-[--color-text-weak]"
+                <AlignAndroidText
+                    className="text-[12px] text-[--color-text-weak]"
                     style={{
                         width: '20%',
                     }}
                 >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
-                </Text>
+                </AlignAndroidText>
                 <Balance setType={setType} setOrder={setOrder} />
                 <PnlRatio setType={setType} setOrder={setOrder} />
 
-                <Text
-                    className="text-[--color-text-weak] text-center"
+                <AlignAndroidText
+                    className="text-[--color-text-weak] text-[12px] text-center"
                     style={{
                         width: '20%',
                     }}
                 >
                     {t('stonks_cost_price')}
-                </Text>
-                <Text
-                    className="text-[--color-text-weak]  text-center"
+                </AlignAndroidText>
+                <AlignAndroidText
+                    className="text-[--color-text-weak] text-[12px] text-center"
                     style={{
                         width: '20%',
-                        // height: 18,
                     }}
                 >
                     {t('swaptrade_share_header_share')}
-                </Text>
+                </AlignAndroidText>
             </HStack>
             <FlatList
                 data={dataList}
@@ -268,14 +268,9 @@ const Balance = ({ setType, setOrder }) => {
                 height: '100%',
             }}
         >
-            <Text
-                className="text-[--color-text-weak]"
-                style={{
-                    fontSize: 14,
-                }}
-            >
+            <AlignAndroidText className="text-[--color-text-weak] text-[12px]">
                 {t('commonall_enterfield_title_balance')}
-            </Text>
+            </AlignAndroidText>
             <View>
                 <SortIcon themeType={styleStatusBar} />
             </View>
@@ -299,14 +294,9 @@ const PnlRatio = ({ setType, setOrder }) => {
                 height: '100%',
             }}
         >
-            <Text
-                className="text-[--color-text-weak]"
-                style={{
-                    fontSize: 14,
-                }}
-            >
+            <AlignAndroidText className="text-[--color-text-weak] text-[12px] ">
                 {t('stonks_unrealized_profit_loss')}
-            </Text>
+            </AlignAndroidText>
             <View>
                 <SortIcon themeType={styleStatusBar} />
             </View>

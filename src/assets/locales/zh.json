@@ -387,6 +387,7 @@
     "stonks_filled": "已成交",
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手续费 (24H)",
+    "exit_application": "再按一次退出应用",
 
     "stonks_higher_current_market_price": "设置做多止盈价格时，止盈价格必须高于当前市价",
     "stonks_lower_current_market_price": "设置做空止盈价格时，止盈价格必须低于当前市价",

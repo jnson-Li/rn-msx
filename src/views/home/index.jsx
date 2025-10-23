@@ -9,14 +9,14 @@ import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
-import TokenList from '@/views/home/components/TokenList'
+// import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
 // import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
-// import { AlertContext } from '@/layout/AlertContext'
-import { getDepositAddress } from '@/api/us-trade.js'
+import AlignAndroidText from '@/components/AlignAndroidText'
+// import { getDepositAddress } from '@/api/us-trade.js'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
 // const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 import { setShowBalance } from '@/store/slices/userslices'
@@ -143,18 +143,17 @@ export default function HomePage() {
                 </TouchableOpacity>
             </View>
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <Text
+                <AlignAndroidText
                     className="text-[--color-text-weak] font-medium"
                     style={{
-                        textAlign: 'center',
-                        includeFontPadding: false,
-                        height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
-                        textAlignVertical: 'bottom',
+                        // height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
+                        // textAlignVertical: 'bottom',
                         fontSize: 16,
                     }}
+                    fontWeight="medium"
                 >
                     {t('stonks_stock_account_balance')}
-                </Text>
+                </AlignAndroidText>
                 <TouchableOpacity
                     onPress={() => {
                         dispatch(setShowBalance(!showBalance))

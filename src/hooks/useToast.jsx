@@ -9,9 +9,9 @@ export const ToastProvider = ({ children }) => {
         visible: false,
         message: '',
         type: '',
-        position: 'center',
-        offset: 0,
-        duration: 3000,
+        position: 'top',
+        offset: -20,
+        duration: 2000,
     })
 
     // ✅ 添加队列管理
@@ -37,24 +37,27 @@ export const ToastProvider = ({ children }) => {
     }, [])
 
     // ✅ 改进的 show 方法 - 支持队列
-    const show = useCallback((options) => {
-        const toastConfig = {
-            message: '',
-            type: 'info',
-            position: 'center',
-            offset: 0,
-            duration: 3000,
-            ...options,
-        }
+    const show = useCallback(
+        (options) => {
+            const toastConfig = {
+                message: '',
+                type: 'info',
+                position: 'top',
+                offset: -20,
+                duration: 2000,
+                ...options,
+            }
 
-        // 加入队列
-        queueRef.current.push(toastConfig)
+            // 加入队列
+            queueRef.current.push(toastConfig)
 
-        // 如果当前没有显示 Toast,立即显示
-        if (!isShowingRef.current) {
-            showNext()
-        }
-    }, [showNext])
+            // 如果当前没有显示 Toast,立即显示
+            if (!isShowingRef.current) {
+                showNext()
+            }
+        },
+        [showNext],
+    )
 
     // ✅ 改进的 hide 方法 - 显示队列中的下一个
     const hide = useCallback(() => {

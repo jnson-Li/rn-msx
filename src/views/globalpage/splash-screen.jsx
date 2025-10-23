@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
 import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 import { View } from 'react-native'
 SplashScreen.preventAutoHideAsync()
@@ -13,7 +14,10 @@ const SplashScreenPage = ({ children }) => {
     const [appIsReady, setAppIsReady] = useState(false)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
+        androidFont: require('@/assets/iconfont/NotoSansSC-Regular.ttf'),
+        androidFontMedium: require('@/assets/iconfont/NotoSansSCVariableFontwght.ttf'),
     })
+    const { t, i18n } = useTranslation()
 
     const dispatch = useDispatch()
     const keyboardHeight = useKeyboardHeight()
@@ -29,7 +33,7 @@ const SplashScreenPage = ({ children }) => {
                 return true
             }
 
-            ToastAndroid.show('再按一次退出应用', ToastAndroid.SHORT)
+            ToastAndroid.show(t('exit_application'), ToastAndroid.SHORT)
             lastBackPressTime.current = currentTime
             return true
         }
@@ -46,16 +50,16 @@ const SplashScreenPage = ({ children }) => {
     useEffect(() => {
         async function prepare() {
             try {
-                // 在此加载字体、数据等
-                await new Promise((resolve) => setTimeout(resolve, 2000))
+                if (loaded || error) {
+                    setAppIsReady(true)
+                }
             } catch (e) {
                 console.warn(e)
             } finally {
-                setAppIsReady(true)
             }
         }
         prepare()
-    }, [])
+    }, [loaded, error])
 
     const onLayoutRootView = useCallback(async () => {
         if (appIsReady) {

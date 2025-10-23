@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
-    TouchableWithoutFeedback,
+    RefreshControl,
     TouchableOpacity,
     StyleSheet,
     FlatList,
@@ -353,7 +353,6 @@ const StockContractsList = ({ close }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()
                     // }}
@@ -363,9 +362,15 @@ const StockContractsList = ({ close }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
+                    refreshControl={
+                        <RefreshControl
+                            tintColor="#d9d9d9"
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                refreshData()
+                            }}
+                        />
+                    }
                 />
             )}
         </View>
