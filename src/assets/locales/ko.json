@@ -123,6 +123,7 @@
     "stonks_my_token": "나의 보유자산",
     "stonks_unrealized_profit_loss": "PNL",
     "stonks_stock_account_balance": "계정 잔액",
+     "stonks_available_balance": "사용 가능 잔액",
     "stonks_average_fill_price": "체결 평균가",
     "stonks_cancelled_order": "주문 취소",
     "stonks_terms_title": "이용 약관",

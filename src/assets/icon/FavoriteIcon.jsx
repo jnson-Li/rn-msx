@@ -2,14 +2,14 @@ import React from 'react'
 import { Path, Svg } from 'react-native-svg'
 import { useSelector, useDispatch } from 'react-redux'
 
-const FavoriteIcon = ({ borderColor, fillColor }) => {
+const FavoriteIcon = ({ borderColor, fillColor, size = 18 }) => {
     const theme = useSelector((state) => state.user.theme)
 
     return (
         <Svg
             xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="20"
+            width={size}
+            height={size}
             viewBox="0 0 16 17"
             fill="none"
         >

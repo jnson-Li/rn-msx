@@ -14,7 +14,7 @@ function isArrayEqual(arr1, arr2) {
     return true
 }
 
-export const useTradingData = () => {
+export const useTradingData = (posList) => {
     const dispatch = useDispatch()
 
     const dataRef = useRef(null)
@@ -24,21 +24,21 @@ export const useTradingData = () => {
 
     const currentContract = useSelector((state) => state.contract.currentContract)
     const resolution = useSelector((state) => state.contract.resolution) || '15m'
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    // const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
 
     const symbol = currentContract?.symbol
     const sType = currentContract?.type
 
-    const currentPositionsRef = useRef(contractPublicInfo?.myPositions)
+    const currentPositionsRef = useRef(posList)
     const stableMarklistRef = useRef([])
 
     useEffect(() => {
-        currentPositionsRef.current = contractPublicInfo?.myPositions
-    }, [contractPublicInfo?.myPositions])
+        currentPositionsRef.current = posList
+    }, [posList])
 
     const currentMarklist = useMemo(() => {
-        return contractPublicInfo?.myPositions?.map((item) => item.symbol) || []
-    }, [contractPublicInfo?.myPositions])
+        return posList?.map((item) => item.symbol) || []
+    }, [posList])
 
     if (!isArrayEqual(stableMarklistRef.current, currentMarklist)) {
         stableMarklistRef.current = currentMarklist

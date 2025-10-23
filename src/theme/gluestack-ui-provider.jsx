@@ -72,14 +72,14 @@ export function GluestackUIProvider(props) {
             ]}
         >
             <AlertProvider>
-                <BottomSheetModalProvider>
-                    <OverlayProvider>
-                        <ToastProvider>
+                <OverlayProvider>
+                    <ToastProvider>
+                        <BottomSheetModalProvider>
                             <StatusBar style={theme === 'dark' ? 'light' : 'dark'} translucent={true} />
                             {props.children}
-                        </ToastProvider>
-                    </OverlayProvider>
-                </BottomSheetModalProvider>
+                        </BottomSheetModalProvider>
+                    </ToastProvider>
+                </OverlayProvider>
             </AlertProvider>
         </View>
     )

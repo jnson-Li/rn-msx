@@ -18,9 +18,10 @@ import Animated, {
     useDerivedValue,
     useAnimatedProps,
     withTiming,
+    runOnJS
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
-import { log } from '@react-native-firebase/crashlytics'
+import { useIsFocused } from '@react-navigation/native'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -54,14 +55,13 @@ const PositionListItem = React.memo(
         useEffect(() => {
 
             const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
-                // console.log('[ RealTimeData ] >', realTimeData)
                 if (!realTimeData?.mark_prices?.[item.symbol]) return
 
                 const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
 
                 const avgPrice = parseFloat(item.avgPrice)
                 const quantity = parseFloat(item.nowVolTotal)
-                const usedMargin = parseFloat(item.useMargin)
+                const usedMargin = parseFloat(item.posMargin)
                 const isLong = item.longFlag === 1
 
                 // 计算价格差
@@ -70,8 +70,10 @@ const PositionListItem = React.memo(
                 const unrealizedPnL = priceDiff * quantity
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-                // 更新实时数据未实现盈亏
-                onPnLUpdate?.(item.id, unrealizedPnL)
+                // 全仓模式下共享账户可用余额 更新实时数据未实现盈亏 
+                if (item.marginMode === 1) {
+                    onPnLUpdate?.(item.id, unrealizedPnL)
+                }
                 markPriceValue.value = newMarkPrice
                 pnlValue.value = unrealizedPnL
                 rateValue.value = returnRate
@@ -95,7 +97,6 @@ const PositionListItem = React.memo(
                 fontSize: 18,
                 fontWeight: 'bold',
             }),
-            [pnlValue.value],
         )
 
         const rateAnimatedStyle = useAnimatedStyle(
@@ -104,7 +105,6 @@ const PositionListItem = React.memo(
                 fontSize: 18,
                 fontWeight: 'bold',
             }),
-            [rateValue.value],
         )
 
         // 格式化文本
@@ -122,6 +122,18 @@ const PositionListItem = React.memo(
         const markPriceAnimatedProps = useAnimatedProps(() => ({
             text: formatPrice(markPriceValue.value),
         }))
+
+
+        const handleSharePress = () => {
+            'worklet'
+            const shareData = {
+                ...item,
+                avgPrice: formatPrice(markPriceValue.value, 2),
+                pnl: formatPrice(pnlValue.value, 2),
+                rateReturn: formatPrice(rateValue.value, 2),
+            }
+            runOnJS(handleShare)(shareData)
+        }
 
         return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
@@ -153,14 +165,7 @@ const PositionListItem = React.memo(
                     </View>
                     <TouchableOpacity
                         hitSlop={50}
-                        onPress={() =>
-                            handleShare({
-                                ...item,
-                                avgPrice: formatPrice(markPriceValue.value, 2),
-                                pnl: formatPrice(pnlValue.value, 2),
-                                rateReturn: formatPrice(rateValue.value, 2),
-                            })
-                        }
+                        onPress={handleSharePress}
                     >
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
                     </TouchableOpacity>
@@ -321,36 +326,40 @@ export default function MyPosition({
     handleDataEmpty,
     shareDialogRef,
     cacleRealtimePnlAndBalance,
-    // positions,
+    positions,
+    myPositionList,
+    stopProfitOnChange,
 }) {
     const { t } = useTranslation()
     const toast = useToast()
     const dispath = useDispatch()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const isFocused = useIsFocused()
     const pnlMapRef = useRef({})
+    const updateTimerRef = useRef(null)
+    const pendingUpdateRef = useRef(false)
 
-    const positions = useMemo(
-        () => contractPublicInfo?.myPositions || [],
-        [contractPublicInfo?.myPositions],
-    )
+    // const positions = useMemo(
+    //     () => contractPublicInfo?.myPositions || [],
+    //     [contractPublicInfo?.myPositions],
+    // )
 
     const handleClose = useCallback(
         (currentPosition, modelType) => {
             pubSub.publish('updatePosition', currentPosition)
-
             switch (modelType) {
                 case 'adjustMargin':
                     adjustMarginRef.current?.open(currentPosition)
                     break
                 case 'setStopProfit':
-                    stopProfitRef.current?.open(currentPosition)
+                    stopProfitRef.current?.open(currentPosition, stopProfitOnChange)
                     break
                 case 'stopLoss':
                     closeThePositionRef.current?.open(currentPosition)
                     break
             }
         },
-        [adjustMarginRef, stopProfitRef, closeThePositionRef],
+        [adjustMarginRef, stopProfitRef, closeThePositionRef, stopProfitOnChange],
     )
 
     const handleClosePosition = useCallback(
@@ -367,7 +376,8 @@ export default function MyPosition({
 
             try {
                 await createStockContractOrder(params)
-                dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
+                myPositionList() // 更新持仓
+                // dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
                     message: '平仓成功',
                     type: 'success',
@@ -401,14 +411,43 @@ export default function MyPosition({
         [shareDialogRef],
     )
 
+    useEffect(() => {
+        if (!isFocused) return
+        const initialPnlMap = {}
+        positions.forEach(item => {
+            initialPnlMap[item.id] = item.marginMode === 1 ? parseFloat(item.pnl || 0) : 0
+        })
+        pnlMapRef.current = initialPnlMap
+
+        // 计算初始总盈亏
+        const total = Object.values(initialPnlMap).reduce((sum, val) => sum + val, 0)
+
+        cacleRealtimePnlAndBalance(total)
+        console.log("total", total);
+
+        // 清理定时器
+        return () => {
+            if (updateTimerRef.current) {
+                clearTimeout(updateTimerRef.current)
+            }
+        }
+    }, [positions.length, isFocused, cacleRealtimePnlAndBalance])
+
     const handlePnLUpdate = useCallback((positionId, newPnL) => {
         pnlMapRef.current[positionId] = newPnL
+        pendingUpdateRef.current = true
 
-        // 重新计算总盈亏
-        const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
+        if (updateTimerRef.current) {
+            clearTimeout(updateTimerRef.current)
+        }
 
-        // cacleRealtimePnlAndBalance(total)
-    }, [])
+        updateTimerRef.current = setTimeout(() => {
+            const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
+            cacleRealtimePnlAndBalance(total)
+
+            pendingUpdateRef.current = false
+        }, 800)
+    }, [cacleRealtimePnlAndBalance])
 
     if (positions.length === 0) return <EmptyDataComponent showEmpty={true} />
 

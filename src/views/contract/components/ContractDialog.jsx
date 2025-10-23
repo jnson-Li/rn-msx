@@ -21,6 +21,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { jsTheme } from '@/theme/jstheme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
@@ -270,9 +271,11 @@ const FavoritesListComponents = React.memo(
                                     onPress={() => handleCanlcelFavorite(item)}
                                 >
                                     {/* 收藏图标 */}
-                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                        &#xe604;
-                                    </Text>
+                                    <FavoriteIcon
+                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                        size={22}
+                                    />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     onPress={() => handleSelectContract(String(item.symbol))}
@@ -534,17 +537,11 @@ const RWAContractsListComponents = React.memo(
                                     hitSlop={20}
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
-                                    {item.is_favorite ? (
-                                        // 收藏图标
-                                        <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                            &#xe604;
-                                        </Text>
-                                    ) : (
-                                        // 未收藏图标
-                                        <Text className="iconfont text-[--color-text] text-[22px]">
-                                            &#xe603;
-                                        </Text>
-                                    )}
+                                    <FavoriteIcon
+                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                        size={22}
+                                    />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     onPress={() =>
@@ -1061,17 +1058,11 @@ const CryptoCurrencyListComponents = React.memo(
                                     hitSlop={20}
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
-                                    {item.is_favorite ? (
-                                        // 收藏图标
-                                        <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                            &#xe604;
-                                        </Text>
-                                    ) : (
-                                        // 未收藏图标
-                                        <Text className="iconfont text-[--color-text] text-[22px]">
-                                            &#xe603;
-                                        </Text>
-                                    )}
+                                    <FavoriteIcon
+                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                        size={22}
+                                    />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     onPress={() => handleSelectContract(String(item.symbol))}

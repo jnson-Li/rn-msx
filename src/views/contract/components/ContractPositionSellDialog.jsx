@@ -58,32 +58,46 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
             }
         }
 
-        if (
-            calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
-                .actualMargin < 10
-        ) {
-            toast.show({
-                message: '最小交易量为:10USD',
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
-            return
-        }
+        // 不需要了 根据后端返回的msg直接展示
+        // if (
+        //     calculateActualMargin(Number(showdata.totalAmount), Number(leverage) || 1)
+        //         .actualMargin < 10
+        // ) {
+        //     toast.show({
+        //         message: '最小交易量为:10USD',
+        //         type: 'error',
+        //         duration: 2000,
+        //         position: 'top',
+        //         offset: -80,
+        //     })
+        //     return
+        // }
 
         createStockContractOrder(params)
             .then((res) => {
-                dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
-                toast.show({
-                    message: t('stonks_contract_trade_successful'),
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
+                // dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: t('stonks_contract_trade_successful'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+
+                } else {
+                    toast.show({
+                        message: res.extra.msg,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
                 if (contract.contractOrderType === 'limit') {
                     showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
+                } else {
+                    showdata.posListChange && showdata.posListChange() // 刷新当前持仓
                 }
             })
             .catch((error) => {
@@ -102,12 +116,13 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue, limitOrderChange) => {
+        open: (mode, totalAmount, setScroolValue, limitOrderChange, posListChange) => {
             setShowdata({
                 mode,
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
+                posListChange
             })
             // console.log('showdata', mode, totalAmount)
 

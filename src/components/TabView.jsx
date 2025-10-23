@@ -57,7 +57,7 @@ export default function TabView({
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => <MyTabBar textSize={textSize} onChange={onChange} {...props} />}
+                tabBar={(props) => <MyTabBar textSize={textSize} border={border} onChange={onChange} {...props} />}
                 lazy={true}
                 lazyPreloadDistance={1}
                 removeClippedSubviews={Platform.OS === 'android'}
@@ -101,7 +101,7 @@ export default function TabView({
     return content
 }
 
-function MyTabBar({ state, descriptors, navigation, onChange, position, textSize }) {
+function MyTabBar({ state, descriptors, navigation, onChange, position, textSize, border }) {
     const [textWidths, setTextWidths] = useState({})
     const [containerWidth, setContainerWidth] = useState(width - 30)
     const [isInitialized, setIsInitialized] = useState(false)
@@ -328,7 +328,11 @@ function MyTabBar({ state, descriptors, navigation, onChange, position, textSize
     )
 
     return (
-        <View style={styles.tabBarContainer} onLayout={onContainerLayout}>
+        <View
+            style={styles.tabBarContainer}
+            onLayout={onContainerLayout}
+            className={`${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
+        >
             <ScrollView
                 ref={setScrollRef}
                 horizontal

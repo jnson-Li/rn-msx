@@ -1,6 +1,7 @@
 class PubSub {
     constructor() {
         this.events = new Map() // 存储事件及其回调
+        this.cache = new Map() // 缓存
     }
 
     /**
@@ -11,7 +12,7 @@ class PubSub {
      * @param {boolean} [options.once=false] - 是否只执行一次
      * @returns {Function} 取消订阅的函数
      */
-    subscribe(eventName, callback, { once = false } = {}) {
+    subscribe(eventName, callback, { once = false, immediate = true } = {}) {
         if (!this.events.has(eventName)) {
             this.events.set(eventName, new Set())
         }
@@ -27,6 +28,15 @@ class PubSub {
         }
 
         this.events.get(eventName).add(wrapper)
+
+        // 订阅时如果缓存中有数据，直接执行
+        if (immediate && this.cache.has(eventName)) {
+            try {
+                callback(...this.cache.get(eventName))
+            } catch (err) {
+                console.error(`PubSub error in ${eventName}:`, err)
+            }
+        }
         return () => this.unsubscribe(eventName, wrapper)
     }
 
@@ -43,13 +53,14 @@ class PubSub {
      * @param {Function} callback - 回调函数
      */
     unsubscribe(eventName, callback) {
+
+
         if (this.events.has(eventName)) {
             const callbacks = this.events.get(eventName)
             callbacks.delete(callback)
-
             if (callbacks.size === 0) {
                 this.events.delete(eventName)
-                console.log(`已取消 ${eventName} 订阅`)
+                console.log(`已取消 ${eventName} 所有订阅`)
             }
         }
     }
@@ -60,6 +71,9 @@ class PubSub {
      * @param {...any} args - 传递给回调的参数
      */
     publish(eventName, ...args) {
+
+        this.cache.set(eventName, args)
+
         if (this.events.has(eventName)) {
             this.events.get(eventName).forEach((callback) => {
                 try {
@@ -94,12 +108,23 @@ class PubSub {
         return Promise.all(promises)
     }
     /**
+     * 清理缓存
+     */
+    clearCache(eventName) {
+        if (eventName) {
+            this.cache.delete(eventName)
+        } else {
+            this.cache.clear()
+        }
+    }
+    /**
      * 清除所有订阅
      */
     clear() {
         console.log('[ clear ] >', this.events)
 
         this.events.clear()
+        this.cache.clear()
     }
 }
 

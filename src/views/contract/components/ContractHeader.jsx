@@ -19,6 +19,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const ContractHeader = ({
     symbol,
     onPressOpen,
@@ -293,7 +294,7 @@ const ContractHeader = ({
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
                             <TouchableOpacity hitSlop={40} onPress={handleToggleFavorite}>
-                                {isCollection ? (
+                                {/* {isCollection ? (
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
                                         &#xe604;
                                     </Text>
@@ -301,7 +302,12 @@ const ContractHeader = ({
                                     <Text className="iconfont text-[--color-text] text-[22px]">
                                         &#xe603;
                                     </Text>
-                                )}
+                                )} */}
+                                <FavoriteIcon
+                                    borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
+                                    fillColor={isCollection ? '#FEAE2B' : '#fff'}
+                                    size={22}
+                                />
                             </TouchableOpacity>
                             {isShow && (
                                 <>

@@ -3,6 +3,7 @@ import axios from 'axios'
 import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
+import { appStore } from '@/store/index'// 引入store
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
@@ -14,22 +15,30 @@ let service = axios.create({
 service.interceptors.request.use(
     async (config) => {
         try {
+            const state = appStore.getState()
+            const language = state.user.language.id
+
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
-            console.log('[ 有token么 ] >', token)
+            // console.log('[ 有token么 ] >', token)
+
+            if (language) {
+                config.headers['my-stonks-lang'] = language
+            }
+
             if (token !== null) {
                 config.headers.Authorization = token
             }
             // PendingQueen.addPending(config)
             // await httpMetric.start()
 
-            console.log(`
-                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-                [请求url] - ${config.url} \n
-                [请求参数] - ${JSON.stringify(config.data)}\n
-                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-                `)
+            // console.log(`
+            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            //     [请求url] - ${config.url} \n
+            //     [请求参数] - ${JSON.stringify(config.data)}\n
+            //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            //     `)
         } catch (error) {
             config.headers['Authorization'] = ''
         } finally {
@@ -91,7 +100,7 @@ service.interceptors.response.use(
         try {
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
-                return new Promise(() => {})
+                return new Promise(() => { })
             }
 
             return Promise.reject(error)

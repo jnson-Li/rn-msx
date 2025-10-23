@@ -99,12 +99,27 @@ const useOrderInput = (initialValue = {}) => {
     return [userInputInfo, updateField, updateMultipleFields, setUserInputInfo]
 }
 // 余额组件
-const BalanceDisplay = React.memo(({ balance }) => (
-    <VStack className="flex-row items-center">
-        <Icon size={12} color="--color-text" icon="&#xe653;" />
-        <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">{balance} USD</Text>
-    </VStack>
-))
+const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
+    const [availableBalance, setAvailableBalance] = useState(0)
+    const unsubscribe = useRef(null)
+    useEffect(() => {
+        if (!isFocused) return
+        unsubscribe.current = pubSub.subscribe('balanceData', (data) => {
+            // console.log('balanceData', data)
+            setAvailableBalance(data?.availableBalance)
+            onChangeBalance(data?.availableBalance)
+        })
+        return () => {
+            unsubscribe.current && unsubscribe.current()
+        }
+    }, [isFocused])
+    return (
+        <VStack className="flex-row items-center">
+            <Icon size={12} color="--color-text" icon="&#xe653;" />
+            <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">{availableBalance} USD</Text>
+        </VStack>
+    )
+})
 // 价格输入组件 - 抽离出来避免重渲染
 const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPrice, t }) => (
     <>
@@ -201,10 +216,12 @@ const Order = ({
     orderType = 'limit',
     orderInputInfo,
     limitOrderChange,
+    posListChange,
     changeOrderInputInfo,
 }) => {
     const contractData = useSelector(selectContractData, shallowEqual)
-    const balance = useSelector(selectBalance) // || 10000 //测试数据
+    const [balance, setBalance] = useState(0) // || 10000 //测试数据
+    // const balanceRef = useRef(null)
     const RealTimeDataRef = useRef({})
     const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
     const isFocused = useIsFocused()
@@ -231,6 +248,12 @@ const Order = ({
     const [scroolValue, setScroolValue] = useState(0)
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
+
+    // 获取余额
+    const getBalance = useCallback((balance) => {
+        setBalance(balance)
+    }, [])
+
 
     useEffect(() => {
         if (orderType === 'limit') {
@@ -381,8 +404,9 @@ const Order = ({
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
+                posListChange
             )
-    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount, limitOrderChange])
+    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
 
     const handleSellClick = useCallback(() => {
         verifyFunc() &&
@@ -391,8 +415,9 @@ const Order = ({
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
+                posListChange
             )
-    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount, limitOrderChange])
+    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
 
     //用户手动输入金额或数量
     const handleInputChange = useCallback(
@@ -467,7 +492,7 @@ const Order = ({
                         : t('swaptrade_input_placeholder_label_amount')}{' '}
                     {`(${currencyTypeSelect?.label})`}
                 </Text>
-                <BalanceDisplay balance={balance} />
+                <BalanceDisplay isFocused={isFocused} onChangeBalance={getBalance} />
             </HStack>
 
             <VStack>
