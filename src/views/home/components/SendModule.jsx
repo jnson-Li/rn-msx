@@ -324,7 +324,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                 />
 
                 <Input
-                    className="h-14 mt-2 border-0 w-full rounded bg-[--color-background-primary50]"
+                    className="h-14 mt-2 border-0 w-full  rounded bg-[--color-background-primary50]"
                     variant="outline"
                     size="md"
                     isDisabled={false}
@@ -332,8 +332,9 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                     isReadOnly={false}
                 >
                     <InputField
-                        className="text-[--color-text-subtle]"
+                        className="text-[--color-text]"
                         placeholderTextColor="#afafaf"
+                        // multiline={true}
                         placeholder={t('stonks_enter_recipient_address')}
                         value={iptValue}
                         onChangeText={(text) => setIptValue(text)}

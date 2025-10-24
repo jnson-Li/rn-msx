@@ -1,5 +1,12 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    FlatList,
+    DeviceEventEmitter,
+    RefreshControl,
+} from 'react-native'
 import { useState, useCallback, useEffect, memo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -216,10 +223,15 @@ const CurrentHoldings = ({ route }) => {
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
-                refreshing={loading}
-                onRefresh={() => {
-                    getStockMyAcctPos()
-                }}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockMyAcctPos()
+                        }}
+                    />
+                }
             />
             {/* <Actionsheet
                 isOpen={shareModuleShow}

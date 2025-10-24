@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, DeviceEventEmitter, FlatList, Platform } from 'react-native'
+import { View, Text, DeviceEventEmitter, FlatList, Platform, RefreshControl } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -174,13 +174,18 @@ const OrderHistory = ({ times }) => {
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
-                refreshing={loading}
                 initialNumToRender={10}
                 maxToRenderPerBatch={5}
                 windowSize={5}
-                onRefresh={() => {
-                    getStockHisOrders()
-                }}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockHisOrders()
+                        }}
+                    />
+                }
             />
         </View>
     )
