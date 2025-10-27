@@ -65,7 +65,7 @@ export default ({ config }) => {
         ios: {
             ...config.ios,
             splash: {
-                image: './assets/splash-ios.jpg',
+                image: './assets/launch.png',
                 resizeMode: 'contain',
                 backgroundColor: '#ffffff',
             },
@@ -86,7 +86,7 @@ export default ({ config }) => {
         android: {
             ...config.android,
             splash: {
-                image: './assets/splash.png',
+                image: './assets/launch.png',
                 resizeMode: 'cover',
                 backgroundColor: '#ffffff',
             },

@@ -31,7 +31,7 @@ import NoProfilePictureLight from '@/assets/images/us-trade/NoProfilePictureLigh
 import successStatus from '@/assets/images/us-trade/success-status.png'
 import unpassBlack from '@/assets/images/us-trade/upass_black.png'
 import unpassWhite from '@/assets/images/us-trade/unpass_white.png'
-import { setType } from '@/store/slices/homeslices'
+// import { setType } from '@/store/slices/homeslices'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB 大小限制

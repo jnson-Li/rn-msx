@@ -4,11 +4,11 @@ import {
     Text,
     TouchableOpacity,
     FlatList,
-    DeviceEventEmitter,
     Platform,
     RefreshControl,
+    NativeEventEmitter,
 } from 'react-native'
-import { useState, useRef, useEffect, useContext } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
@@ -18,6 +18,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
+import { emitter } from '@/utils/bus'
 
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
@@ -27,27 +28,12 @@ const CurrentEntrustment = ({ times }) => {
     const dispatch = useDispatch()
     const toast = useToast()
 
-    useEffect(() => {
-        if (currentOrderList.length == 0 && isLoggedIn) {
-            getStockLimitOrders()
-        }
-    }, [isLoggedIn])
-
-    useEffect(() => {
-        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
-            getStockLimitOrders()
-        })
-        return () => sub.remove()
-    }, [])
-    const getStockLimitOrders = async () => {
+    const getStockLimitOrders = useCallback(async () => {
         setLoading(true)
         try {
-            const res = await stockLimitOrders({
-                symbol: '',
-                userId: 1,
-            })
+            const res = await stockLimitOrders({ symbol: '', userId: 1 })
             console.log('[ 当前委托 ] >', res.data)
-            if (res && res.extra.code == 0) {
+            if (res && res.extra.code === 0) {
                 setCurrentOrderList(res.data)
             }
         } catch (error) {
@@ -55,7 +41,7 @@ const CurrentEntrustment = ({ times }) => {
         } finally {
             setLoading(false)
         }
-    }
+    }, []) // 根据需要把依赖放入数组
 
     const handleCancelOrder = async (item) => {
         const res = await stockCancel({
@@ -67,7 +53,7 @@ const CurrentEntrustment = ({ times }) => {
                 message: t('swaptrade_orders_text_details_canceled'),
                 type: 'success',
             })
-            DeviceEventEmitter.emit('DEALS_DONE', { symbol: item.id })
+            emitter.emit('DEALS_DONE')
         } else {
             toast.show({
                 message: res.extra.msg,
@@ -75,6 +61,17 @@ const CurrentEntrustment = ({ times }) => {
             })
         }
     }
+    useEffect(() => {
+        if (currentOrderList.length == 0 && isLoggedIn) {
+            getStockLimitOrders()
+        }
+    }, [isLoggedIn])
+
+    // 在组件内
+    useEffect(() => {
+        emitter.on('DEALS_DONE', getStockLimitOrders)
+        return () => emitter.off('DEALS_DONE', getStockLimitOrders)
+    }, [])
     return (
         <View className="flex-1 px-4">
             <FlatList

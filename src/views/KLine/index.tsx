@@ -11,7 +11,7 @@ import { dateTimeFormatter } from './config'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useSelector, useDispatch } from 'react-redux'
-// import { setPeriod } from '@/store/slices/userslices'
+import { emitter } from '@/utils/bus'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -35,7 +35,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
     const { theme, period } = useSelector((state) => state.user)
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
-    const { goodsRWA } = useSelector((state) => state.home)
+    const [goodsRWA, setGoodsRWA] = useState({})
     const kLineRef = useRef<KLineChartRef>(null)
     const lastId = useRef<number>(undefined)
     const isLoadingHistory = useRef(false)
@@ -134,9 +134,10 @@ export function KLinePage({ symbol, type, isContract = false }) {
         }
     }
 
-    // console.log('[ goodsRWA ] >', goodsRWA)
     // console.log('[ symbol ] >', symbol)
     const goodsWebSocket = () => {
+        console.log('[ goodsRWA ] >', goodsRWA)
+
         if (!goodsRWA || !goodsRWA.close) return
         const newgoodsRWA = {
             vol: Number(goodsRWA.volume),
@@ -170,24 +171,6 @@ export function KLinePage({ symbol, type, isContract = false }) {
             kLineRef.current?.changeItem(list.length - 1, newgoodsRWA)
         }
     }
-
-    useEffect(() => {
-        goodsWebSocket()
-    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
-
-    useEffect(() => {
-        if (period !== 'time') {
-            setKLineState(KLineState.K_LINE)
-        } else {
-            setKLineState(KLineState.TIME_LINE)
-        }
-        initKLineList()
-
-        // const interval = setInterval(simulationUpdate, 25000)
-        // return () => {
-        //     clearInterval(interval)
-        // }
-    }, [period, symbol])
 
     const onLoadingHistory = async () => {
         if (isLoadingHistory.current) return
@@ -229,6 +212,27 @@ export function KLinePage({ symbol, type, isContract = false }) {
         t('kline_label_change_rate'),
         t('kline_label_volume'),
     ]
+    useEffect(() => {
+        if (period !== 'time') {
+            setKLineState(KLineState.K_LINE)
+        } else {
+            setKLineState(KLineState.TIME_LINE)
+        }
+        initKLineList()
+
+        // const interval = setInterval(simulationUpdate, 25000)
+        // return () => {
+        //     clearInterval(interval)
+        // }
+    }, [period, symbol])
+    useEffect(() => {
+        // goodsWebSocket()
+        emitter.on('kline', (e) => setGoodsRWA(e))
+        return () => emitter.off('kline', (e) => setGoodsRWA(e))
+    }, [])
+    useEffect(() => {
+        goodsWebSocket()
+    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
 
     return (
         <View style={styles.page}>

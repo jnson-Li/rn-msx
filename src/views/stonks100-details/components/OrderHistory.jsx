@@ -10,7 +10,7 @@ import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { useIsFocused } from '@react-navigation/native'
+import { emitter } from '@/utils/bus.js'
 
 const OrderHistory = ({ times }) => {
     const { t, i18n } = useTranslation()
@@ -19,15 +19,7 @@ const OrderHistory = ({ times }) => {
     const [loading, setLoading] = useState(false)
     const { theme } = useSelector((state) => state.user)
     // const isFocused = useIsFocused()
-    // const { stonkTransactionChanges } = useSelector((state) => state.home)
 
-    useEffect(() => {
-        getStockHisOrders()
-        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
-            getStockHisOrders()
-        })
-        return () => sub.remove()
-    }, [])
     const getStockHisOrders = async () => {
         setLoading(true)
         try {
@@ -51,7 +43,11 @@ const OrderHistory = ({ times }) => {
             setLoading(false)
         }
     }
-
+    useEffect(() => {
+        getStockHisOrders()
+        emitter.on('DEALS_DONE', getStockHisOrders)
+        return () => emitter.off('DEALS_DONE', getStockHisOrders)
+    }, [])
     return (
         <View className="flex-1 px-4 pt-4 bg-[--bg-color]">
             <FlatList

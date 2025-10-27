@@ -27,7 +27,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const StockContractsList = ({ close }) => {
+const StockContractsList = ({ navigation, close, Stext }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -36,7 +36,7 @@ const StockContractsList = ({ close }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const items = useMemo(
         () => [
@@ -75,6 +75,7 @@ const StockContractsList = ({ close }) => {
     const timerAccectRef = useRef(null) // 定时器引用
 
     useEffect(() => {
+        paramsRef.current.search = Stext
         getData('type')
         if (!hasMore && contractStonkList.length == 0) {
             if (timerAccectRef.current) {
@@ -104,7 +105,7 @@ const StockContractsList = ({ close }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tags, hasMore, contractStonkList.length])
+    }, [isFocused, tags, hasMore, Stext, contractStonkList.length])
 
     console.log('[ RWA合约定时器 ] >', timerAccectRef.current)
     const getData = useCallback(
@@ -271,6 +272,7 @@ const StockContractsList = ({ close }) => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
+                                    close && close()
                                     navigation.navigate('ContractPage', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"

@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    FlatList,
-    DeviceEventEmitter,
-    RefreshControl,
-} from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native'
 import { useState, useCallback, useEffect, memo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -14,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { setMyAcctPosList } from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/dealslices'
 import Separator from '@/components/Separator'
 import { useNavigation } from '@react-navigation/core'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
@@ -33,6 +26,7 @@ import Icon from '@/components/Icon'
 //     ActionsheetBackdrop,
 // } from '@/components/ui/actionsheet'
 // import ShareModal from './ShareModal'
+import { emitter } from '@/utils/bus.js'
 
 const CurrentHoldings = ({ route }) => {
     const { t, i18n } = useTranslation()
@@ -103,12 +97,9 @@ const CurrentHoldings = ({ route }) => {
         if (myAcctPosList.length == 0) {
             getStockMyAcctPos()
         }
-        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
-            getStockMyAcctPos()
-        })
-        return () => sub.remove()
+        emitter.on('DEALS_DONE', getStockMyAcctPos)
+        return () => emitter.off('DEALS_DONE', getStockMyAcctPos)
     }, [])
-
     return (
         <View className="flex-1 px-4">
             <HStack className="items-center justify-between mt-4">

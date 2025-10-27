@@ -28,7 +28,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ categoryPosition }) => {
+const Stonks100List = ({ Stext = '' }) => {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
@@ -133,9 +133,9 @@ const Stonks100List = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, stonkList.length])
+    }, [isFocused, tagsRef.current, hasMore, Stext, styleStatusBarRef.current])
 
-    // console.log('[ RWA列表------1111 ] >', hasMore, timerAccectRef.current, stonkList.length)
+    console.log('[ RWA列表------1111 ] >', Stext)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
@@ -144,7 +144,7 @@ const Stonks100List = ({ categoryPosition }) => {
                 pageSize: 200,
                 rank: styleStatusBarRef.current == 'default' ? '' : styleStatusBarRef.current,
                 tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
-                search: '',
+                search: Stext,
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
                 .then((res) => {
@@ -170,7 +170,7 @@ const Stonks100List = ({ categoryPosition }) => {
                     setHasMore(false)
                 })
         },
-        [tagsRef.current, styleStatusBarRef.current, refreshing, hasMore],
+        [Stext, refreshing, hasMore],
     )
 
     const refreshData = () => {

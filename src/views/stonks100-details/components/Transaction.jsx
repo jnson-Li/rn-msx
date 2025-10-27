@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, DeviceEventEmitter, Platform } from 'react-native'
+import { View, Text, TouchableOpacity, Platform } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -28,7 +28,7 @@ import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
-import { setMyAcctPosList } from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/dealslices'
 // import { setIsKyc } from '@/store/slices/userslices'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
@@ -40,6 +40,7 @@ import CountDown from '@/views/stonks100-details/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { useToast } from '@/hooks/useToast.jsx'
+import { emitter } from '@/utils/bus.js'
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -342,7 +343,8 @@ const Transaction = memo(({ currentUS }) => {
                     message: t('swaptrade_orders_text_details_success'),
                     type: 'success',
                 })
-                DeviceEventEmitter.emit('DEALS_DONE', { symbol: currentUS.symbol })
+                emitter.emit('DEALS_DONE')
+
                 handleLegalTenderInput('')
                 getStockMyAcctPos()
             } else {

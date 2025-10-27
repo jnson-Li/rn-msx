@@ -26,7 +26,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const ContractCollectionList = ({ categoryPosition }) => {
+const ContractCollectionList = ({ navigation, close, Stext }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -36,7 +36,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
     const [tags, setTags] = useState(1)
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     // const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = useMemo(
@@ -68,6 +68,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
     const timerAccectRef = useRef(null) // 定时器引用
 
     useEffect(() => {
+        paramsRef.current.search = Stext
         getData('type')
         if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
@@ -83,7 +84,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tags])
+    }, [isFocused, Stext])
 
     // const loadMoreThrottled = () => {
     //     setLoadMoreLoading(true)
@@ -102,17 +103,10 @@ const ContractCollectionList = ({ categoryPosition }) => {
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
-    console.log('[ 合约收藏] >', contractStonkList.length)
+    // console.log('[ 合约收藏] >', contractStonkList.length)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
-            // if (isMore == 'type') {
-            //     paramsRef.current.pageSize = 50
-            // } else if (isMore == 'interval') {
-            //     paramsRef.current.pageSize = pageRef.current
-            // } else if (isMore == 'more') {
-            //     paramsRef.current.pageSize = totalRef.current
-            // }
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
@@ -219,7 +213,10 @@ const ContractCollectionList = ({ categoryPosition }) => {
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
-                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                        <SkeletonLoading
+                            background={theme === 'light' ? '#d9d9d9' : '#555555'}
+                            highlight={theme === 'light' ? '#ffffff' : '#666666'}
+                        >
                             <View className="flex flex-row items-center justify-between py-4">
                                 <View className="flex-row items-center justify-between flex-1">
                                     <View className="flex flex-row items-center justify-between">
@@ -262,6 +259,7 @@ const ContractCollectionList = ({ categoryPosition }) => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
+                                    close && close()
                                     navigation.navigate('ContractPage', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"

@@ -24,7 +24,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-const CryptocurrencyList = ({ categoryPosition }) => {
+const CryptocurrencyList = ({ navigation, close, Stext }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -33,7 +33,7 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = useMemo(
@@ -72,6 +72,7 @@ const CryptocurrencyList = ({ categoryPosition }) => {
     console.log('[ 加密货币列表] >', totalRef.current)
 
     useEffect(() => {
+        paramsRef.current.search = Stext
         getData('type')
         if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
@@ -87,25 +88,8 @@ const CryptocurrencyList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tags])
+    }, [isFocused, tags, Stext])
 
-    const loadMoreThrottled = () => {
-        setLoadMoreLoading(true)
-        getData('more')
-    }
-
-    // const loadMoreThrottled = useMemo(
-    //     () =>
-    //         throttle(
-    //             () => {
-    //                 setLoadMoreLoading(true)
-    //                 getData('more')
-    //             },
-    //             3000,
-    //             { leading: true },
-    //         ), // 禁用首次立即执行
-    //     [loadMoreLoading, pageRef.current],
-    // )
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
@@ -267,6 +251,7 @@ const CryptocurrencyList = ({ categoryPosition }) => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
+                                    close && close()
                                     navigation.navigate('ContractPage', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"

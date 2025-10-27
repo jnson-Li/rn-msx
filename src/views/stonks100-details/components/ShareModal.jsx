@@ -15,7 +15,7 @@ import * as Linking from 'expo-linking'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Button, ButtonText } from '@/components/ui/button'
-import * as Sharing from 'expo-sharing'
+// import * as Sharing from 'expo-sharing'
 import { useToast } from '@/hooks/useToast.jsx'
 import useCopyText from '@/hooks/useCopyText'
 import crashlytics from '@react-native-firebase/crashlytics'
@@ -47,20 +47,20 @@ const ShareModal = ({ route }) => {
         getUsTradeCode()
     }, [])
 
-    const moreHandle = async () => {
-        try {
-            const res = await Sharing.isAvailableAsync()
-            const localUri = await imageRef.current.capture()
-            if (res) {
-                await Sharing.shareAsync(`file://${localUri}`)
-            } else {
-                console.error('Sharing is not available on this platform.')
-                crashlytics().recordError('Sharing is not available on this platform.')
-            }
-        } catch (error) {
-            console.log(error)
-        }
-    }
+    // const moreHandle = async () => {
+    //     try {
+    //         const res = await Sharing.isAvailableAsync()
+    //         const localUri = await imageRef.current.capture()
+    //         if (res) {
+    //             await Sharing.shareAsync(`file://${localUri}`)
+    //         } else {
+    //             console.error('Sharing is not available on this platform.')
+    //             crashlytics().recordError('Sharing is not available on this platform.')
+    //         }
+    //     } catch (error) {
+    //         console.log(error)
+    //     }
+    // }
 
     const checkHandle = () => {
         if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
@@ -296,7 +296,7 @@ const ShareModal = ({ route }) => {
                             Telegram
                         </Text>
                     </View>
-                    <View className="flex flex-col gap-[4px] items-center">
+                    {/* <View className="flex flex-col gap-[4px] items-center">
                         <TouchableOpacity
                             className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
                             onPress={() => moreHandle()}
@@ -306,7 +306,7 @@ const ShareModal = ({ route }) => {
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             {t('swaptrade_share_header_share')}
                         </Text>
-                    </View>
+                    </View> */}
                 </HStack>
             </VStack>
             <Modal

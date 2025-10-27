@@ -28,7 +28,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const FavoriteList = ({ categoryPosition }) => {
+const FavoriteList = ({ Stext = '' }) => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const isFocused = useIsFocused()
@@ -139,7 +139,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, stonkFavoriteList.length])
+    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, Stext])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
@@ -154,7 +154,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 pageSize: 200,
                 rank: styleStatusBarRef.current == 'default' ? '' : styleStatusBarRef.current,
                 tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
-                search: '',
+                search: Stext,
                 is_favorite: 1,
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
@@ -182,7 +182,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     setHasMore(false)
                 })
         },
-        [tagsRef.current, styleStatusBarRef.current, setStonkFavoriteList, refreshing, hasMore],
+        [Stext, refreshing, hasMore],
     )
 
     const refreshData = () => {
