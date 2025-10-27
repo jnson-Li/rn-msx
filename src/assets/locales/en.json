@@ -383,6 +383,9 @@
     "kline_label_Change": "change",
     "kline_label_change_rate": "change rate",
 
+    "stonks_pnL_estimated": "PnL",
+    "stonks_closing_successful": "Cierre exitoso",
+    "stonks_order_placed": "Order placed",
     "stonks_withdraw_confirm": "Confirmar Retiro",
     "stonks_withdraw_network": "Red de Retiro",
     "stonks_withdraw_currency": "Moneda de Retiro",

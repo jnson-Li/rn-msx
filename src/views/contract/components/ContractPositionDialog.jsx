@@ -6,6 +6,7 @@ import React, {
     useState,
     useCallback,
     useImperativeHandle,
+    use,
 } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
@@ -21,132 +22,283 @@ import { useSelector, useDispatch } from 'react-redux'
 import { truncateDecimals } from '@/utils/utils.js'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
+import StepSelector from '@/components/StepSelector'
+
 const ContractPositionDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
-    const allPositions =
-        useSelector((state) => state.contract.contractPublicInfo?.myPositions) || []
-    const [positionId, setPositionId] = useState(null)
     const options = [
-        { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
         { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
+        { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
     ]
+    const [closePositionData, setClosePositionData] = useState({
+        price: '',
+        quantity: '',
+    })
     // 委托类型
     const [entrustType, setEntrustType] = useState(options[0])
-    const [limitClosePosition, setlimitClosePosition] = useState({
-        closePrice: '',
-        closeQuantity: '',
-    })
-    const [marketClosePosition, setmarketClosePosition] = useState('')
     const [currentPosition, setCurrentPosition] = useState({})
+    const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
+    const [positionNumber, setPositionNumber] = useState(0)
+    const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发      
+    const [subscribed, setSubscribed] = useState(null)
+
+    const isManualInputRef = useRef(false)
     const bottomSheetRef = useRef(null)
 
     const toast = useToast()
 
-    // useEffect(() => {
-    //     pubSub.subscribe('updatePosition', (data) => {
-    //         setCurrentPosition(data)
-    //     })
-    // }, [])
+    const calculateExpectedPnL = useMemo(() => {
+
+        const avgPrice = parseFloat(currentPosition.avgPrice)
+        const usedMargin = parseFloat(currentPosition.posMargin)
+        const totalVolume = parseFloat(currentPosition.nowVolTotal)
+        const currentTotalAmount = parseFloat(currentPosition.nowAmtTotal)
+        const isLong = currentPosition.longFlag === 1
+
+        // 1. 获取平仓价格
+        let closePrice
+        if (entrustType.key === 'limitPrice') {
+            // 限价单:使用用户输入的价格
+            closePrice = parseFloat(closePositionData.price)
+        } else {
+            // 市价单:使用实时标记价格
+            closePrice = realTimeMarkPrice
+        }
+
+        // 2. 获取平仓数量
+        const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
+        // 计算平仓比例
+        const closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // 基于比例计算实际平仓数量
+        const closeQuantity = totalVolume * closeRatio
+
+        // 回报率 ---- 总持仓的回报率
+        const currentPriceDiff = isLong
+            ? realTimeMarkPrice - avgPrice
+            : avgPrice - realTimeMarkPrice
+
+        // 总持仓的当前盈亏 = 价格差 × 总持仓数量
+        const totalCurrentPnL = currentPriceDiff * totalVolume
+
+        // 总持仓的回报率 = 总盈亏 / 总保证金
+        const returnRate = usedMargin > 0 ? (totalCurrentPnL / usedMargin) * 100 : 0
+
+        // console.log('returnRate', returnRate);
+
+        // 3. 验证数据有效性
+        if (
+            !closePrice ||
+            !closeQuantity ||
+            isNaN(closePrice) ||
+            isNaN(closeQuantity) ||
+            !currentPosition.avgPrice
+        ) {
+            return {
+                pnl: 0,
+                rateReturn: Number(returnRate.toFixed(2)),
+                isValid: false
+            }
+        }
+
+        // 4.计算预期盈亏 = 价格差 × 平仓数量
+        const priceDiff = isLong ? closePrice - avgPrice : avgPrice - closePrice
+        const expectedPnL = priceDiff * closeQuantity
+
+        console.log('usedMargin', usedMargin, 'priceDiff', priceDiff, 'closeQuantity', closeQuantity, 'expectedPnL', expectedPnL, 'returnRate', returnRate)
+        return {
+            pnl: truncateDecimals(expectedPnL, 2),
+            rateReturn: Number(returnRate.toFixed(2)),
+            isValid: true
+        }
+    }, [
+        entrustType.key,
+        closePositionData.price,
+        closePositionData.quantity,
+        realTimeMarkPrice,
+        currentPosition.avgPrice,
+        currentPosition.posMargin,
+        currentPosition.longFlag,
+    ])
 
     useEffect(() => {
-        if (positionId) {
-            // 实时获取最新数据 rateReturn
-            const positionData = allPositions.find((pos) => pos.id === positionId)
-            setCurrentPosition((prevPosition) => ({
-                ...prevPosition,
-                rateReturn: positionData?.rateReturn,
+        if (entrustType.key === 'limitPrice' && realTimeMarkPrice) {
+            // 只在切换到限价模式时,或者当前 closePrice 为空时才设置
+            setClosePositionData((prev) => {
+                // 如果已经有用户输入的价格,就不覆盖
+                if (prev.price) {
+                    return prev;
+                }
+
+                return {
+                    ...prev,
+                    price: String(realTimeMarkPrice),
+                };
+            });
+        }
+    }, [entrustType.key])
+
+    // 监听滑块变化
+    useEffect(() => {
+        if (isManualInputRef.current) {
+            isManualInputRef.current = false // 重置标记
+            return
+        }
+        if (currentPosition.nowAmtTotal) {
+            setInputSource('slider') // 标记为滑块触发 
+
+            const calculatedAmount = (parseFloat(currentPosition.nowAmtTotal) * positionNumber) / 100
+            const formattedAmount = formatDecimalInput(String(calculatedAmount), 4)
+
+            console.log('formattedAmount', formattedAmount);
+
+            setClosePositionData((prev) => ({
+                ...prev,
+                quantity: formattedAmount,
             }))
-        }
-    }, [positionId, allPositions])
 
-    const calculateExpectedPnl = useMemo(() => {
-        // 1. 检查必填字段
-        if (
-            !currentPosition ||
-            isNaN(currentPosition.avgPrice) ||
-            (entrustType.key === 'limitPrice' &&
-                (isNaN(limitClosePosition.closePrice) ||
-                    isNaN(limitClosePosition.closeQuantity) ||
-                    limitClosePosition.closeQuantity <= 0)) ||
-            (entrustType.key === 'marketPrice' &&
-                (isNaN(marketClosePosition) || marketClosePosition <= 0))
-        ) {
-            return '--'
         }
 
-        // 2. 获取平仓价格和数量
-        const closePrice =
-            entrustType.key === 'limitPrice'
-                ? currentPosition.markPrice || limitClosePosition.closePrice
-                : currentPosition.markPrice // 市价用
-        const amount =
-            entrustType.key === 'limitPrice'
-                ? limitClosePosition.closeQuantity
-                : marketClosePosition
+    }, [positionNumber, currentPosition.nowAmtTotal])
 
-        // 3. 计算盈亏（longFlag === 1 是多仓，2 是空仓）
-        let pnl
-        if (currentPosition.longFlag === 1) {
-            pnl = amount * (closePrice - currentPosition.avgPrice) // 多仓
-        } else if (currentPosition.longFlag === 2) {
-            pnl = amount * (currentPosition.avgPrice - closePrice) // 空仓
+    const numbersteps = useMemo(() => ([0, 25, 50, 75, 100]), [])
+
+    // 计算显示文本 - 只在滑块触发时显示百分比
+    const getDisplayText = () => {
+        const currentAmount = closePositionData.quantity
+
+        if (!currentAmount) {
+            return ''
+        }
+
+        // 如果是滑块触发,显示百分比格式
+        if (inputSource === 'slider' && currentPosition.nowAmtTotal) {
+            const amount = parseFloat(currentAmount)
+            const total = parseFloat(currentPosition.nowAmtTotal)
+
+            if (!isNaN(amount) && !isNaN(total) && total > 0) {
+                const percentage = ((amount / total) * 100).toFixed(2)
+                return `${percentage}% (≈${amount})`
+            }
+        }
+
+        // 否则直接返回数字
+        return currentAmount
+    }
+
+    // 输入框变化 - 手动输入
+    const handleQuantityChange = (text) => {
+        // 标记为手动输入
+        setInputSource('manual')
+        isManualInputRef.current = true // 标记接下来的滑块变化不要触发
+
+        let formattedText = formatDecimalInput(text, 4)
+
+        // 检查最大值
+        const inputAmount = parseFloat(formattedText)
+        const maxAmount = parseFloat(currentPosition.nowAmtTotal)
+
+        if (!isNaN(inputAmount) && !isNaN(maxAmount) && inputAmount > maxAmount) {
+            formattedText = String(maxAmount)
+        }
+
+        setClosePositionData((prev) => ({
+            ...prev,
+            quantity: formattedText,
+        }))
+
+        // 同步滑块位置
+        if (formattedText && maxAmount > 0) {
+            const newPercentage = Math.min(
+                Math.round((parseFloat(formattedText) / maxAmount) * 100),
+                100
+            )
+            setPositionNumber(newPercentage)
         } else {
-            return '--' // 未知方向
+            setPositionNumber(0)
         }
+    }
 
-        // 4. 返回格式化结果
-        return isNaN(pnl) ? '--' : truncateDecimals(pnl, 2)
-    }, [
-        currentPosition,
-        limitClosePosition.closePrice,
-        limitClosePosition.closeQuantity,
-        marketClosePosition,
-        entrustType,
-    ])
+    // 点击"全部"按钮
+    const handleMaxAmount = () => {
+        setInputSource('manual') // 标记为手动触发
+        isManualInputRef.current = true // 标记接下来的滑块变化不要触发
+
+        setClosePositionData((prev) => ({
+            ...prev,
+            quantity: String(truncateDecimals(currentPosition.nowAmtTotal, 4)),
+        }))
+        setPositionNumber(100)
+    }
 
     const handleBottomChanges = useCallback(
         (visible) => {
             if (visible) {
                 // 更新价格，保留已有数量
-                setlimitClosePosition((prev) => ({
-                    closePrice: currentPosition.markPrice || '',
-                    closeQuantity: prev.closeQuantity || '',
-                }))
+                // setClosePositionData((prev) => ({
+                //     closePrice: currentPosition.markPrice || '',
+                //     closeQuantity: prev.closeQuantity || '',
+                // }))
             } else {
                 // 重置所有状态
-                setlimitClosePosition({
-                    closePrice: '',
-                    closeQuantity: '',
+                setClosePositionData({
+                    price: '',
+                    quantity: '',
                 })
-                setmarketClosePosition('')
+                setPositionNumber(0)
+                setInputSource('manual') // 重置输入来源
+                setEntrustType(options[0]) // 重置委托类型
+                setRealTimeMarkPrice(0) // 重置实时标记价格
+                subscribed && subscribed() // 取消订阅
             }
         },
-        [entrustType.key, currentPosition.markPrice],
+        [],
     )
 
     const clickPositionButton = () => {
+
+        const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
+        const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
+        const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
+
+        // 计算平仓比例
+        const closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+
+        //  实际平仓数量 = 总持仓数量 × 平仓比例
+        const closeQuantity = totalVolume * closeRatio
         let params = {
             symbol: currentPosition?.symbol,
             posId: currentPosition?.id,
             orderType: entrustType.key === 'limitPrice' ? 1 : 2, // 1 限价 2 市价
             openType: 2, // 1 开仓 2 平仓
             side: currentPosition.longFlag,
-            vol:
-                entrustType.key === 'limitPrice'
-                    ? limitClosePosition.closeQuantity
-                    : marketClosePosition,
-            coType: 1,
+            vol: closeQuantity,
+            coType: currentPosition.coType,
         }
-        if (entrustType.key === 'limitPrice') params.price = limitClosePosition.closePrice
+
+        console.log("params", params);
+        if (entrustType.key === 'limitPrice') params.price = closePositionData.price
         createStockContractOrder(params)
             .then((res) => {
-                toast.show({
-                    message: '平仓成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
+                if (entrustType.key === 'limitPrice') {
+                    toast.show({
+                        message: t('stonks_order_placed'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange() // 刷新当前委托
+                } else {
+                    toast.show({
+                        message: t('stonks_closing_successful'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+
+
             })
             .catch(() => {
                 toast.show({
@@ -158,33 +310,43 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                 })
             })
             .finally(() => {
-                setlimitClosePosition(() => {
+                setClosePositionData(() => {
                     return {
-                        ...limitClosePosition,
-                        closeQuantity: '',
+                        ...closePositionData,
+                        price: '',
                     }
                 })
-                setmarketClosePosition('')
                 bottomSheetRef.current?.close()
             })
     }
 
-    // useEffect(() => {
-    //     setlimitClosePosition(limitClosePosition)
-    //     setmarketClosePosition(marketClosePosition)
-    // }, [limitClosePosition, marketClosePosition])
-
     useImperativeHandle(ref, () => ({
-        open: (data) => {
-            setPositionId(data.id)
-            setCurrentPosition(data)
-            // console.log('aaaaaaaaaaa', id)
+        open: (data, stopProfitOnChange) => {
+            setCurrentPosition({ ...data, stopProfitOnChange: stopProfitOnChange }) // 更新当前数据
+            // 初始化实时价格
+            setRealTimeMarkPrice(parseFloat(data.markPrice) || 0)
+
+            const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
+                if (realTimeData && realTimeData.mark_prices[data.symbol]) {
+                    const newMarkPrice = parseFloat(realTimeData.mark_prices[data.symbol])
+                    // console.log('newMarkPrice', newMarkPrice)
+                    // 只更新实时标记价格
+                    setRealTimeMarkPrice(newMarkPrice)
+                }
+            })
+            setSubscribed(() => unsubscribe)
             bottomSheetRef.current?.open()
         },
     }))
+
+    const isButtonEnabled = entrustType.key === 'limitPrice'
+        ? (closePositionData.price && closePositionData.quantity) // 限价:两个都要有
+        : closePositionData.quantity // 市价:只要数量
+
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['55%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['75%']} handleChanges={handleBottomChanges}>
             <View>
+                {/* <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">{pnlInfo?.pnl} {pnlInfo?.rateReturn}</Text> */}
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
@@ -215,7 +377,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 </Text>
                             </View>
                             <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                                {currentPosition.symbol + '.M-USD'}
+                                {currentPosition.coType === 1 ? currentPosition.symbol + '.M-USD' : currentPosition.symbol}
                             </Text>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
                                 {t('commonall_filter_dropdown_perpetual')}
@@ -229,14 +391,15 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 {currentPosition.leverage + 'X'}
                             </Text>
                         </View>
+                        {/* ✅ 显示预期回报率 */}
                         <Text
-                            className={`text-[${currentPosition.rateReturn > 0 ? '--color-text-up' : '--color-text-down'}] text-[16px] font-[500] leading-[20px] `}
+                            className={`text-[${calculateExpectedPnL.rateReturn > 0 ? '--color-text-up' : '--color-text-down'}] text-[16px] font-[500] leading-[20px] `}
                         >
-                            {currentPosition.rateReturn < 0
-                                ? '-' + Math.abs(currentPosition.rateReturn) + '%'
-                                : currentPosition.rateReturn > 0
-                                  ? '+' + currentPosition.rateReturn + '%'
-                                  : '0%'}
+                            {calculateExpectedPnL.rateReturn < 0
+                                ? '-' + Math.abs(calculateExpectedPnL.rateReturn) + '%'
+                                : calculateExpectedPnL.rateReturn > 0
+                                    ? '+' + calculateExpectedPnL.rateReturn + '%'
+                                    : '0%'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
@@ -262,12 +425,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                             maxLength={11}
                                             placeholderTextColor="#afafaf"
                                             className="text-[--color-text]"
-                                            value={limitClosePosition.closePrice}
+                                            value={closePositionData.price}
                                             onChangeText={(text) => {
-                                                setlimitClosePosition({
-                                                    ...limitClosePosition,
-                                                    closePrice: formatDecimalInput(text, 3),
-                                                })
+                                                setClosePositionData((prev) => ({
+                                                    ...prev,
+                                                    price: formatDecimalInput(text, 3),
+                                                }))
                                             }}
                                         />
                                     </Input>
@@ -325,7 +488,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         <VStack className="flex-row items-center">
                             <Icon size={14} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
-                                {currentPosition.nowAmtTotal} {t('commonall_enterfield_btn_max')}
+                                {truncateDecimals(currentPosition.nowAmtTotal, 4)} {t('commonall_enterfield_btn_max')}
                             </Text>
                         </VStack>
                     </HStack>
@@ -343,38 +506,15 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     t('commonall_enterfield_text_amount_ccy')
                                 }
                                 keyboardType="numeric"
-                                maxLength={11}
-                                value={
-                                    entrustType.key === 'limitPrice'
-                                        ? limitClosePosition.closeQuantity
-                                        : marketClosePosition
-                                }
+                                // maxLength={11}
+                                value={getDisplayText()}
                                 placeholderTextColor="#afafaf"
-                                onChangeText={(text) => {
-                                    if (entrustType.key === 'limitPrice') {
-                                        setlimitClosePosition((prev) => {
-                                            return {
-                                                ...limitClosePosition,
-                                                closeQuantity: formatDecimalInput(text, 3),
-                                            }
-                                        })
-                                        return
-                                    }
-                                    if (entrustType.key === 'marketPrice') {
-                                        setmarketClosePosition(formatDecimalInput(text, 3))
-                                    }
-                                }}
+                                onChangeText={handleQuantityChange}
                                 className="text-[--color-text]"
                             />
                         </Input>
                         <TouchableOpacity
-                            onPress={() => {
-                                setlimitClosePosition({
-                                    ...limitClosePosition,
-                                    closeQuantity: currentPosition.nowAmtTotal,
-                                })
-                                setmarketClosePosition(currentPosition.nowAmtTotal)
-                            }}
+                            onPress={handleMaxAmount}
                         >
                             <Text className="text-[#4A99E9] text-[14px] font-[400]">
                                 {' '}
@@ -383,49 +523,37 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         </TouchableOpacity>
                     </View>
                 </View>
+                <View className="px-4 mb-[30px] mt-[10px]">
+                    <StepSelector
+                        steps={numbersteps}
+                        value={positionNumber}
+                        onValueChange={setPositionNumber}
+                        customSymbol="%"
+                    />
+                    {/* ✅ 显示预期盈亏 */}
+
+                    <View className="flex-row items-center justify-between pt-3">
+                        <Text className="text-[--color-text-subtle] text-[14px] font-[400]">
+                            {t('stonks_pnL_estimated')}
+                        </Text>
+                        <Text
+                            className={`text-[${calculateExpectedPnL.pnl > 0 ? '--color-text-up' : calculateExpectedPnL.pnl === 0 ? '--color-text-subtle' : '--color-text-down'}] text-[14px] font-[600]`}
+                        >
+                            {calculateExpectedPnL.pnl > 0 ? '+' : ''}{calculateExpectedPnL.pnl} USD
+                        </Text>
+
+                    </View>
+                </View>
                 <View
                     className={`border-b border-[--color-background-primary100] mt-[20px] mb-[20px]`}
                 ></View>
                 <View className="px-3 mb-[20px] ">
-                    {/* <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
-                        {calculateExpectedPnl > 0
-                            ? '+' + Math.abs(calculateExpectedPnl) + 'USD'
-                            : calculateExpectedPnl < 0
-                              ? '-' + Math.abs(calculateExpectedPnl) + 'USD'
-                              : '0 USD'}
-                    </Text> */}
                     <Button
                         title={t('commonall_filter_btn_apply')}
-                        type={
-                            (
-                                entrustType.key === 'limitPrice'
-                                    ? limitClosePosition.closePrice &&
-                                      limitClosePosition.closeQuantity
-                                    : marketClosePosition
-                            )
-                                ? 'black'
-                                : 'disable'
-                        }
-                        // {closeThePositionNumber ? 'black' : 'disable'}
+                        type={isButtonEnabled ? 'black' : 'disable'}
                         isRounded
-                        isDisabled={
-                            entrustType.key === 'limitPrice'
-                                ? !(
-                                      limitClosePosition.closePrice &&
-                                      limitClosePosition.closeQuantity
-                                  )
-                                : !marketClosePosition
-                        }
-                        fontColor={
-                            (
-                                entrustType.key === 'limitPrice'
-                                    ? limitClosePosition.closePrice &&
-                                      limitClosePosition.closeQuantity
-                                    : marketClosePosition
-                            )
-                                ? '--bg-color'
-                                : '--color-text'
-                        }
+                        isDisabled={!isButtonEnabled}
+                        fontColor={isButtonEnabled ? '--bg-color' : '--color-text'}
                         onPress={clickPositionButton}
                     ></Button>
                 </View>

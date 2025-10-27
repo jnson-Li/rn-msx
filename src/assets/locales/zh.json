@@ -389,6 +389,9 @@
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手续费 (24H)",
 
+    "stonks_pnL_estimated": "预计盈亏",
+    "stonks_closing_successful": "平仓成功",
+    "stonks_order_placed": "挂单成功",
     "stonks_higher_current_market_price": "设置做多止盈价格时，止盈价格必须高于当前市价",
     "stonks_lower_current_market_price": "设置做空止盈价格时，止盈价格必须低于当前市价",
     "stonks_stoploss_long_position": "设置做多止损价格时，止损价格必须低于当前市价",

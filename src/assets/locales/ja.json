@@ -375,6 +375,9 @@
     "kline_label_ change ": "変動額",
     "kline_label_change_rate": "下落幅",
 
+    "stonks_pnL_estimated": "PnL",
+    "stonks_closing_successful": "清算成功",
+    "stonks_order_placed": "注文完了",
     "stonks_withdraw_confirm": "出金を確認",
     "stonks_withdraw_network": "出金ネットワーク",
     "stonks_withdraw_currency": "出金通貨",
