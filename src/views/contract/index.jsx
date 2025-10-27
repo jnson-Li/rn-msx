@@ -40,7 +40,6 @@ export default function ContractPage({ route }) {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const hasProcessedRouteParams = useRef(false)
-
     // 数据来源
     // useTradingData()
 
@@ -60,6 +59,8 @@ export default function ContractPage({ route }) {
 
     useEffect(() => {
         let symbol
+        console.log('[ route.params  ] >', route.params, hasProcessedRouteParams.current)
+
         if (route.params?.symbol && !hasProcessedRouteParams.current) {
             symbol = route.params.symbol
             hasProcessedRouteParams.current = true

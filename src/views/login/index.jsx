@@ -107,6 +107,7 @@ const Login = () => {
                 position: 'top',
                 offset: -20,
             })
+            crashlytics().recordError(error)
         } finally {
             setCodeLoading(false)
         }
@@ -171,6 +172,7 @@ const Login = () => {
                 offset: -20,
             })
             console.error('登录失败:', error)
+            crashlytics().recordError(error)
         } finally {
             setLoginLoading(false)
         }
@@ -184,7 +186,7 @@ const Login = () => {
             dispatch(setUserInfo(res.data))
             crashlytics().setAttributes(res.data)
         } catch (e) {
-            // saving error
+            crashlytics().recordError(e)
             console.error('保存token失败:', e)
         }
     }

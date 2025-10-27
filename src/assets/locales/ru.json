@@ -379,6 +379,7 @@
     "stonks_filled": "Исполнено",
     "stonks_platform_trading_volume24": "Объём торгов платформы (24ч)",
     "stonks_platform_fees24": "Комиссии платформы (24ч)",
+    "exit_application": "Нажмите еще раз, чтобы выйти из приложения",
 
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "Закрытие успешно",

@@ -1,44 +1,39 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter, Platform } from 'react-native'
-import { useState, useRef, useEffect, useContext } from 'react'
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    FlatList,
+    Platform,
+    RefreshControl,
+    NativeEventEmitter,
+} from 'react-native'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
-import { AlertContext } from '@/layout/AlertContext'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
+import { emitter } from '@/utils/bus'
+
 const CurrentEntrustment = ({ times }) => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
-    const { showAlert } = useContext(AlertContext)
     const [loading, setLoading] = useState(false)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
     const dispatch = useDispatch()
+    const toast = useToast()
 
-    useEffect(() => {
-        if (currentOrderList.length == 0 && isLoggedIn) {
-            getStockLimitOrders()
-        }
-    }, [isLoggedIn])
-
-    useEffect(() => {
-        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
-            getStockLimitOrders()
-        })
-        return () => sub.remove()
-    }, [])
-    const getStockLimitOrders = async () => {
+    const getStockLimitOrders = useCallback(async () => {
         setLoading(true)
         try {
-            const res = await stockLimitOrders({
-                symbol: '',
-                userId: 1,
-            })
+            const res = await stockLimitOrders({ symbol: '', userId: 1 })
             console.log('[ 当前委托 ] >', res.data)
-            if (res && res.extra.code == 0) {
+            if (res && res.extra.code === 0) {
                 setCurrentOrderList(res.data)
             }
         } catch (error) {
@@ -46,7 +41,7 @@ const CurrentEntrustment = ({ times }) => {
         } finally {
             setLoading(false)
         }
-    }
+    }, []) // 根据需要把依赖放入数组
 
     const handleCancelOrder = async (item) => {
         const res = await stockCancel({
@@ -54,13 +49,29 @@ const CurrentEntrustment = ({ times }) => {
             orderId: item.id,
         })
         if (res.extra.code == 0) {
-            showAlert(t('swaptrade_orders_text_details_canceled'))
-            // getStockLimitOrders()
-            DeviceEventEmitter.emit('DEALS_DONE', { symbol: item.id })
+            toast.show({
+                message: t('swaptrade_orders_text_details_canceled'),
+                type: 'success',
+            })
+            emitter.emit('DEALS_DONE')
         } else {
-            showAlert(res.extra.msg, { type: 'error' })
+            toast.show({
+                message: res.extra.msg,
+                type: 'error',
+            })
         }
     }
+    useEffect(() => {
+        if (currentOrderList.length == 0 && isLoggedIn) {
+            getStockLimitOrders()
+        }
+    }, [isLoggedIn])
+
+    // 在组件内
+    useEffect(() => {
+        emitter.on('DEALS_DONE', getStockLimitOrders)
+        return () => emitter.off('DEALS_DONE', getStockLimitOrders)
+    }, [])
     return (
         <View className="flex-1 px-4">
             <FlatList
@@ -189,13 +200,18 @@ const CurrentEntrustment = ({ times }) => {
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
-                refreshing={loading}
                 initialNumToRender={10}
                 maxToRenderPerBatch={5}
                 windowSize={5}
-                onRefresh={() => {
-                    getStockLimitOrders()
-                }}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockLimitOrders()
+                        }}
+                    />
+                }
             />
         </View>
     )

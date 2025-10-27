@@ -28,6 +28,7 @@ import USDC from '@/assets/images/chain-logo/USDC.png'
 import USD1 from '@/assets/images/chain-logo/USD1.png'
 import myStonks from '@/assets/images/chain-logo/iconbg.png'
 import DropdownSelector from '@/components/DropdownSelector'
+import crashlytics from '@react-native-firebase/crashlytics'
 
 const coinList = [
     {
@@ -94,6 +95,7 @@ export default function ReceiveCommon({ navigation, close }) {
             })
             .catch((error) => {
                 console.error('[ getDepositAddresserror ] >', error)
+                crashlytics().recordError(error)
             })
     }
     return (

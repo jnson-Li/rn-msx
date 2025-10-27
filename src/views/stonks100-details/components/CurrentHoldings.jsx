@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, DeviceEventEmitter } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native'
 import { useState, useCallback, useEffect, memo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -7,10 +7,11 @@ import { useTranslation } from 'react-i18next'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { setMyAcctPosList } from '@/store/slices/homeslices'
+import { setMyAcctPosList } from '@/store/slices/dealslices'
 import Separator from '@/components/Separator'
 import { useNavigation } from '@react-navigation/core'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 import useSortType from '@/hooks/useSortType'
 import SortIcon from '@/assets/icon/SortIcon'
@@ -25,6 +26,7 @@ import Icon from '@/components/Icon'
 //     ActionsheetBackdrop,
 // } from '@/components/ui/actionsheet'
 // import ShareModal from './ShareModal'
+import { emitter } from '@/utils/bus.js'
 
 const CurrentHoldings = ({ route }) => {
     const { t, i18n } = useTranslation()
@@ -95,43 +97,39 @@ const CurrentHoldings = ({ route }) => {
         if (myAcctPosList.length == 0) {
             getStockMyAcctPos()
         }
-        const sub = DeviceEventEmitter.addListener('DEALS_DONE', (payload) => {
-            getStockMyAcctPos()
-        })
-        return () => sub.remove()
+        emitter.on('DEALS_DONE', getStockMyAcctPos)
+        return () => emitter.off('DEALS_DONE', getStockMyAcctPos)
     }, [])
-
     return (
         <View className="flex-1 px-4">
             <HStack className="items-center justify-between mt-4">
-                <Text
-                    className="text-[14px] text-[--color-text-weak]"
+                <AlignAndroidText
+                    className="text-[12px] text-[--color-text-weak]"
                     style={{
                         width: '20%',
                     }}
                 >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
-                </Text>
+                </AlignAndroidText>
                 <Balance setType={setType} setOrder={setOrder} />
                 <PnlRatio setType={setType} setOrder={setOrder} />
 
-                <Text
-                    className="text-[--color-text-weak] text-center"
+                <AlignAndroidText
+                    className="text-[--color-text-weak] text-[12px] text-center"
                     style={{
                         width: '20%',
                     }}
                 >
                     {t('stonks_cost_price')}
-                </Text>
-                <Text
-                    className="text-[--color-text-weak]  text-center"
+                </AlignAndroidText>
+                <AlignAndroidText
+                    className="text-[--color-text-weak] text-[12px] text-center"
                     style={{
                         width: '20%',
-                        // height: 18,
                     }}
                 >
                     {t('swaptrade_share_header_share')}
-                </Text>
+                </AlignAndroidText>
             </HStack>
             <FlatList
                 data={dataList}
@@ -216,10 +214,15 @@ const CurrentHoldings = ({ route }) => {
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
-                refreshing={loading}
-                onRefresh={() => {
-                    getStockMyAcctPos()
-                }}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockMyAcctPos()
+                        }}
+                    />
+                }
             />
             {/* <Actionsheet
                 isOpen={shareModuleShow}
@@ -268,14 +271,9 @@ const Balance = ({ setType, setOrder }) => {
                 height: '100%',
             }}
         >
-            <Text
-                className="text-[--color-text-weak]"
-                style={{
-                    fontSize: 14,
-                }}
-            >
+            <AlignAndroidText className="text-[--color-text-weak] text-[12px]">
                 {t('commonall_enterfield_title_balance')}
-            </Text>
+            </AlignAndroidText>
             <View>
                 <SortIcon themeType={styleStatusBar} />
             </View>
@@ -299,14 +297,9 @@ const PnlRatio = ({ setType, setOrder }) => {
                 height: '100%',
             }}
         >
-            <Text
-                className="text-[--color-text-weak]"
-                style={{
-                    fontSize: 14,
-                }}
-            >
+            <AlignAndroidText className="text-[--color-text-weak] text-[12px] ">
                 {t('stonks_unrealized_profit_loss')}
-            </Text>
+            </AlignAndroidText>
             <View>
                 <SortIcon themeType={styleStatusBar} />
             </View>

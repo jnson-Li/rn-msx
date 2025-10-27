@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { View, Text, Platform } from 'react-native'
 // import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
-// import TradingView from '@/views/tradingview/index'
+import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
-import { setGoodsRWA } from '@/store/slices/homeslices'
+import { setGoodsRWA } from '@/store/slices/dealslices'
 import { useSelector, useDispatch } from 'react-redux'
 import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,9 +18,9 @@ export default function Stonk100Details({ onChangeTradePress }) {
     const insets = useSafeAreaInsets()
     useEffect(() => {
         const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
-            console.log('RealTimeData', data);
-
-            dispatch(setGoodsRWA(data))
+            // console.log('RealTimeData', data);
+            emitter.emit('kline', data)
+            // dispatch(setGoodsRWA(data))
             // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
         })
         return () => {

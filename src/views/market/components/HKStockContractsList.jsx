@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState, useRef } from 'react'
 import {
     Text,
     View,
-    TouchableWithoutFeedback,
+    RefreshControl,
     TouchableOpacity,
     StyleSheet,
     FlatList,
@@ -26,7 +26,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const HKStockContractsList = ({ categoryPosition }) => {
+const HKStockContractsList = ({ navigation, close }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -35,7 +35,7 @@ const HKStockContractsList = ({ categoryPosition }) => {
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const items = [
         {
@@ -259,6 +259,7 @@ const HKStockContractsList = ({ categoryPosition }) => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
+                                    close && close()
                                     navigation.navigate('ContractPage', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"
@@ -322,7 +323,6 @@ const HKStockContractsList = ({ categoryPosition }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshing={refreshing}
                     // onEndReached={() => {
                     //     loadMoreThrottled()
                     // }}
@@ -332,9 +332,15 @@ const HKStockContractsList = ({ categoryPosition }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
+                    refreshControl={
+                        <RefreshControl
+                            tintColor="#d9d9d9"
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                refreshData()
+                            }}
+                        />
+                    }
                 />
             )}
         </View>

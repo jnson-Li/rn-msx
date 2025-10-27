@@ -394,6 +394,7 @@
     "stonks_filled": "Filled",
     "stonks_platform_trading_volume24": "Platform Trading Volume (24H)",
     "stonks_platform_fees24": "Platform Fees (24H)",
+    "exit_application": "Press the ”Exit Application“ button again.",
 
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",
     "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered."

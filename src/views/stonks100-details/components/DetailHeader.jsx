@@ -16,7 +16,7 @@ import {
     queryUsStocksDetail,
     queryUsStocksList,
 } from '@/api/us-trade.js'
-import { setGoodsRWA } from '@/store/slices/homeslices'
+import { emitter } from '@/utils/bus'
 import { useSelector, useDispatch } from 'react-redux'
 import { useWebSocket } from '@/hooks/useWebSocket'
 
@@ -27,7 +27,7 @@ const wait = (timeout) => {
 }
 const DetailHeader = ({ currentUS }) => {
     const { t, i18n } = useTranslation()
-    const { goodsRWA } = useSelector((state) => state.home)
+    const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
     const { period, theme } = useSelector((state) => state.user)
 
@@ -42,7 +42,8 @@ const DetailHeader = ({ currentUS }) => {
     const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
             // console.log('Received:', message)
-            dispatch(setGoodsRWA(message))
+            setGoodsRWA(message)
+            emitter.emit('kline', message)
         },
         onError: (error) => {
             console.error('WebSocket error:', error)

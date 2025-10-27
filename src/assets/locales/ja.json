@@ -386,6 +386,7 @@
     "stonks_filled": "やくじょうずみ",
     "stonks_platform_trading_volume24": "プラットフォーム取引量 (24時間)",
     "stonks_platform_fees24": "プラットフォーム手数料 (24時間)",
+    "exit_application": "ログアウトをもう一度押します",
 
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。",
     "stonks_deposit_network_token_warning": "サポートされているネットワークとトークンのみを使用して入金してください。リストにないチェーンやトークンでの入金は反映されず、返金もできません。"

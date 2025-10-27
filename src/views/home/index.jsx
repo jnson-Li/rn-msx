@@ -9,16 +9,16 @@ import Icon from '@/components/Icon'
 import logo from '@/assets/images/other-logo.png'
 import logoDark from '@/assets/images/other-logo-dark.png'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
-import TokenList from '@/views/home/components/TokenList'
+// import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
 // import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
 import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
-// import { AlertContext } from '@/layout/AlertContext'
-import { getDepositAddress } from '@/api/us-trade.js'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import ContractSearchComponent from './components/ContractSearchComponent'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
-// const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
+
 import { setShowBalance } from '@/store/slices/userslices'
 import ReceiveCommon from './components/ReceiveCommon'
 import StockContractsList from '@/views/market/components/StockContractsList'
@@ -39,7 +39,7 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const { theme, showBalance } = useSelector((state) => state.user)
-    // const [showBalance, setShowBalance] = useState(true)
+    const [contractSearch, setContractSearch] = useState(false)
     const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
@@ -57,8 +57,14 @@ export default function HomePage() {
     useEffect(() => {
         checkHandle()
     }, [])
-    // const contractSearchHandleClose = useCallback(() => setContractSearch(false), [])
-    // const contractSearchHandleOpen = () => setContractSearch(true)
+    const contractSearchHandleClose = () => setContractSearch(false)
+    const searchHandleOpen = () => {
+        if (tabIndex === 0) {
+            setShowActionsheet(true)
+        } else {
+            setContractSearch(true)
+        }
+    }
     const handleClose = () => setShowActionsheet(false)
     const sendModuleOpen = () => setSendModule(true)
     const receiveModuleOpen = () => setReceiveModule(true)
@@ -78,7 +84,7 @@ export default function HomePage() {
         },
     ]
 
-    // console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
+    console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
 
     useEffect(() => {
         getStockMyAcctPos()
@@ -143,18 +149,17 @@ export default function HomePage() {
                 </TouchableOpacity>
             </View>
             <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <Text
+                <AlignAndroidText
                     className="text-[--color-text-weak] font-medium"
                     style={{
-                        textAlign: 'center',
-                        includeFontPadding: false,
-                        height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
-                        textAlignVertical: 'bottom',
+                        // height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
+                        // textAlignVertical: 'bottom',
                         fontSize: 16,
                     }}
+                    fontWeight="medium"
                 >
                     {t('stonks_stock_account_balance')}
-                </Text>
+                </AlignAndroidText>
                 <TouchableOpacity
                     onPress={() => {
                         dispatch(setShowBalance(!showBalance))
@@ -276,25 +281,21 @@ export default function HomePage() {
                 </VStack> */}
             </HStack>
             <View className="relative flex-1">
-                {isFocused && (
-                    <TabView
-                        tabs={routes}
-                        onChange={(index, tabName) => {
-                            console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
-                            setTabIndex(index)
-                        }}
-                    />
-                )}
-                {tabIndex == 0 && (
-                    <TouchableOpacity
-                        className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
-                        onPress={() => {
-                            setShowActionsheet(true)
-                        }}
-                    >
-                        <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
-                    </TouchableOpacity>
-                )}
+                <TabView
+                    tabs={routes}
+                    onChange={(index, tabName) => {
+                        console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
+                        setTabIndex(index)
+                    }}
+                />
+                <TouchableOpacity
+                    className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
+                    onPress={() => {
+                        searchHandleOpen()
+                    }}
+                >
+                    <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
+                </TouchableOpacity>
                 {/* <TabViewTest tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}> */}
                 {/* <TokenList /> */}
                 {/* <Stonks100List classPosition="right" /> */}
@@ -333,7 +334,7 @@ export default function HomePage() {
                     </View> */}
                 {/* </TabViewTest> */}
             </View>
-            {/* <Actionsheet
+            <Actionsheet
                 isOpen={contractSearch}
                 snapPoints={[80]}
                 onClose={contractSearchHandleClose}
@@ -358,7 +359,7 @@ export default function HomePage() {
                         />
                     </View>
                 </ActionsheetContent>
-            </Actionsheet> */}
+            </Actionsheet>
             <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">

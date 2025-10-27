@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/utils/utils.js'
 import { stockhomeStockEvent } from '@/api/us-trade.js'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
-import { View, Text, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -132,10 +132,15 @@ export default function DividendDistribution({ navigation }) {
                 initialNumToRender={10}
                 maxToRenderPerBatch={5}
                 windowSize={5}
-                refreshing={loading}
-                onRefresh={() => {
-                    getStockEvent()
-                }}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockEvent()
+                        }}
+                    />
+                }
             />
         </View>
     )

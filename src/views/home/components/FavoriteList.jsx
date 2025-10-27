@@ -2,13 +2,12 @@ import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
-    TouchableWithoutFeedback,
+    RefreshControl,
     TouchableOpacity,
     StyleSheet,
     FlatList,
     Dimensions,
 } from 'react-native'
-import { throttle, uniqBy } from 'lodash-es'
 import { Image } from 'expo-image'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -24,11 +23,12 @@ import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonkFavoriteListStore } from '@/store/slices/homeslices'
 import { useIsFocused } from '@react-navigation/native'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const FavoriteList = ({ categoryPosition }) => {
+const FavoriteList = ({ Stext = '' }) => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const isFocused = useIsFocused()
@@ -139,7 +139,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, stonkFavoriteList.length])
+    }, [isFocused, tagsRef.current, hasMore, styleStatusBarRef.current, Stext])
 
     // console.log('[ styleStatusBar ] >', styleStatusBar)
     // console.log('[ tags ] >', tags)
@@ -154,7 +154,7 @@ const FavoriteList = ({ categoryPosition }) => {
                 pageSize: 200,
                 rank: styleStatusBarRef.current == 'default' ? '' : styleStatusBarRef.current,
                 tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
-                search: '',
+                search: Stext,
                 is_favorite: 1,
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
@@ -182,7 +182,7 @@ const FavoriteList = ({ categoryPosition }) => {
                     setHasMore(false)
                 })
         },
-        [tagsRef.current, styleStatusBarRef.current, setStonkFavoriteList, refreshing, hasMore],
+        [Stext, refreshing, hasMore],
     )
 
     const refreshData = () => {
@@ -195,9 +195,9 @@ const FavoriteList = ({ categoryPosition }) => {
                 <DropdownSelector
                     renderTrigger={() => (
                         <View className="flex-row items-center justify-center px-2 gap-1 min-w-20 h-8 rounded-3xl bg-[--color-background-primary100]">
-                            <Text className="text-[--color-text-weak] text-[12px]">
+                            <AlignAndroidText className="text-[--color-text-weak] text-[12px]">
                                 {tagsLabel.label}
-                            </Text>
+                            </AlignAndroidText>
                             <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
                         </View>
                     )}
@@ -226,9 +226,9 @@ const FavoriteList = ({ categoryPosition }) => {
                     }}
                 >
                     <HStack className="items-center gap-1">
-                        <Text className="text-[--color-text-weak] text-[14px]">
+                        <AlignAndroidText className="text-[--color-text-weak] text-[12px]">
                             {t('swaptrade_market_price_24hchange')}
-                        </Text>
+                        </AlignAndroidText>
                         <SortIcon themeType={styleStatusBar} />
                     </HStack>
                 </TouchableOpacity>
@@ -341,7 +341,6 @@ const FavoriteList = ({ categoryPosition }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshing={refreshing}
                     // onEndReached={() => loadMoreThrottled()}
                     onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
@@ -349,9 +348,15 @@ const FavoriteList = ({ categoryPosition }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
+                    refreshControl={
+                        <RefreshControl
+                            tintColor="#d9d9d9"
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                                refreshData()
+                            }}
+                        />
+                    }
                 />
             )}
         </View>

@@ -387,6 +387,7 @@
     "stonks_filled": "체결됨",
     "stonks_platform_trading_volume24": "플랫폼 거래량 (24시간)",
     "stonks_platform_fees24": "플랫폼 수수료 (24시간)",
+    "exit_application": "앱을 종료하려면 다시 한 번 클릭하십시오",
 
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "청산 성공",

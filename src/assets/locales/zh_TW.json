@@ -387,6 +387,7 @@
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手續費 (24H)",
     "stonks_platform_airdrop24": "本期空投 (24小時)",
+    "exit_application": "再按一次退出應用",
 
     "stonks_pnL_estimated": "預計盈虧",
     "stonks_closing_successful": "平倉成功",

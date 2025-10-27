@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 
 import { Text, View, Button, Pressable, TouchableWithoutFeedback } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -15,46 +15,73 @@ import HKStockContractsList from './components/HKStockContractsList'
 import CryptocurrencyList from './components/CryptocurrencyList'
 import ContractCollectionList from './components/ContractCollectionList'
 import { useIsFocused } from '@react-navigation/native'
+import { debounce } from 'lodash-es'
 
 export default function Main({ navigation }) {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
+    const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
+    const [Stext, setStext] = useState('')
+    const routes = useMemo(() => {
+        return [
+            {
+                title: t('dela_stonks100'),
+                component: Stonks100List,
+                customProps: { categoryPosition: 'bottom start', Stext },
+            },
+            {
+                title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
+                component: StockContractsList,
+                customProps: { navigation, Stext },
+            },
+            {
+                title: t('stonks_cryptocurrency'),
+                component: CryptocurrencyList,
+                customProps: { navigation, Stext },
+            },
+            {
+                title: 'RWA ' + t('swaptrade_market_item_favorites'),
+                component: FavoriteList,
+                customProps: { navigation, Stext },
+            },
+            {
+                title: t('tab_bar_text_contract') + t('trade_stonks_favorite'),
+                component: ContractCollectionList,
+                customProps: { navigation, Stext },
+            },
+            {
+                title: t('stonks_dividend'),
+                component: DividendDistribution,
+            },
 
-    const routes = [
-        {
-            title: t('dela_stonks100'),
-            component: Stonks100List,
-            customProps: { categoryPosition: 'bottom start' },
-        },
-        {
-            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
-            component: StockContractsList,
-        },
-        {
-            title: t('stonks_cryptocurrency'),
-            component: CryptocurrencyList,
-        },
-        { title: 'RWA ' + t('swaptrade_market_item_favorites'), component: FavoriteList },
-        {
-            title: t('tab_bar_text_contract') + t('trade_stonks_favorite'),
-            component: ContractCollectionList,
-        },
-        {
-            title: t('stonks_dividend'),
-            component: DividendDistribution,
-        },
+            // {
+            //     title: t('stonks_hk_stock_contract'),
+            //     component: HKStockContractsList,
+            // },
+        ]
+    }, [Stext, t, i18n.language])
+    const debouncedSearch = useMemo(
+        (text) =>
+            debounce(() => {
+                console.log('实际搜索:', searchText)
+                setStext(searchText)
+            }, 1000),
+        [searchText],
+    )
+    useEffect(() => {
+        debouncedSearch()
+        return () => {
+            debouncedSearch.cancel()
+        }
+    }, [searchText])
+    console.log('[ RWA列表搜索列表] >', Stext)
 
-        // {
-        //     title: t('stonks_hk_stock_contract'),
-        //     component: HKStockContractsList,
-        // },
-    ]
     return (
         <View className="h-full w-full bg-[--bg-color] px-4">
-            {/* <Input
-                className="border-0 mb-4 rounded-3xl bg-[--color-background-primary100]"
+            <Input
+                className="border-0 my-4 rounded-3xl bg-[--color-background-primary100]"
                 variant="outline"
                 size="md"
                 isDisabled={false}
@@ -63,19 +90,19 @@ export default function Main({ navigation }) {
             >
                 <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                 <InputField
-                    className="text-[--color-text-subtle]"
+                    className="text-[--color-text]"
                     placeholderTextColor={
                         theme == 'dark'
                             ? jsTheme.dark.colorTextSubtle
                             : jsTheme.light.colorTextSubtle
                     }
-                    placeholder={t(
-                        'swaptrade_modal_select_crypto_input_placeholder_search_name_or_address',
-                    )}
+                    placeholder={t('stonks_search_name_or_code')}
+                    value={searchText}
+                    onChangeText={(text) => setSearchText(text)}
                 />
-            </Input> */}
+            </Input>
 
-            {isFocused && <TabView tabs={routes} />}
+            <TabView tabs={routes} />
         </View>
     )
 }

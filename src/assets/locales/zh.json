@@ -388,6 +388,7 @@
     "stonks_filled": "已成交",
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手续费 (24H)",
+    "exit_application": "再按一次退出应用",
 
     "stonks_pnL_estimated": "预计盈亏",
     "stonks_closing_successful": "平仓成功",

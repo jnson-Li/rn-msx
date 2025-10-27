@@ -2136,11 +2136,11 @@ index 0000000..9684b4a
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/compiled_local_resources/debug/compileDebugLibraryResources/out/layout_kline_chart.xml.flat differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 new file mode 100644
-index 0000000..5498bd2
+index 0000000..60ee97b
 --- /dev/null
 +++ b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 @@ -0,0 +1,2 @@
-+#Wed Oct 15 13:25:56 HKT 2025
++#Sat Oct 11 18:12:26 HKT 2025
 +com.kline.rn-kline-main-6\:/layout/kline_chart.xml=/Users/user/projects/mystks_react_native/node_modules/rn-kline/android/build/intermediates/packaged_res/debug/packageDebugResources/layout/kline_chart.xml
 diff --git a/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml
 new file mode 100644
@@ -3656,7 +3656,7 @@ index 0000000..28cda45
 +styleable KChartView backgroundFillBottomColor backgroundFillTopColor betterSelectedXLabel betterXLabel candleHollow candleLineWidth candlePaddingBottom candlePaddingTop candleWidth chartLogo childPaddingTop closeFollowTouch commonTextColor commonTextSize dColor deaColor decreaseColor difColor dnColor gridLineColor gridLineColumns gridLineRows gridLineWidth increaseColor itemWidth jColor kColor klineState labelTextColor labelTextSize legendMarginLeft limitTextColor limitTextSize lineWidth ma1Color ma2Color ma3Color macdColor macdDecreaseColor macdHollow macdIncreaseColor macdStrokeWidth macdWidth mainLegendMarginTop maxMinCoefficient mbColor paddingBottom paddingTop priceLabelInLineBoxBackgroundColor priceLabelInLineBoxBorderColor priceLabelInLineBoxBorderWidth priceLabelInLineBoxHeight priceLabelInLineBoxMarginRight priceLabelInLineBoxPadding priceLabelInLineBoxRadius priceLabelInLineBoxShapeTextMargin priceLabelInLineClickable priceLabelInLineShapeHeight priceLabelInLineShapeWidth priceLabelInLineTextColor priceLabelInLineTextSize priceLabelRightBackgroundColor priceLabelRightTextColor priceLineColor priceLineDotSolidWidth priceLineDotStrokeWidth priceLineRightColor priceLineRightLabelBackGroundAlpha priceLineWidth ris3Color rsi1Color rsi2Color selectedCrossBigColor selectedCrossPointColor selectedCrossPointRadius selectedDateBoxHorizontalPadding selectedDateBoxVerticalPadding selectedInfoBoxBackgroundColor selectedInfoBoxBorderColor selectedInfoBoxMargin selectedInfoBoxPadding selectedInfoBoxTextColor selectedInfoLabels selectedInfoTextSize selectedPriceBoxBackgroundColor selectedPriceBoxHorizontalPadding selectedPriceBoxVerticalPadding selectedShowCrossPoint selectedXLabelBackgroundColor selectedXLabelBorderColor selectedXLabelBorderWidth selectedXLabelTextColor selectedXLabelTextSize selectedXLineColor selectedXLineWidth selectedYColor selectedYLineColor selectedYLineWidth showPriceLabelInLine showPriceLine showRightDotPriceLine timeLineColor timeLineEndMultiply timeLineEndPointColor timeLineEndRadius timeLineFillBottomColor timeLineFillTopColor upColor volLegendColor volLegendMarginTop volLineChartColor volMa1Color volMa2Color wr1Color wr2Color wr3Color yLabelAlign yLabelMarginBorder
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
 new file mode 100644
-index 0000000..bfa008c
+index 0000000..f01b17d
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
 new file mode 100644
@@ -3672,7 +3672,7 @@ index 0000000..ec8f944
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
 new file mode 100644
-index 0000000..becd5f6
+index 0000000..3fc9d8b
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
 new file mode 100644
@@ -3684,7 +3684,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
 new file mode 100644
-index 0000000..12beb71
+index 0000000..6fbeac1
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
 new file mode 100644
@@ -3700,7 +3700,7 @@ index 0000000..817b326
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
 new file mode 100644
-index 0000000..85c1eba
+index 0000000..92b2b7d
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
 new file mode 100644
@@ -3712,7 +3712,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
 new file mode 100644
-index 0000000..d3d6f9b
+index 0000000..103a10e
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
 new file mode 100644
@@ -3728,7 +3728,7 @@ index 0000000..817b326
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..0333ec7
+index 0000000..7331f81
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
 new file mode 100644
@@ -3740,7 +3740,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
 new file mode 100644
-index 0000000..3c88782
+index 0000000..fbb1410
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
 new file mode 100644
@@ -3756,7 +3756,7 @@ index 0000000..01bdaa1
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
 new file mode 100644
-index 0000000..a3645b7
+index 0000000..a104531
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
 new file mode 100644
@@ -3768,7 +3768,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
 new file mode 100644
-index 0000000..ced55ed
+index 0000000..3594d94
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
 new file mode 100644
@@ -3784,7 +3784,7 @@ index 0000000..a363176
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..9801cef
+index 0000000..c19e340
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
 new file mode 100644
@@ -3796,7 +3796,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
 new file mode 100644
-index 0000000..bff74a9
+index 0000000..146d850
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
 new file mode 100644
@@ -3812,7 +3812,7 @@ index 0000000..fa606b6
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
 new file mode 100644
-index 0000000..eab590e
+index 0000000..587d0ad
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
 new file mode 100644
@@ -3824,7 +3824,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
 new file mode 100644
-index 0000000..293b5ea
+index 0000000..34f2f4d
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
 new file mode 100644
@@ -3840,7 +3840,7 @@ index 0000000..ec8f944
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
 new file mode 100644
-index 0000000..f1ede17
+index 0000000..9231c03
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
 new file mode 100644
@@ -3852,7 +3852,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
 new file mode 100644
-index 0000000..3837eea
+index 0000000..83017ee
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
 new file mode 100644
@@ -3868,7 +3868,7 @@ index 0000000..9e27f73
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
 new file mode 100644
-index 0000000..3964a52
+index 0000000..7b77095
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
 new file mode 100644
@@ -3880,7 +3880,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
 new file mode 100644
-index 0000000..73ea4a8
+index 0000000..2227ec7
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
 new file mode 100644
@@ -3896,7 +3896,7 @@ index 0000000..ec8f944
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
 new file mode 100644
-index 0000000..bc48388
+index 0000000..fb194de
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
 new file mode 100644
@@ -3908,16 +3908,16 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
 new file mode 100644
-index 0000000..3d952e7
+index 0000000..4a12dea
 --- /dev/null
 +++ b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
 @@ -0,0 +1,2 @@
-+7
++5
 +0
 \ No newline at end of file
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
 new file mode 100644
-index 0000000..8d09e43
+index 0000000..94a8ba7
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
 new file mode 100644
@@ -3933,7 +3933,7 @@ index 0000000..ec8f944
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
 new file mode 100644
-index 0000000..25454f3
+index 0000000..f6a4f17
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
 new file mode 100644
@@ -3945,27 +3945,27 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
 new file mode 100644
-index 0000000..1fd7319
+index 0000000..7f25732
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
 new file mode 100644
-index 0000000..2459ed6
+index 0000000..1dd772c
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
 new file mode 100644
-index 0000000..379d85c
+index 0000000..62f3e6f
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
 new file mode 100644
-index 0000000..817b326
+index 0000000..ec8f944
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
 new file mode 100644
-index 0000000..c1ff092
+index 0000000..a626287
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
 new file mode 100644
-index 0000000..0667ccd
+index 0000000..e6ff6ac
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
 new file mode 100644
@@ -3973,7 +3973,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
 new file mode 100644
-index 0000000..97dcd29
+index 0000000..c1cacd8
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
 new file mode 100644
@@ -3989,7 +3989,7 @@ index 0000000..33f200e
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
 new file mode 100644
-index 0000000..8ee6f97
+index 0000000..b6aae6b
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
 new file mode 100644
@@ -4001,7 +4001,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
 new file mode 100644
-index 0000000..f5ae281
+index 0000000..717fd44
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
 new file mode 100644
@@ -4009,7 +4009,7 @@ index 0000000..fb221d9
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
 new file mode 100644
-index 0000000..c1cfb76
+index 0000000..311238e
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
 diff --git a/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
@@ -4099,7 +4099,7 @@ index 0000000..9dff4b7
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/WRRenderer.class.uniqueId11 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..750f2c7
+index 0000000..e22317c
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module b/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module
 new file mode 100644
@@ -4409,10 +4409,21 @@ index 9c0d5b3..6cb9df5 100644
  @end
  
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index f78e0d2..522aa15 100644
+index f78e0d2..a81c142 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-@@ -145,6 +145,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
+@@ -29,6 +29,10 @@ @interface KLineChartView()
+ @property(nonatomic,assign) BOOL isScale;
+ @property(nonatomic,assign) CGFloat lastscaleX;
+ 
++@property(nonatomic, assign) CGFloat pinchAnchorXInView;   // 两指中心（视图坐标）
++@property(nonatomic, assign) CGFloat pinchAnchorContentX;
++@property (nonatomic, assign) CGFloat rightBlankFactor;
++
+ @end
+ 
+ 
+@@ -145,6 +149,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
    self.painterView.decreaseColor = decreaseColor;
  }
  
@@ -4434,15 +4445,114 @@ index f78e0d2..522aa15 100644
  -(void)setValueFormatter:(NSString *)valueFormatter{
    _valueFormatter = valueFormatter;
    self.painterView.valueFormatter = valueFormatter;
-@@ -277,7 +292,7 @@ -(void)secalXEvent:(UIPinchGestureRecognizer *)gesture {
-         case UIGestureRecognizerStateChanged:
+@@ -173,6 +192,7 @@ - (instancetype)initWithFrame:(CGRect)frame
+         _mainState = MainStateMA;
+         _secondaryState = SecondaryStateWR;
+         _scrollX = -self.frame.size.width / 5 + ChartStyle_candleWidth / 2;
++        _rightBlankFactor = 4.0; // 初始：1/4
+         [self initIndicatirs];
+         _painterView = [[KLinePainterView alloc] initWithFrame:self.bounds datas:_datas scrollX:_scrollX isLine:_isLine scaleX:_scaleX isLongPress:_isLongPress mainState:_mainState secondaryState:_secondaryState];
+         [self addSubview:_painterView];
+@@ -207,8 +227,11 @@ -(void)initIndicatirs {
+ //        _maxScroll =  -(self.frame.size.width - dataLength);
+ //    }
+     CGFloat dataScroll = self.frame.size.width - dataLength;
+-    CGFloat normalminScroll = -self.frame.size.width/5.0 + (ChartStyle_candleWidth * _scaleX) / (CGFloat)2.0;
++
++    CGFloat normalminScroll = -self.frame.size.width / self.rightBlankFactor
++                            + (ChartStyle_candleWidth * _scaleX) / 2.0;
+     self.minScroll = MIN(normalminScroll,-dataScroll);
++    
+     self.scrollX = [self clamp:_scrollX min:_minScroll max:_maxScroll];
+     self.lastScrollX = self.scrollX;
+     
+@@ -223,6 +246,8 @@ -(void)dragKlineEvent:(UIPanGestureRecognizer *)gesture{
+         case UIGestureRecognizerStateBegan:
          {
+             CGPoint point = [gesture locationInView:self.painterView];
++            self.rightBlankFactor = 2.0;
++            [self initIndicatirs];        // 立即用新因子重算 min/max，确保 clamp 使用新边界
+             _dragbeginX = point.x;
+             _isDrag = true;
+         } break;
+@@ -269,20 +294,62 @@ -(void)longPressKlineEvent:(UILongPressGestureRecognizer *)gesture {
+             break;
+     }
+ }
++
++
++
++// secalXEvent:
+ -(void)secalXEvent:(UIPinchGestureRecognizer *)gesture {
+     switch (gesture.state) {
+-        case UIGestureRecognizerStateBegan:
++        case UIGestureRecognizerStateBegan: {
+             _isScale = true;
++            // 记录锚点（两指中点）
++            CGPoint p = [gesture locationInView:self.painterView];
++            self.pinchAnchorXInView = p.x;
++            // 将屏幕坐标映射到内容坐标
++            self.pinchAnchorContentX = self.scrollX + self.pinchAnchorXInView;
++            // 记录起始缩放
++            self.lastscaleX = self.scaleX;
+             break;
+-        case UIGestureRecognizerStateChanged:
+-        {
++        }
++        case UIGestureRecognizerStateChanged: {
              _isScale = true;
 -            self.scaleX = [self clamp:self.lastscaleX * gesture.scale min:0.5 max:2];
-+            self.scaleX = [self clamp:self.lastscaleX * gesture.scale min:0.2 max:2];
++            const CGFloat k = 0.5;
++            const CGFloat deadzone = 0.02;
++            CGFloat delta = gesture.scale - 1.0;
++            if (fabs(delta) < deadzone) {
++                gesture.scale = 1.0;
++                break;
++            }
++            CGFloat damped = 1.0 + delta * k;
++            CGFloat newScaleX = [self clamp:(self.scaleX * damped) min:0.2 max:2.0];
++
++            // 2) 先根据“旧scale”记录锚点对应的索引（小数索引更平滑）
++            CGFloat unitW_old = ChartStyle_candleWidth * self.scaleX + ChartStyle_canldeMargin;
++            // 防御：避免除零
++            if (unitW_old < 0.0001) unitW_old = 0.0001;
++            CGFloat idxF = (self.scrollX + self.pinchAnchorXInView) / unitW_old;
++
++            // 3) 用 setter 设置 scaleX（很重要！）
++            //    这样 painterView.scaleX 会同步，initIndicatirs 会重算 min/max
++            self.scaleX = newScaleX;
++
++            // 4) 用“新单位宽”反解出为了让锚点不动所需要的 scrollX
++            CGFloat unitW_new = ChartStyle_candleWidth * self.scaleX + ChartStyle_canldeMargin;
++            CGFloat newScrollX = idxF * unitW_new - self.pinchAnchorXInView;
++
++            // 5) clamp 到“当前（新边界）”范围，再落到属性（会同步到 painterView）
++            self.scrollX = [self clamp:newScrollX min:self.minScroll max:self.maxScroll];
++
++            // 6) 重置手势scale，保持增量模式
++            gesture.scale = 1.0;
++            break;
          }
          case UIGestureRecognizerStateEnded:
-         {
+-        {
++        case UIGestureRecognizerStateCancelled:
++        case UIGestureRecognizerStateFailed: {
+             _isScale = false;
+-            self.lastscaleX = _scaleX;
++            self.lastscaleX = self.scaleX;
++            break;
+         }
+         default:
+             break;
+@@ -294,7 +361,7 @@ -(void)refreshEvent:(CADisplayLink *)displaylink {
+     if(self.speedX < 0) {
+         self.speedX = MIN(self.speedX + space,0);
+         self.scrollX = [self clamp:self.scrollX - 5 min:_minScroll max:_maxScroll];
+-        self.lastscaleX = self.scrollX;
++        self.lastScrollX = self.scrollX;
+     } else if (self.speedX > 0) {
+         self.speedX = MAX(self.speedX - space,0);
+         self.scrollX = [self clamp:self.scrollX + 5 min:_minScroll max:_maxScroll];
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
 index eac0e9f..a28b3d0 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
@@ -4542,7 +4652,7 @@ index eac0e9f..a28b3d0 100644
                         isLine:(BOOL)isLine
                         scaleX:(CGFloat)scaleX
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-index cc652e7..70c85e7 100644
+index cc652e7..6d11138 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 @@ -137,6 +137,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
@@ -4621,7 +4731,7 @@ index cc652e7..70c85e7 100644
      }
  }
  -(void)drawLongPressCrossLine:(CGContextRef)context {
-@@ -549,23 +567,65 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -549,24 +567,66 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          y = [self.mainRenderer getY:self.mMainMinValue];
      }
      if((-_scrollX - rect.size.width) > 0) {
@@ -4690,10 +4800,12 @@ index cc652e7..70c85e7 100644
              CGContextDrawPath(context, kCGPathFill);
          }
      } else {
+-      CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
 +        //实时k线虚线颜色
-       CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
++      CGContextSetStrokeColorWithColor(context, _priceLabelRightTextColor.CGColor);
         CGContextSetLineWidth(context, 0.5);
         CGFloat locations[] = {5,5};
+        CGContextSetLineDash(context, 0, locations, 2);
 @@ -579,7 +639,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          CGContextSetLineWidth(context, 0.5);
          CGFloat locations1[] = {};

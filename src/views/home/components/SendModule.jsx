@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
+import crashlytics from '@react-native-firebase/crashlytics'
 
 import Icon from '@/components/Icon'
 import { AlertContext } from '@/layout/AlertContext'
@@ -209,6 +210,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
             }
         } catch (error) {
             console.error('[ 提币失败 ] >', error)
+            crashlytics().recordError(error)
         } finally {
             setBuyLoading(false)
         }
@@ -324,7 +326,7 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                 />
 
                 <Input
-                    className="h-14 mt-2 border-0 w-full rounded bg-[--color-background-primary50]"
+                    className="h-14 mt-2 border-0 w-full  rounded bg-[--color-background-primary50]"
                     variant="outline"
                     size="md"
                     isDisabled={false}
@@ -332,8 +334,9 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                     isReadOnly={false}
                 >
                     <InputField
-                        className="text-[--color-text-subtle]"
+                        className="text-[--color-text]"
                         placeholderTextColor="#afafaf"
+                        // multiline={true}
                         placeholder={t('stonks_enter_recipient_address')}
                         value={iptValue}
                         onChangeText={(text) => setIptValue(text)}
