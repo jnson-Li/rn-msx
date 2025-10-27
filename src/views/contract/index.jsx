@@ -76,6 +76,12 @@ export default function ContractPage({ route }) {
         }
     }, [contractSelected, fetchContractDetail, route.params?.symbol])
 
+    useEffect(() => {
+        if (!isFocused) return
+        return () => {
+            hasProcessedRouteParams.current = false
+        }
+    }, [isFocused])
     // 实时获取合约持仓信息
     // useEffect(() => {
     //     if (!isFocused) return
