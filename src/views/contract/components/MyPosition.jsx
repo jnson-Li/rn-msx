@@ -355,7 +355,7 @@ export default function MyPosition({
                     stopProfitRef.current?.open(currentPosition, stopProfitOnChange)
                     break
                 case 'stopLoss':
-                    closeThePositionRef.current?.open(currentPosition)
+                    closeThePositionRef.current?.open(currentPosition, stopProfitOnChange)
                     break
             }
         },

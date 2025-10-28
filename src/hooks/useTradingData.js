@@ -52,8 +52,11 @@ export const useTradingData = (posList) => {
             errorRef.current = null
 
             // console.log('useTradingData', newData)
+            // 只有这些数据为真的时候才触发
+            if (newData?.close && newData?.symbol) {
+                pubSub.publish('RealTimeData', newData)
+            }
 
-            pubSub.publish('RealTimeData', newData)
         },
         [dispatch],
     )

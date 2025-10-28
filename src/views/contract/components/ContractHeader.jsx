@@ -304,7 +304,7 @@ const ContractHeader = ({
                                     </Text>
                                 )} */}
                                 <FavoriteIcon
-                                    borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
+                                    borderColor={isCollection ? '#FEAE2B' : '#000000'}
                                     fillColor={isCollection ? '#FEAE2B' : '#fff'}
                                     size={22}
                                 />
