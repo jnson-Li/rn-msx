@@ -8,6 +8,7 @@ import Icon from '@/components/Icon'
 import { Spinner } from '@/components/ui/spinner'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 const wait = (timeout) => {
     return new Promise((resolve) => {
@@ -24,9 +25,14 @@ const ChangeLanguage = ({ navigation }) => {
     const [currentLanguage, setCurrentLanguage] = useState({ id: 'en', title: 'English' })
     const [loading, setLoading] = useState(false)
     useEffect(() => {
-        if (language.id !== currentLanguage.id) {
-            setCurrentLanguage(language)
+        const updateLanguage = async () => {
+            if (language.id !== currentLanguage.id) {
+                setCurrentLanguage(language)
+                await AsyncStorage.setItem('language', JSON.stringify(language))
+            }
         }
+
+        updateLanguage()
     }, [])
 
     const changeLanguageHandler = async (item) => {
