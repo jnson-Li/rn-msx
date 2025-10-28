@@ -77,7 +77,7 @@ export default ({ config }) => {
                         ? 'production'
                         : 'development',
             },
-            buildNumber: '5',
+            buildNumber: '6',
         },
         android: {
             ...config.android,
@@ -86,7 +86,7 @@ export default ({ config }) => {
             googleServicesFile: getGoogleServicesFile(),
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
-            versionCode: 25,
+            versionCode: 26,
         },
         web: {
             favicon: './assets/icon.png',
