@@ -33,7 +33,7 @@
  * />
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { Animated, Text, View, StyleSheet, Dimensions, LayoutChangeEvent } from 'react-native'
 import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'
 import { jsTheme } from '@/theme/jstheme'
@@ -136,13 +136,26 @@ export default function Toast({
     offset = -20,
     duration = 2000,
     theme,
+    isLogin = false,
 }) {
     const fadeAnim = useRef(new Animated.Value(0)).current
     const [isAnimating, setIsAnimating] = useState(false)
     const [toastWidth, setToastWidth] = useState(0)
     const reduxTheme = useSelector((state) => state.user.theme)
     const toastTheme = theme || reduxTheme || 'dark'
-    const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
+    // const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
+    console.log('[ offset ] >', offset)
+    const backgroundColor = useMemo(() => {
+        if (isLogin) {
+            if (type === 'success') {
+                return jsTheme[toastTheme].toastSuccessBgColor
+            } else if (type === 'error') {
+                return jsTheme[toastTheme].toastErrorBgColor
+            }
+        } else {
+            return toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
+        }
+    }, [toastTheme, isLogin, type])
     useEffect(() => {
         if (visible) {
             setIsAnimating(true)
@@ -185,29 +198,29 @@ export default function Toast({
         const { width } = e.nativeEvent.layout
         setToastWidth(width)
     }
-    const getShadowStyle = (theme) => {
-        if (theme === 'dark') {
-            return {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.1,
-                shadowRadius: 10,
-                elevation: 6, // Android 阴影
-                borderWidth: 1,
-                borderColor: 'rgba(0, 0, 0, 0.04)', // 更淡的边界感
-            }
-        } else {
-            return {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.08,
-                shadowRadius: 6,
-                elevation: 3,
-                borderWidth: 1,
-                borderColor: 'rgba(255, 255, 255, 0.06)',
-            }
-        }
-    }
+    // const getShadowStyle = (theme) => {
+    //     if (theme === 'dark') {
+    //         return {
+    //             shadowColor: '#000',
+    //             shadowOffset: { width: 0, height: 4 },
+    //             shadowOpacity: 0.1,
+    //             shadowRadius: 10,
+    //             elevation: 6, // Android 阴影
+    //             borderWidth: 1,
+    //             borderColor: 'rgba(0, 0, 0, 0.04)', // 更淡的边界感
+    //         }
+    //     } else {
+    //         return {
+    //             shadowColor: '#000',
+    //             shadowOffset: { width: 0, height: 2 },
+    //             shadowOpacity: 0.08,
+    //             shadowRadius: 6,
+    //             elevation: 3,
+    //             borderWidth: 1,
+    //             borderColor: 'rgba(255, 255, 255, 0.06)',
+    //         }
+    //     }
+    // }
     // const IconRender = ICONS[type]
 
     return (
@@ -226,19 +239,29 @@ export default function Toast({
                     // getShadowStyle(toastTheme),
                 ]}
             >
-                <View style={styles.iconWrapper}>
-                    {type === 'success' || type === 'error' || type === 'warning' ? (
-                        ICONS[type]
-                    ) : type === 'info' ? (
-                        <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
-                    ) : null}
-                </View>
-                <AlignAndroidText
-                    className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
-                    style={styles.toastText}
-                >
-                    {message}
-                </AlignAndroidText>
+                {isLogin ? (
+                    <Text
+                        className={`${type === 'success' ? 'text-[--color-text-success]' : 'text-[--color-text-error]'}`}
+                    >
+                        {message}
+                    </Text>
+                ) : (
+                    <>
+                        <View>
+                            {type === 'success' || type === 'error' || type === 'warning' ? (
+                                ICONS[type]
+                            ) : type === 'info' ? (
+                                <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
+                            ) : null}
+                        </View>
+                        <AlignAndroidText
+                            className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
+                            style={styles.toastText}
+                        >
+                            {message}
+                        </AlignAndroidText>
+                    </>
+                )}
             </Animated.View>
         </View>
     )

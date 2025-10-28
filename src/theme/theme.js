@@ -63,6 +63,11 @@ export const themes = {
         '--color-gray-glass-002': jsTheme.light.colorGrayGlass002,
         '--color-gray-glass-005': jsTheme.light.colorGrayGlass005,
         '--tag-bg-color': jsTheme.light.tagBgColor,
+        '--btn-disabled-bg-color': jsTheme.light.btnDisabledBgColor,
+        '--btn-bg-color': jsTheme.light.btnBgColor,
+        '--modal-bg-color': jsTheme.light.modalBgColor,
+        '--toast-error-bg-color': jsTheme.light.toastErrorBgColor,
+        '--toast-success-bg-color': jsTheme.light.toastSuccessBgColor,
     }),
     dark: vars({
         '--bg-color': jsTheme.dark.bgColor,
@@ -125,5 +130,10 @@ export const themes = {
         '--color-gray-glass-002': jsTheme.dark.colorGrayGlass002,
         '--color-gray-glass-005': jsTheme.dark.colorGrayGlass005,
         '--tag-bg-color': jsTheme.dark.tagBgColor,
+        '--btn-disabled-bg-color': jsTheme.dark.btnDisabledBgColor,
+        '--btn-bg-color': jsTheme.dark.btnBgColor,
+        '--modal-bg-color': jsTheme.dark.modalBgColor,
+        '--toast-error-bg-color': jsTheme.dark.toastErrorBgColor,
+        '--toast-success-bg-color': jsTheme.dark.toastSuccessBgColor,
     }),
 }

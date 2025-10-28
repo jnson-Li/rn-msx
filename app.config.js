@@ -64,11 +64,7 @@ export default ({ config }) => {
         scheme: 'mystonks',
         ios: {
             ...config.ios,
-            splash: {
-                image: './assets/launch.png',
-                resizeMode: 'contain',
-                backgroundColor: '#ffffff',
-            },
+
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
             googleServicesFile: getGoogleInfoPlistFile(),
@@ -85,11 +81,7 @@ export default ({ config }) => {
         },
         android: {
             ...config.android,
-            splash: {
-                image: './assets/launch.png',
-                resizeMode: 'cover',
-                backgroundColor: '#ffffff',
-            },
+
             package: getUniqueIdentifier(),
             googleServicesFile: getGoogleServicesFile(),
             edgeToEdgeEnabled: true,

@@ -1,17 +1,28 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react'
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
-import { BackHandler, ToastAndroid } from 'react-native'
+import {
+    BackHandler,
+    ToastAndroid,
+    Animated,
+    Button,
+    Platform,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native'
 import { useFonts } from 'expo-font'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-
-import { View } from 'react-native'
-SplashScreen.preventAutoHideAsync()
-
+import logoImg from '../../../assets/launch-spash.png'
+SplashScreen.preventAutoHideAsync().catch(() => {
+    /* reloading the app might trigger some race conditions, ignore them */
+})
 const SplashScreenPage = ({ children }) => {
-    const [appIsReady, setAppIsReady] = useState(false)
+    // const [appIsReady, setAppIsReady] = useState(false)
+    const [isSplashReady, setSplashReady] = useState(false)
+
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/iconfont/NotoSansSC-Regular.ttf'),
@@ -51,7 +62,7 @@ const SplashScreenPage = ({ children }) => {
         async function prepare() {
             try {
                 if (loaded || error) {
-                    setAppIsReady(true)
+                    setSplashReady(true)
                 }
             } catch (e) {
                 console.warn(e)
@@ -61,19 +72,104 @@ const SplashScreenPage = ({ children }) => {
         prepare()
     }, [loaded, error])
 
-    const onLayoutRootView = useCallback(async () => {
-        if (appIsReady) {
-            await SplashScreen.hideAsync() // 隐藏启动页
-        }
-    }, [appIsReady])
-
-    if (!appIsReady) {
+    if (!isSplashReady) {
         return null
     }
 
+    return <AnimatedSplashScreen>{children}</AnimatedSplashScreen>
+}
+
+function AnimatedSplashScreen({ children }) {
+    const animation = useMemo(() => new Animated.Value(1), [])
+    const [isAppReady, setAppReady] = useState(false)
+    const [isSplashAnimationComplete, setAnimationComplete] = useState(false)
+
+    useEffect(() => {
+        if (isAppReady) {
+            Animated.timing(animation, {
+                toValue: 0,
+                duration: 1000,
+                useNativeDriver: true,
+            }).start(() => setAnimationComplete(true))
+        }
+    }, [isAppReady])
+
+    const onImageLoaded = useCallback(async () => {
+        try {
+            await SplashScreen.hideAsync()
+            // Load stuff
+            await new Promise((resolve) => setTimeout(resolve, 2000))
+        } catch (e) {
+            // handle errors
+        } finally {
+            setAppReady(true)
+        }
+    }, [])
+
     return (
-        <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
-            {children}
+        <View style={{ flex: 1 }}>
+            {isAppReady && children}
+            {!isSplashAnimationComplete && (
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        StyleSheet.absoluteFill,
+                        {
+                            backgroundColor: '#ffffff',
+                            opacity: animation,
+                        },
+                    ]}
+                >
+                    <Animated.Image
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                            resizeMode: 'cover',
+                            transform: [
+                                {
+                                    scale: animation,
+                                },
+                            ],
+                        }}
+                        source={logoImg}
+                        onLoadEnd={onImageLoaded}
+                        fadeDuration={0}
+                    />
+                </Animated.View>
+            )}
+        </View>
+    )
+}
+
+function MainScreen() {
+    const onReloadPress = useCallback(() => {
+        if (Platform.OS === 'web') {
+            location.reload()
+        } else {
+            Updates.reloadAsync()
+        }
+    }, [])
+
+    return (
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: 'plum',
+                alignItems: 'center',
+                justifyContent: 'center',
+            }}
+        >
+            <Text
+                style={{
+                    color: 'black',
+                    fontSize: 30,
+                    marginBottom: 15,
+                    fontWeight: 'bold',
+                }}
+            >
+                Pretty Cool!
+            </Text>
+            <Button title="Run Again" onPress={onReloadPress} />
         </View>
     )
 }
