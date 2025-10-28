@@ -3,28 +3,28 @@ import axios from 'axios'
 import { PendingQueen } from './pending-queen'
 // import { handleResponseError } from '@/utils/handle-response-error'
 import perf from '@react-native-firebase/perf'
-import { appStore } from '@/store/index'// 引入store
 import AsyncStorage from '@react-native-async-storage/async-storage'
-
+import { useTranslation } from 'react-i18next'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
 })
+
 // 请求拦截器
 service.interceptors.request.use(
     async (config) => {
         try {
-            const state = appStore.getState()
-            const language = state.user.language.id
+            const language = await AsyncStorage.getItem('language') || { id: 'en', title: 'English' }
+            // console.log('[ language ] >>>>>>>>>>>>>>> 语言', language);
 
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
             // console.log('[ 有token么 ] >', token)
 
-            if (language) {
-                config.headers['my-stonks-lang'] = language
+            if (language !== null) {
+                config.headers['my-stonks-lang'] = language.id
             }
 
             if (token !== null) {

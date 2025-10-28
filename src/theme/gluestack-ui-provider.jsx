@@ -17,6 +17,7 @@ import {
 import { useLocales } from 'expo-localization'
 import { languageList } from '@/assets/locales/language'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 if (Text.defaultProps == null) Text.defaultProps = {}
 Text.defaultProps.allowFontScaling = false
 
@@ -37,20 +38,30 @@ export function GluestackUIProvider(props) {
     const colorScheme = useColorScheme()
     const locale = useLocales()
     // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
-    console.log('[ locale ] >', isFirstOpenApp, language, locale[0].languageCode)
+    // console.log('[ locale ] >', isFirstOpenApp, language, locale)
 
     useEffect(() => {
-        if (locale && locale.length > 0 && !isFirstOpenApp) {
-            const found = languageList.find((item) => item.id === locale[0].languageCode)
-            if (found) {
-                i18n.changeLanguage(found.id)
-                dispatch(setLanguage(found))
-                dispatch(setIsFirstOpenApp(true))
+        const initLanguage = async () => {
+            try {
+                if (locale && locale.length > 0 && !isFirstOpenApp) {
+                    const found = languageList.find((item) => item.id === locale[0].languageCode)
+                    if (found) {
+                        i18n.changeLanguage(found.id)
+                        dispatch(setLanguage(found))
+                        await AsyncStorage.setItem('language', JSON.stringify(found))
+                        dispatch(setIsFirstOpenApp(true))
+                    }
+                } else {
+                    i18n.changeLanguage(language.id)
+                    await AsyncStorage.setItem('language', JSON.stringify(language))
+                    console.log('[ GluestackUIProviderlanguage ] >', language)
+                }
+            } catch (error) {
+                console.error('Error setting language:', error)
             }
-        } else {
-            i18n.changeLanguage(language.id)
-            console.log('[ GluestackUIProviderlanguage ] >', language)
         }
+
+        initLanguage()
     }, [locale, language.id, isFirstOpenApp])
 
     useEffect(() => {
