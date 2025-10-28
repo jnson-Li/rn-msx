@@ -389,5 +389,15 @@
     "exit_application": "ログアウトをもう一度押します",
 
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。",
-    "stonks_deposit_network_token_warning": "サポートされているネットワークとトークンのみを使用して入金してください。リストにないチェーンやトークンでの入金は反映されず、返金もできません。"
+    "stonks_deposit_network_token_warning": "サポートされているネットワークとトークンのみを使用して入金してください。リストにないチェーンやトークンでの入金は反映されず、返金もできません。",
+    "guide_page1_title": "豊富な取引商品",
+    "guide_page1_subtitle1": "200種類以上の主要米国株現物資産",
+    "guide_page1_subtitle2": "人気の米国株トークン無期限先物商品",
+    "guide_page2_title": "卓越した取引体験",
+    "guide_page2_subtitle1": "高性能Layer2アーキテクチャ",
+    "guide_page2_subtitle2": "スマートコントラクトマッチングエンジン",
+    "guide_page3_title": "優れたセキュリティ保証",
+    "guide_page3_subtitle1": "1:1 オンチェーン準備金マークルツリー検証",
+    "guide_page3_subtitle2": "米国FinCEN MSBライセンス",
+    "skip": "スキップ"
 }

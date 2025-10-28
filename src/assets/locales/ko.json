@@ -397,5 +397,15 @@
     "stonks_stoploss_long_position": "롱 포지션의 손절 가격을 설정할 때, 손절 가격은 현재 시장 가격보다 낮아야 합니다.",
     "stonks_stoploss_short_position": "숏 포지션의 손절 가격을 설정할 때, 손절 가격은 현재 시장 가격보다 높아야 합니다.",
     "bind_the_identity_verification_app_tip2": "다음 qr 코드를 스캔하거나 키를 입력한 후 바인딩 설정을 다시 시작합니다.",
-    "stonks_deposit_network_token_warning": "지원되는 네트워크와 토큰을 통해서만 입금해주세요. 목록에 없는 체인이나 토큰으로 입금할 경우 반영되지 않으며 복구가 불가능합니다."
+    "stonks_deposit_network_token_warning": "지원되는 네트워크와 토큰을 통해서만 입금해주세요. 목록에 없는 체인이나 토큰으로 입금할 경우 반영되지 않으며 복구가 불가능합니다.",
+    "guide_page1_title": "풍부한 거래 상품",
+    "guide_page1_subtitle1": "200개 이상의 주요 미국 주식 현물 자산",
+    "guide_page1_subtitle2": "인기 미국 주식 토큰 무기한 선물 상품",
+    "guide_page2_title": "탁월한 거래 경험",
+    "guide_page2_subtitle1": "고성능 Layer2 아키텍처",
+    "guide_page2_subtitle2": "스마트 계약 매칭 엔진",
+    "guide_page3_title": "우수한 보안 보장",
+    "guide_page3_subtitle1": "1:1 온체인 준비금 머클 트리 검증",
+    "guide_page3_subtitle2": "미국 FinCEN MSB 라이선스",
+    "skip": "건너뛰기"
 }

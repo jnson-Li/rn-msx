@@ -397,5 +397,15 @@
     "stonks_stoploss_long_position": "設置做多止損價格時，止損價格必須低於當前市價",
     "stonks_stoploss_short_position": "設置做空止損價格時，止損價格必須高於當前市價",
     "bind_the_identity_verification_app_tip2": "掃描以下二維碼或輸入密鑰完成綁定設置，之後返回此處繼續操作。",
-    "stonks_deposit_network_token_warning": "請僅通過我們支持的網絡與代幣進行充值，非列表內的鏈或代幣充值將無法到賬且無法找回。"
+    "stonks_deposit_network_token_warning": "請僅通過我們支持的網絡與代幣進行充值，非列表內的鏈或代幣充值將無法到賬且無法找回。",
+    "guide_page1_title": "豐富的交易品類",
+    "guide_page1_subtitle1": "超過200種主流美股現貨資產",
+    "guide_page1_subtitle2": "熱門美股代幣永續合約產品",
+    "guide_page2_title": "卓越的交易體驗",
+    "guide_page2_subtitle1": "高性能Layer2 架構",
+    "guide_page2_subtitle2": "智能合約撮合引擎",
+    "guide_page3_title": "優質的安全保障",
+    "guide_page3_subtitle1": "1:1 鏈上儲備金默克爾樹驗證",
+    "guide_page3_subtitle2": "美國 FinCEN MSB 許可",
+    "skip": "跳過"
 }

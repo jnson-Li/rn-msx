@@ -16,6 +16,7 @@ import About from '@/views/home-drawer/components/About'
 import Validator2FA from '@/views/home-drawer/components/Validator2FA'
 import Bind2FA from '@/views/home-drawer/components/Bind2FA'
 import ChangeLanguage from '@/views/home-drawer/components/ChangeLanguage'
+import Guide from '@/views/guide'
 const Other = () => {
     return (
         <View>
@@ -140,5 +141,15 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '组件测试',
+    },
+]
+
+export const GuideRoutes = [
+    {
+        routeName: 'Guide',
+        component: Guide,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Guide',
     },
 ]

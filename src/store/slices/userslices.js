@@ -12,6 +12,7 @@ const userSlice = createSlice({
             id: 'en',
             title: 'English',
         },
+        isFirstLaunch: true,
         followTheSystem: 'auto',
         biometricIdentification: false,
         validatorApp: false,
@@ -69,6 +70,9 @@ const userSlice = createSlice({
         setContractHeaderActiveTab: (state, action) => {
             state.contractHeaderActiveTab = action.payload
         },
+        setFirstLaunch: (state, action) => {
+            state.isFirstLaunch = action.payload
+        },
     },
 })
 
@@ -88,5 +92,6 @@ export const {
     setPeriod,
     setContractHeaderActiveTab,
     setShowBalance,
+    setFirstLaunch,
 } = userSlice.actions
 export default userSlice.reducer
