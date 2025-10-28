@@ -64,6 +64,11 @@ export const jsTheme = {
         tabBarActiveColor: '#1C2129',
         tabBarInactiveColor: '#E2E2E2',
         darkModeColor: '#ffffff',
+        btnDisabledBgColor: '#808080',
+        btnBgColor: '#000000',
+        modalBgColor: '#ffffff',
+        toastErrorBgColor: 'rgba(227, 73, 73, 0.08)',
+        toastSuccessBgColor: 'rgba(46, 175, 112, 0.08)',
     },
     dark: {
         bgColor: '#000000',
@@ -129,5 +134,10 @@ export const jsTheme = {
         tabBarActiveColor: '#E2E2E2',
         tabBarInactiveColor: '#1C2129',
         darkModeColor: 'rgba(18, 18, 18, 1)',
+        btnDisabledBgColor: '#5e8019',
+        btnBgColor: '#BCFF2F',
+        modalBgColor: '#1D1D1D',
+        toastErrorBgColor: 'rgba(240, 97, 109, 0.12)',
+        toastSuccessBgColor: 'rgba(39, 173, 117, 0.12)',
     },
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
 import crashlytics from '@react-native-firebase/crashlytics'
@@ -15,23 +15,33 @@ import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { View, Text } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Keyboard } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { setUserInfo, setIsLoggedIn } from '@/store/slices/userslices'
-import { Image } from 'expo-image'
-import iconbg from '../../../assets/icon.png'
+import Icon from '@/components/Icon'
+import MarqueeText from './components/MarqueeText'
+import InfoLogin from '../../assets/icon/InfoLogin'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 const codeRegex = /^\d{6}$/
-
+const DOMAINS = [
+    '@gmail.com',
+    '@hotmail.com',
+    '@yahoo.com',
+    '@qq.com',
+    '@outlook.com',
+    '@icloud.com',
+]
 const Login = () => {
-    // If null, no SMS has been sent
     const [isFocus, setIsFocus] = useState(false)
     const [isFocusCode, setIsFocusCode] = useState(false)
-    const theme = useSelector((state) => state.user.theme)
+    const [emailError, setEmailError] = useState(false)
+    const [MACCodeError, setMACCodeError] = useState(false)
+    const [MACCodeModal, setMACCodeModal] = useState(false)
+    const { theme, isFirstOpenApp } = useSelector((state) => state.user)
     const [email, setEmail] = useState('')
     const toast = useToast()
     const { t, i18n } = useTranslation()
@@ -43,10 +53,49 @@ const Login = () => {
     const [countdown, setCountdown] = useState(0)
     const [code2FA, setCode2FA] = useState('')
     const [codeError2FA, setCodeError2FA] = useState(false)
+    const [firstMAC, setFirstMAC] = useState(false)
+    const [suggestions, setSuggestions] = useState([])
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const inputRef = useRef(null)
+
+    const handleEmailChange = (text) => {
+        setEmail(text)
+
+        // 检查是否包含@符号
+        const atIndex = text.indexOf('@')
+
+        if (atIndex === -1) {
+            // 没有@符号，显示所有域名建议
+            setSuggestions(DOMAINS.map((domain) => text + domain))
+            setShowSuggestions(text.length > 0)
+        } else {
+            // 有@符号，匹配相关域名
+            const username = text.substring(0, atIndex)
+            const partialDomain = text.substring(atIndex)
+
+            const matchedDomains = DOMAINS.filter((domain) =>
+                domain.startsWith(partialDomain.toLowerCase()),
+            )
+
+            if (matchedDomains.length > 0 && partialDomain.length > 0) {
+                setSuggestions(matchedDomains.map((domain) => username + domain))
+                setShowSuggestions(true)
+            } else {
+                setShowSuggestions(false)
+            }
+        }
+    }
+
+    const handleSuggestionPress = (suggestion) => {
+        setEmail(suggestion)
+        setShowSuggestions(false)
+        Keyboard.dismiss()
+    }
 
     const get2FACodeValue = (value) => {
         setCode2FA(value)
     }
+
     // 发送验证码
     const handleSendCode = async () => {
         if (codeLoading) return
@@ -54,14 +103,10 @@ const Login = () => {
             // 简单的邮箱格式验证
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
             if (!emailRegex.test(email)) {
-                toast.show({
-                    message: t('agent_application_invalid_email'),
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
-                })
+                setEmailError(true)
                 return
+            } else {
+                setEmailError(false)
             }
 
             setCodeLoading(true)
@@ -75,9 +120,11 @@ const Login = () => {
                     message: t('bind_email_success_sent'),
                     type: 'success',
                     duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    position: 'bottom',
+                    offset: 60,
+                    isLogin: true,
                 })
+                setFirstMAC(true)
                 // 开始倒计时
                 setCountdown(60)
                 const timer = setInterval(() => {
@@ -94,8 +141,9 @@ const Login = () => {
                     message: response.msg || t('change_email_error_send_failed'),
                     type: 'error',
                     duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    position: 'bottom',
+                    offset: 60,
+                    isLogin: true,
                 })
             }
         } catch (error) {
@@ -104,8 +152,9 @@ const Login = () => {
                 message: t('change_email_error_send_failed'),
                 type: 'error',
                 duration: 2000,
-                position: 'top',
-                offset: -20,
+                position: 'bottom',
+                offset: 60,
+                isLogin: true,
             })
             crashlytics().recordError(error)
         } finally {
@@ -118,20 +167,17 @@ const Login = () => {
         if (loginLoading) return
         const codeRegex = /^\d{6}$/
         if (!codeRegex.test(code)) {
-            toast.show({
-                message: t('change_email_validation_code_length'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -20,
-            })
+            setMACCodeError(true)
             return
+        } else {
+            setMACCodeError(false)
         }
 
         if (show2FAModal && !codeRegex.test(code2FA)) {
             setCodeError2FA(true)
             return
         }
+        Keyboard.dismiss()
         try {
             crashlytics().log('User signed in.')
             setLoginLoading(true)
@@ -146,8 +192,9 @@ const Login = () => {
                     message: t('login_success'),
                     type: 'success',
                     duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    position: 'bottom',
+                    offset: 60,
+                    isLogin: true,
                 })
                 storeData(response.data.token)
             } else if (response.extra.code === 400) {
@@ -155,8 +202,9 @@ const Login = () => {
                     message: response.extra.msg,
                     type: 'error',
                     duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    position: 'bottom',
+                    offset: 60,
+                    isLogin: true,
                 })
             } else if (response.extra.code === 4102) {
                 setShow2FAModal(true)
@@ -168,8 +216,9 @@ const Login = () => {
                 message: error.msg || t('login_failed'),
                 type: 'error',
                 duration: 2000,
-                position: 'top',
-                offset: -20,
+                position: 'bottom',
+                offset: 60,
+                isLogin: true,
             })
             console.error('登录失败:', error)
             crashlytics().recordError(error)
@@ -199,41 +248,41 @@ const Login = () => {
             keyboardShouldPersistTaps="handled"
             enableAutomaticScroll={true}
         >
-            <View className="flex-1 p-4 pt-20 bg-[--color-background-primary100] ">
-                <VStack className="items-center justify-center w-full my-14 ">
-                    <Image
-                        source={iconbg}
-                        style={{
-                            width: 80,
-                            height: 80,
-                            backgroundColor: '#fff',
-                            borderRadius: 10,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text className="text-[--color-text] text-[24px] mt-6 font-bold">
-                        {t('stonks_all_rwa')}
+            <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
+                <HStack className="justify-end w-full">
+                    <Text className="text-[--color-text] text-[16px] font-medium">
+                        {t('commonall_modal_btn_log_in')}
                     </Text>
-                    <Text className="text-[--color-text-weak] mt-6 text-lg">{t('login_tip1')}</Text>
-                    <Text className="text-[--color-text-weak] mt-6 ">{t('login_tip2')}</Text>
-                </VStack>
-
-                <VStack className="w-full rounded-2xl bg-[--bg-color] border-[--color-border-line] border p-4 ">
-                    <Text className="text-[--color-text]">
-                        {t('commonall_enterfield_title_email')}
-                    </Text>
+                </HStack>
+                <MarqueeText text={t('login_top_tip')} />
+                <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
+                    {isFirstOpenApp ? t('login_welcome_back') : t('login_welcome_MSX')}
+                </Text>
+                <VStack className="w-full ">
                     <Input
-                        className={`mb-4 rounded-xl h-14 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
+                        className={`mb-2 rounded-xl h-14   ${!isFocus ? 'border-[--color-text-subtle]' : emailError ? 'border-[--color-text-error]' : 'border-[--color-text]'}  mt-2 `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
                         isInvalid={false}
                         isReadOnly={false}
-                        onFocus={() => setIsFocus(true)}
-                        onBlur={() => setIsFocus(false)}
+                        // onFocus={() => }
+                        // onBlur={() => setIsFocus(false)}
+                        onBlur={() => {
+                            setIsFocus(false)
+                            setTimeout(() => setShowSuggestions(false), 200)
+                        }}
+                        onFocus={() => {
+                            setIsFocus(true)
+                            if (email && !email.includes('@')) {
+                                setSuggestions(DOMAINS.map((domain) => email + domain))
+                                setShowSuggestions(true)
+                            }
+                        }}
                     >
                         <InputField
                             className="text-[--color-text]"
+                            keyboardType="email-address"
                             placeholderTextColor={
                                 theme == 'dark'
                                     ? jsTheme.dark.colorTextSubtle
@@ -241,12 +290,54 @@ const Login = () => {
                             }
                             placeholder={t('bind_email_validation_required')}
                             value={email}
-                            onChangeText={(text) => setEmail(text)}
+                            onChangeText={(text) => {
+                                handleEmailChange(text)
+                            }}
                         />
+                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                            {email != '' && (
+                                <TouchableOpacity
+                                    className="items-center justify-center"
+                                    onPress={() => {
+                                        setEmail('')
+                                    }}
+                                >
+                                    <Icon
+                                        size={16}
+                                        style={{
+                                            color:
+                                                theme == 'dark'
+                                                    ? 'rgba(255, 255, 255, 0.30)'
+                                                    : '#D9D9D9',
+                                        }}
+                                        icon="&#xe66e;"
+                                    />
+                                </TouchableOpacity>
+                            )}
+                        </InputSlot>
                     </Input>
-                    <HStack className="items-center gap-6">
+
+                    {showSuggestions && suggestions.length > 0 && (
+                        <VStack className="w-full gap-4 p-4 bg-[--color-background-primary50] rounded-xl  ">
+                            {suggestions.map((item) => (
+                                <TouchableOpacity
+                                    key={item}
+                                    className="w-full"
+                                    onPress={() => handleSuggestionPress(item)}
+                                >
+                                    <Text className="text-[--color-text] text-[14px]">{item}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </VStack>
+                    )}
+                    {emailError && (
+                        <Text className="text-[--color-text-error] text-[12px]">
+                            {t('agent_application_invalid_email')}
+                        </Text>
+                    )}
+                    <HStack className="items-center gap-6 mt-4 mb-2">
                         <Input
-                            className={`flex-1 h-14 rounded-xl bg-[--color-background-primary100] ${isFocusCode ? '' : 'border-0'} `}
+                            className={`flex-1 h-14 rounded-xl  ${!isFocusCode ? 'border-[--color-text-subtle]' : MACCodeError ? 'border-[--color-text-error]' : 'border-[--color-text]'} `}
                             variant="outline"
                             size="md"
                             isDisabled={false}
@@ -265,11 +356,19 @@ const Login = () => {
                                 }
                                 placeholder={t('bind_email_validation_code_required')}
                                 value={code}
-                                onChangeText={(text) => setCode(text)}
+                                onChangeText={(text) => {
+                                    setCode(text)
+                                    const codeRegex = /^\d{6}$/
+                                    if (!codeRegex.test(text)) {
+                                        setMACCodeError(true)
+                                    } else {
+                                        setMACCodeError(false)
+                                    }
+                                }}
                             />
                             <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
                                 <Button
-                                    className={` ${countdown > 0 ? 'border-[--color-text-subtle]' : 'border-[--color-text]'} border h-10 rounded-full px-2 min-w-24 items-center justify-center`}
+                                    className={` rounded-full  p-0 mr-1 items-center justify-center`}
                                     onPress={() => {
                                         handleSendCode('new')
                                     }}
@@ -282,21 +381,38 @@ const Login = () => {
                                             className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                         >
                                             {countdown > 0
-                                                ? `${t('bind_email_resend_code')} (${countdown}S)`
-                                                : t('bind_email_send_code')}
+                                                ? `${t('login_code_time') + countdown}S`
+                                                : !firstMAC
+                                                  ? t('bind_email_send_code')
+                                                  : t('bind_email_resend_code')}
                                         </ButtonText>
                                     )}
                                 </Button>
+                                <TouchableOpacity
+                                    className="items-center justify-center"
+                                    onPress={() => {
+                                        setMACCodeModal(true)
+                                    }}
+                                >
+                                    <InfoLogin />
+                                </TouchableOpacity>
                             </InputSlot>
                         </Input>
                     </HStack>
+                    {MACCodeError && (
+                        <Text className="text-[--color-text-error] text-[12px]">
+                            {t('login_code_check')}
+                        </Text>
+                    )}
                 </VStack>
                 <Button
-                    className="w-full h-14 mt-10 rounded-full  px-4 bg-[--color-text] items-center justify-center"
+                    className={`w-full h-14 mt-10 rounded-lg ${email == '' || code == '' || emailError || MACCodeError ? 'bg-[--btn-disabled-bg-color]' : 'bg-[--btn-bg-color]'}  px-4  items-center justify-center`}
                     onPress={() => {
                         handleLogin()
                     }}
-                    disabled={loginLoading}
+                    disabled={
+                        loginLoading || email == '' || code == '' || emailError || MACCodeError
+                    }
                 >
                     {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
@@ -304,7 +420,74 @@ const Login = () => {
                         {t('commonall_modal_btn_log_in')}
                     </ButtonText>
                 </Button>
-
+                <HStack
+                    className="flex-wrap items-center justify-center w-full"
+                    style={{
+                        position: 'absolute',
+                        bottom: 50,
+                        left: 14,
+                    }}
+                >
+                    <Text className="text-[--color-text-weak] text-[12px]">
+                        {t('login_foot_tip1')}{' '}
+                    </Text>
+                    <Text className="text-[--color-text] text-[12px]">
+                        {' '}
+                        {t('login_foot_tip2')}{' '}
+                    </Text>
+                    <Text className="text-[--color-text-weak] text-[12px]">
+                        {' '}
+                        {t('login_foot_tip3')}{' '}
+                    </Text>
+                    <Text className="text-[--color-text] text-[12px]">
+                        {' '}
+                        {t('login_foot_tip4')}{' '}
+                    </Text>
+                </HStack>
+                <Modal
+                    isOpen={MACCodeModal}
+                    onClose={() => {
+                        setMACCodeModal(false)
+                    }}
+                    size="md"
+                >
+                    <ModalBackdrop className="bg-[#222]" />
+                    <ModalContent className="bg-[--modal-bg-color] border-0">
+                        <ModalBody>
+                            <Text className="text-[--color-text] text-center text-[18px] font-medium ">
+                                {t('login_not_code_title')}
+                            </Text>
+                            <Text className="text-[--color-text] mt-4">
+                                {' '}
+                                {t('login_not_code_title2')}
+                            </Text>
+                            <Text className="text-[--color-text] mt-4">
+                                {t('login_not_code_tip1')}
+                            </Text>
+                            <Text className="text-[--color-text] mt-4">
+                                {t('login_not_code_tip2')}
+                            </Text>
+                            <Text className="text-[--color-text] mt-4">
+                                {t('login_not_code_tip3')}
+                            </Text>
+                            <Text className="text-[--color-text] mt-4">
+                                {t('login_not_code_tip4')}
+                            </Text>
+                        </ModalBody>
+                        <ModalFooter>
+                            <Button
+                                className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                                onPress={() => {
+                                    setMACCodeModal(false)
+                                }}
+                            >
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    {t('login_not_code_affirm')}
+                                </ButtonText>
+                            </Button>
+                        </ModalFooter>
+                    </ModalContent>
+                </Modal>
                 <Modal
                     isOpen={show2FAModal}
                     onClose={() => {
@@ -315,7 +498,7 @@ const Login = () => {
                     size="md"
                 >
                     <ModalBackdrop className="bg-[#222]" />
-                    <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalContent className="bg-[--modal-bg-color] border-0">
                         <ModalHeader>
                             <Heading size="md" className="text-[--color-text]">
                                 {t('bind_the_identity_verification_app_tip1')}
@@ -341,7 +524,7 @@ const Login = () => {
                         </ModalBody>
                         <ModalFooter>
                             <Button
-                                className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
+                                className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
                                 onPress={() => {
                                     handleLogin()
                                 }}
@@ -358,7 +541,7 @@ const Login = () => {
                         </ModalFooter>
                     </ModalContent>
                 </Modal>
-            </View>
+            </VStack>
         </KeyboardAwareScrollView>
     )
 }

@@ -13,7 +13,7 @@ export const ToastProvider = ({ children }) => {
         offset: -20,
         duration: 2000,
     })
-
+    console.log('[ toastState ] >', toastState)
     // ✅ 添加队列管理
     const queueRef = useRef([])
     const isShowingRef = useRef(false)
@@ -39,6 +39,8 @@ export const ToastProvider = ({ children }) => {
     // ✅ 改进的 show 方法 - 支持队列
     const show = useCallback(
         (options) => {
+            console.log('收到的 options:', options) // 调试
+            console.log('offset 参数:', options?.offset) // 调试
             const toastConfig = {
                 message: '',
                 type: 'info',

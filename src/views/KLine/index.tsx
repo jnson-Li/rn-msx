@@ -35,7 +35,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
     const { theme, period } = useSelector((state) => state.user)
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
-    const [goodsRWA, setGoodsRWA] = useState({})
+    const [goodsRWA, setGoodsRWA] = useState<any>({})
     const kLineRef = useRef<KLineChartRef>(null)
     const lastId = useRef<number>(undefined)
     const isLoadingHistory = useRef(false)
