@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { HStack } from '@/components/ui'
 import { Animated, View, Text } from 'react-native'
 import WarningLogin from '@/assets/icon/WarningLogin'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const MarqueeText = ({
     text = '未绑定钱包地址的邮箱会生成一个新的托管钱包',
@@ -107,6 +108,8 @@ const MarqueeText = ({
                             fontSize: 14,
                             fontWeight: '500',
                             flexShrink: 0,
+                            fontFamily: 'androidFont',
+                            includeFontPadding: false,
                         }}
                         onLayout={handleTextLayout}
                     >
@@ -120,6 +123,8 @@ const MarqueeText = ({
                             fontWeight: '500',
                             marginLeft: spacing,
                             flexShrink: 0,
+                            fontFamily: 'androidFont',
+                            includeFontPadding: false,
                         }}
                     >
                         {text}

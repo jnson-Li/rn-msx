@@ -26,7 +26,7 @@ import Icon from '@/components/Icon'
 import MarqueeText from './components/MarqueeText'
 import InfoLogin from '../../assets/icon/InfoLogin'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
-const codeRegex = /^\d{6}$/
+import AlignAndroidText from '@/components/AlignAndroidText'
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
@@ -377,7 +377,8 @@ const Login = () => {
                                     {codeLoading ? (
                                         <ButtonSpinner color={'#d9d9d9'} />
                                     ) : (
-                                        <ButtonText
+                                        <AlignAndroidText
+                                            fontWeight="medium"
                                             className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                         >
                                             {countdown > 0
@@ -385,7 +386,7 @@ const Login = () => {
                                                 : !firstMAC
                                                   ? t('bind_email_send_code')
                                                   : t('bind_email_resend_code')}
-                                        </ButtonText>
+                                        </AlignAndroidText>
                                     )}
                                 </Button>
                                 <TouchableOpacity

@@ -13,9 +13,11 @@ import {
 import { useFonts } from 'expo-font'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
-import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import logoImg from '../../../assets/launch-spash.png'
+import { useSelector, useDispatch } from 'react-redux'
+
+import launchDark from '../../../assets/launchDark.png'
+import launchLight from '../../../assets/launchLight.png'
 SplashScreen.preventAutoHideAsync().catch(() => {
     /* reloading the app might trigger some race conditions, ignore them */
 })
@@ -83,6 +85,7 @@ function AnimatedSplashScreen({ children }) {
     const animation = useMemo(() => new Animated.Value(1), [])
     const [isAppReady, setAppReady] = useState(false)
     const [isSplashAnimationComplete, setAnimationComplete] = useState(false)
+    const { theme } = useSelector((state) => state.user)
 
     useEffect(() => {
         if (isAppReady) {
@@ -131,7 +134,7 @@ function AnimatedSplashScreen({ children }) {
                                 },
                             ],
                         }}
-                        source={logoImg}
+                        source={theme === 'dark' ? launchDark : launchLight}
                         onLoadEnd={onImageLoaded}
                         fadeDuration={0}
                     />
