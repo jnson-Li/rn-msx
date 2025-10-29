@@ -189,13 +189,13 @@ const PositionListItem = React.memo(
 
                 <View className="flex-row items-center justify-between py-1">
                     <AnimatedTextInput
-                        style={[pnlAnimatedStyle, { padding: 0 }]}
+                        style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
                         animatedProps={pnlAnimatedProps}
                         editable={false}
                         defaultValue={formatPnl(parseFloat(item.pnl || 0))}
                     ></AnimatedTextInput>
                     <AnimatedTextInput
-                        style={[rateAnimatedStyle, { padding: 0 }]}
+                        style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
                         animatedProps={rateAnimatedProps}
                         editable={false}
                         defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
@@ -252,7 +252,7 @@ const PositionListItem = React.memo(
                     <AnimatedTextInput
                         className="text-[--color-text] text-[14px] font-bold"
                         editable={false}
-                        style={{ padding: 0 }}
+                        style={{ padding: 0, width: 120, textAlign: 'right' }}
                         animatedProps={markPriceAnimatedProps}
                         defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
                     ></AnimatedTextInput>

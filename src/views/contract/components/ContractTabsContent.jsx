@@ -133,7 +133,13 @@ export default function ContractTabsContent({
         return () => clearInterval(interval);
     }, [currentTab]);
 
-
+    useEffect(() => {
+        if (isFocused) {
+            // 进来时获取下数据获取数据 不用刷新我的持仓  因为默认当前就处于我的持仓
+            // myPositionList() 
+            currentPositionList()
+        }
+    }, [isFocused])
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
         const position = currentMyPositionRef.current
