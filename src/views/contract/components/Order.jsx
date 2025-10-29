@@ -256,10 +256,11 @@ const Order = ({
 
 
     useEffect(() => {
+        // 限价单进来时设置一次最新价 symbol变化时也要设置
         if (orderType === 'limit') {
             limitFirstTime.current = true
         }
-    }, [orderType])
+    }, [orderType, symbol])
     useEffect(() => {
         if (!isFocused) return
 

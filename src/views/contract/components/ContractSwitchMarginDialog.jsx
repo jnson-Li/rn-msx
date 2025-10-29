@@ -88,7 +88,10 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     }}
                 />
                 <View className="flex-row items-center gap-[4px] mb-3">
-                    <Text className="text-[14px] font-[600] text-[--color-text]">AAPLE.DUSD</Text>
+                    <Text className="text-[14px] font-[600] text-[--color-text]">{
+                        currentContract?.type === 1
+                            ? currentContract?.symbol + '.M-USD'
+                            : currentContract?.symbol}</Text>
                     <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
                         <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
                             {t('trade_pricelist_subtab_perpetual')}

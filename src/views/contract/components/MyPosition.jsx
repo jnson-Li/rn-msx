@@ -64,6 +64,8 @@ const PositionListItem = React.memo(
                 const usedMargin = parseFloat(item.posMargin)
                 const isLong = item.longFlag === 1
 
+                // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
+
                 // 计算价格差
                 const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
                 // 计算未实现盈亏
@@ -80,7 +82,7 @@ const PositionListItem = React.memo(
             })
 
             return () => unsubscribe()
-        }, [item.symbol])
+        }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
         // 获取颜色
         const getColor = (value) => {
