@@ -64,6 +64,8 @@ const PositionListItem = React.memo(
                 const usedMargin = parseFloat(item.posMargin)
                 const isLong = item.longFlag === 1
 
+                // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
+
                 // 计算价格差
                 const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
                 // 计算未实现盈亏
@@ -80,7 +82,7 @@ const PositionListItem = React.memo(
             })
 
             return () => unsubscribe()
-        }, [item.symbol])
+        }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
         // 获取颜色
         const getColor = (value) => {
@@ -187,13 +189,13 @@ const PositionListItem = React.memo(
 
                 <View className="flex-row items-center justify-between py-1">
                     <AnimatedTextInput
-                        style={[pnlAnimatedStyle, { padding: 0 }]}
+                        style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
                         animatedProps={pnlAnimatedProps}
                         editable={false}
                         defaultValue={formatPnl(parseFloat(item.pnl || 0))}
                     ></AnimatedTextInput>
                     <AnimatedTextInput
-                        style={[rateAnimatedStyle, { padding: 0 }]}
+                        style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
                         animatedProps={rateAnimatedProps}
                         editable={false}
                         defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
@@ -250,7 +252,7 @@ const PositionListItem = React.memo(
                     <AnimatedTextInput
                         className="text-[--color-text] text-[14px] font-bold"
                         editable={false}
-                        style={{ padding: 0 }}
+                        style={{ padding: 0, width: 120, textAlign: 'right' }}
                         animatedProps={markPriceAnimatedProps}
                         defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
                     ></AnimatedTextInput>
