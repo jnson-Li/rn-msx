@@ -4,12 +4,14 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setTheme } from '@/store/slices/userslices'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import PagerView from 'react-native-pager-view'
-import { setFirstLaunch } from '@/store/slices/userslices'
+import { setShowGuidePage } from '@/store/slices/userslices'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { useTranslation } from 'react-i18next'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import PointAdvertising from './components/PointAdvertising'
 
-export default function Guide() {
-    const { theme } = useSelector((state) => state.user)
+export default function Guide({ navigation }) {
+    const { showGuidePage } = useSelector((state) => state.user)
     const [currentPage, setCurrentPage] = useState(0)
     const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
@@ -31,7 +33,8 @@ export default function Guide() {
     // }, [])
 
     const handleSkip = () => {
-        dispatch(setFirstLaunch(false))
+        navigation.navigate('Login')
+        dispatch(setShowGuidePage(true))
         // setPrevPage(1)
     }
 
@@ -48,6 +51,10 @@ export default function Guide() {
         pagerRef.current?.setPage(index)
     }
 
+    if (showGuidePage) {
+        return <PointAdvertising navigation={navigation} />
+    }
+
     if (prevViewPage == 0) {
         return (
             <View className="flex-1 bg-[--bg-color]">
@@ -61,8 +68,8 @@ export default function Guide() {
                     <View key="1" className="flex-1 px-5">
                         <View className="items-center" style={{ paddingVertical: 60 }}>
                             <Image
-                                source={require('@/assets/images/guide/guide_1.png')}
-                                className="w-90 h-90"
+                                source={require('@/assets/images/guide/guide_one.png')}
+                                style={{ height: 300 }}
                                 resizeMode="contain"
                             />
                         </View>
@@ -83,7 +90,7 @@ export default function Guide() {
                         <View className="items-center" style={{ paddingVertical: 60 }}>
                             <Image
                                 source={require('@/assets/images/guide/guide_2.png')}
-                                className="w-90 h-90"
+                                style={{ height: 300 }}
                                 resizeMode="contain"
                             />
                         </View>
@@ -104,7 +111,7 @@ export default function Guide() {
                         <View className="items-center" style={{ paddingVertical: 60 }}>
                             <Image
                                 source={require('@/assets/images/guide/guide_3.png')}
-                                className="w-90 h-90"
+                                style={{ height: 300 }}
                                 resizeMode="contain"
                             />
                         </View>
@@ -124,7 +131,7 @@ export default function Guide() {
                         <View className="items-center" style={{ paddingVertical: 60 }}>
                             <Image
                                 source={require('@/assets/images/guide/guide_4.png')}
-                                className="w-90 h-90"
+                                style={{ height: 300 }}
                                 resizeMode="contain"
                             />
                         </View>
@@ -206,75 +213,12 @@ export default function Guide() {
                             className="border border-[--color-text-weak] rounded-[6px]"
                             style={{ paddingHorizontal: 8, paddingVertical: 4 }}
                         >
-                            <Text className="text-[--color-text-weak] text-[14px] font-[400]">
+                            <AlignAndroidText className="text-[--color-text-weak] text-[14px]">
                                 {t('skip')}
-                            </Text>
+                            </AlignAndroidText>
                         </TouchableOpacity>
                     </View>
                 )}
-            </View>
-        )
-    }
-    if (prevViewPage == 1) {
-        return (
-            <View className="flex-1">
-                <View className="flex-1 px-5">
-                    <View className="items-center" style={{ paddingVertical: 90 }}>
-                        <Image
-                            source={require('@/assets/images/guide/guide_4.png')}
-                            className="w-60 h-60"
-                            resizeMode="contain"
-                        />
-                    </View>
-                    <View>
-                        <Text className="text-[#fff] text-[24px] font-[600] leading-[17px]">
-                            丰富的交易品类
-                        </Text>
-                        <Text className="text-[--color-text-weak] text-[14px] font-[400] leading-[20px] mt-[16px]">
-                            超过200种主流美股现货资产
-                        </Text>
-                        <Text className="text-[--color-text-weak] text-[14px] font-[400] leading-[20px]">
-                            热门美股代币永续合约产品
-                        </Text>
-                    </View>
-                    <View className="items-center" style={{ paddingTop: 70 }}>
-                        <Button
-                            title="下一步"
-                            type="black"
-                            isRounded
-                            fontColor="#fff"
-                            onPress={() => {
-                                setPrevPage(2)
-                            }}
-                        ></Button>
-                    </View>
-                </View>
-            </View>
-        )
-    }
-    if (prevViewPage == 2) {
-        return (
-            <View className="flex-1">
-                <View className="flex-1 px-5">
-                    <View className="items-center" style={{ paddingVertical: 90 }}>
-                        <Image
-                            source={require('@/assets/images/guide/guide_2.png')}
-                            className="w-60 h-60"
-                            resizeMode="contain"
-                        />
-                    </View>
-                    <View style={{ paddingBottom: 88 }}>
-                        <Text className="text-[#fff] text-[24px] font-[600] leading-[17px]">
-                            456545698
-                        </Text>
-                        <Text className="text-[--color-text-weak] text-[14px] font-[400] leading-[20px] mt-[16px]">
-                            超过200种主流美股现货资产
-                        </Text>
-                        <Text className="text-[--color-text-weak] text-[14px] font-[400] leading-[20px]">
-                            热门美股代币永续合约产品
-                        </Text>
-                    </View>
-                </View>
             </View>
         )
     }

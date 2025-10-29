@@ -240,11 +240,11 @@ export default function Toast({
                 ]}
             >
                 {isLogin ? (
-                    <Text
+                    <AlignAndroidText
                         className={`${type === 'success' ? 'text-[--color-text-success]' : 'text-[--color-text-error]'}`}
                     >
                         {message}
-                    </Text>
+                    </AlignAndroidText>
                 ) : (
                     <>
                         <View>

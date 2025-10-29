@@ -15,18 +15,25 @@ import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { View, Text, TouchableOpacity, StyleSheet, Keyboard } from 'react-native'
+import { View, Text, TouchableOpacity, Image, Keyboard } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { setUserInfo, setIsLoggedIn } from '@/store/slices/userslices'
+import {
+    setUserInfo,
+    setIsLoggedIn,
+    setFirstLogin,
+    setValidatorApp,
+} from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
 import MarqueeText from './components/MarqueeText'
 import InfoLogin from '../../assets/icon/InfoLogin'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import * as Linking from 'expo-linking'
+
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
@@ -41,7 +48,7 @@ const Login = () => {
     const [emailError, setEmailError] = useState(false)
     const [MACCodeError, setMACCodeError] = useState(false)
     const [MACCodeModal, setMACCodeModal] = useState(false)
-    const { theme, isFirstOpenApp } = useSelector((state) => state.user)
+    const { theme, isFirstLogin } = useSelector((state) => state.user)
     const [email, setEmail] = useState('')
     const toast = useToast()
     const { t, i18n } = useTranslation()
@@ -162,6 +169,23 @@ const Login = () => {
         }
     }
 
+    const handleNavigate = async (to) => {
+        try {
+            switch (to) {
+                case '1':
+                    await Linking.openURL(`https://msx.com/term-service`)
+                    break
+                case '2':
+                    await Linking.openURL(`https://msx.com/privacy-protection`)
+                    break
+                default:
+                    break
+            }
+        } catch (error) {
+            console.error('隐私条款跳转失败:', error)
+        }
+    }
+
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -231,6 +255,7 @@ const Login = () => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
+            dispatch(setFirstLogin(false))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
             crashlytics().setAttributes(res.data)
@@ -239,24 +264,25 @@ const Login = () => {
             console.error('保存token失败:', e)
         }
     }
+
     return (
         <KeyboardAwareScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{ flexGrow: 1 }}
-            enableOnAndroid={true}
+            enableOnAndroid={false}
             extraHeight={100}
             keyboardShouldPersistTaps="handled"
             enableAutomaticScroll={true}
         >
             <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
-                <HStack className="justify-end w-full">
+                {/* <HStack className="justify-end w-full">
                     <Text className="text-[--color-text] text-[16px] font-medium">
                         {t('commonall_modal_btn_log_in')}
                     </Text>
-                </HStack>
+                </HStack> */}
                 <MarqueeText text={t('login_top_tip')} />
                 <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
-                    {isFirstOpenApp ? t('login_welcome_back') : t('login_welcome_MSX')}
+                    {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
                 </Text>
                 <VStack className="w-full ">
                     <Input
@@ -266,8 +292,6 @@ const Login = () => {
                         isDisabled={false}
                         isInvalid={false}
                         isReadOnly={false}
-                        // onFocus={() => }
-                        // onBlur={() => setIsFocus(false)}
                         onBlur={() => {
                             setIsFocus(false)
                             setTimeout(() => setShowSuggestions(false), 200)
@@ -432,18 +456,22 @@ const Login = () => {
                     <Text className="text-[--color-text-weak] text-[12px]">
                         {t('login_foot_tip1')}{' '}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip2')}{' '}
-                    </Text>
+                    <TouchableOpacity onPress={() => handleNavigate('1')}>
+                        <Text className="text-[--color-text] text-[12px]">
+                            {' '}
+                            {t('login_foot_tip2')}{' '}
+                        </Text>
+                    </TouchableOpacity>
                     <Text className="text-[--color-text-weak] text-[12px]">
                         {' '}
                         {t('login_foot_tip3')}{' '}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip4')}{' '}
-                    </Text>
+                    <TouchableOpacity onPress={() => handleNavigate('2')}>
+                        <Text className="text-[--color-text] text-[12px]">
+                            {' '}
+                            {t('login_foot_tip4')}{' '}
+                        </Text>
+                    </TouchableOpacity>
                 </HStack>
                 <Modal
                     isOpen={MACCodeModal}

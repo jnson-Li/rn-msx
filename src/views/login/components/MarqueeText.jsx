@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { HStack } from '@/components/ui'
-import { Animated, View, Text } from 'react-native'
+import { Animated, View, Text, Platform } from 'react-native'
 import WarningLogin from '@/assets/icon/WarningLogin'
 import AlignAndroidText from '@/components/AlignAndroidText'
 
@@ -108,7 +108,7 @@ const MarqueeText = ({
                             fontSize: 14,
                             fontWeight: '500',
                             flexShrink: 0,
-                            fontFamily: 'androidFont',
+                            fontFamily: Platform.OS == 'android' ? 'androidFont' : '',
                             includeFontPadding: false,
                         }}
                         onLayout={handleTextLayout}
@@ -123,7 +123,7 @@ const MarqueeText = ({
                             fontWeight: '500',
                             marginLeft: spacing,
                             flexShrink: 0,
-                            fontFamily: 'androidFont',
+                            fontFamily: Platform.OS == 'android' ? 'androidFont' : '',
                             includeFontPadding: false,
                         }}
                     >
