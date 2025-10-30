@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useRef, useState, useCallback, useImperativeHandle } from 'react'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
@@ -7,15 +7,37 @@ import { Pressable, Text, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
+import { pubSub } from '@/views/contract/utils/pubsub'
 const ContractMoneyRateDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [unrealizedPnl, setUnrealizedPnl] = useState(0)
-    useEffect(() => {
-        setUnrealizedPnl(contractPublicInfo.pnlTotal)
-    }, [contractPublicInfo.pnlTotal])
+    const [fundingRate, setFundingRate] = useState(0)
+    const unsubscribeRef = useRef(null)
+    const bottomSheetRef = useRef(null)
+
+    const handleBottomChanges = useCallback((visable) => {
+        if (visable) {
+            // 打开
+            unsubscribeRef.current = pubSub.subscribe('balanceData', (data) => {
+                setUnrealizedPnl(data?.unrealizedPnL)
+            })
+        } else {
+            // 关闭
+            if (unsubscribeRef.current) {
+                unsubscribeRef.current()
+                console.log("打印", unsubscribeRef.current);
+                unsubscribeRef.current = null
+            }
+        }
+    })
+    useImperativeHandle(ref, () => ({
+        open: (fundingRate) => {
+            setFundingRate(fundingRate)
+            bottomSheetRef.current?.open()
+        },
+    }))
     return (
-        <BottomCard ref={ref} snapPoints={['48%']}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
             <View className="flex-col gap-[12px] px-3 mb-[12px]">
                 <SettingRow
                     leftContent={{
@@ -25,7 +47,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     }}
                     rightContent={{
                         icon: (
-                            <Pressable onPress={() => ref.current?.close()}>
+                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
                                 <Icon size={22} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
@@ -43,8 +65,8 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     <SettingRow
                         leftContent={{ value: t('stonks_funding_rate'), color: 'grey' }}
                         rightContent={{
-                            value: contractPublicInfo?.fundingRate
-                                ? contractPublicInfo?.fundingRate + '%'
+                            value: fundingRate
+                                ? fundingRate + '%'
                                 : '--%',
                             weight: 'bold',
                         }}
@@ -56,7 +78,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                                 ? truncateDecimals(unrealizedPnl, 2) + ' USD' //contractPublicInfo?.pnlTotal + ' USD'
                                 : '--',
                             weight: 'bold',
-                            color: 'green',
+                            color: unrealizedPnl > 0 ? 'green' : unrealizedPnl < 0 ? 'red' : 'grey',
                         }}
                     />
                     <Text className="text-[--color-text] text-[14px] font-[400]">
@@ -71,7 +93,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     isRounded
                     fontColor={'--bg-color'}
                     onPress={() => {
-                        ref.current?.close()
+                        bottomSheetRef.current?.close()
                     }}
                 ></Button>
             </View>
