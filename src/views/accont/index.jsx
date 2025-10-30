@@ -140,12 +140,12 @@ export default function AccountPage() {
                     <HStack className="flex-row justify-between mb-2">
                         <View className="flex-1">
                             <Text className="text-[--color-text-subtle] text-[14px]">
-                                {t('stonks_platform_trading_volume24')}
+                                {'$' + t('stonks_platform_trading_volume24')}
                             </Text>
                         </View>
                         <View className="flex-1">
                             <Text className="text-[--color-text-subtle] text-[14px]">
-                                {t('stonks_platform_fees24')}
+                                {'$' + t('stonks_platform_fees24')}
                             </Text>
                         </View>
                     </HStack>
