@@ -34,17 +34,19 @@ import SuccessIcon from '../../../assets/icon/SuccessIcon'
 import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { obfuscateEmail } from '@/utils/utils'
+import { setUserInfo } from '@/store/slices/userslices'
+import AlignAndroidText from '@/components/AlignAndroidText'
+
 const codeRegex = /^\d{6}$/
 
 const Bind2FA = () => {
-    // const { qr_code, secret } = route.params
-    // console.log('[ route.params ] >', route.params)
     const { t, i18n } = useTranslation()
     const { theme, userInfo } = useSelector((state) => state.user)
     const [BindLoading, setBindLoading] = useState(false)
     const [secret, setSecret] = useState()
     const navigation = useNavigation()
     const { copyToClipboard } = useCopyText()
+    const dispatch = useDispatch()
 
     const [step, setStep] = useState(1)
     const [show2FAModal, setShow2FAModal] = useState(false)
@@ -56,6 +58,7 @@ const Bind2FA = () => {
     const [newCountdown, setNewCountdown] = useState(0)
     const [emailCode, setEmailCode] = useState('')
     const [code2FA, setCode2FA] = useState('')
+    const [firstMAC, setFirstMAC] = useState(false)
 
     const newTimerRef = useRef(null)
     const toast = useToast()
@@ -99,6 +102,7 @@ const Bind2FA = () => {
             if (response.extra.code == 0) {
                 startNewCountdown()
                 setEmailCodeModal(true)
+                setFirstMAC(true)
             } else {
                 toast.show({
                     message: '发送验证码失败,请稍后重试',
@@ -136,6 +140,7 @@ const Bind2FA = () => {
         try {
             const response = await setup2FA({
                 email_code: emailCode,
+                type: userInfo?.two_fa_enabled ? 'rebind' : '',
             })
             console.log('[ response.data ] >', response.data)
             if (response.extra.code == 0 && response.data) {
@@ -160,6 +165,17 @@ const Bind2FA = () => {
         }
     }
 
+    const fetchUserInfo = async () => {
+        try {
+            const response = await getUserProfile()
+            if (response.code === 0 && response.data) {
+                dispatch(setUserInfo(res.data))
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error)
+        }
+    }
+
     const verification2FA = async () => {
         setShow2FAModal(true)
 
@@ -177,11 +193,13 @@ const Bind2FA = () => {
         try {
             const response = await enable2FA({
                 '2fa_code': code2FA,
+                type: userInfo?.two_fa_enabled ? 'rebind' : '',
             })
             console.log('[ 2fa码返回 ] >', response)
             if (response.extra.code == 0) {
                 setStep(3)
                 setShow2FAModal(false)
+                fetchUserInfo()
             } else if (response.extra.code == 400) {
                 setCodeError2FA(true)
             }
@@ -198,17 +216,6 @@ const Bind2FA = () => {
             setBindLoading(false)
         }
     }
-
-    // const fetchUserInfo = async () => {
-    //     try {
-    //         const response = await getUserProfile()
-    //         if (response.code === 0 && response.data) {
-    //             setUserInfo(response.data)
-    //         }
-    //     } catch (error) {
-    //         console.error('获取用户信息失败:', error)
-    //     }
-    // }
 
     return (
         <View className="flex-1 p-4 ">
@@ -362,31 +369,29 @@ const Bind2FA = () => {
                             ) : (
                                 <View></View>
                             )}
-                            {newCountdown > 0 ? (
-                                <HStack className="items-center">
-                                    <Text
-                                        className={` text-[--color-text-weak] text-right text-[12px]`}
+
+                            <Button
+                                className={` rounded-full p-0 items-center justify-center`}
+                                onPress={() => {
+                                    handleSendEmailCode()
+                                }}
+                                disabled={newCountdown > 0}
+                            >
+                                {codeLoading ? (
+                                    <ButtonSpinner color={'#d9d9d9'} />
+                                ) : (
+                                    <AlignAndroidText
+                                        fontWeight="medium"
+                                        className={`${newCountdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
                                     >
-                                        {t('bind_email_resend_code')}(
-                                    </Text>
-                                    <Text className="w-6 text-[--color-text-weak] text-center text-[12px]">
-                                        {newCountdown}
-                                    </Text>
-                                    <Text className="text-[--color-text-weak] text-center text-[12px]">
-                                        S)
-                                    </Text>
-                                </HStack>
-                            ) : (
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        handleBindEmail()
-                                    }}
-                                >
-                                    <Text className={`text-[--color-text] text-right text-[12px]`}>
-                                        {t('bind_email_resend_code')}
-                                    </Text>
-                                </TouchableOpacity>
-                            )}
+                                        {newCountdown > 0
+                                            ? `${t('login_code_time') + newCountdown}S`
+                                            : !firstMAC
+                                              ? t('bind_email_send_code')
+                                              : t('bind_email_resend_code')}
+                                    </AlignAndroidText>
+                                )}
+                            </Button>
                         </HStack>
                     </ModalBody>
                     <ModalFooter className="items-center justify-end gap-6 ">
@@ -396,9 +401,9 @@ const Bind2FA = () => {
                                 setEmailCodeModal(false)
                             }}
                         >
-                            <ButtonText className="text-[--color-text] text-[14px]">
+                            <AlignAndroidText className="text-[--color-text] text-[14px]">
                                 {t('colisting_general_btn_cancel')}
-                            </ButtonText>
+                            </AlignAndroidText>
                         </Button>
                         <Button
                             className=" h-10  rounded-full min-w-20 px-2 bg-[--color-text] items-center justify-center"
@@ -410,9 +415,9 @@ const Bind2FA = () => {
                             {BindLoading ? (
                                 <ButtonSpinner color={'#d9d9d9'} />
                             ) : (
-                                <ButtonText className="text-[--color-text-high] text-[14px]">
+                                <AlignAndroidText className="text-[--color-text-high] text-[14px]">
                                     {t('ok_component_okline_common_confirm')}
-                                </ButtonText>
+                                </AlignAndroidText>
                             )}
                         </Button>
                     </ModalFooter>

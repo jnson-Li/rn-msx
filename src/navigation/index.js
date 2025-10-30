@@ -13,13 +13,15 @@ import { authRouteList } from './model/auth'
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
     const { t, i18n } = useTranslation()
-    const { theme, isLoggedIn, isFirstLaunch = true } = useSelector((state) => state.user)
+    const { theme, isLoggedIn, showAdvertisingPage, showGuidePage } = useSelector(
+        (state) => state.user,
+    )
 
     const isDark = theme === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
     const baseTheme = isDark ? DarkTheme : DefaultTheme
 
-    // const routers = isLoggedIn ? publicRoutes : authRouteList
+    const routers = isLoggedIn ? publicRoutes : authRouteList
     const themeLay = useMemo(() => {
         return {
             ...baseTheme,
@@ -31,12 +33,12 @@ export default function RootRouter() {
         }
     }, [isDark])
 
-    const routers = useMemo(() => {
-        if (isFirstLaunch) {
-            return GuideRoutes
-        }
-        return isLoggedIn ? publicRoutes : authRouteList
-    }, [isFirstLaunch, isLoggedIn])
+    // const routers = useMemo(() => {
+    //     if (showAdvertisingPage || showGuidePage) {
+    //         return GuideRoutes
+    //     }
+    //     return isLoggedIn ? publicRoutes : authRouteList
+    // }, [isFirstLaunch, isLoggedIn])
 
     return (
         <View className="flex-1">
@@ -45,7 +47,7 @@ export default function RootRouter() {
                     screenOptions={{
                         headerShown: false,
                     }}
-                // initialRouteName='Other'
+                    // initialRouteName='Other'
                 >
                     {routers.map((router) => {
                         return (
@@ -69,7 +71,7 @@ export default function RootRouter() {
                                 }}
                                 key={router.routeName}
                                 name={router.routeName}
-                            // component={withNavigationThrottle(router.component)}
+                                // component={withNavigationThrottle(router.component)}
                             >
                                 {(props) => {
                                     return router.useLayout ? (

@@ -13,6 +13,7 @@ const userSlice = createSlice({
             title: 'English',
         },
         isFirstLaunch: true,
+        isFirstLogin: true,
         followTheSystem: 'auto',
         biometricIdentification: false,
         validatorApp: false,
@@ -20,7 +21,8 @@ const userSlice = createSlice({
         isFirstOpenApp: false,
         period: '15m',
         contractHeaderActiveTab: 0,
-        showBalance: true,
+        showBalance: false,
+        showGuidePage: false,
     },
     reducers: {
         setToken: (state, action) => {
@@ -73,6 +75,13 @@ const userSlice = createSlice({
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
         },
+        setFirstLogin: (state, action) => {
+            state.isFirstLogin = action.payload
+        },
+
+        setShowGuidePage: (state, action) => {
+            state.showGuidePage = action.payload
+        },
     },
 })
 
@@ -93,5 +102,7 @@ export const {
     setContractHeaderActiveTab,
     setShowBalance,
     setFirstLaunch,
+    setFirstLogin,
+    setShowGuidePage,
 } = userSlice.actions
 export default userSlice.reducer
