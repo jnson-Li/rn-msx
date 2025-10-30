@@ -370,7 +370,7 @@ const ContractHeader = ({
                     </View>
 
                     <TouchableOpacity
-                        onPress={() => moneyRateRef?.current?.open()}
+                        onPress={() => moneyRateRef?.current?.open(moneyRate?.fundingRate || 0)}
                         className="flex-col items-end flex-1 flex-nowrap"
                     >
                         <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">

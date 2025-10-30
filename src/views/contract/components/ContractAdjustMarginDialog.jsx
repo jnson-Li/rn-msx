@@ -27,17 +27,18 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         { label: t('swaptrade_token_detail_list_textarea_reduce'), key: 'reduceMargin' },
     ]
     const [changeSelected, setChangeSelected] = useState(adjustOpctions[0])
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const [maxAdjustableMargin, setMaxAdjustableMargin] = useState(0)
     const stonkList = useSelector((state) => state.contract.stonkList)
     const [contractDetail, setContractDetail] = useState({})
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
+    const unsubscribeRef = useRef(null)
     const toast = useToast()
     // 计算最大可调整保证金金额
-    const getMaxAdjustableMargin = () => {
+    const getMaxAdjustableMargin = useCallback(() => {
         if (changeSelected.key === 'addMargin') {
             // 增加保证金，最大可增加金额为用户余额（不再减去当前保证金）
-            return Number(contractPublicInfo.balance)
+            return Number(maxAdjustableMargin)
         } else {
             // 减少保证金
             // 检查 posMargin 是否等于 useMargin
@@ -51,7 +52,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 )
             }
         }
-    }
+    }, [maxAdjustableMargin])
 
     const handleAllBtn = () => {
         if (changeSelected.key === 'addMargin') {
@@ -84,6 +85,8 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
      * - 减少保证金: currentPosition.posMargin - 用户输入的值
      */
     const calculateLiquidationPrice = (adjustedAmount) => {
+        console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount);
+
         if (!currentPosition || !contractDetail || adjustedAmount === '') {
             return currentPosition.liqPrice || '--'
         }
@@ -152,8 +155,16 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 }
             })
             setChangeSelected(adjustOpctions[0])
+
+            unsubscribeRef.current = pubSub.subscribe('balanceData', (data) => {
+                setMaxAdjustableMargin(data?.availableBalance)
+            })
         } else {
             setMarginNumber('') //清空
+            if (unsubscribeRef.current) {
+                unsubscribeRef.current()
+                unsubscribeRef.current = null
+            }
         }
     }
 
