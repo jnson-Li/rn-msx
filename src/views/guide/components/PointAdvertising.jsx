@@ -62,6 +62,7 @@ const PointAdvertising = ({ navigation }) => {
                     position: 'absolute',
                     bottom: 80,
                     paddingHorizontal: 40,
+                    left: 14,
                 }}
             >
                 <Text
