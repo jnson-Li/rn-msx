@@ -2,9 +2,10 @@ import axios from 'axios'
 
 import { PendingQueen } from './pending-queen'
 // import { handleResponseError } from '@/utils/handle-response-error'
-import perf from '@react-native-firebase/perf'
+// import perf from '@react-native-firebase/perf'
+import { emitter } from '@/utils/bus'
+
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useTranslation } from 'react-i18next'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 let service = axios.create({
     baseURL: apiUrl,
@@ -15,13 +16,16 @@ let service = axios.create({
 service.interceptors.request.use(
     async (config) => {
         try {
-            const language = await AsyncStorage.getItem('language') || { id: 'en', title: 'English' }
+            const language = (await AsyncStorage.getItem('language')) || {
+                id: 'en',
+                title: 'English',
+            }
             // console.log('[ language ] >>>>>>>>>>>>>>> 语言', language);
 
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
-            // console.log('[ 有token么 ] >', token)
+            console.log('[ 有token么 ] >', token)
 
             if (language !== null) {
                 config.headers['my-stonks-lang'] = language.id
@@ -60,7 +64,7 @@ service.interceptors.response.use(
             //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
             //     [响应url] - ${response.config.url} \n
             //     [response.config.data] - ${response.config.data}\n
-            //     [响应数据] - ${JSON.stringify(response.data)}\n
+            //     [响应数据] - ${JSON.stringify(response.data.code)}\n
             //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
             //     `)
             // httpMetric.setHttpResponseCode(response.status)
@@ -79,6 +83,8 @@ service.interceptors.response.use(
                             raw: data,
                         },
                     }
+                } else if (code === 401) {
+                    emitter.emit('logOut')
                 } else {
                     return {
                         data: responseData,
@@ -100,7 +106,7 @@ service.interceptors.response.use(
         try {
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
-                return new Promise(() => { })
+                return new Promise(() => {})
             }
 
             return Promise.reject(error)

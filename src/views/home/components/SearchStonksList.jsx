@@ -23,6 +23,7 @@ const ITEM_HEIGHT = 80
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 import { queryUsStocksList } from '@/api/us-trade'
 import { debounce } from 'lodash-es'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
@@ -138,17 +139,7 @@ const SearchStonksList = ({ navigation, close }) => {
                         }}
                     >
                         <View className="flex-row items-center w-1/2 gap-3">
-                            <Image
-                                source={item.icon}
-                                style={{
-                                    width: 32,
-                                    height: 32,
-                                    borderRadius: 16,
-                                }}
-                                contentFit="contain"
-                                transition={1000}
-                                cachePolicy={'none'}
-                            />
+                            <Blurred3DBadge src={item.icon} symbol={item.symbol} />
                             <View className="flex-col gap-2 ">
                                 <Text className="text-[14px] font-medium  text-[--color-text]">
                                     {(i18n.language == 'zh' ? item.name_zh : item.name) + ' - MSX'}

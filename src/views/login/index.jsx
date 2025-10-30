@@ -220,7 +220,7 @@ const Login = () => {
                 email: email,
                 email_code: code,
                 '2fa_code': code2FA,
-                evice_id: getDeviceId(),
+                device_id: getDeviceId(),
             })
             console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0 && response.data.token) {
