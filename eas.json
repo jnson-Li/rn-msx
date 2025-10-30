@@ -21,7 +21,7 @@
             },
             "channel": "development"
         },
-        "preview": {
+        "preview-dev": {
             "extends": "production",
             "distribution": "internal",
             "android": {
@@ -30,6 +30,18 @@
             "env": {
                 "API_URL": "https://test.test9527.xyz",
                 "EXPO_PUBLIC_APP_VARIANT": "preview"
+            },
+            "channel": "preview"
+        },
+        "preview-pro": {
+            "extends": "production",
+            "distribution": "internal",
+            "android": {
+                "buildType": "apk"
+            },
+            "env": {
+                "API_URL": "https://mystonks.org",
+                "EXPO_PUBLIC_APP_VARIANT": "production"
             },
             "channel": "preview"
         },

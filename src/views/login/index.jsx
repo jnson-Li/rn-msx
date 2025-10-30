@@ -15,7 +15,7 @@ import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { View, Text, TouchableOpacity, Image, Keyboard } from 'react-native'
+import { View, Text, TouchableOpacity, Image, Keyboard, Platform } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -33,7 +33,9 @@ import InfoLogin from '../../assets/icon/InfoLogin'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import * as Linking from 'expo-linking'
-
+import 'react-native-get-random-values'
+import { v4 } from 'uuid'
+import * as Device from 'expo-device'
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
@@ -186,6 +188,14 @@ const Login = () => {
         }
     }
 
+    const getDeviceId = () => {
+        if (Platform.OS === 'android') {
+            return `${Device.osName}_${Device.deviceName}_${v4()}`
+        } else {
+            return `${Device.osName}_${Device.modelName}_${v4()}`
+        }
+    }
+
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -201,6 +211,7 @@ const Login = () => {
             setCodeError2FA(true)
             return
         }
+
         Keyboard.dismiss()
         try {
             crashlytics().log('User signed in.')
@@ -209,6 +220,7 @@ const Login = () => {
                 email: email,
                 email_code: code,
                 '2fa_code': code2FA,
+                evice_id: getDeviceId(),
             })
             console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0 && response.data.token) {

@@ -103,7 +103,7 @@ const ContractSearchComponent = ({ navigation, close }) => {
                     },
                 }}
             >
-                <TabView tabs={routes} />
+                <TabView tabs={routes} initialTab={1} />
             </NavigationContainer>
             <View className="w-full h-1/6"></View>
         </View>
