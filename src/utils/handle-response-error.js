@@ -113,9 +113,10 @@ function showToast(messageKey) {
                     globalToast.show({
                         message,
                         type: 'error',
-                        duration: 3000,
-                        position: 'top',
-                        offset: -80,
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 60,
+                        isLogin: true,
                     })
                 }
             }
@@ -132,67 +133,64 @@ function safeGetCode(error) {
         return -1
     }
 }
-
 /**
  * 统一处理响应错误，异步返回 Promise.reject({code, message, raw})
  */
 export function handleResponseError(error) {
-    let code = safeGetCode(error)
-    let messageKey = 'request_error' // 默认翻译 key
-
+    console.error('[ handleResponseError ] >', error)
     // Axios 响应错误（已请求，返回非 2xx）
-    if (error?.response) {
-        const { status, data } = error.response
-        code = status
+    // if (error?.data) {
+    //     const { code, data } = error
 
-        switch (status) {
-            case 400:
-                messageKey = data?.message || 'request_param_error'
-                break
-            case 401:
-                messageKey = 'not_logged_in_or_expired'
-                break
-            case 403:
-                messageKey = 'no_permission'
-                break
-            case 404:
-                messageKey = 'interface_not_exist'
-                break
-            case 500:
-                messageKey = 'server_error'
-                break
-            default:
-                messageKey = data?.message || `request_error_${status}`
-        }
-    }
+    //     switch (code) {
+    //         case 400:
+    //             messageKey = data?.message || 'request_param_error'
+    //             break
+    //         case 401:
+    //             messageKey = 'not_logged_in_or_expired'
+    //             break
+    //         case 403:
+    //             messageKey = 'no_permission'
+    //             break
+    //         case 404:
+    //             messageKey = 'interface_not_exist'
+    //             break
+    //         case 500:
+    //             messageKey = 'server_error'
+    //             break
+    //         default:
+    //             messageKey = data?.message || `request_error_${status}`
+    //     }
+    // }
+
     // 请求已发出但无响应
-    else if (error?.request) {
-        messageKey = 'server_no_response'
-        code = -2
-    }
-    // 网络异常 / 超时 / axios 内部错误
-    else if (error?.message?.includes('timeout')) {
-        messageKey = 'request_timeout'
-        code = -3
-    } else if (error?.message) {
-        messageKey = error.message
-    }
+    // else if (error?.request) {
+    //     messageKey = 'server_no_response'
+    //     code = -2
+    // }
+    // // 网络异常 / 超时 / axios 内部错误
+    // else if (error?.message?.includes('timeout')) {
+    //     messageKey = 'request_timeout'
+    //     code = -3
+    // } else if (error?.message) {
+    //     messageKey = error.message
+    // }
 
-    // 业务错误（自定义 error.code / error.message）
-    if (!error?.response && error?.raw) {
-        code = safeGetCode(error)
-        messageKey = errorCodeMap[code] || 'business_error'
-    }
+    // // 业务错误（自定义 error.code / error.message）
+    // if (!error?.response && error?.raw) {
+    //     code = safeGetCode(error)
+    //     messageKey = errorCodeMap[code] || 'business_error'
+    // }
 
-    showToast(messageKey)
+    showToast(error.msg)
 
-    return Promise.reject({
-        code,
-        message: messageKey,
-        raw: {
-            url: error?.config?.url || error?.url,
-            data: error?.config?.data,
-            message: error?.message,
-        },
-    })
+    // return Promise.reject({
+    //     code,
+    //     message: messageKey,
+    //     raw: {
+    //         url: error?.config?.url || error?.url,
+    //         data: error?.config?.data,
+    //         message: error?.message,
+    //     },
+    // })
 }

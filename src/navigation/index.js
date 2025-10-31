@@ -2,13 +2,16 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes, GuideRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
-import { useSelector, useDispatch } from 'react-redux'
 import { navigationRef } from './navigation'
 import { Platform, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { authRouteList } from './model/auth'
+import { useSelector, useDispatch } from 'react-redux'
+import { clearUser } from '@/store/slices/userslices'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { emitter } from '@/utils/bus'
 
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
@@ -16,6 +19,7 @@ export default function RootRouter() {
     const { theme, isLoggedIn, showAdvertisingPage, showGuidePage } = useSelector(
         (state) => state.user,
     )
+    const dispatch = useDispatch()
 
     const isDark = theme === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
@@ -39,6 +43,15 @@ export default function RootRouter() {
     //     }
     //     return isLoggedIn ? publicRoutes : authRouteList
     // }, [isFirstLaunch, isLoggedIn])
+
+    const logOut = async () => {
+        dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+    }
+    useEffect(() => {
+        emitter.on('logOut', logOut)
+        return () => emitter.off('logOut', logOut)
+    }, [])
 
     return (
         <View className="flex-1">

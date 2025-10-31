@@ -187,15 +187,15 @@ const Login = () => {
             console.error('隐私条款跳转失败:', error)
         }
     }
-
+    console.log('[ Device ] >', Device)
     const getDeviceId = () => {
         if (Platform.OS === 'android') {
-            return `${Device.osName}_${Device.deviceName}_${v4()}`
+            return `${Device.brand}_${Device.deviceName}:${v4()}`
         } else {
-            return `${Device.osName}_${Device.modelName}_${v4()}`
+            return `${Device.brand}_${Device.modelName}:${v4()}`
         }
     }
-
+    console.log('[ getDeviceId ] >', getDeviceId())
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -220,7 +220,7 @@ const Login = () => {
                 email: email,
                 email_code: code,
                 '2fa_code': code2FA,
-                evice_id: getDeviceId(),
+                device_id: getDeviceId(),
             })
             console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0 && response.data.token) {

@@ -24,6 +24,7 @@ import { setStonk100ListStore } from '@/store/slices/homeslices'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
@@ -276,7 +277,7 @@ const Stonks100List = ({ Stext = '' }) => {
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">
-                                <Image
+                                {/* <Image
                                     source={item.icon}
                                     style={{
                                         width: 32,
@@ -286,7 +287,8 @@ const Stonks100List = ({ Stext = '' }) => {
                                     contentFit="contain"
                                     transition={1000}
                                     recyclingKey={item.symbol}
-                                />
+                                /> */}
+                                <Blurred3DBadge src={item.icon} symbol={item.symbol} />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
                                         {(i18n.language == 'zh' ? item.name_zh : item.name) +
