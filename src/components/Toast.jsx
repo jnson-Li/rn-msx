@@ -144,7 +144,6 @@ export default function Toast({
     const reduxTheme = useSelector((state) => state.user.theme)
     const toastTheme = theme || reduxTheme || 'dark'
     // const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
-    console.log('[ offset ] >', offset)
     const backgroundColor = useMemo(() => {
         if (isLogin) {
             if (type === 'success') {

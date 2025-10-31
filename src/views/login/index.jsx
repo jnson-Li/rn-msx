@@ -187,7 +187,6 @@ const Login = () => {
             console.error('隐私条款跳转失败:', error)
         }
     }
-    console.log('[ Device ] >', Device)
     const getDeviceId = () => {
         if (Platform.OS === 'android') {
             return `${Device.brand}_${Device.deviceName}:${v4()}`

@@ -13,7 +13,6 @@ export const ToastProvider = ({ children }) => {
         offset: -20,
         duration: 2000,
     })
-    console.log('[ toastState ] >', toastState)
     // ✅ 添加队列管理
     const queueRef = useRef([])
     const isShowingRef = useRef(false)
