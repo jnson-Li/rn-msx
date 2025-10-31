@@ -32,8 +32,8 @@ export default function Guide({ navigation }) {
 
     // }, [])
 
-    const handleSkip = () => {
-        navigation.navigate('Login')
+    const handleSkip = async () => {
+        await navigation.navigate('Login')
         dispatch(setShowGuidePage(true))
         // setPrevPage(1)
     }

@@ -18,7 +18,7 @@ import SearchStonksList from './components/SearchStonksList'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import ContractSearchComponent from './components/ContractSearchComponent'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
-
+import DottedUnderlineText from './components/DottedUnderlineText'
 import { setShowBalance } from '@/store/slices/userslices'
 import ReceiveCommon from './components/ReceiveCommon'
 import StockContractsList from '@/views/market/components/StockContractsList'
@@ -166,76 +166,63 @@ export default function HomePage() {
                         console.log('[ 111 ] >', 111)
                     }}
                 >
-                    {showBalance ? (
-                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe679;" />
-                    ) : (
-                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe67a;" />
-                    )}
+                    <Icon
+                        size={20}
+                        style={{
+                            transform: [
+                                { rotateZ: showBalance ? `-90deg` : '90deg' }, // X轴旋转
+                            ],
+                        }}
+                        className=" text-[--color-text-weak]"
+                        icon="&#xe657;"
+                    />
                 </TouchableOpacity>
             </HStack>
-            <HStack className="w-full my-2">
-                {showBalance ? (
-                    <Text className="text-[--color-text] text-[32px] font-semibold">****</Text>
-                ) : (
+            {showBalance ? (
+                <Text className="text-[--color-text] text-[32px] font-semibold">****</Text>
+            ) : (
+                <VStack className="w-full my-2">
                     <Text className="text-[--color-text] text-[32px] font-semibold">
                         {'$' + (currentAmount?.nowAmtTotal || 0)}
                     </Text>
-                )}
-            </HStack>
-            <TouchableOpacity
-                onPress={() => {
-                    navigation.navigate('AccontPage')
-                }}
-            >
-                <HStack className="items-center w-full gap-2 mt-2">
-                    {!showBalance ? (
-                        <>
-                            <Text
-                                className={`${
-                                    Number(currentAmount?.pnlTotal) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlTotal) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+
+                    <HStack className="items-center w-full gap-2 mt-2">
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('AccontPage')
+                            }}
+                        >
+                            <DottedUnderlineText>今日收益</DottedUnderlineText>
+                        </TouchableOpacity>
+                        <Text
+                            className={`${
+                                Number(currentAmount?.pnlTotal) < 0
+                                    ? 'text-[--color-text-down]'
                                     : Number(currentAmount?.pnlTotal) > 0
-                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                      : '$' + Number(currentAmount?.pnlTotal)}
-                            </Text>
-                            <Text
-                                className={` mr-[8px]  ${
-                                    Number(currentAmount?.pnlRate) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlRate) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                            </Text>
-                        </>
-                    ) : (
-                        <Text className="text-[--color-text]  font-semibold">****</Text>
-                    )}
-
-                    <Text
-                        className="text-[--color-text] "
-                        style={{
-                            textAlign: 'center',
-                            // includeFontPadding: false,
-                            // height: 20,
-                            fontSize: 14,
-                        }}
-                    >
-                        24H
-                    </Text>
-
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
-                </HStack>
-            </TouchableOpacity>
+                                      ? 'text-[--color-text-up]'
+                                      : 'text-[--color-text-weak]'
+                            }`}
+                        >
+                            {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                : Number(currentAmount?.pnlTotal) > 0
+                                  ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                  : '$' + Number(currentAmount?.pnlTotal)}
+                        </Text>
+                        <Text
+                            className={` mr-[8px]  ${
+                                Number(currentAmount?.pnlRate) < 0
+                                    ? 'text-[--color-text-down]'
+                                    : Number(currentAmount?.pnlRate) > 0
+                                      ? 'text-[--color-text-up]'
+                                      : 'text-[--color-text-weak]'
+                            }`}
+                        >
+                            ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                        </Text>
+                    </HStack>
+                </VStack>
+            )}
             {/* 中间图标 */}
             <HStack className="justify-around w-1/2 gap-2 my-7 ">
                 <TouchableOpacity
