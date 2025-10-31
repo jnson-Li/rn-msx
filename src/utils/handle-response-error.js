@@ -1,6 +1,3 @@
-import { useSelector, useDispatch } from 'react-redux'
-import { clearUser } from '@/store/slices/userslices'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 let globalToast = null
 let tFunc = null
 let tFuncReady = false
@@ -116,9 +113,10 @@ function showToast(messageKey) {
                     globalToast.show({
                         message,
                         type: 'error',
-                        duration: 3000,
-                        position: 'top',
-                        offset: -80,
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 60,
+                        isLogin: true,
                     })
                 }
             }
@@ -135,13 +133,11 @@ function safeGetCode(error) {
         return -1
     }
 }
-const logOut = async () => {}
 /**
  * 统一处理响应错误，异步返回 Promise.reject({code, message, raw})
  */
 export function handleResponseError(error) {
-    console.log('[ handleResponseError ] >', error)
-    AsyncStorage.removeItem('token')
+    console.error('[ handleResponseError ] >', error)
     // Axios 响应错误（已请求，返回非 2xx）
     // if (error?.data) {
     //     const { code, data } = error

@@ -19,6 +19,7 @@ export default function RootRouter() {
     const { theme, isLoggedIn, showAdvertisingPage, showGuidePage } = useSelector(
         (state) => state.user,
     )
+    const dispatch = useDispatch()
 
     const isDark = theme === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
@@ -44,9 +45,8 @@ export default function RootRouter() {
     // }, [isFirstLaunch, isLoggedIn])
 
     const logOut = async () => {
-        console.log('[ emitter ] >', emitter)
-        await AsyncStorage.removeItem('token')
         dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
     }
     useEffect(() => {
         emitter.on('logOut', logOut)

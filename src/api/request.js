@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 import { PendingQueen } from './pending-queen'
-// import { handleResponseError } from '@/utils/handle-response-error'
+import { handleResponseError } from '@/utils/handle-response-error'
 // import perf from '@react-native-firebase/perf'
 import { emitter } from '@/utils/bus'
 
@@ -25,7 +25,7 @@ service.interceptors.request.use(
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
-            console.log('[ 有token么 ] >', token)
+            // console.log('[ 有token么 ] >', token)
 
             if (language !== null) {
                 config.headers['my-stonks-lang'] = language.id
@@ -83,8 +83,9 @@ service.interceptors.response.use(
                             raw: data,
                         },
                     }
-                } else if (code === 401) {
+                } else if (code === 401 || code === 4000) {
                     emitter.emit('logOut')
+                    handleResponseError(data)
                 } else {
                     return {
                         data: responseData,
