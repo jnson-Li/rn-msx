@@ -23,6 +23,7 @@
         "build-local-android-pre": "eas build --profile preview --platform android --local",
         "build-local-ios-dev": "eas build --profile development --platform ios --local",
         "build-local-ios-pre": "eas build --profile preview --platform ios --local",
+        "build-pre-pro": "eas build --profile preview-pro",
         "preview": "cross-env APP_VARIANT=preview && yarn build-local-android-pre"
     },
     "dependencies": {

@@ -41,7 +41,11 @@
             },
             "env": {
                 "API_URL": "https://mystonks.org",
-                "EXPO_PUBLIC_APP_VARIANT": "production"
+                "EXPO_PUBLIC_APP_VARIANT": "production",
+                "EXPO_ATLAS": "true",
+                "EXPO_PUBLIC_URL": "https://mystonks.org",
+                "EXPO_PUBLIC_VITE_API_PATH": "https://mystonks.org",
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
             "channel": "preview"
         },
