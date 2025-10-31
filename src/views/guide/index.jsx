@@ -32,10 +32,10 @@ export default function Guide({ navigation }) {
 
     // }, [])
 
-    const handleSkip = () => {
+    const handleSkip = async () => {
         navigation.navigate('Login')
+        await new Promise((resolve) => setTimeout(resolve, 3000))
         dispatch(setShowGuidePage(true))
-        // setPrevPage(1)
     }
 
     const onPageScroll = (e) => {
