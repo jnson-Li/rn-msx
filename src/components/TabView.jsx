@@ -19,17 +19,17 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { LinearGradient } from 'expo-linear-gradient'
 const Tab = createMaterialTopTabNavigator()
-const { width } = Dimensions.get('window')
+const { width, height } = Dimensions.get('window')
 
 export default function TabView({
     tabs,
     children,
     border = 'none',
     textSize = 'md',
-    onChange = () => { },
+    onChange = () => {},
     initialTab = 0,
     disabledScroll = true,
-    independent = false
+    independent = false,
 }) {
     const { theme } = useSelector((state) => state.user)
 
@@ -50,14 +50,17 @@ export default function TabView({
     const content = (
         <View
             style={{
-                flex: 1,
+                // flex: 1,
+                height: height - 50,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}
-                tabBar={(props) => <MyTabBar textSize={textSize} border={border} onChange={onChange} {...props} />}
+                tabBar={(props) => (
+                    <MyTabBar textSize={textSize} border={border} onChange={onChange} {...props} />
+                )}
                 lazy={true}
                 lazyPreloadDistance={1}
                 removeClippedSubviews={Platform.OS === 'android'}

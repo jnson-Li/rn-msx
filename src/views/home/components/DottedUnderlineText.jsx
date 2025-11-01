@@ -15,6 +15,7 @@ const DottedUnderlineText = ({
     return (
         <View style={styles.container}>
             <Text
+                className="text-[--color-text-primary]"
                 style={[styles.text, style]}
                 onLayout={(event) => {
                     const { width } = event.nativeEvent.layout
