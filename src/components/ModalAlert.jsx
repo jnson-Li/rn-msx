@@ -18,7 +18,7 @@ const { width, height } = Dimensions.get('window');
  * @param {string} animationType - 动画类型: 'slide' | 'fade' | 'none',默认'fade'
  * @param {object} containerStyle - 自定义容器样式
  */
-const CustomModal = ({
+const ModalAlert = ({
   visible = false,
   onClose,
   children,
@@ -78,4 +78,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CustomModal;
+export default ModalAlert;

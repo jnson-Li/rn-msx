@@ -24,16 +24,21 @@
  * />
  */
 import React from 'react'
-import { Button as UIButton, ButtonText } from '@/components/ui'
-import { TouchableOpacity } from 'react-native'
+import { TouchableOpacity, Text, View } from 'react-native'
+
 export default function Button({
     onPress,
     isDisabled = false,
     type = 'green',
     title,
     isRounded = false,
+    isOutline = false, // 新增：镂空按钮
     height = 44,
+    borderRadius = 0,
     fontColor = '--color-text',
+    icon = null, // 新增：图标组件
+    iconPosition = 'left', // 新增：图标位置 'left' | 'right'
+    iconGap = 8, // 新增：图标与文字间距
 }) {
     const bgColorMap = {
         green: '--color-text-up',
@@ -43,14 +48,55 @@ export default function Button({
     }
 
     const backgroundColor = bgColorMap[type]
+
+    const borderColorMap = {
+        green: '--color-text-up',
+        red: '--color-text-down',
+        black: '--color-text',
+        disable: '--color-background-primary100',
+    }
+
+    const borderColor = borderColorMap[type]
+
+    // 镂空按钮的文字颜色使用背景色
+    const textColor = isOutline ? backgroundColor : fontColor
+
     return (
-        <UIButton
+        <TouchableOpacity
             onPress={onPress}
-            isDisabled={isDisabled}
-            style={{ height }}
-            className={`w-full  bg-[${backgroundColor}] ${isRounded ? 'rounded-full' : ''}`}
+            disabled={isDisabled}
+            style={{
+                height,
+                opacity: isDisabled ? 0.65 : 1,
+                borderRadius: isRounded ? height / 2 : borderRadius,
+                borderWidth: isOutline ? 1 : 0,
+            }}
+            className={`w-full ${isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
-            <ButtonText className={`text-[${fontColor}]`}>{title}</ButtonText>
-        </UIButton>
+            <View className="flex-row items-center justify-center">
+                {icon && iconPosition === 'left' && (
+                    <View style={{ marginRight: title ? iconGap : 0, marginBottom: -4 }}>
+                        {icon}
+                    </View>
+                )}
+
+                {title && (
+                    <Text
+                        className={`text-[${textColor}] `}
+                        style={{ lineHeight: height, }}
+                    >
+                        {title}
+                    </Text>
+                )}
+
+                {icon && iconPosition === 'right' && (
+                    <View style={{ marginLeft: title ? iconGap : 0, marginBottom: -4 }}>
+                        {icon}
+                    </View>
+                )}
+
+            </View>
+
+        </TouchableOpacity>
     )
 }

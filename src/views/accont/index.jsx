@@ -1,170 +1,149 @@
-import { Text, TouchableOpacity, Image, View, Platform } from 'react-native'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { Text, TouchableOpacity, Image, View, Platform, StyleSheet } from 'react-native'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HStack, VStack } from '@/components/ui'
-import Icon from '@/components/Icon'
-import { get24hTradeInfo } from '@/api/overview'
-import { formatNumber } from '@/utils/utils'
-import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
-import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
-import { useIsFocused } from '@react-navigation/native'
-import { setMyAcctPosList } from '@/store/slices/homeslices'
+import { Recharge, Tips, Withdrawal } from '@/assets/icon'
+import ModalAlert from '@/components/ModalAlert'
+import { CartesianChart, Line, useChartPressState } from "victory-native";
+import { Circle, Line as SkiaLine } from "@shopify/react-native-skia";
+import Animated, { useAnimatedReaction, useSharedValue, runOnJS } from 'react-native-reanimated';
 import { useSelector, useDispatch } from 'react-redux'
-import { setShowBalance } from '@/store/slices/userslices'
-import AlignAndroidText from '@/components/AlignAndroidText'
-
+import Button from '@/components/Button'
 export default function AccountPage() {
-    const { t, i18n } = useTranslation()
-    const isFocused = useIsFocused()
-    const dispatch = useDispatch()
+    const { theme } = useSelector((state) => state.user)
+    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } });
 
-    const { userInfo, showBalance } = useSelector((state) => state.user)
-    const timerAccectRef = useRef(null) // 定时器引用
-    const [currentAmount, setCurrentAmount] = useState({
-        nowAmtTotal: '0',
-        pnlTotal: '0',
-        pnlRate: '0',
-    })
+    const [displayValue, setDisplayValue] = useState('165826.01');
+    const [visible, setVisible] = useState(false)
 
-    const [platformInfo, setPlatformInfo] = useState({
-        amount: '0',
-        fee: '0',
-    })
 
-    const fetchPlatformData = async () => {
-        try {
-            const response = await get24hTradeInfo()
-            console.log('24h trade info:', response.data)
-            setPlatformInfo({
-                amount: formatNumber(response.data.amount, 2),
-                fee: formatNumber(response.data.fee, 2),
-            })
-        } catch (error) {
-            console.error('Failed to fetch 24h trade info:', error)
-        }
-    }
-    const maskedEmail = userInfo?.email?.replace(/(.{4})(?=@)/, '****') || ''
+    const DATA = useMemo(() => {
+        return Array.from({ length: 31 }, (_, i) => ({
+            day: i,
+            highTmp: 40 + 30 * Math.random(),
+        }));
+    }, []);
 
-    const toggleBalanceVisibility = () => dispatch(setShowBalance(!showBalance))
+    const handleBalanceTips = useCallback(() => {
+        setVisible(!visible)
+    }, [visible])
 
-    useEffect(() => {
-        getStockMyAcctPos()
-        fetchPlatformData()
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getStockMyAcctPos()
-                }
-            }, 10000)
-        } else if (!isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
-        }
-        return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
-        }
-    }, [isFocused])
-
-    const getStockMyAcctPos = useCallback(async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        // console.log('[ 我的资产 ] >', res.data)
-
-        if (res.extra.code == 0) {
-            if (res.data.items == null) {
-                dispatch(setMyAcctPosList([]))
+    useAnimatedReaction(
+        () => state.y.highTmp.value.value,
+        (currentValue) => {
+            if (isActive) {
+                runOnJS(setDisplayValue)(currentValue.toFixed(2));
             } else {
-                dispatch(setMyAcctPosList(res.data.items))
+                runOnJS(setDisplayValue)('165826.01');
             }
-            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
-                return
-            }
-            setCurrentAmount(res.data)
-        }
-    }, [setCurrentAmount])
-
+        },
+        [isActive]
+    );
     return (
-        <View className="flex-1">
-            <VStack className="w-full px-4">
-                <HStack className="items-center w-full gap-2 mt-4 mb-4">
-                    <Image
-                        source={{
-                            uri: `https://api.dicebear.com/9.x/identicon/png?seed=${userInfo?.email || 'default'}`,
-                        }}
-                        style={{
-                            width: 46,
-                            height: 46,
-                            borderRadius: 24,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text className="text-[--color-text] text-[14px]">{maskedEmail}</Text>
-                </HStack>
+        <View className="flex-1 px-3">
+            {/* 资产余额 */}
+            <View className="flex-row " style={{ marginTop: 24, gap: 4 }}>
+                <View className="flex-col flex-1" style={{ gap: 8, height: 100 }}>
+                    <View className="flex-row items-end gap-[4px]">
+                        <Text className="text-[--color-text-weak] font-[400] text-[14px] leading-[14px]">资产余额</Text>
+                        <TouchableOpacity onPress={handleBalanceTips} hitSlop={10}>
+                            <Tips />
+                        </TouchableOpacity>
+                    </View>
+                    <View className="flex-row items-center" style={{ heigth: 32 }}>
+                        <Text className="text-[--color-text] font-[700] text-[32px]" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                            ${displayValue}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center" style={{ gap: 4 }}>
+                        <TouchableOpacity onPress={() => { }}>
+                            <Text className="text-[--color-text] font-[400] text-[14px]">今日收益</Text>
+                            <View style={[styles.dotted]} />
+                        </TouchableOpacity>
+                        <View>
+                            {/* '--color-text-down' */}
+                            <Text
+                                className={`text-['--color-text-up'}] text-[14px]`}
+                            >
+                                -$12.10 (-1.18%)
+                            </Text>
+                        </View>
+                    </View>
+                </View>
+                <View className="flex-1" style={{}}>
 
-                <HStack className="items-center w-full gap-2 mb-2">
-                    <AlignAndroidText
-                        className="text-[--color-text-weak] font-medium"
-                        style={{
-                            fontSize: 16,
+                    <CartesianChart data={DATA} xKey="day" yKeys={["highTmp"]}
+                        axisOptions={{
+                            // 去除网格线
+                            lineColor: "transparent",
+                            tickCount: 0,
                         }}
-                        fontWeight="medium"
+                        chartPressState={state}
+                        frame={{
+                            lineWidth: 0, // 去除边框线宽
+                            strokeColor: "transparent", // 边框颜色透明
+                        }}
+                        domainPadding={5} // 设置内边距
                     >
-                        {t('stonks_stock_account_balance')}
-                    </AlignAndroidText>
-                    <TouchableOpacity onPress={toggleBalanceVisibility}>
-                        <Icon
-                            size={20}
-                            className="text-[--color-text-weak]"
-                            icon={showBalance ? '\ue679' : '\ue67a'}
-                        />
-                    </TouchableOpacity>
-                </HStack>
+                        {({ points }) => (
+                            <>
+                                <Line
+                                    points={points.highTmp}
+                                    color="#EB4B6D"
+                                    strokeWidth={2}
+                                    animate={{ type: "timing", duration: 300 }}
+                                />
 
-                <HStack className="w-full my-2">
-                    <Text className="text-[--color-text] text-[32px] font-semibold">
-                        {showBalance ? '****' : '$' + currentAmount?.nowAmtTotal}
-                    </Text>
-                </HStack>
+                                {/* 触摸时显示圆点 */}
+                                {isActive && (
+                                    <Circle
+                                        cx={state.x.position}
+                                        cy={state.y.highTmp.position}
+                                        r={3}
+                                        color="#EB4B6D"
+                                        opacity={0.8}
+                                    />
+                                )}
+                            </>
+                        )}
+                    </CartesianChart>
+                </View>
 
-                <VStack className="mt-4">
-                    <HStack className="flex-row justify-between mb-2">
-                        <View className="flex-1">
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {'$' + t('stonks_platform_trading_volume24')}
-                            </Text>
+            </View>
+            {/* 充值提现 */}
+            <View className="flex-row items-center justify-between" style={{ marginTop: 20, marginBottom: 28, gap: 20 }}>
+                <View className="flex-1">
+                    <Button type="black" title="充值" borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" />
+                </View>
+                <View className="flex-1">
+                    <Button type="black" title="提现" isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" />
+                </View>
+            </View>
+            {/* 模态框 */}
+            <ModalAlert visible={visible} onClose={handleBalanceTips} containerStyle={{ borderRadius: 20 }}>
+                <View className="px-6" style={{ paddingTop: 32 }}>
+                    <View className="flex-col" style={{ gap: 24 }}>
+                        <View className="flex-row items-center justify-center">
+                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[17px]">资产余额</Text>
                         </View>
-                        <View className="flex-1">
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {'$' + t('stonks_platform_fees24')}
-                            </Text>
+                        <View className="flex-row">
+                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">平台资产，可用于RWA现货交易，RWA合约交易，以及币币合约交易</Text>
                         </View>
-                    </HStack>
-
-                    <HStack className="flex-row items-center justify-between">
-                        <View className="flex-1">
-                            <Text className="text-[--color-text] text-[16px] font-bold py-2">
-                                {platformInfo.amount}
-                            </Text>
-                        </View>
-                        <View className="flex-1">
-                            <Text className="text-[--color-text] text-[16px] font-bold py-2">
-                                {platformInfo.fee}
-                            </Text>
-                        </View>
-                    </HStack>
-                </VStack>
-            </VStack>
-            <CurrentHoldings />
+                        <TouchableOpacity className="flex-row justify-center border-[--color-background-primary100] border-t" onPress={handleBalanceTips}>
+                            <Text className=" text-[--color-text] text-[16px] font-[500] leading-[17px]" style={{ padding: 15 }}>好的</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </ModalAlert>
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    dotted: {
+        height: 1,
+        marginTop: 2,
+        borderBottomWidth: 1,
+        borderBottomColor: '#383838',
+        borderStyle: 'dashed',
+    },
+})
