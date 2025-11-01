@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import { Image, View, StyleSheet } from 'react-native'
 
-const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotateY = -20 }) => {
+const Blurred3DBadge = ({
+    src,
+    symbol,
+    containerSize = 46,
+    size = 30,
+    depth = 4,
+    rotateX = 40,
+    rotateY = -20,
+}) => {
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
 
@@ -28,13 +36,11 @@ const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotat
         setImageLoaded(true)
     }
 
-    const containerSize = 46
-
     const styles = StyleSheet.create({
         container: {
             width: containerSize,
             height: containerSize,
-            borderRadius: 26,
+            borderRadius: containerSize,
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',

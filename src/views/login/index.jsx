@@ -21,12 +21,7 @@ import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import {
-    setUserInfo,
-    setIsLoggedIn,
-    setFirstLogin,
-    setValidatorApp,
-} from '@/store/slices/userslices'
+import { setUserInfo, setIsLoggedIn, setFirstLogin } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
 import MarqueeText from './components/MarqueeText'
 import InfoLogin from '../../assets/icon/InfoLogin'
@@ -36,6 +31,7 @@ import * as Linking from 'expo-linking'
 import 'react-native-get-random-values'
 import { v4 } from 'uuid'
 import * as Device from 'expo-device'
+import LoginBack from '@/assets/icon/LoginBack'
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
@@ -103,6 +99,10 @@ const Login = () => {
 
     const get2FACodeValue = (value) => {
         setCode2FA(value)
+    }
+
+    const goToLogin = () => {
+        dispatch(setIsLoggedIn(true))
     }
 
     // 发送验证码
@@ -286,11 +286,14 @@ const Login = () => {
             enableAutomaticScroll={true}
         >
             <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
-                {/* <HStack className="justify-end w-full">
+                <HStack className="items-center justify-between w-full">
+                    <TouchableOpacity onPress={() => goToLogin()}>
+                        <LoginBack />
+                    </TouchableOpacity>
                     <Text className="text-[--color-text] text-[16px] font-medium">
-                        {t('commonall_modal_btn_log_in')}
+                        {!isFirstLogin ? t('commonall_modal_btn_log_in') : '注册'}
                     </Text>
-                </HStack> */}
+                </HStack>
                 <MarqueeText text={t('login_top_tip')} />
                 <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
                     {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
