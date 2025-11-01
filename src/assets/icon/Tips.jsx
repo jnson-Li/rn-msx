@@ -1,11 +1,11 @@
 import React from 'react'
 import { Path, Svg, G, Defs, Rect, ClipPath } from 'react-native-svg'
 
-const Tips = ({ width = 12, height = 12, fill = '#AFAFAF' }) => {
+const Tips = ({ size = 12, fill = '#AFAFAF' }) => {
   return (
     <Svg
-      width={width}
-      height={height}
+      width={size}
+      height={size}
       viewBox="0 0 12 12"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

@@ -42,7 +42,7 @@ export const ToastProvider = ({ children }) => {
             console.log('offset 参数:', options?.offset) // 调试
             const toastConfig = {
                 message: '',
-                type: 'info',
+                type: '',
                 position: 'top',
                 offset: -20,
                 duration: 2000,
