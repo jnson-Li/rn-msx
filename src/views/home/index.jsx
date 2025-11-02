@@ -2,8 +2,12 @@ import { Text, View, TouchableOpacity, StyleSheet, ScrollView } from 'react-nati
 import Animated, {
     useSharedValue,
     useAnimatedScrollHandler,
+    useAnimatedRef,
     useAnimatedStyle,
-    withSpring,
+    interpolate,
+    scrollTo,
+    withTiming,
+    runOnUI,
 } from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
@@ -34,8 +38,7 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
-import AdvancedCustomScrollView from '../../components/AdvancedCustomScrollView'
+import { Button, ButtonText } from '@/components/ui/button'
 import { Input, InputField } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
 import Blurred3DBadge from '@/components/Blurred3DImage'
@@ -68,25 +71,37 @@ export default function HomePage() {
     const pagerRef = useRef(null)
 
     const [status, requestPermission] = MediaLibrary.usePermissions()
-    const scrollY = useSharedValue(0)
-    const pullDown = useSharedValue(0)
-    const tabViewTop = useRef(0)
+
+    const outerRef = useAnimatedRef() // Animated ref to outer ScrollView
+    const outerScrollY = useSharedValue(0) // 外层滚动偏移
+    const headerHeight = useSharedValue(0) // header 的高度（px）
+
+    const PULL_DISTANCE = 100 // 子列表 overscroll 时外层下拉的距离
 
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
-            scrollY.value = e.contentOffset.y
+            const y = e.contentOffset.y
+
+            // 限制最大滚动距离为 headerHeight
+            if (y >= headerHeight.value) {
+                scrollTo(outerRef, 0, headerHeight.value, false)
+                outerScrollY.value = headerHeight.value
+            } else {
+                outerScrollY.value = y
+            }
         },
     })
 
-    const pullDownStyle = useAnimatedStyle(() => ({
-        transform: [{ translateY: pullDown.value }],
-    }))
-
-    const onInnerPullDown = () => {
-        // 外层 ScrollView 向下平滑偏移 + 回弹
-        pullDown.value = withSpring(80, { damping: 10, stiffness: 100 }, () => {
-            pullDown.value = withSpring(0)
-        })
+    const pullOuterDown = () => {
+        'worklet'
+        // 只在外层已经吸顶（outerScrollY >= headerHeight）时生效
+        if (outerScrollY.value >= headerHeight.value) {
+            const target = outerScrollY.value - PULL_DISTANCE
+            // scrollTo 会滚动到较小的 y（向下拉页面）
+            scrollTo(outerRef, 0, Math.max(target, 0), true)
+            // 同步更新 sharedValue（可选，使动画样式一致）
+            outerScrollY.value = withTiming(Math.max(target, 0), { duration: 220 })
+        }
     }
 
     const checkHandle = () => {
@@ -118,18 +133,18 @@ export default function HomePage() {
             component: Stonks100List,
             customProps: {
                 categoryPosition: 'right',
+                pullOuterDown,
                 outerScrollY,
-                innerScrollY,
-                outerScrollRef,
+                headerHeight,
             },
         },
         {
             title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
             component: StockContractsList,
             customProps: {
+                pullOuterDown,
                 outerScrollY,
-                innerScrollY,
-                outerScrollRef,
+                headerHeight,
             },
         },
     ]
@@ -240,323 +255,267 @@ export default function HomePage() {
                     <HomeMessage />
                 </TouchableOpacity>
             </View>
-            <Animated.View style={[{ flex: 1 }, pullDownStyle]}>
-                <Animated.ScrollView
-                    onScroll={scrollHandler}
-                    scrollEventThrottle={16}
-                    nestedScrollEnabled
-                    onLayout={(e) => (tabViewTop.current = e.nativeEvent.layout.y)}
+            <Animated.ScrollView
+                ref={outerRef}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
+                bounces={false}
+            >
+                <Animated.View
+                    onLayout={(e) => {
+                        headerHeight.value = e.nativeEvent.layout.height
+                    }}
                 >
-                    <>
-                        {!isLoggedIn ? (
-                            <VStack className="items-center justify-center w-full ">
-                                <Image
-                                    source={homeLogin}
+                    {!isLoggedIn ? (
+                        <VStack className="items-center justify-center w-full ">
+                            <Image
+                                source={homeLogin}
+                                style={{
+                                    width: 160,
+                                    height: 160,
+                                }}
+                                contentFit="contain"
+                            />
+                            <Text className="text-[--color-text] font-medium text-[14px]">
+                                注册即可开启美股交易
+                            </Text>
+                            <Button
+                                className={`w-full h-14 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
+                                onPress={() => {
+                                    goToLogin()
+                                }}
+                            >
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    {t('commonall_modal_btn_log_in')}
+                                </ButtonText>
+                            </Button>
+                        </VStack>
+                    ) : (
+                        <VStack>
+                            <HStack className="items-center w-full gap-2 mt-4 mb-2">
+                                <AlignAndroidText
+                                    className="text-[--color-text-weak] font-medium"
                                     style={{
-                                        width: 160,
-                                        height: 160,
+                                        fontSize: 14,
+                                    }}
+                                    fontWeight="medium"
+                                >
+                                    {t('stonks_stock_account_balance')}
+                                </AlignAndroidText>
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        dispatch(setShowBalance(!showBalance))
+                                    }}
+                                >
+                                    <Icon
+                                        size={20}
+                                        style={{
+                                            transform: [
+                                                { rotateZ: showBalance ? `-90deg` : '90deg' }, // X轴旋转
+                                            ],
+                                        }}
+                                        className=" text-[--color-text-weak]"
+                                        icon="&#xe657;"
+                                    />
+                                </TouchableOpacity>
+                            </HStack>
+                            {showBalance ? (
+                                <Text className="text-[--color-text] text-[32px] font-semibold">
+                                    ****
+                                </Text>
+                            ) : (
+                                <VStack className="w-full my-2">
+                                    <Text className="text-[--color-text] text-[32px] font-semibold">
+                                        {'$' + (currentAmount?.nowAmtTotal || 0)}
+                                    </Text>
+
+                                    <HStack className="items-center w-full gap-2 mt-2">
+                                        <TouchableOpacity
+                                            onPress={() => {
+                                                navigation.navigate('AccontPage')
+                                            }}
+                                        >
+                                            <DottedUnderlineText
+                                                dotColor={jsTheme[theme].colorText}
+                                            >
+                                                今日收益
+                                            </DottedUnderlineText>
+                                        </TouchableOpacity>
+                                        <Text
+                                            className={`${
+                                                Number(currentAmount?.pnlTotal) < 0
+                                                    ? 'text-[--color-text-down]'
+                                                    : Number(currentAmount?.pnlTotal) > 0
+                                                      ? 'text-[--color-text-up]'
+                                                      : 'text-[--color-text-weak]'
+                                            }`}
+                                        >
+                                            {(Number(currentAmount?.pnlTotal) || 0) < 0
+                                                ? '-$' +
+                                                  Math.abs(Number(currentAmount?.pnlTotal) || 0)
+                                                : Number(currentAmount?.pnlTotal) > 0
+                                                  ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
+                                                  : '$' + Number(currentAmount?.pnlTotal)}
+                                        </Text>
+                                        <Text
+                                            className={` mr-[8px]  ${
+                                                Number(currentAmount?.pnlRate) < 0
+                                                    ? 'text-[--color-text-down]'
+                                                    : Number(currentAmount?.pnlRate) > 0
+                                                      ? 'text-[--color-text-up]'
+                                                      : 'text-[--color-text-weak]'
+                                            }`}
+                                        >
+                                            ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                                        </Text>
+                                    </HStack>
+                                </VStack>
+                            )}
+                        </VStack>
+                    )}
+
+                    <HStack className="items-center justify-between w-full gap-4 my-8">
+                        {threeData.map((item) => (
+                            <VStack className="flex-1  py-4 px-2 rounded-lg gap-2 bg-[--color-background-primary50]">
+                                <HStack className="items-center justify-start gap-2">
+                                    <Blurred3DBadge
+                                        containerSize={20}
+                                        size={16}
+                                        src={item.icon}
+                                        symbol={item.symbol}
+                                    />
+                                    <Text className="text-[--color-text] text-[14px]">
+                                        {item.symbol + '.M'}
+                                    </Text>
+                                </HStack>
+                                <Text className="text-[--color-text] text-[14px]">
+                                    {'$' + item.price}
+                                </Text>
+                                <HStack className="items-center">
+                                    <RiseIcon></RiseIcon>
+                                    <Text className="text-[--color-text] text-[14px]">
+                                        {item.change}
+                                    </Text>
+                                </HStack>
+                            </VStack>
+                        ))}
+                    </HStack>
+
+                    <PagerView
+                        ref={pagerRef}
+                        style={{
+                            width: '100%',
+                            height: 120,
+                        }}
+                        // onPageScroll={onPageScroll}
+                        initialPage={0}
+                    >
+                        <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
+                            <VStack className="flex-1 gap-2">
+                                <Text className="text-[--color-text] font-semibold text-[14px]">
+                                    MSX has fully upgraded its domain to msx.com →
+                                </Text>
+                                <Text className="text-[--color-text-weak] text-[12px]">
+                                    Less typing, more trading and profit
+                                </Text>
+                            </VStack>
+                            <VStack>
+                                <Image
+                                    source={homeAD1}
+                                    style={{
+                                        width: 90,
+                                        height: 88,
                                     }}
                                     contentFit="contain"
                                 />
-                                <Text className="text-[--color-text] font-medium text-[14px]">
-                                    注册即可开启美股交易
-                                </Text>
-                                <Button
-                                    className={`w-full h-14 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
-                                    onPress={() => {
-                                        goToLogin()
+                                <Text
+                                    className="text-[--color-text] text-[12px]"
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        right: 0,
                                     }}
                                 >
-                                    <ButtonText className="text-[--color-text-high] text-lg">
-                                        {t('commonall_modal_btn_log_in')}
-                                    </ButtonText>
-                                </Button>
+                                    1<Text className="text-[--color-text-subtle-weak]">/3</Text>
+                                </Text>
                             </VStack>
-                        ) : (
-                            <VStack>
-                                <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                                    <AlignAndroidText
-                                        className="text-[--color-text-weak] font-medium"
-                                        style={{
-                                            fontSize: 14,
-                                        }}
-                                        fontWeight="medium"
-                                    >
-                                        {t('stonks_stock_account_balance')}
-                                    </AlignAndroidText>
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            dispatch(setShowBalance(!showBalance))
-                                        }}
-                                    >
-                                        <Icon
-                                            size={20}
-                                            style={{
-                                                transform: [
-                                                    { rotateZ: showBalance ? `-90deg` : '90deg' }, // X轴旋转
-                                                ],
-                                            }}
-                                            className=" text-[--color-text-weak]"
-                                            icon="&#xe657;"
-                                        />
-                                    </TouchableOpacity>
-                                </HStack>
-                                {showBalance ? (
-                                    <Text className="text-[--color-text] text-[32px] font-semibold">
-                                        ****
-                                    </Text>
-                                ) : (
-                                    <VStack className="w-full my-2">
-                                        <Text className="text-[--color-text] text-[32px] font-semibold">
-                                            {'$' + (currentAmount?.nowAmtTotal || 0)}
-                                        </Text>
-
-                                        <HStack className="items-center w-full gap-2 mt-2">
-                                            <TouchableOpacity
-                                                onPress={() => {
-                                                    navigation.navigate('AccontPage')
-                                                }}
-                                            >
-                                                <DottedUnderlineText>今日收益</DottedUnderlineText>
-                                            </TouchableOpacity>
-                                            <Text
-                                                className={`${
-                                                    Number(currentAmount?.pnlTotal) < 0
-                                                        ? 'text-[--color-text-down]'
-                                                        : Number(currentAmount?.pnlTotal) > 0
-                                                          ? 'text-[--color-text-up]'
-                                                          : 'text-[--color-text-weak]'
-                                                }`}
-                                            >
-                                                {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                                    ? '-$' +
-                                                      Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                                    : Number(currentAmount?.pnlTotal) > 0
-                                                      ? '+$' +
-                                                        (Number(currentAmount?.pnlTotal) || 0)
-                                                      : '$' + Number(currentAmount?.pnlTotal)}
-                                            </Text>
-                                            <Text
-                                                className={` mr-[8px]  ${
-                                                    Number(currentAmount?.pnlRate) < 0
-                                                        ? 'text-[--color-text-down]'
-                                                        : Number(currentAmount?.pnlRate) > 0
-                                                          ? 'text-[--color-text-up]'
-                                                          : 'text-[--color-text-weak]'
-                                                }`}
-                                            >
-                                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                                            </Text>
-                                        </HStack>
-                                    </VStack>
-                                )}
-                            </VStack>
-                        )}
-                        {/* 中间图标 */}
-                        {/* <HStack className="justify-around w-1/2 gap-2 my-7 ">
-                <TouchableOpacity
-                    onPress={() => sendModuleOpen()}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2 items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe611;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_button_text_send')}
-                    </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => receiveModuleOpen()}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe666;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_column_tab_receive')}
-                    </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => navigation.navigate('ShareModal', item)}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_filter_title_history')}
-                    </Text>
-                </TouchableOpacity>
-                <VStack className="items-center justify-center">
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe667;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_modal_btn_more')}
-                    </Text>
-                </VStack>
-            </HStack> */}
-                        <HStack className="items-center justify-between w-full gap-4 my-8">
-                            {threeData.map((item) => (
-                                <VStack className="flex-1  py-4 px-2 rounded-lg gap-2 bg-[--color-background-primary50]">
-                                    <HStack className="items-center justify-start gap-2">
-                                        <Blurred3DBadge
-                                            containerSize={20}
-                                            size={16}
-                                            src={item.icon}
-                                            symbol={item.symbol}
-                                        />
-                                        <Text className="text-[--color-text] text-[14px]">
-                                            {item.symbol + '.M'}
-                                        </Text>
-                                    </HStack>
-                                    <Text className="text-[--color-text] text-[14px]">
-                                        {'$' + item.price}
-                                    </Text>
-                                    <HStack className="items-center">
-                                        <RiseIcon></RiseIcon>
-                                        <Text className="text-[--color-text] text-[14px]">
-                                            {item.change}
-                                        </Text>
-                                    </HStack>
-                                </VStack>
-                            ))}
                         </HStack>
+                        <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
+                            <VStack className="flex-1 gap-2">
+                                <Text className="text-[--color-text] font-semibold text-[14px]">
+                                    MSX has fully upgraded its domain to msx.com →
+                                </Text>
+                                <Text className="text-[--color-text-weak] text-[12px]">
+                                    Less typing, more trading and profit
+                                </Text>
+                            </VStack>
+                            <VStack>
+                                <Image
+                                    source={homeAD1}
+                                    style={{
+                                        width: 90,
+                                        height: 88,
+                                    }}
+                                    contentFit="contain"
+                                />
+                                <Text
+                                    className="text-[--color-text] text-[12px]"
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        right: 0,
+                                    }}
+                                >
+                                    2<Text className="text-[--color-text-subtle-weak]">/3</Text>
+                                </Text>
+                            </VStack>
+                        </HStack>
+                        <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
+                            <VStack className="flex-1 gap-2">
+                                <Text className="text-[--color-text] font-semibold text-[14px]">
+                                    MSX has fully upgraded its domain to msx.com →
+                                </Text>
+                                <Text className="text-[--color-text-weak] text-[12px]">
+                                    Less typing, more trading and profit
+                                </Text>
+                            </VStack>
+                            <VStack>
+                                <Image
+                                    source={homeAD1}
+                                    style={{
+                                        width: 90,
+                                        height: 88,
+                                    }}
+                                    contentFit="contain"
+                                />
+                                <Text
+                                    className="text-[--color-text] text-[12px]"
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        right: 0,
+                                    }}
+                                >
+                                    3<Text className="text-[--color-text-subtle-weak]">/3</Text>
+                                </Text>
+                            </VStack>
+                        </HStack>
+                    </PagerView>
+                </Animated.View>
 
-                        <PagerView
-                            ref={pagerRef}
-                            style={{
-                                width: '100%',
-                                height: 120,
-                            }}
-                            // onPageScroll={onPageScroll}
-                            initialPage={0}
-                        >
-                            <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
-                                <VStack className="flex-1 gap-2">
-                                    <Text className="text-[--color-text] font-semibold text-[14px]">
-                                        MSX has fully upgraded its domain to msx.com →
-                                    </Text>
-                                    <Text className="text-[--color-text-weak] text-[12px]">
-                                        Less typing, more trading and profit
-                                    </Text>
-                                </VStack>
-                                <VStack>
-                                    <Image
-                                        source={homeAD1}
-                                        style={{
-                                            width: 90,
-                                            height: 88,
-                                        }}
-                                        contentFit="contain"
-                                    />
-                                    <Text
-                                        className="text-[--color-text] text-[12px]"
-                                        style={{
-                                            position: 'absolute',
-                                            top: 0,
-                                            right: 0,
-                                        }}
-                                    >
-                                        1<Text className="text-[--color-text-subtle-weak]">/3</Text>
-                                    </Text>
-                                </VStack>
-                            </HStack>
-                            <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
-                                <VStack className="flex-1 gap-2">
-                                    <Text className="text-[--color-text] font-semibold text-[14px]">
-                                        MSX has fully upgraded its domain to msx.com →
-                                    </Text>
-                                    <Text className="text-[--color-text-weak] text-[12px]">
-                                        Less typing, more trading and profit
-                                    </Text>
-                                </VStack>
-                                <VStack>
-                                    <Image
-                                        source={homeAD1}
-                                        style={{
-                                            width: 90,
-                                            height: 88,
-                                        }}
-                                        contentFit="contain"
-                                    />
-                                    <Text
-                                        className="text-[--color-text] text-[12px]"
-                                        style={{
-                                            position: 'absolute',
-                                            top: 0,
-                                            right: 0,
-                                        }}
-                                    >
-                                        2<Text className="text-[--color-text-subtle-weak]">/3</Text>
-                                    </Text>
-                                </VStack>
-                            </HStack>
-                            <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
-                                <VStack className="flex-1 gap-2">
-                                    <Text className="text-[--color-text] font-semibold text-[14px]">
-                                        MSX has fully upgraded its domain to msx.com →
-                                    </Text>
-                                    <Text className="text-[--color-text-weak] text-[12px]">
-                                        Less typing, more trading and profit
-                                    </Text>
-                                </VStack>
-                                <VStack>
-                                    <Image
-                                        source={homeAD1}
-                                        style={{
-                                            width: 90,
-                                            height: 88,
-                                        }}
-                                        contentFit="contain"
-                                    />
-                                    <Text
-                                        className="text-[--color-text] text-[12px]"
-                                        style={{
-                                            position: 'absolute',
-                                            top: 0,
-                                            right: 0,
-                                        }}
-                                    >
-                                        3<Text className="text-[--color-text-subtle-weak]">/3</Text>
-                                    </Text>
-                                </VStack>
-                            </HStack>
-                        </PagerView>
-                        <View
-                            style={{
-                                width: '100%',
-                                height: '100%',
-                            }}
-                            onLayout={(e) => {
-                                const y = e.nativeEvent.layout.y
-                                console.log('tabViewTop', y)
-
-                                if (Math.abs(tabViewTopRef.current - y) > 1) {
-                                    tabViewTopRef.current = y
-                                    setTabViewTop(y)
-                                }
-                            }}
-                        >
-                            <TabView
-                                tabs={routes}
-                                onChange={(index, tabName) => setTabIndex(index)}
-                            />
-                        </View>
-                    </>
-                </Animated.ScrollView>
-            </Animated.View>
-            {/* <Animated.View style={{ flex: 1, transform: [{ translateY: pullDownAnim }] }}>
-                <Animated.ScrollView
-                    ref={outerScrollRef}
-                    nestedScrollEnabled
-                    scrollEventThrottle={16}
-                    onScroll={Animated.event(
-                        [{ nativeEvent: { contentOffset: { y: outerScrollY } } }],
-                        { useNativeDriver: false },
-                    )}
-                ></Animated.ScrollView>
-            </Animated.View> */}
+                <Animated.View
+                    style={[
+                        {
+                            marginTop: 16,
+                            width: '100%',
+                            height: '100%',
+                            transform: [{ translateY: -outerScrollY.value }],
+                        },
+                    ]}
+                >
+                    <TabView tabs={routes} onChange={(index, tabName) => setTabIndex(index)} />
+                </Animated.View>
+            </Animated.ScrollView>
             <Actionsheet
                 isOpen={contractSearch}
                 snapPoints={[80]}

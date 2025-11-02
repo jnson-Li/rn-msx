@@ -10,7 +10,11 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
-
+import Animated, {
+    useSharedValue,
+    runOnJS,
+    useAnimatedScrollHandler,
+} from 'react-native-reanimated'
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -27,7 +31,14 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const StockContractsList = ({ navigation, close, Stext }) => {
+const StockContractsList = ({
+    navigation,
+    close,
+    Stext,
+    pullOuterDown,
+    outerScrollY,
+    headerHeight,
+}) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -73,6 +84,21 @@ const StockContractsList = ({ navigation, close, Stext }) => {
     // const pageRef = useRef(50)
     // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            // 你可用 innerSharedValue 做更多逻辑
+        },
+        onEndDrag: (e) => {
+            const offsetY = e.contentOffset.y
+            // 当 inner list 到顶并且继续向下拉（offsetY < 0）
+            // 并且外层确实已滚到 headerHeight（吸顶状态），则触发外层下拉 worklet
+            if (offsetY < -8 && outerScrollY.value >= headerHeight.value) {
+                // pullOuterDown 是一个 worklet 函数（在父组件定义）
+                pullOuterDown()
+            }
+        },
+    })
 
     useEffect(() => {
         paramsRef.current.search = Stext
@@ -226,7 +252,7 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                 </Text>
             </HStack>
             {hasMore ? (
-                <FlatList
+                <Animated.FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
@@ -254,7 +280,7 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
@@ -364,15 +390,18 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    nestedScrollEnabled={true}
+                    scrollEventThrottle={16}
+                    onScroll={scrollHandler}
+                    // refreshControl={
+                    //     <RefreshControl
+                    //         tintColor="#d9d9d9"
+                    //         refreshing={refreshing}
+                    //         onRefresh={() => {
+                    //             refreshData()
+                    //         }}
+                    //     />
+                    // }
                 />
             )}
         </View>

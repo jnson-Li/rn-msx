@@ -8,6 +8,12 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
+import Animated, {
+    useSharedValue,
+    runOnJS,
+    useAnimatedScrollHandler,
+} from 'react-native-reanimated'
+
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
@@ -29,7 +35,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ Stext = '' }) => {
+const Stonks100List = ({ Stext = '', pullOuterDown, outerScrollY, headerHeight }) => {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
@@ -100,6 +106,22 @@ const Stonks100List = ({ Stext = '' }) => {
     const timerAccectRef = useRef(null)
 
     const [hasMore, setHasMore] = useState(true)
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            // 你可用 innerSharedValue 做更多逻辑
+        },
+        onEndDrag: (e) => {
+            const offsetY = e.contentOffset.y
+            // 当 inner list 到顶并且继续向下拉（offsetY < 0）
+            // 并且外层确实已滚到 headerHeight（吸顶状态），则触发外层下拉 worklet
+            if (offsetY < -8 && outerScrollY.value >= headerHeight.value) {
+                // pullOuterDown 是一个 worklet 函数（在父组件定义）
+                pullOuterDown()
+            }
+        },
+    })
+
     useEffect(() => {
         styleStatusBarRef.current = styleStatusBar
     }, [styleStatusBar])
@@ -136,7 +158,6 @@ const Stonks100List = ({ Stext = '' }) => {
         }
     }, [isFocused, tagsRef.current, hasMore, Stext, styleStatusBarRef.current])
 
-    console.log('[ RWA列表------1111 ] >', Stext)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
@@ -149,8 +170,6 @@ const Stonks100List = ({ Stext = '' }) => {
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
                 .then((res) => {
-                    // if (!isMountedRef.current) return
-                    console.log('[ res.data.totalRWA ] >', res.data.data[0])
                     if (res.data.data.length && res.data.data.length > 0) {
                         dispatch(setStonk100ListStore(res.data.data))
                         // pageRef.current = res.data.data.length
@@ -158,10 +177,6 @@ const Stonks100List = ({ Stext = '' }) => {
                         dispatch(setStonk100ListStore([]))
                         // pageRef.current = 0
                     }
-
-                    // if (res.data?.total >= 0 && isMore !== 'interval') {
-                    //     totalRef.current = res.data?.total
-                    // }
                 })
                 .catch((err) => {
                     console.error('RWA列表', err)
@@ -266,7 +281,7 @@ const Stonks100List = ({ Stext = '' }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
                     data={stonkList}
                     renderItem={({ item, index }) => (
                         <TouchableOpacity
@@ -344,15 +359,18 @@ const Stonks100List = ({ Stext = '' }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    nestedScrollEnabled={true}
+                    scrollEventThrottle={16}
+                    onScroll={scrollHandler}
+                    // refreshControl={
+                    //     <RefreshControl
+                    //         tintColor="#d9d9d9"
+                    //         refreshing={refreshing}
+                    //         onRefresh={() => {
+                    //             refreshData()
+                    //         }}
+                    //     />
+                    // }
                     // onEndReached={() => {
                     //     loadMoreThrottled()
                     // }}
