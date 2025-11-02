@@ -125,6 +125,7 @@ const ICONS = {
     success: <SuccessIcon />,
     error: <ErrorIcon />,
     warning: <WarningIcon />,
+    info: <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />,
 }
 const { width, height } = Dimensions.get('window')
 export default function Toast({
@@ -136,6 +137,8 @@ export default function Toast({
     offset = -20,
     duration = 2000,
     theme,
+    bgColor = 'colorText',
+    textColor = 'colorText',
     isLogin = false,
 }) {
     const fadeAnim = useRef(new Animated.Value(0)).current
@@ -144,17 +147,30 @@ export default function Toast({
     const reduxTheme = useSelector((state) => state.user.theme)
     const toastTheme = theme || reduxTheme || 'dark'
     // const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
+    const bgColorMap = {
+        'subtle': 'colorTextSubtle',
+        'colorText': 'colorText',
+        'success': 'toastSuccessBgColor',
+        'error': 'toastErrorBgColor',
+    }
+    const textColorMap = {
+        'colorText': 'bgColor',
+        'white': 'colorTextWhite',
+    }
+
     const backgroundColor = useMemo(() => {
         if (isLogin) {
             if (type === 'success') {
-                return jsTheme[toastTheme].toastSuccessBgColor
+                return jsTheme[toastTheme][bgColorMap['success']]
             } else if (type === 'error') {
-                return jsTheme[toastTheme].toastErrorBgColor
+                return jsTheme[toastTheme][bgColorMap['error']]
             }
         } else {
-            return toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
+            return jsTheme[toastTheme][bgColorMap[bgColor]]
         }
-    }, [toastTheme, isLogin, type])
+
+    }, [toastTheme, bgColor, isLogin, type])
+
     useEffect(() => {
         if (visible) {
             setIsAnimating(true)
@@ -237,6 +253,7 @@ export default function Toast({
                     },
                     // getShadowStyle(toastTheme),
                 ]}
+            // className={`bg-[${'--color-text-subtle'}]`}
             >
                 {isLogin ? (
                     <AlignAndroidText
@@ -247,15 +264,11 @@ export default function Toast({
                 ) : (
                     <>
                         <View>
-                            {type === 'success' || type === 'error' || type === 'warning' ? (
-                                ICONS[type]
-                            ) : type === 'info' ? (
-                                <Icon size={20} className="text-[#FDBE54]" icon="&#xe601;" />
-                            ) : null}
+                            {type ? ICONS[type] : null}
                         </View>
                         <AlignAndroidText
-                            className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
-                            style={styles.toastText}
+                            // className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
+                            style={{ ...styles.toastText, color: jsTheme[toastTheme][textColorMap[textColor]] }}
                         >
                             {message}
                         </AlignAndroidText>

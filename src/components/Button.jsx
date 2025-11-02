@@ -45,6 +45,7 @@ export default function Button({
         red: '--color-text-down',
         black: '--color-text',
         disable: '--color-background-primary100',
+        yellow: '--color-text-green',
     }
 
     const backgroundColor = bgColorMap[type]
@@ -54,6 +55,7 @@ export default function Button({
         red: '--color-text-down',
         black: '--color-text',
         disable: '--color-background-primary100',
+        yellow: '--color-text-green',
     }
 
     const borderColor = borderColorMap[type]

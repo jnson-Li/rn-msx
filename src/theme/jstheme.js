@@ -3,6 +3,7 @@ export const jsTheme = {
     light: {
         bgColor: '#ffffff',
         colorText: '#000000',
+        colorTextGreen: '#b9f736',
         colorTextWhite: '#ffffff',
         colorTextPrimary: '#383838',
         colorTextWeak: '#626262',
@@ -73,6 +74,7 @@ export const jsTheme = {
     dark: {
         bgColor: '#000000',
         colorText: '#ffffff',
+        colorTextGreen: '#BCFF2F',
         colorTextWhite: 'rgba(255, 255, 255, 0.8)',
         colorTextPrimary: 'rgba(255, 255, 255, 0.9)',
         colorTextWeak: 'rgba(255, 255, 255, 0.7)',

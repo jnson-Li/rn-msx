@@ -7,6 +7,10 @@ import RightIcon from "./RightIcon";
 import Tips from "./Tips";
 import Recharge from "./Recharge";
 import Withdrawal from "./Withdrawal";
+import MarginBalance from "./MarginBalance";
+import UnrealizedPnL from "./UnrealizedPnL";
+import WalletBalance from "./WalletBalance";
+import Share from "./Share";
 export {
   FavoriteIcon,
   InfoLogin,
@@ -16,5 +20,9 @@ export {
   RightIcon,
   Tips,
   Recharge,
-  Withdrawal
+  Withdrawal,
+  MarginBalance,
+  UnrealizedPnL,
+  WalletBalance,
+  Share
 };
