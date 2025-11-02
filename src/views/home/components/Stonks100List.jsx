@@ -8,11 +8,7 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
-import Animated, {
-    useSharedValue,
-    runOnJS,
-    useAnimatedScrollHandler,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedScrollHandler, scrollTo } from 'react-native-reanimated'
 
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
@@ -35,7 +31,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ Stext = '', pullOuterDown, outerScrollY, headerHeight }) => {
+const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef }) => {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
@@ -109,15 +105,18 @@ const Stonks100List = ({ Stext = '', pullOuterDown, outerScrollY, headerHeight }
 
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
-            // 你可用 innerSharedValue 做更多逻辑
-        },
-        onEndDrag: (e) => {
-            const offsetY = e.contentOffset.y
-            // 当 inner list 到顶并且继续向下拉（offsetY < 0）
-            // 并且外层确实已滚到 headerHeight（吸顶状态），则触发外层下拉 worklet
-            if (offsetY < -8 && outerScrollY.value >= headerHeight.value) {
-                // pullOuterDown 是一个 worklet 函数（在父组件定义）
-                pullOuterDown()
+            const y = e.contentOffset.y
+
+            if (outerScrollY.value < headerHeight.value && y > 0) {
+                const newY = Math.min(headerHeight.value, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
+            }
+
+            if (y < -80 && outerScrollY.value > 0) {
+                const newY = Math.max(0, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
             }
         },
     })
