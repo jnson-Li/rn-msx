@@ -3,7 +3,7 @@ import BottomTabs from '@/navigation/bottom-tabs'
 import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
-import ReceivePage from '@/views/accont/receive'
+import SelectAssetScreen from '@/views/accont/selectasset'
 import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
@@ -121,11 +121,11 @@ export const publicRoutes = [
         presentation: 'card',
     },
     {
-        routeName: 'ReceivePage',
-        component: ReceivePage,
+        routeName: 'SelectAssetScreen',
+        component: SelectAssetScreen,
         headerShown: true,
         presentation: 'card',
-        title: '接收',
+        title: '选择资产',
     },
     {
         routeName: 'SendPage',

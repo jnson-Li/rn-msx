@@ -11,6 +11,7 @@ import MarginBalance from "./MarginBalance";
 import UnrealizedPnL from "./UnrealizedPnL";
 import WalletBalance from "./WalletBalance";
 import Share from "./Share";
+import BackIcon from "./BackIcon";
 export {
   FavoriteIcon,
   InfoLogin,
@@ -24,5 +25,6 @@ export {
   MarginBalance,
   UnrealizedPnL,
   WalletBalance,
-  Share
+  Share,
+  BackIcon
 };
