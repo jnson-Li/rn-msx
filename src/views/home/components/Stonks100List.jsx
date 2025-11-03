@@ -8,6 +8,8 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
+import Animated, { useAnimatedScrollHandler, scrollTo } from 'react-native-reanimated'
+
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
@@ -29,7 +31,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 const ITEM_HEIGHT = 80
 import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ Stext = '' }) => {
+const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef }) => {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
@@ -100,6 +102,25 @@ const Stonks100List = ({ Stext = '' }) => {
     const timerAccectRef = useRef(null)
 
     const [hasMore, setHasMore] = useState(true)
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            const y = e.contentOffset.y
+
+            if (outerScrollY.value < headerHeight.value && y > 0) {
+                const newY = Math.min(headerHeight.value, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
+            }
+
+            if (y < -80 && outerScrollY.value > 0) {
+                const newY = Math.max(0, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
+            }
+        },
+    })
+
     useEffect(() => {
         styleStatusBarRef.current = styleStatusBar
     }, [styleStatusBar])
@@ -136,7 +157,6 @@ const Stonks100List = ({ Stext = '' }) => {
         }
     }, [isFocused, tagsRef.current, hasMore, Stext, styleStatusBarRef.current])
 
-    console.log('[ RWA列表------1111 ] >', Stext)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
@@ -149,8 +169,6 @@ const Stonks100List = ({ Stext = '' }) => {
                 key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
             })
                 .then((res) => {
-                    // if (!isMountedRef.current) return
-                    console.log('[ res.data.totalRWA ] >', res.data.data[0])
                     if (res.data.data.length && res.data.data.length > 0) {
                         dispatch(setStonk100ListStore(res.data.data))
                         // pageRef.current = res.data.data.length
@@ -158,10 +176,6 @@ const Stonks100List = ({ Stext = '' }) => {
                         dispatch(setStonk100ListStore([]))
                         // pageRef.current = 0
                     }
-
-                    // if (res.data?.total >= 0 && isMore !== 'interval') {
-                    //     totalRef.current = res.data?.total
-                    // }
                 })
                 .catch((err) => {
                     console.error('RWA列表', err)
@@ -266,7 +280,7 @@ const Stonks100List = ({ Stext = '' }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
                     data={stonkList}
                     renderItem={({ item, index }) => (
                         <TouchableOpacity
@@ -344,15 +358,18 @@ const Stonks100List = ({ Stext = '' }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    nestedScrollEnabled={true}
+                    scrollEventThrottle={16}
+                    onScroll={scrollHandler}
+                    // refreshControl={
+                    //     <RefreshControl
+                    //         tintColor="#d9d9d9"
+                    //         refreshing={refreshing}
+                    //         onRefresh={() => {
+                    //             refreshData()
+                    //         }}
+                    //     />
+                    // }
                     // onEndReached={() => {
                     //     loadMoreThrottled()
                     // }}

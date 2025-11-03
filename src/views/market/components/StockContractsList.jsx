@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
+import Animated, { useAnimatedScrollHandler, scrollTo } from 'react-native-reanimated'
 
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
@@ -27,7 +28,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const StockContractsList = ({ navigation, close, Stext }) => {
+const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeight, outerRef }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -73,6 +74,24 @@ const StockContractsList = ({ navigation, close, Stext }) => {
     // const pageRef = useRef(50)
     // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            const y = e.contentOffset.y
+
+            if (outerScrollY.value < headerHeight.value && y > 0) {
+                const newY = Math.min(headerHeight.value, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
+            }
+
+            if (y < -80 && outerScrollY.value > 0) {
+                const newY = Math.max(0, outerScrollY.value + y)
+                scrollTo(outerRef, 0, newY, false)
+                outerScrollY.value = newY
+            }
+        },
+    })
 
     useEffect(() => {
         paramsRef.current.search = Stext
@@ -226,7 +245,7 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                 </Text>
             </HStack>
             {hasMore ? (
-                <FlatList
+                <Animated.FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
@@ -254,7 +273,7 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
@@ -364,15 +383,18 @@ const StockContractsList = ({ navigation, close, Stext }) => {
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    nestedScrollEnabled={true}
+                    scrollEventThrottle={16}
+                    onScroll={scrollHandler}
+                    // refreshControl={
+                    //     <RefreshControl
+                    //         tintColor="#d9d9d9"
+                    //         refreshing={refreshing}
+                    //         onRefresh={() => {
+                    //             refreshData()
+                    //         }}
+                    //     />
+                    // }
                 />
             )}
         </View>

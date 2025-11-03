@@ -114,6 +114,7 @@ function AnimatedSplashScreen({ children }) {
                         onLoadEnd={onImageLoaded}
                     />
                     <Text
+                        className="text-[--color-text]"
                         style={{
                             fontSize: 14,
                             position: 'absolute',
@@ -121,7 +122,6 @@ function AnimatedSplashScreen({ children }) {
                             left: 0,
                             right: 0,
                             textAlign: 'center',
-                            color: 'var(--text-color)',
                         }}
                     >
                         {t('splash_pcreen_page_title')}
