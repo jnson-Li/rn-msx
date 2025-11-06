@@ -3496,6 +3496,11 @@
     redux-thunk "^3.1.0"
     reselect "^5.1.0"
 
+"@sdcx/nested-scroll@^0.14.0":
+  version "0.14.0"
+  resolved "https://registry.yarnpkg.com/@sdcx/nested-scroll/-/nested-scroll-0.14.0.tgz#d0f6f07f50eff64eb22aa2da6967e29494c00a97"
+  integrity sha512-sSjZ8apHCLZto3VQUHcOnV+dVq0hdQOcPWjmBNoe/0W1VxoDhujgW7OiRexTpsTUc3m7PfRzhPIx8IO8og7JjQ==
+
 "@shopify/react-native-skia@2.0.0-next.4":
   version "2.0.0-next.4"
   resolved "https://registry.yarnpkg.com/@shopify/react-native-skia/-/react-native-skia-2.0.0-next.4.tgz#eb3e142d9e5cccbc248c3bb232cecd82224758c4"

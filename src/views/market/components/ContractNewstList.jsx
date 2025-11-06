@@ -6,12 +6,18 @@ import {
     TouchableOpacity,
     StyleSheet,
     FlatList,
-    Dimensions,
+    Platform,
 } from 'react-native'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
-import Animated, { useAnimatedScrollHandler, scrollTo } from 'react-native-reanimated'
-
+import Animated, {
+    useAnimatedRef,
+    useAnimatedScrollHandler,
+    scrollTo,
+    useSharedValue,
+    runOnJS,
+    useAnimatedReaction,
+} from 'react-native-reanimated'
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -28,7 +34,15 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeight, outerRef }) => {
+const ContractNewstList = ({
+    navigation,
+    close,
+    Stext = '',
+    outerScrollY,
+    headerHeight,
+    outerRef,
+    scrollEnabled,
+}) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -39,56 +53,50 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const items = useMemo(
-        () => [
-            {
-                key: 'all',
-                label: t('commonall_column_tab_all'),
-            },
-            {
-                key: 'newest',
-                label: t('chart_tooltip_triggerprice_lastprice'),
-            },
-            {
-                key: 'desc',
-                label: t('stonks_top_gainers'),
-            },
-            {
-                key: 'asc',
-                label: t('stonks_top_losers'),
-            },
-        ],
-        [t],
-    )
 
-    const tagsRef = useRef('all')
-    const [tags, setTags] = useState('all')
     const paramsRef = useRef({
         pageIndex: 1,
         pageSize: 200,
         coType: 1,
         favorite: 2,
+        sorted_by: 'newest',
+        rank: 'desc',
     })
 
     const [hasMore, setHasMore] = useState(true)
-    // const pageRef = useRef(50)
-    // const totalRef = useRef(50)
+
     const timerAccectRef = useRef(null) // 定时器引用
+
+    const listRef = useAnimatedRef()
+    const prevInnerY = useSharedValue(0)
 
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
-            const y = e.contentOffset.y
-
-            if (outerScrollY.value < headerHeight.value && y > 0) {
-                const newY = Math.min(headerHeight.value, outerScrollY.value + y)
-                scrollTo(outerRef, 0, newY, false)
-                outerScrollY.value = newY
+            if (!contractStonkList || contractStonkList.length == 0) return
+            const y = Math.round(e.contentOffset.y)
+            const dy = y - prevInnerY.value
+            const hh = Math.round(headerHeight.value)
+            prevInnerY.value = y
+            console.log('[ 现货y子组件 ] >', y, dy, outerScrollY.value, hh)
+            // 向上滚动（dy > 0）驱动外层上推
+            if (y > 0 && dy > 0 && outerScrollY.value < hh) {
+                const nextOuter = Math.min(hh, outerScrollY.value + dy)
+                console.log('[ 现货子组件上滑 ] >', nextOuter)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
             }
-
-            if (y < -80 && outerScrollY.value > 0) {
-                const newY = Math.max(0, outerScrollY.value + y)
-                scrollTo(outerRef, 0, newY, false)
-                outerScrollY.value = newY
+            // 向下 overscroll，驱动外层下拉
+            if (y < 0 && outerScrollY.value > 0) {
+                const nextOuter = Math.max(0, outerScrollY.value + y)
+                console.log('[ 现货子组件下拉 ] >', nextOuter)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
             }
         },
     })
@@ -107,13 +115,6 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getData('interval')
-                }
-            }, 5000)
         } else if (!isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
@@ -124,43 +125,36 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tags, hasMore, Stext, contractStonkList.length])
+    }, [isFocused, hasMore, Stext])
 
-    console.log('[ RWA合约定时器 ] >', timerAccectRef.current)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ RWA合约列表] >', contractStonkList.length, res.data?.count)
+                    console.log('[ 合约最新列表] >', contractStonkList.length, res.data?.count)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
-                        // pageRef.current = res.data.list.length
                     } else {
                         setContractStonkList([])
-                        // pageRef.current = 0
                     }
-
-                    // if (res.data?.count && isMore !== 'interval') {
-                    //     totalRef.current = res.data?.count
-                    // }
                 })
                 .catch((err) => {
-                    console.error('RWA美股列表-error', err)
+                    console.error('合约最新列表-error', err)
                 })
                 .finally(() => {
                     setRefreshing(false)
                     setHasMore(false)
                 })
         },
-        [tagsRef.current, tagsRef.current, setContractStonkList, refreshing, hasMore],
+        [Stext, hasMore],
     )
 
-    const refreshData = () => {
-        setRefreshing(true)
-        getData('refresh')
-    }
+    // const refreshData = () => {
+    //     setRefreshing(true)
+    //     getData('refresh')
+    // }
 
     const collectHandle = (item) => {
         if (!isAuthenticated) {
@@ -203,39 +197,6 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
     }
     return (
         <View className="flex-1 bg-[--bg-color]">
-            <HStack className="items-center w-full gap-4 my-4">
-                {items.map((item, index) => {
-                    return (
-                        <TouchableOpacity
-                            key={index}
-                            onPress={() => {
-                                // tagsRef.current = item.key
-                                setTags(item.key)
-                                switch (item.key) {
-                                    case 'newest':
-                                        paramsRef.current.sorted_by = 'newest'
-                                        paramsRef.current.rank = 'desc'
-                                        break
-                                    case 'desc':
-                                        paramsRef.current.sorted_by = 'upDownsScope'
-                                        paramsRef.current.rank = 'desc'
-                                        break
-                                    case 'asc':
-                                        paramsRef.current.sorted_by = 'upDownsScope'
-                                        paramsRef.current.rank = 'asc'
-                                        break
-                                }
-                            }}
-                        >
-                            <Text
-                                className={`${tags == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
-                            >
-                                {item.label}
-                            </Text>
-                        </TouchableOpacity>
-                    )
-                })}
-            </HStack>
             <HStack className="items-center justify-between w-full my-4">
                 <Text className="text-[--color-text-weak] text-[14px]">
                     # {t('swaptrade_market_item_name')}
@@ -267,10 +228,10 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
                     )}
                     keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                        refreshData()
-                    }}
+                    // refreshing={refreshing}
+                    // onRefresh={() => {
+                    //     refreshData()
+                    // }}
                 />
             ) : (
                 <Animated.FlatList
@@ -333,26 +294,7 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
                         </HStack>
                     )}
                     ListFooterComponent={
-                        <View className="items-center w-full pt-3 pb-10 h-28">
-                            {/* {loadMoreLoading ? (
-                                <Spinner size="small" color="#afafaf" />
-                            ) : contractStonkList.length < totalRef.current ? (
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        tagsRef.current = 'more'
-                                        loadMoreThrottled()
-                                    }}
-                                >
-                                    <Text className="text-[--color-text-subtle]">
-                                        {t('commonall_text_btn_view_more')}
-                                    </Text>
-                                </TouchableOpacity>
-                            ) : (
-                                <Text className="text-[--color-text-subtle]">
-                                    {t('no_more_data')}
-                                </Text>
-                            )} */}
-                        </View>
+                        <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
                         <View className="flex-col items-center justify-center flex-1">
@@ -374,31 +316,21 @@ const StockContractsList = ({ navigation, close, Stext, outerScrollY, headerHeig
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    // onEndReached={() => {
-                    //     loadMoreThrottled()
-                    // }}
-                    // onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    nestedScrollEnabled={true}
-                    scrollEventThrottle={16}
                     onScroll={scrollHandler}
-                    // refreshControl={
-                    //     <RefreshControl
-                    //         tintColor="#d9d9d9"
-                    //         refreshing={refreshing}
-                    //         onRefresh={() => {
-                    //             refreshData()
-                    //         }}
-                    //     />
-                    // }
+                    scrollEventThrottle={16}
+                    overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
+                    bounces={Platform.OS == 'android' ? false : true}
+                    nestedScrollEnabled={true}
+                    scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
                 />
             )}
         </View>
     )
 }
 
-export default StockContractsList
+export default ContractNewstList

@@ -404,6 +404,8 @@
     "login_not_code_tip3": "3.請查看您的垃圾郵件，您可能會找到想要的郵件信息",
     "login_not_code_tip4": "4.驗證碼有效時長爲10分鐘，可能因爲網絡原因，導致發送延遲，請稍等片刻",
     "login_not_code_affirm": "知道了",
+    "today_earnings": "今日收益",
+    "sign_in_title": "註冊即可開啓美股交易",
 
     "stonks_pnL_estimated": "預計盈虧",
     "stonks_closing_successful": "平倉成功",
