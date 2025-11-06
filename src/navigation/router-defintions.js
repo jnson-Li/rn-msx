@@ -4,6 +4,9 @@ import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
 import SelectAssetScreen from '@/views/accont/selectasset'
+import selectNetworkScreen from '@/views/accont/selectnetwork'
+import rechargeScreen from '@/views/accont/recharge'
+import withdrawalScreen from '@/views/accont/withdrawal'
 import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
@@ -91,7 +94,6 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'trade_charts_select_btn_rightmenu_theme',
     },
-
     {
         routeName: 'About',
         component: About,
@@ -126,6 +128,27 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '选择资产',
+    },
+    {
+        routeName: 'selectNetworkScreen',
+        component: selectNetworkScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: '选择网络',
+    },
+    {
+        routeName: 'rechargeScreen',
+        component: rechargeScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: '充值',
+    },
+    {
+        routeName: 'withdrawalScreen',
+        component: withdrawalScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: '提现',
     },
     {
         routeName: 'SendPage',

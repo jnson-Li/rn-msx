@@ -1,5 +1,6 @@
 import React from 'react'
 import { Path, Svg, Circle } from 'react-native-svg'
+import { useSelector, useDispatch } from 'react-redux'
 
 const SuccessIcon = ({ size }) => {
     return (
@@ -38,4 +39,22 @@ const SuccessIcon = ({ size }) => {
         </Svg>
     )
 }
-export default SuccessIcon
+
+const SuccessIcon2 = ({ size = 24, fill }) => {
+    const fillColor = fill ? fill : useSelector((state) => state.user.theme === 'light' ? '#fff' : '#000')
+    return (
+        <Svg
+            width={size}
+            height={size}
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <Path
+                d="M5.9999 13.8669L0.399902 8.26689L2.2664 6.40039L5.9999 10.1339L13.7334 2.40039L15.5999 4.26689L5.9999 13.8669Z"
+                fill={fillColor}
+            />
+        </Svg>
+    )
+}
+export { SuccessIcon, SuccessIcon2 }
