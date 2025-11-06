@@ -5,14 +5,14 @@ import { jsTheme as navigateTheme } from '@/theme/jstheme'
 import { useMemo, useEffect } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
-import { Platform, View } from 'react-native'
+import { Platform, View, TouchableOpacity, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { authRouteList } from './model/auth'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearUser } from '@/store/slices/userslices'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { emitter } from '@/utils/bus'
-
+import BackIcon from '@/assets/icon/BackIcon'
 export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
     const { t, i18n } = useTranslation()
@@ -60,7 +60,7 @@ export default function RootRouter() {
                     screenOptions={{
                         headerShown: false,
                     }}
-                    // initialRouteName='Other'
+                // initialRouteName='Other'
                 >
                     {routers.map((router) => {
                         return (
@@ -78,13 +78,26 @@ export default function RootRouter() {
                                         backgroundColor: themeVars.bgColor,
                                     },
                                     headerRight: router.headerRight,
-                                    headerLeft: router.headerLeft,
+                                    headerLeft: router.headerLeft ? router.headerLeft : () => (
+                                        <TouchableOpacity
+                                            onPress={() => navigationRef.current.goBack()}
+                                            style={{
+                                                paddingTop: 5,
+                                                paddingRight: 8,
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                // backgroundColor: 'red'
+                                            }}
+                                        >
+                                            <BackIcon />
+                                        </TouchableOpacity>
+                                    ),
                                     headerTitleAlign: 'center',
                                     presentation: router.presentation,
                                 }}
                                 key={router.routeName}
                                 name={router.routeName}
-                                // component={withNavigationThrottle(router.component)}
+                            // component={withNavigationThrottle(router.component)}
                             >
                                 {(props) => {
                                     return router.useLayout ? (

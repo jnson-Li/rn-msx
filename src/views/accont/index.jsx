@@ -12,7 +12,7 @@ import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 
-export default function AccountPage() {
+export default function AccountPage({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
     const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } });
     const [activeTab, setActiveTab] = useState(0)
@@ -137,10 +137,10 @@ export default function AccountPage() {
                 {/* 充值提现 */}
                 <View className="flex-row items-center justify-between" style={{ marginTop: 20, marginBottom: 28, gap: 20 }}>
                     <View className="flex-1">
-                        <Button type="black" title="充值" borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" />
+                        <Button type="black" title="充值" borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'receive' })} />
                     </View>
                     <View className="flex-1">
-                        <Button type="black" title="提现" isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" />
+                        <Button type="black" title="提现" isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })} />
                     </View>
                 </View>
 

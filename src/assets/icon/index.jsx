@@ -1,7 +1,7 @@
 import FavoriteIcon from "./FavoriteIcon";
 import InfoLogin from "./InfoLogin";
 import SortIcon from "./SortIcon";
-import SuccessIcon from "./SuccessIcon";
+import { SuccessIcon, SuccessIcon2 } from "./SuccessIcon";
 import WarningLogin from "./WarningLogin";
 import RightIcon from "./RightIcon";
 import Tips from "./Tips";
@@ -11,11 +11,17 @@ import MarginBalance from "./MarginBalance";
 import UnrealizedPnL from "./UnrealizedPnL";
 import WalletBalance from "./WalletBalance";
 import Share from "./Share";
+import BackIcon from "./BackIcon";
+import { RightArrow, RightArrow2 } from "./RightArrow";
+import HistoryIcon from "./HistoryIcon";
+import CloseIcon from "./CloseIcon";
+import LogoIcon from "./LogoIcon";
 export {
   FavoriteIcon,
   InfoLogin,
   SortIcon,
   SuccessIcon,
+  SuccessIcon2,
   WarningLogin,
   RightIcon,
   Tips,
@@ -24,5 +30,11 @@ export {
   MarginBalance,
   UnrealizedPnL,
   WalletBalance,
-  Share
+  Share,
+  BackIcon,
+  RightArrow,
+  RightArrow2,
+  HistoryIcon,
+  CloseIcon,
+  LogoIcon
 };

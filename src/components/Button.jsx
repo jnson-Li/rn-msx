@@ -50,6 +50,8 @@ export default function Button({
 
     const backgroundColor = bgColorMap[type]
 
+    // console.log('backgroundColor', backgroundColor)
+
     const borderColorMap = {
         green: '--color-text-up',
         red: '--color-text-down',
