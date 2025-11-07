@@ -1,7 +1,7 @@
 import service from '@/api/request.js'
-export const assetSnapshot = (data = 7) => {
+export const assetSnapshot = (days = 7) => {
   return service({
-    url: `api/v1/stock_wallet/total_asset?days=${data}`,
+    url: `/api/v1/stock_wallet/total_asset?days=${days}`,
     method: 'get',
   })
 }

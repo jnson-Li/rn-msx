@@ -81,10 +81,12 @@ function AssetBalanceCard({ onTipsPress = () => { }, onTodayEarningsPress = () =
   }
 
   useEffect(() => {
-    if (isFocused) {
+    if (!isFocused) return
+    const timer = setInterval(() => {
       fetchSnapshot()
-    }
-    // fetchSnapshot()
+    }, 4000)
+    fetchSnapshot()
+    return () => clearInterval(timer)
   }, [isFocused])
 
   const displayConfig = useMemo(() => {
@@ -147,15 +149,19 @@ function AssetBalanceCard({ onTipsPress = () => { }, onTodayEarningsPress = () =
         </View>
 
         {/* 今日收益 */}
-        <View className="flex-row items-center" style={{ gap: 4 }}>
+        <View className="flex-row items-center flex-1" style={{ gap: 4 }}>
           <TouchableOpacity onPress={onTodayEarningsPress}>
             <Text className="text-[--color-text] font-[400] text-[14px]">
               {t('stonks_assets_today_earnings')}
             </Text>
             <View style={styles.dotted} />
           </TouchableOpacity>
-          <View>
-            <Text className={`${displayConfig.colorClass} font-[400] text-[14px]`}>
+          <View className="">
+            <Text className={`${displayConfig.colorClass} font-[400] text-[14px]`}
+            // numberOfLines={1} // 限制为一行
+            // adjustsFontSizeToFit // 自动调整字体大小
+            // minimumFontScale={0.8} // 最小缩放比例
+            >
               {displayConfig.earnings} ({displayConfig.percent})
             </Text>
           </View>

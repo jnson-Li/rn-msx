@@ -20,20 +20,6 @@ import {
     WalletBalance,
 } from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
-import { CartesianChart, Line, useChartPressState } from 'victory-native'
-import { Circle, Line as SkiaLine } from '@shopify/react-native-skia'
-import Animated, {
-    useSharedValue,
-    useAnimatedReaction,
-    useAnimatedScrollHandler,
-    useAnimatedRef,
-    scrollTo,
-    runOnJS,
-    useDerivedValue,
-    Easing,
-    withTiming,
-    runOnUI,
-} from 'react-native-reanimated'
 import { useSelector, useDispatch } from 'react-redux'
 import TabView from '@/components/TabView'
 import Button from '@/components/Button'
@@ -44,6 +30,7 @@ import { getStockContractPositions } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
+import TopTabs from '@/components/Toptabs'
 
 const MarginBalanceCard = ({
     walletBalance = '$133.18',
@@ -70,7 +57,7 @@ const MarginBalanceCard = ({
     ]
 
     return (
-        <View className="flex-row mb-[28px] bg-[--bg-color] gap-3">
+        <View className="flex-row bg-[--bg-color] gap-3">
             {cardItems.map((item, index) => (
                 <View
                     key={index}
@@ -96,9 +83,7 @@ const MarginBalanceCard = ({
 
 export default function AccountPage({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
-    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } })
     const [activeTab, setActiveTab] = useState(0)
-    const [displayValue, setDisplayValue] = useState('165826.01')
     const [visible, setVisible] = useState(false)
     const [changeListState, setChangeListState] = useState(0) // 切换持仓
 
@@ -107,51 +92,6 @@ export default function AccountPage({ route, navigation }) {
 
     const { t } = useTranslation()
     const isFocused = useIsFocused()
-    const DATA = useMemo(() => {
-        return Array.from({ length: 31 }, (_, i) => ({
-            day: i,
-            highTmp: 40 + 30 * Math.random(),
-        }))
-    }, [])
-
-    const [scrollEnabled, setScrollEnabled] = useState(false)
-
-    const outerRef = useAnimatedRef()
-    const outerScrollY = useSharedValue(0)
-    const headerHeight = useSharedValue(0)
-    const outerScrollEnabled = useSharedValue(false)
-    const { height } = Dimensions.get('window')
-
-    const scrollHandler = useAnimatedScrollHandler({
-        onScroll: (e) => {
-            const y = Math.round(e.contentOffset.y)
-            const hh = Math.round(headerHeight.value)
-            console.log(
-                'ScrollView滚动距离:' + y,
-                '头部高度:' + hh,
-                outerScrollY.value,
-                scrollEnabled,
-            )
-            if (y < hh) {
-                console.log('ScrollView接近子列表:', y, hh)
-                outerScrollEnabled.value = false
-                outerScrollY.value = y
-            } else {
-                console.log('子列表到位:', outerScrollY.value)
-                outerScrollEnabled.value = true
-                outerScrollY.value = hh
-                scrollTo(outerRef, 0, hh, false)
-            }
-        },
-    })
-
-    useAnimatedReaction(
-        () => outerScrollEnabled.value,
-        (enabled) => {
-            console.log('[ enabled ] >', enabled)
-            runOnJS(setScrollEnabled)(enabled)
-        },
-    )
 
     const tabs = useMemo(
         () => [
@@ -163,27 +103,23 @@ export default function AccountPage({ route, navigation }) {
                         currentMystockPosition={currentMystockPosition}
                         changeListState={changeListState}
                         setChangeListState={setChangeListState}
-                        outerScrollY={outerScrollY}
-                        headerHeight={headerHeight}
-                        outerRef={outerRef}
-                        scrollEnabled={scrollEnabled}
                     />
                 ),
             },
             {
                 title: t('account_history'),
                 component: () => (
-                    <TradeHistoryScreen
-                        outerScrollY={outerScrollY}
-                        headerHeight={headerHeight}
-                        outerRef={outerRef}
-                        scrollEnabled={scrollEnabled}
-                    />
+                    <TradeHistoryScreen />
                 ),
             },
         ],
         [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
     )
+
+    const topTab = useMemo(() => [
+        t('account_investment'),
+        t('account_history')
+    ], [])
 
     // 数据来源
     useTradingData(currentMyPosition?.posList)
@@ -191,18 +127,6 @@ export default function AccountPage({ route, navigation }) {
     const handleBalanceTips = useCallback(() => {
         setVisible(!visible)
     }, [visible])
-
-    useAnimatedReaction(
-        () => state.y.highTmp.value.value,
-        (currentValue) => {
-            if (isActive) {
-                runOnJS(setDisplayValue)(currentValue.toFixed(2))
-            } else {
-                runOnJS(setDisplayValue)('165826.01')
-            }
-        },
-        [isActive],
-    )
 
     const myStockList = useCallback(() => {
         return stockMyAcctPos({ page: 1, pageSize: 100 }).then((res) => {
@@ -254,28 +178,21 @@ export default function AccountPage({ route, navigation }) {
 
     return (
         <View className="flex-1 px-3">
-            <Animated.ScrollView
-                ref={outerRef}
-                onScroll={scrollHandler}
+            <ScrollView
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 100 }}
-                overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
-                bounces={Platform.OS == 'android' ? false : true}
+                contentContainerStyle={{ paddingBottom: 20 }}
                 scrollEnabled={true}
             >
-                <Animated.View
-                    onLayout={(e) => {
-                        headerHeight.value = e.nativeEvent.layout.height
-                    }}
+                <View
                     style={{
-                        paddingBottom: 10,
+                        paddingBottom: 20,
                     }}
                 >
                     {/* 资产余额 */}
                     <AssetBalanceCard
                         onTipsPress={handleBalanceTips}
-                        onTodayEarningsPress={() => {}}
+                        onTodayEarningsPress={() => { }}
                     />
                     {/* 充值提现 */}
                     <View
@@ -311,18 +228,27 @@ export default function AccountPage({ route, navigation }) {
 
                     {/* 保证金 */}
                     <MarginBalanceCard />
-                </Animated.View>
+                </View>
 
                 {/* TabView  */}
-                <Animated.View style={{ flex: 1, minHeight: height - 50 }}>
-                    <TabView
-                        tabs={tabs}
-                        border="partial"
-                        initialTab={activeTab}
-                        onChange={setActiveTab}
-                    />
-                </Animated.View>
-            </Animated.ScrollView>
+                <View className="flex-1">
+                    {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
+                    <TopTabs tabs={topTab} border="partial" initial={activeTab} onChange={setActiveTab}>
+
+                        <View className="flex-1">
+                            <PortfolioScreen
+                                currentMyPosition={currentMyPosition}
+                                currentMystockPosition={currentMystockPosition}
+                                changeListState={changeListState}
+                                setChangeListState={setChangeListState}
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <TradeHistoryScreen />
+                        </View>
+                    </TopTabs>
+                </View>
+            </ScrollView>
 
             {/* 模态框 */}
             <ModalAlert
