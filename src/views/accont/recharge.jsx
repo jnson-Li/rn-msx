@@ -21,7 +21,7 @@ export default function rechargeScreen({ route, navigation }) {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: '充值' + rechargeInfo.name,
+      title: t('commonall_column_tab_receive') + " " + rechargeInfo.name,
       headerRight: () => (
         <TouchableOpacity onPress={() => {
           navigation.navigate('HistoryPop', {
@@ -111,7 +111,7 @@ export default function rechargeScreen({ route, navigation }) {
           </View>
         </View>
         <TouchableOpacity className="flex-row items-center gap-1 mb-3" >
-          <Text className="text-[14px] font-[400] text-[--color-text]" style={{ lineHeight: 14, paddingBottom: 2 }} >地址</Text>
+          <Text className="text-[14px] font-[400] text-[--color-text]" style={{ lineHeight: 14, paddingBottom: 2 }} >{t('account_asset_address')}</Text>
           <RightArrow2 size={14} />
         </TouchableOpacity>
         <View className="flex-row items-center justify-between pb-3 border-b border-[--color-border-line]" >
@@ -135,7 +135,7 @@ export default function rechargeScreen({ route, navigation }) {
           {/* 网络 */}
           <View className="flex-row items-center justify-between">
             <View className="">
-              <Text className="text-[14px] font-[500] text-[--color-text]">网络</Text>
+              <Text className="text-[14px] font-[500] text-[--color-text]">{t('account_asset_network')}</Text>
             </View>
             <TouchableOpacity hitSlop={10} className="flex-row items-center gap-1" onPress={() => navigation.goBack()}>
               <Image
@@ -149,7 +149,7 @@ export default function rechargeScreen({ route, navigation }) {
           {/* 最小充值金额 */}
           <View className="flex-row items-center justify-between">
             <TouchableOpacity hitSlop={10} className="flex-row items-center gap-1" onPress={handChangeVisibleMount}>
-              <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">最小充值金额</Text>
+              <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">{t('stonks_minimum_receiving_amount')}</Text>
               <Tips size={14} />
             </TouchableOpacity>
             <View className="flex-row items-center gap-1">
@@ -159,7 +159,7 @@ export default function rechargeScreen({ route, navigation }) {
           {/* 预估道长时速 */}
           <View className="flex-row items-center justify-between">
             <TouchableOpacity hitSlop={10} className="flex-row items-center gap-1 " onPress={() => BottomSendSpeedCardRef.current.open()}>
-              <Text className="text-[14px] font-[500] text-[--color-text] mb-1 leading-4">预估到账时速</Text>
+              <Text className="text-[14px] font-[500] text-[--color-text] mb-1 leading-4">{t('account_asset_estimated_arrival_time')}</Text>
               <Tips size={14} />
             </TouchableOpacity>
             <View className="flex-row items-center gap-1">
@@ -189,32 +189,32 @@ export default function rechargeScreen({ route, navigation }) {
         <View className="px-6" style={{ paddingTop: 32 }}>
           <View className="flex-col" style={{ gap: 24 }}>
             <View className="flex-row items-center justify-center">
-              <Text className="text-[--color-text] text-[18px] font-[500] leading-[17px]">最小充值额</Text>
+              <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">{t('account_asset_minimum_deposit')}</Text>
             </View>
             <View className="flex-row">
-              <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">若您的充币数量小于最小充值额，该笔充币将无法到账或退回</Text>
+              <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">{t('account_asset_minimum_deposit_note')}</Text>
             </View>
             <TouchableOpacity className="flex-row justify-center border-[--color-background-primary100] border-t" onPress={handChangeVisibleMount}>
-              <Text className=" text-[--color-text] text-[16px] font-[500] leading-[17px]" style={{ padding: 15 }}>好的</Text>
+              <Text className=" text-[--color-text] text-[16px] font-[500] leading-[17px]" style={{ padding: 15 }}>{t('account_asset_ok')}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </ModalAlert>
-      <BottomCard ref={BottomSendSpeedCardRef} snapPoints={['50%']}>
+      <BottomCard ref={BottomSendSpeedCardRef} snapPoints={['65%']}>
         <View className="px-6">
           <View className="flex-col gap-6 mt-6">
-            <Text className="text-[--color-text] font-[600] text-[18px] leading-4 text-center">我的充值什么时候会到账？</Text>
+            <Text className="text-[--color-text] font-[600] text-[18px] leading-6 text-center">{t('account_asset_when_will_deposit_arrive')}</Text>
             <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
-              关于充值未到账，常见的原因主要有以下两点：
+              {t('account_asset_common_reasons')}
             </Text>
             <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
-              1. 链上打包方式特殊：如果您使用了非常见的链上打包或转账方式，可能会导致我们的充值节点未能及时扫描到该笔交易，从而出现延迟
+              {t('account_asset_reason_1')}
             </Text>
             <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
-              2. 链上网络拥堵：当区块链网络出现拥堵时，交易确认速度会变慢，也可能造成到账延迟
+              {t('account_asset_reason_2')}
             </Text>
             <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
-              目前 SOL 链充值约 3分钟，其他链充值约 5分钟，偶发拥堵或三方节点问题会导致入账延迟，如您的充值已超出上述时间，请提供登录邮箱并联系客服，我们将立即为你查询处理，感谢理解！
+              {t('account_asset_deposit_time_explanation')}
             </Text>
           </View>
         </View>
