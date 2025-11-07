@@ -333,13 +333,13 @@ export default function AccountPage({ route, navigation }) {
                 <View className="px-6" style={{ paddingTop: 32 }}>
                     <View className="flex-col" style={{ gap: 24 }}>
                         <View className="flex-row items-center justify-center">
-                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[17px]">
-                                资产余额
+                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">
+                                {t('stonks_stock_account_balance')}
                             </Text>
                         </View>
                         <View className="flex-row">
                             <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
-                                平台资产，可用于RWA现货交易，RWA合约交易，以及币币合约交易
+                                {t('account_asset_platform_description')}
                             </Text>
                         </View>
                         <TouchableOpacity
@@ -350,7 +350,7 @@ export default function AccountPage({ route, navigation }) {
                                 className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
                                 style={{ padding: 15 }}
                             >
-                                好的
+                                {t('account_asset_ok')}
                             </Text>
                         </TouchableOpacity>
                     </View>

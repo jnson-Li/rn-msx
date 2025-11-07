@@ -81,11 +81,11 @@ function AssetBalanceCard({ onTipsPress = () => { }, onTodayEarningsPress = () =
   }
 
   useEffect(() => {
-    // if (isFocused) {
-    //   fetchSnapshot()
-    // }
-    fetchSnapshot()
-  }, [])
+    if (isFocused) {
+      fetchSnapshot()
+    }
+    // fetchSnapshot()
+  }, [isFocused])
 
   const displayConfig = useMemo(() => {
     // 处理 '--' 的情况（点击图表时）
