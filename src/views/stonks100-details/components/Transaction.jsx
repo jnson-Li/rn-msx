@@ -267,9 +267,16 @@ const Transaction = memo(({ currentUS }) => {
     }, [currentUS.symbol])
 
     const handlePlaceOrder = async () => {
+        if (!isLoggedIn) {
+            toast.show({
+                message: '请先登录后操作',
+                type: 'error',
+            })
+            setBuyLoading(false)
+            return
+        }
         if (!stonksTermsConfirmation) {
             showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
-            console.log('[ terms_and_conditions_notice ] >')
             setBuyLoading(false)
             return
         }

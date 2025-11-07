@@ -6,9 +6,16 @@ import {
     TouchableOpacity,
     StyleSheet,
     FlatList,
-    Dimensions,
+    Platform,
 } from 'react-native'
-import { throttle, uniqBy } from 'lodash-es'
+import Animated, {
+    useAnimatedRef,
+    useAnimatedScrollHandler,
+    scrollTo,
+    useSharedValue,
+    runOnJS,
+    useAnimatedReaction,
+} from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -26,7 +33,15 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const ContractCollectionList = ({ navigation, close, Stext }) => {
+const ContractCollectionList = ({
+    navigation,
+    close,
+    Stext = '',
+    outerScrollY,
+    headerHeight,
+    outerRef,
+    scrollEnabled,
+}) => {
     const isFocused = useIsFocused()
     const toast = useToast()
 
@@ -63,9 +78,36 @@ const ContractCollectionList = ({ navigation, close, Stext }) => {
     })
 
     const [hasMore, setHasMore] = useState(true)
-    // const pageRef = useRef(50)
-    // const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
+
+    const listRef = useAnimatedRef()
+    const prevInnerY = useSharedValue(0)
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            const y = Math.round(e.contentOffset.y)
+            const dy = y - prevInnerY.value
+            const hh = Math.round(headerHeight.value)
+            prevInnerY.value = y
+            // 向上滚动（dy > 0）驱动外层上推
+            if (y > 0 && dy > 0 && outerScrollY.value < hh) {
+                const nextOuter = Math.min(hh, outerScrollY.value + dy)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
+            }
+            // 向下 overscroll，驱动外层下拉
+            if (y < 0 && outerScrollY.value > 0) {
+                const nextOuter = Math.max(0, outerScrollY.value + y)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
+            }
+        },
+    })
 
     useEffect(() => {
         paramsRef.current.search = Stext
@@ -241,7 +283,8 @@ const ContractCollectionList = ({ navigation, close, Stext }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
+                    ref={listRef}
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
@@ -301,28 +344,6 @@ const ContractCollectionList = ({ navigation, close, Stext }) => {
                         </HStack>
                     )}
                     ListFooterComponent={
-                        // contractStonkList.length > 0 && (
-                        //     <View className="items-center w-full pt-3 pb-10 h-28">
-                        //         {loadMoreLoading ? (
-                        //             <Spinner size="small" color="#afafaf" />
-                        //         ) : contractStonkList.length < totalRef.current ? (
-                        //             <TouchableOpacity
-                        //                 onPress={() => {
-                        //                     // tagsRef.current = 'more'
-                        //                     loadMoreThrottled()
-                        //                 }}
-                        //             >
-                        //                 <Text className="text-[--color-text-subtle]">
-                        //                     {t('commonall_text_btn_view_more')}
-                        //                 </Text>
-                        //             </TouchableOpacity>
-                        //         ) : (
-                        //             <Text className="text-[--color-text-subtle]">
-                        //                 {t('no_more_data')}
-                        //             </Text>
-                        //         )}
-                        //     </View>
-                        // )
                         <View className="items-center w-full pt-3 pb-10 h-28"></View>
                     }
                     ListEmptyComponent={
@@ -345,24 +366,26 @@ const ContractCollectionList = ({ navigation, close, Stext }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    // onEndReached={() => {
-                    //     loadMoreThrottled()
-                    // }}
-                    // onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    onScroll={scrollHandler}
+                    scrollEventThrottle={16}
+                    overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
+                    bounces={Platform.OS == 'android' ? false : true}
+                    nestedScrollEnabled={true}
+                    scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
+                    // refreshControl={
+                    //     <RefreshControl
+                    //         tintColor="#d9d9d9"
+                    //         refreshing={refreshing}
+                    //         onRefresh={() => {
+                    //             refreshData()
+                    //         }}
+                    //     />
+                    // }
                 />
             )}
         </View>

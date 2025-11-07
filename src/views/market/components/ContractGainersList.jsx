@@ -47,8 +47,7 @@ const ContractGainersList = ({
     const toast = useToast()
 
     const dispatch = useDispatch()
-    const theme = useSelector((state) => state.user.theme)
-    const [isAuthenticated, setisAuthenticated] = useState(true)
+    const { theme, isLoggedIn } = useSelector((state) => state.user)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
@@ -151,10 +150,10 @@ const ContractGainersList = ({
     }
 
     const collectHandle = (item) => {
-        if (!isAuthenticated) {
+        if (!isLoggedIn) {
             toast.show({
                 message: t('swaptrade_selecttoken_toast_connect_wallet'),
-                type: 'success',
+                type: 'error',
                 duration: 2000,
                 position: 'top',
                 offset: -20,

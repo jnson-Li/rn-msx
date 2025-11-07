@@ -46,13 +46,12 @@ const StockContractsList = ({
     const toast = useToast()
 
     const dispatch = useDispatch()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, isLoggedIn } = useSelector((state) => state.user)
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const { stonkList } = useSelector((state) => state.home)
     const timerAccectRef = useRef(null)
 
     const [hasMore, setHasMore] = useState(true)
@@ -148,10 +147,10 @@ const StockContractsList = ({
     // }
 
     const collectHandle = (item) => {
-        if (!isAuthenticated) {
+        if (!isLoggedIn) {
             toast.show({
                 message: t('swaptrade_selecttoken_toast_connect_wallet'),
-                type: 'success',
+                type: 'error',
                 duration: 2000,
                 position: 'top',
                 offset: -20,
