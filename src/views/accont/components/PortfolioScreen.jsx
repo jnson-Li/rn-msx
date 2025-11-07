@@ -1,5 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import { View, Text, FlatList, StyleSheet, Dimensions, TouchableOpacity, TextInput, Image } from 'react-native'
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  Dimensions,
+  TouchableOpacity,
+  TextInput,
+  Platform,
+} from 'react-native'
 import { Share } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import Animated, {
@@ -8,9 +17,12 @@ import Animated, {
   withSpring,
   useDerivedValue,
   useAnimatedProps,
-  withTiming,
-  runOnJS
+  useAnimatedScrollHandler,
+  runOnJS,
+  useAnimatedRef,
+  scrollTo,
 } from 'react-native-reanimated'
+
 import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
@@ -20,7 +32,6 @@ const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
 const RWAStock = ({ item }) => {
-
   const { t } = useTranslation()
   return (
     <View className="flex-col mb-5">
@@ -28,11 +39,24 @@ const RWAStock = ({ item }) => {
       <View className="flex-row border-b border-[--color-border-line] pb-2">
         {/* left */}
         <View className="flex-row items-center flex-1 gap-3">
-          <View className="bg-[--color-text]" style={{ width: 30, height: 30, borderRadius: '50%', alignItems: 'center', justifyContent: 'center' }} >
-            <Text className="text-[14px] font-[500] text-[--bg-color] text-center">{String(item.symbol).slice(0, 1)}</Text>
+          <View
+            className="bg-[--color-text]"
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: '50%',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text className="text-[14px] font-[500] text-[--bg-color] text-center">
+              {String(item.symbol).slice(0, 1)}
+            </Text>
           </View>
           <View className="flex-col gap-1">
-            <Text className="text-[14px] font-[500] text-[--color-text]">{item.symbol + '.M'}</Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {item.symbol + '.M'}
+            </Text>
             {/* <View className="flex-row gap-1">
               <Text className="text-[12px] font-[500] text-[--color-text-subtle]">买入/做多 </Text>
               <Text className="text-[12px] font-[500] text-[--color-text]">10X</Text>
@@ -47,24 +71,44 @@ const RWAStock = ({ item }) => {
       <View className="flex-col gap-3 mt-2">
         <View className="flex-row justify-between">
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('investment_balance')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">{item.balance}</Text>
-            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">${item.amtTotal}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('investment_balance')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {item.balance}
+            </Text>
+            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+              ${item.amtTotal}
+            </Text>
           </View>
           <View className="flex-col items-end gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_unrealized_profit_loss')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">{item.pnlAmt}</Text>
-            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">{item.pnlRatio + '%'}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_unrealized_profit_loss')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {item.pnlAmt}
+            </Text>
+            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+              {item.pnlRatio + '%'}
+            </Text>
           </View>
         </View>
         <View className="flex-row justify-between">
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_latest_price')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">${item.price}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_latest_price')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              ${item.price}
+            </Text>
           </View>
           <View className="flex-col items-end gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_cost_price')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">${item.costPrice}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_cost_price')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              ${item.costPrice}
+            </Text>
           </View>
         </View>
       </View>
@@ -178,14 +222,36 @@ const RWAContract = ({ item, handleShare }) => {
         {/* left */}
         <View className="flex-row items-center flex-1 gap-3">
           {/* <View style={{ width: 30, height: 30, borderRadius: '50%', backgroundColor: item.longFlag === 1 ? jsTheme[theme].colorTextUp : jsTheme[theme].colorTextDown }} ></View> */}
-          <View className="bg-[--color-text]" style={{ width: 30, height: 30, borderRadius: '50%', alignItems: 'center', justifyContent: 'center' }} >
-            <Text className="text-[14px] font-[500] text-[--bg-color] text-center">{String(item.symbol).slice(0, 1)}</Text>
+          <View
+            className="bg-[--color-text]"
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: '50%',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text className="text-[14px] font-[500] text-[--bg-color] text-center">
+              {String(item.symbol).slice(0, 1)}
+            </Text>
           </View>
           <View className="flex-col gap-1">
-            <Text className="text-[14px] font-[500] text-[--color-text]">{item.type === 1 ? item.symbol + '.M-USD' : item.symbol}</Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {item.type === 1 ? item.symbol + '.M-USD' : item.symbol}
+            </Text>
             <View className="flex-row gap-1">
-              <Text className={`text-[12px] font-[500] text-[${item.longFlag == 1 ? '--color-text-up' : '--color-text-down'}]`}> {item.longFlag == 1 ? t('stonks_buy_long') : t('stonks_sell_short')} </Text>
-              <Text className="text-[12px] font-[500] text-[--color-text]">{item.leverage}X</Text>
+              <Text
+                className={`text-[12px] font-[500] text-[${item.longFlag == 1 ? '--color-text-up' : '--color-text-down'}]`}
+              >
+                {' '}
+                {item.longFlag == 1
+                  ? t('stonks_buy_long')
+                  : t('stonks_sell_short')}{' '}
+              </Text>
+              <Text className="text-[12px] font-[500] text-[--color-text]">
+                {item.leverage}X
+              </Text>
             </View>
           </View>
         </View>
@@ -195,42 +261,72 @@ const RWAContract = ({ item, handleShare }) => {
         </TouchableOpacity>
       </View>
       <View className="flex-col gap-3 mt-2">
-
         <View className="flex-row justify-between">
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_opening_prices')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">${item.avgPrice}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_opening_prices')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              ${item.avgPrice}
+            </Text>
           </View>
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_mark_price')}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_mark_price')}
+            </Text>
             <AnimatedTextInput
-              style={[{ padding: 0, fontSize: 14, fontWeight: '500', color: jsTheme[theme].colorText }]}
+              style={[
+                {
+                  padding: 0,
+                  fontSize: 14,
+                  fontWeight: '500',
+                  color: jsTheme[theme].colorText,
+                },
+              ]}
               editable={false}
               animatedProps={markPriceAnimatedProps}
               defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
             />
           </View>
           <View className="flex-col items-end gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_liquidation_price')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">${item.liqPrice}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_liquidation_price')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              ${item.liqPrice}
+            </Text>
           </View>
         </View>
         <View className="flex-row justify-between">
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">持仓数量</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">{truncateDecimals(item.nowVolTotal, 6)}</Text>
-            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">${truncateDecimals(item.nowAmtTotal, 2)}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              持仓数量
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {truncateDecimals(item.nowVolTotal, 6)}
+            </Text>
+            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+              ${truncateDecimals(item.nowAmtTotal, 2)}
+            </Text>
           </View>
           <View className="flex-col items-end gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">实现盈亏</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              实现盈亏
+            </Text>
             <AnimatedTextInput
-              style={[pnlAnimatedStyle, { padding: 0, fontSize: 14, fontWeight: '500', textAlign: 'right' }]}
+              style={[
+                pnlAnimatedStyle,
+                { padding: 0, fontSize: 14, fontWeight: '500', textAlign: 'right' },
+              ]}
               animatedProps={pnlAnimatedProps}
               editable={false}
               defaultValue={formatPnl(parseFloat(item.pnl || 0))}
             />
             <AnimatedTextInput
-              style={[rateAnimatedStyle, { padding: 0, fontSize: 12, fontWeight: '500', textAlign: 'right' }]}
+              style={[
+                rateAnimatedStyle,
+                { padding: 0, fontSize: 12, fontWeight: '500', textAlign: 'right' },
+              ]}
               animatedProps={rateAnimatedProps}
               editable={false}
               defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
@@ -239,14 +335,22 @@ const RWAContract = ({ item, handleShare }) => {
         </View>
         <View className="flex-row justify-between">
           <View className="flex-col gap-1">
-            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">{t('stonks_margin')}</Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">${item.posMargin}</Text>
+            <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+              {t('stonks_margin')}
+            </Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              ${item.posMargin}
+            </Text>
           </View>
           <View className="flex-col gap-1">
             <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
-              {t('trade_stop_order_chart_tp_sl_quick_add_tp')}/{t('trade_stop_order_chart_tp_sl_quick_add_sl')}
+              {t('trade_stop_order_chart_tp_sl_quick_add_tp')}/
+              {t('trade_stop_order_chart_tp_sl_quick_add_sl')}
             </Text>
-            <Text className="text-[14px] font-[500] text-[--color-text]">{(item.profitPrice == 0 ? '--' : item.profitPrice)} / {(item.lossPrice == 0 ? '--' : item.lossPrice)}</Text>
+            <Text className="text-[14px] font-[500] text-[--color-text]">
+              {item.profitPrice == 0 ? '--' : item.profitPrice} /{' '}
+              {item.lossPrice == 0 ? '--' : item.lossPrice}
+            </Text>
           </View>
         </View>
       </View>
@@ -254,13 +358,27 @@ const RWAContract = ({ item, handleShare }) => {
   )
 }
 
-export default function PortfolioScreen({ currentMyPosition, currentMystockPosition, changeListState, setChangeListState, handleShare }) {
+export default function PortfolioScreen({
+  currentMyPosition,
+  currentMystockPosition,
+  changeListState,
+  setChangeListState,
+  handleShare,
+}) {
   const { t } = useTranslation()
-  const headersTitle = [t('dela_stonks100') + t('dela_spot'), t('dela_stonks100') + t('tab_bar_text_contract')]
+  const headersTitle = [
+    t('dela_stonks100') + t('dela_spot'),
+    t('dela_stonks100') + t('tab_bar_text_contract'),
+  ]
 
-  // 安全处理 
-  const positionList = Array.isArray(currentMyPosition) ? currentMyPosition : currentMyPosition?.posList || []
-  const myStockList = Array.isArray(currentMystockPosition) ? currentMystockPosition : currentMystockPosition || []
+  // 安全处理
+  const positionList = Array.isArray(currentMyPosition)
+    ? currentMyPosition
+    : currentMyPosition?.posList || []
+  const myStockList = Array.isArray(currentMystockPosition)
+    ? currentMystockPosition
+    : currentMystockPosition || []
+
 
   return (
     <View className="flex-1 gap-5">

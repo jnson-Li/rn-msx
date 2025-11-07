@@ -16,7 +16,6 @@
                 "buildType": "apk"
             },
             "env": {
-                "API_URL": "https://test.test9527.xyz",
                 "EXPO_PUBLIC_APP_VARIANT": "development"
             },
             "channel": "development"
@@ -28,10 +27,13 @@
                 "buildType": "apk"
             },
             "env": {
-                "API_URL": "https://test.test9527.xyz",
-                "EXPO_PUBLIC_APP_VARIANT": "preview"
+                "EXPO_PUBLIC_APP_VARIANT": "preview",
+                "EXPO_ATLAS": "true",
+                "EXPO_PUBLIC_URL": "https://msx.com",
+                "EXPO_PUBLIC_VITE_API_PATH": "https://test.test9527.xyz",
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
-            "channel": "preview"
+            "channel": "preview-dev"
         },
         "preview-pro": {
             "extends": "production",
@@ -40,15 +42,17 @@
                 "buildType": "apk"
             },
             "env": {
-                "API_URL": "https://mystonks.org",
-                "EXPO_PUBLIC_APP_VARIANT": "production"
+                "EXPO_PUBLIC_APP_VARIANT": "production",
+                "EXPO_ATLAS": "true",
+                "EXPO_PUBLIC_URL": "https://msx.com",
+                "EXPO_PUBLIC_VITE_API_PATH": "https://api9528mystks.mystonks.org",
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
-            "channel": "preview"
+            "channel": "preview-pro"
         },
         "production": {
             "node": "22.16.0",
             "env": {
-                "API_URL": "https://mystonks.org",
                 "EXPO_PUBLIC_APP_VARIANT": "production"
             },
             "channel": "production"

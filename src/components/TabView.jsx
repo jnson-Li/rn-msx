@@ -66,19 +66,13 @@ export default function TabView({
                 screenOptions={{
                     swipeEnabled: disabledScroll,
                 }}
-                initialRouteName={
-                    tabs?.[initialTab] ? tabs[initialTab].key || `tab_${initialTab}` : undefined
-                }
+                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined}
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
                         <Tab.Screen
-                            name={item.key || `tab_${index}`}
+                            name={item.title}
                             key={index}
-                            options={{
-                                tabBarLabel: item.title,
-                                title: item.title,
-                            }}
                             children={(navProps) => (
                                 <item.component
                                     {...navProps}
@@ -134,7 +128,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         let layouts = {}
         let left = 0
         state.routes.forEach((route) => {
-            const textWidth = textWidths[route.key] || 0
+            const textWidth = textWidths[route.name] || 0
             const padding = 16 // 每个 tab 左右 padding
             layouts[route.key] = {
                 left,
@@ -149,7 +143,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         return layouts
     }, [state.routes, language.id, textWidths])
 
-    const allMeasured = state.routes.every((r) => textWidths[r.key])
+    const allMeasured = state.routes.every((r) => textWidths[r.name])
 
     const scrollToTab = useCallback(
         (index, animated = true) => {
@@ -166,7 +160,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
 
             scrollViewRef.current.scrollTo({ x: clampedX, animated })
         },
-        [tabLayouts, containerWidth, state.routes],
+        [tabLayouts, containerWidth, language.id, state.routes],
     )
 
     // 🎯 指示器动画：严格匹配文字宽度
@@ -208,7 +202,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                 scaleX.setValue(targetScale)
             }
         },
-        [allMeasured, tabLayouts, state.routes, language.id, isInteractionComplete],
+        [allMeasured, tabLayouts, language.id, state.routes, isInteractionComplete],
     )
 
     // 初始化指示器
@@ -231,12 +225,14 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
     }, [state.index, isInitialized, allMeasured, language.id, updateIndicator, scrollToTab])
 
     const onTextLayout = useCallback(
-        (routeKey) =>
+        (routeName) =>
             ({ nativeEvent }) => {
                 const w = nativeEvent.layout.width
-                setTextWidths((prev) => (prev[routeKey] === w ? prev : { ...prev, [routeKey]: w }))
+                setTextWidths((prev) =>
+                    prev[routeName] === w ? prev : { ...prev, [routeName]: w },
+                )
             },
-        [],
+        [language.id],
     )
 
     const styles = StyleSheet.create({
@@ -282,14 +278,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                 onChange(index, route.name)
             }
         },
-        [navigation, onChange, isInitialized],
+        [navigation, onChange, language.id, isInitialized],
     )
-
-    useEffect(() => {
-        setTextWidths({})
-        indicatorBaseWidth.current = 1
-        setIsInitialized(false) // 触发重新初始化（updateIndicator/scrollToTab）
-    }, [language.id])
 
     return (
         <View style={styles.tabBar}>
@@ -314,7 +304,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                         >
                             <Text
                                 style={[styles.tabLabel, isFocused && styles.activeTabLabel]}
-                                onLayout={onTextLayout(route.key)}
+                                onLayout={onTextLayout(route.name)}
                             >
                                 {label}
                             </Text>
