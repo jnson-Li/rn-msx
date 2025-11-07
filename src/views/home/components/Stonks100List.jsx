@@ -40,7 +40,7 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
-    const { stonkList } = useSelector((state) => state.home)
+    const [stonkList, setStonkList] = useState([])
     const [orderList, setOrderList] = useState([0, 0, 0, 0])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
@@ -151,10 +151,10 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
             })
                 .then((res) => {
                     if (res.data.data.length && res.data.data.length > 0) {
-                        dispatch(setStonk100ListStore(res.data.data))
+                        setStonkList(res.data.data)
                         // pageRef.current = res.data.data.length
                     } else {
-                        dispatch(setStonk100ListStore([]))
+                        setStonkList([])
                         // pageRef.current = 0
                     }
                 })

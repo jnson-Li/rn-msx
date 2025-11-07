@@ -1,6 +1,6 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native'
-import { useState, useCallback, useEffect, memo } from 'react'
+import { View, Text, TouchableOpacity, FlatList, RefreshControl, Platform } from 'react-native'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -36,11 +36,12 @@ const CurrentHoldings = ({ route }) => {
     const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
     const [shareInfo, setShareInfo] = useState({})
-    const { myAcctPosList } = useSelector((state) => state.home)
+    const { myAcctPosList } = useSelector((state) => state.deal)
     const [dataList, setDataList] = useState(myAcctPosList)
-    const [order, setOrder] = useState('default')
-    const [type, setType] = useState('balance')
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
+    const [orderType, setOrderType] = useState('')
+    const countRef = useRef(0)
+
+    const [orderList, setOrderList] = useState([0, 0, 0, 0])
     // const shareModuleClose = useCallback(() => {
     //     setShareModuleShow(false)
     // }, [])
@@ -49,21 +50,21 @@ const CurrentHoldings = ({ route }) => {
     // }, [])
 
     const getSortType = () => {
-        console.log('[ type, order ] >', type, order)
+        console.log('getSortType >', countRef.current, orderType)
         let sorted = [...myAcctPosList]
-        switch (order) {
-            case 'asc':
+        switch (countRef.current) {
+            case 1:
                 sorted.sort(
                     (a, b) =>
-                        parseFloat(type == 'balance' ? b.balance : b.pnlRatio) -
-                        parseFloat(type == 'balance' ? a.balance : a.pnlRatio),
+                        parseFloat(orderType == 'balance' ? b.balance : b.pnlRatio) -
+                        parseFloat(orderType == 'balance' ? a.balance : a.pnlRatio),
                 )
                 break
-            case 'desc':
+            case 2:
                 sorted.sort(
                     (a, b) =>
-                        parseFloat(type == 'balance' ? a.balance : a.pnlRatio) -
-                        parseFloat(type == 'balance' ? b.balance : b.pnlRatio),
+                        parseFloat(orderType == 'balance' ? a.balance : a.pnlRatio) -
+                        parseFloat(orderType == 'balance' ? b.balance : b.pnlRatio),
                 )
                 break
             case 'default':
@@ -72,12 +73,38 @@ const CurrentHoldings = ({ route }) => {
         }
         setDataList(sorted)
     }
+
+    const orderBtn = (key) => {
+        console.log('[ orderBtn ] >', key)
+        if (key != orderType) {
+            countRef.current = 1
+        } else {
+            countRef.current++
+        }
+        setOrderType(key)
+        if (countRef.current > 2) {
+            countRef.current = 0
+        }
+        switch (key) {
+            case 'balance':
+                setOrderList([countRef.current, 0])
+                break
+            case 'pAndl':
+                setOrderList([0, countRef.current])
+                break
+
+            default:
+                setOrderList([0, 0])
+                break
+        }
+    }
+
     const getStockMyAcctPos = async () => {
         const res = await stockMyAcctPos({
             symbol: '',
             userId: 1,
         })
-        console.log('[ 我的持仓详情 ] >', res.data)
+        // console.log('[ 我的持仓详情aaaaa >', res.data)
         if (res.extra.code == 0) {
             if (res.data.items == null) {
                 dispatch(setMyAcctPosList([]))
@@ -91,7 +118,7 @@ const CurrentHoldings = ({ route }) => {
         if (myAcctPosList.length !== 0) {
             getSortType()
         }
-    }, [myAcctPosList, order, type])
+    }, [myAcctPosList, orderType, countRef.current])
 
     useEffect(() => {
         if (myAcctPosList.length == 0) {
@@ -111,8 +138,42 @@ const CurrentHoldings = ({ route }) => {
                 >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
                 </AlignAndroidText>
-                <Balance setType={setType} setOrder={setOrder} />
-                <PnlRatio setType={setType} setOrder={setOrder} />
+                <TouchableOpacity
+                    onPress={() => {
+                        orderBtn('balance')
+                    }}
+                >
+                    <HStack className="items-center">
+                        <AlignAndroidText
+                            className="text-[--color-text-weak]"
+                            style={{
+                                fontSize: 12,
+                                marginTop: Platform.OS == 'android' ? -1 : 0,
+                            }}
+                        >
+                            {t('commonall_enterfield_title_balance')}
+                        </AlignAndroidText>
+                        <SortIcon themeType={orderList[0]} />
+                    </HStack>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    onPress={() => {
+                        orderBtn('pAndl')
+                    }}
+                >
+                    <HStack className="items-center">
+                        <AlignAndroidText
+                            className="text-[--color-text-weak]"
+                            style={{
+                                fontSize: 12,
+                                marginTop: Platform.OS == 'android' ? -1 : 0,
+                            }}
+                        >
+                            {t('stonks_unrealized_profit_loss')}
+                        </AlignAndroidText>
+                        <SortIcon themeType={orderList[1]} />
+                    </HStack>
+                </TouchableOpacity>
 
                 <AlignAndroidText
                     className="text-[--color-text-weak] text-[12px] text-center"
