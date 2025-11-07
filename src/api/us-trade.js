@@ -174,6 +174,14 @@ export const getStockhomeRankingStat = () => {
     })
 }
 
+// 获取资产
+export const getStockhomeAssets = (data) => {
+    return service({
+        url: `/api/v1/stock_wallet/total_asset?days=${data.days}`,
+        method: 'get',
+    })
+}
+
 export const getKLineData = (data) => {
     // return service({
     //     url: `/api/v1/stockhome/newKline`,

@@ -1,4 +1,11 @@
-import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
+import React, {
+    useMemo,
+    useEffect,
+    useState,
+    useRef,
+    useCallback,
+    useWindowDimensions,
+} from 'react'
 import {
     Text,
     View,
@@ -47,7 +54,7 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [orderList, setOrderList] = useState([0, 0, 0, 0])
-
+    const [isFull, setIsFull] = useState(false)
     const timerAccectRef = useRef(null) // 定时器引用
 
     const styleStatusBarRef = useRef(styleStatusBar)
@@ -59,6 +66,7 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
     const countRef = useRef(0)
     const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
+    console.log('[ scrollEnabled ] >', isFull, scrollEnabled)
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
             const y = Math.round(e.contentOffset.y)
@@ -188,7 +196,7 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
         getData('refresh')
     }
     return (
-        <View className="flex-1">
+        <View style={{ flex: 1 }}>
             <HStack className="items-center justify-between w-full my-4">
                 <HStack className="items-center gap-2 ">
                     <TouchableOpacity
@@ -384,13 +392,20 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                     overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
                     bounces={Platform.OS == 'android' ? false : true}
                     nestedScrollEnabled={true}
-                    scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
-                    onEndReachedThreshold={0.1}
+                    scrollEnabled={Platform.OS == 'ios' ? true : isFull ? false : scrollEnabled}
+                    contentContainerStyle={{
+                        flexGrow: 1,
+                        flex: 1,
+                        paddingBottom: 300,
+                    }}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
+                    onContentSizeChange={(w, h) => {
+                        setIsFull(ITEM_HEIGHT * stonkFavoriteList.length < h)
+                    }}
                     // refreshControl={
                     //     <RefreshControl
                     //         tintColor="#d9d9d9"

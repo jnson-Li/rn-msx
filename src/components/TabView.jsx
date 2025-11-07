@@ -50,8 +50,7 @@ export default function TabView({
     const content = (
         <View
             style={{
-                // flex: 1,
-                height: height - 50,
+                flex: 1,
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
@@ -256,6 +255,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             height: 2,
             backgroundColor: jsTheme[theme].colorText,
             transformOrigin: 'left center', // ✅ 从左缩放
+        },
+        rightFade: {
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 80, // 渐变宽度，可按需调整
         },
     })
 

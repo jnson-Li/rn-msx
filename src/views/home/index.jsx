@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, StyleSheet, Platform } from 'react-native'
+import { Text, View, TouchableOpacity, Dimensions, Platform } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedReaction,
@@ -75,6 +75,7 @@ export default function HomePage() {
     const outerScrollY = useSharedValue(0)
     const headerHeight = useSharedValue(0)
     const outerScrollEnabled = useSharedValue(false)
+    const { height } = Dimensions.get('window')
 
     console.log('[ scrollEnabled ] >', scrollEnabled)
     const scrollHandler = useAnimatedScrollHandler({
@@ -82,7 +83,12 @@ export default function HomePage() {
             const y = Math.round(e.contentOffset.y)
             const hh = Math.round(headerHeight.value)
             const dy = y - outerScrollY.value
-            console.log('ScrollView滚动距离:' + y, '头部高度:' + hh, dy, scrollEnabled)
+            console.log(
+                'ScrollView滚动距离:' + y,
+                '头部高度:' + hh,
+                outerScrollY.value,
+                scrollEnabled,
+            )
             if (y < hh) {
                 console.log('ScrollView接近子列表:', y, hh)
                 outerScrollEnabled.value = false
@@ -106,18 +112,6 @@ export default function HomePage() {
 
     const routes = useMemo(() => {
         return [
-            {
-                title: t('trade_chart_function_filter_options_futures'),
-                component: StockContractsList,
-                customProps: {
-                    navigation,
-                    Stext,
-                    outerScrollY,
-                    headerHeight,
-                    outerRef,
-                    scrollEnabled,
-                },
-            },
             {
                 title: t('swaptrade_market_item_favorites'),
                 component: FavoriteList,
@@ -143,7 +137,18 @@ export default function HomePage() {
                     scrollEnabled,
                 },
             },
-
+            {
+                title: t('trade_chart_function_filter_options_futures'),
+                component: StockContractsList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
             {
                 title: t('stonks_top_gainers'),
                 component: ContractGainersList,
@@ -273,7 +278,7 @@ export default function HomePage() {
                 contentContainerStyle={{ paddingBottom: 100 }}
                 overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
                 bounces={Platform.OS == 'android' ? false : true}
-                scrollEnabled={Platform.OS == 'android' ? !scrollEnabled : true}
+                scrollEnabled={true}
             >
                 {/* 顶部 Header，用于测量 headerHeight */}
                 <Animated.View
@@ -288,7 +293,7 @@ export default function HomePage() {
                     <HotSpotStock />
                     <HomeSwiper />
                 </Animated.View>
-                <Animated.View>
+                <Animated.View style={{ flex: 1, minHeight: height - 100 }}>
                     <TouchableOpacity
                         style={{
                             position: 'absolute',

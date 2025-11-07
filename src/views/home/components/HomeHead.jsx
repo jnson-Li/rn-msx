@@ -10,7 +10,7 @@ import Animated, {
     useDerivedValue,
 } from 'react-native-reanimated'
 import Icon from '@/components/Icon'
-import { getStockhomeRankingStat, stockMyAcctPos } from '@/api/us-trade'
+import { getStockhomeAssets, stockMyAcctPos } from '@/api/us-trade'
 import { setShowBalance, setIsLoggedIn } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
@@ -24,7 +24,8 @@ import {
     Dimensions,
 } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
-import { CartesianChart, Line, useChartPressState, useAreaPath } from 'victory-native'
+import { CartesianChart, Line, useChartPressState } from 'victory-native'
+import { Circle } from '@shopify/react-native-skia'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { Button, ButtonText } from '@/components/ui/button'
 import DottedUnderlineText from './DottedUnderlineText'
@@ -41,14 +42,19 @@ const HomeHead = ({ route, navigation }) => {
     const [loading, setLoading] = useState(false)
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
     const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } })
-    const [displayValue, setDisplayValue] = useState('165826.01')
-    const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
+    const [displayValue, setDisplayValue] = useState('0.00')
 
+    const [charData, setCharData] = useState([])
+    const [currentAmount, setCurrentAmount] = useState({
+        daily_change_percent: 0,
+        daily_change_amount: 0,
+        total_asset: 0,
+    })
     const goToLogin = () => {
         dispatch(setIsLoggedIn(false))
     }
     const DATA = useMemo(() => {
-        return Array.from({ length: 60 }, (_, i) => ({
+        Array.from({ length: 60 }, (_, i) => ({
             day: i,
             highTmp: 40 + 30 * Math.random(),
         }))
@@ -88,25 +94,29 @@ const HomeHead = ({ route, navigation }) => {
     }, [isFocused])
 
     const getStockMyAcctPos = useCallback(async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
+        const res = await getStockhomeAssets({ days: 7 })
         // console.log('[ 我的持仓首页 ] >', res.data)
 
         if (res.extra.code == 0) {
-            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
+            if (res.data?.daily_change_amount == currentAmount?.daily_change_amount) {
                 return
             }
             setCurrentAmount(res.data)
+            const dayData = res.data?.asset_snapshots.map((item) => {
+                return {
+                    day: item.date,
+                    highTmp: Number(item.amount),
+                }
+            })
+            setCharData(dayData)
+            setDisplayValue(res.data?.total_asset)
         }
     }, [setCurrentAmount])
 
     useAnimatedReaction(
         () => state.y.highTmp.value.value,
-        (currentValue, prevValue) => {
-            if (!isActive) return
-            if (Math.abs(currentValue - prevValue) > 0.01) {
+        (currentValue) => {
+            if (isActive) {
                 runOnJS(setDisplayValue)(currentValue.toFixed(2))
             }
         },
@@ -139,7 +149,7 @@ const HomeHead = ({ route, navigation }) => {
                     </Button>
                 </VStack>
             ) : (
-                <VStack>
+                <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
                     <HStack className="items-center w-full gap-2 mt-4 mb-2">
                         <AlignAndroidText
                             className="text-[--color-text-weak] font-medium"
@@ -174,10 +184,16 @@ const HomeHead = ({ route, navigation }) => {
                             ******
                         </Text>
                     ) : (
-                        <HStack className="items-center justify-between w-full gap-2">
-                            <VStack className="my-2">
+                        <View className="flex-row items-center justify-between w-full gap-2">
+                            <View
+                                style={{
+                                    marginVertical: 8,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                }}
+                            >
                                 <Text className="text-[--color-text] text-[32px] font-semibold">
-                                    {'$' + (currentAmount?.nowAmtTotal || 0)}
+                                    {'$' + (displayValue || 0)}
                                 </Text>
 
                                 <HStack className="items-center w-full gap-2 mt-2">
@@ -186,35 +202,39 @@ const HomeHead = ({ route, navigation }) => {
                                     </DottedUnderlineText>
                                     <Text
                                         className={`${
-                                            Number(currentAmount?.pnlTotal) < 0
+                                            Number(currentAmount?.daily_change_amount) < 0
                                                 ? 'text-[--color-text-down]'
-                                                : Number(currentAmount?.pnlTotal) > 0
+                                                : Number(currentAmount?.daily_change_amount) > 0
                                                   ? 'text-[--color-text-up]'
                                                   : 'text-[--color-text-weak]'
                                         }`}
                                     >
-                                        {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                            ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                            : Number(currentAmount?.pnlTotal) > 0
-                                              ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                              : '$' + Number(currentAmount?.pnlTotal)}
+                                        {(Number(currentAmount?.daily_change_amount) || 0) < 0
+                                            ? '-$' +
+                                              Math.abs(
+                                                  Number(currentAmount?.daily_change_amount) || 0,
+                                              )
+                                            : Number(currentAmount?.daily_change_amount) > 0
+                                              ? '+$' +
+                                                (Number(currentAmount?.daily_change_amount) || 0)
+                                              : '$' + Number(currentAmount?.daily_change_amount)}
                                     </Text>
                                     <Text
                                         className={` mr-[8px]  ${
-                                            Number(currentAmount?.pnlRate) < 0
+                                            Number(currentAmount?.daily_change_percent) < 0
                                                 ? 'text-[--color-text-down]'
-                                                : Number(currentAmount?.pnlRate) > 0
+                                                : Number(currentAmount?.daily_change_percent) > 0
                                                   ? 'text-[--color-text-up]'
                                                   : 'text-[--color-text-weak]'
                                         }`}
                                     >
-                                        ({(Number(currentAmount?.pnlRate) || 0) + '%'})
+                                        ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
                                     </Text>
                                 </HStack>
-                            </VStack>
+                            </View>
                             <View style={{ width: '46%' }}>
                                 <CartesianChart
-                                    data={DATA}
+                                    data={charData}
                                     xKey="day"
                                     yKeys={['highTmp']}
                                     axisOptions={{
@@ -252,9 +272,9 @@ const HomeHead = ({ route, navigation }) => {
                                     )}
                                 </CartesianChart>
                             </View>
-                        </HStack>
+                        </View>
                     )}
-                </VStack>
+                </View>
             )}
         </VStack>
     )

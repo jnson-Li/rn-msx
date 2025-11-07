@@ -53,6 +53,7 @@ const ContractNewstList = ({
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
+    const timerAccectRef = useRef(null)
 
     const paramsRef = useRef({
         pageIndex: 1,
@@ -65,23 +66,17 @@ const ContractNewstList = ({
 
     const [hasMore, setHasMore] = useState(true)
 
-    const timerAccectRef = useRef(null) // 定时器引用
-
     const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
-
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
-            if (!contractStonkList || contractStonkList.length == 0) return
             const y = Math.round(e.contentOffset.y)
             const dy = y - prevInnerY.value
             const hh = Math.round(headerHeight.value)
             prevInnerY.value = y
-            console.log('[ 现货y子组件 ] >', y, dy, outerScrollY.value, hh)
             // 向上滚动（dy > 0）驱动外层上推
             if (y > 0 && dy > 0 && outerScrollY.value < hh) {
                 const nextOuter = Math.min(hh, outerScrollY.value + dy)
-                console.log('[ 现货子组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 scrollTo(listRef, 0, 0, false)
@@ -91,7 +86,6 @@ const ContractNewstList = ({
             // 向下 overscroll，驱动外层下拉
             if (y < 0 && outerScrollY.value > 0) {
                 const nextOuter = Math.max(0, outerScrollY.value + y)
-                console.log('[ 现货子组件下拉 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 scrollTo(listRef, 0, 0, false)
@@ -133,7 +127,7 @@ const ContractNewstList = ({
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ 合约最新列表] >', contractStonkList.length, res.data?.count)
+                    console.log('[ 合约涨幅榜列表] >', contractStonkList.length, res.data?.count)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                     } else {
@@ -141,20 +135,20 @@ const ContractNewstList = ({
                     }
                 })
                 .catch((err) => {
-                    console.error('合约最新列表-error', err)
+                    console.error('合约涨幅榜列表-error', err)
                 })
                 .finally(() => {
                     setRefreshing(false)
                     setHasMore(false)
                 })
         },
-        [Stext, hasMore],
+        [setContractStonkList, hasMore],
     )
 
-    // const refreshData = () => {
-    //     setRefreshing(true)
-    //     getData('refresh')
-    // }
+    const refreshData = () => {
+        setRefreshing(true)
+        getData('refresh')
+    }
 
     const collectHandle = (item) => {
         if (!isAuthenticated) {
@@ -206,7 +200,7 @@ const ContractNewstList = ({
                 </Text>
             </HStack>
             {hasMore ? (
-                <Animated.FlatList
+                <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
@@ -228,13 +222,14 @@ const ContractNewstList = ({
                     )}
                     keyExtractor={(item, index) => index.toString()}
                     showsVerticalScrollIndicator={false}
-                    // refreshing={refreshing}
-                    // onRefresh={() => {
-                    //     refreshData()
-                    // }}
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                        refreshData()
+                    }}
                 />
             ) : (
                 <Animated.FlatList
+                    ref={listRef}
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack

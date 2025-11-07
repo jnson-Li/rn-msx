@@ -68,10 +68,8 @@ const ContractGainersList = ({
 
     const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
-
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
-            if (!contractStonkList || contractStonkList.length == 0) return
             const y = Math.round(e.contentOffset.y)
             const dy = y - prevInnerY.value
             const hh = Math.round(headerHeight.value)
@@ -202,7 +200,7 @@ const ContractGainersList = ({
                 </Text>
             </HStack>
             {hasMore ? (
-                <Animated.FlatList
+                <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>

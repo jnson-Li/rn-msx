@@ -52,31 +52,21 @@ const StockContractsList = ({
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-
+    const { stonkList } = useSelector((state) => state.home)
     const timerAccectRef = useRef(null)
-    const paramsRef = useRef({
-        pageIndex: 1,
-        pageSize: 200,
-        coType: 1,
-        favorite: 2,
-    })
 
     const [hasMore, setHasMore] = useState(true)
     const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
-    console.log('[ StockContractsListcrollEnabled ] >', scrollEnabled)
-
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
             const y = Math.round(e.contentOffset.y)
             const dy = y - prevInnerY.value
             const hh = Math.round(headerHeight.value)
             prevInnerY.value = y
-            console.log('[ 合约y子组件 ] >', y, dy, outerScrollY.value, hh)
             // 向上滚动（dy > 0）驱动外层上推
             if (y > 0 && dy > 0 && outerScrollY.value < hh) {
                 const nextOuter = Math.min(hh, outerScrollY.value + dy)
-                console.log('[ 合约子组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 scrollTo(listRef, 0, 0, false)
@@ -86,8 +76,7 @@ const StockContractsList = ({
             // 向下 overscroll，驱动外层下拉
             if (y < 0 && outerScrollY.value > 0) {
                 const nextOuter = Math.max(0, outerScrollY.value + y)
-                console.log('[ 合约子组件下拉 ] >', nextOuter)
-                // scrollTo(outerRef, 0, nextOuter, false)
+                scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
@@ -153,10 +142,10 @@ const StockContractsList = ({
         [Stext, refreshing, hasMore],
     )
 
-    const refreshData = () => {
-        setRefreshing(true)
-        getData('refresh')
-    }
+    // const refreshData = () => {
+    //     setRefreshing(true)
+    //     getData('refresh')
+    // }
 
     const collectHandle = (item) => {
         if (!isAuthenticated) {
@@ -199,39 +188,6 @@ const StockContractsList = ({
     }
     return (
         <View className="flex-1 bg-[--bg-color]">
-            {/* <HStack className="items-center w-full gap-4 my-4">
-                {items.map((item, index) => {
-                    return (
-                        <TouchableOpacity
-                            key={index}
-                            onPress={() => {
-                                // tagsRef.current = item.key
-                                setTags(item.key)
-                                switch (item.key) {
-                                    case 'newest':
-                                        paramsRef.current.sorted_by = 'newest'
-                                        paramsRef.current.rank = 'desc'
-                                        break
-                                    case 'desc':
-                                        paramsRef.current.sorted_by = 'upDownsScope'
-                                        paramsRef.current.rank = 'desc'
-                                        break
-                                    case 'asc':
-                                        paramsRef.current.sorted_by = 'upDownsScope'
-                                        paramsRef.current.rank = 'asc'
-                                        break
-                                }
-                            }}
-                        >
-                            <Text
-                                className={`${tags == item.key ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[16px] font-medium `}
-                            >
-                                {item.label}
-                            </Text>
-                        </TouchableOpacity>
-                    )
-                })}
-            </HStack> */}
             <HStack className="items-center justify-between w-full my-4">
                 <Text className="text-[--color-text-weak] text-[14px]">
                     # {t('swaptrade_market_item_name')}
@@ -241,7 +197,7 @@ const StockContractsList = ({
                 </Text>
             </HStack>
             {hasMore ? (
-                <Animated.FlatList
+                <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
