@@ -15,7 +15,6 @@ import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import { S } from '@expo/html-elements'
 
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
@@ -282,7 +281,9 @@ export default function PortfolioScreen({ currentMyPosition, currentMystockPosit
             />
           ))
         ) : (
-          <View className="items-center justify-center" style={{ height: '30%' }}>
+          <View className="items-center justify-center"
+          // style={{ height: '30%' }}
+          >
             <EmptyDataComponent showEmpty={true} />
           </View>
         )
@@ -299,7 +300,9 @@ export default function PortfolioScreen({ currentMyPosition, currentMystockPosit
             />
           ))
         ) : (
-          <View className="items-center justify-center" style={{ height: '30%' }}>
+          <View className="items-center justify-center"
+          // style={{ height: '30%' }}
+          >
             <EmptyDataComponent showEmpty={true} t={t} />
           </View>
         )

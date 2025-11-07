@@ -16,6 +16,7 @@ import { getStockContractPositions } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
+import TopTabs from '@/components/Toptabs'
 
 const MarginBalanceCard = ({
     walletBalance = '$133.18',
@@ -106,6 +107,10 @@ export default function AccountPage({ route, navigation }) {
         },
     ], [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition])
 
+    const topTab = useMemo(() => [
+        t('account_investment'),
+        t('account_history')
+    ], [])
     // 数据来源
     useTradingData(currentMyPosition?.posList)
 
@@ -207,8 +212,22 @@ export default function AccountPage({ route, navigation }) {
                 <MarginBalanceCard />
 
                 {/* TabView  */}
-                <View >
-                    <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} />
+                <View className="flex-1">
+                    {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
+                    <TopTabs tabs={topTab} border="partial" initial={activeTab} onChange={setActiveTab}>
+
+                        <View className="flex-1">
+                            <PortfolioScreen
+                                currentMyPosition={currentMyPosition}
+                                currentMystockPosition={currentMystockPosition}
+                                changeListState={changeListState}
+                                setChangeListState={setChangeListState}
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <TradeHistoryScreen />
+                        </View>
+                    </TopTabs>
                 </View>
             </ScrollView>
 
