@@ -16,6 +16,7 @@ import { RightArrow, RightArrow2 } from "./RightArrow";
 import HistoryIcon from "./HistoryIcon";
 import CloseIcon from "./CloseIcon";
 import LogoIcon from "./LogoIcon";
+import DownArrow from "./DownArrow";
 export {
   FavoriteIcon,
   InfoLogin,
@@ -36,5 +37,6 @@ export {
   RightArrow2,
   HistoryIcon,
   CloseIcon,
-  LogoIcon
+  LogoIcon,
+  DownArrow
 };

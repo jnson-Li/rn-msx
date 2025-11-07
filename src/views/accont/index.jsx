@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, Image, View, ScrollView, StyleSheet, FlatList, Dimensions } from 'react-native'
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Recharge, Tips, Withdrawal, MarginBalance, UnrealizedPnL, WalletBalance } from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
@@ -11,6 +11,60 @@ import TabView from "@/components/TabView";
 import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
+import { stockMyAcctPos } from '@/api/us-trade'
+import { getStockContractPositions } from '@/api/contract'
+import { useTradingData } from '@/hooks/useTradingData'
+import { useIsFocused } from '@react-navigation/native'
+import AssetBalanceCard from './components/AssetBalanceCard'
+
+const MarginBalanceCard = ({
+    walletBalance = '$133.18',
+    marginBalance = '$133.19',
+    unrealizedPnL = '$133.19'
+}) => {
+    const { t } = useTranslation()
+    const cardItems = [
+        {
+            icon: <WalletBalance />,
+            label: '钱包余额',
+            value: walletBalance,
+        },
+        {
+            icon: <MarginBalance />,
+            label: t('stonks_margin_balance'),
+            value: marginBalance,
+        },
+        {
+            icon: <UnrealizedPnL />,
+            label: t('stonks_unrealized_pnl'),
+            value: unrealizedPnL,
+        },
+    ]
+
+    return (
+        <View className="flex-row mb-[28px] bg-[--bg-color] gap-3">
+            {cardItems.map((item, index) => (
+                <View
+                    key={index}
+                    className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2"
+                >
+                    {item.icon}
+                    <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                        {item.label}
+                    </Text>
+                    <Text
+                        className="text-[--color-text] text-[16px] font-[600]"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}
+                    >
+                        {item.value}
+                    </Text>
+                </View>
+            ))}
+        </View>
+    )
+}
 
 export default function AccountPage({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
@@ -18,7 +72,13 @@ export default function AccountPage({ route, navigation }) {
     const [activeTab, setActiveTab] = useState(0)
     const [displayValue, setDisplayValue] = useState('165826.01');
     const [visible, setVisible] = useState(false)
+    const [changeListState, setChangeListState] = useState(0)  // 切换持仓
 
+    const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
+    const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
+
+    const { t } = useTranslation()
+    const isFocused = useIsFocused()
     const DATA = useMemo(() => {
         return Array.from({ length: 31 }, (_, i) => ({
             day: i,
@@ -28,18 +88,26 @@ export default function AccountPage({ route, navigation }) {
 
     const tabs = useMemo(() => [
         {
-            title: '投资组合',
+            title: t('account_investment'),
             component: () => (
-                <PortfolioScreen />
+                <PortfolioScreen
+                    currentMyPosition={currentMyPosition}
+                    currentMystockPosition={currentMystockPosition}
+                    changeListState={changeListState}
+                    setChangeListState={setChangeListState}
+                />
             ),
         },
         {
-            title: '交易历史',
+            title: t('account_history'),
             component: () => (
                 <TradeHistoryScreen />
             ),
         },
-    ], [activeTab])
+    ], [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition])
+
+    // 数据来源
+    useTradingData(currentMyPosition?.posList)
 
     const handleBalanceTips = useCallback(() => {
         setVisible(!visible)
@@ -57,114 +125,89 @@ export default function AccountPage({ route, navigation }) {
         [isActive]
     );
 
+    const myStockList = useCallback(() => {
+        return stockMyAcctPos({ page: 1, pageSize: 100 })
+            .then((res) => {
+                setCurrentMystockPosition(res.data.items)
+                return res
+            })
+    }, [])
+
+    const myPositionList = useCallback(() => {
+        return getStockContractPositions({ page: 1, pageSize: 100 })
+            .then((res) => {
+                const positionData = {
+                    AcctBalance: res?.data.AcctBalance,
+                    balance: res?.data.balance,
+                    pnlTotal: res?.data.pnlTotal,
+                    posList: res?.data.posList || [],
+                }
+                setCurrentMyPosition(positionData)
+                // console.log('positionData', positionData);
+
+                // currentMyPositionRef.current = positionData // 更新当前持仓
+                return res
+            })
+    }, [])
+
+    useEffect(() => {
+        if (!isFocused) return
+
+        let pollFunction;
+        let time;
+
+        if (changeListState == 0) {
+            pollFunction = myStockList; //myPositionList;
+            time = 8000
+            // pollFunction = () => { }
+        } else if (changeListState == 1) {
+            pollFunction = myPositionList;
+            time = 4000
+        } else {
+            return; // 其他 tab 不轮询
+        }
+
+        // 立即执行一次
+        pollFunction();
+
+        const interval = setInterval(pollFunction, time);
+
+        return () => clearInterval(interval);
+    }, [changeListState, isFocused]);
+
     return (
         <View className="flex-1 px-3">
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 scrollEventThrottle={16}
-                overScrollMode="auto"
+                // overScrollMode="auto"
                 nestedScrollEnabled={true}
-            // contentContainerStyle={{
-            //     flexGrow: 1,
-            //     paddingBottom: 20,
-            // }}
+                contentContainerStyle={{
+                    flexGrow: 1,
+                    paddingBottom: 20,
+                }}
             >
 
                 {/* 资产余额 */}
-                <View className="flex-row " style={{ marginTop: 24, gap: 4 }}>
-                    <View className="flex-col flex-1" style={{ gap: 8, height: 100 }}>
-                        <View className="flex-row items-end gap-[4px]">
-                            <Text className="text-[--color-text-weak] font-[400] text-[14px] leading-[14px]">资产余额</Text>
-                            <TouchableOpacity onPress={handleBalanceTips} hitSlop={10}>
-                                <Tips />
-                            </TouchableOpacity>
-                        </View>
-                        <View className="flex-row items-center" style={{ heigth: 32 }}>
-                            <Text className="text-[--color-text] font-[700] text-[32px]" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-                                ${displayValue}
-                            </Text>
-                        </View>
-                        <View className="flex-row items-center" style={{ gap: 4 }}>
-                            <TouchableOpacity onPress={() => { }}>
-                                <Text className="text-[--color-text] font-[400] text-[14px]">今日收益</Text>
-                                <View style={[styles.dotted]} />
-                            </TouchableOpacity>
-                            <View>
-                                <Text
-                                    className={`text-['--color-text-up'}] text-[14px]`}
-                                >
-                                    -$12.10 (-1.18%)
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
-                    <View className="flex-1" style={{}}>
-                        <CartesianChart data={DATA} xKey="day" yKeys={["highTmp"]}
-                            axisOptions={{
-                                lineColor: "transparent",
-                                tickCount: 0,
-                            }}
-                            chartPressState={state}
-                            frame={{
-                                lineWidth: 0,
-                                strokeColor: "transparent",
-                            }}
-                            domainPadding={5}
-                        >
-                            {({ points }) => (
-                                <>
-                                    <Line
-                                        points={points.highTmp}
-                                        color="#EB4B6D"
-                                        strokeWidth={2}
-                                        animate={{ type: "timing", duration: 300 }}
-                                    />
-                                    {isActive && (
-                                        <Circle
-                                            cx={state.x.position}
-                                            cy={state.y.highTmp.position}
-                                            r={3}
-                                            color="#EB4B6D"
-                                            opacity={0.8}
-                                        />
-                                    )}
-                                </>
-                            )}
-                        </CartesianChart>
-                    </View>
-                </View>
-
+                <AssetBalanceCard
+                    onTipsPress={handleBalanceTips}
+                    onTodayEarningsPress={() => { }}
+                />
                 {/* 充值提现 */}
-                <View className="flex-row items-center justify-between" style={{ marginTop: 20, marginBottom: 28, gap: 20 }}>
+                <View className="flex-row items-center justify-between" style={{ marginTop: 15, marginBottom: 28, gap: 20 }}>
                     <View className="flex-1">
-                        <Button type="black" title="充值" borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'receive' })} />
+                        <Button type="black" title={t('commonall_column_tab_receive')} borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'receive' })} />
                     </View>
                     <View className="flex-1">
-                        <Button type="black" title="提现" isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })} />
+                        <Button type="black" title={t('commonall_button_text_send')} isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })} />
                     </View>
                 </View>
 
                 {/* 保证金 */}
-                <View className="flex-row mb-[28px] bg-[--bg-color] gap-3">
-                    <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                        <WalletBalance />
-                        <Text className="text-[--color-text-weak] text-[12px] font-[400]">钱包余额</Text>
-                        <Text className="text-[--color-text] text-[16px] font-[600]" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$133.19</Text>
-                    </View>
-                    <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                        <MarginBalance />
-                        <Text className="text-[--color-text-weak] text-[12px] font-[400]">保证金余额</Text>
-                        <Text className="text-[--color-text] text-[16px] font-[600]" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$133.19</Text>
-                    </View>
-                    <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                        <UnrealizedPnL />
-                        <Text className="text-[--color-text-weak] text-[12px] font-[400]">未结盈亏</Text>
-                        <Text className="text-[--color-text] text-[16px] font-[600]" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$133.19</Text>
-                    </View>
-                </View>
+                <MarginBalanceCard />
 
                 {/* TabView  */}
-                <View style={{ height: 550 }}>
+                <View >
                     <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} />
                 </View>
             </ScrollView>

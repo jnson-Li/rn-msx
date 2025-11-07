@@ -1,7 +1,7 @@
 import React, { useState, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
 import { View, Text, TouchableOpacity, TouchableWithoutFeedback, Image, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, RightArrow2, Tips, CloseIcon, SuccessIcon2 } from '@/assets/icon'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2 } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -32,7 +32,7 @@ export default function withdrawalScreen({ route, navigation }) {
       network: '',
       amount: '',
     },
-    mode: 'onChange',
+    mode: 'onBlur', // onChange
   });
   const { t } = useTranslation()
   // 设置导航栏
@@ -221,10 +221,13 @@ export default function withdrawalScreen({ route, navigation }) {
             rightSlot={
               <TouchableOpacity
                 disabled={symboyType(withdrawalInfo.name).isdisable}
+                hitSlop={20}
                 onPress={() => {
                   selectNetworkCardRef.current?.open()
                 }}>
-                <CloseIcon />
+                <View style={{ paddingTop: 15, marginRight: -3 }}>
+                  <DownArrow />
+                </View>
               </TouchableOpacity>}
           />
           <FormField
