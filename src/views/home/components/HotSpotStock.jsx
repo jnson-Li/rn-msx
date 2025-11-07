@@ -19,7 +19,7 @@ import {
 } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import RiseIcon from '@/assets/icon/RiseIcon'
-import FallIcon from '@/assets/icon/FallIcon'
+import DescendIcon from '@/assets/icon/DescendIcon'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import SkeletonLoading from 'expo-skeleton-loading'
 
@@ -91,7 +91,7 @@ const HotSpotStock = ({ route, navigation }) => {
                     </HStack>
                     <Text className="text-[--color-text] text-[14px]">{'$' + item.price}</Text>
                     <HStack className="items-center gap-1">
-                        {item.change_perc > 0 ? <RiseIcon /> : <FallIcon />}
+                        {item.change_perc > 0 ? <RiseIcon /> : <DescendIcon />}
                         <Text
                             className={`font-medium  ${
                                 item.change_perc < 0
