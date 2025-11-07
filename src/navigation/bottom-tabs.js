@@ -26,14 +26,14 @@ export default function BottomTabs() {
             activeIcon: '\ue609',
             inactiveIcon: '\ue669',
         },
-        {
-            routename: 'MarketPage',
-            component: MarketPage,
-            title: t('tab_bar_text_market'),
-            headerShown: false,
-            activeIcon: '\ue60a',
-            inactiveIcon: '\ue60c',
-        },
+        // {
+        //     routename: 'MarketPage',
+        //     component: MarketPage,
+        //     title: t('tab_bar_text_market'),
+        //     headerShown: false,
+        //     activeIcon: '\ue60a',
+        //     inactiveIcon: '\ue60c',
+        // },
         {
             routename: 'Stonks100Details',
             component: Stonks100Details,

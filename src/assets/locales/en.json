@@ -188,6 +188,7 @@
     "stonks_error_upload_failed": "Upload failed, please try again later",
     "stonks_transaction_estimated_amount": "Estimated Received Amount",
     "dela_cross_chain_bridge": "Cross-Chain Bridge",
+    "dela_spot": "Spot Stock",
     "dela_stonks100": "RWA",
     "tab_bar_text_home": "Home",
     "tab_bar_text_market": "Market",
@@ -411,6 +412,8 @@
     "login_not_code_tip3": "3.Please check your spam folder. You may find the email information you are looking for there.",
     "login_not_code_tip4": "4.The validity period of the verification code is 10 minutes. Due to network issues, there might be a delay in sending the code. Please wait for a moment.",
     "login_not_code_affirm": "Got it.",
+    "today_earnings": "Today's earnings",
+    "sign_in_title": "Register and you can start trading on the US stock market.",
 
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",
     "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered.",

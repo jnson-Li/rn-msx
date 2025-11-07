@@ -426,7 +426,10 @@ const Transaction = memo(({ currentUS }) => {
         }
     }
     return (
-        <View style={{ flex: 1 }} className="bg-[--bg-color] px-4 text-[--color-text] ">
+        <View
+            style={{ flex: 1, marginTop: 16 }}
+            className="bg-[--bg-color] px-4 text-[--color-text] "
+        >
             <KeyboardAwareScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ flexGrow: 1 }}
@@ -435,7 +438,7 @@ const Transaction = memo(({ currentUS }) => {
                 keyboardShouldPersistTaps="handled"
                 enableAutomaticScroll={true}
             >
-                <VStack className="w-full rounded-2xl  border-[--color-border-line] border p-4 pb-8">
+                <VStack className="w-full rounded-2xl  border-[--color-border-line] border p-4 pb-20">
                     <ButtonTabs
                         type="black"
                         options={[

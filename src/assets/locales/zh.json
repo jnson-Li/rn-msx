@@ -63,7 +63,7 @@
     "swaptrade_market_dropdown_5m": "5分钟",
     "swaptrade_market_dropdown_24h": "24小时",
     "swaptrade_market_input_label_period": "时间段",
-    "swaptrade_market_item_favorites": "关注",
+    "swaptrade_market_item_favorites": "自选",
     "swaptrade_market_item_name": "名称",
     "swaptrade_market_placeorder_btn_buy_symbol": "买入 {symbol}",
     "swaptrade_market_placeorder_label_balance": "余额",
@@ -405,6 +405,8 @@
     "login_not_code_tip3": "3.请查看您的垃圾邮件，您可能会找到想要的邮件信息",
     "login_not_code_tip4": "4.验证码有效时长为10分钟，可能因为网络原因，导致发送延迟，请稍等片刻",
     "login_not_code_affirm": "知道了",
+    "today_earnings": "今日收益",
+    "sign_in_title": "注册即可开启美股交易",
 
     "stonks_pnL_estimated": "预计盈亏",
     "stonks_closing_successful": "平仓成功",

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Image, View, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
+import { Image } from 'expo-image'
 
 const Blurred3DBadge = ({
     src,
@@ -115,7 +116,7 @@ const Blurred3DBadge = ({
                 source={{ uri: imageSrc }}
                 style={styles.blurBackground}
                 blurRadius={8}
-                resizeMode="cover"
+                contentFit="cover"
             />
 
             {/* 主体立体部分 - 应用旋转 */}
@@ -125,10 +126,9 @@ const Blurred3DBadge = ({
                     <Image
                         source={{ uri: imageSrc }}
                         style={styles.frontImage}
-                        resizeMode="cover"
+                        contentFit="cover"
                         onError={handleImageError}
                         onLoad={handleImageLoad}
-                        fadeDuration={0}
                     />
 
                     {/* 光泽层 */}

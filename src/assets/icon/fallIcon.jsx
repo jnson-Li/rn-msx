@@ -1,7 +1,7 @@
 import React from 'react'
 import { Path, Svg } from 'react-native-svg'
 
-const fallIcon = () => {
+const FallIcon = () => {
     return (
         <Svg
             xmlns="http://www.w3.org/2000/svg"
@@ -18,4 +18,4 @@ const fallIcon = () => {
     )
 }
 
-export default fallIcon
+export default FallIcon

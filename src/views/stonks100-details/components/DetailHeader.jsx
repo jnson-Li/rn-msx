@@ -133,7 +133,6 @@ const DetailHeader = ({ currentUS }) => {
             const res = await favoriteDelete(params)
             toast.show({
                 message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                type: 'success',
                 duration: 2000,
                 position: 'top',
                 offset: -20,
@@ -148,7 +147,6 @@ const DetailHeader = ({ currentUS }) => {
             await favoriteAdd(params)
             toast.show({
                 message: t('stonks_add_to_favorites'),
-                type: 'success',
                 duration: 2000,
                 position: 'top',
                 offset: -20,
