@@ -7,7 +7,6 @@ import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
 import withdrawalScreen from '@/views/accont/withdrawal'
-import SendPage from '@/views/accont/send'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
@@ -149,13 +148,6 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '提现',
-    },
-    {
-        routeName: 'SendPage',
-        component: SendPage,
-        headerShown: true,
-        presentation: 'card',
-        title: '发送',
     },
     {
         routeName: 'TestComponents',
