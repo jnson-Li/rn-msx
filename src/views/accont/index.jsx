@@ -1,13 +1,41 @@
-import { Text, TouchableOpacity, Image, View, ScrollView, StyleSheet, FlatList, Dimensions } from 'react-native'
+import {
+    Text,
+    TouchableOpacity,
+    Image,
+    View,
+    ScrollView,
+    StyleSheet,
+    FlatList,
+    Dimensions,
+    Platform,
+} from 'react-native'
 import { useState, useEffect, useRef, useCallback, useMemo, use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Recharge, Tips, Withdrawal, MarginBalance, UnrealizedPnL, WalletBalance } from '@/assets/icon'
+import {
+    Recharge,
+    Tips,
+    Withdrawal,
+    MarginBalance,
+    UnrealizedPnL,
+    WalletBalance,
+} from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
-import { CartesianChart, Line, useChartPressState } from "victory-native";
-import { Circle, Line as SkiaLine } from "@shopify/react-native-skia";
-import Animated, { useAnimatedReaction, useSharedValue, runOnJS } from 'react-native-reanimated';
+import { CartesianChart, Line, useChartPressState } from 'victory-native'
+import { Circle, Line as SkiaLine } from '@shopify/react-native-skia'
+import Animated, {
+    useSharedValue,
+    useAnimatedReaction,
+    useAnimatedScrollHandler,
+    useAnimatedRef,
+    scrollTo,
+    runOnJS,
+    useDerivedValue,
+    Easing,
+    withTiming,
+    runOnUI,
+} from 'react-native-reanimated'
 import { useSelector, useDispatch } from 'react-redux'
-import TabView from "@/components/TabView";
+import TabView from '@/components/TabView'
 import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
@@ -20,7 +48,7 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 const MarginBalanceCard = ({
     walletBalance = '$133.18',
     marginBalance = '$133.19',
-    unrealizedPnL = '$133.19'
+    unrealizedPnL = '$133.19',
 }) => {
     const { t } = useTranslation()
     const cardItems = [
@@ -68,11 +96,11 @@ const MarginBalanceCard = ({
 
 export default function AccountPage({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
-    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } });
+    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } })
     const [activeTab, setActiveTab] = useState(0)
-    const [displayValue, setDisplayValue] = useState('165826.01');
+    const [displayValue, setDisplayValue] = useState('165826.01')
     const [visible, setVisible] = useState(false)
-    const [changeListState, setChangeListState] = useState(0)  // 切换持仓
+    const [changeListState, setChangeListState] = useState(0) // 切换持仓
 
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
@@ -83,28 +111,79 @@ export default function AccountPage({ route, navigation }) {
         return Array.from({ length: 31 }, (_, i) => ({
             day: i,
             highTmp: 40 + 30 * Math.random(),
-        }));
-    }, []);
+        }))
+    }, [])
 
-    const tabs = useMemo(() => [
-        {
-            title: t('account_investment'),
-            component: () => (
-                <PortfolioScreen
-                    currentMyPosition={currentMyPosition}
-                    currentMystockPosition={currentMystockPosition}
-                    changeListState={changeListState}
-                    setChangeListState={setChangeListState}
-                />
-            ),
+    const [scrollEnabled, setScrollEnabled] = useState(false)
+
+    const outerRef = useAnimatedRef()
+    const outerScrollY = useSharedValue(0)
+    const headerHeight = useSharedValue(0)
+    const outerScrollEnabled = useSharedValue(false)
+    const { height } = Dimensions.get('window')
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            const y = Math.round(e.contentOffset.y)
+            const hh = Math.round(headerHeight.value)
+            console.log(
+                'ScrollView滚动距离:' + y,
+                '头部高度:' + hh,
+                outerScrollY.value,
+                scrollEnabled,
+            )
+            if (y < hh) {
+                console.log('ScrollView接近子列表:', y, hh)
+                outerScrollEnabled.value = false
+                outerScrollY.value = y
+            } else {
+                console.log('子列表到位:', outerScrollY.value)
+                outerScrollEnabled.value = true
+                outerScrollY.value = hh
+                scrollTo(outerRef, 0, hh, false)
+            }
         },
-        {
-            title: t('account_history'),
-            component: () => (
-                <TradeHistoryScreen />
-            ),
+    })
+
+    useAnimatedReaction(
+        () => outerScrollEnabled.value,
+        (enabled) => {
+            console.log('[ enabled ] >', enabled)
+            runOnJS(setScrollEnabled)(enabled)
         },
-    ], [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition])
+    )
+
+    const tabs = useMemo(
+        () => [
+            {
+                title: t('account_investment'),
+                component: () => (
+                    <PortfolioScreen
+                        currentMyPosition={currentMyPosition}
+                        currentMystockPosition={currentMystockPosition}
+                        changeListState={changeListState}
+                        setChangeListState={setChangeListState}
+                        outerScrollY={outerScrollY}
+                        headerHeight={headerHeight}
+                        outerRef={outerRef}
+                        scrollEnabled={scrollEnabled}
+                    />
+                ),
+            },
+            {
+                title: t('account_history'),
+                component: () => (
+                    <TradeHistoryScreen
+                        outerScrollY={outerScrollY}
+                        headerHeight={headerHeight}
+                        outerRef={outerRef}
+                        scrollEnabled={scrollEnabled}
+                    />
+                ),
+            },
+        ],
+        [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
+    )
 
     // 数据来源
     useTradingData(currentMyPosition?.posList)
@@ -117,113 +196,162 @@ export default function AccountPage({ route, navigation }) {
         () => state.y.highTmp.value.value,
         (currentValue) => {
             if (isActive) {
-                runOnJS(setDisplayValue)(currentValue.toFixed(2));
+                runOnJS(setDisplayValue)(currentValue.toFixed(2))
             } else {
-                runOnJS(setDisplayValue)('165826.01');
+                runOnJS(setDisplayValue)('165826.01')
             }
         },
-        [isActive]
-    );
+        [isActive],
+    )
 
     const myStockList = useCallback(() => {
-        return stockMyAcctPos({ page: 1, pageSize: 100 })
-            .then((res) => {
-                setCurrentMystockPosition(res.data.items)
-                return res
-            })
+        return stockMyAcctPos({ page: 1, pageSize: 100 }).then((res) => {
+            setCurrentMystockPosition(res.data.items)
+            return res
+        })
     }, [])
 
     const myPositionList = useCallback(() => {
-        return getStockContractPositions({ page: 1, pageSize: 100 })
-            .then((res) => {
-                const positionData = {
-                    AcctBalance: res?.data.AcctBalance,
-                    balance: res?.data.balance,
-                    pnlTotal: res?.data.pnlTotal,
-                    posList: res?.data.posList || [],
-                }
-                setCurrentMyPosition(positionData)
-                // console.log('positionData', positionData);
+        return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
+            const positionData = {
+                AcctBalance: res?.data.AcctBalance,
+                balance: res?.data.balance,
+                pnlTotal: res?.data.pnlTotal,
+                posList: res?.data.posList || [],
+            }
+            setCurrentMyPosition(positionData)
+            // console.log('positionData', positionData);
 
-                // currentMyPositionRef.current = positionData // 更新当前持仓
-                return res
-            })
+            // currentMyPositionRef.current = positionData // 更新当前持仓
+            return res
+        })
     }, [])
 
     useEffect(() => {
         if (!isFocused) return
 
-        let pollFunction;
-        let time;
+        let pollFunction
+        let time
 
         if (changeListState == 0) {
-            pollFunction = myStockList; //myPositionList;
+            pollFunction = myStockList //myPositionList;
             time = 8000
             // pollFunction = () => { }
         } else if (changeListState == 1) {
-            pollFunction = myPositionList;
+            pollFunction = myPositionList
             time = 4000
         } else {
-            return; // 其他 tab 不轮询
+            return // 其他 tab 不轮询
         }
 
         // 立即执行一次
-        pollFunction();
+        pollFunction()
 
-        const interval = setInterval(pollFunction, time);
+        const interval = setInterval(pollFunction, time)
 
-        return () => clearInterval(interval);
-    }, [changeListState, isFocused]);
+        return () => clearInterval(interval)
+    }, [changeListState, isFocused])
 
     return (
         <View className="flex-1 px-3">
-            <ScrollView
-                showsVerticalScrollIndicator={false}
+            <Animated.ScrollView
+                ref={outerRef}
+                onScroll={scrollHandler}
                 scrollEventThrottle={16}
-                // overScrollMode="auto"
-                nestedScrollEnabled={true}
-                contentContainerStyle={{
-                    flexGrow: 1,
-                    paddingBottom: 20,
-                }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 100 }}
+                overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
+                bounces={Platform.OS == 'android' ? false : true}
+                scrollEnabled={true}
             >
-
-                {/* 资产余额 */}
-                <AssetBalanceCard
-                    onTipsPress={handleBalanceTips}
-                    onTodayEarningsPress={() => { }}
-                />
-                {/* 充值提现 */}
-                <View className="flex-row items-center justify-between" style={{ marginTop: 15, marginBottom: 28, gap: 20 }}>
-                    <View className="flex-1">
-                        <Button type="black" title={t('commonall_column_tab_receive')} borderRadius={8} icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'receive' })} />
+                <Animated.View
+                    onLayout={(e) => {
+                        headerHeight.value = e.nativeEvent.layout.height
+                    }}
+                    style={{
+                        paddingBottom: 10,
+                    }}
+                >
+                    {/* 资产余额 */}
+                    <AssetBalanceCard
+                        onTipsPress={handleBalanceTips}
+                        onTodayEarningsPress={() => {}}
+                    />
+                    {/* 充值提现 */}
+                    <View
+                        className="flex-row items-center justify-between"
+                        style={{ marginTop: 15, marginBottom: 28, gap: 20 }}
+                    >
+                        <View className="flex-1">
+                            <Button
+                                type="black"
+                                title={t('commonall_column_tab_receive')}
+                                borderRadius={8}
+                                icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />}
+                                fontColor="--bg-color"
+                                onPress={() =>
+                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                }
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <Button
+                                type="black"
+                                title={t('commonall_button_text_send')}
+                                isOutline
+                                icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />}
+                                borderRadius={8}
+                                fontColor="--bg-color"
+                                onPress={() =>
+                                    navigation.navigate('SelectAssetScreen', { type: 'send' })
+                                }
+                            />
+                        </View>
                     </View>
-                    <View className="flex-1">
-                        <Button type="black" title={t('commonall_button_text_send')} isOutline icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />} borderRadius={8} fontColor="--bg-color" onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })} />
-                    </View>
-                </View>
 
-                {/* 保证金 */}
-                <MarginBalanceCard />
+                    {/* 保证金 */}
+                    <MarginBalanceCard />
+                </Animated.View>
 
                 {/* TabView  */}
-                <View >
-                    <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} />
-                </View>
-            </ScrollView>
+                <Animated.View style={{ flex: 1, minHeight: height - 50 }}>
+                    <TabView
+                        tabs={tabs}
+                        border="partial"
+                        initialTab={activeTab}
+                        onChange={setActiveTab}
+                    />
+                </Animated.View>
+            </Animated.ScrollView>
 
             {/* 模态框 */}
-            <ModalAlert visible={visible} onClose={handleBalanceTips} containerStyle={{ borderRadius: 20 }}>
+            <ModalAlert
+                visible={visible}
+                onClose={handleBalanceTips}
+                containerStyle={{ borderRadius: 20 }}
+            >
                 <View className="px-6" style={{ paddingTop: 32 }}>
                     <View className="flex-col" style={{ gap: 24 }}>
                         <View className="flex-row items-center justify-center">
-                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[17px]">资产余额</Text>
+                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[17px]">
+                                资产余额
+                            </Text>
                         </View>
                         <View className="flex-row">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">平台资产，可用于RWA现货交易，RWA合约交易，以及币币合约交易</Text>
+                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                                平台资产，可用于RWA现货交易，RWA合约交易，以及币币合约交易
+                            </Text>
                         </View>
-                        <TouchableOpacity className="flex-row justify-center border-[--color-background-primary100] border-t" onPress={handleBalanceTips}>
-                            <Text className=" text-[--color-text] text-[16px] font-[500] leading-[17px]" style={{ padding: 15 }}>好的</Text>
+                        <TouchableOpacity
+                            className="flex-row justify-center border-[--color-background-primary100] border-t"
+                            onPress={handleBalanceTips}
+                        >
+                            <Text
+                                className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
+                                style={{ padding: 15 }}
+                            >
+                                好的
+                            </Text>
                         </TouchableOpacity>
                     </View>
                 </View>

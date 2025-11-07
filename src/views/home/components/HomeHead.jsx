@@ -53,12 +53,6 @@ const HomeHead = ({ route, navigation }) => {
     const goToLogin = () => {
         dispatch(setIsLoggedIn(false))
     }
-    const DATA = useMemo(() => {
-        Array.from({ length: 60 }, (_, i) => ({
-            day: i,
-            highTmp: 40 + 30 * Math.random(),
-        }))
-    }, [])
 
     useEffect(() => {
         getStockMyAcctPos()
@@ -95,12 +89,12 @@ const HomeHead = ({ route, navigation }) => {
 
     const getStockMyAcctPos = useCallback(async () => {
         const res = await getStockhomeAssets({ days: 7 })
-        // console.log('[ 我的持仓首页 ] >', res.data)
+        console.log('[ 我的持仓首页 ] >', res.data)
 
         if (res.extra.code == 0) {
-            if (res.data?.daily_change_amount == currentAmount?.daily_change_amount) {
-                return
-            }
+            // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
+            //     return
+            // }
             setCurrentAmount(res.data)
             const dayData = res.data?.asset_snapshots.map((item) => {
                 return {
