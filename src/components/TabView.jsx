@@ -66,13 +66,19 @@ export default function TabView({
                 screenOptions={{
                     swipeEnabled: disabledScroll,
                 }}
-                initialRouteName={tabs && tabs[initialTab] ? tabs[initialTab].title : undefined}
+                initialRouteName={
+                    tabs?.[initialTab] ? tabs[initialTab].key || `tab_${initialTab}` : undefined
+                }
             >
                 {tabs && tabs.length > 0 ? (
                     tabs.map((item, index) => (
                         <Tab.Screen
-                            name={item.title}
+                            name={item.key || `tab_${index}`}
                             key={index}
+                            options={{
+                                tabBarLabel: item.title,
+                                title: item.title,
+                            }}
                             children={(navProps) => (
                                 <item.component
                                     {...navProps}
@@ -110,7 +116,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
     const translateX = useRef(new Animated.Value(0)).current
     const scaleX = useRef(new Animated.Value(1)).current
     const indicatorBaseWidth = useRef(1)
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, language } = useSelector((state) => state.user)
     const animatingRef = useRef(false)
     const lastIndexRef = useRef(state.index)
     const scrollViewRef = useRef(null)
@@ -128,7 +134,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         let layouts = {}
         let left = 0
         state.routes.forEach((route) => {
-            const textWidth = textWidths[route.name] || 0
+            const textWidth = textWidths[route.key] || 0
             const padding = 16 // 每个 tab 左右 padding
             layouts[route.key] = {
                 left,
@@ -141,9 +147,9 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             left += textWidth + padding
         })
         return layouts
-    }, [state.routes, textWidths])
+    }, [state.routes, language.id, textWidths])
 
-    const allMeasured = state.routes.every((r) => textWidths[r.name])
+    const allMeasured = state.routes.every((r) => textWidths[r.key])
 
     const scrollToTab = useCallback(
         (index, animated = true) => {
@@ -202,7 +208,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                 scaleX.setValue(targetScale)
             }
         },
-        [allMeasured, tabLayouts, state.routes, isInteractionComplete],
+        [allMeasured, tabLayouts, state.routes, language.id, isInteractionComplete],
     )
 
     // 初始化指示器
@@ -213,7 +219,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             setIsInitialized(true)
             lastIndexRef.current = state.index
         }
-    }, [allMeasured, isInitialized, state.index, updateIndicator, scrollToTab])
+    }, [allMeasured, isInitialized, state.index, language.id, updateIndicator, scrollToTab])
 
     // 切换时动画
     useEffect(() => {
@@ -222,15 +228,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             updateIndicator(state.index, true)
             setTimeout(() => scrollToTab(state.index, true), 20)
         }
-    }, [state.index, isInitialized, allMeasured, updateIndicator, scrollToTab])
+    }, [state.index, isInitialized, allMeasured, language.id, updateIndicator, scrollToTab])
 
     const onTextLayout = useCallback(
-        (routeName) =>
+        (routeKey) =>
             ({ nativeEvent }) => {
                 const w = nativeEvent.layout.width
-                setTextWidths((prev) =>
-                    prev[routeName] === w ? prev : { ...prev, [routeName]: w },
-                )
+                setTextWidths((prev) => (prev[routeKey] === w ? prev : { ...prev, [routeKey]: w }))
             },
         [],
     )
@@ -281,6 +285,12 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         [navigation, onChange, isInitialized],
     )
 
+    useEffect(() => {
+        setTextWidths({})
+        indicatorBaseWidth.current = 1
+        setIsInitialized(false) // 触发重新初始化（updateIndicator/scrollToTab）
+    }, [language.id])
+
     return (
         <View style={styles.tabBar}>
             <ScrollView
@@ -304,7 +314,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                         >
                             <Text
                                 style={[styles.tabLabel, isFocused && styles.activeTabLabel]}
-                                onLayout={onTextLayout(route.name)}
+                                onLayout={onTextLayout(route.key)}
                             >
                                 {label}
                             </Text>

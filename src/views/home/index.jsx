@@ -35,6 +35,7 @@ import SendModule from './components/SendModule'
 import FavoriteList from '@/views/home/components/FavoriteList'
 import ContractGainersList from '@/views/market/components/ContractGainersList'
 import ContractNewstList from '@/views/market/components/ContractNewstList'
+import SelfSelectedList from './components/SelfSelectedList'
 
 import {
     Actionsheet,
@@ -114,7 +115,7 @@ export default function HomePage() {
         return [
             {
                 title: t('swaptrade_market_item_favorites'),
-                component: FavoriteList,
+                component: SelfSelectedList,
                 customProps: {
                     navigation,
                     Stext,

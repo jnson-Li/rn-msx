@@ -29,7 +29,7 @@ const DetailHeader = ({ currentUS }) => {
     const { t, i18n } = useTranslation()
     const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
-    const { period, theme } = useSelector((state) => state.user)
+    const { period, theme, isLoggedIn } = useSelector((state) => state.user)
 
     const dispatch = useDispatch()
     const toast = useToast()
@@ -121,6 +121,13 @@ const DetailHeader = ({ currentUS }) => {
     // console.log('[ usSharesInput ] >', usSharesInput)
 
     const handleFollow = async () => {
+        if (!isLoggedIn) {
+            toast.show({
+                message: '请先登录后操作',
+                type: 'error',
+            })
+            return
+        }
         if (isLoading) return
         setIsLoading(true)
         if (isFavorite && currentUS.symbol) {
