@@ -97,7 +97,7 @@ export default ({ config }) => {
             googleServicesFile: getGoogleServicesFile(),
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
-            versionCode: 27,
+            versionCode: 28,
         },
         web: {
             favicon: './assets/icon.png',
