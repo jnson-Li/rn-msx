@@ -32,51 +32,89 @@ import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
 
-const MarginBalanceCard = ({
-    walletBalance = '$133.18',
-    marginBalance = '$133.19',
-    unrealizedPnL = '$133.19',
-}) => {
+const MarginBalanceCard = () => {
+    const [balanceData, setBalanceData] = useState({
+        walletBalance: '$0.00',
+        marginBalance: '$0.00',
+        unrealizedPnL: '$0.00',
+    })
+    const isFocused = useIsFocused()
     const { t } = useTranslation()
-    const cardItems = [
-        {
-            icon: <WalletBalance />,
-            label: '钱包余额',
-            value: walletBalance,
-        },
-        {
-            icon: <MarginBalance />,
-            label: t('stonks_margin_balance'),
-            value: marginBalance,
-        },
-        {
-            icon: <UnrealizedPnL />,
-            label: t('stonks_unrealized_pnl'),
-            value: unrealizedPnL,
-        },
-    ]
+
+    const fetchBalanceData = async () => {
+        try {
+            const res = await getStockContractPositions({ page: 1, pageSize: 100 })
+            setBalanceData({
+                walletBalance: res.data.balance,
+                marginBalance: res.data.AcctBalance,
+                unrealizedPnL: res.data.pnlTotal
+            })
+        } catch (error) {
+            console.error('Failed to fetch balance data:', error)
+        }
+    }
+
+    useEffect(() => {
+        if (!isFocused) return
+
+        fetchBalanceData()
+        const interval = setInterval(fetchBalanceData, 2000)
+
+        return () => clearInterval(interval)
+    }, [isFocused])
+
+    const getTextColor = (value) => {
+        if (value > 0) return 'text-[--color-text-up]'
+        if (value < 0) return 'text-[--color-text-down]'
+        return 'text-[--color-text]'
+    }
 
     return (
         <View className="flex-row bg-[--bg-color] gap-3">
-            {cardItems.map((item, index) => (
-                <View
-                    key={index}
-                    className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2"
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <WalletBalance />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    钱包余额
+                </Text>
+                <Text
+                    className={`text-[--color-text] text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
                 >
-                    {item.icon}
-                    <Text className="text-[--color-text-weak] text-[12px] font-[400]">
-                        {item.label}
-                    </Text>
-                    <Text
-                        className="text-[--color-text] text-[16px] font-[600]"
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.5}
-                    >
-                        {item.value}
-                    </Text>
-                </View>
-            ))}
+                    {balanceData.walletBalance}
+                </Text>
+            </View>
+
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <MarginBalance />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    {t('stonks_margin_balance')}
+                </Text>
+                <Text
+                    className={`text-[--color-text] text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
+                >
+                    {balanceData.marginBalance}
+                </Text>
+            </View>
+
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <UnrealizedPnL />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    {t('stonks_unrealized_pnl')}
+                </Text>
+                <Text
+                    className={`${getTextColor(balanceData.unrealizedPnL)} text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
+                >
+                    {balanceData.unrealizedPnL}
+                </Text>
+            </View>
         </View>
     )
 }
