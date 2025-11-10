@@ -7,7 +7,6 @@ import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
 import { Platform, View, TouchableOpacity, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { authRouteList } from './model/auth'
 import { useSelector, useDispatch } from 'react-redux'
 
 import BackIcon from '@/assets/icon/BackIcon'

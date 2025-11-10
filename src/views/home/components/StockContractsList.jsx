@@ -27,6 +27,7 @@ import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/con
 import SortIcon from '@/assets/icon/SortIcon'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useSelector, useDispatch } from 'react-redux'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -53,6 +54,7 @@ const StockContractsList = ({
     // const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const timerAccectRef = useRef(null)
+    const { requireLogin } = useRequireLogin()
 
     const [hasMore, setHasMore] = useState(true)
     const listRef = useAnimatedRef()
@@ -147,43 +149,38 @@ const StockContractsList = ({
     // }
 
     const collectHandle = (item) => {
-        if (!isLoggedIn) {
-            toast.show({
-                message: t('swaptrade_selecttoken_toast_connect_wallet'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -20,
-            })
-            return
-        }
-        if (item.is_favorite == 0) {
-            favoriteAdd({
-                symbol: item.symbol,
-                type: item.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: t('stonks_add_to_favorites'),
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
-                })
-            })
-        } else {
-            favoriteDelete({
-                symbol: item.symbol,
-                type: item.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
-                })
-            })
-        }
+        requireLogin(
+            () => {
+                if (item.is_favorite == 0) {
+                    favoriteAdd({
+                        symbol: item.symbol,
+                        type: item.type == 3 ? 3 : 2,
+                    }).then((res) => {
+                        toast.show({
+                            message: t('stonks_add_to_favorites'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -20,
+                        })
+                    })
+                } else {
+                    favoriteDelete({
+                        symbol: item.symbol,
+                        type: item.type == 3 ? 3 : 2,
+                    }).then((res) => {
+                        toast.show({
+                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -20,
+                        })
+                    })
+                }
+            },
+            { stack: 'HomePage' },
+        )
     }
     return (
         <View className="flex-1 bg-[--bg-color]">

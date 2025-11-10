@@ -2353,7 +2353,7 @@
     "@react-types/shared" "^3.30.0"
     "@swc/helpers" "^0.5.0"
 
-"@react-aria/overlays@^3.19.0", "@react-aria/overlays@^3.27.3", "@react-aria/overlays@^3.6.0", "@react-aria/overlays@^3.7.0":
+"@react-aria/overlays@^3.19.0", "@react-aria/overlays@^3.27.3", "@react-aria/overlays@^3.7.0":
   version "3.27.3"
   resolved "https://registry.npmjs.org/@react-aria/overlays/-/overlays-3.27.3.tgz"
   integrity sha512-1hawsRI+QiM0TkPNwApNJ2+N49NQTP+48xq0JG8hdEUPChQLDoJ39cvT1sxdg0mnLDzLaAYkZrgfokq9sX6FLA==
@@ -2420,18 +2420,7 @@
   dependencies:
     "@swc/helpers" "^0.5.0"
 
-"@react-aria/switch@^3.1.1":
-  version "3.7.5"
-  resolved "https://registry.npmjs.org/@react-aria/switch/-/switch-3.7.5.tgz"
-  integrity sha512-GV9rFYf4wRHAh9tkhptvm3uOflKcQHdgZh+eGpSAHyq2iTq0j2nEhlmtFordpcJgC4XWro7TXLNltfqUqVHtkw==
-  dependencies:
-    "@react-aria/toggle" "^3.11.5"
-    "@react-stately/toggle" "^3.8.5"
-    "@react-types/shared" "^3.30.0"
-    "@react-types/switch" "^3.5.12"
-    "@swc/helpers" "^0.5.0"
-
-"@react-aria/toggle@^3.1.1", "@react-aria/toggle@^3.11.5":
+"@react-aria/toggle@^3.1.1":
   version "3.11.5"
   resolved "https://registry.npmjs.org/@react-aria/toggle/-/toggle-3.11.5.tgz"
   integrity sha512-8+Evk/JVMQ25PNhbnHUvsAK99DAjnCWMdSBNswJ1sWseKCYQzBXsNkkF6Dl/FlSkfDBFAaRHkX9JUz02wehb9A==
@@ -2470,17 +2459,7 @@
   resolved "https://registry.npmjs.org/@react-native-aria/accordion/-/accordion-0.0.2.tgz"
   integrity sha512-2Wa/YDBc2aCunTLpqwxTfCwn1t63KSAIoXd0hqrUGJJF+N2bEs2Hqs9ZgyKJ/hzFxCknVPMqo0fEVE1H23Z5+g==
 
-"@react-native-aria/button@^0.2.2":
-  version "0.2.10"
-  resolved "https://registry.npmjs.org/@react-native-aria/button/-/button-0.2.10.tgz"
-  integrity sha512-hVWfww42JJEcZnylLSqLLLZYdfiLhYAE6JGCey4NHvY0zbr8EZ/5TqgkZN1pRb7mODXd9ufmkqiCGJxIqG31hw==
-  dependencies:
-    "@react-aria/utils" "^3.6.0"
-    "@react-native-aria/interactions" "0.2.16"
-    "@react-stately/toggle" "^3.2.1"
-    "@react-types/checkbox" "^3.2.1"
-
-"@react-native-aria/checkbox@^0.2.10", "@react-native-aria/checkbox@^0.2.2":
+"@react-native-aria/checkbox@^0.2.10":
   version "0.2.10"
   resolved "https://registry.npmjs.org/@react-native-aria/checkbox/-/checkbox-0.2.10.tgz"
   integrity sha512-SpjAHmu+NmoztkHggtlBsygOapszjomjo8PtbGxP7rV+3b5iWhmrD2Ztf3Vc4tZMBl/GFslLA3NXp5h47T9Utg==
@@ -2501,14 +2480,14 @@
     "@react-types/dialog" "*"
     "@react-types/shared" "*"
 
-"@react-native-aria/focus@^0.2.4", "@react-native-aria/focus@^0.2.9":
+"@react-native-aria/focus@^0.2.9":
   version "0.2.9"
   resolved "https://registry.npmjs.org/@react-native-aria/focus/-/focus-0.2.9.tgz"
   integrity sha512-zVgOIzKwnsyyurUxlZnzUKB2ekK/cmK64sQJIKKUlkJKVxd2EAFf7Sjz/NVEoMhTODN3qGRASTv9bMk/pBzzVA==
   dependencies:
     "@react-aria/focus" "^3.2.3"
 
-"@react-native-aria/interactions@0.2.16", "@react-native-aria/interactions@^0.2.16", "@react-native-aria/interactions@^0.2.2":
+"@react-native-aria/interactions@0.2.16", "@react-native-aria/interactions@^0.2.16":
   version "0.2.16"
   resolved "https://registry.npmjs.org/@react-native-aria/interactions/-/interactions-0.2.16.tgz"
   integrity sha512-tJ7mhG0P6cElLTcL4yfV3HSfqdD8tpAwHKjtamyeua8i6tsu7BOxGmfGmPQ5ueJl7/mHqf8xyTv1xGW288CKXQ==
@@ -2517,7 +2496,7 @@
     "@react-aria/utils" "^3.6.0"
     "@react-native-aria/utils" "0.2.12"
 
-"@react-native-aria/menu@0.2.15", "@react-native-aria/menu@^0.2.2":
+"@react-native-aria/menu@0.2.15":
   version "0.2.15"
   resolved "https://registry.npmjs.org/@react-native-aria/menu/-/menu-0.2.15.tgz"
   integrity sha512-ezuz3EAPVERL5YPut0wQmcRwIyWNoAMkA9ItVI9mFWhyvUJRt1rNNA0sG580KzTwAx/1vezJmCMBhkDLeTDYjg==
@@ -2546,17 +2525,7 @@
     "@react-types/overlays" "^3.4.0"
     dom-helpers "^5.0.0"
 
-"@react-native-aria/overlays@^0.2.2":
-  version "0.2.11"
-  resolved "https://registry.npmjs.org/@react-native-aria/overlays/-/overlays-0.2.11.tgz"
-  integrity sha512-wLCTXeVRkMNKJZIadLVpEI2TGV/iVPM0sby9HCovovC/TVs7avEccpNvaU3qL9//GRkLKwTVWcfG9BQ4sf8QPA==
-  dependencies:
-    "@react-aria/overlays" "^3.6.0"
-    "@react-native-aria/utils" "^0.2.6"
-    "@react-stately/overlays" "^3.1.1"
-    "@react-types/overlays" "^3.4.0"
-
-"@react-native-aria/radio@^0.2.13", "@react-native-aria/radio@^0.2.2":
+"@react-native-aria/radio@^0.2.13":
   version "0.2.13"
   resolved "https://registry.npmjs.org/@react-native-aria/radio/-/radio-0.2.13.tgz"
   integrity sha512-80FQ+k10738MOnFwOyP3RvAGUAdozYY54vUZNNg2z7MH6GaKyok538cDIzVa9p4cCL58CU8Te8vnd+ItOR3nBg==
@@ -2581,18 +2550,7 @@
     "@react-native-aria/utils" "0.2.12"
     "@react-stately/slider" "^3.0.1"
 
-"@react-native-aria/switch@^0.2.2":
-  version "0.2.4"
-  resolved "https://registry.npmjs.org/@react-native-aria/switch/-/switch-0.2.4.tgz"
-  integrity sha512-zndQsZxmDUh2XihUm1Cvf25BS+VpdCLTPO26WL6/jH7x+bSYJwJhv6WeWkQm6iTql2ASSq6xiBnGzNWOt/Dh/g==
-  dependencies:
-    "@react-aria/switch" "^3.1.1"
-    "@react-aria/utils" "^3.6.0"
-    "@react-native-aria/toggle" "^0.2.6"
-    "@react-stately/toggle" "^3.2.1"
-    "@react-types/switch" "^3.1.1"
-
-"@react-native-aria/toggle@^0.2.11", "@react-native-aria/toggle@^0.2.2", "@react-native-aria/toggle@^0.2.6":
+"@react-native-aria/toggle@^0.2.11":
   version "0.2.11"
   resolved "https://registry.npmjs.org/@react-native-aria/toggle/-/toggle-0.2.11.tgz"
   integrity sha512-oEmcHDp9dXJ8QM8BYILmvry9m1OB9prsIJJnmRjedSVMHRgeuH7CCPcJ1PUIsy56EvtAo6JbKvLTX5HUTQ/RHg==
@@ -2604,7 +2562,7 @@
     "@react-stately/toggle" "^3.2.1"
     "@react-types/checkbox" "^3.2.1"
 
-"@react-native-aria/utils@0.2.12", "@react-native-aria/utils@^0.2.2", "@react-native-aria/utils@^0.2.6":
+"@react-native-aria/utils@0.2.12":
   version "0.2.12"
   resolved "https://registry.npmjs.org/@react-native-aria/utils/-/utils-0.2.12.tgz"
   integrity sha512-752/tQ5fjDdc/3Gw8cKqml4NucfiFrO8wPmlg0bBgaCvfQDJaUMi4grme3/fBPCUoK2wk9/yJHfwkv45Gi5Eew==
@@ -3444,13 +3402,6 @@
   version "3.7.12"
   resolved "https://registry.npmjs.org/@react-types/slider/-/slider-3.7.12.tgz"
   integrity sha512-kOQLrENLpQzmu6TfavdW1yfEc8VPitT4ZNMKOK0h7x3LskEWjptxcZ4IBowEpqHwk0eMbI9lRE/3tsShGUoLwQ==
-  dependencies:
-    "@react-types/shared" "^3.30.0"
-
-"@react-types/switch@^3.1.1", "@react-types/switch@^3.5.12":
-  version "3.5.12"
-  resolved "https://registry.npmjs.org/@react-types/switch/-/switch-3.5.12.tgz"
-  integrity sha512-6Zz7i+L9k8zw2c3nO8XErxuIy7JVDptz1NTZMiUeyDtLmQnvEKnKPKNjo2j+C/OngtJqAPowC3xRvMXbSAcYqA==
   dependencies:
     "@react-types/shared" "^3.30.0"
 
@@ -8330,22 +8281,6 @@ react-native-animatable@1.4.0:
   integrity sha512-DZwaDVWm2NBvBxf7I0wXKXLKb/TxDnkV53sWhCvei1pRyTX3MVFpkvdYBknNBqPrxYuAIlPxEp7gJOidIauUkw==
   dependencies:
     prop-types "^15.8.1"
-
-react-native-aria@^0.2.3:
-  version "0.2.3"
-  resolved "https://registry.npmjs.org/react-native-aria/-/react-native-aria-0.2.3.tgz"
-  integrity sha512-hPSNAEjlZwnXbe5qsQEPEOnWFewHhWETxNbq47wlv9tiC2aV27WVJ4uJWzeZgqmkz7QIANFa62gzJw1srINu4g==
-  dependencies:
-    "@react-native-aria/button" "^0.2.2"
-    "@react-native-aria/checkbox" "^0.2.2"
-    "@react-native-aria/focus" "^0.2.4"
-    "@react-native-aria/interactions" "^0.2.2"
-    "@react-native-aria/menu" "^0.2.2"
-    "@react-native-aria/overlays" "^0.2.2"
-    "@react-native-aria/radio" "^0.2.2"
-    "@react-native-aria/switch" "^0.2.2"
-    "@react-native-aria/toggle" "^0.2.2"
-    "@react-native-aria/utils" "^0.2.2"
 
 react-native-css-interop@0.1.22, react-native-css-interop@^0.1.22:
   version "0.1.22"

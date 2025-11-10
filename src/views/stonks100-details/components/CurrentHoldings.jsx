@@ -8,12 +8,10 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import Separator from '@/components/Separator'
 import { useNavigation } from '@react-navigation/core'
 import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
 import AlignAndroidText from '@/components/AlignAndroidText'
 
-import useSortType from '@/hooks/useSortType'
 import SortIcon from '@/assets/icon/SortIcon'
 import Icon from '@/components/Icon'
 // import {
@@ -315,55 +313,3 @@ const CurrentHoldings = ({ route }) => {
 }
 
 export default CurrentHoldings
-
-const Balance = ({ setType, setOrder }) => {
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { t, i18n } = useTranslation()
-    return (
-        <TouchableOpacity
-            onPress={() => {
-                changeStyleStatusBar()
-                setType('balance')
-                setOrder(styleStatusBar)
-            }}
-            className="flex-row items-center justify-center gap-1"
-            style={{
-                width: '20%',
-                height: '100%',
-            }}
-        >
-            <AlignAndroidText className="text-[--color-text-weak] text-[12px]">
-                {t('commonall_enterfield_title_balance')}
-            </AlignAndroidText>
-            <View>
-                <SortIcon themeType={styleStatusBar} />
-            </View>
-        </TouchableOpacity>
-    )
-}
-const PnlRatio = ({ setType, setOrder }) => {
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    const { t, i18n } = useTranslation()
-
-    return (
-        <TouchableOpacity
-            onPress={() => {
-                changeStyleStatusBar()
-                setType('pnlRatio')
-                setOrder(styleStatusBar)
-            }}
-            className="flex-row items-center justify-center gap-1"
-            style={{
-                width: '20%',
-                height: '100%',
-            }}
-        >
-            <AlignAndroidText className="text-[--color-text-weak] text-[12px] ">
-                {t('stonks_unrealized_profit_loss')}
-            </AlignAndroidText>
-            <View>
-                <SortIcon themeType={styleStatusBar} />
-            </View>
-        </TouchableOpacity>
-    )
-}

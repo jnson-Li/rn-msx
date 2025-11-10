@@ -34,21 +34,17 @@ import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { queryUsStocksList } from '@/api/us-trade'
 import SortIcon from '@/assets/icon/SortIcon'
-import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
-import { setStonkFavoriteListStore } from '@/store/slices/homeslices'
 import { useIsFocused } from '@react-navigation/native'
 import AlignAndroidText from '@/components/AlignAndroidText'
 
 const ITEM_HEIGHT = 80
-import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrollEnabled }) => {
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const isFocused = useIsFocused()
 
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
     const [stonkFavoriteList, setStonkFavoriteList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
@@ -57,7 +53,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
     const [isFull, setIsFull] = useState(false)
     const timerAccectRef = useRef(null) // 定时器引用
 
-    const styleStatusBarRef = useRef(styleStatusBar)
     const isMountedRef = useRef(true)
 
     const [hasMore, setHasMore] = useState(true)

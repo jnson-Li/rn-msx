@@ -44,7 +44,7 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
-const Login = () => {
+const Login = ({ route }) => {
     const [isFocus, setIsFocus] = useState(false)
     const [isFocusCode, setIsFocusCode] = useState(false)
     const [emailError, setEmailError] = useState(false)
@@ -66,6 +66,7 @@ const Login = () => {
     const [suggestions, setSuggestions] = useState([])
     const [showSuggestions, setShowSuggestions] = useState(false)
     const navigation = useNavigation()
+    const redirectTo = route?.params?.stack || null
 
     const handleEmailChange = (text) => {
         setEmail(text)
@@ -201,7 +202,7 @@ const Login = () => {
             return `${Device.brand}_${Device.modelName}:${v4()}`
         }
     }
-    console.log('[ getDeviceId ] >', getDeviceId())
+    console.log('[ routes ] >', route)
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -276,10 +277,17 @@ const Login = () => {
             dispatch(setFirstLogin(false))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'BottomTabs' }],
-            })
+            if (redirectTo) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs', params: { screen: redirectTo } }],
+                })
+            } else {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs' }],
+                })
+            }
             crashlytics().setAttributes(res.data)
         } catch (e) {
             crashlytics().recordError(e)
@@ -475,7 +483,7 @@ const Login = () => {
                     </ButtonText>
                 </Button>
 
-                {env !== 'production' && (
+                {env == 'development' && (
                     <TouchableOpacity
                         className="p-4 mt-12 border border-[--color-text-error]"
                         onPress={() => persistor.purge()}

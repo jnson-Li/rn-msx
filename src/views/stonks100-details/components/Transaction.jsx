@@ -22,7 +22,7 @@ import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import SkeletonLoading from 'expo-skeleton-loading'
-
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMyAcctPos, queryUsStocksList, isTrade } from '@/api/us-trade.js'
 import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
@@ -54,7 +54,7 @@ const Transaction = memo(({ currentUS }) => {
     const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
     const { biometricIdentification, isLoggedIn, theme } = useSelector((state) => state.user)
     const toast = useToast()
-
+    const { requireLogin } = useRequireLogin()
     const topOffset = useSharedValue(0)
     const bottomOffset = useSharedValue(0)
     const [ExchangeDistance, setExchangeDistance] = useState(166)
@@ -266,106 +266,103 @@ const Transaction = memo(({ currentUS }) => {
         }
     }, [currentUS.symbol])
 
-    const handlePlaceOrder = async () => {
-        if (!isLoggedIn) {
-            toast.show({
-                message: '请先登录后操作',
-                type: 'error',
-            })
-            setBuyLoading(false)
-            return
-        }
-        if (!stonksTermsConfirmation) {
-            showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
-            setBuyLoading(false)
-            return
-        }
-        if (biometricIdentification) authentication()
-        crashlytics().log('买入现货美股')
-        try {
-            setBuyLoading(true)
-            // 登录
-            // const result = await handleWalletAuth()
-            // if (!result) {
-            //     setBuyLoading(false)
-            //     return
-            // }
-            // const resKYC = await queryKycStatus()
-            // console.log('[ resKYC ] >', resKYC)
+    const handlePlaceOrder = () => {
+        requireLogin(
+            async () => {
+                if (!stonksTermsConfirmation) {
+                    showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
+                    setBuyLoading(false)
+                    return
+                }
+                // if (biometricIdentification) authentication()
+                crashlytics().log('买入现货美股')
+                try {
+                    setBuyLoading(true)
+                    // 登录
+                    // const result = await handleWalletAuth()
+                    // if (!result) {
+                    //     setBuyLoading(false)
+                    //     return
+                    // }
+                    // const resKYC = await queryKycStatus()
+                    // console.log('[ resKYC ] >', resKYC)
 
-            // if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
-            //     switch (resKYC.data) {
-            //         case 1:
-            //             setBuyLoading(false)
-            //             setStatusKYC('pending')
-            //             KYCOpen()
-            //             return // 添加return阻止后续代码执行
-            //         case 3:
-            //             setBuyLoading(false)
-            //             setStatusKYC('unpass')
-            //             KYCOpen()
-            //             dispatch(setIsKyc(false))
-            //             return // 添加return阻止后续代码执行
-            //         default:
-            //             dispatch(setIsKyc(true))
-            //             break
-            //     }
-            // } else {
-            //     // 未开始审核，显示上传界面
-            //     setBuyLoading(false)
-            //     setStatusKYC('home')
-            //     KYCOpen()
-            //     return
-            // }
+                    // if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+                    //     switch (resKYC.data) {
+                    //         case 1:
+                    //             setBuyLoading(false)
+                    //             setStatusKYC('pending')
+                    //             KYCOpen()
+                    //             return // 添加return阻止后续代码执行
+                    //         case 3:
+                    //             setBuyLoading(false)
+                    //             setStatusKYC('unpass')
+                    //             KYCOpen()
+                    //             dispatch(setIsKyc(false))
+                    //             return // 添加return阻止后续代码执行
+                    //         default:
+                    //             dispatch(setIsKyc(true))
+                    //             break
+                    //     }
+                    // } else {
+                    //     // 未开始审核，显示上传界面
+                    //     setBuyLoading(false)
+                    //     setStatusKYC('home')
+                    //     KYCOpen()
+                    //     return
+                    // }
 
-            if (!usSharesInput) {
-                setBuyLoading(false)
-                toast.show({
-                    message: t('stonks_trade_input_us_stock_quantity'),
-                    type: 'error',
-                })
-                console.log('[ stonks_trade_input_us_stock_quantity ] >')
-                return
-            }
-            if (priceType === 1 && !priceLimitInput) {
-                setBuyLoading(false)
-                toast.show({
-                    message: t('stonks_trade_input_price'),
-                    type: 'error',
-                })
-                console.log('[ stonks_trade_input_price ] >')
-                return
-            }
-            const res = await stockTrade({
-                symbol: usSharesObj.symbol,
-                side: isSwapped ? 'SELL' : 'BUY',
-                price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
-                vol: isSwapped ? usSharesInput : 0,
-                amt: isSwapped ? 0 : Number(legalTenderInput),
-                entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
-            })
-            console.log('[ 现货交易返回 ] >', res)
-            if (res.extra.code == 0) {
-                toast.show({
-                    message: t('swaptrade_orders_text_details_success'),
-                    type: 'success',
-                })
-                emitter.emit('DEALS_DONE')
+                    if (!usSharesInput) {
+                        setBuyLoading(false)
+                        toast.show({
+                            message: t('stonks_trade_input_us_stock_quantity'),
+                            type: 'error',
+                        })
+                        console.log('[ stonks_trade_input_us_stock_quantity ] >')
+                        return
+                    }
+                    if (priceType === 1 && !priceLimitInput) {
+                        setBuyLoading(false)
+                        toast.show({
+                            message: t('stonks_trade_input_price'),
+                            type: 'error',
+                        })
+                        console.log('[ stonks_trade_input_price ] >')
+                        return
+                    }
+                    const res = await stockTrade({
+                        symbol: usSharesObj.symbol,
+                        side: isSwapped ? 'SELL' : 'BUY',
+                        price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
+                        vol: isSwapped ? usSharesInput : 0,
+                        amt: isSwapped ? 0 : Number(legalTenderInput),
+                        entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
+                    })
+                    console.log('[ 现货交易返回 ] >', res)
+                    if (res.extra.code == 0) {
+                        toast.show({
+                            message: t('swaptrade_orders_text_details_success'),
+                            type: 'success',
+                        })
+                        emitter.emit('DEALS_DONE')
 
-                handleLegalTenderInput('')
-                getStockMyAcctPos()
-            } else {
-                toast.show({
-                    message: res.extra.msg,
-                    type: 'error',
-                })
-            }
-        } catch (error) {
-            console.error('股票交易错误', error)
-            crashlytics().recordError(error)
-        } finally {
-            setBuyLoading(false)
-        }
+                        handleLegalTenderInput('')
+                        getStockMyAcctPos()
+                    } else {
+                        toast.show({
+                            message: res.extra.msg,
+                            type: 'error',
+                        })
+                    }
+                } catch (error) {
+                    console.error('股票交易错误', error)
+                    crashlytics().recordError(error)
+                } finally {
+                    setBuyLoading(false)
+                }
+            },
+            { stack: 'Stonks100Details' },
+        )
     }
     // console.log('[ detailInfo11111111 ] >', currentUS, usSharesObj)
     // const getStockDetail = async () => {
