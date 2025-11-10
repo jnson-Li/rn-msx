@@ -4,14 +4,13 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setTheme } from '@/store/slices/userslices'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import PagerView from 'react-native-pager-view'
-import { setShowGuidePage } from '@/store/slices/userslices'
+import { setShowGuidePage, setFirstLaunch } from '@/store/slices/userslices'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import PointAdvertising from './components/PointAdvertising'
+import PointAdvertising from '../advertisement'
 
 export default function Guide({ navigation }) {
-    const { showGuidePage } = useSelector((state) => state.user)
     const [currentPage, setCurrentPage] = useState(0)
     const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
@@ -23,19 +22,12 @@ export default function Guide({ navigation }) {
     // 动画值
     const scrollX = useRef(new Animated.Value(0)).current
 
-    // useEffect(() => {
-    //   dispatch(setTheme('dark'))
-
-    //   return () => {
-    //     dispatch(setTheme(theme))
-    //   }
-
-    // }, [])
-
     const handleSkip = async () => {
-        await navigation.navigate('Login')
-        dispatch(setShowGuidePage(true))
-        // setPrevPage(1)
+        dispatch(setFirstLaunch(false))
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
     }
 
     const onPageScroll = (e) => {
@@ -49,10 +41,6 @@ export default function Guide({ navigation }) {
 
     const handleDotPress = (index) => {
         pagerRef.current?.setPage(index)
-    }
-
-    if (showGuidePage) {
-        return <PointAdvertising navigation={navigation} />
     }
 
     if (prevViewPage == 0) {

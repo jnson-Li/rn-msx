@@ -1,4 +1,4 @@
-import SplashScreenPage from '@/views/globalpage/splash-screen'
+// import SplashScreenPage from '@/views/globalpage/splash-screen'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import RootRouter from '@/navigation'
@@ -18,9 +18,7 @@ export default function App() {
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
-                            <SplashScreenPage>
-                                <RootRouter />
-                            </SplashScreenPage>
+                            <RootRouter />
                         </GluestackUIProvider>
                     </GestureHandlerRootView>
                 </SafeAreaProvider>

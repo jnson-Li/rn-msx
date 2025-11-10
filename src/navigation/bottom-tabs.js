@@ -7,13 +7,16 @@ import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Stonks100Details from '@/views/stonks100-details'
 
-import { useRef, useState, useMemo } from 'react'
+import { useRef, useEffect, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+import { emitter } from '@/utils/bus'
+import { clearUser } from '@/store/slices/userslices'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
-export default function BottomTabs() {
+export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
     const Tab = createBottomTabNavigator()
     const theme = useSelector((state) => state.user.theme)
@@ -60,6 +63,19 @@ export default function BottomTabs() {
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
+
+    const logOut = async () => {
+        dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
+    }
+    useEffect(() => {
+        emitter.on('logOut', logOut)
+        return () => emitter.off('logOut', logOut)
+    }, [])
 
     return (
         <Tab.Navigator

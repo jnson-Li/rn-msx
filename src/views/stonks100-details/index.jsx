@@ -82,13 +82,7 @@ const Stonks100Details = ({ route }) => {
         fetchData()
     }, [detailInfo?.symbol])
 
-    // console.log('[ searchValue ] >', searchValue)
-    // console.warn('[ index---detailInfo ] >', detailInfo, currentUS?.symbol)
-
-    // console.log('[ usSharesInput ] >', usSharesInput)
-
     const routes = useMemo(() => {
-        console.log('[ 444455555 ] >')
         return [
             {
                 title: t('commonall_enterfield_btn_trade'),
@@ -125,7 +119,7 @@ const Stonks100Details = ({ route }) => {
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color]">
             <DetailHeader currentUS={currentUS} />
-            {isFocused && <TabView tabs={routes} disabledScroll={false} />}
+            <TabView tabs={routes} disabledScroll={false} />
         </View>
     )
 }

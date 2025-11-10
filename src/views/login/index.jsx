@@ -31,6 +31,10 @@ import * as Linking from 'expo-linking'
 import 'react-native-get-random-values'
 import { v4 } from 'uuid'
 import * as Device from 'expo-device'
+import { useNavigation } from '@react-navigation/core'
+import { persistor } from '@/store'
+const env = process.env.EXPO_PUBLIC_APP_VARIANT
+
 import LoginBack from '@/assets/icon/LoginBack'
 const DOMAINS = [
     '@gmail.com',
@@ -61,7 +65,7 @@ const Login = () => {
     const [firstMAC, setFirstMAC] = useState(false)
     const [suggestions, setSuggestions] = useState([])
     const [showSuggestions, setShowSuggestions] = useState(false)
-    const inputRef = useRef(null)
+    const navigation = useNavigation()
 
     const handleEmailChange = (text) => {
         setEmail(text)
@@ -102,7 +106,10 @@ const Login = () => {
     }
 
     const goToLogin = () => {
-        dispatch(setIsLoggedIn(true))
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomTabs' }],
+        })
     }
 
     // 发送验证码
@@ -269,6 +276,10 @@ const Login = () => {
             dispatch(setFirstLogin(false))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            navigation.reset({
+                index: 0,
+                routes: [{ name: 'BottomTabs' }],
+            })
             crashlytics().setAttributes(res.data)
         } catch (e) {
             crashlytics().recordError(e)
@@ -291,7 +302,9 @@ const Login = () => {
                         <LoginBack />
                     </TouchableOpacity>
                     <Text className="text-[--color-text] text-[16px] font-medium">
-                        {!isFirstLogin ? t('commonall_modal_btn_log_in') : '注册'}
+                        {!isFirstLogin
+                            ? t('commonall_modal_btn_log_in')
+                            : t('commonall_modal_btn_sign_in')}
                     </Text>
                 </HStack>
                 <MarqueeText text={t('login_top_tip')} />
@@ -456,9 +469,22 @@ const Login = () => {
                     {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                     <ButtonText className="text-[--color-text-high] text-lg">
-                        {t('commonall_modal_btn_log_in')}
+                        {!isFirstLogin
+                            ? t('commonall_modal_btn_log_in')
+                            : t('commonall_modal_btn_sign_in')}
                     </ButtonText>
                 </Button>
+
+                {env !== 'production' && (
+                    <TouchableOpacity
+                        className="p-4 mt-12 border border-[--color-text-error]"
+                        onPress={() => persistor.purge()}
+                    >
+                        <Text className="text-[--color-text] text-center text-[12px]">
+                            测试环境清除缓存
+                        </Text>
+                    </TouchableOpacity>
+                )}
                 <HStack
                     className="flex-wrap items-center justify-center w-full"
                     style={{

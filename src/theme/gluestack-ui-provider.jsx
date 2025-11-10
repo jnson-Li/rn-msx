@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { themes } from '@/theme/theme.js'
-import { View, useColorScheme, Text, TextInput } from 'react-native'
+import { View, useColorScheme, Text, TextInput, BackHandler, ToastAndroid } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast'
+import * as SplashScreen from 'expo-splash-screen'
+
 import * as Notifications from 'expo-notifications'
 import {
     setTheme,
@@ -18,6 +20,10 @@ import { useLocales } from 'expo-localization'
 import { languageList } from '@/assets/locales/language'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { setKeyboardHeight } from '@/store/slices/globleslices'
+
+SplashScreen.preventAutoHideAsync()
 if (Text.defaultProps == null) Text.defaultProps = {}
 Text.defaultProps.allowFontScaling = false
 
@@ -37,6 +43,8 @@ export function GluestackUIProvider(props) {
     const { t, i18n } = useTranslation()
     const colorScheme = useColorScheme()
     const locale = useLocales()
+    const lastBackPressTime = useRef(0)
+
     // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)
 
@@ -70,9 +78,31 @@ export function GluestackUIProvider(props) {
         }
     }, [colorScheme, followTheSystem])
 
-    // useEffect(() => {
-    //     i18n.changeLanguage(language.id)
-    // }, [])
+    useEffect(() => {
+        const backAction = () => {
+            const currentTime = Date.now()
+            const timeDiff = currentTime - lastBackPressTime.current
+
+            if (timeDiff < 2000) {
+                BackHandler.exitApp()
+                return true
+            }
+
+            ToastAndroid.show(t('exit_application'), ToastAndroid.SHORT)
+            lastBackPressTime.current = currentTime
+            return true
+        }
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction)
+
+        return () => backHandler.remove()
+    }, [])
+
+    const keyboardHeight = useKeyboardHeight()
+
+    useEffect(() => {
+        dispatch(setKeyboardHeight(keyboardHeight))
+    }, [keyboardHeight])
 
     return (
         <View

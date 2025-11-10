@@ -7,13 +7,14 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setShowAdvertisingPage, setShowGuidePage } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 
-const PointAdvertising = ({ navigation }) => {
-    const [userInfo, setUserInfo] = useState({})
-    const dispatch = useDispatch()
+const Advertisement = ({ navigation }) => {
     const { t } = useTranslation()
 
     const handleSkip = () => {
-        navigation.navigate('Login')
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
     }
 
     return (
@@ -78,4 +79,4 @@ const PointAdvertising = ({ navigation }) => {
         </View>
     )
 }
-export default PointAdvertising
+export default Advertisement

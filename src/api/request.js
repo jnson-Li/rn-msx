@@ -83,7 +83,7 @@ service.interceptors.response.use(
                             raw: data,
                         },
                     }
-                } else if (code === 401 || code === 4000) {
+                } else if (code === 401) {
                     emitter.emit('logOut')
                     handleResponseError(data)
                 } else {

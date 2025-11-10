@@ -290,7 +290,7 @@ export default function HomePage() {
                         paddingBottom: 10,
                     }}
                 >
-                    <HomeHead />
+                    <HomeHead navigation={navigation} />
                     <HotSpotStock />
                     <HomeSwiper />
                 </Animated.View>

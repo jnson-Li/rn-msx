@@ -55,8 +55,12 @@ const AccountSecurity = () => {
     //     }
     // }
     const logOut = async () => {
-        await AsyncStorage.removeItem('token')
         dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
     }
     return (
         <View className="w-full h-full p-4">

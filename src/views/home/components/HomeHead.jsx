@@ -33,7 +33,7 @@ import homeLogin from '@/assets/images/homeImgs/homeLogin.png'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 
-const HomeHead = ({ route, navigation }) => {
+const HomeHead = ({ navigation }) => {
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const isFocused = useIsFocused()
@@ -51,7 +51,10 @@ const HomeHead = ({ route, navigation }) => {
         total_asset: 0,
     })
     const goToLogin = () => {
-        dispatch(setIsLoggedIn(false))
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
     }
 
     useEffect(() => {
@@ -128,7 +131,7 @@ const HomeHead = ({ route, navigation }) => {
                         }}
                         contentFit="contain"
                     />
-                    <Text className="text-[--color-text] font-medium text-[14px]">
+                    <Text className="text-[--color-text] text-center font-medium text-[14px]">
                         {t('sign_in_title')}
                     </Text>
                     <Button
@@ -138,7 +141,9 @@ const HomeHead = ({ route, navigation }) => {
                         }}
                     >
                         <ButtonText className="text-[--color-text-high] text-lg">
-                            {t('commonall_modal_btn_log_in')}
+                            {t('commonall_modal_btn_log_in') +
+                                '/' +
+                                t('commonall_modal_btn_sign_in')}
                         </ButtonText>
                     </Button>
                 </VStack>

@@ -32,6 +32,7 @@
     "commonall_filter_title_price": "价格",
     "commonall_filter_title_volume": "成交量",
     "commonall_modal_btn_log_in": "登录",
+    "commonall_modal_btn_sign_in": "注册",
     "commonall_modal_btn_more": "更多",
     "commonall_modal_btn_trade": "交易",
     "commonall_resultpage_tag_failed": "失败",
@@ -437,7 +438,7 @@
     "point_based_tip1": "累积积分解锁潜在财富",
     "point_based_tip2": "今日积分握在手 明日财富向你走",
     "skip": "跳过",
-    
+
     "account_asset_platform_description": "平台资产,可用于RWA现货交易,RWA合约交易,以及币币合约交易",
     "account_asset_ok": "好的",
     "account_asset_wallet_balance": "钱包余额",

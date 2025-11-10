@@ -18,13 +18,10 @@ import Validator2FA from '@/views/home-drawer/components/Validator2FA'
 import Bind2FA from '@/views/home-drawer/components/Bind2FA'
 import ChangeLanguage from '@/views/home-drawer/components/ChangeLanguage'
 import Guide from '@/views/guide'
-const Other = () => {
-    return (
-        <View>
-            <Text>Other</Text>
-        </View>
-    )
-}
+import Login from '@/views/login'
+import Advertisement from '@/views/advertisement'
+import SplashScreenPage from '@/views/splash-screen'
+
 function withSafeArea(Component) {
     return function Wrapped(props) {
         return (
@@ -37,6 +34,13 @@ function withSafeArea(Component) {
 
 export const publicRoutes = [
     {
+        routeName: 'SplashScreenPage',
+        component: SplashScreenPage,
+        title: 'SplashScreenPage',
+        headerShown: false,
+        presentation: 'card',
+    },
+    {
         routeName: 'BottomTabs',
         component: BottomTabs,
         title: 'Tabs',
@@ -45,11 +49,25 @@ export const publicRoutes = [
         useLayout: true,
     },
     {
-        routeName: 'Other',
-        component: Other,
-        title: '其他',
-        headerShown: true,
+        routeName: 'Guide',
+        component: Guide,
+        headerShown: false,
         presentation: 'card',
+        title: 'Guide',
+    },
+    {
+        routeName: 'Login',
+        component: Login,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Login',
+    },
+    {
+        routeName: 'Advertisement',
+        component: Advertisement,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Advertisement',
     },
     {
         routeName: 'HomeDrawer',
@@ -155,15 +173,5 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '组件测试',
-    },
-]
-
-export const GuideRoutes = [
-    {
-        routeName: 'Guide',
-        component: Guide,
-        headerShown: false,
-        presentation: 'card',
-        title: 'Guide',
     },
 ]
