@@ -17,6 +17,7 @@ import About from '@/views/home-drawer/components/About'
 import Validator2FA from '@/views/home-drawer/components/Validator2FA'
 import Bind2FA from '@/views/home-drawer/components/Bind2FA'
 import ChangeLanguage from '@/views/home-drawer/components/ChangeLanguage'
+import ScreenQrcode from '@/views/screenqrcode'
 import Guide from '@/views/guide'
 import Login from '@/views/login'
 import Advertisement from '@/views/advertisement'
@@ -166,6 +167,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_withdraw',
+    },
+    {
+        routeName: 'ScreenQrcode',
+        component: ScreenQrcode,
+        headerShown: false,
+        presentation: 'card',
     },
     {
         routeName: 'TestComponents',

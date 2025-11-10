@@ -151,6 +151,17 @@ export default ({ config }) => {
                     enableBackgroundRemoteNotifications: true,
                 },
             ],
+            [
+                "react-native-vision-camera",
+                {
+                    "cameraPermissionText": "MyStonks needs access to your Camera.",
+
+                    // optionally, if you want to record audio:
+                    "enableMicrophonePermission": true,
+                    "enableCodeScanner": true, // 开启 code scanner
+                    "microphonePermissionText": "MyStonks needs access to your Microphone."
+                }
+            ],
             ['expo-localization'],
         ],
         extra: {

@@ -1,7 +1,7 @@
-import React, { useState, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
+import React, { useState, useLayoutEffect, useCallback, useRef, useMemo, useEffect } from 'react'
 import { View, Text, TouchableOpacity, TouchableWithoutFeedback, Image, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2 } from '@/assets/icon'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -24,6 +24,7 @@ export default function withdrawalScreen({ route, navigation }) {
   const [selectChain, setSelectChain] = useState(0) //设置选择的链;
   const selectNetworkCardRef = useRef(null)
   const [successPage, setSuccessPage] = useState(false)
+
   const insets = useSafeAreaInsets()
   const withdrawalInfo = route.params
   const { control, handleSubmit, formState: { errors }, watch, reset, getValues, setValue } = useForm({
@@ -35,6 +36,7 @@ export default function withdrawalScreen({ route, navigation }) {
     mode: 'onBlur', // onChange
   });
   const { t } = useTranslation()
+
   // 设置导航栏
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -114,7 +116,7 @@ export default function withdrawalScreen({ route, navigation }) {
       new PublicKey(value)
       return true
     } catch (e) {
-      return '请填写正确的地址'
+      return t('account_asset_enter_correct_address')
     }
   }, [])
 
@@ -136,7 +138,7 @@ export default function withdrawalScreen({ route, navigation }) {
       amount: parseFloat(amount),
       chainType: Number(selectNetwork[selectChain].ChainId),
     }
-    console.log("params", params);
+
     stockWithdraw(params).then((res) => {
       console.log('[ 提现申请 ] >', res)
       if (res.extra.code == 0) {
@@ -152,6 +154,14 @@ export default function withdrawalScreen({ route, navigation }) {
 
   const handleSuccessConfirm = useCallback(() => {
     navigation.navigate('BottomTabs', { screen: 'AccontPage' })
+  }, [navigation])
+
+  const handleScan = useCallback(() => {
+    navigation.navigate('ScreenQrcode', {
+      onScanComplete: (result) => {
+        setValue('address', result)
+      }
+    })
   }, [navigation])
 
   if (successPage) {
@@ -189,21 +199,27 @@ export default function withdrawalScreen({ route, navigation }) {
             name="address"
             control={control}
             rules={{
-              required: "提现地址不能为空",
+              required: t('account_asset_address_cannot_empty'),
               validate: handleAddressValidation
             }}
-            placeholder="长按粘贴地址"
+            placeholder={t('account_asset_long_press_paste')}
             errors={errors}
             onFocus={setAddressInputFocused}
             onBlur={() => setAddressInputFocused(null)}
             focusedField={addressInputFocused}
             rightSlot={
-              <TouchableOpacity
-                onPress={() => {
-                  setValue('address', '')
-                }}>
-                <CloseIcon />
-              </TouchableOpacity>}
+              <View className="flex-row items-center gap-3">
+                <TouchableOpacity
+                  onPress={() => {
+                    setValue('address', '')
+                  }}>
+                  <CloseIcon />
+                </TouchableOpacity>
+                <TouchableOpacity className="mt-1" onPress={handleScan}>
+                  <ScanIcon size={18} />
+                </TouchableOpacity>
+              </View>
+            }
           />
           <FormField
             label={t('account_asset_withdraw') + t('account_asset_network')}
@@ -233,11 +249,11 @@ export default function withdrawalScreen({ route, navigation }) {
             name="amount"
             control={control}
             rules={{
-              required: "请输入提现数量",
-              validate: value => parseFloat(value) > 0 || "提现数量必须大于0"
+              required: t('account_asset_enter_withdraw_amount'),
+              validate: value => parseFloat(value) > 0 || t('account_asset_amount_greater_than_zero')
             }}
             keyboardType="numeric"
-            placeholder="请输入提现数量"
+            placeholder={t('account_asset_enter_withdraw_amount')}
             errors={errors}
             onFocus={setAmountInputFocused}
             onBlur={() => setAmountInputFocused(null)}
