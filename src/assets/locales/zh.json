@@ -440,6 +440,13 @@
     
     "account_asset_platform_description": "平台资产,可用于RWA现货交易,RWA合约交易,以及币币合约交易",
     "account_asset_ok": "好的",
+    "account_asset_enter_withdraw_amount": "请输入提现数量",
+    "account_asset_long_press_paste": "长按粘贴地址",
+    "account_asset_select_withdraw_network": "请选择提现网络",
+    "account_asset_enter_correct_address": "请填写正确的地址",
+    "account_asset_address_cannot_empty": "提现地址不能为空",
+    "account_asset_amount_greater_than_zero": "提现数量必须大于0",
+    "account_asset_scan_qr_code": "将二维码放在框内扫描",
     "account_asset_wallet_balance": "钱包余额",
     "account_asset_select_asset": "选择资产",
     "account_asset_minutes": "分钟",

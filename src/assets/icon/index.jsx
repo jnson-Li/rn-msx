@@ -17,6 +17,7 @@ import HistoryIcon from "./HistoryIcon";
 import CloseIcon from "./CloseIcon";
 import LogoIcon from "./LogoIcon";
 import DownArrow from "./DownArrow";
+import ScanIcon from "./ScanIcon";
 export {
   FavoriteIcon,
   InfoLogin,
@@ -38,5 +39,6 @@ export {
   HistoryIcon,
   CloseIcon,
   LogoIcon,
-  DownArrow
+  DownArrow,
+  ScanIcon
 };
