@@ -15,7 +15,7 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
-
+import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 const selectContractData = (state) => ({
     symbol: state.contract.currentContract?.symbol,
     price: state.contract.currentContract?.price,
@@ -225,6 +225,7 @@ const Order = ({
     const RealTimeDataRef = useRef({})
     const { symbol, price, holdMarginRate, leverage, marginMode } = contractData
     const isFocused = useIsFocused()
+    const { requireLogin, isLoggedIn } = useRequireLogin()
     const limitFirstTime = useRef(true)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
@@ -399,25 +400,29 @@ const Order = ({
     )
 
     const handleBuyClick = useCallback(() => {
-        verifyFunc() &&
-            closeThePositionBuyRef.current?.open(
-                userSelectMode,
-                totalAmount,
-                setScroolValue,
-                limitOrderChange,
-                posListChange
-            )
+        requireLogin(() => {
+            verifyFunc() &&
+                closeThePositionBuyRef.current?.open(
+                    userSelectMode,
+                    totalAmount,
+                    setScroolValue,
+                    limitOrderChange,
+                    posListChange
+                )
+        })
     }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
 
     const handleSellClick = useCallback(() => {
-        verifyFunc() &&
-            closeThePositionSellRef.current?.open(
-                userSelectMode,
-                totalAmount,
-                setScroolValue,
-                limitOrderChange,
-                posListChange
-            )
+        requireLogin(() => {
+            verifyFunc() &&
+                closeThePositionSellRef.current?.open(
+                    userSelectMode,
+                    totalAmount,
+                    setScroolValue,
+                    limitOrderChange,
+                    posListChange
+                )
+        })
     }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
 
     //用户手动输入金额或数量
@@ -563,9 +568,10 @@ const Order = ({
             <View className="py-3">
                 <Button
                     title={
-                        validatePayment(currencyTypeSelect.key)
-                            ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
-                            : t('stonks_buy_long')
+                        isLoggedIn ?
+                            validatePayment(currencyTypeSelect.key)
+                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                : t('stonks_buy_long') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
                     type="green"
                     isRounded
@@ -583,9 +589,10 @@ const Order = ({
 
                 <Button
                     title={
-                        validatePayment(currencyTypeSelect.key)
-                            ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
-                            : t('stonks_sell_short')
+                        isLoggedIn ?
+                            validatePayment(currencyTypeSelect.key)
+                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                : t('stonks_sell_short') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
                     type="red"
                     isRounded
