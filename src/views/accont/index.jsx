@@ -31,6 +31,7 @@ import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
+import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 
 const MarginBalanceCard = () => {
     const [balanceData, setBalanceData] = useState({
@@ -128,6 +129,7 @@ export default function AccountPage({ route, navigation }) {
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
 
+    const { requireLogin, isLoggedIn } = useRequireLogin()
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
@@ -240,25 +242,29 @@ export default function AccountPage({ route, navigation }) {
                         <View className="flex-1">
                             <Button
                                 type="black"
-                                title={t('commonall_column_tab_receive')}
+                                title={isLoggedIn ? t('commonall_column_tab_receive') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
                                 borderRadius={8}
                                 icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />}
                                 fontColor="--bg-color"
                                 onPress={() =>
-                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                    requireLogin(() => {
+                                        navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                    })
                                 }
                             />
                         </View>
                         <View className="flex-1">
                             <Button
                                 type="black"
-                                title={t('commonall_button_text_send')}
+                                title={isLoggedIn ? t('commonall_button_text_send') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
                                 isOutline
                                 icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />}
                                 borderRadius={8}
                                 fontColor="--bg-color"
                                 onPress={() =>
-                                    navigation.navigate('SelectAssetScreen', { type: 'send' })
+                                    requireLogin(() => {
+                                        navigation.navigate('SelectAssetScreen', { type: 'send' })
+                                    })
                                 }
                             />
                         </View>

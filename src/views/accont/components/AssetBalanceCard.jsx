@@ -55,6 +55,11 @@ function AssetBalanceCard({ onTipsPress = () => { }, onTodayEarningsPress = () =
       if (res.data) {
         const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } = res.data
 
+        // 没有数据直接返回
+        if (!Array.isArray(asset_snapshots) || asset_snapshots.length === 0) {
+          return
+        }
+
         // 将快照数据转换为图表数据格式
         const formattedChartData = asset_snapshots.map((item, index) => ({
           day: index,

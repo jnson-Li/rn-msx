@@ -56,20 +56,25 @@ export default function SelectAssetScreen({ route, navigation }) {
         symbol: "",
         userId: 1
       }).then((res) => {
+        console.log("res.data.items.map", res.data.items)
+        if (!Array.isArray(res.data.items)) {
+          return null;
+        } else {
+          setOptions((prev) => [
+            // {
+            //   name: 'USDT',
+            //   subtitle: 'Tether',
+            //   logo: require('@/assets/images/chain-logo/USDT.png'),
+            // },
+            ...res.data.items.map(item => ({
+              name: item.symbol,
+              subtitle: item.name,
+              balance: item.balance,
+              price: item.price,
+            }))
+          ])
+        }
 
-        setOptions((prev) => [
-          // {
-          //   name: 'USDT',
-          //   subtitle: 'Tether',
-          //   logo: require('@/assets/images/chain-logo/USDT.png'),
-          // },
-          ...res.data.items.map(item => ({
-            name: item.symbol,
-            subtitle: item.name,
-            balance: item.balance,
-            price: item.price,
-          }))
-        ])
       }).catch((err) => { })
     }
   }, [type])

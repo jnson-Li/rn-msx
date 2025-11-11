@@ -6,7 +6,7 @@ import { useSelector, useDispatch } from 'react-redux'
 export const useRequireLogin = () => {
     const navigation = useNavigation()
     const { isLoggedIn } = useSelector((state) => state.user)
-
+    console.log("isLoggedIn", isLoggedIn)
     const requireLogin = (onAuthedAction, redirectTo) => {
         if (isLoggedIn) {
             onAuthedAction()
@@ -23,5 +23,5 @@ export const useRequireLogin = () => {
         }
     }
 
-    return { requireLogin }
+    return { requireLogin, isLoggedIn }
 }
