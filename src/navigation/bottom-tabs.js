@@ -12,9 +12,6 @@ import { Text, Pressable } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { emitter } from '@/utils/bus'
-import { clearUser } from '@/store/slices/userslices'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
@@ -63,19 +60,6 @@ export default function BottomTabs({ navigation }) {
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
-
-    const logOut = async () => {
-        dispatch(clearUser())
-        await AsyncStorage.removeItem('token')
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
-    }
-    useEffect(() => {
-        emitter.on('logOut', logOut)
-        return () => emitter.off('logOut', logOut)
-    }, [])
 
     return (
         <Tab.Navigator

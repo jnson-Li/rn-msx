@@ -362,19 +362,6 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
                     bounces={Platform.OS == 'android' ? false : true}
                     nestedScrollEnabled={true}
                     scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
-                    // refreshControl={
-                    //     <RefreshControl
-                    //         tintColor="#d9d9d9"
-                    //         refreshing={refreshing}
-                    //         onRefresh={() => {
-                    //             refreshData()
-                    //         }}
-                    //     />
-                    // }
-                    // onEndReached={() => {
-                    //     loadMoreThrottled()
-                    // }}
-                    // onEndReachedThreshold={0.1}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,

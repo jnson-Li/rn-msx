@@ -47,6 +47,8 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
 
     const [stonkFavoriteList, setStonkFavoriteList] = useState([])
     const [refreshing, setRefreshing] = useState(false)
+    const [listHeight, setListHeight] = useState(0)
+    const [listViewHeight, setListViewHeight] = useState(0)
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [orderList, setOrderList] = useState([0, 0, 0, 0])
@@ -377,7 +379,7 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                             </View>
                         )
                     }
-                    keyExtractor={(item, index) => index.toString()}
+                    keyExtractor={(item, index) => item.symbol}
                     showsVerticalScrollIndicator={false}
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
@@ -387,29 +389,12 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                     overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
                     bounces={Platform.OS == 'android' ? false : true}
                     nestedScrollEnabled={true}
-                    scrollEnabled={Platform.OS == 'ios' ? true : isFull ? false : scrollEnabled}
-                    contentContainerStyle={{
-                        flexGrow: 1,
-                        flex: 1,
-                        paddingBottom: 300,
-                    }}
+                    scrollEnabled={Platform.OS == 'ios' ? true : scrollEnabled}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,
                         index,
                     })}
-                    onContentSizeChange={(w, h) => {
-                        setIsFull(ITEM_HEIGHT * stonkFavoriteList.length < h)
-                    }}
-                    // refreshControl={
-                    //     <RefreshControl
-                    //         tintColor="#d9d9d9"
-                    //         refreshing={refreshing}
-                    //         onRefresh={() => {
-                    //             refreshData()
-                    //         }}
-                    //     />
-                    // }
                 />
             )}
         </View>

@@ -8,6 +8,9 @@ import { navigationRef } from './navigation'
 import { Platform, View, TouchableOpacity, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
+import { emitter } from '@/utils/bus'
+import { clearUser } from '@/store/slices/userslices'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import BackIcon from '@/assets/icon/BackIcon'
 export default function RootRouter() {
@@ -30,6 +33,19 @@ export default function RootRouter() {
             },
         }
     }, [isDark])
+
+    const logOut = async () => {
+        dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+        navigationRef.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
+    }
+    useEffect(() => {
+        emitter.on('logOut', logOut)
+        return () => emitter.off('logOut', logOut)
+    }, [])
 
     return (
         <View className="flex-1">

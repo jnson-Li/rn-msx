@@ -4,17 +4,25 @@ import { View, Text, TouchableOpacity, Image } from 'react-native'
 import { Input, InputField, HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { useSelector, useDispatch } from 'react-redux'
-import { setShowAdvertisingPage, setShowGuidePage } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 
 const Advertisement = ({ navigation }) => {
     const { t } = useTranslation()
+    const { isLoggedIn } = useSelector((state) => state.user)
 
-    const handleSkip = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
+    console.log('[ isLoggedIn广告 ] >', isLoggedIn)
+    const handleSkip = async () => {
+        if (isLoggedIn) {
+            navigation.reset({
+                index: 0,
+                routes: [{ name: 'BottomTabs' }],
+            })
+        } else {
+            navigation.reset({
+                index: 0,
+                routes: [{ name: 'Login' }],
+            })
+        }
     }
 
     return (

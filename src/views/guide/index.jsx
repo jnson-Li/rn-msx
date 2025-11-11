@@ -8,7 +8,6 @@ import { setShowGuidePage, setFirstLaunch } from '@/store/slices/userslices'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import PointAdvertising from '../advertisement'
 
 export default function Guide({ navigation }) {
     const [currentPage, setCurrentPage] = useState(0)

@@ -48,7 +48,6 @@ const StockContractsList = ({
 
     const dispatch = useDispatch()
     const { theme, isLoggedIn } = useSelector((state) => state.user)
-    const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
     // const navigation = useNavigation()
@@ -158,7 +157,6 @@ const StockContractsList = ({
                     }).then((res) => {
                         toast.show({
                             message: t('stonks_add_to_favorites'),
-                            type: 'success',
                             duration: 2000,
                             position: 'top',
                             offset: -20,
@@ -171,7 +169,6 @@ const StockContractsList = ({
                     }).then((res) => {
                         toast.show({
                             message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                            type: 'success',
                             duration: 2000,
                             position: 'top',
                             offset: -20,
