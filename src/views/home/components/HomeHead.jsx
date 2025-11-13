@@ -135,7 +135,7 @@ const HomeHead = ({ navigation }) => {
                         {t('sign_in_title')}
                     </Text>
                     <Button
-                        className={`w-full h-14 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
+                        className={`w-full h-12 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
                         onPress={() => {
                             goToLogin()
                         }}

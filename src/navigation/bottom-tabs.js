@@ -40,7 +40,7 @@ export default function BottomTabs({ navigation }) {
         {
             routename: 'SpotStocks',
             component: SpotStocks,
-            title: t('tab_bar_text_market'),
+            title: t('dela_spot'),
             headerShown: false,
             activeIcon: <SpotIconActive />,
             inactiveIcon: <SpotIconInActive />,

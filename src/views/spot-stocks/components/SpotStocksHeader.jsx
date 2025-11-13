@@ -177,7 +177,7 @@ const SpotStocksHeader = ({ currentUS }) => {
 
     return (
         <VStack className="pt-[12px] w-full px-[16px] ">
-            <View className="flex-row items-center justify-between w-full mb-2">
+            <View className="flex-row items-center justify-between w-full ">
                 {currentUS.name && currentUS.symbol ? (
                     <TouchableOpacity className="flex-row  items-center gap-[4px]">
                         <Text

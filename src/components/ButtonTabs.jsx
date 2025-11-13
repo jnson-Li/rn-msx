@@ -66,7 +66,7 @@ export default function ButtonTabs({
                             style={[styles.tab, { flex: 1 }]}
                         >
                             <AlignAndroidText
-                                className={`${selected === i ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} font-medium text-[14px]`}
+                                className={`${selected === i ? 'text-[#fff]' : 'text-[--color-text-subtle]'} font-medium text-[14px]`}
                                 fontWeight="medium"
                             >
                                 {text}

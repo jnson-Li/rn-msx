@@ -209,7 +209,7 @@ const StocksDetails = ({ route, navigation }) => {
                         <Icon size={22} color="--color-text" icon="&#xe672;" />
                     </TouchableOpacity>
                     <VStack>
-                        <View className="flex-row items-center justify-between w-full mb-2">
+                        <View className="flex-row items-center justify-between w-full">
                             {currentUS.name && currentUS.symbol ? (
                                 <TouchableOpacity className="flex-row  items-center gap-[6px]">
                                     <Text

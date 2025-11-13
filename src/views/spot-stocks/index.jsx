@@ -1,7 +1,7 @@
-import { View, Text, TouchableOpacity, ScrollView, Dimensions, Platform } from 'react-native'
+import { View, Text, TouchableOpacity, Dimensions, Platform } from 'react-native'
 import { useState, useCallback, useEffect, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-
+import FloatingTextInput from '@/components/FloatingTextInput'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
 import StepSelector from '@/components/StepSelector'
@@ -57,17 +57,12 @@ const SpotStocks = ({ route }) => {
     const { period, theme, isLoggedIn } = useSelector((state) => state.user)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
 
-    const [ExchangeDistance, setExchangeDistance] = useState(166)
     const [priceType, setPriceType] = useState(0)
-    const [dealType, setDealType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
-    const [text, onChangeText] = useState('Useless Text')
     const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
     const [stocksCount, setStocksCount] = useState('') // 数量
     const [stocksMoney, setStocksMoney] = useState('') // 金额
     const [isFocusCode, setIsFocusCode] = useState(false)
-    const [leverage, setLeverage] = useState(1)
-    const [marks, setMarks] = useState([1, 25, 50, 75, 100])
     const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
     const [buyLoading, setBuyLoading] = useState(false)
     const [usSharesObj, setUsSharesObj] = useState({ symbol: '' })
@@ -83,7 +78,18 @@ const SpotStocks = ({ route }) => {
     const outerScrollEnabled = useSharedValue(false)
     const { height } = Dimensions.get('window')
 
-    console.log('[ scrollEnabled ] >', scrollEnabled)
+    const tradeTypes = [
+        {
+            key: 'market',
+            title: t('stonks_limit_order'),
+        },
+        {
+            key: 'limit',
+            title: t('stonks_market_order'),
+        },
+    ]
+    const [currentDealType, setCurrentDealType] = useState(tradeTypes[0])
+
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
             const y = Math.round(e.contentOffset.y)
@@ -236,7 +242,7 @@ const SpotStocks = ({ route }) => {
                                         }}
                                         fontWeight="medium"
                                     >
-                                        市价
+                                        {currentDealType.title}
                                     </AlignAndroidText>
                                     <Icon
                                         className="text-[--color-text-weak]"
@@ -246,78 +252,45 @@ const SpotStocks = ({ route }) => {
                                 </View>
                             )}
                             renderItem={(item) => (
-                                <HStack className="items-center justify-center w-full h-12">
-                                    <Text className="text-[12px] text-[--color-text]">限价</Text>
+                                <HStack className="items-center w-full h-12 pl-4">
+                                    <Text className="text-[12px] text-[--color-text]">
+                                        {item.title}
+                                    </Text>
                                 </HStack>
                             )}
-                            // options={items}
-                            // defaultSelectedKey={tagsLabel.key}
+                            options={tradeTypes}
+                            defaultSelectedKey={tradeTypes[0].key}
                             dropdownStyle={{
                                 top: 40,
-                                left: 10,
+                                left: 0,
                                 width: '100%',
-                                minWidth: 120,
                                 maxHeight: 300,
                             }}
                             onSelect={(opction) => {
-                                setDealType(opction)
+                                setCurrentDealType(opction)
                             }}
                         />
-                        <HStack className="items-center justify-between w-full px-4 mt-4 rounded-xl  border-[--color-text] border  mb-2">
-                            <VStack className="">
-                                <Text className="text-[--color-text-subtle] text-[12px]">价格</Text>
-                                <Input
-                                    className=" w-[220px] h-9 border-0 bg-[transparent] "
-                                    variant="outline"
-                                    size="md"
-                                    isDisabled={false}
-                                    isInvalid={false}
-                                    isReadOnly={false}
-                                >
-                                    <InputField
-                                        className="text-[--color-text] px-0 text-[14px]"
-                                        placeholderTextColor="#afafaf"
-                                        placeholder="0.0"
-                                        keyboardType="numeric"
-                                        onChangeText={(val) => setPriceLimitInput(val)}
-                                        value={priceLimitInput}
-                                    />
-                                </Input>
-                            </VStack>
-                            <Text className="text-[--color-text] font-semibold text-[16px]">
-                                USD
-                            </Text>
-                        </HStack>
-                        <Input
-                            className={`px-1 h-14 mb-4 rounded-xl bg-[--color-background-primary100] w-full ${!isFocusCode ? 'border-0' : 'border-[--color-text]'} `}
-                            variant="outline"
-                            size="md"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            onFocus={() => setIsFocusCode(true)}
-                            onBlur={() => setIsFocusCode(false)}
-                        >
-                            <InputField
-                                className="text-[--color-text]"
-                                keyboardType="numeric"
-                                placeholderTextColor={
-                                    theme == 'dark'
-                                        ? jsTheme.dark.colorTextSubtle
-                                        : jsTheme.light.colorTextSubtle
-                                }
-                                placeholder={t('commonall_colheader_title_amount')}
-                                value={stocksCount}
-                                onChangeText={(text) => {
-                                    setStocksCount(text)
-                                }}
-                            />
-                            <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                        <FloatingTextInput
+                            label={t('commonall_enterfield_title_price')}
+                            value={priceLimitInput}
+                            onChangeText={setPriceLimitInput}
+                            rightElement={
+                                <Text className="text-[--color-text] font-semibold text-[16px]">
+                                    USD
+                                </Text>
+                            }
+                        />
+                        <FloatingTextInput
+                            label={t('commonall_colheader_title_amount')}
+                            value={stocksCount}
+                            onChangeText={setStocksCount}
+                            rightElement={
                                 <Text className="text-[--color-text] font-semibold text-[16px]">
                                     AAPL.d
                                 </Text>
-                            </InputSlot>
-                        </Input>
+                            }
+                        />
+
                         <StageSliderReanimated
                             stages={5}
                             initialStage={0}
@@ -328,38 +301,20 @@ const SpotStocks = ({ route }) => {
                             lineThickness={2}
                             onStageChange={setStage}
                             onPercentChange={setPercent}
-                            style={{ height: 50 }}
+                            style={{ height: 36, paddingTop: 8 }}
                         />
-                        <Input
-                            className={`px-1 h-14 rounded-xl bg-[--color-background-primary100] w-full ${!isFocusCode ? 'border-0' : 'border-[--color-text]'} `}
-                            variant="outline"
-                            size="md"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            onFocus={() => setIsFocusCode(true)}
-                            onBlur={() => setIsFocusCode(false)}
-                        >
-                            <InputField
-                                className="text-[--color-text]"
-                                keyboardType="numeric"
-                                placeholderTextColor={
-                                    theme == 'dark'
-                                        ? jsTheme.dark.colorTextSubtle
-                                        : jsTheme.light.colorTextSubtle
-                                }
-                                placeholder={t('commonall_enterfield_text_amount_ccy')}
-                                value={stocksMoney}
-                                onChangeText={(text) => {
-                                    setStocksMoney(text)
-                                }}
-                            />
-                            <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+
+                        <FloatingTextInput
+                            label={t('commonall_enterfield_title_price')}
+                            value={stocksMoney}
+                            onChangeText={setStocksMoney}
+                            rightElement={
                                 <Text className="text-[--color-text] font-semibold text-[16px]">
                                     USD
                                 </Text>
-                            </InputSlot>
-                        </Input>
+                            }
+                        />
+
                         <HStack className="items-center justify-between w-full mt-2 ">
                             <Text className="text-[--color-text-weak]  text-[14px]">
                                 {t('account_asset_available')}
@@ -387,7 +342,7 @@ const SpotStocks = ({ route }) => {
                             {t('stonks_current_market_conditions')}
                         </Text>
                         <Button
-                            className={`w-full h-14 rounded-full my-4 px-4 ${!isLoggedIn ? 'bg-[--color-text]' : priceType === 0 ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'} items-center justify-center`}
+                            className={`w-full h-12 rounded-full my-4 px-4 ${!isLoggedIn ? 'bg-[--color-text]' : priceType === 0 ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'} items-center justify-center`}
                             onPress={() => {
                                 handlePlaceOrder()
                             }}
@@ -396,11 +351,15 @@ const SpotStocks = ({ route }) => {
                             {buyLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                             <ButtonText
-                                className={`${handleSwap ? 'text-[--color-text-high]' : 'text-[--color-text-subtle]'} text-lg`}
+                                className={`${
+                                    !isLoggedIn ? 'text-[--color-text-high]' : 'text-[--color-text]'
+                                } text-[18px] font-semibold`}
                             >
-                                {priceType === 0
-                                    ? `${t('swaptrade_home_txs_buy')}`
-                                    : `${t('swaptrade_home_txs_sell')}`}
+                                {!isLoggedIn
+                                    ? '登录后交易'
+                                    : priceType === 0
+                                      ? `${t('swaptrade_home_txs_buy')}`
+                                      : `${t('swaptrade_home_txs_sell')}`}
                             </ButtonText>
                         </Button>
                     </VStack>

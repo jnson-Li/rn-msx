@@ -1,7 +1,15 @@
 import React, { useEffect, useRef } from 'react'
 import { themes } from '@/theme/theme.js'
 import { jsTheme } from './jstheme'
-import { View, useColorScheme, Text, TextInput, BackHandler, ToastAndroid } from 'react-native'
+import {
+    View,
+    useColorScheme,
+    Text,
+    TextInput,
+    BackHandler,
+    ToastAndroid,
+    Platform,
+} from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -118,7 +126,6 @@ export function GluestackUIProvider(props) {
                 },
                 props.style,
                 {
-                    paddingBottom: insets.bottom,
                     backgroundColor: jsTheme[theme].bgColor,
                 },
             ]}
