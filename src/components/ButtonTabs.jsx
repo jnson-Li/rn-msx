@@ -1,99 +1,113 @@
-/**
- * ButtonTabs 组件 - 可切换的按钮标签组件
- *
- * 功能描述：
- * 这是一个带有动画效果的标签切换组件，支持自定义样式和回调函数。
- * 当用户点击不同的标签时，会显示对应的内容并触发动画效果。
- *
- * @param {Array} options - 按钮文字数组，定义每个标签显示的文本
- * @param {ReactNode} children - 子组件，可以是单个组件或组件数组
- *                           - 如果是数组，会根据选中的标签索引显示对应内容
- *                           - 如果是单个组件，会始终显示该组件
- * @param {number} initial - 初始选中的标签索引，默认为 0（第一个标签）
- * @param {Function} onChange - 标签切换时的回调函数，参数为选中的标签索引
- * @param {string} type - 按钮类型，影响选中状态的背景颜色
- *                      - 'green': 绿色主题（上涨色）
- *                      - 'red': 红色主题（下跌色）
- *                      - 'black': 黑色主题（普通文本色）
- *                      - 'disable': 禁用主题（背景色）
- * @param {string} className - 外层容器的自定义 CSS 类名，用于样式定制
- *
- * 使用示例：
- * <ButtonTabs
- *   options={['标签1', '标签2', '标签3']}
- *   type="green"
- *   onChange={(index) => console.log('选中:', index)}
- * >
- *   <View>内容1</View>
- *   <View>内容2</View>
- *   <View>内容3</View>
- * </ButtonTabs>
- */
-
 import React, { useState } from 'react'
-import { View, Pressable, Text } from 'react-native'
+import { View, Pressable, Text, LayoutChangeEvent, StyleSheet } from 'react-native'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector, useDispatch } from 'react-redux'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 export default function ButtonTabs({
-    options = [], // 按钮文字
+    options = [],
     children,
-    initial = 0, // 初始选中
+    initial = 0,
     onChange,
-    className = '', // 外层自定义 class
+    className = '',
 }) {
-    const [selected, setSelected] = useState(initial)
-    const sliderX = useSharedValue(initial)
-    const tabCount = options.length
-    const tabWidthPercent = 100 / tabCount
+    const tabCount = Math.max(1, options.length)
+    const [selected, setSelected] = useState(Math.max(0, Math.min(initial, tabCount - 1)))
+    const { theme } = useSelector((state) => state.user)
+
+    // 共享值：存储索引（0..n-1）与容器宽（px）
+    const sliderIndex = useSharedValue(selected) // 用于动画（UI 线程）
+    const containerWidth = useSharedValue(0) // 容器宽度（px）
+
+    // 设置容器宽（在 onLayout 中写入 shared value）
+    const onContainerLayout = (e) => {
+        const w = e.nativeEvent.layout.width || 0
+        containerWidth.value = w
+    }
 
     const handlePress = (i) => {
-        if (selected === i) return
+        if (i === selected) return
         setSelected(i)
-        sliderX.value = withSpring(i, { damping: 18, stiffness: 150 })
+        sliderIndex.value = withSpring(i, { damping: 18, stiffness: 150 })
         onChange?.(i)
     }
 
-    const animatedSliderStyle = useAnimatedStyle(() => ({
-        left: `${sliderX.value * tabWidthPercent}%`,
-    }))
+    // Animated style for slider: compute width and translateX on UI thread only
+    const sliderStyle = useAnimatedStyle(() => {
+        const w = containerWidth.value && tabCount > 0 ? containerWidth.value / tabCount : 0
+        return {
+            width: w,
+            transform: [{ translateX: sliderIndex.value * w }],
+        }
+    })
+
+    // Thumb border color depend on selected tab? If you need different color,
+    // you can compute in React render (no SharedValue access), here we pick color based on selected.
+    const sliderColor = selected === 0 ? '#3B8356' : '#BE3437' // 仅示例，按需替换
+
     return (
         <>
             <View
-                className={`p-2 bg-[--color-background-primary100] mt-[12px] mb-[8px] rounded-lg ${className}`}
+                onLayout={onContainerLayout}
+                style={[
+                    styles.container,
+                    { backgroundColor: jsTheme[theme].colorBackgroundPrimary100 },
+                ]}
             >
-                <View className="relative flex-row py-2 overflow-hidden">
+                <View style={styles.row}>
                     <Animated.View
-                        className={`absolute top-0 bottom-0 w-1/2 rounded-lg  bg-[--color-text]`}
-                        style={[
-                            {
-                                width: `${tabWidthPercent}%`,
-                            },
-                            animatedSliderStyle,
-                        ]}
+                        style={[styles.slider, sliderStyle, { backgroundColor: sliderColor }]}
                     />
                     {options.map((text, i) => (
                         <Pressable
-                            key={text}
-                            className={`'items-center px-3 py-1 rounded-lg ',
-                            w-[${tabWidthPercent}%],
-                            selected === i ? 'z-10' : ''`}
+                            key={i}
                             onPress={() => handlePress(i)}
-                            style={{ width: `${tabWidthPercent}%` }}
+                            style={[styles.tab, { flex: 1 }]}
                         >
-                            <Text
-                                className={`text-center font-medium  ${
-                                    selected === i
-                                        ? 'text-[--bg-color]'
-                                        : 'text-[--color-text-subtle]'
-                                }`}
+                            <AlignAndroidText
+                                className={`${selected === i ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} font-medium text-[14px]`}
+                                fontWeight="medium"
                             >
                                 {text}
-                            </Text>
+                            </AlignAndroidText>
                         </Pressable>
                     ))}
                 </View>
             </View>
-            <View className="mt-1">{Array.isArray(children) ? children[selected] : children}</View>
+
+            <View style={{ marginTop: 6 }}>
+                {Array.isArray(children) ? children[selected] : children}
+            </View>
         </>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        padding: 4,
+        marginTop: 12,
+        marginBottom: 8,
+        borderRadius: 999,
+    },
+    row: {
+        position: 'relative',
+        flexDirection: 'row',
+        overflow: 'hidden',
+        borderRadius: 999,
+        alignItems: 'center',
+    },
+    slider: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        borderRadius: 999,
+    },
+    tab: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 8,
+        paddingHorizontal: 6,
+        zIndex: 1, // 保证文字在滑块之上
+    },
+})

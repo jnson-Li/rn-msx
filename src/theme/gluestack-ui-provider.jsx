@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { themes } from '@/theme/theme.js'
+import { jsTheme } from './jstheme'
 import { View, useColorScheme, Text, TextInput, BackHandler, ToastAndroid } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
 import { useSelector, useDispatch } from 'react-redux'
@@ -22,6 +23,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 SplashScreen.preventAutoHideAsync()
 if (Text.defaultProps == null) Text.defaultProps = {}
@@ -44,6 +46,7 @@ export function GluestackUIProvider(props) {
     const colorScheme = useColorScheme()
     const locale = useLocales()
     const lastBackPressTime = useRef(0)
+    const insets = useSafeAreaInsets()
 
     // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)
@@ -114,6 +117,10 @@ export function GluestackUIProvider(props) {
                     width: '100%',
                 },
                 props.style,
+                {
+                    paddingBottom: insets.bottom,
+                    backgroundColor: jsTheme[theme].bgColor,
+                },
             ]}
         >
             <AlertProvider>

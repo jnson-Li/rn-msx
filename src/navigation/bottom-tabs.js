@@ -1,17 +1,28 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import HomePage from '@/views/home'
-import MarketPage from '@/views/market'
-// import DealPage from '@/views/deal'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Stonks100Details from '@/views/stonks100-details'
+import SpotStocks from '@/views/spot-stocks'
 
 import { useRef, useEffect, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+import {
+    HomeIconActive,
+    HomeInActiveIcon,
+    AssetActiveIcon,
+    AssetInActiveIcon,
+    ContractIconActive,
+    ContractIconInActive,
+    IntegralActiveIcon,
+    IntegralInActiveIcon,
+    SpotIconActive,
+    SpotIconInActive,
+} from '../assets/icon/tabs-icon'
 
 export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
@@ -23,40 +34,40 @@ export default function BottomTabs({ navigation }) {
             component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
-            activeIcon: '\ue609',
-            inactiveIcon: '\ue669',
+            activeIcon: <HomeIconActive />,
+            inactiveIcon: <HomeInActiveIcon />,
         },
-        // {
-        //     routename: 'MarketPage',
-        //     component: MarketPage,
-        //     title: t('tab_bar_text_market'),
-        //     headerShown: false,
-        //     activeIcon: '\ue60a',
-        //     inactiveIcon: '\ue60c',
-        // },
+        {
+            routename: 'SpotStocks',
+            component: SpotStocks,
+            title: t('tab_bar_text_market'),
+            headerShown: false,
+            activeIcon: <SpotIconActive />,
+            inactiveIcon: <SpotIconInActive />,
+        },
         {
             routename: 'Stonks100Details',
             component: Stonks100Details,
             title: t('tab_bar_text_deal'),
             headerShown: false,
-            activeIcon: '\ue60b',
-            inactiveIcon: '\ue66a',
+            activeIcon: <IntegralActiveIcon />,
+            inactiveIcon: <IntegralInActiveIcon />,
         },
         {
             routename: 'ContractPage',
             component: ContractPage,
             title: t('tab_bar_text_contract'),
             headerShown: false,
-            activeIcon: '\ue60d',
-            inactiveIcon: '\ue60e',
+            activeIcon: <ContractIconActive />,
+            inactiveIcon: <ContractIconInActive />,
         },
         {
             routename: 'AccontPage',
             component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
-            activeIcon: '\ue66b',
-            inactiveIcon: '\ue610',
+            activeIcon: <AssetActiveIcon />,
+            inactiveIcon: <AssetInActiveIcon />,
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
@@ -68,26 +79,13 @@ export default function BottomTabs({ navigation }) {
             screenOptions={({ route }) => {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
                 return {
-                    tabBarIcon: ({ focused, color, size }) => {
-                        return (
-                            <Text
-                                style={{
-                                    fontFamily: 'iconfont',
-                                    fontSize: size,
-                                    color: focused
-                                        ? jsTheme[theme].tabBarActiveColor
-                                        : jsTheme[theme].colorTextSubtle,
-                                }}
-                            >
-                                {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
-                            </Text>
-                        )
-                    },
+                    tabBarIcon: ({ focused, color, size }) =>
+                        focused ? currentTab.activeIcon : currentTab.inactiveIcon,
                     tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
                     tabBarInactiveTintColor: jsTheme[theme].colorTextSubtle,
-                    // tabBarStyle: {
-                    //     backgroundColor: '#25292e',
-                    // },
+                    tabBarStyle: {
+                        backgroundColor: jsTheme[theme].bgColor,
+                    },
                     tabBarButton: (props) => (
                         <ThrottlePressable
                             {...props}
@@ -116,6 +114,7 @@ export default function BottomTabs({ navigation }) {
                                     flexWrap: 'wrap',
                                     width: 'auto',
                                     fontSize: 12,
+                                    fontWeight: focused ? '600' : '400',
                                 }}
                             >
                                 {tab.title}

@@ -33,8 +33,8 @@ const Advertisement = ({ navigation }) => {
                     hitSlop={10}
                     className="items-center justify-center rounded-full "
                     style={{
-                        width: 48,
-                        height: 32,
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
                         backgroundColor: 'rgba(255, 255, 255, 0.12)',
                     }}
                 >

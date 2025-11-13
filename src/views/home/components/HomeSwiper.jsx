@@ -13,7 +13,6 @@ import Animated, {
 import Icon from '@/components/Icon'
 import { getStockhomeRankingStat, stockMyAcctPos } from '@/api/us-trade'
 import { setShowBalance, setIsLoggedIn } from '@/store/slices/userslices'
-import AreaRangeChartPage from './AreaRangeChartPage'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import {
@@ -43,78 +42,119 @@ const HomeSwiper = ({ route, navigation }) => {
 
     const [loading, setLoading] = useState(false)
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
-    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } })
-    const [displayValue, setDisplayValue] = useState('165826.01')
-    const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
 
-    const goToLogin = () => {
-        dispatch(setIsLoggedIn(false))
-    }
-    const DATA = useMemo(() => {
-        return Array.from({ length: 60 }, (_, i) => ({
-            day: i,
-            highTmp: 40 + 30 * Math.random(),
-        }))
+    // ---- 新增 autoplay 管理相关 refs / state ----
+    const PAGE_COUNT = 3 // 视你的 PagerView 中页数而定（这里是 3 个 HStack），若动态生成请相应改为 React.Children.count(...)
+    const AUTOPLAY_MS = 4000 // 自动翻页间隔
+    const PAUSE_AFTER_INTERACTION_MS = 5000 // 用户交互后延迟恢复 autoplay
+
+    const pagerTimerRef = useRef(null) // interval id for autoplay
+    const resumeTimerRef = useRef(null) // timeout id that restarts autoplay after interaction
+    const currentIndexRef = useRef(0) // 保存当前索引，避免闭包问题
+    const [pageIndex, setPageIndex] = useState(0) // 可选：用于在界面上显示当前页或其他逻辑
+
+    const goToNextPage = useCallback(() => {
+        const next = (currentIndexRef.current + 1) % PAGE_COUNT
+        // set native pager
+        if (pagerRef.current && typeof pagerRef.current.setPage === 'function') {
+            try {
+                pagerRef.current.setPage(next)
+            } catch (e) {
+                // 有时 ref 的类型差异，可兼容调用
+                if (pagerRef.current && pagerRef.current.setPageWithoutAnimation) {
+                    pagerRef.current.setPageWithoutAnimation(next)
+                }
+            }
+        }
+        currentIndexRef.current = next
+        runOnJS(setPageIndex)(next)
     }, [])
 
+    const startAutoPlay = useCallback(() => {
+        // 防止重复创建
+        if (pagerTimerRef.current) return
+        pagerTimerRef.current = setInterval(() => {
+            goToNextPage()
+        }, AUTOPLAY_MS)
+    }, [goToNextPage])
+
+    const stopAutoPlay = useCallback(() => {
+        if (pagerTimerRef.current) {
+            clearInterval(pagerTimerRef.current)
+            pagerTimerRef.current = null
+        }
+        if (resumeTimerRef.current) {
+            clearTimeout(resumeTimerRef.current)
+            resumeTimerRef.current = null
+        }
+    }, [])
+
+    const pauseAndResumeLater = useCallback(() => {
+        // 用于用户交互后暂停 autoplay，并在 PAUSE_AFTER_INTERACTION_MS 后恢复
+        if (pagerTimerRef.current) {
+            clearInterval(pagerTimerRef.current)
+            pagerTimerRef.current = null
+        }
+        if (resumeTimerRef.current) {
+            clearTimeout(resumeTimerRef.current)
+        }
+        resumeTimerRef.current = setTimeout(() => {
+            startAutoPlay()
+            resumeTimerRef.current = null
+        }, PAUSE_AFTER_INTERACTION_MS)
+    }, [startAutoPlay])
+
+    // 当页面聚焦/失焦时启动或停止 autoplay
     useEffect(() => {
-        getStockMyAcctPos()
-
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getStockMyAcctPos()
-                }
-            }, 10000)
-        } else if (!isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
+        if (isFocused) {
+            startAutoPlay()
+        } else {
+            stopAutoPlay()
         }
-
-        // 获取所有键值对
-        // AsyncStorage.getAllKeys().then((keys) => {
-        //     AsyncStorage.multiGet(keys).then((stores) => {
-        //         console.log('Storage Contents:', stores)
-        //     })
-        // })
         return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
+            // Cleanup when effect re-runs
+            stopAutoPlay()
         }
-    }, [isFocused])
+    }, [isFocused, startAutoPlay, stopAutoPlay])
 
-    const getStockMyAcctPos = useCallback(async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        // console.log('[ 我的持仓首页 ] >', res.data)
-
-        if (res.extra.code == 0) {
-            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
-                return
-            }
-            setCurrentAmount(res.data)
+    // 在组件卸载时清理定时器
+    useEffect(() => {
+        return () => {
+            stopAutoPlay()
         }
-    }, [setCurrentAmount])
+    }, [stopAutoPlay])
 
-    useAnimatedReaction(
-        () => state.y.highTmp.value.value,
-        (currentValue, prevValue) => {
-            if (!isActive) return
-            if (Math.abs(currentValue - prevValue) > 0.01) {
-                runOnJS(setDisplayValue)(currentValue.toFixed(2))
-            }
-        },
-        [isActive],
-    )
+    // onPageSelected event: 更新当前索引，并短暂停 autoplay
+    const onPageSelected = (e) => {
+        const idx = e.nativeEvent.position
+        currentIndexRef.current = idx
+        setPageIndex(idx)
+        // 用户手动切换时暂停并稍后恢复
+        pauseAndResumeLater()
+    }
+
+    // 触摸开始时也暂停 autoplay，触摸结束后延迟恢复（提高交互体验）
+    const onPageTouchStart = () => {
+        // 直接暂停
+        if (pagerTimerRef.current) {
+            clearInterval(pagerTimerRef.current)
+            pagerTimerRef.current = null
+        }
+        // 也清除 resume timer，避免重复
+        if (resumeTimerRef.current) {
+            clearTimeout(resumeTimerRef.current)
+            resumeTimerRef.current = null
+        }
+    }
+    const onPageTouchEnd = () => {
+        // 触摸结束后延迟恢复
+        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
+        resumeTimerRef.current = setTimeout(() => {
+            startAutoPlay()
+            resumeTimerRef.current = null
+        }, PAUSE_AFTER_INTERACTION_MS)
+    }
+
     return (
         <PagerView
             ref={pagerRef}
@@ -122,8 +162,10 @@ const HomeSwiper = ({ route, navigation }) => {
                 width: '100%',
                 height: 120,
             }}
-            // onPageScroll={onPageScroll}
             initialPage={0}
+            onPageSelected={onPageSelected}
+            onTouchStart={onPageTouchStart}
+            onTouchEnd={onPageTouchEnd}
         >
             <HStack className="w-full px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl ">
                 <VStack className="flex-1 gap-2">

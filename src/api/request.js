@@ -91,7 +91,7 @@ service.interceptors.response.use(
 
     async (error) => {
         try {
-            console.error('[ 请求error ] >', error?.response)
+            // console.error('[ 请求error ] >', error?.response)
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
                 return new Promise(() => {})

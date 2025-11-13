@@ -20,6 +20,7 @@ import Guide from '@/views/guide'
 import Login from '@/views/login'
 import Advertisement from '@/views/advertisement'
 import SplashScreenPage from '@/views/splash-screen'
+import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -81,6 +82,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'commonall_title_tab_language',
+    },
+    {
+        routeName: 'StocksDetails',
+        component: StocksDetails,
+        headerShown: false,
+        presentation: 'card',
+        title: 'StocksDetails',
     },
     {
         routeName: 'Bind2FA',
