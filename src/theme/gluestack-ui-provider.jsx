@@ -123,11 +123,9 @@ export function GluestackUIProvider(props) {
                     flex: 1,
                     height: '100%',
                     width: '100%',
-                },
-                props.style,
-                {
                     backgroundColor: jsTheme[theme].bgColor,
                 },
+                props.style,
             ]}
         >
             <AlertProvider>

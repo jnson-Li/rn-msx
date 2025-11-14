@@ -29,7 +29,7 @@ export default function TabView({
     tabs,
     children,
     border = 'none',
-    textSize = 'md',
+    textSize = 'sm',
     onChange = () => {},
     initialTab = 0,
     disabledScroll = true,
@@ -244,7 +244,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         tabLabel: {
             fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,
-            fontWeight: '600',
+            fontWeight: '500',
         },
         activeTabLabel: { color: jsTheme[theme].colorText },
         indicator: {

@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, Dimensions, Platform } from 'react-native'
+import { Text, View, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedReaction,
@@ -36,6 +36,7 @@ import FavoriteList from '@/views/home/components/FavoriteList'
 import ContractGainersList from '@/views/market/components/ContractGainersList'
 import ContractNewstList from '@/views/market/components/ContractNewstList'
 import SelfSelectedList from './components/SelfSelectedList'
+import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 
 import {
     Actionsheet,
@@ -61,6 +62,7 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
+    const { refreshKey, refreshControlProps, triggerRefresh } = useRemountRefresh()
     const [contractSearch, setContractSearch] = useState(false)
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
@@ -213,7 +215,7 @@ export default function HomePage() {
         }
     }, [searchText])
     return (
-        <View className="flex-1 bg-[--bg-color] pt-4 px-4">
+        <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4 px-4">
             <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
                     <HomeMore />
@@ -277,9 +279,8 @@ export default function HomePage() {
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
-                overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
-                bounces={Platform.OS == 'android' ? false : true}
                 scrollEnabled={true}
+                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
             >
                 {/* 顶部 Header，用于测量 headerHeight */}
                 <Animated.View

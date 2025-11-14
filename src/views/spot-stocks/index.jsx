@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Dimensions, Platform } from 'react-native'
+import { View, Text, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
 import { useState, useCallback, useEffect, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import FloatingTextInput from '@/components/FloatingTextInput'
@@ -43,6 +43,7 @@ import OrderHistory from './components/OrderHistory'
 import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
 import { HStack, VStack, Input, InputField, InputSlot } from '@/components/ui'
 import { TopUp } from '@/assets/icon'
+import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 
 const wait = (timeout) => {
     return new Promise((resolve) => {
@@ -56,6 +57,7 @@ const SpotStocks = ({ route }) => {
     const [currentUS, setCurrentUS] = useState({})
     const { period, theme, isLoggedIn } = useSelector((state) => state.user)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
+    const { refreshKey, refreshControlProps, triggerRefresh } = useRemountRefresh()
 
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
@@ -206,7 +208,7 @@ const SpotStocks = ({ route }) => {
     }, [currentUS?.symbol, t, i18n.language])
 
     return (
-        <View style={{ flex: 1 }} className="bg-[--bg-color]">
+        <View key={refreshKey} style={{ flex: 1 }} className="bg-[--bg-color]">
             <SpotStocksHeader currentUS={currentUS} />
             <Animated.ScrollView
                 ref={outerRef}
@@ -214,9 +216,8 @@ const SpotStocks = ({ route }) => {
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
-                overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
-                bounces={Platform.OS == 'android' ? false : true}
                 scrollEnabled={true}
+                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
             >
                 {/* 顶部 Header，用于测量 headerHeight */}
                 <Animated.View
@@ -353,7 +354,7 @@ const SpotStocks = ({ route }) => {
                             <ButtonText
                                 className={`${
                                     !isLoggedIn ? 'text-[--color-text-high]' : 'text-[--color-text]'
-                                } text-[18px] font-semibold`}
+                                } text-[16px]`}
                             >
                                 {!isLoggedIn
                                     ? '登录后交易'

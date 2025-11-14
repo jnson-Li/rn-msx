@@ -22,20 +22,6 @@ function AnimatedSplashScreen({ children }) {
     })
     const { t, i18n } = useTranslation()
 
-    useEffect(() => {
-        async function prepare() {
-            try {
-                if (loaded || error) {
-                    setAppReady(true)
-                }
-            } catch (e) {
-                console.warn(e)
-            } finally {
-            }
-        }
-        prepare()
-    }, [loaded, error])
-
     const onImageLoaded = useCallback(async () => {
         try {
             await SplashScreen.hideAsync()
@@ -47,8 +33,7 @@ function AnimatedSplashScreen({ children }) {
         }
     }, [])
 
-    useEffect(() => {
-        if (!isAppReady) return
+    function launch() {
         if (isFirstLaunch) {
             // 1. 新用户：展示引导页
             navigation.reset({
@@ -77,8 +62,22 @@ function AnimatedSplashScreen({ children }) {
                 }
             }
         }
-    }, [isAppReady])
+    }
 
+    useEffect(() => {
+        async function prepare() {
+            try {
+                if (loaded || error) {
+                    await new Promise((resolve) => setTimeout(resolve, 2000))
+                    launch()
+                }
+            } catch (e) {
+                console.warn('prepare:', e)
+            } finally {
+            }
+        }
+        prepare()
+    }, [loaded, error])
     return (
         <View className="flex-1">
             <View className="flex-1 relative bg-[--bg-color]">

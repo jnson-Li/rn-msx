@@ -239,7 +239,7 @@ const StocksDetails = ({ route, navigation }) => {
                                     background={theme === 'light' ? '#d9d9d9' : '#555555'}
                                     highlight={theme === 'light' ? '#ffffff' : '#666666'}
                                 >
-                                    <View className="w-28 h-3 bg-[--color-background-primary100] rounded"></View>
+                                    <View className="w-28 h-5 bg-[--color-background-primary100] rounded"></View>
                                 </SkeletonLoading>
                             )}
                         </View>
