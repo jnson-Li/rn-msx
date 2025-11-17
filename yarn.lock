@@ -2741,6 +2741,13 @@
   resolved "https://registry.npmjs.org/@react-native-community/netinfo/-/netinfo-11.4.1.tgz"
   integrity sha512-B0BYAkghz3Q2V09BF88RA601XursIEA111tnc2JOaN7axJWmNefmfjZqw/KdSxKZp7CZUuPpjBmz/WCR9uaHYg==
 
+"@react-native-firebase/analytics@^23.5.0":
+  version "23.5.0"
+  resolved "https://registry.yarnpkg.com/@react-native-firebase/analytics/-/analytics-23.5.0.tgz#c79e1222d26d65a963d44df44e9572903e86a0f2"
+  integrity sha512-tLUVOB1dsrjFrh48OCMxS44MCn5OyOmE0Am1jPFoHsnDF1Rj61zXdn9POQjHAXPxsbZmZSP0opxIpdzfNULn7Q==
+  dependencies:
+    superstruct "^2.0.2"
+
 "@react-native-firebase/app@^23.0.0":
   version "23.0.0"
   resolved "https://registry.yarnpkg.com/@react-native-firebase/app/-/app-23.0.0.tgz#04bceca4a3991dc1b13fdb2f206d1f1c659ad676"

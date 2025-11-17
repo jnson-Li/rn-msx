@@ -19,9 +19,9 @@ module.exports = function (api) {
             ],
             'react-native-reanimated/plugin',
         ].concat(
-            ['preview', 'production'].includes(process.env.EXPO_PUBLIC_APP_VARIANT)
-                ? ['transform-remove-console']
-                : [],
+            process.env.EXPO_PUBLIC_APP_VARIANT == 'development'
+                ? []
+                : ['transform-remove-console'],
         ),
     }
 }

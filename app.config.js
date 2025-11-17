@@ -2,30 +2,28 @@
 import pkg from './package.json'
 const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT ?? 'development'
 const IS_DEV = VARIANT === 'development'
-const IS_PREVIEW = VARIANT === 'preview-dev' || VARIANT === 'preview-pro'
+const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
+const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
 const IS_PROD = VARIANT === 'production'
 
 const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.mystks.mystksdev'
-    if (IS_PREVIEW) return 'com.mystks.preview'
-    return 'com.mystks.mystonks'
+    if (IS_PREVIEW_DEV) return 'com.mystks.preview'
+    if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
+    return 'com.stonks.msx'
 }
 
 const getAppName = () => {
-    if (IS_DEV) return 'MyStonks (Dev)'
-    if (IS_PREVIEW) return 'MyStonks (Preview)'
+    if (IS_DEV) return 'MSX(Dev)'
+    if (IS_PREVIEW_DEV) return 'MSX(PreDev)'
+    if (IS_PREVIEW_PRO) return 'MSX(PrePro)'
     return 'MyStonks'
-}
-
-const getGoogleServicesFileAndroid = () => {
-    if (IS_DEV) return './assets/google-services-dev.json'
-    if (IS_PREVIEW) return './assets/google-services-pre.json'
-    return './assets/google-services-pro.json'
 }
 
 const getGoogleServicesFileIOS = () => {
     if (IS_DEV) return './assets/GoogleService-Info-dev.plist'
-    if (IS_PREVIEW) return './assets/GoogleService-Info-pre.plist'
+    if (IS_PREVIEW_DEV) return './assets/GoogleService-Info-pre.plist'
+    if (IS_PREVIEW_PRO) return './assets/GoogleService-Info-pre-pro.plist'
     return './assets/GoogleService-Info-pro.plist'
 }
 
@@ -60,7 +58,7 @@ export default ({ config }) => {
         android: {
             ...config?.android,
             package: getUniqueIdentifier(),
-            googleServicesFile: getGoogleServicesFileAndroid(),
+            googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             splash: {
@@ -76,7 +74,7 @@ export default ({ config }) => {
         },
 
         web: {
-            favicon: './assets/icon.png',
+            favicon: './assets/iconbg.png',
             bundler: 'metro',
         },
 
