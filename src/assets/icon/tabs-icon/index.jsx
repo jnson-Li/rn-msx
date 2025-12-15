@@ -8,6 +8,9 @@ import AssetActiveIcon from './AssetActiveIcon'
 import AssetInActiveIcon from './AssetInActiveIcon'
 import IntegralActiveIcon from './IntegralActiveIcon'
 import IntegralInActiveIcon from './IntegralInActiveIcon'
+import BankCardIcon from './BankCardIcon'
+import UserActiveIcon from './UserActiveIcon'
+import UserInActiveIcon from './UserInActiveIcon'
 
 export {
     HomeIconActive,
@@ -20,4 +23,7 @@ export {
     AssetInActiveIcon,
     IntegralActiveIcon,
     IntegralInActiveIcon,
+    BankCardIcon,
+    UserActiveIcon,
+    UserInActiveIcon,
 }

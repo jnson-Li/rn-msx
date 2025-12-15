@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
 import crashlytics from '@react-native-firebase/crashlytics'
@@ -67,6 +69,7 @@ const Login = ({ route }) => {
     const [showSuggestions, setShowSuggestions] = useState(false)
     const navigation = useNavigation()
     const redirectTo = route?.params?.stack || null
+    const insets = useSafeAreaInsets()
 
     const handleEmailChange = (text) => {
         setEmail(text)
@@ -297,7 +300,7 @@ const Login = ({ route }) => {
 
     return (
         <KeyboardAwareScrollView
-            style={{ flex: 1 }}
+            style={{ flex: 1, paddingBottom: insets.bottom }}
             contentContainerStyle={{ flexGrow: 1 }}
             enableOnAndroid={false}
             extraHeight={100}
@@ -502,22 +505,19 @@ const Login = ({ route }) => {
                     }}
                 >
                     <Text className="text-[--color-text-weak] text-[12px]">
-                        {t('login_foot_tip1')}{' '}
+                        {t('login_foot_tip1')}
                     </Text>
                     <TouchableOpacity onPress={() => handleNavigate('1')}>
                         <Text className="text-[--color-text] text-[12px]">
-                            {' '}
-                            {t('login_foot_tip2')}{' '}
+                            {t('login_foot_tip2')}
                         </Text>
                     </TouchableOpacity>
                     <Text className="text-[--color-text-weak] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip3')}{' '}
+                        {t('login_foot_tip3')}
                     </Text>
                     <TouchableOpacity onPress={() => handleNavigate('2')}>
                         <Text className="text-[--color-text] text-[12px]">
-                            {' '}
-                            {t('login_foot_tip4')}{' '}
+                            {t('login_foot_tip4')}
                         </Text>
                     </TouchableOpacity>
                 </HStack>
