@@ -29,13 +29,14 @@ const HotSpotStock = ({ route, navigation }) => {
     const { showAlert } = useContext(AlertContext)
     const [hotSpotStock, setHotSpotStock] = useState([])
     const theme = useSelector((state) => state.user.theme)
-    // console.log('[ hotSpotStock ] >', hotSpotStock)
     const [loading, setLoading] = useState(false)
 
     const getData = async () => {
         setLoading(true)
         try {
             const res = await getStockhomeRankingStat()
+            console.log('[ hotSpotStock ] >', res)
+
             const firstThree = res.data.spot_ranking.slice(0, 3)
             setHotSpotStock(firstThree)
         } catch (error) {

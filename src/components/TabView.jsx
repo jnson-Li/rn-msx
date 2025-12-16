@@ -219,19 +219,44 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                     const newWidths = { ...prev, [routeKey]: w }
                     const allNowMeasured = state.routes.every((r) => newWidths[r.key])
                     // 🪄 所有文字测量完毕后立即初始化下标线
-                    if (allNowMeasured && widthShared.value === 0) {
-                        const route = state.routes[state.index]
-                        const layout = tabLayouts[route.key]
-                        if (layout) {
-                            leftShared.value = layout.textLeft
-                            widthShared.value = layout.width
-                        }
-                    }
+                    // if (allNowMeasured && widthShared.value === 0) {
+                    //     const route = state.routes[state.index]
+                    //     const layout = tabLayouts[route.key]
+                    //     if (layout) {
+                    //         leftShared.value = layout.textLeft
+                    //         widthShared.value = layout.width
+                    //     }
+                    // }
                     return newWidths
                 })
             },
         [state.routes, tabLayouts, state.index],
     )
+    useEffect(() => {
+        if (!allMeasured) return
+        const route = state.routes[state.index]
+        const layout = tabLayouts[route.key]
+        if (layout) {
+            leftShared.value = withTiming(layout.textLeft, { duration: 250 })
+            widthShared.value = withTiming(layout.width, { duration: 250 })
+        }
+    }, [allMeasured, tabLayouts, state.index])
+
+    // useEffect(() => {
+    //     if (!allMeasured) return
+    //     console.log('[init indicator]', {
+    //         allMeasured,
+    //         layout: tabLayouts[state.routes[state.index]?.key],
+    //     })
+
+    //     const route = state.routes[state.index]
+    //     const layout = tabLayouts[route.key]
+
+    //     if (layout) {
+    //         leftShared.value = layout.textLeft
+    //         widthShared.value = layout.width
+    //     }
+    // }, [allMeasured, tabLayouts, state.index])
 
     const styles = StyleSheet.create({
         tabBar: {
@@ -292,9 +317,9 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                     )
                 })}
 
-                {allMeasured && widthShared.value > 0 && (
-                    <Animated.View style={[styles.indicator, indicatorStyle]} />
-                )}
+                {/* {allMeasured && widthShared.value > 0 && ( */}
+                <Animated.View style={[styles.indicator, indicatorStyle]} />
+                {/* )} */}
             </ScrollView>
 
             <LinearGradient

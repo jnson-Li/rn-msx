@@ -296,7 +296,7 @@ export default function HomePage() {
                     <HomeSwiper />
                 </Animated.View>
                 <Animated.View style={{ flex: 1, minHeight: height - 100 }}>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                         style={{
                             position: 'absolute',
                             zIndex: 10,
@@ -305,7 +305,7 @@ export default function HomePage() {
                         }}
                     >
                         <FilterIcon />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                     <TabView tabs={routes} onChange={(index, tabName) => setTabIndex(index)} />
                 </Animated.View>
             </Animated.ScrollView>
