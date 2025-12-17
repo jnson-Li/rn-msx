@@ -1,28 +1,43 @@
-import { Text, View, TouchableOpacity, StyleSheet, Platform, Dimensions } from 'react-native'
-import { Image } from 'expo-image'
+import { Text, View, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
+import Animated, {
+    useSharedValue,
+    useAnimatedReaction,
+    useAnimatedScrollHandler,
+    useAnimatedRef,
+    scrollTo,
+    runOnJS,
+    useDerivedValue,
+    Easing,
+    withTiming,
+    runOnUI,
+} from 'react-native-reanimated'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef, useContext, useCallback } from 'react'
+import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
-import logo from '@/assets/images/other-logo.png'
-import logoDark from '@/assets/images/other-logo-dark.png'
-import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
+import { getStockhomeRankingStat, stockMyAcctPos } from '@/api/us-trade'
 // import TokenList from '@/views/home/components/TokenList'
 import Stonks100List from '@/views/home/components/Stonks100List'
-// import AddressList from '@/components/AddressList'
 import { useNavigation } from '@react-navigation/core'
-import Separator from '../../components/Separator'
 import SearchStonksList from './components/SearchStonksList'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import ContractSearchComponent from './components/ContractSearchComponent'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
-
-import { setShowBalance } from '@/store/slices/userslices'
+import DottedUnderlineText from './components/DottedUnderlineText'
+import { setShowBalance, setIsLoggedIn } from '@/store/slices/userslices'
 import ReceiveCommon from './components/ReceiveCommon'
-import StockContractsList from '@/views/market/components/StockContractsList'
+import StockContractsList from '@/views/home/components/StockContractsList'
+import HomeHead from './components/HomeHead'
+import HomeSwiper from './components/HomeSwiper'
 import SendModule from './components/SendModule'
+import FavoriteList from '@/views/home/components/FavoriteList'
+import ContractGainersList from '@/views/market/components/ContractGainersList'
+import ContractNewstList from '@/views/market/components/ContractNewstList'
+import SelfSelectedList from './components/SelfSelectedList'
+import { useRemountRefresh } from '@/hooks/useRemountRefresh'
+
 import {
     Actionsheet,
     ActionsheetContent,
@@ -30,24 +45,139 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import { Button, ButtonText } from '@/components/ui/button'
+import { Input, InputField } from '@/components/ui'
+import { jsTheme } from '@/theme/jstheme'
 import TabView from '@/components/TabView'
 import * as MediaLibrary from 'expo-media-library'
-
+import HomeMessage from '../../assets/icon/HomeMessage'
+import HomeService from '../../assets/icon/HomeService'
+import HomeMore from '../../assets/icon/HomeMore'
+import HotSpotStock from './components/HotSpotStock'
+import FilterIcon from '@/assets/icon/FilterIcon'
+import { debounce } from 'lodash-es'
 export default function HomePage() {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const { theme, showBalance } = useSelector((state) => state.user)
+    const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
+    const { refreshKey, refreshControlProps, triggerRefresh } = useRemountRefresh()
     const [contractSearch, setContractSearch] = useState(false)
-    const [currentAmount, setCurrentAmount] = useState({ nowAmtTotal: 0, pnlTotal: 0, pnlRate: 0 })
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
-    const [tabIndex, setTabIndex] = useState(0)
-    const timerAccectRef = useRef(null) // 定时器引用
 
     const [status, requestPermission] = MediaLibrary.usePermissions()
+    const [tabIndex, setTabIndex] = useState(0)
+    const [Stext, setStext] = useState('')
+    const [searchText, setSearchText] = useState('')
+    const [scrollEnabled, setScrollEnabled] = useState(false)
+
+    const outerRef = useAnimatedRef()
+    const outerScrollY = useSharedValue(0)
+    const headerHeight = useSharedValue(0)
+    const outerScrollEnabled = useSharedValue(false)
+    const { height } = Dimensions.get('window')
+
+    console.log('[ scrollEnabled ] >', scrollEnabled)
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            const y = Math.round(e.contentOffset.y)
+            const hh = Math.round(headerHeight.value)
+            const dy = y - outerScrollY.value
+            console.log(
+                'ScrollView滚动距离:' + y,
+                '头部高度:' + hh,
+                outerScrollY.value,
+                scrollEnabled,
+            )
+            if (y < hh) {
+                console.log('ScrollView接近子列表:', y, hh)
+                outerScrollEnabled.value = false
+                outerScrollY.value = y
+            } else {
+                console.log('子列表到位:', outerScrollY.value)
+                outerScrollEnabled.value = true
+                outerScrollY.value = hh
+                scrollTo(outerRef, 0, hh, false)
+            }
+        },
+    })
+
+    useAnimatedReaction(
+        () => outerScrollEnabled.value,
+        (enabled) => {
+            console.log('[ enabled ] >', enabled)
+            runOnJS(setScrollEnabled)(enabled)
+        },
+    )
+
+    const routes = useMemo(() => {
+        return [
+            {
+                title: t('swaptrade_market_item_favorites'),
+                component: SelfSelectedList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('dela_spot'),
+                component: Stonks100List,
+                customProps: {
+                    categoryPosition: 'right',
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('trade_chart_function_filter_options_futures'),
+                component: StockContractsList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('stonks_top_gainers'),
+                component: ContractGainersList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('chart_tooltip_triggerprice_lastprice'),
+                component: ContractNewstList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+        ]
+    }, [outerScrollY, Stext, scrollEnabled, i18n.language])
 
     const checkHandle = () => {
         if (status === null) {
@@ -70,378 +200,115 @@ export default function HomePage() {
     const receiveModuleOpen = () => setReceiveModule(true)
     const sendModuleClose = () => setSendModule(false)
     const receiveModuleClose = () => setReceiveModule(false)
-
-    const routes = [
-        // { title: t('swaptrade_market_tab_tokens'), component: TokenList },
-        {
-            title: t('dela_stonks100'),
-            component: Stonks100List,
-            customProps: { categoryPosition: 'right' },
-        },
-        {
-            title: 'RWA ' + t('trade_chart_function_filter_options_futures'),
-            component: StockContractsList,
-        },
-    ]
-
-    console.log('[ currentAmount ] >', currentAmount?.nowAmtTotal, isFocused)
-
+    const debouncedSearch = useMemo(
+        (text) =>
+            debounce(() => {
+                console.log('实际搜索:', searchText)
+                setStext(searchText)
+            }, 1000),
+        [searchText],
+    )
     useEffect(() => {
-        getStockMyAcctPos()
-
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getStockMyAcctPos()
-                }
-            }, 10000)
-        } else if (!isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
-        }
-
-        // 获取所有键值对
-        // AsyncStorage.getAllKeys().then((keys) => {
-        //     AsyncStorage.multiGet(keys).then((stores) => {
-        //         console.log('Storage Contents:', stores)
-        //     })
-        // })
+        debouncedSearch()
         return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
+            debouncedSearch.cancel()
         }
-    }, [isFocused])
-
-    const getStockMyAcctPos = useCallback(async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        console.log('[ 我的持仓首页 ] >', res.data)
-        if (res.extra.code == 0) {
-            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
-                return
-            }
-            setCurrentAmount(res.data)
-        }
-    }, [setCurrentAmount])
-
+    }, [searchText])
     return (
-        <View className="flex-1 bg-[--bg-color] px-4">
-            <View className="flex-row items-center justify-between h-12 ">
-                <Image
-                    source={theme == 'light' ? logo : logoDark}
-                    style={{
-                        width: 190,
-                        height: 48,
-                    }}
-                    contentFit="contain"
-                />
+        <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4 px-4">
+            <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
-                    <Icon size={20} className=" text-[--color-text]" icon="&#xe625;" />
+                    <HomeMore />
                 </TouchableOpacity>
-            </View>
-            <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                <AlignAndroidText
-                    className="text-[--color-text-weak] font-medium"
-                    style={{
-                        // height: Platform.OS === 'android' && i18n.language != 'en' ? 20 : 18,
-                        // textAlignVertical: 'bottom',
-                        fontSize: 16,
-                    }}
-                    fontWeight="medium"
-                >
-                    {t('stonks_stock_account_balance')}
-                </AlignAndroidText>
-                <TouchableOpacity
-                    onPress={() => {
-                        dispatch(setShowBalance(!showBalance))
-                        console.log('[ 111 ] >', 111)
-                    }}
-                >
-                    {showBalance ? (
-                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe679;" />
-                    ) : (
-                        <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe67a;" />
-                    )}
-                </TouchableOpacity>
-            </HStack>
-            <HStack className="w-full my-2">
-                {showBalance ? (
-                    <Text className="text-[--color-text] text-[32px] font-semibold">****</Text>
-                ) : (
-                    <Text className="text-[--color-text] text-[32px] font-semibold">
-                        {'$' + (currentAmount?.nowAmtTotal || 0)}
-                    </Text>
-                )}
-            </HStack>
-            <TouchableOpacity
-                onPress={() => {
-                    navigation.navigate('AccontPage')
-                }}
-            >
-                <HStack className="items-center w-full gap-2 mt-2">
-                    {!showBalance ? (
-                        <>
-                            <Text
-                                className={`${
-                                    Number(currentAmount?.pnlTotal) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlTotal) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                {(Number(currentAmount?.pnlTotal) || 0) < 0
-                                    ? '-$' + Math.abs(Number(currentAmount?.pnlTotal) || 0)
-                                    : Number(currentAmount?.pnlTotal) > 0
-                                      ? '+$' + (Number(currentAmount?.pnlTotal) || 0)
-                                      : '$' + Number(currentAmount?.pnlTotal)}
-                            </Text>
-                            <Text
-                                className={` mr-[8px]  ${
-                                    Number(currentAmount?.pnlRate) < 0
-                                        ? 'text-[--color-text-down]'
-                                        : Number(currentAmount?.pnlRate) > 0
-                                          ? 'text-[--color-text-up]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                            >
-                                ({(Number(currentAmount?.pnlRate) || 0) + '%'})
-                            </Text>
-                        </>
-                    ) : (
-                        <Text className="text-[--color-text]  font-semibold">****</Text>
-                    )}
+                <Input
+                    className="border-0 my-4 flex-1 rounded-3xl bg-[--color-background-primary100]"
+                    variant="outline"
+                    size="md"
+                    isDisabled={false}
+                    isInvalid={false}
+                    isReadOnly={false}
+                    onFocus={() => {
+                        if (headerHeight.value > 0) {
+                            runOnUI(() => {
+                                'worklet'
+                                const start = outerScrollY.value
+                                const end = headerHeight.value
+                                const duration = 350
+                                const startTime = Date.now()
 
-                    <Text
-                        className="text-[--color-text] "
+                                const animate = () => {
+                                    const now = Date.now()
+                                    const progress = Math.min((now - startTime) / duration, 1)
+                                    const eased = Easing.out(Easing.cubic)(progress)
+                                    const y = start + (end - start) * eased
+                                    scrollTo(outerRef, 0, y, false)
+
+                                    if (progress < 1) {
+                                        requestAnimationFrame(animate)
+                                    }
+                                }
+
+                                animate()
+                            })()
+                        }
+                    }}
+                >
+                    <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                    <InputField
+                        className="text-[--color-text]"
+                        placeholderTextColor={
+                            theme == 'dark'
+                                ? jsTheme.dark.colorTextSubtle
+                                : jsTheme.light.colorTextSubtle
+                        }
+                        placeholder={t('stonks_search_name_or_code')}
+                        value={searchText}
+                        onChangeText={(text) => setSearchText(text)}
+                    />
+                </Input>
+                {/* <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                    <HomeService />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                    <HomeMessage />
+                </TouchableOpacity> */}
+            </View>
+            <Animated.ScrollView
+                ref={outerRef}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 100 }}
+                scrollEnabled={true}
+                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
+            >
+                {/* 顶部 Header，用于测量 headerHeight */}
+                <Animated.View
+                    onLayout={(e) => {
+                        headerHeight.value = e.nativeEvent.layout.height
+                    }}
+                    style={{
+                        paddingBottom: 10,
+                    }}
+                >
+                    <HomeHead navigation={navigation} />
+                    <HotSpotStock />
+                    <HomeSwiper navigation={navigation} />
+                </Animated.View>
+                <Animated.View style={{ flex: 1, minHeight: height - 100 }}>
+                    {/* <TouchableOpacity
                         style={{
-                            textAlign: 'center',
-                            // includeFontPadding: false,
-                            // height: 20,
-                            fontSize: 14,
+                            position: 'absolute',
+                            zIndex: 10,
+                            right: 0,
+                            top: 13,
                         }}
                     >
-                        24H
-                    </Text>
-
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
-                </HStack>
-            </TouchableOpacity>
-            {/* 中间图标 */}
-            <HStack className="justify-around w-1/2 gap-2 my-7 ">
-                <TouchableOpacity
-                    onPress={() => sendModuleOpen()}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2 items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe611;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_button_text_send')}
-                    </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => receiveModuleOpen()}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe666;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_column_tab_receive')}
-                    </Text>
-                </TouchableOpacity>
-                {/* <TouchableOpacity
-                    onPress={() => navigation.navigate('ShareModal', item)}
-                    className="flex-col items-center justify-center"
-                >
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe668;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_filter_title_history')}
-                    </Text>
-                </TouchableOpacity>
-                <VStack className="items-center justify-center">
-                    <View className="w-[48px] h-[48px] mb-2  items-center justify-center rounded-2xl bg-[--color-background-primary100]">
-                        <Icon size={20} className="text-[--color-text]" icon="&#xe667;" />
-                    </View>
-                    <Text className="text-[--color-text]  text-[12px]">
-                        {t('commonall_modal_btn_more')}
-                    </Text>
-                </VStack> */}
-            </HStack>
-            <View className="relative flex-1">
-                <TabView
-                    tabs={routes}
-                    onChange={(index, tabName) => {
-                        console.log(`当前选中了第 ${index} 个 tab: ${tabName}`)
-                        setTabIndex(index)
-                    }}
-                />
-                <TouchableOpacity
-                    className="absolute right-0 z-10 items-center justify-center w-10 h-10 top-2 "
-                    onPress={() => {
-                        searchHandleOpen()
-                    }}
-                >
-                    <Icon size={20} icon="&#xe620;" className="text-[--color-text]" />
-                </TouchableOpacity>
-                {/* <TabViewTest tabs={[t('swaptrade_market_tab_tokens'), t('dela_stonks100')]}> */}
-                {/* <TokenList /> */}
-                {/* <Stonks100List classPosition="right" /> */}
-                {/* <View className="flex-1">
-                        <HStack className="items-center justify-between w-32 my-4">
-                            <TouchableOpacity
-                                className={`w-16 h-8 items-center justify-center rounded-md ${tokenOrAddress == '1' ? 'bg-[--color-background-primary100]' : ''}`}
-                                onPress={() => setTokenOrAddress('1')}
-                            >
-                                <Text
-                                    className={`${tokenOrAddress == '1' ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[14px] font-[500]`}
-                                >
-                                    代币
-                                </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                className={`w-16 h-8 items-center justify-center rounded-md ${tokenOrAddress == '2' ? 'bg-[--color-background-primary100]' : ''}`}
-                                onPress={() => setTokenOrAddress('2')}
-                            >
-                                <Text
-                                    className={`${tokenOrAddress == '2' ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} text-[14px] font-[500]`}
-                                >
-                                    地址
-                                </Text>
-                            </TouchableOpacity>
-                        </HStack>
-                        {tokenOrAddress == '1' ? (
-                            <TokenList
-                                isVisibleChainSelector={isVisibleChainSelector}
-                                dropdownSelectorOpen={dropdownSelectorOpen}
-                                dropdownSelectorClose={dropdownSelectorClose}
-                            />
-                        ) : (
-                            <AddressList />
-                        )}
-                    </View> */}
-                {/* </TabViewTest> */}
-            </View>
-            <Actionsheet
-                isOpen={contractSearch}
-                snapPoints={[80]}
-                onClose={contractSearchHandleClose}
-            >
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
-                            <Text className="text-[--color-text] text-[16px] font-[500]">
-                                {t('swaptrade_navigator_input_search_market')}
-                            </Text>
-                        </HStack>
-
-                        <Separator />
-
-                        <ContractSearchComponent
-                            navigation={navigation}
-                            close={contractSearchHandleClose}
-                        />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
-            <Actionsheet isOpen={showActionsheet} snapPoints={[80]} onClose={handleClose}>
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
-                            <Text className="text-[--color-text] text-[16px] font-[500]">
-                                {t('stonks_search_name_or_code')}
-                            </Text>
-                        </HStack>
-
-                        <Separator />
-
-                        <SearchStonksList navigation={navigation} close={handleClose} />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
-            <Actionsheet isOpen={receiveModule} snapPoints={[80]} onClose={receiveModuleClose}>
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="flex-1">
-                        <HStack className="items-center justify-between w-full">
-                            <HStack className="items-center gap-3">
-                                <Text className="text-[--color-text] text-[20px] font-[500]">
-                                    {/* {ReceivingType ? '普通接收' : '快捷接收'} */}
-                                    {t('commonall_column_tab_receive')}
-                                </Text>
-                                {/* <TouchableOpacity
-                                    onPress={() => setReceivingType(!ReceivingType)}
-                                    className="flex-row border border-[--color-text-subtle-weak] rounded-full p-2 border-solid items-center justify-between"
-                                >
-                                    <Icon
-                                        size={16}
-                                        className=" text-[--color-text]"
-                                        icon="&#xe605;"
-                                    />
-                                    <Text className="text-[--color-text] text-[16px] font-[500]">
-                                        {!ReceivingType ? '普通接收' : '快捷接收'}
-                                    </Text>
-                                </TouchableOpacity> */}
-                            </HStack>
-                            <TouchableOpacity onPress={() => receiveModuleClose()}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                            </TouchableOpacity>
-                        </HStack>
-                        <Separator />
-                        <ReceiveCommon navigation={navigation} close={receiveModuleClose} />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
-
-            <Actionsheet isOpen={sendModule} snapPoints={[80]} onClose={sendModuleClose}>
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="flex-1">
-                        <HStack className="items-center justify-between w-full">
-                            <Text className="text-[--color-text] text-[20px] font-[500]">
-                                {t('account_send')}
-                            </Text>
-
-                            <TouchableOpacity onPress={() => sendModuleClose()}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                            </TouchableOpacity>
-                        </HStack>
-                        <Separator />
-                        <SendModule
-                            navigation={navigation}
-                            isFocused={isFocused}
-                            close={sendModuleClose}
-                            currentAmount={currentAmount}
-                        />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
+                        <FilterIcon />
+                    </TouchableOpacity> */}
+                    <TabView tabs={routes} onChange={(index, tabName) => setTabIndex(index)} />
+                </Animated.View>
+            </Animated.ScrollView>
         </View>
     )
 }

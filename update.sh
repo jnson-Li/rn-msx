@@ -27,8 +27,8 @@ if [ -z "$MESSAGE" ]; then
 fi
 
 # 分支与通道映射
-if [ "$ENV" = "preview" ]; then
-  BRANCH="preview"
+if [ "$ENV" = "preview-dev" ]; then
+  BRANCH="preview-dev"
 elif [ "$ENV" = "production" ]; then
   BRANCH="main"
 else

@@ -1,121 +1,91 @@
-const IS_DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development'
-const IS_PREVIEW = process.env.EXPO_PUBLIC_APP_VARIANT === 'preview'
+// app.config.js
+import pkg from './package.json'
+const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT ?? 'development'
+const IS_DEV = VARIANT === 'development'
+const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
+const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
+const IS_PROD = VARIANT === 'production'
 
 const getUniqueIdentifier = () => {
-    if (IS_DEV) {
-        return 'com.mystks.mystksdev'
-    }
-
-    if (IS_PREVIEW) {
-        return 'com.mystks.preview'
-    }
-
-    return 'com.mystks.mystonks'
+    if (IS_DEV) return 'com.mystks.mystksdev'
+    if (IS_PREVIEW_DEV) return 'com.mystks.preview'
+    if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
+    return 'com.stonks.msx'
 }
-console.log('Packaging environment', getUniqueIdentifier())
 
 const getAppName = () => {
-    if (IS_DEV) {
-        return 'MyStonks (Dev)'
-    }
-
-    if (IS_PREVIEW) {
-        return 'MyStonks (Preview)'
-    }
-
+    if (IS_DEV) return 'MSX(Dev)'
+    if (IS_PREVIEW_DEV) return 'MSX(PreDev)'
+    if (IS_PREVIEW_PRO) return 'MSX(PrePro)'
     return 'MyStonks'
 }
 
-const getGoogleServicesFile = () => {
-    if (IS_DEV) {
-        return './assets/google-services-dev.json'
-    }
-
-    if (IS_PREVIEW) {
-        return './assets/google-services-pre.json'
-    }
-
-    return './assets/google-services-pro.json'
-}
-
-const getGoogleInfoPlistFile = () => {
-    if (IS_DEV) {
-        return './assets/GoogleService-Info-dev.plist'
-    }
-
-    if (IS_PREVIEW) {
-        return './assets/GoogleService-Info-pre.plist'
-    }
-
+const getGoogleServicesFileIOS = () => {
+    if (IS_DEV) return './assets/GoogleService-Info-dev.plist'
+    if (IS_PREVIEW_DEV) return './assets/GoogleService-Info-pre.plist'
+    if (IS_PREVIEW_PRO) return './assets/GoogleService-Info-pre-pro.plist'
     return './assets/GoogleService-Info-pro.plist'
 }
 
 export default ({ config }) => {
     return {
         ...config,
-        name: 'mystks_react_native',
+
+        name: getAppName(),
         slug: 'mystksreactnative',
-        version: '1.0.1',
+        version: pkg.version,
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
         icon: './assets/iconbg.png',
-        name: getAppName(),
-        installer: 'yarn',
         scheme: 'mystonks',
-        ios: {
-            ...config.ios,
+        installer: 'yarn',
 
+        ios: {
+            ...config?.ios,
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
-            googleServicesFile: getGoogleInfoPlistFile(),
+            googleServicesFile: getGoogleServicesFileIOS(),
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
+            // 仅生产环境使用 production 推送证书
             entitlements: {
-                'aps-environment':
-                    process.env.EXPO_PUBLIC_APP_VARIANT === 'production'
-                        ? 'production'
-                        : 'development',
+                'aps-environment': IS_PROD ? 'production' : 'development',
             },
-            buildNumber: '6',
+            buildNumber: '2',
         },
+
         android: {
-            ...config.android,
+            ...config?.android,
+            package: getUniqueIdentifier(),
+            googleServicesFile: './assets/google-services.json',
+            edgeToEdgeEnabled: true,
+            permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             splash: {
                 image: './assets/iconbg.png',
                 resizeMode: 'contain',
                 backgroundColor: '#ffffff',
-
                 dark: {
                     image: './assets/iconbg.png',
                     resizeMode: 'contain',
                     backgroundColor: '#000000',
                 },
             },
-            package: getUniqueIdentifier(),
-            googleServicesFile: getGoogleServicesFile(),
-            edgeToEdgeEnabled: true,
-            permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
-            versionCode: 26,
+            versionCode: 2,
         },
+
         web: {
-            favicon: './assets/icon.png',
+            favicon: './assets/iconbg.png',
             bundler: 'metro',
         },
+
         plugins: [
             'expo-background-task',
             'expo-web-browser',
             '@react-native-firebase/app',
             '@react-native-firebase/crashlytics',
-            [
-                'expo-build-properties',
-                {
-                    ios: {
-                        useFrameworks: 'static',
-                    },
-                },
-            ],
+            ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
             [
                 'expo-image-picker',
                 {
@@ -123,18 +93,8 @@ export default ({ config }) => {
                     cameraPermission: 'Allow MyStonks to use the camera to take photos.',
                 },
             ],
-            [
-                'expo-dev-client',
-                {
-                    addGeneratedScheme: false,
-                },
-            ],
-            [
-                'expo-local-authentication',
-                {
-                    faceIDPermission: 'Allow MyStonks to use Face ID.',
-                },
-            ],
+            ['expo-dev-client', { addGeneratedScheme: false }],
+            ['expo-local-authentication', { faceIDPermission: 'Allow MyStonks to use Face ID.' }],
             [
                 'expo-media-library',
                 {
@@ -151,19 +111,34 @@ export default ({ config }) => {
                     enableBackgroundRemoteNotifications: true,
                 },
             ],
+            [
+                'react-native-vision-camera',
+                {
+                    cameraPermissionText: 'MyStonks needs access to your Camera.',
+                    enableMicrophonePermission: true,
+                    enableCodeScanner: true,
+                    microphonePermissionText: 'MyStonks needs access to your Microphone.',
+                },
+            ],
             ['expo-localization'],
         ],
+
         extra: {
+            ...config?.extra,
             eas: {
                 projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
             },
+            APP_VARIANT: VARIANT, // 若你需要在 app 里读取
         },
+
         updates: {
-            fallbackToCacheTimeout: 0,
             enabled: true,
             url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
+            fallbackToCacheTimeout: 0,
         },
-        runtimeVersion: '1.0.1',
+
+        runtimeVersion: `${pkg.version}-${VARIANT}`,
+
         owner: 'mystonks',
     }
 }

@@ -1,0 +1,365 @@
+import React, { useState, useLayoutEffect, useCallback, useRef, useMemo, useEffect } from 'react'
+import { View, Text, TouchableOpacity, TouchableWithoutFeedback, Image, StyleSheet } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
+import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector } from 'react-redux'
+import BottomCard from '@/components/BottomCard';
+import { useForm } from 'react-hook-form';
+import FormField from '@/components/FormField.jsx';
+import { PublicKey } from '@solana/web3.js'
+import Button from '@/components/Button'
+import ModalAlert from '@/components/ModalAlert'
+import { stockWithdraw } from '@/api/us-trade.js'
+
+export default function withdrawalScreen({ route, navigation }) {
+  const { theme } = useSelector((state) => state.user)
+  const [visible, setVisible] = useState(false)
+  // 输入框聚焦状态
+  const [addressInputFocused, setAddressInputFocused] = useState(null);
+  const [networkInputFocused, setNetworkInputFocused] = useState(null);
+  const [amountInputFocused, setAmountInputFocused] = useState(null);
+
+  const [selectChain, setSelectChain] = useState(0) //设置选择的链;
+  const selectNetworkCardRef = useRef(null)
+  const [successPage, setSuccessPage] = useState(false)
+
+  const insets = useSafeAreaInsets()
+  const withdrawalInfo = route.params
+  const { control, handleSubmit, formState: { errors }, watch, reset, getValues, setValue } = useForm({
+    defaultValues: {
+      address: '',
+      network: '',
+      amount: '',
+    },
+    mode: 'onBlur', // onChange
+  });
+  const { t } = useTranslation()
+
+  // 设置导航栏
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: t('account_asset_withdraw') + ' ' + withdrawalInfo.name,
+      headerRight: () => (
+        <TouchableOpacity onPress={() => {
+          navigation.navigate('HistoryPop', {
+            name: t('stonks_receive_history'),
+            type: 'send'
+          })
+        }}
+          style={{
+            paddingTop: 5,
+            paddingLeft: 8,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <HistoryIcon />
+        </TouchableOpacity>
+      )
+    });
+    // 选择非USDT的时候,默认BASE链
+    setValue('network', symboyType(withdrawalInfo.name).isdisable ? selectNetwork[2].name : selectNetwork[selectChain].name)
+    console.log("withdrawalInfo", withdrawalInfo);
+  }, [navigation, withdrawalInfo])
+
+  const selectNetwork = useMemo(() => {
+    return [
+      {
+        name: 'SOL (Solana)',
+        icon: require('@/assets/images/chain-logo/SOL.png'),
+        handlingfee: '0.00004 SOL≈ $30.748175', // 手续费
+        moneytime: '≈1 ' + t('account_asset_minutes'), // 到账时间
+        ChainId: '501',
+      },
+      {
+        name: 'BSC (BNB Chain)',
+        icon: require('@/assets/images/chain-logo/BSC.png'),
+        handlingfee: '0.00004 BSC≈ $30.748175', // 手续费
+        moneytime: '≈3 ' + t('account_asset_minutes'), // 到账时间
+        ChainId: '56',
+      },
+      {
+        name: 'BASE (Base Chain)',
+        icon: require('@/assets/images/chain-logo/Base.png'),
+        handlingfee: '0.00004 SOL≈ $30.748175',
+        moneytime: '≈5 ' + t('account_asset_minutes'),
+        ChainId: '8453',
+      }
+    ]
+  }, [])
+
+  const symboyType = (symbol) => {
+    if (symbol === 'USDT') {
+      return {
+        symbol: 'USDT',
+        isdisable: false
+      }
+    } else {
+      return {
+        symbol: symbol + '.M',
+        isdisable: true
+      }
+    }
+  }
+
+  const handleNetworkFee = useCallback(() => {
+    setVisible(!visible)
+  }, [visible])
+
+  const handleAddressValidation = useCallback((value) => {
+    // 以太坊
+    if (/^0x[a-fA-F0-9]{40}$/.test(value)) return true
+    // Solana
+    try {
+      new PublicKey(value)
+      return true
+    } catch (e) {
+      return t('account_asset_enter_correct_address')
+    }
+  }, [])
+
+  const buttonIsDisabled = useCallback(() => {
+    const address = watch('address')
+    const network = watch('network')
+    const amount = watch('amount')
+    const isAddressValid = handleAddressValidation(address) === true
+    const isNetworkSelected = network !== ''
+    const isAmountValid = parseFloat(amount) > 0
+    return Boolean(!(isAddressValid && isNetworkSelected && isAmountValid))
+  }, [watch, handleAddressValidation])
+
+  const onSubmit = useCallback((data) => {
+    const { address, amount } = data
+    const params = {
+      coin: symboyType(withdrawalInfo.name).symbol,
+      addressTo: address,
+      amount: parseFloat(amount),
+      chainType: Number(selectNetwork[selectChain].ChainId),
+    }
+
+    stockWithdraw(params).then((res) => {
+      console.log('[ 提现申请 ] >', res)
+      if (res.extra.code == 0) {
+        setSuccessPage(true)
+      } else {
+        // showAlert(res.extra.msg, { type: 'error' })
+      }
+    }).catch((error) => {
+      console.error('[ 提币失败 ] >', error)
+    })
+    console.log('提交提现申请', data, params)
+  }, [selectChain])
+
+  const handleSuccessConfirm = useCallback(() => {
+    navigation.navigate('BottomTabs', { screen: 'AccontPage' })
+  }, [navigation])
+
+  const handleScan = useCallback(() => {
+    navigation.navigate('ScreenQrcode', {
+      onScanComplete: (result) => {
+        setValue('address', result)
+      }
+    })
+  }, [navigation])
+
+  if (successPage) {
+    return (
+      <View className="flex-col items-center justify-center flex-1 px-3" style={{ paddingBottom: insets.bottom + 32 }}>
+        {/* <Text className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</Text> */}
+        <View className="flex-col items-center justify-center flex-1 gap-6">
+          <View className="w-[100px] h-[100px] rounded-full bg-[--color-text-green] justify-center items-center mb-6">
+            <SuccessIcon2 size={48} />
+          </View>
+          <Text className="text-[--color-text] font-[600] text-[18px] leading-5">{t('account_asset_withdraw_submitted')}</Text>
+          <Text className="text-[--color-text-weak] font-[400] text-[14px] leading-4 text-center">
+            {t('account_asset_withdraw_confirmation')}
+          </Text>
+        </View>
+        <View className="w-full">
+          <Button
+            type="black"
+            title={t('account_asset_ok')}
+            onPress={handleSuccessConfirm}
+            fontColor="--bg-color"
+            borderRadius={8}
+          />
+        </View>
+      </View>
+    )
+  }
+
+  return (
+    <>
+      <View className="flex-col justify-between flex-1 px-3" style={{ paddingBottom: insets.bottom + 32 }}>
+        <View>
+          <FormField
+            label={t('account_asset_withdraw') + t('account_asset_address')}
+            name="address"
+            control={control}
+            rules={{
+              required: t('account_asset_address_cannot_empty'),
+              validate: handleAddressValidation
+            }}
+            placeholder={t('account_asset_long_press_paste')}
+            errors={errors}
+            onFocus={setAddressInputFocused}
+            onBlur={() => setAddressInputFocused(null)}
+            focusedField={addressInputFocused}
+            rightSlot={
+              <View className="flex-row items-center gap-3">
+                <TouchableOpacity
+                  onPress={() => {
+                    setValue('address', '')
+                  }}>
+                  <CloseIcon />
+                </TouchableOpacity>
+                <TouchableOpacity className="mt-1" onPress={handleScan}>
+                  <ScanIcon size={18} />
+                </TouchableOpacity>
+              </View>
+            }
+          />
+          <FormField
+            label={t('account_asset_withdraw') + t('account_asset_network')}
+            name="network"
+            control={control}
+            rules={{ required: "提现网络不能为空" }}
+            placeholder="请选择提现网络"
+            errors={errors}
+            onFocus={setNetworkInputFocused}
+            onBlur={() => setNetworkInputFocused(null)}
+            focusedField={networkInputFocused}
+            readOnly={true}
+            rightSlot={
+              <TouchableOpacity
+                disabled={symboyType(withdrawalInfo.name).isdisable}
+                hitSlop={20}
+                onPress={() => {
+                  selectNetworkCardRef.current?.open()
+                }}>
+                <View style={{ paddingTop: 15, marginRight: -3 }}>
+                  <DownArrow />
+                </View>
+              </TouchableOpacity>}
+          />
+          <FormField
+            label={t('account_asset_withdraw') + t('commonall_colheader_title_amount')}
+            name="amount"
+            control={control}
+            rules={{
+              required: t('account_asset_enter_withdraw_amount'),
+              validate: value => parseFloat(value) > 0 || t('account_asset_amount_greater_than_zero')
+            }}
+            keyboardType="numeric"
+            placeholder={t('account_asset_enter_withdraw_amount')}
+            errors={errors}
+            onFocus={setAmountInputFocused}
+            onBlur={() => setAmountInputFocused(null)}
+            focusedField={amountInputFocused}
+            rightSlot={
+              <View className="flex-row items-center">
+                <Text className="text-[--color-text] font-[600] text-[14px] pr-3">USDT</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    // console.log("全部");
+                    setValue('amount', withdrawalInfo?.balance)
+                  }}>
+                  <Text className="font-[500] text-[14px]" style={{ color: jsTheme[theme].colorTextGreen }}>{t('commonall_column_tab_all')}</Text>
+                </TouchableOpacity>
+              </View>
+            }
+          />
+          <View className="flex-row justify-between">
+            <Text className="text-[--color-text-subtle] font-[500] text-[12px]">{t('account_asset_equivalent')}: {'$ ' + (withdrawalInfo?.price ?? '0')}</Text>
+            <Text className="text-[--color-text-subtle] font-[500] text-[12px]">{t('account_asset_available')}: {withdrawalInfo?.balance ?? '0'}</Text>
+          </View>
+        </View>
+        <View className="flex-col items-center">
+          <View className="flex-col w-full gap-5">
+            <View className="flex-row items-center justify-between">
+              <TouchableOpacity onPress={handleNetworkFee}>
+                <Text className="text-[--color-text] font-[600] text-[14px] leading-5"> {t('commonall_column_tab_network_fee')}</Text>
+                <View style={[styles.dotted]} />
+              </TouchableOpacity>
+              <Text className="text-[--color-text] font-[500] text-[14px] leading-5">0.5 USDT</Text>
+            </View>
+            <View className="flex-row items-center justify-between">
+              <View>
+                <Text className="text-[--color-text] font-[600] text-[14px] leading-5"> {t('account_asset_expected_arrival')}</Text>
+              </View>
+              <Text className="text-[--color-text] font-[600] text-[18px] leading-5">{Number(watch('amount')) - 0.05 > 0 ? Number(watch('amount')) - 0.05 : 0} USDT</Text>
+            </View>
+          </View>
+          <View className="w-full mt-8">
+            <Button
+              type="black"
+              title={t('account_asset_withdraw')}
+              isDisabled={buttonIsDisabled()}
+              onPress={handleSubmit(onSubmit)}
+              fontColor="--bg-color"
+              borderRadius={8}
+            />
+          </View>
+        </View>
+      </View>
+      <BottomCard ref={selectNetworkCardRef} snapPoints={['70%']}>
+        <View className="gap-6 px-6">
+          <View className="flex-col gap-6 mt-6">
+            <Text className="text-[--color-text] font-[600] text-[18px] leading-5">{t('receive_network')}</Text>
+          </View>
+          <View className="flex-row gap-2 items-center bg-[--color-background-primary100] border border-[--color-border-line] rounded-[8px] px-4 py-3">
+            <Tips size={14} />
+            <Text className="text-[--color-text] font-[400] text-[12px] leading-5">{t('account_asset_withdraw_network_warning')}</Text>
+          </View>
+          {selectNetwork.map((item, index) => (
+            <TouchableOpacity
+              key={`network-chain-${index}`}
+              className={`flex-col gap-2 p-4 border border-[${index == selectChain ? '--color-text' : '--color-border-line'}] rounded-[12px]`} onPress={() => {
+                setSelectChain(index)
+                setValue('network', item.name)
+                selectNetworkCardRef.current?.close()
+              }}
+            >
+              <View className="flex-row items-center gap-2">
+                <Image source={item.icon} className="w-4 h-4"></Image>
+                <Text className="text-[--color-text] font-[500] text-[16px] mb-1">{item.name}</Text>
+              </View>
+              <Text className="text-[--color-text-weak] font-[400] text-[12px]">{t('commonall_column_tab_fees')}：{item.handlingfee}</Text>
+              <Text className="text-[--color-text-weak] font-[400] text-[12px]">{t('account_asset_arrival_time')}：{item.moneytime}</Text>
+            </TouchableOpacity>
+          ))}
+
+        </View>
+      </BottomCard >
+      {/* 网络费用模态框 */}
+      <ModalAlert visible={visible} onClose={handleNetworkFee} containerStyle={{ borderRadius: 20 }}>
+        <View className="px-6" style={{ paddingTop: 32 }}>
+          <View className="flex-col" style={{ gap: 24 }}>
+            <View className="flex-row items-center justify-center">
+              <Text className="text-[--color-text] text-[18px] font-[600] leading-[18px]">{t('account_asset_withdraw_fee_title')}</Text>
+            </View>
+            <View className="flex-row">
+              <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">{t('account_asset_withdraw_fee_content')}</Text>
+            </View>
+            <TouchableOpacity className="flex-row justify-center border-[--color-background-primary100] border-t" onPress={handleNetworkFee}>
+              <Text className=" text-[--color-text] text-[16px] font-[500] leading-[17px]" style={{ padding: 15 }}>{t('account_asset_ok')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ModalAlert>
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  dotted: {
+    marginLeft: 3,
+    height: 0.5,
+    marginTop: 2,
+    borderBottomWidth: 1,
+    borderBottomColor: '#383838',
+    borderStyle: 'dashed',
+  },
+})

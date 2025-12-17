@@ -57,56 +57,50 @@ service.interceptors.request.use(
 //响应拦截器
 service.interceptors.response.use(
     async (response) => {
-        try {
-            // const { httpMetric } = response.config.metadata
-            const { status, data } = response
-            // console.log(`
-            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            //     [响应url] - ${response.config.url} \n
-            //     [response.config.data] - ${response.config.data}\n
-            //     [响应数据] - ${JSON.stringify(response.data.code)}\n
-            //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            //     `)
-            // httpMetric.setHttpResponseCode(response.status)
-            // httpMetric.setResponseContentType(response.headers['content-type'])
-            // await httpMetric.stop()
-            PendingQueen.removePending(response.config)
-            if (status === 200 && data && typeof data === 'object') {
-                let { code, msg, data: responseData } = data
-                responseData = data?.data ?? {}
-                if (code === 0) {
-                    return {
-                        data: responseData,
-                        extra: {
-                            code,
-                            msg,
-                            raw: data,
-                        },
-                    }
-                } else if (code === 401 || code === 4000) {
-                    emitter.emit('logOut')
-                    handleResponseError(data)
-                } else {
-                    return {
-                        data: responseData,
-                        extra: {
-                            code,
-                            msg,
-                            raw: data,
-                        },
-                    }
-                }
+        // const { httpMetric } = response.config.metadata
+        const { status, data } = response
+        console.log(`
+            >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            [响应url] - ${response.config.url} \n
+            [response.config.data] - ${JSON.stringify(response.config)}\n
+            [响应数据] - ${JSON.stringify(response.data.code)}\n
+           <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            `)
+        // httpMetric.setHttpResponseCode(response.status)
+        // httpMetric.setResponseContentType(response.headers['content-type'])
+        // await httpMetric.stop()
+        PendingQueen.removePending(response.config)
+        if (status === 200 && data && typeof data === 'object') {
+            let { code, msg, data: responseData } = data
+            responseData = data?.data ?? {}
+            if (code === 401) {
+                emitter.emit('logOut')
+                handleResponseError(data)
+                return new Promise(() => {})
             }
-        } catch (error) {
-            return Promise.reject(error)
-        } finally {
+            return {
+                data: responseData,
+                extra: {
+                    code,
+                    msg,
+                    raw: data,
+                },
+            }
         }
     },
 
     async (error) => {
         try {
+            // console.error('[ 请求error ] >', error?.response)
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
+                return new Promise(() => {})
+            }
+
+            // 这里捕捉到真正的 HTTP 401
+            if (error?.response?.status === 401) {
+                emitter.emit('logOut')
+                // handleResponseError(data)
                 return new Promise(() => {})
             }
 
@@ -134,13 +128,5 @@ service.interceptors.response.use(
         }
     },
 )
-
-export const Get = (url, params) => {
-    return service.get(url, params)
-}
-
-export const Post = (url, data) => {
-    return service.post(url, data)
-}
 
 export default service

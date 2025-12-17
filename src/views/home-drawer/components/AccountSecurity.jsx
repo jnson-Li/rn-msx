@@ -34,7 +34,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
 
-    const { isKyc, validatorApp, userInfo } = useSelector((state) => state.user)
+    const { theme, validatorApp, userInfo } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
@@ -55,8 +55,12 @@ const AccountSecurity = () => {
     //     }
     // }
     const logOut = async () => {
-        await AsyncStorage.removeItem('token')
         dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
     }
     return (
         <View className="w-full h-full p-4">
@@ -83,17 +87,22 @@ const AccountSecurity = () => {
                 </Text>
 
                 <VStack className="w-full mt-4 rounded-2xl  items-start  border-[--color-border-line] border p-4">
-                    <HStack className="items-center h-10 gap-2">
+                    <HStack className="items-center gap-2">
                         {userInfo?.two_fa_enabled ? (
                             <RightIcon />
                         ) : (
-                            <View style={{ paddingLeft: 2 }}>
-                                <NotIcon />
-                            </View>
+                            <Icon
+                                size={16}
+                                style={{
+                                    color:
+                                        theme == 'dark' ? 'rgba(255, 255, 255, 0.30)' : '#D9D9D9',
+                                }}
+                                icon="&#xe66e;"
+                            />
                         )}
-                        <AlignAndroidText className="text-[--color-text]">
+                        <Text className="text-[--color-text]">
                             {t('security_authenticator_app')}
-                        </AlignAndroidText>
+                        </Text>
                     </HStack>
                     {/* <HStack className="items-center h-10 gap-2 ">
                         {isKyc ? (

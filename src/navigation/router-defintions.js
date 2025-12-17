@@ -1,10 +1,11 @@
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
-import { View, Text } from 'react-native'
 import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
-import ReceivePage from '@/views/accont/receive'
-import SendPage from '@/views/accont/send'
+import SelectAssetScreen from '@/views/accont/selectasset'
+import selectNetworkScreen from '@/views/accont/selectnetwork'
+import rechargeScreen from '@/views/accont/recharge'
+import withdrawalScreen from '@/views/accont/withdrawal'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
@@ -12,17 +13,15 @@ import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
 import AccountSecurity from '@/views/home-drawer/components/AccountSecurity'
 import EmailEdit from '@/views/home-drawer/components/EmailEdit'
 import About from '@/views/home-drawer/components/About'
-import Validator2FA from '@/views/home-drawer/components/Validator2FA'
 import Bind2FA from '@/views/home-drawer/components/Bind2FA'
 import ChangeLanguage from '@/views/home-drawer/components/ChangeLanguage'
+import ScreenQrcode from '@/views/screenqrcode'
 import Guide from '@/views/guide'
-const Other = () => {
-    return (
-        <View>
-            <Text>Other</Text>
-        </View>
-    )
-}
+import Login from '@/views/login'
+import Advertisement from '@/views/advertisement'
+import SplashScreenPage from '@/views/splash-screen'
+import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
+
 function withSafeArea(Component) {
     return function Wrapped(props) {
         return (
@@ -35,6 +34,13 @@ function withSafeArea(Component) {
 
 export const publicRoutes = [
     {
+        routeName: 'SplashScreenPage',
+        component: SplashScreenPage,
+        title: 'SplashScreenPage',
+        headerShown: false,
+        presentation: 'card',
+    },
+    {
         routeName: 'BottomTabs',
         component: BottomTabs,
         title: 'Tabs',
@@ -43,11 +49,25 @@ export const publicRoutes = [
         useLayout: true,
     },
     {
-        routeName: 'Other',
-        component: Other,
-        title: '其他',
-        headerShown: true,
+        routeName: 'Guide',
+        component: Guide,
+        headerShown: false,
         presentation: 'card',
+        title: 'Guide',
+    },
+    {
+        routeName: 'Login',
+        component: Login,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Login',
+    },
+    {
+        routeName: 'Advertisement',
+        component: Advertisement,
+        headerShown: false,
+        presentation: 'card',
+        title: 'Advertisement',
     },
     {
         routeName: 'HomeDrawer',
@@ -62,6 +82,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'commonall_title_tab_language',
+    },
+    {
+        routeName: 'StocksDetails',
+        component: StocksDetails,
+        headerShown: false,
+        presentation: 'card',
+        title: 'StocksDetails',
     },
     {
         routeName: 'Bind2FA',
@@ -91,7 +118,6 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'trade_charts_select_btn_rightmenu_theme',
     },
-
     {
         routeName: 'About',
         component: About,
@@ -121,18 +147,38 @@ export const publicRoutes = [
         presentation: 'card',
     },
     {
-        routeName: 'ReceivePage',
-        component: ReceivePage,
+        routeName: 'SelectAssetScreen',
+        component: SelectAssetScreen,
         headerShown: true,
         presentation: 'card',
-        title: '接收',
+        title: 'account_asset_select_asset',
     },
     {
-        routeName: 'SendPage',
-        component: SendPage,
+        routeName: 'selectNetworkScreen',
+        component: selectNetworkScreen,
         headerShown: true,
         presentation: 'card',
-        title: '发送',
+        title: 'receive_network',
+    },
+    {
+        routeName: 'rechargeScreen',
+        component: rechargeScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: 'commonall_column_tab_receive',
+    },
+    {
+        routeName: 'withdrawalScreen',
+        component: withdrawalScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_withdraw',
+    },
+    {
+        routeName: 'ScreenQrcode',
+        component: ScreenQrcode,
+        headerShown: false,
+        presentation: 'card',
     },
     {
         routeName: 'TestComponents',
@@ -140,15 +186,5 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '组件测试',
-    },
-]
-
-export const GuideRoutes = [
-    {
-        routeName: 'Guide',
-        component: Guide,
-        headerShown: false,
-        presentation: 'card',
-        title: 'Guide',
     },
 ]

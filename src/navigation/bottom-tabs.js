@@ -1,22 +1,40 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
-import MarketPage from '@/views/market'
-// import DealPage from '@/views/deal'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Stonks100Details from '@/views/stonks100-details'
-
-import { useRef, useState, useMemo } from 'react'
-import { Text, Pressable } from 'react-native'
+// import SpotStocks from '@/views/spot-stocks'
+import MarketPage from '@/views/market'
+import { useRef, useEffect, useMemo } from 'react'
+import { Text, Pressable, View } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+// import {
+//     HomeIconActive,
+//     HomeInActiveIcon,
+//     AssetActiveIcon,
+//     AssetInActiveIcon,
+//     ContractIconActive,
+//     ContractIconInActive,
+//     IntegralActiveIcon,
+//     IntegralInActiveIcon,
+//     SpotIconActive,
+//     SpotIconInActive,
+//     BankCardIcon,
+//     UserActiveIcon,
+//     UserInActiveIcon,
+// } from '../assets/icon/tabs-icon'
 
-export default function BottomTabs() {
+export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
     const Tab = createBottomTabNavigator()
+    const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
+
+    console.log('是否有虚拟导航栏:', insets.bottom)
     const getTabs = (t) => [
         {
             routename: 'HomePage',
@@ -26,14 +44,14 @@ export default function BottomTabs() {
             activeIcon: '\ue609',
             inactiveIcon: '\ue669',
         },
-        {
-            routename: 'MarketPage',
-            component: MarketPage,
-            title: t('tab_bar_text_market'),
-            headerShown: false,
-            activeIcon: '\ue60a',
-            inactiveIcon: '\ue60c',
-        },
+        // {
+        //     routename: 'MarketPage',
+        //     component: MarketPage,
+        //     title: t('tab_bar_text_market'),
+        //     headerShown: false,
+        //     activeIcon: '\ue60a',
+        //     inactiveIcon: '\ue60c',
+        // },
         {
             routename: 'Stonks100Details',
             component: Stonks100Details,
@@ -83,11 +101,11 @@ export default function BottomTabs() {
                             </Text>
                         )
                     },
-                    tabBarActiveTintColor: jsTheme[theme].tabBarActiveColor,
-                    tabBarInactiveTintColor: jsTheme[theme].colorTextSubtle,
-                    // tabBarStyle: {
-                    //     backgroundColor: '#25292e',
-                    // },
+                    tabBarStyle: {
+                        height: 66 + insets.bottom,
+                        backgroundColor: jsTheme[theme].bgColor,
+                    },
+
                     tabBarButton: (props) => (
                         <ThrottlePressable
                             {...props}
@@ -115,7 +133,8 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
-                                    fontSize: 12,
+                                    fontSize: 10,
+                                    fontWeight: focused ? '600' : '400',
                                 }}
                             >
                                 {tab.title}

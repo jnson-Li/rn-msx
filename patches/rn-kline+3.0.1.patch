@@ -1,187 +1,25 @@
-diff --git a/node_modules/rn-kline/.DS_Store b/node_modules/rn-kline/.DS_Store
-new file mode 100644
-index 0000000..b04a719
-Binary files /dev/null and b/node_modules/rn-kline/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/.DS_Store b/node_modules/rn-kline/android/.DS_Store
-new file mode 100644
-index 0000000..498ed2a
-Binary files /dev/null and b/node_modules/rn-kline/android/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/results.bin b/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/results.bin
+diff --git a/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/results.bin b/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/results.bin
 new file mode 100644
 index 0000000..0d259dd
 --- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/results.bin
++++ b/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/results.bin
 @@ -0,0 +1 @@
 +o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/transformed/classes/classes_dex/classes.dex
+diff --git a/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/transformed/classes/classes_dex/classes.dex
 new file mode 100644
-index 0000000..e4d4218
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/1173a0289dcc21da4be0463554d5d73e/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin
+index 0000000..80dbe81
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/205c357ff1d2afcd6bc4e1667ee15c8c/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/results.bin b/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/results.bin
 new file mode 100644
 index 0000000..0d259dd
 --- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/results.bin
++++ b/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/results.bin
 @@ -0,0 +1 @@
 +o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex
+diff --git a/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/transformed/classes/classes_dex/classes.dex
 new file mode 100644
-index 0000000..dd86d9c
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/274e941915e4368641e5e3a8fb48925f/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..ed6cb6e
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/333fa900a2de41f84c9b0b6f129aa846/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..b41b2f0
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/3fc64238b34e03fdf3264d949bb6affb/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/results.bin b/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..6f69fd8
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/5a5841ffc34cbe44fbaeefd12f09df6d/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..2409570
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/68abad08cf760bfa3c6633f61f8fd2f8/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/results.bin b/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..444384b
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/8a10436737d619d71f8cc798fe211c20/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..2b007ff
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/9bae0e4738d686a237f1657ae5f29e5f/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..759cd69
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/b48b35e1665caa04efda418b03a9accc/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/results.bin b/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..3217f16
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/b4d4953d45bcbc62a36f51cd2a8d2920/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..1a4a4ff
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/bdf8b300e1289ea69a7293751880f079/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/results.bin b/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..821c26c
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/daebe21b81672638aa5532cde4a96ec3/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/results.bin b/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..b33da18
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/db60cf61829d33430f444dfde3b4854a/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..368b9d6
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/df9c69d37f66045445eb896f5e79fa82/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/results.bin b/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..ff2367e
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/f5d999e9fad735ce0315f95506fee2c0/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/results.bin b/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/transformed/classes/classes_dex/classes.dex b/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..7b3c354
-Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/fe9935e144bfda23cc23d5e082254dbb/transformed/classes/classes_dex/classes.dex differ
+index 0000000..d0f0fc1
+Binary files /dev/null and b/node_modules/rn-kline/android/build/.transforms/b62c9ab48d4a6e4e3479bd5f520ceeab/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/rn-kline/android/build/generated/source/buildConfig/debug/com/kline/BuildConfig.java b/node_modules/rn-kline/android/build/generated/source/buildConfig/debug/com/kline/BuildConfig.java
 new file mode 100644
 index 0000000..70fede3
@@ -1815,7 +1653,7 @@ index 0000000..9e26dfe
 \ No newline at end of file
 diff --git a/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
 new file mode 100644
-index 0000000..d42630b
+index 0000000..4cc9059
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/rn-kline/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
 new file mode 100644
@@ -2136,11 +1974,11 @@ index 0000000..9684b4a
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/compiled_local_resources/debug/compileDebugLibraryResources/out/layout_kline_chart.xml.flat differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 new file mode 100644
-index 0000000..60ee97b
+index 0000000..ae694d6
 --- /dev/null
 +++ b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
 @@ -0,0 +1,2 @@
-+#Sat Oct 11 18:12:26 HKT 2025
++#Thu Nov 06 16:13:35 HKT 2025
 +com.kline.rn-kline-main-6\:/layout/kline_chart.xml=/Users/user/projects/mystks_react_native/node_modules/rn-kline/android/build/intermediates/packaged_res/debug/packageDebugResources/layout/kline_chart.xml
 diff --git a/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml b/node_modules/rn-kline/android/build/intermediates/incremental/debug/packageDebugResources/merged.dir/values/values.xml
 new file mode 100644
@@ -2798,19 +2636,19 @@ index 0000000..7bd8365
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseDepthView.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class
 new file mode 100644
-index 0000000..d60a854
+index 0000000..4a5fd27
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$1.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class
 new file mode 100644
-index 0000000..1121cdb
+index 0000000..75cc124
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$2.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class
 new file mode 100644
-index 0000000..34efece
+index 0000000..127e1bd
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView$3.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class
 new file mode 100644
-index 0000000..cb20b89
+index 0000000..069aba6
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseKChartView.class differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseRenderer.class b/node_modules/rn-kline/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/kline/base/BaseRenderer.class
 new file mode 100644
@@ -3482,7 +3320,7 @@ index 0000000..875872f
 \ No newline at end of file
 diff --git a/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
 new file mode 100644
-index 0000000..085fb22
+index 0000000..7740596
 Binary files /dev/null and b/node_modules/rn-kline/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
 diff --git a/node_modules/rn-kline/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/rn-kline/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
 new file mode 100644
@@ -4001,7 +3839,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
 new file mode 100644
-index 0000000..717fd44
+index 0000000..86fc00d
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
 new file mode 100644
@@ -4009,7 +3847,7 @@ index 0000000..fb221d9
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
 diff --git a/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
 new file mode 100644
-index 0000000..311238e
+index 0000000..58d2940
 Binary files /dev/null and b/node_modules/rn-kline/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
 diff --git a/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/rn-kline/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
@@ -4035,19 +3873,19 @@ index 0000000..74cf5cd
 +		INJECTED from /Users/user/projects/mystks_react_native/node_modules/rn-kline/android/src/main/AndroidManifest.xml
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3
 new file mode 100644
-index 0000000..d60a854
+index 0000000..7b8ed96
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$1.class.uniqueId3 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4
 new file mode 100644
-index 0000000..1121cdb
+index 0000000..e648374
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$2.class.uniqueId4 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId9 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId9
 new file mode 100644
-index 0000000..34efece
+index 0000000..33b0b17
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView$3.class.uniqueId9 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0
 new file mode 100644
-index 0000000..cb20b89
+index 0000000..067bbfa
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseKChartView.class.uniqueId0 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseRenderer.class.uniqueId1 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/BaseRenderer.class.uniqueId1
 new file mode 100644
@@ -4059,7 +3897,7 @@ index 0000000..f442fdd
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/EmaRenderer.class.uniqueId10 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId14 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId14
 new file mode 100644
-index 0000000..5ae28bc
+index 0000000..235be77
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KChartView.class.uniqueId14 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KDJRenderer.class.uniqueId12 b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/KDJRenderer.class.uniqueId12
 new file mode 100644
@@ -4099,7 +3937,7 @@ index 0000000..9dff4b7
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/WRRenderer.class.uniqueId11 differ
 diff --git a/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..e22317c
+index 0000000..7e77a42
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module b/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/META-INF/rn-kline_debug.kotlin_module
 new file mode 100644
@@ -4153,52 +3991,19 @@ diff --git a/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/com/kl
 new file mode 100644
 index 0000000..b6e7e6f
 Binary files /dev/null and b/node_modules/rn-kline/android/build/tmp/kotlin-classes/debug/com/kline/SlidListenerEvent.class differ
-diff --git a/node_modules/rn-kline/android/src/.DS_Store b/node_modules/rn-kline/android/src/.DS_Store
-new file mode 100644
-index 0000000..fc77514
-Binary files /dev/null and b/node_modules/rn-kline/android/src/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/src/main/.DS_Store b/node_modules/rn-kline/android/src/main/.DS_Store
-new file mode 100644
-index 0000000..f2a1889
-Binary files /dev/null and b/node_modules/rn-kline/android/src/main/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/src/main/java/.DS_Store b/node_modules/rn-kline/android/src/main/java/.DS_Store
-new file mode 100644
-index 0000000..921c292
-Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/src/main/java/com/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/.DS_Store
-new file mode 100644
-index 0000000..d9aee6b
-Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store
-new file mode 100644
-index 0000000..ec9bbc4
-Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/kline/.DS_Store differ
-diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store b/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store
-new file mode 100644
-index 0000000..39751b7
-Binary files /dev/null and b/node_modules/rn-kline/android/src/main/java/com/kline/base/.DS_Store differ
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-index 2c8c3cc..86563fb 100644
+index 2c8c3cc..97d98b1 100644
 --- a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
 +++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-@@ -17,6 +17,7 @@ import android.graphics.Rect;
- import android.graphics.RectF;
- import android.graphics.Shader;
- import android.util.AttributeSet;
-+import android.util.Log;
- import android.view.MotionEvent;
- import android.view.ScaleGestureDetector;
- 
-@@ -416,6 +417,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -416,6 +416,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
       */
      protected int mainYMoveUpInterval = 5;
  
 +    protected int isResetChange = 0;
-+
      /**
       * Y轴label与右边缘距离
       */
-@@ -742,6 +745,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -742,6 +743,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
          priceLineBoxPaint.setStyle(Paint.Style.STROKE);
          selectedXLinePaint.setStyle(Paint.Style.STROKE);
          xLabelPaint.setTextAlign(Paint.Align.CENTER);
@@ -4206,7 +4011,7 @@ index 2c8c3cc..86563fb 100644
      }
  
  
-@@ -1286,7 +1290,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -1286,7 +1288,7 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
                      }
                  } else {
                      if (showRightDotPriceLine) {
@@ -4215,53 +4020,38 @@ index 2c8c3cc..86563fb 100644
                          renderDotLine(canvas, 0, tempRight - labelSpace, y, priceLinePaint);
                          renderRightPriceLabel(canvas, y, priceText, textWidth, textLeft);
                      }
-@@ -1380,12 +1384,43 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
-      * @param textWidth   textWidth
-      * @param textLeft    textLeft
-      */
-+//    protected void renderRightPriceLabel(Canvas canvas, float y, String priceString,
-+//                                         float textWidth, float textLeft) {
-+//        float halfTextHeight = textHeight / 2;
-+//        float top = y - halfTextHeight;
-+//        canvas.drawRect(new Rect((int) textLeft, (int) top, (int) (textLeft + textWidth),
-+//                (int) (y + halfTextHeight)), rightPriceBoxPaint);
-+//        canvas.drawText(priceString, textLeft, top + baseLine, priceLineRightTextPaint);
-+//    }
-+
-     protected void renderRightPriceLabel(Canvas canvas, float y, String priceString,
-                                          float textWidth, float textLeft) {
-         float halfTextHeight = textHeight / 2;
+@@ -1386,6 +1388,30 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
          float top = y - halfTextHeight;
--        canvas.drawRect(new Rect((int) textLeft, (int) top, (int) (textLeft + textWidth),
--                (int) (y + halfTextHeight)), rightPriceBoxPaint);
+         canvas.drawRect(new Rect((int) textLeft, (int) top, (int) (textLeft + textWidth),
+                 (int) (y + halfTextHeight)), rightPriceBoxPaint);
 +
 +        float padding = 8f;        // 内边距
 +        float cornerRadius = 12f;   // 圆角半径
 +
-+        // 用 RectF 而不是 Rect（支持浮点）
++                        // 用 RectF 而不是 Rect（支持浮点）
 +        RectF rect = new RectF(
-+                textLeft - padding,
-+                top - padding,
-+                textLeft + textWidth + padding,
-+                y + halfTextHeight + padding
-+        );
++                                textLeft - padding,
++                                top - padding,
++                                textLeft + textWidth + padding,
++                                y + halfTextHeight + padding
++                                );
 +
-+        // 背景矩形（带圆角）
++                        // 背景矩形（带圆角）
 +        rightPriceBoxPaint.setStyle(Paint.Style.FILL);
 +        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, rightPriceBoxPaint);
 +
-+        // 边框
++                        // 边框
 +        Paint borderPaint = new Paint(priceLineRightTextPaint);
 +        borderPaint.setStyle(Paint.Style.STROKE);
-+        borderPaint.setStrokeWidth(2);
-+//        borderPaint.setColor();
++                borderPaint.setStrokeWidth(2);
++        //        borderPaint.setColor();
 +        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, borderPaint);
 +
-+        // 绘制文字（可让文字稍微下移以居中）
++                        // 绘制文字（可让文字稍微下移以居中）
          canvas.drawText(priceString, textLeft, top + baseLine, priceLineRightTextPaint);
      }
  
-@@ -1591,8 +1626,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -1591,8 +1617,8 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
       * @param translateX canvasTranslateX
       */
      public void changeTranslated(float translateX) {
@@ -4272,7 +4062,7 @@ index 2c8c3cc..86563fb 100644
              if (!getForceStopSlid() && null != slidListener
                      && itemsCount > (renderWidth / chartItemWidth)) {
                  setForceStopSlid(true);
-@@ -2201,15 +2236,16 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+@@ -2201,15 +2227,16 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
              } else if (currentCount == tempDataCount) { //更新数据
                  BaseKChartView.this.points = points;
                  lastChange();
@@ -4306,124 +4096,37 @@ index 143d819..5cff5b0 100644
      private boolean isMultipleTouch = false;
  
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
-index 9c0d5b3..6cb9df5 100644
+index 9c0d5b3..7ff5377 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
 +++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
-@@ -15,66 +15,68 @@ NS_ASSUME_NONNULL_BEGIN
- @protocol KLineDelegate <NSObject>
+@@ -68,6 +68,12 @@ NS_ASSUME_NONNULL_BEGIN
  
- @required
--- (void) onSlidLeft;
--- (void) onSlidRight;
-+- (void)onSlidLeft;
-+- (void)onSlidRight;
+ @property(nonatomic,strong) UIColor* decreaseColor;
  
- @end
- 
- @interface KLineChartView : UIView
- 
--@property (nonatomic, weak) id<KLineDelegate> delegate;
-+@property(nonatomic, weak) id<KLineDelegate> delegate;
- 
--@property(nonatomic,strong) NSArray<KLineModel *> *datas;
-+@property(nonatomic, strong) NSArray<KLineModel*>* datas;
- 
--@property(nonatomic,assign) CGFloat scrollX;
-+@property(nonatomic, assign) CGFloat scrollX;
- 
--@property(nonatomic,assign) CGFloat startX;
-+@property(nonatomic, assign) CGFloat startX;
- 
--@property(nonatomic,assign) BOOL isLine;
-+@property(nonatomic, assign) BOOL isLine;
- 
--@property(nonatomic,assign) CGFloat scaleX;
-+@property(nonatomic, assign) CGFloat scaleX;
- 
--@property(nonatomic,assign) BOOL isLongPress;
-+@property(nonatomic, assign) BOOL isLongPress;
- 
--@property(nonatomic,assign) CGFloat longPressX;
-+@property(nonatomic, assign) CGFloat longPressX;
- 
--@property(nonatomic,assign) MainState mainState;
-+@property(nonatomic, assign) MainState mainState;
- 
--@property(nonatomic,assign) VolState volState;
-+@property(nonatomic, assign) VolState volState;
- 
--@property(nonatomic,assign) SecondaryState secondaryState;
-+@property(nonatomic, assign) SecondaryState secondaryState;
- 
--@property(nonatomic,assign) KLineDirection direction;
-+@property(nonatomic, assign) KLineDirection direction;
- 
--@property(nonatomic,assign) NSInteger gridColumns;
-+@property(nonatomic, assign) NSInteger gridColumns;
- 
--@property(nonatomic,assign) NSInteger gridRows;
-+@property(nonatomic, assign) NSInteger gridRows;
- 
--@property(nonatomic,strong) UIColor* backgroundFillTopColor;
-+@property(nonatomic, strong) UIColor* backgroundFillTopColor;
- 
--@property(nonatomic,strong) UIColor* backgroundFillBottomColor;
-+@property(nonatomic, strong) UIColor* backgroundFillBottomColor;
- 
--@property(nonatomic,strong) UIColor* timeLineColor;
-+@property(nonatomic, strong) UIColor* timeLineColor;
- 
--@property(nonatomic,strong) UIColor* timeLineFillTopColor;
-+@property(nonatomic, strong) UIColor* timeLineFillTopColor;
- 
--@property(nonatomic,strong) UIColor* timeLineFillBottomColor;
-+@property(nonatomic, strong) UIColor* timeLineFillBottomColor;
- 
--@property(nonatomic,strong) UIColor* timeLineEndPointColor;
-+@property(nonatomic, strong) UIColor* timeLineEndPointColor;
- 
--@property(nonatomic,assign) CGFloat timeLineEndRadius;
-+@property(nonatomic, assign) CGFloat timeLineEndRadius;
- 
--@property(nonatomic,strong) UIColor* increaseColor;
-+@property(nonatomic, strong) UIColor* increaseColor;
- 
--@property(nonatomic,strong) UIColor* decreaseColor;
-+@property(nonatomic, strong) UIColor* decreaseColor;
++
 +@property(nonatomic, strong) UIColor* priceLabelRightTextColor;
 +@property(nonatomic, strong) UIColor* priceLabelRightBackgroundColor;
 +@property(nonatomic, strong) UIColor* gridLineColor;
-+@property(nonatomic, strong) NSString* valueFormatter;
++
++
+ @property(nonatomic,strong) NSString* valueFormatter;
  
--@property(nonatomic,strong) NSString* valueFormatter;
-+@property(nonatomic, strong) NSString* volFormatter;
- 
--@property(nonatomic,strong) NSString* volFormatter;
-+@property(nonatomic, strong) NSString* dateTimeFormatter;
- 
--@property(nonatomic,strong) NSString* dateTimeFormatter;
--
--@property(nonatomic,strong) NSString* mainValueFormatter;
-+@property(nonatomic, strong) NSString* mainValueFormatter;
- 
- @end
- 
+ @property(nonatomic,strong) NSString* volFormatter;
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index f78e0d2..a81c142 100644
+index f78e0d2..7ff4a1a 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-@@ -29,6 +29,10 @@ @interface KLineChartView()
+@@ -28,6 +28,9 @@ @interface KLineChartView()
+ 
  @property(nonatomic,assign) BOOL isScale;
  @property(nonatomic,assign) CGFloat lastscaleX;
- 
 +@property(nonatomic, assign) CGFloat pinchAnchorXInView;   // 两指中心（视图坐标）
 +@property(nonatomic, assign) CGFloat pinchAnchorContentX;
 +@property (nonatomic, assign) CGFloat rightBlankFactor;
-+
+ 
  @end
  
- 
-@@ -145,6 +149,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
+@@ -145,6 +148,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
    self.painterView.decreaseColor = decreaseColor;
  }
  
@@ -4445,7 +4148,7 @@ index f78e0d2..a81c142 100644
  -(void)setValueFormatter:(NSString *)valueFormatter{
    _valueFormatter = valueFormatter;
    self.painterView.valueFormatter = valueFormatter;
-@@ -173,6 +192,7 @@ - (instancetype)initWithFrame:(CGRect)frame
+@@ -173,6 +191,7 @@ - (instancetype)initWithFrame:(CGRect)frame
          _mainState = MainStateMA;
          _secondaryState = SecondaryStateWR;
          _scrollX = -self.frame.size.width / 5 + ChartStyle_candleWidth / 2;
@@ -4453,36 +4156,27 @@ index f78e0d2..a81c142 100644
          [self initIndicatirs];
          _painterView = [[KLinePainterView alloc] initWithFrame:self.bounds datas:_datas scrollX:_scrollX isLine:_isLine scaleX:_scaleX isLongPress:_isLongPress mainState:_mainState secondaryState:_secondaryState];
          [self addSubview:_painterView];
-@@ -207,8 +227,11 @@ -(void)initIndicatirs {
+@@ -207,7 +226,8 @@ -(void)initIndicatirs {
  //        _maxScroll =  -(self.frame.size.width - dataLength);
  //    }
      CGFloat dataScroll = self.frame.size.width - dataLength;
 -    CGFloat normalminScroll = -self.frame.size.width/5.0 + (ChartStyle_candleWidth * _scaleX) / (CGFloat)2.0;
-+
 +    CGFloat normalminScroll = -self.frame.size.width / self.rightBlankFactor
-+                            + (ChartStyle_candleWidth * _scaleX) / 2.0;
++                                + (ChartStyle_candleWidth * _scaleX) / 2.0;
      self.minScroll = MIN(normalminScroll,-dataScroll);
-+    
      self.scrollX = [self clamp:_scrollX min:_minScroll max:_maxScroll];
      self.lastScrollX = self.scrollX;
-     
-@@ -223,6 +246,8 @@ -(void)dragKlineEvent:(UIPanGestureRecognizer *)gesture{
+@@ -223,6 +243,8 @@ -(void)dragKlineEvent:(UIPanGestureRecognizer *)gesture{
          case UIGestureRecognizerStateBegan:
          {
              CGPoint point = [gesture locationInView:self.painterView];
 +            self.rightBlankFactor = 2.0;
-+            [self initIndicatirs];        // 立即用新因子重算 min/max，确保 clamp 使用新边界
++            [self initIndicatirs];
              _dragbeginX = point.x;
              _isDrag = true;
          } break;
-@@ -269,20 +294,62 @@ -(void)longPressKlineEvent:(UILongPressGestureRecognizer *)gesture {
-             break;
-     }
+@@ -271,24 +293,61 @@ -(void)longPressKlineEvent:(UILongPressGestureRecognizer *)gesture {
  }
-+
-+
-+
-+// secalXEvent:
  -(void)secalXEvent:(UIPinchGestureRecognizer *)gesture {
      switch (gesture.state) {
 -        case UIGestureRecognizerStateBegan:
@@ -4498,10 +4192,12 @@ index f78e0d2..a81c142 100644
              break;
 -        case UIGestureRecognizerStateChanged:
 -        {
++            
 +        }
 +        case UIGestureRecognizerStateChanged: {
              _isScale = true;
 -            self.scaleX = [self clamp:self.lastscaleX * gesture.scale min:0.5 max:2];
++            
 +            const CGFloat k = 0.5;
 +            const CGFloat deadzone = 0.02;
 +            CGFloat delta = gesture.scale - 1.0;
@@ -4511,24 +4207,24 @@ index f78e0d2..a81c142 100644
 +            }
 +            CGFloat damped = 1.0 + delta * k;
 +            CGFloat newScaleX = [self clamp:(self.scaleX * damped) min:0.2 max:2.0];
-+
++            
 +            // 2) 先根据“旧scale”记录锚点对应的索引（小数索引更平滑）
 +            CGFloat unitW_old = ChartStyle_candleWidth * self.scaleX + ChartStyle_canldeMargin;
 +            // 防御：避免除零
 +            if (unitW_old < 0.0001) unitW_old = 0.0001;
 +            CGFloat idxF = (self.scrollX + self.pinchAnchorXInView) / unitW_old;
-+
++            
 +            // 3) 用 setter 设置 scaleX（很重要！）
 +            //    这样 painterView.scaleX 会同步，initIndicatirs 会重算 min/max
 +            self.scaleX = newScaleX;
-+
++            
 +            // 4) 用“新单位宽”反解出为了让锚点不动所需要的 scrollX
 +            CGFloat unitW_new = ChartStyle_candleWidth * self.scaleX + ChartStyle_canldeMargin;
 +            CGFloat newScrollX = idxF * unitW_new - self.pinchAnchorXInView;
-+
++            
 +            // 5) clamp 到“当前（新边界）”范围，再落到属性（会同步到 painterView）
 +            self.scrollX = [self clamp:newScrollX min:self.minScroll max:self.maxScroll];
-+
++            
 +            // 6) 重置手势scale，保持增量模式
 +            gesture.scale = 1.0;
 +            break;
@@ -4539,120 +4235,35 @@ index f78e0d2..a81c142 100644
 +        case UIGestureRecognizerStateFailed: {
              _isScale = false;
 -            self.lastscaleX = _scaleX;
+-        }
+-        default:
 +            self.lastscaleX = self.scaleX;
-+            break;
-         }
-         default:
              break;
-@@ -294,7 +361,7 @@ -(void)refreshEvent:(CADisplayLink *)displaylink {
++        }
+     }
+ }
+-
+ -(void)refreshEvent:(CADisplayLink *)displaylink {
+     CGFloat space = 100;
      if(self.speedX < 0) {
-         self.speedX = MIN(self.speedX + space,0);
-         self.scrollX = [self clamp:self.scrollX - 5 min:_minScroll max:_maxScroll];
--        self.lastscaleX = self.scrollX;
-+        self.lastScrollX = self.scrollX;
-     } else if (self.speedX > 0) {
-         self.speedX = MAX(self.speedX - space,0);
-         self.scrollX = [self clamp:self.scrollX + 5 min:_minScroll max:_maxScroll];
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
-index eac0e9f..a28b3d0 100644
+index eac0e9f..cac454d 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
-@@ -14,62 +14,64 @@ NS_ASSUME_NONNULL_BEGIN
+@@ -58,6 +58,11 @@ NS_ASSUME_NONNULL_BEGIN
  
- @interface KLinePainterView : UIView
+ @property(nonatomic,strong) UIColor* decreaseColor;
  
--@property(nonatomic,strong) NSArray<KLineModel *> *datas;
-+@property(nonatomic, strong) NSArray<KLineModel*>* datas;
- 
--@property(nonatomic,assign) CGFloat scrollX;
-+@property(nonatomic, assign) CGFloat scrollX;
- 
--@property(nonatomic,assign) CGFloat startX;
-+@property(nonatomic, assign) CGFloat startX;
- 
--@property(nonatomic,assign) BOOL isLine;
-+@property(nonatomic, assign) BOOL isLine;
- 
--@property(nonatomic,assign) CGFloat scaleX;
-+@property(nonatomic, assign) CGFloat scaleX;
- 
--@property(nonatomic,assign) BOOL isLongPress;
-+@property(nonatomic, assign) BOOL isLongPress;
- 
--@property(nonatomic,assign) CGFloat longPressX;
-+@property(nonatomic, assign) CGFloat longPressX;
- 
--@property(nonatomic,assign) MainState mainState;
-+@property(nonatomic, assign) MainState mainState;
- 
--@property(nonatomic,assign) VolState volState;
-+@property(nonatomic, assign) VolState volState;
- 
--@property(nonatomic,assign) SecondaryState secondaryState;
-+@property(nonatomic, assign) SecondaryState secondaryState;
- 
--@property(nonatomic,assign) KLineDirection direction;
-+@property(nonatomic, assign) KLineDirection direction;
- 
--@property(nonatomic,assign) NSInteger gridColumns;
-+@property(nonatomic, assign) NSInteger gridColumns;
- 
--@property(nonatomic,assign) NSInteger gridRows;
-+@property(nonatomic, assign) NSInteger gridRows;
- 
--@property(nonatomic,strong) UIColor* backgroundFillTopColor;
-+@property(nonatomic, strong) UIColor* backgroundFillTopColor;
- 
--@property(nonatomic,strong) UIColor* backgroundFillBottomColor;
-+@property(nonatomic, strong) UIColor* backgroundFillBottomColor;
- 
--@property(nonatomic,strong) UIColor* timeLineColor;
-+@property(nonatomic, strong) UIColor* timeLineColor;
- 
--@property(nonatomic,strong) UIColor* timeLineFillTopColor;
-+@property(nonatomic, strong) UIColor* timeLineFillTopColor;
- 
--@property(nonatomic,strong) UIColor* timeLineFillBottomColor;
-+@property(nonatomic, strong) UIColor* timeLineFillBottomColor;
- 
--@property(nonatomic,strong) UIColor* timeLineEndPointColor;
-+@property(nonatomic, strong) UIColor* timeLineEndPointColor;
- 
--@property(nonatomic,assign) CGFloat timeLineEndRadius;
-+@property(nonatomic, assign) CGFloat timeLineEndRadius;
- 
--@property(nonatomic,strong) UIColor* increaseColor;
-+@property(nonatomic, strong) UIColor* increaseColor;
- 
--@property(nonatomic,strong) UIColor* decreaseColor;
-+@property(nonatomic, strong) UIColor* decreaseColor;
 +@property(nonatomic, strong) UIColor* priceLabelRightTextColor;
 +@property(nonatomic, strong) UIColor* priceLabelRightBackgroundColor;
 +@property(nonatomic, strong) UIColor* gridLineColor;
-+@property(nonatomic, strong) NSString* valueFormatter;
++
++
+ @property(nonatomic,strong) NSString* valueFormatter;
  
--@property(nonatomic,strong) NSString* valueFormatter;
-+@property(nonatomic, strong) NSString* volFormatter;
- 
--@property(nonatomic,strong) NSString* volFormatter;
-+@property(nonatomic, strong) NSString* dateTimeFormatter;
- 
--@property(nonatomic,strong) NSString* dateTimeFormatter;
-+@property(nonatomic, strong) NSString* mainValueFormatter;
- 
--@property(nonatomic,strong) NSString* mainValueFormatter;
--
--@property(nonatomic,copy) void(^showInfoBlock)(KLineModel *model, BOOL isLeft);
-+@property(nonatomic, copy) void (^showInfoBlock)(KLineModel* model, BOOL isLeft);
- 
- - (instancetype)initWithFrame:(CGRect)frame
--                        datas:(NSArray<KLineModel *> *)datas
-+                        datas:(NSArray<KLineModel*>*)datas
-                       scrollX:(CGFloat)scrollX
-                        isLine:(BOOL)isLine
-                        scaleX:(CGFloat)scaleX
+ @property(nonatomic,strong) NSString* volFormatter;
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-index cc652e7..6d11138 100644
+index cc652e7..4c0b42a 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 @@ -137,6 +137,21 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
@@ -4703,96 +4314,96 @@ index cc652e7..6d11138 100644
     }
       CGContextSetLineWidth(context, 1);
      CGContextAddRect(context, self.bounds);
-@@ -434,11 +452,11 @@ -(void)drawMaxAndMin:(CGContextRef)context {
+@@ -434,11 +452,13 @@ -(void)drawMaxAndMin:(CGContextRef)context {
      if(x1 < self.frame.size.width / 2) {
        NSString *text = [NSString stringWithFormat:[str stringByAppendingString: _mainValueFormatter],_mMainHighMaxValue];
          CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
 -        [self.mainRenderer drawText:text atPoint:CGPointMake(x1, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
 +        [self.mainRenderer drawText:text atPoint:CGPointMake(x1, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++
      } else {
          NSString *text = [NSString stringWithFormat:[_mainValueFormatter stringByAppendingString: str],_mMainHighMaxValue];
         CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
 -       [self.mainRenderer drawText:text atPoint:CGPointMake(x1 - rect.size.width, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
-+       [self.mainRenderer drawText:text atPoint:CGPointMake(x1 - rect.size.width, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++        [self.mainRenderer drawText:text atPoint:CGPointMake(x1 - rect.size.width, y1 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++
      }
      
      CGFloat y2 = [self.mainRenderer getY:_mMainLowMinValue];
-@@ -446,11 +464,11 @@ -(void)drawMaxAndMin:(CGContextRef)context {
+@@ -446,11 +466,13 @@ -(void)drawMaxAndMin:(CGContextRef)context {
      if(x2 < self.frame.size.width / 2) {
          NSString *text = [NSString stringWithFormat:[str stringByAppendingString: _mainValueFormatter],_mMainLowMinValue];
          CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
 -        [self.mainRenderer drawText:text atPoint:CGPointMake(x2, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
 +        [self.mainRenderer drawText:text atPoint:CGPointMake(x2, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++
      } else {
          NSString *text = [NSString stringWithFormat:[_mainValueFormatter stringByAppendingString: str],_mMainLowMinValue];
         CGRect rect = [text getRectWithFontSize:ChartStyle_defaultTextSize];
 -       [self.mainRenderer drawText:text atPoint:CGPointMake(x2 - rect.size.width, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:[UIColor whiteColor]];
-+       [self.mainRenderer drawText:text atPoint:CGPointMake(x2 - rect.size.width, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++        [self.mainRenderer drawText:text atPoint:CGPointMake(x2 - rect.size.width, y2 - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor:_priceLabelRightTextColor];
++
      }
  }
  -(void)drawLongPressCrossLine:(CGContextRef)context {
-@@ -549,24 +567,66 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -549,24 +571,64 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          y = [self.mainRenderer getY:self.mMainMinValue];
      }
      if((-_scrollX - rect.size.width) > 0) {
 +        CGContextSaveGState(context);
-+
-+        // 1) 绘制虚线
          CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
          CGContextSetLineWidth(context, 0.5);
--        CGFloat locations[] = {5,5};
-+        CGFloat locations[] = {5, 5};
+         CGFloat locations[] = {5,5};
          CGContextSetLineDash(context, 0, locations, 2);
--        CGContextMoveToPoint(context,self.frame.size.width + _scrollX, y);
-+        CGContextMoveToPoint(context, self.frame.size.width + _scrollX, y);
+         CGContextMoveToPoint(context,self.frame.size.width + _scrollX, y);
          CGContextAddLineToPoint(context, self.frame.size.width, y);
 -        CGContextDrawPath(context, kCGPathStroke);
 -        CGContextAddRect(context, CGRectMake(self.frame.size.width - rect.size.width, y - rect.size.height / 2, rect.size.width, rect.size.height));
 -        CGContextSetFillColorWithColor(context, ChartColors_bgColor.CGColor);
 -        CGContextDrawPath(context, kCGPathFill);
 -        [self.mainRenderer drawText:text atPoint:CGPointMake(self.frame.size.width - rect.size.width, y - rect.size.height / 2) fontSize:fontSize textColor:ChartColors_reightTextColor];
-+        CGContextStrokePath(context);
-+
-+        // 清除 dash（确保后续为实线）
-+        CGContextSetLineDash(context, 0, NULL, 0);
-+
-+        // 2) 背景 + 边框参数
-+        CGFloat cornerRadius = 4.0;
-+        CGFloat paddingX = 6.0;      // 水平内边距
-+        CGFloat paddingY = 3.0;      // 垂直内边距
-+        CGFloat strokeWidth = 0.5;   // 边框宽度
-+
-+        CGFloat bgWidth = rect.size.width + 2 * paddingX;
-+        CGFloat bgHeight = rect.size.height + 2 * paddingY;
-+        CGRect backgroundRect = CGRectMake(self.frame.size.width - bgWidth,
-+                                           y - bgHeight / 2.0,
-+                                           bgWidth,
-+                                           bgHeight);
-+
-+        // 3) 填充圆角背景
-+        UIBezierPath *fillPath = [UIBezierPath bezierPathWithRoundedRect:backgroundRect
-+                                                             cornerRadius:cornerRadius];
-+        CGContextAddPath(context, fillPath.CGPath);
-+        CGContextSetFillColorWithColor(context, _priceLabelRightBackgroundColor.CGColor);
-+        CGContextFillPath(context);
-+
-+        // 4) 绘制实线边框（在背景内部）
-+        CGRect strokeRect = CGRectInset(backgroundRect, strokeWidth / 2.0, strokeWidth / 2.0);
-+        CGFloat innerCornerRadius = MAX(0.0, cornerRadius - strokeWidth / 2.0);
-+        UIBezierPath *strokePath = [UIBezierPath bezierPathWithRoundedRect:strokeRect
-+                                                               cornerRadius:innerCornerRadius];
-+        CGContextAddPath(context, strokePath.CGPath);
-+        CGContextSetStrokeColorWithColor(context, _priceLabelRightTextColor.CGColor); // 边框色
-+        CGContextSetLineWidth(context, strokeWidth);
-+        CGContextStrokePath(context);
-+
-+        CGContextRestoreGState(context);
-+
-+        // 5) 绘制文字，保证在背景内并带 padding
-+        CGFloat textX = CGRectGetMinX(backgroundRect) + paddingX;
-+        // 将文字顶点垂直居中放在背景中（你原来用 y - rect.size.height/2 作为 top）
-+        CGFloat textY = CGRectGetMinY(backgroundRect) + (bgHeight - rect.size.height) / 2.0;
-+        [self.mainRenderer drawText:text atPoint:CGPointMake(textX, textY) fontSize:fontSize textColor:_priceLabelRightTextColor];
++                CGContextStrokePath(context);
++        
++                // 清除 dash（确保后续为实线）
++                CGContextSetLineDash(context, 0, NULL, 0);
++        
++                // 2) 背景 + 边框参数
++               CGFloat cornerRadius = 4.0;
++               CGFloat paddingX = 6.0;      // 水平内边距
++                CGFloat paddingY = 3.0;      // 垂直内边距
++               CGFloat strokeWidth = 0.5;   // 边框宽度
++        
++                CGFloat bgWidth = rect.size.width + 2 * paddingX;
++                CGFloat bgHeight = rect.size.height + 2 * paddingY;
++                CGRect backgroundRect = CGRectMake(self.frame.size.width - bgWidth,
++                                                  y - bgHeight / 2.0,
++                                                  bgWidth,
++                                                bgHeight);
++        
++                // 3) 填充圆角背景
++                UIBezierPath *fillPath = [UIBezierPath bezierPathWithRoundedRect:backgroundRect
++                                                                     cornerRadius:cornerRadius];
++                CGContextAddPath(context, fillPath.CGPath);
++                CGContextSetFillColorWithColor(context, _priceLabelRightBackgroundColor.CGColor);
++            CGContextFillPath(context);
++        
++                // 4) 绘制实线边框（在背景内部）
++                CGRect strokeRect = CGRectInset(backgroundRect, strokeWidth / 2.0, strokeWidth / 2.0);
++                CGFloat innerCornerRadius = MAX(0.0, cornerRadius - strokeWidth / 2.0);
++               UIBezierPath *strokePath = [UIBezierPath bezierPathWithRoundedRect:strokeRect
++                                                                       cornerRadius:innerCornerRadius];
++                CGContextAddPath(context, strokePath.CGPath);
++                CGContextSetStrokeColorWithColor(context, _priceLabelRightTextColor.CGColor); // 边框色
++                CGContextSetLineWidth(context, strokeWidth);
++               CGContextStrokePath(context);
++        
++                CGContextRestoreGState(context);
++        
++                // 5) 绘制文字，保证在背景内并带 padding
++                CGFloat textX = CGRectGetMinX(backgroundRect) + paddingX;
++                // 将文字顶点垂直居中放在背景中（你原来用 y - rect.size.height/2 作为 top）
++                CGFloat textY = CGRectGetMinY(backgroundRect) + (bgHeight - rect.size.height) / 2.0;
++                [self.mainRenderer drawText:text atPoint:CGPointMake(textX, textY) fontSize:fontSize textColor:_priceLabelRightTextColor];
 +
          if(_isLine) {
              CGContextSetFillColorWithColor(context, [UIColor whiteColor].CGColor);
@@ -4802,11 +4413,11 @@ index cc652e7..6d11138 100644
      } else {
 -      CGContextSetStrokeColorWithColor(context, ChartColors_realTimeLongLineColor.CGColor);
 +        //实时k线虚线颜色
-+      CGContextSetStrokeColorWithColor(context, _priceLabelRightTextColor.CGColor);
++        CGContextSetStrokeColorWithColor(context, _priceLabelRightTextColor.CGColor);
         CGContextSetLineWidth(context, 0.5);
         CGFloat locations[] = {5,5};
         CGContextSetLineDash(context, 0, locations, 2);
-@@ -579,7 +639,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -579,7 +641,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          CGContextSetLineWidth(context, 0.5);
          CGFloat locations1[] = {};
          CGContextSetLineDash(context, 0, locations1, 0);
@@ -4816,7 +4427,7 @@ index cc652e7..6d11138 100644
          CGContextMoveToPoint(context,self.frame.size.width * 0.8, y - r);
          
          CGFloat curX = self.frame.size.width * 0.8;
-@@ -593,21 +654,23 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -593,21 +656,23 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          CGFloat maxY = CGRectGetMaxY(arcRect);
          
          CGContextMoveToPoint(context,minX, midY);
@@ -4841,33 +4452,25 @@ index cc652e7..6d11138 100644
          CGContextClosePath(context);
          CGContextDrawPath(context, kCGPathFill);
 -        [self.mainRenderer drawText:text atPoint:CGPointMake(curX - rect.size.width / 2 - 4, y - rect.size.height / 2) fontSize:fontSize textColor:ChartColors_reightTextColor];
-+        //实时k线文字颜色
 +        [self.mainRenderer drawText:text atPoint:CGPointMake(curX - rect.size.width / 2 - 4, y - rect.size.height / 2) fontSize:fontSize textColor: _priceLabelRightTextColor];
++
      }
      
      
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
-index ab6a3aa..e75a86e 100644
+index ab6a3aa..990ac94 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.h
 @@ -28,6 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
  
  -(void)drawGrid:(CGContextRef)context
         gridRows:(NSUInteger)gridRows
-+ gridLineColor:(UIColor *)gridLineColor
++  gridLineColor:(UIColor *)gridLineColor
       gridColums:(NSUInteger)gridColums;
  
  -(void)drawRightText:(CGContextRef)context
-@@ -36,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
-       valueFormatter:(NSString *)valueFormatter
-         volFormatter:(NSString *)volFormatter;
- 
-+
- -(void)drawTopText:(CGContextRef)context
-           curPoint:(KLineModel *)curPoint
- mainValueFormatter:(NSString *)mainValueFormatter
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
-index f32b6ba..e886803 100644
+index f32b6ba..d683865 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
 @@ -32,6 +32,7 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue
@@ -4878,16 +4481,8 @@ index f32b6ba..e886803 100644
       gridColums:(NSUInteger)gridColums {
      
  }
-@@ -43,6 +44,7 @@ -(void)drawRightText:(CGContextRef)context
-     
- }
- 
-+
- -(void)drawTopText:(CGContextRef)context
-           curPoint:(KLineModel *)curPoint {
-     
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
-index 29f52c3..53f89c7 100644
+index 29f52c3..16786e3 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
 @@ -42,8 +42,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue minValue:(CGFloat)minValue ch
@@ -4901,7 +4496,7 @@ index 29f52c3..53f89c7 100644
      CGContextSetLineWidth(context, 0.5);
      CGFloat columsSpace = self.chartRect.size.width / (CGFloat)(gridColums);
      for (int index = 0;  index < gridColums; index++) {
-@@ -210,26 +210,54 @@ - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
+@@ -210,24 +210,33 @@ - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
      [topAttributeText drawAtPoint:CGPointMake(5, 6)];
  }
  
@@ -4923,27 +4518,6 @@ index 29f52c3..53f89c7 100644
 -        }
 -        [self drawText:valueStr atPoint:CGPointMake(self.chartRect.size.width - rect.size.width, y) fontSize:ChartStyle_reightTextSize textColor:ChartColors_reightTextColor];
 -    }
--}
-+//- (void)drawRightText:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums
-+//       valueFormatter:(NSString *)valueFormatter
-+//         volFormatter:(NSString *)volFormatter{
-+//    CGFloat rowSpace = self.chartRect.size.height / (CGFloat)gridRows;
-+//    for (int i = 0; i <= gridRows; i++) {
-+//        CGFloat position = 0;
-+//        position = (CGFloat)(gridRows - i) * rowSpace;
-+//        CGFloat value = position / self.scaleY + self.minValue;
-+//        NSString *valueStr = [NSString stringWithFormat:valueFormatter,value];
-+//        CGRect rect = [valueStr getRectWithFontSize:ChartStyle_reightTextSize];
-+//        CGFloat y = 0;
-+//        if(i == 0) {
-+//            y = [self getY:value];
-+//        } else {
-+//            y = [self getY:value] - rect.size.height;
-+//        }
-+//        [self drawText:valueStr atPoint:CGPointMake(self.chartRect.size.width - rect.size.width, y) fontSize:ChartStyle_reightTextSize textColor:ChartColors_reightTextColor];
-+//    }
-+//}
-+
 +-(void)drawRightText:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums
 +valueFormatter:(NSString *)valueFormatter
 +volFormatter:(NSString *)volFormatter{
@@ -4957,9 +4531,9 @@ index 29f52c3..53f89c7 100644
 +NSString *valueStr = [NSString stringWithFormat:valueFormatter, value];
 +CGRect rect = [valueStr getRectWithFontSize:ChartStyle_reightTextSize];
 +    // 纵向：以刻度对应的 y 为中心，垂直居中显示文本
-+    CGFloat centerY = [self getY:value];
++   CGFloat centerY = [self getY:value];
 +    CGFloat textY = centerY - rect.size.height / 2.0;
- 
++ 
 +    // 防止超出 chartRect 上下边界
 +    CGFloat minY = CGRectGetMinY(self.chartRect);
 +    CGFloat maxY = CGRectGetMaxY(self.chartRect) - rect.size.height;
@@ -4971,15 +4545,14 @@ index 29f52c3..53f89c7 100644
 +
 +    [self drawText:valueStr atPoint:CGPointMake(textX, textY) fontSize:ChartStyle_reightTextSize textColor:ChartColors_reightTextColor];
 +}
-+}
+ }
  
- - (CGFloat)getY:(CGFloat)value {
-     return self.scaleY * (self.maxValue - value) + CGRectGetMinY(self.chartRect);
+ 
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
-index 8368368..1f77a0f 100644
+index 8368368..3d816df 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
-@@ -14,10 +14,14 @@ @interface SecondaryChartRenderer()
+@@ -14,6 +14,7 @@ @interface SecondaryChartRenderer()
  
  @property(nonatomic,assign) SecondaryState state;
  @property(nonatomic,assign) CGFloat mMACDWidth;
@@ -4987,14 +4560,7 @@ index 8368368..1f77a0f 100644
  @end
  
  @implementation SecondaryChartRenderer
- 
-+
-+
-+
- - (instancetype)initWithMaxValue:(CGFloat)maxValue
-                         minValue:(CGFloat)minValue
-                        chartRect:(CGRect)chartRect
-@@ -32,8 +36,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue
+@@ -32,8 +33,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue
      return self;
  }
  
@@ -5005,7 +4571,7 @@ index 8368368..1f77a0f 100644
      CGContextSetLineWidth(context, 0.5);
      CGFloat columsSpace = self.chartRect.size.width / (CGFloat)(gridColums);
      for (int index = 0;  index < gridColums; index++) {
-@@ -116,11 +120,16 @@ - (void)drawMACD:(CGContextRef)context
+@@ -116,11 +117,16 @@ - (void)drawMACD:(CGContextRef)context
  }
  - (void)drawRightText:(CGContextRef)context gridRows:(NSUInteger)gridRows gridColums:(NSUInteger)gridColums
         valueFormatter:(NSString *)valueFormatter
@@ -5028,7 +4594,7 @@ index 8368368..1f77a0f 100644
  - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
   mainValueFormatter:(NSString *)mainValueFormatter
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
-index 9deace5..9df2361 100644
+index 9deace5..93919af 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
 @@ -12,7 +12,7 @@
@@ -5048,7 +4614,6 @@ index 9deace5..9df2361 100644
 -    NSString *text = [self volFormat:self.maxValue volFormatter:volFormatter];
 -    CGRect rect = [text getRectWithFontSize:ChartStyle_reightTextSize];
 -    [self drawText:text atPoint:CGPointMake(self.chartRect.size.width - rect.size.width, CGRectGetMinY(self.chartRect)) fontSize:ChartStyle_reightTextSize textColor:ChartColors_reightTextColor];
--}
 +       volFormatter:(NSString *)volFormatter{
 +       NSString *text = [self volFormat:self.maxValue volFormatter:volFormatter];
 +       CGRect rect = [text getRectWithFontSize:ChartStyle_reightTextSize];
@@ -5058,14 +4623,14 @@ index 9deace5..9df2361 100644
 +       CGFloat textY = CGRectGetMinY(self.chartRect); // 保持原来的垂直位置
 +
 +       [self drawText:text atPoint:CGPointMake(textX, textY) fontSize:ChartStyle_reightTextSize textColor:ChartColors_reightTextColor];
-+       }
+ }
  
  @end
 diff --git a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
-index db306a3..b4d9479 100644
+index db306a3..6b9e785 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
 +++ b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
-@@ -48,8 +48,8 @@
+@@ -48,8 +48,9 @@
  #define ChartColors_markerBgColor   Color(0xff0D1722)
  
  //实时线颜色等
@@ -5073,41 +4638,42 @@ index db306a3..b4d9479 100644
 -#define ChartColors_rightRealTimeTextColor   Color(0xff4C86CD)
 +#define ChartColors_realTimeBgColor   Color(0xffffffff)
 +#define ChartColors_rightRealTimeTextColor   Color(0xff000000)
++
  #define ChartColors_realTimeTextBorderColor   Color(0xffffffff)
  #define ChartColors_realTimeTextColor   Color(0xffffffff)
  
 diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
-index 85835d5..fc03a60 100644
+index 85835d5..00cead6 100644
 --- a/node_modules/rn-kline/ios/KlineView.mm
 +++ b/node_modules/rn-kline/ios/KlineView.mm
-@@ -250,6 +250,30 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
-       _klineCharView.timeLineEndPointColor = [self hexStringToColor:colorToConvert];
+@@ -243,6 +243,30 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+       _klineCharView.timeLineFillBottomColor = [self hexStringToColor:colorToConvert];
      }
    }
 +    
-+    // 实时k线文字的颜色
-+    if (oldViewProps.priceLabelRightTextColor != newViewProps.priceLabelRightTextColor) {
-+      if (newViewProps.priceLabelRightTextColor.size() != 0) {
-+        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightTextColor.c_str()];
-+        _klineCharView.priceLabelRightTextColor = [self hexStringToColor:colorToConvert];
-+      }
-+    }
++        // 实时k线文字的颜色
++        if (oldViewProps.priceLabelRightTextColor != newViewProps.priceLabelRightTextColor) {
++          if (newViewProps.priceLabelRightTextColor.size() != 0) {
++            NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightTextColor.c_str()];
++            _klineCharView.priceLabelRightTextColor = [self hexStringToColor:colorToConvert];
++          }
++        }
 +    
-+    // 实时k线背景的颜色
-+    if (oldViewProps.priceLabelRightBackgroundColor != newViewProps.priceLabelRightBackgroundColor) {
-+      if (newViewProps.priceLabelRightBackgroundColor.size() != 0) {
-+        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightBackgroundColor.c_str()];
-+        _klineCharView.priceLabelRightBackgroundColor = [self hexStringToColor:colorToConvert];
-+      }
-+    }
++        // 实时k线背景的颜色
++        if (oldViewProps.priceLabelRightBackgroundColor != newViewProps.priceLabelRightBackgroundColor) {
++          if (newViewProps.priceLabelRightBackgroundColor.size() != 0) {
++            NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.priceLabelRightBackgroundColor.c_str()];
++            _klineCharView.priceLabelRightBackgroundColor = [self hexStringToColor:colorToConvert];
++          }
++        }
 +    
-+    // 实时k线文字的颜色
-+    if (oldViewProps.gridLineColor != newViewProps.gridLineColor) {
-+      if (newViewProps.gridLineColor.size() != 0) {
-+        NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.gridLineColor.c_str()];
-+        _klineCharView.gridLineColor = [self hexStringToColor:colorToConvert];
-+      }
-+    }
-   // 分时线呼吸灯的颜色半径
-   if (oldViewProps.timeLineEndRadius != newViewProps.timeLineEndRadius) {
-     _klineCharView.timeLineEndRadius = newViewProps.timeLineEndRadius;
++        // 实时k线文字的颜色
++        if (oldViewProps.gridLineColor != newViewProps.gridLineColor) {
++          if (newViewProps.gridLineColor.size() != 0) {
++            NSString * colorToConvert = [[NSString alloc] initWithUTF8String: newViewProps.gridLineColor.c_str()];
++            _klineCharView.gridLineColor = [self hexStringToColor:colorToConvert];
++          }
++        }
+   // 分时线呼吸灯的颜色
+   if (oldViewProps.timeLineEndPointColor != newViewProps.timeLineEndPointColor) {
+     if (newViewProps.timeLineEndPointColor.size() != 0) {

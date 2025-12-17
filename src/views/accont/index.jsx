@@ -1,170 +1,341 @@
-import { Text, TouchableOpacity, Image, View, Platform } from 'react-native'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import {
+    Text,
+    TouchableOpacity,
+    Image,
+    View,
+    ScrollView,
+    StyleSheet,
+    FlatList,
+    Dimensions,
+    Platform,
+} from 'react-native'
+import { useState, useEffect, useRef, useCallback, useMemo, use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HStack, VStack } from '@/components/ui'
-import Icon from '@/components/Icon'
-import { get24hTradeInfo } from '@/api/overview'
-import { formatNumber } from '@/utils/utils'
-import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
-import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
-import { useIsFocused } from '@react-navigation/native'
-import { setMyAcctPosList } from '@/store/slices/homeslices'
+import {
+    Recharge,
+    Tips,
+    Withdrawal,
+    MarginBalance,
+    UnrealizedPnL,
+    WalletBalance,
+} from '@/assets/icon'
+import ModalAlert from '@/components/ModalAlert'
 import { useSelector, useDispatch } from 'react-redux'
-import { setShowBalance } from '@/store/slices/userslices'
-import AlignAndroidText from '@/components/AlignAndroidText'
+import TabView from '@/components/TabView'
+import Button from '@/components/Button'
+import PortfolioScreen from './components/PortfolioScreen'
+import TradeHistoryScreen from './components/TradeHistoryScreen'
+import { stockMyAcctPos } from '@/api/us-trade'
+import { getStockContractPositions } from '@/api/contract'
+import { useTradingData } from '@/hooks/useTradingData'
+import { useIsFocused } from '@react-navigation/native'
+import AssetBalanceCard from './components/AssetBalanceCard'
+import TopTabs from '@/components/Toptabs'
+import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 
-export default function AccountPage() {
-    const { t, i18n } = useTranslation()
+const MarginBalanceCard = () => {
+    const [balanceData, setBalanceData] = useState({
+        walletBalance: '$0.00',
+        marginBalance: '$0.00',
+        unrealizedPnL: '$0.00',
+    })
     const isFocused = useIsFocused()
-    const dispatch = useDispatch()
+    const { t } = useTranslation()
 
-    const { userInfo, showBalance } = useSelector((state) => state.user)
-    const timerAccectRef = useRef(null) // 定时器引用
-    const [currentAmount, setCurrentAmount] = useState({
-        nowAmtTotal: '0',
-        pnlTotal: '0',
-        pnlRate: '0',
-    })
-
-    const [platformInfo, setPlatformInfo] = useState({
-        amount: '0',
-        fee: '0',
-    })
-
-    const fetchPlatformData = async () => {
+    const fetchBalanceData = async () => {
         try {
-            const response = await get24hTradeInfo()
-            console.log('24h trade info:', response.data)
-            setPlatformInfo({
-                amount: formatNumber(response.data.amount, 2),
-                fee: formatNumber(response.data.fee, 2),
+            const res = await getStockContractPositions({ page: 1, pageSize: 100 })
+            setBalanceData({
+                walletBalance: res.data.balance,
+                marginBalance: res.data.AcctBalance,
+                unrealizedPnL: res.data.pnlTotal
             })
         } catch (error) {
-            console.error('Failed to fetch 24h trade info:', error)
+            console.error('Failed to fetch balance data:', error)
         }
     }
-    const maskedEmail = userInfo?.email?.replace(/(.{4})(?=@)/, '****') || ''
-
-    const toggleBalanceVisibility = () => dispatch(setShowBalance(!showBalance))
 
     useEffect(() => {
-        getStockMyAcctPos()
-        fetchPlatformData()
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getStockMyAcctPos()
-                }
-            }, 10000)
-        } else if (!isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
-        }
-        return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
-        }
+        if (!isFocused) return
+
+        fetchBalanceData()
+        const interval = setInterval(fetchBalanceData, 2000)
+
+        return () => clearInterval(interval)
     }, [isFocused])
 
-    const getStockMyAcctPos = useCallback(async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        // console.log('[ 我的资产 ] >', res.data)
-
-        if (res.extra.code == 0) {
-            if (res.data.items == null) {
-                dispatch(setMyAcctPosList([]))
-            } else {
-                dispatch(setMyAcctPosList(res.data.items))
-            }
-            if (res.data?.nowAmtTotal == currentAmount?.nowAmtTotal) {
-                return
-            }
-            setCurrentAmount(res.data)
-        }
-    }, [setCurrentAmount])
+    const getTextColor = (value) => {
+        if (value > 0) return 'text-[--color-text-up]'
+        if (value < 0) return 'text-[--color-text-down]'
+        return 'text-[--color-text]'
+    }
 
     return (
-        <View className="flex-1">
-            <VStack className="w-full px-4">
-                <HStack className="items-center w-full gap-2 mt-4 mb-4">
-                    <Image
-                        source={{
-                            uri: `https://api.dicebear.com/9.x/identicon/png?seed=${userInfo?.email || 'default'}`,
-                        }}
-                        style={{
-                            width: 46,
-                            height: 46,
-                            borderRadius: 24,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text className="text-[--color-text] text-[14px]">{maskedEmail}</Text>
-                </HStack>
+        <View className="flex-row bg-[--bg-color] gap-3">
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <WalletBalance />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    钱包余额
+                </Text>
+                <Text
+                    className={`text-[--color-text] text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
+                >
+                    {balanceData.walletBalance}
+                </Text>
+            </View>
 
-                <HStack className="items-center w-full gap-2 mb-2">
-                    <AlignAndroidText
-                        className="text-[--color-text-weak] font-medium"
-                        style={{
-                            fontSize: 16,
-                        }}
-                        fontWeight="medium"
-                    >
-                        {t('stonks_stock_account_balance')}
-                    </AlignAndroidText>
-                    <TouchableOpacity onPress={toggleBalanceVisibility}>
-                        <Icon
-                            size={20}
-                            className="text-[--color-text-weak]"
-                            icon={showBalance ? '\ue679' : '\ue67a'}
-                        />
-                    </TouchableOpacity>
-                </HStack>
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <MarginBalance />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    {t('stonks_margin_balance')}
+                </Text>
+                <Text
+                    className={`text-[--color-text] text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
+                >
+                    {balanceData.marginBalance}
+                </Text>
+            </View>
 
-                <HStack className="w-full my-2">
-                    <Text className="text-[--color-text] text-[32px] font-semibold">
-                        {showBalance ? '****' : '$' + currentAmount?.nowAmtTotal}
-                    </Text>
-                </HStack>
-
-                <VStack className="mt-4">
-                    <HStack className="flex-row justify-between mb-2">
-                        <View className="flex-1">
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {'$' + t('stonks_platform_trading_volume24')}
-                            </Text>
-                        </View>
-                        <View className="flex-1">
-                            <Text className="text-[--color-text-subtle] text-[14px]">
-                                {'$' + t('stonks_platform_fees24')}
-                            </Text>
-                        </View>
-                    </HStack>
-
-                    <HStack className="flex-row items-center justify-between">
-                        <View className="flex-1">
-                            <Text className="text-[--color-text] text-[16px] font-bold py-2">
-                                {platformInfo.amount}
-                            </Text>
-                        </View>
-                        <View className="flex-1">
-                            <Text className="text-[--color-text] text-[16px] font-bold py-2">
-                                {platformInfo.fee}
-                            </Text>
-                        </View>
-                    </HStack>
-                </VStack>
-            </VStack>
-            <CurrentHoldings />
+            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
+                <UnrealizedPnL />
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                    {t('stonks_unrealized_pnl')}
+                </Text>
+                <Text
+                    className={`${getTextColor(balanceData.unrealizedPnL)} text-[16px] font-[600]`}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}
+                >
+                    {balanceData.unrealizedPnL}
+                </Text>
+            </View>
         </View>
     )
 }
+
+export default function AccountPage({ route, navigation }) {
+    const { theme } = useSelector((state) => state.user)
+    const [activeTab, setActiveTab] = useState(0)
+    const [visible, setVisible] = useState(false)
+    const [changeListState, setChangeListState] = useState(0) // 切换持仓
+
+    const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
+    const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
+
+    const { requireLogin, isLoggedIn } = useRequireLogin()
+    const { t } = useTranslation()
+    const isFocused = useIsFocused()
+
+    const tabs = useMemo(
+        () => [
+            {
+                title: t('account_investment'),
+                component: () => (
+                    <PortfolioScreen
+                        currentMyPosition={currentMyPosition}
+                        currentMystockPosition={currentMystockPosition}
+                        changeListState={changeListState}
+                        setChangeListState={setChangeListState}
+                    />
+                ),
+            },
+            {
+                title: t('account_history'),
+                component: () => (
+                    <TradeHistoryScreen />
+                ),
+            },
+        ],
+        [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
+    )
+
+    const topTab = useMemo(() => [
+        t('account_investment'),
+        t('account_history')
+    ], [])
+
+    // 数据来源
+    useTradingData(currentMyPosition?.posList)
+
+    const handleBalanceTips = useCallback(() => {
+        setVisible(!visible)
+    }, [visible])
+
+    const myStockList = useCallback(() => {
+        return stockMyAcctPos({ page: 1, pageSize: 100 }).then((res) => {
+            setCurrentMystockPosition(res.data.items)
+            return res
+        })
+    }, [])
+
+    const myPositionList = useCallback(() => {
+        return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
+            const positionData = {
+                AcctBalance: res?.data.AcctBalance,
+                balance: res?.data.balance,
+                pnlTotal: res?.data.pnlTotal,
+                posList: res?.data.posList || [],
+            }
+            setCurrentMyPosition(positionData)
+            // console.log('positionData', positionData);
+
+            // currentMyPositionRef.current = positionData // 更新当前持仓
+            return res
+        })
+    }, [])
+
+    useEffect(() => {
+        if (!isFocused) return
+
+        let pollFunction
+        let time
+
+        if (changeListState == 0) {
+            pollFunction = myStockList //myPositionList;
+            time = 8000
+            // pollFunction = () => { }
+        } else if (changeListState == 1) {
+            pollFunction = myPositionList
+            time = 4000
+        } else {
+            return // 其他 tab 不轮询
+        }
+
+        // 立即执行一次
+        pollFunction()
+
+        const interval = setInterval(pollFunction, time)
+
+        return () => clearInterval(interval)
+    }, [changeListState, isFocused])
+
+    return (
+        <View className="flex-1 px-3">
+            <ScrollView
+                scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 20 }}
+                scrollEnabled={true}
+            >
+                <View
+                    style={{
+                        paddingBottom: 20,
+                    }}
+                >
+                    {/* 资产余额 */}
+                    <AssetBalanceCard
+                        onTipsPress={handleBalanceTips}
+                        onTodayEarningsPress={() => { }}
+                    />
+                    {/* 充值提现 */}
+                    <View
+                        className="flex-row items-center justify-between"
+                        style={{ marginTop: 15, marginBottom: 28, gap: 20 }}
+                    >
+                        <View className="flex-1">
+                            <Button
+                                type="black"
+                                title={isLoggedIn ? t('commonall_column_tab_receive') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
+                                borderRadius={8}
+                                icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />}
+                                fontColor="--bg-color"
+                                onPress={() =>
+                                    requireLogin(() => {
+                                        navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                    })
+                                }
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <Button
+                                type="black"
+                                title={isLoggedIn ? t('commonall_button_text_send') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
+                                isOutline
+                                icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />}
+                                borderRadius={8}
+                                fontColor="--bg-color"
+                                onPress={() =>
+                                    requireLogin(() => {
+                                        navigation.navigate('SelectAssetScreen', { type: 'send' })
+                                    })
+                                }
+                            />
+                        </View>
+                    </View>
+
+                    {/* 保证金 */}
+                    <MarginBalanceCard />
+                </View>
+
+                {/* TabView  */}
+                <View className="flex-1">
+                    {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
+                    <TopTabs tabs={topTab} border="partial" initial={activeTab} onChange={setActiveTab}>
+
+                        <View className="flex-1">
+                            <PortfolioScreen
+                                currentMyPosition={currentMyPosition}
+                                currentMystockPosition={currentMystockPosition}
+                                changeListState={changeListState}
+                                setChangeListState={setChangeListState}
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <TradeHistoryScreen />
+                        </View>
+                    </TopTabs>
+                </View>
+            </ScrollView>
+
+            {/* 模态框 */}
+            <ModalAlert
+                visible={visible}
+                onClose={handleBalanceTips}
+                containerStyle={{ borderRadius: 20 }}
+            >
+                <View className="px-6" style={{ paddingTop: 32 }}>
+                    <View className="flex-col" style={{ gap: 24 }}>
+                        <View className="flex-row items-center justify-center">
+                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">
+                                {t('stonks_stock_account_balance')}
+                            </Text>
+                        </View>
+                        <View className="flex-row">
+                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                                {t('account_asset_platform_description')}
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            className="flex-row justify-center border-[--color-background-primary100] border-t"
+                            onPress={handleBalanceTips}
+                        >
+                            <Text
+                                className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
+                                style={{ padding: 15 }}
+                            >
+                                {t('account_asset_ok')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </ModalAlert>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    dotted: {
+        height: 1,
+        marginTop: 2,
+        borderBottomWidth: 1,
+        borderBottomColor: '#383838',
+        borderStyle: 'dashed',
+    },
+})

@@ -8,6 +8,14 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
+import Animated, {
+    useAnimatedRef,
+    useAnimatedScrollHandler,
+    scrollTo,
+    useSharedValue,
+    runOnJS,
+    useAnimatedReaction,
+} from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
@@ -18,7 +26,6 @@ import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { queryUsStocksList } from '@/api/us-trade'
 import SortIcon from '@/assets/icon/SortIcon'
-import useSortType from '@/hooks/useSortType'
 import { useSelector, useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/homeslices'
 import frameLightPic from '@/assets/images/frame-light.png'
@@ -27,82 +34,85 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const ITEM_HEIGHT = 80
-import DropdownSelector from '@/components/DropdownSelector'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
-const Stonks100List = ({ Stext = '' }) => {
+const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrollEnabled }) => {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
-    const { stonkList } = useSelector((state) => state.home)
-    const { changeStyleStatusBar, styleStatusBar } = useSortType()
-    // const [stonkList, setStonkList] = useState([])
+    const [stonkList, setStonkList] = useState([])
+    const [orderList, setOrderList] = useState([0, 0, 0, 0])
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const items = useMemo(
-        () => [
-            {
-                key: 'ALL',
-                label: t('commonall_column_tab_all'),
-            },
-            {
-                key: 'ETF',
-                label: t('stonks_us_tag_etf'),
-            },
-            {
-                key: 'CCS',
-                label: t('stonks_us_tag_ccs'),
-            },
-            {
-                key: 'Pharmaceuticals',
-                label: t('stonks_us_tag_pharmaceuticals'),
-            },
-            {
-                key: 'Semiconductors',
-                label: t('stonks_us_tag_semiconductors'),
-            },
-            {
-                key: 'Crypto',
-                label: t('stonks_us_tag_crypto'),
-            },
-            {
-                key: 'Consumer',
-                label: t('stonks_us_tag_consumer'),
-            },
-            {
-                key: 'Gaming',
-                label: t('stonks_us_tag_gaming'),
-            },
-            {
-                key: 'Technology',
-                label: t('stonks_us_tag_technology'),
-            },
-            {
-                key: 'Energy',
-                label: t('stonks_us_tag_energy'),
-            },
-            {
-                key: 'Aviation',
-                label: t('stonks_us_tag_aviation'),
-            },
-            {
-                key: 'Finance',
-                label: t('stonks_us_tag_finance'),
-            },
-        ],
-        [t],
-    )
-    const [tagsLabel, setTagsLabel] = useState(items[0])
-    const tagsRef = useRef('ALL')
-    const styleStatusBarRef = useRef(styleStatusBar)
-    const isMountedRef = useRef(true)
+    console.log('[ Stonks100ListscrollEnabled ] >', scrollEnabled)
+    const [orderType, setOrderType] = useState('')
+    const countRef = useRef(0)
     const timerAccectRef = useRef(null)
-
     const [hasMore, setHasMore] = useState(true)
-    useEffect(() => {
-        styleStatusBarRef.current = styleStatusBar
-    }, [styleStatusBar])
+    const listRef = useAnimatedRef()
+    const prevInnerY = useSharedValue(0)
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            if (!stonkList || stonkList.length == 0) return
+            const y = Math.round(e.contentOffset.y)
+            const dy = y - prevInnerY.value
+            const hh = Math.round(headerHeight.value)
+            prevInnerY.value = y
+            console.log('[ 现货y子组件 ] >', y, dy, outerScrollY.value, hh)
+            // 向上滚动（dy > 0）驱动外层上推
+            if (y > 0 && dy > 0 && outerScrollY.value < hh) {
+                const nextOuter = Math.min(hh, outerScrollY.value + dy)
+                console.log('[ 现货子组件上滑 ] >', nextOuter)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
+            }
+            // 向下 overscroll，驱动外层下拉
+            if (y < 0 && outerScrollY.value > 0) {
+                const nextOuter = Math.max(0, outerScrollY.value + y)
+                console.log('[ 现货子组件下拉 ] >', nextOuter)
+                scrollTo(outerRef, 0, nextOuter, false)
+                outerScrollY.value = nextOuter
+                scrollTo(listRef, 0, 0, false)
+                prevInnerY.value = 0
+                return
+            }
+        },
+    })
+
+    const orderHandler = (key) => {
+        if (key != orderType) {
+            countRef.current = 1
+        } else {
+            countRef.current++
+        }
+        setOrderType(key)
+        if (countRef.current > 2) {
+            countRef.current = 0
+        }
+        switch (key) {
+            case 'volume':
+                setOrderList([countRef.current, 0, 0, 0])
+                break
+            case 'market_cap':
+                setOrderList([0, countRef.current, 0, 0])
+                break
+
+            case 'price':
+                setOrderList([0, 0, countRef.current, 0])
+                break
+            case 'todaysChange':
+                setOrderList([0, 0, 0, countRef.current])
+                break
+
+            default:
+                setOrderList([0, 0, 0, 0])
+                break
+        }
+    }
 
     useEffect(() => {
         getData('type')
@@ -117,13 +127,6 @@ const Stonks100List = ({ Stext = '' }) => {
             timerAccectRef.current = setInterval(() => {
                 getData('interval')
             }, 5000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getData('interval')
-                }
-            }, 5000)
         } else if (!isFocused && timerAccectRef.current) {
             clearInterval(timerAccectRef.current)
             timerAccectRef.current = null
@@ -134,44 +137,36 @@ const Stonks100List = ({ Stext = '' }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, tagsRef.current, hasMore, Stext, styleStatusBarRef.current])
+    }, [isFocused, hasMore, Stext, orderType])
 
-    console.log('[ RWA列表------1111 ] >', Stext)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
             queryUsStocksList({
                 page: 1,
                 pageSize: 200,
-                rank: styleStatusBarRef.current == 'default' ? '' : styleStatusBarRef.current,
-                tags: tagsRef.current == 'ALL' ? '' : tagsRef.current,
+                rank: countRef.current == 0 ? '' : countRef.current == 1 ? 'ase' : 'desc',
                 search: Stext,
-                key: styleStatusBarRef.current == 'default' ? '' : 'todaysChangePerc',
+                key: orderType,
             })
                 .then((res) => {
-                    // if (!isMountedRef.current) return
-                    console.log('[ res.data.totalRWA ] >', res.data.data[0])
                     if (res.data.data.length && res.data.data.length > 0) {
-                        dispatch(setStonk100ListStore(res.data.data))
+                        setStonkList(res.data.data)
                         // pageRef.current = res.data.data.length
                     } else {
-                        dispatch(setStonk100ListStore([]))
+                        setStonkList([])
                         // pageRef.current = 0
                     }
-
-                    // if (res.data?.total >= 0 && isMore !== 'interval') {
-                    //     totalRef.current = res.data?.total
-                    // }
                 })
                 .catch((err) => {
-                    console.error('RWA列表', err)
+                    console.error('现货列表', err)
                 })
                 .finally(() => {
                     setRefreshing(false)
                     setHasMore(false)
                 })
         },
-        [Stext, refreshing, hasMore],
+        [Stext, refreshing, orderType, hasMore],
     )
 
     const refreshData = () => {
@@ -181,58 +176,85 @@ const Stonks100List = ({ Stext = '' }) => {
     return (
         <View className="flex-1 ">
             <HStack className="items-center justify-between w-full my-4">
-                <DropdownSelector
-                    renderTrigger={() => (
-                        <View className="flex-row items-center justify-center px-2 gap-1 h-8 min-w-20 rounded-3xl bg-[--color-background-primary100]">
+                <HStack className="items-center gap-2 ">
+                    <TouchableOpacity
+                        onPress={() => {
+                            orderHandler('volume')
+                        }}
+                    >
+                        <HStack className="items-center">
                             <AlignAndroidText
                                 className="text-[--color-text-weak]"
                                 style={{
                                     fontSize: 12,
+                                    marginTop: Platform.OS == 'android' ? -1 : 0,
                                 }}
                             >
-                                {tagsLabel.label}
+                                {t('commonall_filter_title_volume')}
                             </AlignAndroidText>
-                            <Icon className=" text-[--color-text-weak]" size={14} icon="&#xe640;" />
-                        </View>
-                    )}
-                    renderItem={(item) => (
-                        <HStack className="items-center justify-center w-full h-12">
-                            <Text className="text-[12px] text-[--color-text]">{item.label}</Text>
+                            <SortIcon themeType={orderList[0]} />
                         </HStack>
-                    )}
-                    options={items}
-                    defaultSelectedKey={tagsLabel.key}
-                    dropdownStyle={{
-                        top: 40,
-                        left: 10,
-                        width: '100%',
-                        minWidth: 120,
-                        maxHeight: 300,
-                    }}
-                    onSelect={(opction) => {
-                        setTagsLabel(opction)
-                        tagsRef.current = opction.key
-                    }}
-                />
-                <TouchableOpacity
-                    onPress={() => {
-                        changeStyleStatusBar()
-                    }}
-                >
-                    <HStack className="items-center gap-1">
-                        <AlignAndroidText
-                            className="text-[--color-text-weak]"
-                            style={{
-                                fontSize: 12,
-                                // height: Platform.OS == 'android' && i18n.language != 'en' ? 20 : 16,
-                                // textAlignVertical: 'bottom',
-                            }}
-                        >
-                            {t('swaptrade_market_price_24hchange')}
-                        </AlignAndroidText>
-                        <SortIcon themeType={styleStatusBar} />
-                    </HStack>
-                </TouchableOpacity>
+                    </TouchableOpacity>
+                    <Text className="text-[--color-text-subtle-weak]">|</Text>
+
+                    <TouchableOpacity
+                        onPress={() => {
+                            orderHandler('market_cap')
+                        }}
+                    >
+                        <HStack className="items-center ">
+                            <AlignAndroidText
+                                className="text-[--color-text-weak]"
+                                style={{
+                                    fontSize: 12,
+                                    marginTop: Platform.OS == 'android' ? -1 : 0,
+                                }}
+                            >
+                                {t('commonall_filter_title_market_cap')}
+                            </AlignAndroidText>
+                            <SortIcon themeType={orderList[1]} />
+                        </HStack>
+                    </TouchableOpacity>
+                </HStack>
+                <HStack className="items-center gap-2 ">
+                    <TouchableOpacity
+                        onPress={() => {
+                            orderHandler('price')
+                        }}
+                    >
+                        <HStack className="items-center">
+                            <AlignAndroidText
+                                className="text-[--color-text-weak]"
+                                style={{
+                                    fontSize: 12,
+                                    marginTop: Platform.OS == 'android' ? -1 : 0,
+                                }}
+                            >
+                                {t('commonall_filter_title_price')}
+                            </AlignAndroidText>
+                            <SortIcon themeType={orderList[2]} />
+                        </HStack>
+                    </TouchableOpacity>
+                    <Text className="text-[--color-text-subtle-weak]">|</Text>
+                    <TouchableOpacity
+                        onPress={() => {
+                            orderHandler('todaysChange')
+                        }}
+                    >
+                        <HStack className="items-center">
+                            <AlignAndroidText
+                                className="text-[--color-text-weak]"
+                                style={{
+                                    fontSize: 12,
+                                    marginTop: Platform.OS == 'android' ? -1 : 0,
+                                }}
+                            >
+                                {t('ok_component_okline_common_change')}
+                            </AlignAndroidText>
+                            <SortIcon themeType={orderList[3]} />
+                        </HStack>
+                    </TouchableOpacity>
+                </HStack>
             </HStack>
             {hasMore ? (
                 <FlatList
@@ -266,7 +288,8 @@ const Stonks100List = ({ Stext = '' }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
+                    ref={listRef}
                     data={stonkList}
                     renderItem={({ item, index }) => (
                         <TouchableOpacity
@@ -277,17 +300,6 @@ const Stonks100List = ({ Stext = '' }) => {
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">
-                                {/* <Image
-                                    source={item.icon}
-                                    style={{
-                                        width: 32,
-                                        height: 32,
-                                        borderRadius: 16,
-                                    }}
-                                    contentFit="contain"
-                                    transition={1000}
-                                    recyclingKey={item.symbol}
-                                /> */}
                                 <Blurred3DBadge src={item.icon} symbol={item.symbol} />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
@@ -344,19 +356,12 @@ const Stonks100List = ({ Stext = '' }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
-                    // onEndReached={() => {
-                    //     loadMoreThrottled()
-                    // }}
-                    // onEndReachedThreshold={0.1}
+                    onScroll={scrollHandler}
+                    scrollEventThrottle={16}
+                    overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
+                    bounces={Platform.OS == 'android' ? false : true}
+                    nestedScrollEnabled={true}
+                    scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
                     getItemLayout={(data, index) => ({
                         length: ITEM_HEIGHT,
                         offset: ITEM_HEIGHT * index,

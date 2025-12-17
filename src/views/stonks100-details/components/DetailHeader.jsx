@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { useIsFocused } from '@react-navigation/native'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 
 import SkeletonLoading from 'expo-skeleton-loading'
 import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
@@ -29,7 +30,8 @@ const DetailHeader = ({ currentUS }) => {
     const { t, i18n } = useTranslation()
     const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
-    const { period, theme } = useSelector((state) => state.user)
+    const { period, theme, isLoggedIn } = useSelector((state) => state.user)
+    const { requireLogin } = useRequireLogin()
 
     const dispatch = useDispatch()
     const toast = useToast()
@@ -121,42 +123,43 @@ const DetailHeader = ({ currentUS }) => {
     // console.log('[ usSharesInput ] >', usSharesInput)
 
     const handleFollow = async () => {
-        if (isLoading) return
-        setIsLoading(true)
-        if (isFavorite && currentUS.symbol) {
-            setIsFavorite(false)
+        requireLogin(
+            async () => {
+                setIsLoading(true)
+                if (isFavorite && currentUS.symbol) {
+                    setIsFavorite(false)
 
-            const params = {
-                symbol: currentUS.symbol,
-                type: 1,
-            }
-            const res = await favoriteDelete(params)
-            toast.show({
-                message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -20,
-            })
-        } else {
-            setIsFavorite(true)
+                    const params = {
+                        symbol: currentUS.symbol,
+                        type: 1,
+                    }
+                    const res = await favoriteDelete(params)
+                    toast.show({
+                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                        duration: 2000,
+                        position: 'top',
+                        offset: -20,
+                    })
+                } else {
+                    setIsFavorite(true)
 
-            const params = {
-                symbol: currentUS.symbol,
-                type: 1,
-            }
-            await favoriteAdd(params)
-            toast.show({
-                message: t('stonks_add_to_favorites'),
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -20,
-            })
-        }
-        getFavoriteCheck()
-        setIsLoading(false)
-        // dispatch(setStonkFavoriteChangeStore(stonkFavoriteChange + 1))
+                    const params = {
+                        symbol: currentUS.symbol,
+                        type: 1,
+                    }
+                    await favoriteAdd(params)
+                    toast.show({
+                        message: t('stonks_add_to_favorites'),
+                        duration: 2000,
+                        position: 'top',
+                        offset: -20,
+                    })
+                }
+                getFavoriteCheck()
+                setIsLoading(false)
+            },
+            { stack: 'Stonks100Details' },
+        )
     }
 
     const getFavoriteCheck = async () => {

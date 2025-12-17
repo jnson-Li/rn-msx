@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
 import crashlytics from '@react-native-firebase/crashlytics'
@@ -21,12 +23,7 @@ import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import {
-    setUserInfo,
-    setIsLoggedIn,
-    setFirstLogin,
-    setValidatorApp,
-} from '@/store/slices/userslices'
+import { setUserInfo, setIsLoggedIn, setFirstLogin } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
 import MarqueeText from './components/MarqueeText'
 import InfoLogin from '../../assets/icon/InfoLogin'
@@ -36,6 +33,11 @@ import * as Linking from 'expo-linking'
 import 'react-native-get-random-values'
 import { v4 } from 'uuid'
 import * as Device from 'expo-device'
+import { useNavigation } from '@react-navigation/core'
+import { persistor } from '@/store'
+const env = process.env.EXPO_PUBLIC_APP_VARIANT
+
+import LoginBack from '@/assets/icon/LoginBack'
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
@@ -44,7 +46,7 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
-const Login = () => {
+const Login = ({ route }) => {
     const [isFocus, setIsFocus] = useState(false)
     const [isFocusCode, setIsFocusCode] = useState(false)
     const [emailError, setEmailError] = useState(false)
@@ -65,7 +67,9 @@ const Login = () => {
     const [firstMAC, setFirstMAC] = useState(false)
     const [suggestions, setSuggestions] = useState([])
     const [showSuggestions, setShowSuggestions] = useState(false)
-    const inputRef = useRef(null)
+    const navigation = useNavigation()
+    const redirectTo = route?.params?.stack || null
+    const insets = useSafeAreaInsets()
 
     const handleEmailChange = (text) => {
         setEmail(text)
@@ -103,6 +107,13 @@ const Login = () => {
 
     const get2FACodeValue = (value) => {
         setCode2FA(value)
+    }
+
+    const goToLogin = () => {
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomTabs' }],
+        })
     }
 
     // 发送验证码
@@ -187,7 +198,6 @@ const Login = () => {
             console.error('隐私条款跳转失败:', error)
         }
     }
-    console.log('[ Device ] >', Device)
     const getDeviceId = () => {
         if (Platform.OS === 'android') {
             return `${Device.brand}_${Device.deviceName}:${v4()}`
@@ -195,7 +205,7 @@ const Login = () => {
             return `${Device.brand}_${Device.modelName}:${v4()}`
         }
     }
-    console.log('[ getDeviceId ] >', getDeviceId())
+    console.log('[ routes ] >', route)
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -270,6 +280,17 @@ const Login = () => {
             dispatch(setFirstLogin(false))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            if (redirectTo) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs', params: { screen: redirectTo } }],
+                })
+            } else {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs' }],
+                })
+            }
             crashlytics().setAttributes(res.data)
         } catch (e) {
             crashlytics().recordError(e)
@@ -279,7 +300,7 @@ const Login = () => {
 
     return (
         <KeyboardAwareScrollView
-            style={{ flex: 1 }}
+            style={{ flex: 1, paddingBottom: insets.bottom }}
             contentContainerStyle={{ flexGrow: 1 }}
             enableOnAndroid={false}
             extraHeight={100}
@@ -287,11 +308,16 @@ const Login = () => {
             enableAutomaticScroll={true}
         >
             <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
-                {/* <HStack className="justify-end w-full">
+                <HStack className="items-center justify-between w-full">
+                    <TouchableOpacity onPress={() => goToLogin()}>
+                        <LoginBack />
+                    </TouchableOpacity>
                     <Text className="text-[--color-text] text-[16px] font-medium">
-                        {t('commonall_modal_btn_log_in')}
+                        {!isFirstLogin
+                            ? t('commonall_modal_btn_log_in')
+                            : t('commonall_modal_btn_sign_in')}
                     </Text>
-                </HStack> */}
+                </HStack>
                 <MarqueeText text={t('login_top_tip')} />
                 <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
                     {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
@@ -454,9 +480,22 @@ const Login = () => {
                     {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                     <ButtonText className="text-[--color-text-high] text-lg">
-                        {t('commonall_modal_btn_log_in')}
+                        {!isFirstLogin
+                            ? t('commonall_modal_btn_log_in')
+                            : t('commonall_modal_btn_sign_in')}
                     </ButtonText>
                 </Button>
+
+                {env == 'development' && (
+                    <TouchableOpacity
+                        className="p-4 mt-12 border border-[--color-text-error]"
+                        onPress={() => persistor.purge()}
+                    >
+                        <Text className="text-[--color-text] text-center text-[12px]">
+                            测试环境清除缓存
+                        </Text>
+                    </TouchableOpacity>
+                )}
                 <HStack
                     className="flex-wrap items-center justify-center w-full"
                     style={{
@@ -466,22 +505,19 @@ const Login = () => {
                     }}
                 >
                     <Text className="text-[--color-text-weak] text-[12px]">
-                        {t('login_foot_tip1')}{' '}
+                        {t('login_foot_tip1')}
                     </Text>
                     <TouchableOpacity onPress={() => handleNavigate('1')}>
                         <Text className="text-[--color-text] text-[12px]">
-                            {' '}
-                            {t('login_foot_tip2')}{' '}
+                            {t('login_foot_tip2')}
                         </Text>
                     </TouchableOpacity>
                     <Text className="text-[--color-text-weak] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip3')}{' '}
+                        {t('login_foot_tip3')}
                     </Text>
                     <TouchableOpacity onPress={() => handleNavigate('2')}>
                         <Text className="text-[--color-text] text-[12px]">
-                            {' '}
-                            {t('login_foot_tip4')}{' '}
+                            {t('login_foot_tip4')}
                         </Text>
                     </TouchableOpacity>
                 </HStack>

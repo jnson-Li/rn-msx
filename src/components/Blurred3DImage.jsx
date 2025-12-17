@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react'
-import { Image, View, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
+import { Image } from 'expo-image'
 
-const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotateY = -20 }) => {
+const Blurred3DBadge = ({
+    src,
+    symbol,
+    containerSize = 46,
+    size = 30,
+    depth = 4,
+    rotateX = 40,
+    rotateY = -20,
+}) => {
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
 
@@ -28,13 +37,11 @@ const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotat
         setImageLoaded(true)
     }
 
-    const containerSize = 46
-
     const styles = StyleSheet.create({
         container: {
             width: containerSize,
             height: containerSize,
-            borderRadius: 26,
+            borderRadius: containerSize,
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
@@ -109,7 +116,7 @@ const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotat
                 source={{ uri: imageSrc }}
                 style={styles.blurBackground}
                 blurRadius={8}
-                resizeMode="cover"
+                contentFit="cover"
             />
 
             {/* 主体立体部分 - 应用旋转 */}
@@ -119,10 +126,9 @@ const Blurred3DBadge = ({ src, symbol, size = 30, depth = 4, rotateX = 40, rotat
                     <Image
                         source={{ uri: imageSrc }}
                         style={styles.frontImage}
-                        resizeMode="cover"
+                        contentFit="cover"
                         onError={handleImageError}
                         onLoad={handleImageLoad}
-                        fadeDuration={0}
                     />
 
                     {/* 光泽层 */}
