@@ -12,14 +12,30 @@ import logoDark from '@/assets/images/other-logo-dark.png'
 import { useTranslation } from 'react-i18next'
 import { obfuscateEmail } from '@/utils/utils'
 import BottomDrawer from '@/components/BottomDrawer'
-import AlignAndroidText from '@/components/AlignAndroidText'
+import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 
+import AlignAndroidText from '@/components/AlignAndroidText'
+import { Heading } from '@/components/ui/heading'
+import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearUser } from '@/store/slices/userslices'
+
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
 const HomeDrawer = () => {
     const dispatch = useDispatch()
     const { theme, language, userInfo } = useSelector((state) => state.user)
     const navigation = useNavigation()
     // const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
+    const [logOutModal, setLogOutModal] = useState(false)
 
     // const [languageModal, setLanguageModal] = useState(false)
     console.log('[ HomeDrawerlanguage ] >', language)
@@ -37,7 +53,14 @@ const HomeDrawer = () => {
     // const handlePressclose = () => {
     //     setLanguageModal(false)
     // }
-
+    const logOut = async () => {
+        dispatch(clearUser())
+        await AsyncStorage.removeItem('token')
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
+    }
     return (
         <SafeAreaView className="w-full h-full">
             <HStack className="w-full bg-[--bg-color] items-center justify-between  px-4">
@@ -145,6 +168,65 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                 </VStack>
 
+                <Button
+                    className={`w-full h-14 mt-20 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
+                    onPress={() => {
+                        setLogOutModal(true)
+                    }}
+                >
+                    <ButtonText className="text-[--color-text-high] text-lg">
+                        {t('log_out')}
+                    </ButtonText>
+                </Button>
+                <Modal
+                    isOpen={logOutModal}
+                    onClose={() => {
+                        setLogOutModal(false)
+                    }}
+                    size="md"
+                >
+                    <ModalBackdrop className="bg-[#222]" />
+                    <ModalContent className="bg-[--bg-color] border-0">
+                        <ModalHeader>
+                            <Heading size="md" className="text-[--color-text]">
+                                {t('log_out')}
+                            </Heading>
+                            <ModalCloseButton>
+                                <GUIcon
+                                    as={CloseIcon}
+                                    size="md"
+                                    className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                                />
+                            </ModalCloseButton>
+                        </ModalHeader>
+                        <ModalBody className="py-6">
+                            <Text className="text-[--color-text] font-bold text-[18px] ">
+                                {t('log_out_tip')}
+                            </Text>
+                        </ModalBody>
+                        <ModalFooter>
+                            <Button
+                                onPress={() => {
+                                    setLogOutModal(false)
+                                }}
+                            >
+                                <ButtonText className="text-[--color-text]">
+                                    {t('colisting_general_btn_cancel')}
+                                </ButtonText>
+                            </Button>
+                            <Button
+                                className="ml-2 border rounded-full"
+                                onPress={() => {
+                                    logOut()
+                                }}
+                            >
+                                <ButtonText className="text-[--color-text-error]">
+                                    {t('ok_component_okline_common_confirm')}
+                                </ButtonText>
+                            </Button>
+                        </ModalFooter>
+                    </ModalContent>
+                </Modal>
                 {/* <BottomDrawer
                     title={t('commonall_title_tab_language')}
                     isOpen={languageModal}

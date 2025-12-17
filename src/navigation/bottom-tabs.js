@@ -102,7 +102,7 @@ export default function BottomTabs({ navigation }) {
                         )
                     },
                     tabBarStyle: {
-                        height: 66 + insets.bottom,
+                        height: 40 + insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
                     },
 

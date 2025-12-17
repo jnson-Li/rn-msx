@@ -1,15 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
+import { Button, ButtonText } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack } from '@/components/ui'
-import { Card } from '@/components/ui/card'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { sendEmailCode, emailLogin } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import TouchableSwitch from '@/components/TouchableSwitch'
 import { setBiometricIdentification, setValidatorApp, clearUser } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
@@ -39,7 +36,6 @@ const AccountSecurity = () => {
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
     const [emailModal, setEmailModal] = useState(false)
-    const [logOutModal, setLogOutModal] = useState(false)
 
     const aonfirmActivation = () => {
         setShowModal(false)
@@ -54,14 +50,7 @@ const AccountSecurity = () => {
     //         dispatch(setBiometricIdentification(false))
     //     }
     // }
-    const logOut = async () => {
-        dispatch(clearUser())
-        await AsyncStorage.removeItem('token')
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
-    }
+
     return (
         <View className="w-full h-full p-4">
             <VStack className="flex-1">
@@ -151,21 +140,6 @@ const AccountSecurity = () => {
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                     </TouchableOpacity>
                 </VStack>
-
-                <TouchableOpacity
-                    onPress={() => {
-                        setLogOutModal(true)
-                    }}
-                    style={{
-                        position: 'absolute',
-                        bottom: 50,
-                        width: '100%',
-                    }}
-                >
-                    <Text className="text-[--color-text-error] w-full text-center text-[12px]">
-                        {t('log_out')}
-                    </Text>
-                </TouchableOpacity>
             </VStack>
             <BottomDrawer
                 title={t('change_email_address')}
@@ -192,53 +166,7 @@ const AccountSecurity = () => {
                     </ButtonText>
                 </Button>
             </BottomDrawer>
-            <Modal
-                isOpen={logOutModal}
-                onClose={() => {
-                    setLogOutModal(false)
-                }}
-                size="md"
-            >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('log_out')}
-                        </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                            />
-                        </ModalCloseButton>
-                    </ModalHeader>
-                    <ModalBody className="py-6">
-                        <Text className="text-[--color-text] font-bold text-[18px] ">
-                            {t('log_out_tip')}
-                        </Text>
-                    </ModalBody>
-                    <ModalFooter>
-                        <Button
-                            onPress={() => {
-                                setLogOutModal(false)
-                            }}
-                        >
-                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
-                        </Button>
-                        <Button
-                            className="ml-2 border rounded-full"
-                            onPress={() => {
-                                logOut()
-                            }}
-                        >
-                            <ButtonText className="text-[--color-text-error]">
-                                {t('ok_component_okline_common_confirm')}
-                            </ButtonText>
-                        </Button>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
+
             <Modal
                 isOpen={showModal}
                 onClose={() => {
