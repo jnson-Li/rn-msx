@@ -53,6 +53,7 @@ export default ({ config }) => {
             entitlements: {
                 'aps-environment': IS_PROD ? 'production' : 'development',
             },
+            buildNumber: '2',
         },
 
         android: {
@@ -71,6 +72,7 @@ export default ({ config }) => {
                     backgroundColor: '#000000',
                 },
             },
+            versionCode: 2,
         },
 
         web: {
