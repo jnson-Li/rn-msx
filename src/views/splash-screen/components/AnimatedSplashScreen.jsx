@@ -9,10 +9,11 @@ import { useTranslation } from 'react-i18next'
 
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
+
 function AnimatedSplashScreen({ children }) {
     const animation = useMemo(() => new Animated.Value(1), [])
     const [isAppReady, setAppReady] = useState(false)
-    const [adConfig, setAdConfig] = useState(true)
+    const [adConfig, setAdConfig] = useState(false)
     const navigation = useNavigation()
     const { theme, isFirstLaunch, userInfo } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({

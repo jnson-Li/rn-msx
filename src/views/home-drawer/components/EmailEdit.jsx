@@ -105,7 +105,7 @@ const EmailEdit = () => {
 
             const response = await sendEmailCode({
                 email: email,
-                code_type: codeType, // 'login' 或 'register'
+                code_type: codeType,
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {

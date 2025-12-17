@@ -266,12 +266,12 @@ export default function HomePage() {
                         onChangeText={(text) => setSearchText(text)}
                     />
                 </Input>
-                <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                {/* <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
                     <HomeService />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
                     <HomeMessage />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
             <Animated.ScrollView
                 ref={outerRef}
@@ -293,7 +293,7 @@ export default function HomePage() {
                 >
                     <HomeHead navigation={navigation} />
                     <HotSpotStock />
-                    <HomeSwiper />
+                    <HomeSwiper navigation={navigation} />
                 </Animated.View>
                 <Animated.View style={{ flex: 1, minHeight: height - 100 }}>
                     {/* <TouchableOpacity
