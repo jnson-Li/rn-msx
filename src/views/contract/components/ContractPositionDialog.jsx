@@ -39,7 +39,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
     const [positionNumber, setPositionNumber] = useState(0)
-    const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发      
+    const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发
     const [subscribed, setSubscribed] = useState(null)
 
     const isManualInputRef = useRef(false)
@@ -48,7 +48,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const toast = useToast()
 
     const calculateExpectedPnL = useMemo(() => {
-
         const avgPrice = parseFloat(currentPosition.avgPrice)
         const usedMargin = parseFloat(currentPosition.posMargin)
         const totalVolume = parseFloat(currentPosition.nowVolTotal)
@@ -96,7 +95,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             return {
                 pnl: 0,
                 rateReturn: Number(returnRate.toFixed(2)),
-                isValid: false
+                isValid: false,
             }
         }
 
@@ -104,11 +103,22 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         const priceDiff = isLong ? closePrice - avgPrice : avgPrice - closePrice
         const expectedPnL = priceDiff * closeQuantity
 
-        console.log('usedMargin', usedMargin, 'priceDiff', priceDiff, 'closeQuantity', closeQuantity, 'expectedPnL', expectedPnL, 'returnRate', returnRate)
+        console.log(
+            'usedMargin',
+            usedMargin,
+            'priceDiff',
+            priceDiff,
+            'closeQuantity',
+            closeQuantity,
+            'expectedPnL',
+            expectedPnL,
+            'returnRate',
+            returnRate,
+        )
         return {
             pnl: truncateDecimals(expectedPnL, 2),
             rateReturn: Number(returnRate.toFixed(2)),
-            isValid: true
+            isValid: true,
         }
     }, [
         entrustType.key,
@@ -126,14 +136,14 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             setClosePositionData((prev) => {
                 // 如果已经有用户输入的价格,就不覆盖
                 if (prev.price) {
-                    return prev;
+                    return prev
                 }
 
                 return {
                     ...prev,
                     price: String(realTimeMarkPrice),
-                };
-            });
+                }
+            })
         }
     }, [entrustType.key])
 
@@ -144,23 +154,22 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             return
         }
         if (currentPosition.nowAmtTotal) {
-            setInputSource('slider') // 标记为滑块触发 
+            setInputSource('slider') // 标记为滑块触发
 
-            const calculatedAmount = (parseFloat(currentPosition.nowAmtTotal) * positionNumber) / 100
+            const calculatedAmount =
+                (parseFloat(currentPosition.nowAmtTotal) * positionNumber) / 100
             const formattedAmount = formatDecimalInput(String(calculatedAmount), 4)
 
-            console.log('formattedAmount', formattedAmount);
+            console.log('formattedAmount', formattedAmount)
 
             setClosePositionData((prev) => ({
                 ...prev,
                 quantity: formattedAmount,
             }))
-
         }
-
     }, [positionNumber, currentPosition.nowAmtTotal])
 
-    const numbersteps = useMemo(() => ([0, 25, 50, 75, 100]), [])
+    const numbersteps = useMemo(() => [0, 25, 50, 75, 100], [])
 
     // 计算显示文本 - 只在滑块触发时显示百分比
     const getDisplayText = () => {
@@ -210,7 +219,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         if (formattedText && maxAmount > 0) {
             const newPercentage = Math.min(
                 Math.round((parseFloat(formattedText) / maxAmount) * 100),
-                100
+                100,
             )
             setPositionNumber(newPercentage)
         } else {
@@ -230,32 +239,28 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         setPositionNumber(100)
     }
 
-    const handleBottomChanges = useCallback(
-        (visible) => {
-            if (visible) {
-                // 更新价格，保留已有数量
-                // setClosePositionData((prev) => ({
-                //     closePrice: currentPosition.markPrice || '',
-                //     closeQuantity: prev.closeQuantity || '',
-                // }))
-            } else {
-                // 重置所有状态
-                setClosePositionData({
-                    price: '',
-                    quantity: '',
-                })
-                setPositionNumber(0)
-                setInputSource('manual') // 重置输入来源
-                setEntrustType(options[0]) // 重置委托类型
-                setRealTimeMarkPrice(0) // 重置实时标记价格
-                subscribed && subscribed() // 取消订阅
-            }
-        },
-        [],
-    )
+    const handleBottomChanges = useCallback((visible) => {
+        if (visible) {
+            // 更新价格，保留已有数量
+            // setClosePositionData((prev) => ({
+            //     closePrice: currentPosition.markPrice || '',
+            //     closeQuantity: prev.closeQuantity || '',
+            // }))
+        } else {
+            // 重置所有状态
+            setClosePositionData({
+                price: '',
+                quantity: '',
+            })
+            setPositionNumber(0)
+            setInputSource('manual') // 重置输入来源
+            setEntrustType(options[0]) // 重置委托类型
+            setRealTimeMarkPrice(0) // 重置实时标记价格
+            subscribed && subscribed() // 取消订阅
+        }
+    }, [])
 
     const clickPositionButton = () => {
-
         const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
         const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
         const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
@@ -275,7 +280,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             coType: currentPosition.coType,
         }
 
-        console.log("params", params);
+        console.log('params', params)
         if (entrustType.key === 'limitPrice') params.price = closePositionData.price
         createStockContractOrder(params)
             .then((res) => {
@@ -297,8 +302,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         offset: -80,
                     })
                 }
-
-
             })
             .catch(() => {
                 toast.show({
@@ -339,12 +342,13 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         },
     }))
 
-    const isButtonEnabled = entrustType.key === 'limitPrice'
-        ? (closePositionData.price && closePositionData.quantity) // 限价:两个都要有
-        : closePositionData.quantity // 市价:只要数量
+    const isButtonEnabled =
+        entrustType.key === 'limitPrice'
+            ? closePositionData.price && closePositionData.quantity // 限价:两个都要有
+            : closePositionData.quantity // 市价:只要数量
 
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['75%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['70%']} handleChanges={handleBottomChanges}>
             <View>
                 {/* <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">{pnlInfo?.pnl} {pnlInfo?.rateReturn}</Text> */}
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
@@ -377,7 +381,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 </Text>
                             </View>
                             <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
-                                {currentPosition.coType === 1 ? currentPosition.symbol + '.M-USD' : currentPosition.symbol}
+                                {currentPosition.coType === 1
+                                    ? currentPosition.symbol + '.M-USD'
+                                    : currentPosition.symbol}
                             </Text>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
                                 {t('commonall_filter_dropdown_perpetual')}
@@ -398,8 +404,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             {calculateExpectedPnL.rateReturn < 0
                                 ? '-' + Math.abs(calculateExpectedPnL.rateReturn) + '%'
                                 : calculateExpectedPnL.rateReturn > 0
-                                    ? '+' + calculateExpectedPnL.rateReturn + '%'
-                                    : '0%'}
+                                  ? '+' + calculateExpectedPnL.rateReturn + '%'
+                                  : '0%'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
@@ -488,7 +494,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         <VStack className="flex-row items-center">
                             <Icon size={14} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
-                                {truncateDecimals(currentPosition.nowAmtTotal, 4)} {t('commonall_enterfield_btn_max')}
+                                {truncateDecimals(currentPosition.nowAmtTotal, 4)}{' '}
+                                {t('commonall_enterfield_btn_max')}
                             </Text>
                         </VStack>
                     </HStack>
@@ -513,9 +520,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 className="text-[--color-text]"
                             />
                         </Input>
-                        <TouchableOpacity
-                            onPress={handleMaxAmount}
-                        >
+                        <TouchableOpacity onPress={handleMaxAmount}>
                             <Text className="text-[#4A99E9] text-[14px] font-[400]">
                                 {' '}
                                 {t('commonall_column_tab_all')}
@@ -539,9 +544,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         <Text
                             className={`text-[${calculateExpectedPnL.pnl > 0 ? '--color-text-up' : calculateExpectedPnL.pnl === 0 ? '--color-text-subtle' : '--color-text-down'}] text-[14px] font-[600]`}
                         >
-                            {calculateExpectedPnL.pnl > 0 ? '+' : ''}{calculateExpectedPnL.pnl} USD
+                            {calculateExpectedPnL.pnl > 0 ? '+' : ''}
+                            {calculateExpectedPnL.pnl} USD
                         </Text>
-
                     </View>
                 </View>
                 <View

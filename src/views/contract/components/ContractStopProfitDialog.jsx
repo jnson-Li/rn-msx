@@ -376,7 +376,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     )
 
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['75%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} snapPoints={['70%']} handleChanges={handleBottomChanges}>
             <View className="px-3 pb-3">
                 <View className="pb-[20px]">
                     <SettingRow
@@ -399,10 +399,11 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
                 <View className="flex-row pb-[20px] items-center gap-[8px]">
                     <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${currentPosition.longFlag === POSITION_TYPE.LONG
-                            ? '--color-text-up'
-                            : '--color-text-down'
-                            }] rounded-[4px]`}
+                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${
+                            currentPosition.longFlag === POSITION_TYPE.LONG
+                                ? '--color-text-up'
+                                : '--color-text-down'
+                        }] rounded-[4px]`}
                     >
                         <Text className="text-[#fff] text-center text-[12px] font-[600]">
                             {currentPosition.longFlag === POSITION_TYPE.LONG
@@ -419,10 +420,11 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text
-                        className={`text-[${currentPosition.longFlag === POSITION_TYPE.LONG
-                            ? '--color-text-up'
-                            : '--color-text-down'
-                            }] text-[14px] font-[500] leading-[20px]`}
+                        className={`text-[${
+                            currentPosition.longFlag === POSITION_TYPE.LONG
+                                ? '--color-text-up'
+                                : '--color-text-down'
+                        }] text-[14px] font-[500] leading-[20px]`}
                     >
                         {currentPosition.marginMode === 1
                             ? t('trade_charts_subtitle_riskreward_crossposition')
@@ -492,8 +494,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                         profitInputMode === 'pl'
                                             ? profitPL
                                             : Number.isNaN(Number(stopProfitPL))
-                                                ? ''
-                                                : stopProfitPL
+                                              ? ''
+                                              : stopProfitPL
                                     }
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopProfitPLChange}
@@ -559,8 +561,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                         lossInputMode === 'pl'
                                             ? lossPL
                                             : Number.isNaN(Number(stopLossPL))
-                                                ? ''
-                                                : stopLossPL
+                                              ? ''
+                                              : stopLossPL
                                     }
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopLossPLChange}
