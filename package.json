@@ -9,7 +9,7 @@
         "android": "expo run:android",
         "android-local": "expo run:android --variant debug",
         "clear-android": "cd android && ./gradlew clean",
-        "ios": "expo run:ios",
+        "ios": "expo run:ios --port 8089",
         "web": "expo start --web",
         "ios-pre-c": "expo prebuild --platform ios --clean",
         "pull": "eas env:pull",
