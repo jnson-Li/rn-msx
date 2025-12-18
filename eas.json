@@ -55,7 +55,8 @@
         "production": {
             "node": "22.16.0",
             "env": {
-                "EXPO_PUBLIC_APP_VARIANT": "production"
+                "EXPO_PUBLIC_APP_VARIANT": "production",
+                "EXPO_PUBLIC_XCARD_API": "https://msx-xcard-frontend.pages.dev/"
             },
             "channel": "production"
         }
