@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/modal'
 const HomeDrawer = () => {
     const dispatch = useDispatch()
-    const { theme, language, userInfo } = useSelector((state) => state.user)
+    const { theme, language, userInfo,isLoggedIn } = useSelector((state) => state.user)
     const navigation = useNavigation()
     // const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
@@ -168,7 +168,7 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                 </VStack>
 
-                <Button
+            { isLoggedIn &&  <Button
                     className={`w-full h-14 mt-20 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
                     onPress={() => {
                         setLogOutModal(true)
@@ -177,7 +177,7 @@ const HomeDrawer = () => {
                     <ButtonText className="text-[--color-text-high] text-lg">
                         {t('log_out')}
                     </ButtonText>
-                </Button>
+                </Button>}
                 <Modal
                     isOpen={logOutModal}
                     onClose={() => {
