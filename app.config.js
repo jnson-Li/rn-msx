@@ -10,14 +10,14 @@ const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.mystks.mystksdev'
     if (IS_PREVIEW_DEV) return 'com.mystks.preview'
     if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
-    return 'com.stonks.msx'
+    return 'com.msx.exapp'
 }
 
 const getAppName = () => {
     if (IS_DEV) return 'MSX(Dev)'
     if (IS_PREVIEW_DEV) return 'MSX(PreDev)'
     if (IS_PREVIEW_PRO) return 'MSX(PrePro)'
-    return 'MyStonks'
+    return 'MSX'
 }
 
 const getGoogleServicesFileIOS = () => {
@@ -32,13 +32,13 @@ export default ({ config }) => {
         ...config,
 
         name: getAppName(),
-        slug: 'mystksreactnative',
+        slug: 'msxreactnative',
         version: pkg.version,
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
         icon: './assets/iconbg.png',
-        scheme: 'mystonks',
+        scheme: IS_DEV ? 'msx-dev' : 'msx',
         installer: 'yarn',
 
         ios: {
