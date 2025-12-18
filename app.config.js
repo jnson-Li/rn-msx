@@ -40,7 +40,16 @@ export default ({ config }) => {
         icon: './assets/iconbg.png',
         scheme: 'mystonks',
         installer: 'yarn',
-
+        splash: {
+            image: './assets/iconbg.png',
+            resizeMode: 'contain',
+            backgroundColor: '#ffffff',
+            dark: {
+                image: './assets/iconbg.png',
+                resizeMode: 'contain',
+                backgroundColor: '#000000',
+            },
+        },
         ios: {
             ...config?.ios,
             bundleIdentifier: getUniqueIdentifier(),
@@ -62,16 +71,7 @@ export default ({ config }) => {
             googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
-            splash: {
-                image: './assets/iconbg.png',
-                resizeMode: 'contain',
-                backgroundColor: '#ffffff',
-                dark: {
-                    image: './assets/iconbg.png',
-                    resizeMode: 'contain',
-                    backgroundColor: '#000000',
-                },
-            },
+
             versionCode: 2,
         },
 

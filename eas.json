@@ -31,6 +31,7 @@
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
                 "EXPO_PUBLIC_VITE_API_PATH": "https://test.test9527.xyz",
+                "EXPO_PUBLIC_XCARD_API": "https://msx-xcard-frontend.pages.dev/",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
             "channel": "preview-dev"
@@ -46,6 +47,7 @@
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
                 "EXPO_PUBLIC_VITE_API_PATH": "https://api9528mystks.mystonks.org",
+                "EXPO_PUBLIC_XCARD_API": "https://msx-xcard-frontend.pages.dev/",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
             "channel": "preview-pro"
@@ -53,7 +55,8 @@
         "production": {
             "node": "22.16.0",
             "env": {
-                "EXPO_PUBLIC_APP_VARIANT": "production"
+                "EXPO_PUBLIC_APP_VARIANT": "production",
+                "EXPO_PUBLIC_XCARD_API": "https://msx-xcard-frontend.pages.dev/"
             },
             "channel": "production"
         }

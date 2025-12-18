@@ -299,327 +299,300 @@ const Login = ({ route }) => {
     }
 
     return (
-        <KeyboardAwareScrollView
-            style={{ flex: 1, paddingBottom: insets.bottom }}
-            contentContainerStyle={{ flexGrow: 1 }}
-            enableOnAndroid={false}
-            extraHeight={100}
-            keyboardShouldPersistTaps="handled"
-            enableAutomaticScroll={true}
-        >
-            <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
-                <HStack className="items-center justify-between w-full">
-                    <TouchableOpacity onPress={() => goToLogin()}>
-                        <LoginBack />
-                    </TouchableOpacity>
-                    <Text className="text-[--color-text] text-[16px] font-medium">
-                        {!isFirstLogin
-                            ? t('commonall_modal_btn_log_in')
-                            : t('commonall_modal_btn_sign_in')}
-                    </Text>
-                </HStack>
-                <MarqueeText text={t('login_top_tip')} />
-                <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
-                    {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
+        <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
+            <HStack className="items-center justify-between w-full">
+                <TouchableOpacity onPress={() => goToLogin()}>
+                    <LoginBack />
+                </TouchableOpacity>
+                <Text className="text-[--color-text] text-[16px] font-medium">
+                    {!isFirstLogin
+                        ? t('commonall_modal_btn_log_in')
+                        : t('commonall_modal_btn_sign_in')}
                 </Text>
-                <VStack className="w-full ">
+            </HStack>
+            <MarqueeText text={t('login_top_tip')} />
+            <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
+                {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
+            </Text>
+            <VStack className="w-full ">
+                <Input
+                    className={`mb-2 rounded-xl h-14   ${!isFocus ? 'border-[--color-text-subtle]' : emailError ? 'border-[--color-text-error]' : 'border-[--color-text]'}  mt-2 `}
+                    variant="outline"
+                    size="md"
+                    isDisabled={false}
+                    isInvalid={false}
+                    isReadOnly={false}
+                    onBlur={() => {
+                        setIsFocus(false)
+                        setTimeout(() => setShowSuggestions(false), 200)
+                    }}
+                    onFocus={() => {
+                        setIsFocus(true)
+                        if (email && !email.includes('@')) {
+                            setSuggestions(DOMAINS.map((domain) => email + domain))
+                            setShowSuggestions(true)
+                        }
+                    }}
+                >
+                    <InputField
+                        className="text-[--color-text]"
+                        keyboardType="email-address"
+                        placeholderTextColor={
+                            theme == 'dark'
+                                ? jsTheme.dark.colorTextSubtle
+                                : jsTheme.light.colorTextSubtle
+                        }
+                        placeholder={t('bind_email_validation_required')}
+                        value={email}
+                        onChangeText={(text) => {
+                            handleEmailChange(text)
+                        }}
+                    />
+                    <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
+                        {email != '' && (
+                            <TouchableOpacity
+                                className="items-center justify-center"
+                                onPress={() => {
+                                    setEmail('')
+                                }}
+                            >
+                                <Icon
+                                    size={16}
+                                    style={{
+                                        color:
+                                            theme == 'dark'
+                                                ? 'rgba(255, 255, 255, 0.30)'
+                                                : '#D9D9D9',
+                                    }}
+                                    icon="&#xe66e;"
+                                />
+                            </TouchableOpacity>
+                        )}
+                    </InputSlot>
+                </Input>
+
+                {showSuggestions && suggestions.length > 0 && (
+                    <VStack className="w-full gap-4 p-4 bg-[--color-background-primary50] rounded-xl  ">
+                        {suggestions.map((item) => (
+                            <TouchableOpacity
+                                key={item}
+                                className="w-full"
+                                onPress={() => handleSuggestionPress(item)}
+                            >
+                                <Text className="text-[--color-text] text-[14px]">{item}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </VStack>
+                )}
+                {emailError && (
+                    <Text className="text-[--color-text-error] text-[12px]">
+                        {t('agent_application_invalid_email')}
+                    </Text>
+                )}
+                <HStack className="items-center gap-6 mt-4 mb-2">
                     <Input
-                        className={`mb-2 rounded-xl h-14   ${!isFocus ? 'border-[--color-text-subtle]' : emailError ? 'border-[--color-text-error]' : 'border-[--color-text]'}  mt-2 `}
+                        className={`flex-1 h-14 rounded-xl  ${!isFocusCode ? 'border-[--color-text-subtle]' : MACCodeError ? 'border-[--color-text-error]' : 'border-[--color-text]'} `}
                         variant="outline"
                         size="md"
                         isDisabled={false}
                         isInvalid={false}
                         isReadOnly={false}
-                        onBlur={() => {
-                            setIsFocus(false)
-                            setTimeout(() => setShowSuggestions(false), 200)
-                        }}
-                        onFocus={() => {
-                            setIsFocus(true)
-                            if (email && !email.includes('@')) {
-                                setSuggestions(DOMAINS.map((domain) => email + domain))
-                                setShowSuggestions(true)
-                            }
-                        }}
+                        onFocus={() => setIsFocusCode(true)}
+                        onBlur={() => setIsFocusCode(false)}
                     >
                         <InputField
                             className="text-[--color-text]"
-                            keyboardType="email-address"
+                            keyboardType="numeric"
                             placeholderTextColor={
                                 theme == 'dark'
                                     ? jsTheme.dark.colorTextSubtle
                                     : jsTheme.light.colorTextSubtle
                             }
-                            placeholder={t('bind_email_validation_required')}
-                            value={email}
+                            placeholder={t('bind_email_validation_code_required')}
+                            value={code}
                             onChangeText={(text) => {
-                                handleEmailChange(text)
+                                setCode(text)
+                                const codeRegex = /^\d{6}$/
+                                if (!codeRegex.test(text)) {
+                                    setMACCodeError(true)
+                                } else {
+                                    setMACCodeError(false)
+                                }
                             }}
                         />
                         <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
-                            {email != '' && (
-                                <TouchableOpacity
-                                    className="items-center justify-center"
-                                    onPress={() => {
-                                        setEmail('')
-                                    }}
-                                >
-                                    <Icon
-                                        size={16}
-                                        style={{
-                                            color:
-                                                theme == 'dark'
-                                                    ? 'rgba(255, 255, 255, 0.30)'
-                                                    : '#D9D9D9',
-                                        }}
-                                        icon="&#xe66e;"
-                                    />
-                                </TouchableOpacity>
-                            )}
-                        </InputSlot>
-                    </Input>
-
-                    {showSuggestions && suggestions.length > 0 && (
-                        <VStack className="w-full gap-4 p-4 bg-[--color-background-primary50] rounded-xl  ">
-                            {suggestions.map((item) => (
-                                <TouchableOpacity
-                                    key={item}
-                                    className="w-full"
-                                    onPress={() => handleSuggestionPress(item)}
-                                >
-                                    <Text className="text-[--color-text] text-[14px]">{item}</Text>
-                                </TouchableOpacity>
-                            ))}
-                        </VStack>
-                    )}
-                    {emailError && (
-                        <Text className="text-[--color-text-error] text-[12px]">
-                            {t('agent_application_invalid_email')}
-                        </Text>
-                    )}
-                    <HStack className="items-center gap-6 mt-4 mb-2">
-                        <Input
-                            className={`flex-1 h-14 rounded-xl  ${!isFocusCode ? 'border-[--color-text-subtle]' : MACCodeError ? 'border-[--color-text-error]' : 'border-[--color-text]'} `}
-                            variant="outline"
-                            size="md"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            onFocus={() => setIsFocusCode(true)}
-                            onBlur={() => setIsFocusCode(false)}
-                        >
-                            <InputField
-                                className="text-[--color-text]"
-                                keyboardType="numeric"
-                                placeholderTextColor={
-                                    theme == 'dark'
-                                        ? jsTheme.dark.colorTextSubtle
-                                        : jsTheme.light.colorTextSubtle
-                                }
-                                placeholder={t('bind_email_validation_code_required')}
-                                value={code}
-                                onChangeText={(text) => {
-                                    setCode(text)
-                                    const codeRegex = /^\d{6}$/
-                                    if (!codeRegex.test(text)) {
-                                        setMACCodeError(true)
-                                    } else {
-                                        setMACCodeError(false)
-                                    }
-                                }}
-                            />
-                            <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
-                                <Button
-                                    className={` rounded-full  p-0 mr-1 items-center justify-center`}
-                                    onPress={() => {
-                                        handleSendCode('new')
-                                    }}
-                                    disabled={countdown > 0}
-                                >
-                                    {codeLoading ? (
-                                        <ButtonSpinner color={'#d9d9d9'} />
-                                    ) : (
-                                        <AlignAndroidText
-                                            fontWeight="medium"
-                                            className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
-                                        >
-                                            {countdown > 0
-                                                ? `${t('login_code_time') + countdown}S`
-                                                : !firstMAC
-                                                  ? t('bind_email_send_code')
-                                                  : t('bind_email_resend_code')}
-                                        </AlignAndroidText>
-                                    )}
-                                </Button>
-                                <TouchableOpacity
-                                    className="items-center justify-center"
-                                    onPress={() => {
-                                        setMACCodeModal(true)
-                                    }}
-                                >
-                                    <InfoLogin />
-                                </TouchableOpacity>
-                            </InputSlot>
-                        </Input>
-                    </HStack>
-                    {MACCodeError && (
-                        <Text className="text-[--color-text-error] text-[12px]">
-                            {t('login_code_check')}
-                        </Text>
-                    )}
-                </VStack>
-                <Button
-                    className={`w-full h-14 mt-10 rounded-lg ${email == '' || code == '' || emailError || MACCodeError ? 'bg-[--btn-disabled-bg-color]' : 'bg-[--btn-bg-color]'}  px-4  items-center justify-center`}
-                    onPress={() => {
-                        handleLogin()
-                    }}
-                    disabled={
-                        loginLoading || email == '' || code == '' || emailError || MACCodeError
-                    }
-                >
-                    {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
-
-                    <ButtonText className="text-[--color-text-high] text-lg">
-                        {!isFirstLogin
-                            ? t('commonall_modal_btn_log_in')
-                            : t('commonall_modal_btn_sign_in')}
-                    </ButtonText>
-                </Button>
-
-                {env == 'development' && (
-                    <TouchableOpacity
-                        className="p-4 mt-12 border border-[--color-text-error]"
-                        onPress={() => persistor.purge()}
-                    >
-                        <Text className="text-[--color-text] text-center text-[12px]">
-                            测试环境清除缓存
-                        </Text>
-                    </TouchableOpacity>
-                )}
-                <HStack
-                    className="flex-wrap items-center justify-center w-full"
-                    style={{
-                        position: 'absolute',
-                        bottom: 50,
-                        left: 14,
-                    }}
-                >
-                    <Text className="text-[--color-text-weak] text-[12px]">
-                        {t('login_foot_tip1')}
-                    </Text>
-                    <TouchableOpacity onPress={() => handleNavigate('1')}>
-                        <Text className="text-[--color-text] text-[12px]">
-                            {t('login_foot_tip2')}
-                        </Text>
-                    </TouchableOpacity>
-                    <Text className="text-[--color-text-weak] text-[12px]">
-                        {t('login_foot_tip3')}
-                    </Text>
-                    <TouchableOpacity onPress={() => handleNavigate('2')}>
-                        <Text className="text-[--color-text] text-[12px]">
-                            {t('login_foot_tip4')}
-                        </Text>
-                    </TouchableOpacity>
-                </HStack>
-                <Modal
-                    isOpen={MACCodeModal}
-                    onClose={() => {
-                        setMACCodeModal(false)
-                    }}
-                    size="md"
-                >
-                    <ModalBackdrop className="bg-[#222]" />
-                    <ModalContent className="bg-[--modal-bg-color] border-0">
-                        <ModalBody>
-                            <Text className="text-[--color-text] text-center text-[18px] font-medium ">
-                                {t('login_not_code_title')}
-                            </Text>
-                            <Text className="text-[--color-text] mt-4">
-                                {' '}
-                                {t('login_not_code_title2')}
-                            </Text>
-                            <Text className="text-[--color-text] mt-4">
-                                {t('login_not_code_tip1')}
-                            </Text>
-                            <Text className="text-[--color-text] mt-4">
-                                {t('login_not_code_tip2')}
-                            </Text>
-                            <Text className="text-[--color-text] mt-4">
-                                {t('login_not_code_tip3')}
-                            </Text>
-                            <Text className="text-[--color-text] mt-4">
-                                {t('login_not_code_tip4')}
-                            </Text>
-                        </ModalBody>
-                        <ModalFooter>
                             <Button
-                                className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                                className={` rounded-full  p-0 mr-1 items-center justify-center`}
                                 onPress={() => {
-                                    setMACCodeModal(false)
+                                    handleSendCode('new')
                                 }}
+                                disabled={countdown > 0}
                             >
-                                <ButtonText className="text-[--color-text-high] text-lg">
-                                    {t('login_not_code_affirm')}
-                                </ButtonText>
-                            </Button>
-                        </ModalFooter>
-                    </ModalContent>
-                </Modal>
-                <Modal
-                    isOpen={show2FAModal}
-                    onClose={() => {
-                        setCode2FA('')
-                        setCodeError2FA(false)
-                        setShow2FAModal(false)
-                    }}
-                    size="md"
-                >
-                    <ModalBackdrop className="bg-[#222]" />
-                    <ModalContent className="bg-[--modal-bg-color] border-0">
-                        <ModalHeader>
-                            <Heading size="md" className="text-[--color-text]">
-                                {t('bind_the_identity_verification_app_tip1')}
-                            </Heading>
-                            <ModalCloseButton>
-                                <GUIcon
-                                    as={CloseIcon}
-                                    size="md"
-                                    className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                                />
-                            </ModalCloseButton>
-                        </ModalHeader>
-                        <ModalBody>
-                            <Text className="text-[--color-text]">
-                                {t('input_verification_code_the_identity_login')}
-                            </Text>
-                            <VerificationCodeInput getCodeValue={get2FACodeValue} />
-                            {codeError2FA && (
-                                <Text className="text-[--color-text-error] mt-2 text-[12px]">
-                                    {t('verification_code_error')}
-                                </Text>
-                            )}
-                        </ModalBody>
-                        <ModalFooter>
-                            <Button
-                                className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
-                                onPress={() => {
-                                    handleLogin()
-                                }}
-                                disabled={loginLoading}
-                            >
-                                {loginLoading ? (
+                                {codeLoading ? (
                                     <ButtonSpinner color={'#d9d9d9'} />
                                 ) : (
-                                    <ButtonText className="text-[--color-text-high] text-lg">
-                                        {t('ok_component_okline_common_confirm')}
-                                    </ButtonText>
+                                    <AlignAndroidText
+                                        fontWeight="medium"
+                                        className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
+                                    >
+                                        {countdown > 0
+                                            ? `${t('login_code_time') + countdown}S`
+                                            : !firstMAC
+                                              ? t('bind_email_send_code')
+                                              : t('bind_email_resend_code')}
+                                    </AlignAndroidText>
                                 )}
                             </Button>
-                        </ModalFooter>
-                    </ModalContent>
-                </Modal>
+                            <TouchableOpacity
+                                className="items-center justify-center"
+                                onPress={() => {
+                                    setMACCodeModal(true)
+                                }}
+                            >
+                                <InfoLogin />
+                            </TouchableOpacity>
+                        </InputSlot>
+                    </Input>
+                </HStack>
+                {MACCodeError && (
+                    <Text className="text-[--color-text-error] text-[12px]">
+                        {t('login_code_check')}
+                    </Text>
+                )}
             </VStack>
-        </KeyboardAwareScrollView>
+            <Button
+                className={`w-full h-14 mt-10 rounded-lg ${email == '' || code == '' || emailError || MACCodeError ? 'bg-[--btn-disabled-bg-color]' : 'bg-[--btn-bg-color]'}  px-4  items-center justify-center`}
+                onPress={() => {
+                    handleLogin()
+                }}
+                disabled={loginLoading || email == '' || code == '' || emailError || MACCodeError}
+            >
+                {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
+
+                <ButtonText className="text-[--color-text-high] text-lg">
+                    {!isFirstLogin
+                        ? t('commonall_modal_btn_log_in')
+                        : t('commonall_modal_btn_sign_in')}
+                </ButtonText>
+            </Button>
+
+            {env == 'development' && (
+                <TouchableOpacity
+                    className="p-4 mt-12 border border-[--color-text-error]"
+                    onPress={() => persistor.purge()}
+                >
+                    <Text className="text-[--color-text] text-center text-[12px]">
+                        测试环境清除缓存
+                    </Text>
+                </TouchableOpacity>
+            )}
+            <HStack
+                className="flex-wrap items-center justify-center w-full"
+                style={{
+                    position: 'absolute',
+                    bottom: 50,
+                    left: 14,
+                }}
+            >
+                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
+                <TouchableOpacity onPress={() => handleNavigate('1')}>
+                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
+                </TouchableOpacity>
+                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
+                <TouchableOpacity onPress={() => handleNavigate('2')}>
+                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
+                </TouchableOpacity>
+            </HStack>
+            <Modal
+                isOpen={MACCodeModal}
+                onClose={() => {
+                    setMACCodeModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--modal-bg-color] border-0">
+                    <ModalBody>
+                        <Text className="text-[--color-text] text-center text-[18px] font-medium ">
+                            {t('login_not_code_title')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4">
+                            {' '}
+                            {t('login_not_code_title2')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip1')}</Text>
+                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip2')}</Text>
+                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip3')}</Text>
+                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip4')}</Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            onPress={() => {
+                                setMACCodeModal(false)
+                            }}
+                        >
+                            <ButtonText className="text-[--color-text-high] text-lg">
+                                {t('login_not_code_affirm')}
+                            </ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+            <Modal
+                isOpen={show2FAModal}
+                onClose={() => {
+                    setCode2FA('')
+                    setCodeError2FA(false)
+                    setShow2FAModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--modal-bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('bind_the_identity_verification_app_tip1')}
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">
+                            {t('input_verification_code_the_identity_login')}
+                        </Text>
+                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        {codeError2FA && (
+                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                                {t('verification_code_error')}
+                            </Text>
+                        )}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            onPress={() => {
+                                handleLogin()
+                            }}
+                            disabled={loginLoading}
+                        >
+                            {loginLoading ? (
+                                <ButtonSpinner color={'#d9d9d9'} />
+                            ) : (
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    {t('ok_component_okline_common_confirm')}
+                                </ButtonText>
+                            )}
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+        </VStack>
     )
 }
 export default Login
