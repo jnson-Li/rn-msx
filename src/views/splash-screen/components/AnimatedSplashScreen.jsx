@@ -6,14 +6,16 @@ import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-
+import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
+import { versionSwitch } from '@/api/auth'
 
 function AnimatedSplashScreen({ children }) {
-    const animation = useMemo(() => new Animated.Value(1), [])
-    const [isAppReady, setAppReady] = useState(false)
+    const [currentVersion, setCurrentVersion] = useState('')
     const [adConfig, setAdConfig] = useState(false)
+    const [isAppReady, setIsAppReady] = useState(false)
+    const [loginLoading, setLoginLoading] = useState(true)
     const navigation = useNavigation()
     const { theme, isFirstLaunch, userInfo } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({
@@ -33,6 +35,20 @@ function AnimatedSplashScreen({ children }) {
             // setAppReady(true)
         }
     }, [])
+    const getversion = async () => {
+        try {
+            const res = await versionSwitch()
+            console.log('[ 获取版本 ] >', res)
+            if (res.extra.code === 0) {
+                setCurrentVersion(res.extra.raw.data)
+            }
+        } catch (e) {
+            setCurrentVersion('app')
+            console.warn(e)
+        } finally {
+            setLoginLoading(false)
+        }
+    }
 
     function launch() {
         if (isFirstLaunch) {
@@ -64,51 +80,64 @@ function AnimatedSplashScreen({ children }) {
             }
         }
     }
+    async function prepare() {
+        try {
+            if (loaded || error) {
+                await new Promise((resolve) => setTimeout(resolve, 2000))
+                setIsAppReady(true)
+            }
+        } catch (e) {
+            console.warn(e)
+        } finally {
+        }
+    }
 
     useEffect(() => {
-        async function prepare() {
-            try {
-                if (loaded || error) {
-                    await new Promise((resolve) => setTimeout(resolve, 2000))
-                    launch()
-                }
-            } catch (e) {
-                console.warn('prepare:', e)
-            } finally {
-            }
+        getversion()
+    }, [])
+    useEffect(() => {
+        if (loginLoading) return
+        if (currentVersion === 'app') {
+            launch()
         }
         prepare()
-    }, [loaded, error])
+    }, [isAppReady, loginLoading, currentVersion, loaded, error])
     return (
-        <View className="flex-1">
-            <View className="flex-1 relative bg-[--bg-color]">
-                <Image
-                    source={theme === 'dark' ? launchDark : launchLight}
-                    style={{
-                        width: 136,
-                        height: 44,
-                        position: 'absolute',
-                        left: '50%',
-                        top: '40%',
-                        transform: [{ translateX: -68 }, { translateY: -22 }],
-                        resizeMode: 'contain',
-                    }}
-                    onLoadEnd={onImageLoaded}
-                />
-                <Text
-                    className="text-[--color-text]"
-                    style={{
-                        fontSize: 14,
-                        position: 'absolute',
-                        bottom: 80,
-                        left: 0,
-                        right: 0,
-                        textAlign: 'center',
-                    }}
+        <View className="relative flex-1">
+            <MsxWebView />
+            {!isAppReady && (
+                <View
+                    style={[StyleSheet.absoluteFillObject, { zIndex: 999 }]}
+                    className=" bg-[--bg-color]"
                 >
-                    {t('splash_pcreen_page_title')}
-                </Text>
-            </View>
+                    <Image
+                        source={theme === 'dark' ? launchDark : launchLight}
+                        style={{
+                            width: 136,
+                            height: 44,
+                            position: 'absolute',
+                            left: '50%',
+                            top: '40%',
+                            transform: [{ translateX: -68 }, { translateY: -22 }],
+                            resizeMode: 'contain',
+                        }}
+                        onLoadEnd={onImageLoaded}
+                    />
+                    <Text
+                        className="text-[--color-text]"
+                        style={{
+                            fontSize: 14,
+                            position: 'absolute',
+                            bottom: 80,
+                            left: 0,
+                            right: 0,
+                            textAlign: 'center',
+                        }}
+                    >
+                        {t('stonks_brand_slogan')}
+                    </Text>
+                </View>
+            )}
         </View>
     )
 }

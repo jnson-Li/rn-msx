@@ -474,5 +474,6 @@
     "account_asset_withdraw_fee_title": "提现手续费说明",
     "account_asset_withdraw_fee_content": "提现时平台会代您向链上支付 Gas 费,因此会在您提交提现时直接扣除相应网络手续费,若选择 ETH 主网,当前费用为 3 USDT;若选择 BSC、BASE 或 SOL 网络,费用为 0.5 USDT",
     "account_asset_withdraw_submitted": "提现申请已提交",
-    "account_asset_withdraw_confirmation": "提现将在 1 分钟内确认\n如遇链上拥堵可能导致延迟,若资金未到账,请提供您的登录邮箱并联系客服,我们将立即核查处理"
+    "account_asset_withdraw_confirmation": "提现将在 1 分钟内确认\n如遇链上拥堵可能导致延迟,若资金未到账,请提供您的登录邮箱并联系客服,我们将立即核查处理",
+    "stonks_brand_slogan": "让优质资产自由流通"
 }

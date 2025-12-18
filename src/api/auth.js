@@ -24,6 +24,14 @@ export const sendEmailCode = (data) => {
         data,
     })
 }
+// 发送邮箱验证码
+export const versionSwitch = (data) => {
+    return service({
+        url: `/api/v1/public/version/switch`,
+        method: 'post',
+        data,
+    })
+}
 
 // 绑定邮箱
 export const bindEmail = (data) => {
