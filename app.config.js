@@ -89,17 +89,17 @@ export default ({ config }) => {
             [
                 'expo-image-picker',
                 {
-                    photosPermission: 'Allow MyStonks to access your photos.',
-                    cameraPermission: 'Allow MyStonks to use the camera to take photos.',
+                    photosPermission: 'Allow MSX to access your photos.',
+                    cameraPermission: 'Allow MSX to use the camera to take photos.',
                 },
             ],
             ['expo-dev-client', { addGeneratedScheme: false }],
-            ['expo-local-authentication', { faceIDPermission: 'Allow MyStonks to use Face ID.' }],
+            ['expo-local-authentication', { faceIDPermission: 'Allow MSX to use Face ID.' }],
             [
                 'expo-media-library',
                 {
-                    photosPermission: 'Allow MyStonks to access your photos.',
-                    savePhotosPermission: 'Allow MyStonks to save photos.',
+                    photosPermission: 'Allow MSX to access your photos.',
+                    savePhotosPermission: 'Allow MSX to save photos.',
                     isAccessMediaLocationEnabled: true,
                 },
             ],
@@ -114,10 +114,10 @@ export default ({ config }) => {
             [
                 'react-native-vision-camera',
                 {
-                    cameraPermissionText: 'MyStonks needs access to your Camera.',
+                    cameraPermissionText: 'MSX needs access to your Camera.',
                     enableMicrophonePermission: true,
                     enableCodeScanner: true,
-                    microphonePermissionText: 'MyStonks needs access to your Microphone.',
+                    microphonePermissionText: 'MSX needs access to your Microphone.',
                 },
             ],
             ['expo-localization'],

@@ -75,7 +75,7 @@ const SearchList = (props) => {
                     >
                         <Text className="text-[--color-text] font-[500]">{item.symbol + '.M'}</Text>
                         <Text className="text-[--color-text-weak] text-[14px]">
-                            {item.name + '- MyStonks'}
+                            {item.name + '- MSX'}
                         </Text>
                     </TouchableOpacity>
                 ))
