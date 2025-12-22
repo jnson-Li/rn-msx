@@ -10,7 +10,7 @@ const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.mystks.mystksdev'
     if (IS_PREVIEW_DEV) return 'com.mystks.preview'
     if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
-    return 'com.msx.exapp'
+    return 'com.msx.stonks'
 }
 
 const getAppName = () => {
@@ -20,19 +20,12 @@ const getAppName = () => {
     return 'MSX'
 }
 
-const getGoogleServicesFileIOS = () => {
-    if (IS_DEV) return './assets/GoogleService-Info-dev.plist'
-    if (IS_PREVIEW_DEV) return './assets/GoogleService-Info-pre.plist'
-    if (IS_PREVIEW_PRO) return './assets/GoogleService-Info-pre-pro.plist'
-    return './assets/GoogleService-Info-pro.plist'
-}
-
 export default ({ config }) => {
     return {
         ...config,
 
         name: getAppName(),
-        slug: 'msxreactnative',
+        slug: 'mystksreactnative',
         version: pkg.version,
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
@@ -45,7 +38,6 @@ export default ({ config }) => {
             ...config?.ios,
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
-            googleServicesFile: getGoogleServicesFileIOS(),
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
@@ -53,7 +45,7 @@ export default ({ config }) => {
             entitlements: {
                 'aps-environment': IS_PROD ? 'production' : 'development',
             },
-            buildNumber: '2',
+            buildNumber: '4',
         },
 
         android: {
@@ -83,9 +75,6 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
-            '@react-native-firebase/app',
-            '@react-native-firebase/crashlytics',
-            ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
             [
                 'expo-image-picker',
                 {

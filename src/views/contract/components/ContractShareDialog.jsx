@@ -16,7 +16,6 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import { truncateDecimals } from '@/utils/utils.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
-import { log } from '@react-native-firebase/crashlytics'
 import BigNumber from 'bignumber.js'
 
 const ContractShareDialog = ({}, ref) => {

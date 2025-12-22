@@ -18,7 +18,6 @@ import { Button, ButtonText } from '@/components/ui/button'
 // import * as Sharing from 'expo-sharing'
 import { useToast } from '@/hooks/useToast.jsx'
 import useCopyText from '@/hooks/useCopyText'
-import crashlytics from '@react-native-firebase/crashlytics'
 
 import {
     Modal,
@@ -47,21 +46,6 @@ const ShareModal = ({ route }) => {
         getUsTradeCode()
     }, [])
 
-    // const moreHandle = async () => {
-    //     try {
-    //         const res = await Sharing.isAvailableAsync()
-    //         const localUri = await imageRef.current.capture()
-    //         if (res) {
-    //             await Sharing.shareAsync(`file://${localUri}`)
-    //         } else {
-    //             console.error('Sharing is not available on this platform.')
-    //             crashlytics().recordError('Sharing is not available on this platform.')
-    //         }
-    //     } catch (error) {
-    //         console.log(error)
-    //     }
-    // }
-
     const checkHandle = () => {
         if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
             requestPermission()
@@ -73,7 +57,6 @@ const ShareModal = ({ route }) => {
     }
 
     const onSaveImageAsync = async () => {
-        crashlytics().log('下载分享二维码')
         try {
             const localUri = await imageRef.current.capture()
             await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
@@ -88,20 +71,16 @@ const ShareModal = ({ route }) => {
             }
         } catch (e) {
             console.error('保存分享错误', e)
-            crashlytics().recordError(error)
         }
     }
     const getUsTradeCode = async () => {
-        crashlytics().log('获取分享二维码')
         try {
             const usTradeCode = await getInviteCode()
             if (usTradeCode.extra.code == 0) {
                 const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
                 setUrl(currentUrl)
             }
-        } catch (error) {
-            crashlytics().recordError(error)
-        }
+        } catch (error) {}
     }
 
     const handleCopyLink = () => {

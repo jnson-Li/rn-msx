@@ -3,7 +3,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
-import crashlytics from '@react-native-firebase/crashlytics'
 import {
     Modal,
     ModalBackdrop,
@@ -176,7 +175,6 @@ const Login = ({ route }) => {
                 offset: 60,
                 isLogin: true,
             })
-            crashlytics().recordError(error)
         } finally {
             setCodeLoading(false)
         }
@@ -224,7 +222,6 @@ const Login = ({ route }) => {
 
         Keyboard.dismiss()
         try {
-            crashlytics().log('User signed in.')
             setLoginLoading(true)
             const response = await emailLogin({
                 email: email,
@@ -267,7 +264,6 @@ const Login = ({ route }) => {
                 isLogin: true,
             })
             console.error('登录失败:', error)
-            crashlytics().recordError(error)
         } finally {
             setLoginLoading(false)
         }
@@ -291,9 +287,7 @@ const Login = ({ route }) => {
                     routes: [{ name: 'BottomTabs' }],
                 })
             }
-            crashlytics().setAttributes(res.data)
         } catch (e) {
-            crashlytics().recordError(e)
             console.error('保存token失败:', e)
         }
     }

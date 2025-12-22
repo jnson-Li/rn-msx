@@ -24,7 +24,6 @@ import SearchStonksList from '@/views/home/components/SearchStonksList'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMyAcctPos, queryUsStocksList, isTrade } from '@/api/us-trade.js'
-import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
@@ -275,7 +274,6 @@ const Transaction = memo(({ currentUS }) => {
                     return
                 }
                 // if (biometricIdentification) authentication()
-                crashlytics().log('买入现货美股')
                 try {
                     setBuyLoading(true)
                     // 登录
@@ -356,7 +354,6 @@ const Transaction = memo(({ currentUS }) => {
                     }
                 } catch (error) {
                     console.error('股票交易错误', error)
-                    crashlytics().recordError(error)
                 } finally {
                     setBuyLoading(false)
                 }

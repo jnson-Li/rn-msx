@@ -1,5 +1,3 @@
-import { log } from '@react-native-firebase/crashlytics'
-
 class SocketService {
     constructor() {
         this.ws = null

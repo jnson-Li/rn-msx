@@ -16,7 +16,6 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import { log } from '@react-native-firebase/crashlytics'
 
 // 当前委托
 function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
@@ -48,7 +47,6 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
     // useEffect(() => {
     //     loadingMoreState(loadingMore)
     // }, [loadingMore, loadingMoreState])
-
 
     // 使用 useCallback 缓存取消订单函数
     const cancelOrder = useCallback(
@@ -118,13 +116,13 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                 if (item.triggerType === 2) {
                     operator =
                         (item.openFlag === 1 && item.longFlag === 1) ||
-                            (item.openFlag === 2 && item.longFlag === 2)
+                        (item.openFlag === 2 && item.longFlag === 2)
                             ? '>='
                             : '<='
                 } else if (item.triggerType === 3) {
                     operator =
                         (item.openFlag === 1 && item.longFlag === 1) ||
-                            (item.openFlag === 2 && item.longFlag === 2)
+                        (item.openFlag === 2 && item.longFlag === 2)
                             ? '<='
                             : '>='
                 }
@@ -137,8 +135,8 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                 return item.coType === 1
                     ? `${item.symbol}.M`
                     : item.coType === 2
-                        ? item.symbol
-                        : String(item.symbol).replace('USDT', '')
+                      ? item.symbol
+                      : String(item.symbol).replace('USDT', '')
             }
 
             return (

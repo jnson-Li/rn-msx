@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
-import crashlytics from '@react-native-firebase/crashlytics'
 
 import Icon from '@/components/Icon'
 import { AlertContext } from '@/layout/AlertContext'
@@ -210,7 +209,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
             }
         } catch (error) {
             console.error('[ 提币失败 ] >', error)
-            crashlytics().recordError(error)
         } finally {
             setBuyLoading(false)
         }
