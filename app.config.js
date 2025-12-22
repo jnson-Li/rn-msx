@@ -10,7 +10,7 @@ const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.mystks.mystksdev'
     if (IS_PREVIEW_DEV) return 'com.mystks.preview'
     if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
-    return 'com.msx.stonks'
+    return 'com.msx.exapp'
 }
 
 const getAppName = () => {
@@ -25,7 +25,7 @@ export default ({ config }) => {
         ...config,
 
         name: getAppName(),
-        slug: 'mystksreactnative',
+        slug: 'msx-exchange',
         version: pkg.version,
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
@@ -115,19 +115,19 @@ export default ({ config }) => {
         extra: {
             ...config?.extra,
             eas: {
-                projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
+                projectId: 'ae6c4a00-6d63-461b-944d-e7e5f17a9540',
             },
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
         },
 
         updates: {
             enabled: true,
-            url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
+            url: 'https://u.expo.dev/ae6c4a00-6d63-461b-944d-e7e5f17a9540',
             fallbackToCacheTimeout: 0,
         },
 
         runtimeVersion: `${pkg.version}-${VARIANT}`,
 
-        owner: 'mystonks',
+        owner: 'msx-exchange',
     }
 }
