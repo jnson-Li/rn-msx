@@ -299,9 +299,7 @@ const Login = ({ route }) => {
                     <LoginBack />
                 </TouchableOpacity>
                 <Text className="text-[--color-text] text-[16px] font-medium">
-                    {!isFirstLogin
-                        ? t('commonall_modal_btn_log_in')
-                        : t('commonall_modal_btn_sign_in')}
+                    {t('commonall_modal_btn_log_in')}
                 </Text>
             </HStack>
             <MarqueeText text={t('login_top_tip')} />
@@ -464,9 +462,7 @@ const Login = ({ route }) => {
                 {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
 
                 <ButtonText className="text-[--color-text-high] text-lg">
-                    {!isFirstLogin
-                        ? t('commonall_modal_btn_log_in')
-                        : t('commonall_modal_btn_sign_in')}
+                    {t('commonall_modal_btn_log_in')}
                 </ButtonText>
             </Button>
 
