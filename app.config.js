@@ -20,7 +20,6 @@ export default ({ config }) => {
 
         name: getAppName(),
         version: pkg.version,
-        buildNumber: pkg.buildNumber,
         slug: 'msx-exchange',
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
@@ -31,6 +30,7 @@ export default ({ config }) => {
 
         ios: {
             ...config?.ios,
+            buildNumber: pkg.buildNumber,
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: true,
             infoPlist: {
