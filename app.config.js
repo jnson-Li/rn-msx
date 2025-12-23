@@ -7,16 +7,10 @@ const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
 const IS_PROD = VARIANT === 'production'
 
 const getUniqueIdentifier = () => {
-    if (IS_DEV) return 'com.mystks.mystksdev'
-    if (IS_PREVIEW_DEV) return 'com.mystks.preview'
-    if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
     return 'com.msx.exapp'
 }
 
 const getAppName = () => {
-    if (IS_DEV) return 'MSX(Dev)'
-    if (IS_PREVIEW_DEV) return 'MSX(PreDev)'
-    if (IS_PREVIEW_PRO) return 'MSX(PrePro)'
     return 'MSX'
 }
 
@@ -63,7 +57,7 @@ export default ({ config }) => {
             entitlements: {
                 'aps-environment': IS_PROD ? 'production' : 'development',
             },
-            buildNumber: '4',
+            buildNumber: '1001',
         },
 
         android: {
