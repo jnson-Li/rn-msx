@@ -156,7 +156,6 @@ const Transaction = memo(({ currentUS }) => {
 
     const handlepriceLimitInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
-        console.log('[ isSwapped] >', isSwapped)
         if (reg.test(value)) {
             setPriceLimitInput(value)
             if (isSwapped) {
@@ -246,24 +245,6 @@ const Transaction = memo(({ currentUS }) => {
             setLegalTenderInput('')
         }
     }
-
-    useEffect(() => {
-        getIsTrade()
-        getQueryUsStocksList()
-        if (currentUS.symbol) {
-            setHasSymbol(true)
-            getStockMyAcctPos()
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        }
-        return () => {
-            if (timerAccectRef.current) {
-                clearTimeout(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
-        }
-    }, [currentUS.symbol])
 
     const handlePlaceOrder = () => {
         requireLogin(
@@ -361,7 +342,6 @@ const Transaction = memo(({ currentUS }) => {
             { stack: 'Stonks100Details' },
         )
     }
-    // console.log('[ detailInfo11111111 ] >', currentUS, usSharesObj)
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -417,7 +397,6 @@ const Transaction = memo(({ currentUS }) => {
                 pnlAmt: '0',
                 amtTotal: '0',
             }
-
             setLegalTenderObj(foundLegal ?? defaultLegal)
             setUsSharesObj(foundUsShares ?? defaultUsShares)
         } catch (error) {
@@ -426,6 +405,28 @@ const Transaction = memo(({ currentUS }) => {
             setHasSymbol(false)
         }
     }
+
+    useEffect(() => {
+        getIsTrade()
+        getQueryUsStocksList()
+        if (currentUS.symbol) {
+            if (isLoggedIn) {
+                setHasSymbol(true)
+                getStockMyAcctPos()
+                timerAccectRef.current = setInterval(() => {
+                    getStockMyAcctPos()
+                }, 10000)
+            } else {
+                setUsSharesObj(currentUS)
+            }
+        }
+        return () => {
+            if (timerAccectRef.current) {
+                clearTimeout(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+        }
+    }, [currentUS.symbol])
     return (
         <View
             style={{ flex: 1, marginTop: 16 }}
