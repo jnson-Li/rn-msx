@@ -40,6 +40,24 @@ export default ({ config }) => {
             supportsTablet: true,
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
+
+                NSLocationWhenInUseUsageDescription:
+                    'MSX uses location information only while the app is in use to enhance security verification and media metadata handling.',
+
+                NSCameraUsageDescription:
+                    'MSX requires camera access for identity verification, scanning, and security features.',
+
+                NSPhotoLibraryUsageDescription:
+                    'MSX needs access to your photo library to upload images when you choose to.',
+
+                NSPhotoLibraryAddUsageDescription:
+                    'MSX needs permission to save images to your photo library.',
+
+                NSMicrophoneUsageDescription:
+                    'MSX requires microphone access when using camera-related features.',
+
+                NSFaceIDUsageDescription:
+                    'MSX uses Face ID to help you securely authenticate and protect your account.',
             },
             // 仅生产环境使用 production 推送证书
             entitlements: {
@@ -89,7 +107,7 @@ export default ({ config }) => {
                 {
                     photosPermission: 'Allow MSX to access your photos.',
                     savePhotosPermission: 'Allow MSX to save photos.',
-                    isAccessMediaLocationEnabled: true,
+                    isAccessMediaLocationEnabled: false,
                 },
             ],
             [
@@ -104,7 +122,7 @@ export default ({ config }) => {
                 'react-native-vision-camera',
                 {
                     cameraPermissionText: 'MSX needs access to your Camera.',
-                    enableMicrophonePermission: true,
+                    enableMicrophonePermission: false,
                     enableCodeScanner: true,
                     microphonePermissionText: 'MSX needs access to your Microphone.',
                 },
