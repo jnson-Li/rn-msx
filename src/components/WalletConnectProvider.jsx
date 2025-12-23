@@ -12,13 +12,13 @@ const projectId = '3bf067bd0c85ff6272f7eede4132fa2e'
 
 // 2. Create config
 const metadata = {
-    name: 'mystonks',
-    description: 'mystonks',
+    name: 'MSX',
+    description: 'MSX',
     url: 'https://reown.com/appkit',
     icons: ['https://avatars.githubusercontent.com/u/179229932'],
     redirect: {
-        native: 'com.mystks.dev://',
-        universal: 'https://mystonks.org',
+        native: 'msxexapp://',
+        universal: 'https://www.msx.com',
     },
 }
 
