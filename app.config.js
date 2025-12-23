@@ -19,13 +19,14 @@ export default ({ config }) => {
         ...config,
 
         name: getAppName(),
-        slug: 'msx-exchange',
         version: pkg.version,
+        buildNumber: pkg.buildNumber,
+        slug: 'msx-exchange',
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
         icon: './assets/iconbg.png',
-        scheme: IS_DEV ? 'msx-dev' : 'msx',
+        scheme: 'msxexapp',
         installer: 'yarn',
 
         ios: {
@@ -57,7 +58,6 @@ export default ({ config }) => {
             entitlements: {
                 'aps-environment': IS_PROD ? 'production' : 'development',
             },
-            buildNumber: '1001',
         },
 
         android: {
