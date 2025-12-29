@@ -35,7 +35,8 @@ import * as Device from 'expo-device'
 import { useNavigation } from '@react-navigation/core'
 import { persistor } from '@/store'
 const env = process.env.EXPO_PUBLIC_APP_VARIANT
-
+import TermService from './components/TermService'
+import PrivacyProtection from './components/PrivacyProtection'
 import LoginBack from '@/assets/icon/LoginBack'
 const DOMAINS = [
     '@gmail.com',
@@ -69,7 +70,15 @@ const Login = ({ route }) => {
     const navigation = useNavigation()
     const redirectTo = route?.params?.stack || null
     const insets = useSafeAreaInsets()
+    const [confirmSendModule, setConfirmSendModule] = useState(false)
+    const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
 
+    const confirmSendModuleClose = () => {
+        setConfirmSendModule(false)
+    }
+    const PrivacyProtectionClose = () => {
+        setPrivacyProtectionModule(false)
+    }
     const handleEmailChange = (text) => {
         setEmail(text)
 
@@ -485,11 +494,11 @@ const Login = ({ route }) => {
                 }}
             >
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
-                <TouchableOpacity onPress={() => handleNavigate('1')}>
+                <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
                     <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
                 </TouchableOpacity>
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
-                <TouchableOpacity onPress={() => handleNavigate('2')}>
+                <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
                     <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
                 </TouchableOpacity>
             </HStack>
@@ -582,6 +591,14 @@ const Login = ({ route }) => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
+            <TermService
+                confirmSendModule={confirmSendModule}
+                confirmSendModuleClose={confirmSendModuleClose}
+            />
+            <PrivacyProtection
+                PrivacyProtectionModule={PrivacyProtectionModule}
+                PrivacyProtectionClose={PrivacyProtectionClose}
+            />
         </VStack>
     )
 }

@@ -403,7 +403,7 @@
     "login_code_time": "Remaining",
     "login_code_check": "Please enter a valid 6-digit verification code",
     "login_foot_tip1": "Registration implies consent.",
-    "login_foot_tip2": "《User Agreement》",
+    "login_foot_tip2": "《Terms of Service》",
     "login_foot_tip3": "And",
     "login_foot_tip4": "《Privacy Policy》",
     "login_not_code_title": "Didn't receive the verification code?",
