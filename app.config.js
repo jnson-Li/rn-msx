@@ -69,7 +69,7 @@ export default ({ config }) => {
         android: {
             ...config?.android,
             package: getUniqueIdentifier(),
-            googleServicesFile: './assets/google-services.json',
+            // googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             splash: {
