@@ -8,24 +8,19 @@ import { useTranslation } from 'react-i18next'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
 import iconbg from '../../../../assets/iconbg.png'
+import TermService from '../../login/components/TermService'
+import PrivacyProtection from '../../login/components/PrivacyProtection'
 const About = () => {
     const { t, i18n } = useTranslation()
 
-    const handleNavigate = async (to) => {
-        try {
-            switch (to) {
-                case '1':
-                    await Linking.openURL(`https://msx.com/term-service`)
-                    break
-                case '2':
-                    await Linking.openURL(`https://msx.com/privacy-protection`)
-                    break
-                default:
-                    break
-            }
-        } catch (error) {
-            console.error('隐私条款跳转失败:', error)
-        }
+    const [confirmSendModule, setConfirmSendModule] = useState(false)
+    const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
+
+    const confirmSendModuleClose = () => {
+        setConfirmSendModule(false)
+    }
+    const PrivacyProtectionClose = () => {
+        setPrivacyProtectionModule(false)
     }
     return (
         <View className="flex-1  bg-[--bg-color]">
@@ -51,26 +46,23 @@ const About = () => {
                     left: 14,
                 }}
             >
-                <Text className="text-[--color-text-weak] text-[12px]">
-                    {t('login_foot_tip1')}{' '}
-                </Text>
-                <TouchableOpacity onPress={() => handleNavigate('1')}>
-                    <Text className="text-[--color-text] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip2')}{' '}
-                    </Text>
+                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
+                <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
+                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
                 </TouchableOpacity>
-                <Text className="text-[--color-text-weak] text-[12px]">
-                    {' '}
-                    {t('login_foot_tip3')}{' '}
-                </Text>
-                <TouchableOpacity onPress={() => handleNavigate('2')}>
-                    <Text className="text-[--color-text] text-[12px]">
-                        {' '}
-                        {t('login_foot_tip4')}{' '}
-                    </Text>
+                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
+                <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
+                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
                 </TouchableOpacity>
             </HStack>
+            <TermService
+                confirmSendModule={confirmSendModule}
+                confirmSendModuleClose={confirmSendModuleClose}
+            />
+            <PrivacyProtection
+                PrivacyProtectionModule={PrivacyProtectionModule}
+                PrivacyProtectionClose={PrivacyProtectionClose}
+            />
         </View>
     )
 }
