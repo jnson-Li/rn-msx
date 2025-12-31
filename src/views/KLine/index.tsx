@@ -37,7 +37,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
     const kLineRef = useRef<KLineChartRef>(null)
-    const lastId = useRef<number>(undefined)
+    const lastId = useRef<number>(null)
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
 
@@ -67,6 +67,31 @@ export function KLinePage({ symbol, type, isContract = false }) {
         }
         return newData
     }
+    const periodToSec = (p: string) => {
+        if (p === 'time' || p === '1m') return 60
+        if (p === '5m') return 300
+        if (p === '15m') return 900
+        if (p === '30m') return 1800
+
+        if (p === '1h') return 3600
+        if (p === '2h') return 7200
+        if (p === '4h') return 14400
+
+        if (p === '1d') return 86400
+        if (p === '1W') return 604800
+
+        // 月、年用「近似值」
+        if (p === '1mo') return 2592000 // 30 天
+        if (p === '1y') return 31536000 // 365 天
+
+        return 60
+    }
+
+    // 把任意秒时间戳对齐到该周期的 K 线桶起点（或桶时间）
+    const toBucketId = (tsSec: number, period: string) => {
+        const step = periodToSec(period)
+        return Math.floor(tsSec / step) * step
+    }
 
     const initKLineList = async () => {
         setLoading(true)
@@ -84,8 +109,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
                 return
             }
             const newData = klineDataFormatter(res)
-            // console.log('[ newData[0] ] >', newData[0])
-            lastId.current = newData[0]?.id
+            console.log('[ newData[0] ] >', newData[0], period)
             kLineRef.current?.resetData(newData, true, true)
         } catch (err) {
             console.error('[ K线数据加载失败 ] >', err)
@@ -94,104 +118,111 @@ export function KLinePage({ symbol, type, isContract = false }) {
         }
     }
 
-    const simulationUpdate = () => {
-        if (isLoadingHistory.current) return
-        let diff = 0
-        const list = kLineRef.current?.getData()
-        if (!list || !list.length) return
-        if (list.length >= 2) {
-            diff = list[1]!.id - list[0]!.id
-        }
-        if (diff < 0) {
-            diff = Math.abs(diff)
-        }
-        const item = list.pop()
-        if (!item) return
-        updateId.current += 1
-        const rate = Number((Math.random() / 1000).toFixed(3))
-        if (updateId.current % 2) {
-            item.open -= Math.ceil(item.open * rate)
-            item.high -= Math.ceil(item.high * rate)
-            item.low -= Math.ceil(item.low * rate)
-            item.close -= Math.ceil(item.close * rate)
-            item.vol -= Math.ceil(item.vol * rate)
-        } else {
-            item.open += Math.ceil(item.open * rate)
-            item.high += Math.ceil(item.high * rate)
-            item.low += Math.ceil(item.low * rate)
-            item.close += Math.ceil(item.close * rate)
-            item.vol += Math.ceil(item.vol * rate)
-        }
-        const updateTime = item.id + diff
-        const now = Math.ceil(Date.now() / 1000)
-        if (updateTime < now) {
-            item.id = updateTime
-            console.log('addNewData', dayjs(item.id * 1000).format('YYYY-MM-DD HH:mm'), item)
-            kLineRef.current?.addNewData(item)
-        } else {
-            console.log('changeItem', item)
-            kLineRef.current?.changeItem(list.length - 1, item)
-        }
-    }
+    // const simulationUpdate = () => {
+    //     if (isLoadingHistory.current) return
+    //     let diff = 0
+    //     const list = kLineRef.current?.getData()
+    //     if (!list || !list.length) return
+    //     if (list.length >= 2) {
+    //         diff = list[1]!.id - list[0]!.id
+    //     }
+    //     if (diff < 0) {
+    //         diff = Math.abs(diff)
+    //     }
+    //     const item = list.pop()
+    //     if (!item) return
+    //     updateId.current += 1
+    //     const rate = Number((Math.random() / 1000).toFixed(3))
+    //     if (updateId.current % 2) {
+    //         item.open -= Math.ceil(item.open * rate)
+    //         item.high -= Math.ceil(item.high * rate)
+    //         item.low -= Math.ceil(item.low * rate)
+    //         item.close -= Math.ceil(item.close * rate)
+    //         item.vol -= Math.ceil(item.vol * rate)
+    //     } else {
+    //         item.open += Math.ceil(item.open * rate)
+    //         item.high += Math.ceil(item.high * rate)
+    //         item.low += Math.ceil(item.low * rate)
+    //         item.close += Math.ceil(item.close * rate)
+    //         item.vol += Math.ceil(item.vol * rate)
+    //     }
+    //     const updateTime = item.id + diff
+    //     const now = Math.ceil(Date.now() / 1000)
+    //     if (updateTime < now) {
+    //         item.id = updateTime
+    //         console.log('addNewData', dayjs(item.id * 1000).format('YYYY-MM-DD HH:mm'), item)
+    //         kLineRef.current?.addNewData(item)
+    //     } else {
+    //         console.log('changeItem', item)
+    //         kLineRef.current?.changeItem(list.length - 1, item)
+    //     }
+    // }
 
-    // console.log('[ symbol ] >', symbol)
     const goodsWebSocket = () => {
-        console.log('[ goodsRWA ] >', goodsRWA)
+        if (Object.keys(goodsRWA)?.length < 1 || !goodsRWA.close || loading) return
+        const list = kLineRef.current?.getData()
+        console.log('[ list.len ] >', list[0])
+        if (!list || list.length < 1) return
 
-        if (!goodsRWA || !goodsRWA.close) return
+        const tsSec = Math.floor(Number(goodsRWA.timestamp) / 1000)
+        const bucketId = toBucketId(tsSec, period === 'time' ? '1m' : period)
+
         const newgoodsRWA = {
             vol: Number(goodsRWA.volume),
             open: Number(goodsRWA.open),
             high: Number(goodsRWA.high),
             close: Number(goodsRWA.close),
             low: Number(goodsRWA.low),
-            id: Math.floor(Number(goodsRWA.timestamp) / 1000),
-            time: Math.floor(Number(goodsRWA.timestamp) / 1000),
+            id: bucketId,
+            time: bucketId,
         }
-        if (isLoadingHistory.current) return
-        let diff = 0
-        const list = kLineRef.current?.getData()
-        if (!list || !list.length) return
-        // if (list.length >= 2) {
-        //     diff = list[1]!.id - list[0]!.id
-        // }
-        // if (diff < 0) {
-        //     diff = Math.abs(diff)
-        // }
 
-        const item = list[list.length - 1]
-        // console.log('[ list[0] ] >', list[0], item)
-        if (!item) return
-        // console.log('[ newgoodsRWA.id > item.id ] >', newgoodsRWA.id, item.id)
-        if (newgoodsRWA.id > item.id) {
-            // console.log('addNewData', dayjs(item.id * 1000).format('YYYY-MM-DD HH:mm'), newgoodsRWA)
-            kLineRef.current?.addNewData(newgoodsRWA)
-        } else {
-            // console.log('changeItem', newgoodsRWA)
-            kLineRef.current?.changeItem(list.length - 1, newgoodsRWA)
-        }
-    }
+        const last = list[list.length - 1]
 
-    const onLoadingHistory = async () => {
-        if (isLoadingHistory.current) return
-        isLoadingHistory.current = true
-        // const res = await fetch_kline_list(period, lastId.current)
-        const res = await getKLineData({
-            symbol: symbol,
-            kType: period,
-            sType: 1,
-            pageIndex: 1,
-            pageSize: 60,
-        })
-        isLoadingHistory.current = false
-        console.log('[ k线加载更多数据 ] >', res)
-        if (!res || !res.data || !res.data.length) {
+        if (newgoodsRWA.id === last.id) {
+            kLineRef.current?.changeLast(newgoodsRWA)
             return
         }
-        const newData = klineDataFormatter(res)
-        lastId.current = newData[0]?.id
-        kLineRef.current?.addHistoryData(newData)
+
+        // ✅ 新桶：严格只允许 +1 桶（防止乱序/跳桶）
+        const step = periodToSec(period === 'time' ? '1m' : period)
+        const expectedNext = last.id + step
+
+        if (newgoodsRWA.id === expectedNext) {
+            kLineRef.current?.addNewData(newgoodsRWA)
+            return
+        }
+
+        // ✅ 如果直接跳了多个桶：补洞（可选但强烈建议）
+        if (newgoodsRWA.id > expectedNext) {
+            // 方案A：直接拉一次缺失区间（推荐）
+            // 方案B：先用 last close 造“空K”补齐，再 addNewData 真K
+            // 先简单处理：不直接 add，避免乱序；你可以在这里触发补数据
+            return
+        }
+
+        // newgoodsRWA.id < last.id：乱序包，直接丢弃
     }
+
+    // const onLoadingHistory = async () => {
+    //     if (isLoadingHistory.current) return
+    //     isLoadingHistory.current = true
+    //     // const res = await fetch_kline_list(period, lastId.current)
+    //     const res = await getKLineData({
+    //         symbol: symbol,
+    //         kType: period,
+    //         sType: 1,
+    //         pageIndex: 1,
+    //         pageSize: 60,
+    //     })
+    //     isLoadingHistory.current = false
+    //     console.log('[ k线加载更多数据 ] >', res)
+    //     if (!res || !res.data || !res.data.length) {
+    //         return
+    //     }
+    //     const newData = klineDataFormatter(res)
+    //     kLineRef.current?.addHistoryData(newData)
+    // }
 
     const onSlidLeft: KLineChartProps['onSlidLeft'] = () => {
         // onLoadingHistory()
@@ -226,10 +257,11 @@ export function KLinePage({ symbol, type, isContract = false }) {
         // }
     }, [period, symbol])
     useEffect(() => {
-        // goodsWebSocket()
-        emitter.on('kline', (e) => setGoodsRWA(e))
-        return () => emitter.off('kline', (e) => setGoodsRWA(e))
+        const handler = (e) => setGoodsRWA(e)
+        emitter.on('kline', handler)
+        return () => emitter.off('kline', handler)
     }, [])
+
     useEffect(() => {
         goodsWebSocket()
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])

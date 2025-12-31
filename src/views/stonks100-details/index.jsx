@@ -119,7 +119,7 @@ const Stonks100Details = ({ route }) => {
     return (
         <View style={{ flex: 1 }} className="bg-[--bg-color]">
             <DetailHeader currentUS={currentUS} />
-            <TabView tabs={routes} disabledScroll={false} />
+            {isFocused && <TabView tabs={routes} disabledScroll={false} />}
         </View>
     )
 }
