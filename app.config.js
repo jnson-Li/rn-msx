@@ -32,7 +32,7 @@ export default ({ config }) => {
         ios: {
             ...config?.ios,
             bundleIdentifier: getUniqueIdentifier(),
-            supportsTablet: true,
+            supportsTablet: false,
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
 
