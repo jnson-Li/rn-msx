@@ -1,5 +1,4 @@
 #!/bin/bash
-
 # update.sh - 一键发布 Expo 热更新
 
 # 使用时 需要先设置 权限 chmod +x update.sh 
@@ -29,6 +28,8 @@ fi
 # 分支与通道映射
 if [ "$ENV" = "preview-dev" ]; then
   BRANCH="preview-dev"
+elif [ "$ENV" = "preview-pro" ]; then
+  BRANCH="preview-pro"
 elif [ "$ENV" = "production" ]; then
   BRANCH="main"
 else

@@ -38,7 +38,7 @@ export default ({ config }) => {
             ...config?.ios,
             buildNumber: pkg.buildNumber,
             bundleIdentifier: getUniqueIdentifier(),
-            supportsTablet: true,
+            supportsTablet: false,
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
 
