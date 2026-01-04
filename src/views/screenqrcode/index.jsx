@@ -87,7 +87,7 @@ export default function ScreenQrcode({ navigation, route }) {
                     justifyContent: 'center',
                 }}
             >
-                <BackIcon />
+                <BackIcon fill="#fff" />
             </TouchableOpacity>
             {/*     扫描框 */}
             <View style={styles.overlay}>
