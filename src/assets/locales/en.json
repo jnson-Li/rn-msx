@@ -474,5 +474,14 @@
     "account_asset_withdraw_fee_content": "When withdrawing, the platform will pay the on-chain Gas fee on your behalf, so the corresponding network fee will be deducted directly when you submit the withdrawal. If you select the ETH mainnet, the current fee is 3 USDT; if you select BSC, BASE, or SOL network, the fee is 0.5 USDT",
     "account_asset_withdraw_submitted": "Withdrawal request submitted",
     "account_asset_withdraw_confirmation": "Withdrawal will be confirmed within 1 minute\nDelays may occur due to on-chain congestion. If funds do not arrive, please provide your login email and contact customer service - we will immediately verify and process it",
-    "stonks_brand_slogan": "Empowering the free flow of high-quality assets"
+    "stonks_brand_slogan": "Empowering the free flow of high-quality assets",
+    "account_asset_staking": "STONKS Staking",
+    "account_asset_staking_more_rewards": "More staking, more rewards",
+    "account_asset_total_staking": "Total staking amount: 42%",
+    "account_asset_stonks_amount": "STONKS amount: 0.0000",
+    "account_asset_claim": "Claim",
+    "account_asset_staking_period_description": "Staking rewards will be distributed at the end of the staking period, and each new staking transfer will update the staking period",
+    "account_asset_staking_lock_period": "Staking lock-up period: --",
+    "account_asset_staking_end_date": "Your staking end date: --",
+    "account_asset_not_open_yet": "Currently not open yet, cannot claim"
 }

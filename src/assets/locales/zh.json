@@ -475,5 +475,14 @@
     "account_asset_withdraw_fee_content": "提现时平台会代您向链上支付 Gas 费,因此会在您提交提现时直接扣除相应网络手续费,若选择 ETH 主网,当前费用为 3 USDT;若选择 BSC、BASE 或 SOL 网络,费用为 0.5 USDT",
     "account_asset_withdraw_submitted": "提现申请已提交",
     "account_asset_withdraw_confirmation": "提现将在 1 分钟内确认\n如遇链上拥堵可能导致延迟,若资金未到账,请提供您的登录邮箱并联系客服,我们将立即核查处理",
-    "stonks_brand_slogan": "让优质资产自由流通"
+    "stonks_brand_slogan": "让优质资产自由流通",
+    "account_asset_staking": "STONKS 质押",
+    "account_asset_staking_more_rewards": "质押越多，获得奖励越多",
+    "account_asset_total_staking": "当前总质押量:42%",
+    "account_asset_stonks_amount": "STONKS 数量：0.0000",
+    "account_asset_claim": "领取",
+    "account_asset_staking_period_description": "质押期结束将会发放质押奖励，每次新的质押转入，将会更新质押期",
+    "account_asset_staking_lock_period": "质押锁仓期: --",
+    "account_asset_staking_end_date": "您的质押结束日期: --",
+    "account_asset_not_open_yet": "目前暂未开放，不可进行领取"
 }

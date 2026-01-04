@@ -16,6 +16,18 @@ import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
 import { useRequireLogin } from '@/hooks/useRequireLogin.js'
+import { setIsKyc } from '@/store/slices/userslices'
+import { queryKycStatus } from '@/api/us-trade'
+import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetItem,
+    ActionsheetItemText,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
 const selectContractData = (state) => ({
     symbol: state.contract.currentContract?.symbol,
     price: state.contract.currentContract?.price,
@@ -116,7 +128,9 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
     return (
         <VStack className="flex-row items-center">
             <Icon size={12} color="--color-text" icon="&#xe653;" />
-            <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">{availableBalance} USD</Text>
+            <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
+                {availableBalance} USD
+            </Text>
         </VStack>
     )
 })
@@ -227,6 +241,10 @@ const Order = ({
     const isFocused = useIsFocused()
     const { requireLogin, isLoggedIn } = useRequireLogin()
     const limitFirstTime = useRef(true)
+    // kyc
+    const [statusKYC, setStatusKYC] = useState('home')
+    const isKyc = useSelector((state) => state.user.isKyc)
+    const [showIdVerification, setShowIdVerification] = useState(false)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
@@ -254,7 +272,6 @@ const Order = ({
     const getBalance = useCallback((balance) => {
         setBalance(balance)
     }, [])
-
 
     useEffect(() => {
         // 限价单进来时设置一次最新价 symbol变化时也要设置
@@ -285,6 +302,32 @@ const Order = ({
 
         return () => unsubscribe()
     }, [isFocused])
+
+    // kyc
+    const checkKycStatus = () => {
+        queryKycStatus()
+            .then((resKYC) => {
+                if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+                    switch (resKYC.data) {
+                        case 1:
+                            setStatusKYC('pending')
+                            break
+                        case 3:
+                            setStatusKYC('unpass')
+                            setShowIdVerification(true)
+                            dispatch(setIsKyc(false))
+                            break
+                        default:
+                            setShowIdVerification(false)
+                            dispatch(setIsKyc(true))
+                            break
+                    }
+                }
+            })
+            .catch((err) => {
+                console.log('[ queryKycStatus ] >', err)
+            })
+    }
 
     const handleLeargeChange = useCallback(
         (number) => {
@@ -353,6 +396,12 @@ const Order = ({
 
     // 其他缓存函数
     const verifyFunc = useCallback(() => {
+        // 在此之前  先进性kyc检查认证
+        if (!isKyc) {
+            checkKycStatus()
+            return false
+        }
+
         const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
 
@@ -378,7 +427,7 @@ const Order = ({
             return false
         }
         return true
-    }, [userInputInfo?.price, userInputInfo?.number, orderType, toast])
+    }, [userInputInfo?.price, userInputInfo?.number, orderType, toast, isKyc])
 
     const validatePayment = useCallback(
         (mode) => {
@@ -391,7 +440,7 @@ const Order = ({
             if (mode === 'number') {
                 return (
                     (Number(userInputInfo.number) * Number(userInputInfo.price)) /
-                    Number(leverage) >
+                        Number(leverage) >
                     Number(balance)
                 )
             }
@@ -407,10 +456,17 @@ const Order = ({
                     totalAmount,
                     setScroolValue,
                     limitOrderChange,
-                    posListChange
+                    posListChange,
                 )
         })
-    }, [verifyFunc, closeThePositionBuyRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
+    }, [
+        verifyFunc,
+        closeThePositionBuyRef,
+        userSelectMode,
+        totalAmount,
+        limitOrderChange,
+        posListChange,
+    ])
 
     const handleSellClick = useCallback(() => {
         requireLogin(() => {
@@ -420,10 +476,17 @@ const Order = ({
                     totalAmount,
                     setScroolValue,
                     limitOrderChange,
-                    posListChange
+                    posListChange,
                 )
         })
-    }, [verifyFunc, closeThePositionSellRef, userSelectMode, totalAmount, limitOrderChange, posListChange])
+    }, [
+        verifyFunc,
+        closeThePositionSellRef,
+        userSelectMode,
+        totalAmount,
+        limitOrderChange,
+        posListChange,
+    ])
 
     //用户手动输入金额或数量
     const handleInputChange = useCallback(
@@ -443,10 +506,10 @@ const Order = ({
     const marginValue = useMemo(() => {
         return userInputInfo?.number
             ? truncateDecimals(
-                calculateActualMargin(Number(totalAmount || 0), Number(leverage || 1))
-                    .actualMargin,
-                2,
-            )
+                  calculateActualMargin(Number(totalAmount || 0), Number(leverage || 1))
+                      .actualMargin,
+                  2,
+              )
             : '--'
     }, [userInputInfo?.number, totalAmount, leverage])
 
@@ -568,10 +631,11 @@ const Order = ({
             <View className="py-3">
                 <Button
                     title={
-                        isLoggedIn ?
-                            validatePayment(currencyTypeSelect.key)
+                        isLoggedIn
+                            ? validatePayment(currencyTypeSelect.key)
                                 ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
-                                : t('stonks_buy_long') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
+                                : t('stonks_buy_long')
+                            : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
                     type="green"
                     isRounded
@@ -589,10 +653,11 @@ const Order = ({
 
                 <Button
                     title={
-                        isLoggedIn ?
-                            validatePayment(currencyTypeSelect.key)
+                        isLoggedIn
+                            ? validatePayment(currencyTypeSelect.key)
                                 ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
-                                : t('stonks_sell_short') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
+                                : t('stonks_sell_short')
+                            : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
                     type="red"
                     isRounded
@@ -612,6 +677,46 @@ const Order = ({
                     {t('stonks_current_market_conditions')}
                 </Text> */}
             </View>
+            <Actionsheet
+                isOpen={showIdVerification}
+                snapPoints={[80]}
+                onClose={() => setShowIdVerification(false)}
+            >
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="items-center justify-between w-full">
+                            {statusKYC == 'home' ? (
+                                <Text className="text-[16px] font-[500]">
+                                    {t('stonks_identity_verification')}
+                                </Text>
+                            ) : (
+                                statusKYC !== 'pending' && (
+                                    <TouchableOpacity onPress={() => setStatusKYC('home')}>
+                                        <Icon
+                                            size={24}
+                                            className=" text-[--color-text]"
+                                            icon="&#xe623;"
+                                        />
+                                    </TouchableOpacity>
+                                )
+                            )}
+                            <TouchableOpacity onPress={() => setShowIdVerification(false)}>
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                            </TouchableOpacity>
+                        </HStack>
+                        {/* <Separator /> */}
+                        <IdVerificationModal
+                            statusKYC={statusKYC}
+                            setType={setStatusKYC}
+                            close={() => setShowIdVerification(false)}
+                        />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
         </>
     )
 }
