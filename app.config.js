@@ -96,17 +96,27 @@ export default ({ config }) => {
             [
                 'expo-image-picker',
                 {
-                    photosPermission: 'Allow MSX to access your photos.',
-                    cameraPermission: 'Allow MSX to use the camera to take photos.',
+                    photosPermission:
+                        'MSX accesses your photo library so you can select existing photos of your identity documents for KYC identity verification.',
+                    cameraPermission:
+                        'MSX uses the camera to allow you to take photos of your identity documents for KYC identity verification.',
                 },
             ],
             ['expo-dev-client', { addGeneratedScheme: false }],
-            ['expo-local-authentication', { faceIDPermission: 'Allow MSX to use Face ID.' }],
+            [
+                'expo-local-authentication',
+                {
+                    faceIDPermission:
+                        'MSX uses Face ID to let you securely authenticate and protect access to your account.',
+                },
+            ],
             [
                 'expo-media-library',
                 {
-                    photosPermission: 'Allow MSX to access your photos.',
-                    savePhotosPermission: 'Allow MSX to save photos.',
+                    photosPermission:
+                        'MSX accesses your photo library to let you manage and view images that you choose to save from the app.',
+                    savePhotosPermission:
+                        'MSX saves images to your photo library when you choose to export or save screenshots and charts from the app.',
                     isAccessMediaLocationEnabled: false,
                 },
             ],
@@ -121,10 +131,10 @@ export default ({ config }) => {
             [
                 'react-native-vision-camera',
                 {
-                    cameraPermissionText: 'MSX needs access to your Camera.',
+                    cameraPermissionText:
+                        'MSX uses the camera to scan QR codes and barcodes so you can quickly fill in information within the app.',
                     enableMicrophonePermission: false,
                     enableCodeScanner: true,
-                    microphonePermissionText: 'MSX needs access to your Microphone.',
                 },
             ],
             ['expo-localization'],

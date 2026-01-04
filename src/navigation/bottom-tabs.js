@@ -78,7 +78,7 @@ export default function BottomTabs({ navigation }) {
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
-
+    console.log('[ insets.bottom ] >', insets.bottom)
     return (
         <Tab.Navigator
             lazy={true} // 启用懒加载
@@ -102,7 +102,7 @@ export default function BottomTabs({ navigation }) {
                         )
                     },
                     tabBarStyle: {
-                        height: 40 + insets.bottom,
+                        paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
                     },
 

@@ -39,11 +39,12 @@ const About = () => {
             </VStack>
 
             <HStack
-                className="flex-wrap items-center justify-center w-full"
+                className="flex-wrap items-center justify-center "
                 style={{
                     position: 'absolute',
                     bottom: 100,
                     left: 14,
+                    width: '90%',
                 }}
             >
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>

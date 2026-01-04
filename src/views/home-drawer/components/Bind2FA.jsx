@@ -30,7 +30,7 @@ import { jsTheme } from '@/theme/jstheme'
 import QRCode from 'react-native-qrcode-svg'
 import iconbg from '../../../../assets/iconbg.png'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
-import SuccessIcon from '../../../assets/icon/SuccessIcon'
+import { SuccessIcon } from '@/assets/icon/SuccessIcon'
 import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { obfuscateEmail } from '@/utils/utils'
@@ -142,7 +142,7 @@ const Bind2FA = () => {
                 email_code: emailCode,
                 type: userInfo?.two_fa_enabled ? 'rebind' : '',
             })
-            console.log('[ response.data ] >', response.data)
+            console.log('[ response.data ] >', response)
             if (response.extra.code == 0 && response.data) {
                 // 保存返回的数据
                 setSecret(response.data)
@@ -260,12 +260,12 @@ const Bind2FA = () => {
                     <HStack className="items-center justify-center w-full my-8 ">
                         <View className="w-40 h-40 p-2 rounded-md">
                             {secret?.qr_code != '' && (
-                                <QRCode
-                                    value={secret?.qr_code}
-                                    size={150}
-                                    style={{ height: '88px', width: '88px' }}
-                                    level="M"
-                                />
+                                <HStack
+                                    className=" items-center justify-center bg-[--color-text]"
+                                    style={{ height: 152, width: 152 }}
+                                >
+                                    <QRCode value={secret?.qr_code} size={150} level="M" />
+                                </HStack>
                             )}
                             <Image
                                 source={iconbg}

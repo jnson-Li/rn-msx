@@ -4,12 +4,15 @@ import { Input, InputField, HStack, VStack } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
-import { sendEmailCode, emailLogin } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
+import { getUserProfile } from '@/api/auth'
+
 import { setBiometricIdentification, setValidatorApp, clearUser } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+
 import {
     Modal,
     ModalBackdrop,
@@ -27,20 +30,53 @@ import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
 import { obfuscateEmail } from '@/utils/utils'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import { setUserInfo } from '@/store/slices/userslices'
 
 const AccountSecurity = () => {
     const { t, i18n } = useTranslation()
 
-    const { theme, validatorApp, userInfo } = useSelector((state) => state.user)
+    const { theme, validatorApp, isKyc, userInfo } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const [showModal, setShowModal] = useState(false)
     const [emailModal, setEmailModal] = useState(false)
+    const { requireLogin } = useRequireLogin()
 
     const aonfirmActivation = () => {
         setShowModal(false)
         dispatch(setBiometricIdentification(true))
     }
+
+    const getUserInfo = async () => {
+        try {
+            const res = await getUserProfile()
+            console.log('[ data ] >', res)
+            dispatch(setUserInfo(res.data))
+        } catch (error) {
+            console.error('获取用户信息失败:', error)
+        }
+    }
+
+    const handleEmail = () => {
+        requireLogin(
+            async () => {
+                setEmailModal(true)
+            },
+            { stack: 'AccountSecurity' },
+        )
+    }
+    const handleBind2FA = () => {
+        requireLogin(
+            async () => {
+                navigation.push('Bind2FA')
+            },
+            { stack: 'AccountSecurity' },
+        )
+    }
+
+    useEffect(() => {
+        getUserInfo()
+    }, [])
     // console.log('[ userInfo ] >', userInfo)
     // const onSwitchChange = (isOpen) => {
     //     console.log('[ isOpen ] >', isOpen)
@@ -93,8 +129,8 @@ const AccountSecurity = () => {
                             {t('security_authenticator_app')}
                         </Text>
                     </HStack>
-                    {/* <HStack className="items-center h-10 gap-2 ">
-                        {isKyc ? (
+                    <HStack className="items-center h-10 gap-2 ">
+                        {userInfo.kyc ? (
                             <RightIcon />
                         ) : (
                             <View style={{ paddingLeft: 2 }}>
@@ -104,7 +140,7 @@ const AccountSecurity = () => {
                         <Text className="text-[--color-text]">
                             {t('security_kyc_verification')}
                         </Text>
-                    </HStack> */}
+                    </HStack>
                 </VStack>
                 <Text className="text-[--color-text] text-[20px] font-medium mt-6">
                     {t('security_center_2fa_title')}
@@ -112,7 +148,7 @@ const AccountSecurity = () => {
 
                 <VStack className="w-full  rounded-2xl items-start mt-4 h-48 border-[--color-border-line] border">
                     <TouchableOpacity
-                        onPress={() => setEmailModal(true)}
+                        onPress={() => handleEmail()}
                         className="items-center flex-row h-1/2 justify-between px-4  w-full border-[--color-border-line] border-b "
                     >
                         <VStack className="items-start justify-center w-5/6 gap-2 ">
@@ -126,7 +162,7 @@ const AccountSecurity = () => {
                         <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                     </TouchableOpacity>
                     <TouchableOpacity
-                        onPress={() => navigation.push('Bind2FA')}
+                        onPress={() => handleBind2FA()}
                         className="flex-row items-center justify-between w-full px-4 h-1/2"
                     >
                         <VStack className="items-start w-5/6 gap-2">
@@ -144,27 +180,31 @@ const AccountSecurity = () => {
             <BottomDrawer
                 title={t('change_email_address')}
                 isOpen={emailModal}
-                snapPoints={40}
+                snapPoints={60}
                 close={() => {
                     setEmailModal(false)
                 }}
             >
-                <HStack className="items-center justify-between gap-2">
-                    <Text className="text-[--color-text]">{t('email_binding')}：</Text>
-                    <Text className="text-[--color-text]">{obfuscateEmail(userInfo?.email)}</Text>
-                </HStack>
-                <Button
-                    className=" h-12 mt-20 rounded-full px-6 bg-[--color-text] items-center justify-center"
-                    onPress={() => {
-                        setEmailModal(false)
+                <View>
+                    <HStack className="items-center justify-between gap-2">
+                        <Text className="text-[--color-text]">{t('email_binding')}：</Text>
+                        <Text className="text-[--color-text]">
+                            {obfuscateEmail(userInfo?.email)}
+                        </Text>
+                    </HStack>
+                    <Button
+                        className=" h-12 mt-20 rounded-full px-6 bg-[--color-text] items-center justify-center"
+                        onPress={() => {
+                            setEmailModal(false)
 
-                        navigation.push('EmailEdit')
-                    }}
-                >
-                    <ButtonText className="text-[--color-text-high] text-[14px]">
-                        {t('change_email_address')}
-                    </ButtonText>
-                </Button>
+                            navigation.push('EmailEdit')
+                        }}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-[14px]">
+                            {t('change_email_address')}
+                        </ButtonText>
+                    </Button>
+                </View>
             </BottomDrawer>
 
             <Modal

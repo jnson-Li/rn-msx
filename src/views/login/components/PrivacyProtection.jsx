@@ -1100,15 +1100,22 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
     return (
         <Actionsheet
             isOpen={PrivacyProtectionModule}
-            snapPoints={[80]}
+            snapPoints={[90]}
             onClose={PrivacyProtectionClose}
         >
             <ActionsheetBackdrop className="bg-[#444]" />
-            <ActionsheetContent className="bg-[--bg-color] border-0">
+            <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
                 <ActionsheetDragIndicatorWrapper>
                     <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                 </ActionsheetDragIndicatorWrapper>
-                <ScrollView className="flex-1">
+                <ScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{
+                        paddingBottom: 150, // 防止最后一行被遮
+                        flexGrow: 1,
+                    }}
+                    showsVerticalScrollIndicator
+                >
                     {data.map((section, index) => (
                         <View key={index}>
                             {section.isMainTitle ? (

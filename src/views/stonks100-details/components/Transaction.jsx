@@ -23,15 +23,15 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { stockTrade, stockMyAcctPos, queryUsStocksList, isTrade } from '@/api/us-trade.js'
+import { stockTrade, stockMyAcctPos, queryKycStatus, isTrade } from '@/api/us-trade.js'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-// import { setIsKyc } from '@/store/slices/userslices'
+import { setIsKyc } from '@/store/slices/userslices'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
-// import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
+import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
@@ -58,7 +58,8 @@ const Transaction = memo(({ currentUS }) => {
     const bottomOffset = useSharedValue(0)
     const [ExchangeDistance, setExchangeDistance] = useState(166)
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
-    // const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
+    const [statusKYC, setStatusKYC] = useState('')
+    const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
     const [searchListModel, setSearchListModel] = useState(false)
     const [showRateModal, setShowRateModal] = useState(false) // 是否展示汇率弹窗
@@ -72,12 +73,12 @@ const Transaction = memo(({ currentUS }) => {
 
     const timerAccectRef = useRef(null) // 定时器引用
 
-    // const KYCOpen = useCallback(() => {
-    //     setShowActionsheetKYC(true)
-    // }, [])
-    // const KYCOClose = useCallback(() => {
-    //     setShowActionsheetKYC(false)
-    // }, [])
+    const KYCOpen = useCallback(() => {
+        setShowActionsheetKYC(true)
+    }, [])
+    const KYCOClose = useCallback(() => {
+        setShowActionsheetKYC(false)
+    }, [])
     const termsOfUsModelOpen = useCallback(() => {
         setTermsOfUsModel(true)
     }, [])
@@ -256,40 +257,33 @@ const Transaction = memo(({ currentUS }) => {
                 }
                 // if (biometricIdentification) authentication()
                 try {
-                    setBuyLoading(true)
-                    // 登录
-                    // const result = await handleWalletAuth()
-                    // if (!result) {
-                    //     setBuyLoading(false)
-                    //     return
-                    // }
-                    // const resKYC = await queryKycStatus()
-                    // console.log('[ resKYC ] >', resKYC)
+                    const resKYC = await queryKycStatus()
+                    console.log('[ resKYC ] >', resKYC)
 
-                    // if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
-                    //     switch (resKYC.data) {
-                    //         case 1:
-                    //             setBuyLoading(false)
-                    //             setStatusKYC('pending')
-                    //             KYCOpen()
-                    //             return // 添加return阻止后续代码执行
-                    //         case 3:
-                    //             setBuyLoading(false)
-                    //             setStatusKYC('unpass')
-                    //             KYCOpen()
-                    //             dispatch(setIsKyc(false))
-                    //             return // 添加return阻止后续代码执行
-                    //         default:
-                    //             dispatch(setIsKyc(true))
-                    //             break
-                    //     }
-                    // } else {
-                    //     // 未开始审核，显示上传界面
-                    //     setBuyLoading(false)
-                    //     setStatusKYC('home')
-                    //     KYCOpen()
-                    //     return
-                    // }
+                    if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+                        switch (resKYC.data) {
+                            case 1:
+                                setBuyLoading(false)
+                                setStatusKYC('pending')
+                                KYCOpen()
+                                return // 添加return阻止后续代码执行
+                            case 3:
+                                setBuyLoading(false)
+                                setStatusKYC('unpass')
+                                KYCOpen()
+                                dispatch(setIsKyc(false))
+                                return // 添加return阻止后续代码执行
+                            default:
+                                dispatch(setIsKyc(true))
+                                break
+                        }
+                    } else {
+                        // 未开始审核，显示上传界面
+                        setBuyLoading(false)
+                        setStatusKYC('home')
+                        KYCOpen()
+                        return
+                    }
 
                     if (!usSharesInput) {
                         setBuyLoading(false)
@@ -477,18 +471,9 @@ const Transaction = memo(({ currentUS }) => {
                                             isSwapped ? handleMaxUSAmount() : handleMaxAmount()
                                         }
                                     >
-                                        <Text
-                                            className="text-[--sys-tertiary-tertiary-500]"
-                                            style={{
-                                                textAlign: 'center',
-                                                includeFontPadding: false,
-                                                textAlignVertical: 'bottom',
-                                                height: 18,
-                                                fontSize: 14,
-                                            }}
-                                        >
+                                        <AlignAndroidText className="text-[--sys-tertiary-tertiary-500]">
                                             {t('commonall_enterfield_btn_max')}
-                                        </Text>
+                                        </AlignAndroidText>
                                     </TouchableOpacity>
                                 </HStack>
                             </HStack>
@@ -822,7 +807,7 @@ const Transaction = memo(({ currentUS }) => {
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
-            {/* <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
+            <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
                 <ActionsheetBackdrop className="bg-[#444]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
@@ -846,12 +831,8 @@ const Transaction = memo(({ currentUS }) => {
                                 )
                             )}
                             <TouchableOpacity onPress={() => KYCRef.current?.close()}>
-                                    <Icon
-                                        size={20}
-                                        className=" text-[--color-text]"
-                                        icon="&#xe63e;"
-                                    />
-                                </TouchableOpacity>
+                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                            </TouchableOpacity>
                         </HStack>
                         <Separator />
                         <IdVerificationModal
@@ -861,7 +842,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </View>
                 </ActionsheetContent>
-            </Actionsheet> */}
+            </Actionsheet>
         </View>
     )
 })

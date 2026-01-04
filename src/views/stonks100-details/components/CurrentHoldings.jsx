@@ -140,8 +140,9 @@ const CurrentHoldings = ({ route }) => {
                     onPress={() => {
                         orderBtn('balance')
                     }}
+                    className="items-start w-1/5"
                 >
-                    <HStack className="items-center">
+                    <HStack className="">
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={{
@@ -158,8 +159,9 @@ const CurrentHoldings = ({ route }) => {
                     onPress={() => {
                         orderBtn('pAndl')
                     }}
+                    className="items-center w-1/5"
                 >
-                    <HStack className="items-center">
+                    <HStack>
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={{
@@ -173,12 +175,7 @@ const CurrentHoldings = ({ route }) => {
                     </HStack>
                 </TouchableOpacity>
 
-                <AlignAndroidText
-                    className="text-[--color-text-weak] text-[12px] text-center"
-                    style={{
-                        width: '20%',
-                    }}
-                >
+                <AlignAndroidText className="text-[--color-text-weak] w-1/5 text-[12px] text-center">
                     {t('stonks_cost_price')}
                 </AlignAndroidText>
                 <AlignAndroidText

@@ -7,6 +7,7 @@ import { setFirstLaunch } from '@/store/slices/userslices'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import { HStack, VStack } from '../../components/ui'
 
 export default function Guide({ navigation }) {
     const [currentPage, setCurrentPage] = useState(0)
@@ -51,15 +52,13 @@ export default function Guide({ navigation }) {
                     onPageSelected={onPageSelected}
                     initialPage={currentPage}
                 >
-                    <View key="1" className="flex-1 px-5">
-                        <View className="items-center" style={{ paddingVertical: 60 }}>
-                            <Image
-                                source={require('@/assets/images/guide/guide_one.png')}
-                                style={{ height: 300 }}
-                                resizeMode="contain"
-                            />
-                        </View>
-                        <View style={{ paddingBottom: 60 }}>
+                    <View key="1" className="flex items-center flex-1 px-5 pt-10">
+                        <Image
+                            source={require('@/assets/images/guide/guide_one.png')}
+                            style={{ height: 280 }}
+                            resizeMode="contain"
+                        />
+                        <VStack className="items-start justify-start w-full mt-10">
                             <Text className="text-[--color-text] text-[24px] font-[600] ">
                                 {t('guide_page1_title')}
                             </Text>
@@ -69,18 +68,16 @@ export default function Guide({ navigation }) {
                             <Text className="text-[--color-text-weak] text-[14px] font-[400] leading-[20px]">
                                 {t('guide_page1_subtitle2')}
                             </Text>
-                        </View>
+                        </VStack>
                     </View>
 
-                    <View key="2" className="flex-1 px-5">
-                        <View className="items-center" style={{ paddingVertical: 60 }}>
-                            <Image
-                                source={require('@/assets/images/guide/guide_2.png')}
-                                style={{ height: 300 }}
-                                resizeMode="contain"
-                            />
-                        </View>
-                        <View style={{ paddingBottom: 88 }}>
+                    <View key="2" className="flex items-center flex-1 px-5 pt-10">
+                        <Image
+                            source={require('@/assets/images/guide/guide_2.png')}
+                            style={{ height: 280 }}
+                            resizeMode="contain"
+                        />
+                        <View className="items-start justify-start w-full mt-10">
                             <Text className="text-[--color-text] text-[24px] font-[600]">
                                 {t('guide_page2_title')}
                             </Text>
@@ -93,15 +90,13 @@ export default function Guide({ navigation }) {
                         </View>
                     </View>
 
-                    <View key="3" className="flex-1 px-5">
-                        <View className="items-center" style={{ paddingVertical: 60 }}>
-                            <Image
-                                source={require('@/assets/images/guide/guide_3.png')}
-                                style={{ height: 300 }}
-                                resizeMode="contain"
-                            />
-                        </View>
-                        <View style={{ paddingBottom: 88 }}>
+                    <View key="3" className="flex items-center flex-1 px-5 pt-10">
+                        <Image
+                            source={require('@/assets/images/guide/guide_3.png')}
+                            style={{ height: 280 }}
+                            resizeMode="contain"
+                        />
+                        <View className="items-start justify-start w-full mt-10">
                             <Text className="text-[--color-text] text-[24px] font-[600] ">
                                 {t('guide_page3_title')}
                             </Text>
@@ -113,15 +108,13 @@ export default function Guide({ navigation }) {
                             </Text>
                         </View>
                     </View>
-                    <View key="4" className="flex-1 px-5">
-                        <View className="items-center" style={{ paddingVertical: 60 }}>
-                            <Image
-                                source={require('@/assets/images/guide/guide_4.png')}
-                                style={{ height: 300 }}
-                                resizeMode="contain"
-                            />
-                        </View>
-                        <View>
+                    <View key="4" className="flex items-center flex-1 px-5 pt-10">
+                        <Image
+                            source={require('@/assets/images/guide/guide_4.png')}
+                            style={{ height: 280 }}
+                            resizeMode="contain"
+                        />
+                        <View className="items-start justify-start w-full mt-10">
                             <Text className="text-[--color-text] text-[24px] font-[600]">
                                 {t('guide_page4_title')}
                             </Text>
@@ -132,25 +125,13 @@ export default function Guide({ navigation }) {
                                 {t('guide_page4_subtitle2')}
                             </Text>
                         </View>
-                        <View className="items-center" style={{ paddingTop: 90 }}>
-                            <Button
-                                className={`w-full h-14 mt-10 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
-                                onPress={() => {
-                                    handleSkip()
-                                }}
-                            >
-                                <ButtonText className={`text-[--color-text-high]`}>
-                                    {t('guide_return')}
-                                </ButtonText>
-                            </Button>
-                        </View>
                     </View>
                 </PagerView>
 
-                {currentPage !== 3 && (
+                {currentPage !== 3 ? (
                     <View
                         className="flex-row items-center justify-between px-5"
-                        style={{ paddingBottom: insets.bottom, flex: 3 }}
+                        style={{ paddingBottom: insets.bottom + 10, height: 150 }}
                     >
                         {/* 指示器 */}
                         <View className="flex-row items-center">
@@ -203,6 +184,22 @@ export default function Guide({ navigation }) {
                                 {t('skip')}
                             </AlignAndroidText>
                         </TouchableOpacity>
+                    </View>
+                ) : (
+                    <View
+                        className="items-center w-full px-4"
+                        style={{ position: 'absolute', bottom: insets.bottom + 60 }}
+                    >
+                        <Button
+                            className={`w-full h-14 mt-10 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
+                            onPress={() => {
+                                handleSkip()
+                            }}
+                        >
+                            <ButtonText className={`text-[--color-text-high]`}>
+                                {t('guide_return')}
+                            </ButtonText>
+                        </Button>
                     </View>
                 )}
             </View>

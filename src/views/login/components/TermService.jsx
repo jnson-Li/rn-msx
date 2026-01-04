@@ -714,13 +714,20 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
     const data = content[i18n.language || 'en']
 
     return (
-        <Actionsheet isOpen={confirmSendModule} snapPoints={[80]} onClose={confirmSendModuleClose}>
+        <Actionsheet isOpen={confirmSendModule} snapPoints={[90]} onClose={confirmSendModuleClose}>
             <ActionsheetBackdrop className="bg-[#444]" />
-            <ActionsheetContent className="bg-[--bg-color] border-0">
+            <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
                 <ActionsheetDragIndicatorWrapper>
                     <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
                 </ActionsheetDragIndicatorWrapper>
-                <ScrollView className="flex-1">
+                <ScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{
+                        paddingBottom: 120, // 防止最后一行被遮
+                        flexGrow: 1,
+                    }}
+                    showsVerticalScrollIndicator
+                >
                     {data.map((section, index) => (
                         <View key={index}>
                             {section.isMainTitle ? (
