@@ -1,3 +1,12 @@
 {
-    "stonks_brand_slogan": "Impulsamos la libre circulación de activos de alta calidad"
+    "stonks_brand_slogan": "Impulsamos la libre circulación de activos de alta calidad",
+    "account_asset_staking": "Staking de STONKS",
+    "account_asset_staking_more_rewards": "Más staking, más recompensas",
+    "account_asset_total_staking": "Cantidad total de staking: 42%",
+    "account_asset_stonks_amount": "Cantidad de STONKS: 0.0000",
+    "account_asset_claim": "Reclamar",
+    "account_asset_staking_period_description": "Las recompensas de staking se distribuirán al final del período de staking, y cada nueva transferencia de staking actualizará el período de staking",
+    "account_asset_staking_lock_period": "Período de bloqueo de staking: --",
+    "account_asset_staking_end_date": "Fecha de finalización de su staking: --",
+    "account_asset_not_open_yet": "Actualmente aún no está abierto, no se puede reclamar"
 }

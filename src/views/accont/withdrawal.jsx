@@ -314,7 +314,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     >
                                         <Text
                                             className="font-[500] text-[14px]"
-                                            style={{ color: jsTheme[theme].colorTextGreen }}
+                                            style={{ color: jsTheme[theme].colorTextGreenDeep }}
                                         >
                                             {t('commonall_column_tab_all')}
                                         </Text>

@@ -48,7 +48,7 @@ const MarginBalanceCard = () => {
             setBalanceData({
                 walletBalance: res.data.balance,
                 marginBalance: res.data.AcctBalance,
-                unrealizedPnL: res.data.pnlTotal
+                unrealizedPnL: res.data.pnlTotal,
             })
         } catch (error) {
             console.error('Failed to fetch balance data:', error)
@@ -74,9 +74,7 @@ const MarginBalanceCard = () => {
         <View className="flex-row bg-[--bg-color] gap-3">
             <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
                 <WalletBalance />
-                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
-                    钱包余额
-                </Text>
+                <Text className="text-[--color-text-weak] text-[12px] font-[400]">钱包余额</Text>
                 <Text
                     className={`text-[--color-text] text-[16px] font-[600]`}
                     numberOfLines={1}
@@ -148,18 +146,13 @@ export default function AccountPage({ route, navigation }) {
             },
             {
                 title: t('account_history'),
-                component: () => (
-                    <TradeHistoryScreen />
-                ),
+                component: () => <TradeHistoryScreen />,
             },
         ],
         [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
     )
 
-    const topTab = useMemo(() => [
-        t('account_investment'),
-        t('account_history')
-    ], [])
+    const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
 
     // 数据来源
     useTradingData(currentMyPosition?.posList)
@@ -232,7 +225,7 @@ export default function AccountPage({ route, navigation }) {
                     {/* 资产余额 */}
                     <AssetBalanceCard
                         onTipsPress={handleBalanceTips}
-                        onTodayEarningsPress={() => { }}
+                        onTodayEarningsPress={() => {}}
                     />
                     {/* 充值提现 */}
                     <View
@@ -242,13 +235,19 @@ export default function AccountPage({ route, navigation }) {
                         <View className="flex-1">
                             <Button
                                 type="black"
-                                title={isLoggedIn ? t('commonall_column_tab_receive') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
+                                title={
+                                    isLoggedIn
+                                        ? t('commonall_column_tab_receive')
+                                        : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
+                                }
                                 borderRadius={8}
                                 icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />}
                                 fontColor="--bg-color"
                                 onPress={() =>
                                     requireLogin(() => {
-                                        navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                        navigation.navigate('SelectAssetScreen', {
+                                            type: 'receive',
+                                        })
                                     })
                                 }
                             />
@@ -256,7 +255,11 @@ export default function AccountPage({ route, navigation }) {
                         <View className="flex-1">
                             <Button
                                 type="black"
-                                title={isLoggedIn ? t('commonall_button_text_send') : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`}
+                                title={
+                                    isLoggedIn
+                                        ? t('commonall_button_text_send')
+                                        : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
+                                }
                                 isOutline
                                 icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />}
                                 borderRadius={8}
@@ -277,8 +280,12 @@ export default function AccountPage({ route, navigation }) {
                 {/* TabView  */}
                 <View className="flex-1">
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
-                    <TopTabs tabs={topTab} border="partial" initial={activeTab} onChange={setActiveTab}>
-
+                    <TopTabs
+                        tabs={topTab}
+                        border="partial"
+                        initial={activeTab}
+                        onChange={setActiveTab}
+                    >
                         <View className="flex-1">
                             <PortfolioScreen
                                 currentMyPosition={currentMyPosition}
