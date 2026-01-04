@@ -8,7 +8,9 @@ import {
     useCodeScanner,
 } from 'react-native-vision-camera'
 import { useTranslation } from 'react-i18next'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import BackIcon from '@/assets/icon/BackIcon'
 // 无相机设备错误组件
 function NoCameraDeviceError() {
     return (
@@ -26,7 +28,7 @@ export default function ScreenQrcode({ navigation, route }) {
     const [isScanning, setIsScanning] = useState(true)
     const [cameraActive, setCameraActive] = useState(false)
     const { t } = useTranslation()
-
+    const insets = useSafeAreaInsets()
     // 首次加载时请求权限
     useEffect(() => {
         const initializeCamera = async () => {
@@ -76,8 +78,18 @@ export default function ScreenQrcode({ navigation, route }) {
                     codeScanner={codeScanner}
                 />
             )}
-
-            {/* 扫描框 */}
+            {/* 添加返回按钮 */}
+            <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={{
+                    paddingTop: insets.top,
+                    paddingLeft: 18,
+                    justifyContent: 'center',
+                }}
+            >
+                <BackIcon />
+            </TouchableOpacity>
+            {/*     扫描框 */}
             <View style={styles.overlay}>
                 <View style={styles.scanBox} />
                 <Text style={styles.scanText}>{t('account_asset_scan_qr_code')}</Text>
@@ -96,7 +108,7 @@ const styles = StyleSheet.create({
     },
     cameraContainer: {
         flex: 1,
-        backgroundColor: '#000',
+        backgroundColor: 'red',
     },
     title: {
         fontSize: 20,
