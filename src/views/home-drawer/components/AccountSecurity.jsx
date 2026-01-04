@@ -111,19 +111,14 @@ const AccountSecurity = () => {
                     {t('security_center_title')}
                 </Text>
 
-                <VStack className="w-full mt-4 rounded-2xl  items-start  border-[--color-border-line] border p-4">
+                <VStack className="w-full mt-4 rounded-2xl  items-start gap-3 border-[--color-border-line] border p-4">
                     <HStack className="items-center gap-2">
                         {userInfo?.two_fa_enabled ? (
                             <RightIcon />
                         ) : (
-                            <Icon
-                                size={16}
-                                style={{
-                                    color:
-                                        theme == 'dark' ? 'rgba(255, 255, 255, 0.30)' : '#D9D9D9',
-                                }}
-                                icon="&#xe66e;"
-                            />
+                            <View style={{ paddingLeft: 2 }}>
+                                <NotIcon />
+                            </View>
                         )}
                         <Text className="text-[--color-text]">
                             {t('security_authenticator_app')}

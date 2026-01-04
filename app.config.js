@@ -67,7 +67,6 @@ export default ({ config }) => {
         },
 
         android: {
-            ...config?.android,
             package: getUniqueIdentifier(),
             // googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
@@ -82,7 +81,7 @@ export default ({ config }) => {
                     backgroundColor: '#000000',
                 },
             },
-            versionCode: 2,
+            versionCode: Number(pkg.buildNumber),
         },
 
         web: {
