@@ -468,5 +468,12 @@
     "account_asset_staking_period_description": "Вознаграждение за стейкинг будет выплачено по окончании периода стейкинга, каждый новый перевод стейкинга обновит период стейкинга",
     "account_asset_staking_lock_period": "Период блокировки стейкинга: --",
     "account_asset_staking_end_date": "Дата окончания вашего стейкинга: --",
-    "account_asset_not_open_yet": "В настоящее время еще не открыто, нельзя получить"
+    "account_asset_not_open_yet": "В настоящее время еще не открыто, нельзя получить",
+    "account_asset_scan_qr_code2": "Сканировать QR-код",
+    "camera_permission_required": "Требуется разрешение камеры",
+    "camera_permission_description": "Для сканирования QR-кода требуется доступ к камере. Пожалуйста, разрешите приложению доступ к камере, чтобы продолжить использование функции сканирования.",
+    "camera_permission_retry": "Запросить разрешение снова",
+    "camera_permission_open_settings": "Открыть настройки",
+    "camera_device_unavailable": "Камера недоступна",
+    "camera_device_description": "На вашем устройстве нет доступной камеры"
 }

@@ -8,5 +8,12 @@
     "account_asset_staking_period_description": "Las recompensas de staking se distribuirán al final del período de staking, y cada nueva transferencia de staking actualizará el período de staking",
     "account_asset_staking_lock_period": "Período de bloqueo de staking: --",
     "account_asset_staking_end_date": "Fecha de finalización de su staking: --",
-    "account_asset_not_open_yet": "Actualmente aún no está abierto, no se puede reclamar"
+    "account_asset_not_open_yet": "Actualmente aún no está abierto, no se puede reclamar",
+    "account_asset_scan_qr_code2": "Escanear Código QR",
+    "camera_permission_required": "Se Requiere Permiso de Cámara",
+    "camera_permission_description": "Se requiere acceso a la cámara para escanear códigos QR. Por favor, permita que la aplicación acceda a la cámara para continuar usando la función de escaneo.",
+    "camera_permission_retry": "Solicitar Permiso Nuevamente",
+    "camera_permission_open_settings": "Abrir Configuración",
+    "camera_device_unavailable": "Dispositivo de Cámara No Disponible",
+    "camera_device_description": "Su dispositivo no tiene una cámara disponible"
 }

@@ -476,5 +476,12 @@
     "account_asset_staking_period_description": "스테이킹 기간이 종료되면 스테이킹 보상이 지급되며, 새로운 스테이킹이 입금될 때마다 스테이킹 기간이 갱신됩니다",
     "account_asset_staking_lock_period": "스테이킹 락업 기간: --",
     "account_asset_staking_end_date": "스테이킹 종료 날짜: --",
-    "account_asset_not_open_yet": "현재 아직 오픈되지 않았습니다, 수령할 수 없습니다"
+    "account_asset_not_open_yet": "현재 아직 오픈되지 않았습니다, 수령할 수 없습니다",
+    "account_asset_scan_qr_code2": "QR 코드 스캔",
+    "camera_permission_required": "카메라 권한 필요",
+    "camera_permission_description": "QR 코드를 스캔하려면 카메라 기능이 필요합니다. 스캔 기능을 계속 사용하려면 앱의 카메라 접근을 허용해주세요.",
+    "camera_permission_retry": "권한 다시 요청",
+    "camera_permission_open_settings": "설정에서 활성화",
+    "camera_device_unavailable": "카메라 기기를 사용할 수 없습니다",
+    "camera_device_description": "기기에 사용 가능한 카메라가 없습니다"
 }

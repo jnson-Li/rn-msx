@@ -472,5 +472,12 @@
     "account_asset_staking_period_description": "ステーキング期間終了時にステーキング報酬が発行され、新しいステーキングが転入されるたびにステーキング期間が更新されます",
     "account_asset_staking_lock_period": "ステーキングロック期間: --",
     "account_asset_staking_end_date": "ステーキング終了日: --",
-    "account_asset_not_open_yet": "現在、まだオープンしていません。受取できません"
+    "account_asset_not_open_yet": "現在、まだオープンしていません。受取できません",
+    "account_asset_scan_qr_code2": "QRコードをスキャン",
+    "camera_permission_required": "カメラの権限が必要です",
+    "camera_permission_description": "QRコードをスキャンするにはカメラ機能を使用する必要があります。スキャン機能を引き続き使用するには、アプリのカメラへのアクセスを許可してください。",
+    "camera_permission_retry": "権限を再リクエスト",
+    "camera_permission_open_settings": "設定で有効にする",
+    "camera_device_unavailable": "カメラデバイスが利用できません",
+    "camera_device_description": "お使いのデバイスには利用可能なカメラがありません"
 }

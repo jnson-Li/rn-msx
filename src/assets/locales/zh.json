@@ -484,5 +484,12 @@
     "account_asset_staking_period_description": "质押期结束将会发放质押奖励，每次新的质押转入，将会更新质押期",
     "account_asset_staking_lock_period": "质押锁仓期: --",
     "account_asset_staking_end_date": "您的质押结束日期: --",
-    "account_asset_not_open_yet": "目前暂未开放，不可进行领取"
+    "account_asset_not_open_yet": "目前暂未开放，不可进行领取",
+    "account_asset_scan_qr_code2": "扫描二维码",
+    "camera_permission_required": "需要相机权限",
+    "camera_permission_description": "扫二维码需要使用相机功能，请允许应用访问相机以继续使用扫码功能。",
+    "camera_permission_retry": "重新请求权限",
+    "camera_permission_open_settings": "去设置中开启",
+    "camera_device_unavailable": "相机设备不可用",
+    "camera_device_description": "您的设备没有可用的相机"
 }

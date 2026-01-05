@@ -476,5 +476,12 @@
     "account_asset_staking_period_description": "質押期結束將會發放質押獎勵，每次新的質押轉入，將會更新質押期",
     "account_asset_staking_lock_period": "質押鎖倉期: --",
     "account_asset_staking_end_date": "您的質押結束日期: --",
-    "account_asset_not_open_yet": "目前暫未開放，不可進行領取"
+    "account_asset_not_open_yet": "目前暫未開放，不可進行領取",
+    "account_asset_scan_qr_code2": "掃描二維碼",
+    "camera_permission_required": "需要相機權限",
+    "camera_permission_description": "掃二維碼需要使用相機功能，請允許應用訪問相機以繼續使用掃碼功能。",
+    "camera_permission_retry": "重新請求權限",
+    "camera_permission_open_settings": "去設置中開啟",
+    "camera_device_unavailable": "相機設備不可用",
+    "camera_device_description": "您的設備沒有可用的相機"
 }

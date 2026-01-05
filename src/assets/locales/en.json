@@ -483,5 +483,12 @@
     "account_asset_staking_period_description": "Staking rewards will be distributed at the end of the staking period, and each new staking transfer will update the staking period",
     "account_asset_staking_lock_period": "Staking lock-up period: --",
     "account_asset_staking_end_date": "Your staking end date: --",
-    "account_asset_not_open_yet": "Currently not open yet, cannot claim"
+    "account_asset_not_open_yet": "Currently not open yet, cannot claim",
+    "account_asset_scan_qr_code2": "Scan QR Code",
+    "camera_permission_required": "Camera Permission Required",
+    "camera_permission_description": "Camera access is required to scan QR codes. Please allow the app to access the camera to continue using the scan feature.",
+    "camera_permission_retry": "Request Permission Again",
+    "camera_permission_open_settings": "Open Settings",
+    "camera_device_unavailable": "Camera Device Unavailable",
+    "camera_device_description": "Your device does not have an available camera"
 }

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useState } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Linking, Platform } from 'react-native'
 import {
     Camera,
     useCameraDevice,
@@ -9,14 +9,62 @@ import {
 } from 'react-native-vision-camera'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
+import Button from '@/components/Button'
 import BackIcon from '@/assets/icon/BackIcon'
+
 // 无相机设备错误组件
-function NoCameraDeviceError() {
+function NoCameraDeviceError({ t }) {
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>相机设备不可用</Text>
-            <Text style={styles.description}>您的设备没有可用的相机</Text>
+            <Text style={styles.title}>{t('camera_device_unavailable')}</Text>
+            <Text style={styles.description}>{t('camera_device_description')}</Text>
+        </View>
+    )
+}
+
+// 相机权限被拒绝组件
+function PermissionDenied({ onRetry, onOpenSettings, t }) {
+    // const { t } = useTranslation()
+
+    return (
+        <View style={styles.permissionContainer}>
+            <View style={styles.permissionContent}>
+                <View style={styles.permissionIcon}>
+                    <Text style={styles.permissionIconText}>📷</Text>
+                </View>
+                <Text style={styles.permissionTitle}>{t('camera_permission_required')}</Text>
+                <Text style={styles.permissionDescription}>
+                    {t('camera_permission_description')}
+                </Text>
+
+                <View style={styles.permissionButtons}>
+                    <Button
+                        type="black"
+                        title={t('camera_permission_open_settings')}
+                        isOutline
+                        borderRadius={8}
+                        fontColor="--bg-color"
+                        onPress={onOpenSettings}
+                    />
+                    {/* <TouchableOpacity
+                        style={[styles.permissionButton, styles.retryButton]}
+                        onPress={onRetry}
+                    >
+                        <Text style={[styles.permissionButtonText, styles.retryButtonText]}>
+                            重新请求权限
+                        </Text>
+                    </TouchableOpacity> */}
+                    {/* 
+                    <TouchableOpacity
+                        style={[styles.permissionButton, styles.settingsButton]}
+                        onPress={onOpenSettings}
+                    >
+                        <Text style={[styles.permissionButtonText, styles.settingsButtonText]}>
+                            去设置中开启
+                        </Text>
+                    </TouchableOpacity> */}
+                </View>
+            </View>
         </View>
     )
 }
@@ -27,8 +75,31 @@ export default function ScreenQrcode({ navigation, route }) {
     const { hasPermission, requestPermission } = useCameraPermission()
     const [isScanning, setIsScanning] = useState(true)
     const [cameraActive, setCameraActive] = useState(false)
+    const [permissionDenied, setPermissionDenied] = useState(false)
     const { t } = useTranslation()
     const insets = useSafeAreaInsets()
+
+    // 请求权限
+    const handleRequestPermission = async () => {
+        setPermissionDenied(false)
+        const granted = await requestPermission()
+        if (granted) {
+            setCameraActive(true)
+        } else {
+            setPermissionDenied(true)
+            setCameraActive(false)
+        }
+    }
+
+    // 打开系统设置
+    const openAppSettings = async () => {
+        if (Platform.OS === 'ios') {
+            Linking.openURL('app-settings:')
+        } else {
+            Linking.openSettings()
+        }
+    }
+
     // 首次加载时请求权限
     useEffect(() => {
         const initializeCamera = async () => {
@@ -37,8 +108,7 @@ export default function ScreenQrcode({ navigation, route }) {
                 if (granted) {
                     setCameraActive(true)
                 } else {
-                    // 处理权限被拒绝的情况
-                    console.warn('Camera permission denied')
+                    setPermissionDenied(true)
                 }
             } else {
                 setCameraActive(true)
@@ -66,7 +136,34 @@ export default function ScreenQrcode({ navigation, route }) {
         },
     })
 
-    if (device == null) return <NoCameraDeviceError />
+    // 如果没有权限且被拒绝，显示权限拒绝UI
+    if (!hasPermission && permissionDenied) {
+        return (
+            <View style={styles.cameraContainer}>
+                {/* 返回按钮 */}
+                <TouchableOpacity
+                    onPress={() => navigation.goBack()}
+                    style={{
+                        position: 'absolute',
+                        top: insets.top,
+                        left: 18,
+                        zIndex: 10,
+                        padding: 10,
+                    }}
+                >
+                    <BackIcon fill="#000" />
+                </TouchableOpacity>
+
+                <PermissionDenied
+                    onRetry={handleRequestPermission}
+                    onOpenSettings={openAppSettings}
+                    t={t}
+                />
+            </View>
+        )
+    }
+
+    if (device == null) return <NoCameraDeviceError t={t} />
 
     return (
         <View style={styles.cameraContainer}>
@@ -82,14 +179,16 @@ export default function ScreenQrcode({ navigation, route }) {
             <TouchableOpacity
                 onPress={() => navigation.goBack()}
                 style={{
-                    paddingTop: insets.top,
-                    paddingLeft: 18,
-                    justifyContent: 'center',
+                    position: 'absolute',
+                    top: insets.top,
+                    left: 18,
+                    zIndex: 10,
+                    padding: 10,
                 }}
             >
                 <BackIcon fill="#fff" />
             </TouchableOpacity>
-            {/*     扫描框 */}
+            {/* 扫描框 */}
             <View style={styles.overlay}>
                 <View style={styles.scanBox} />
                 <Text style={styles.scanText}>{t('account_asset_scan_qr_code')}</Text>
@@ -108,7 +207,7 @@ const styles = StyleSheet.create({
     },
     cameraContainer: {
         flex: 1,
-        // backgroundColor: 'red',
+        backgroundColor: '#fff',
     },
     title: {
         fontSize: 20,
@@ -152,5 +251,71 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 14,
         textAlign: 'center',
+    },
+    // 权限拒绝相关样式
+    permissionContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        paddingHorizontal: 24,
+    },
+    permissionContent: {
+        alignItems: 'center',
+        width: '100%',
+    },
+    permissionIcon: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: '#F0F0F0',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 24,
+    },
+    permissionIconText: {
+        fontSize: 40,
+    },
+    permissionTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#333',
+        marginBottom: 12,
+        textAlign: 'center',
+    },
+    permissionDescription: {
+        fontSize: 16,
+        color: '#666',
+        textAlign: 'center',
+        lineHeight: 22,
+        marginBottom: 32,
+    },
+    permissionButtons: {
+        width: '100%',
+        gap: 12,
+    },
+    permissionButton: {
+        paddingVertical: 16,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    retryButton: {
+        backgroundColor: '#007AFF',
+    },
+    settingsButton: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: '#007AFF',
+    },
+    permissionButtonText: {
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    retryButtonText: {
+        color: '#fff',
+    },
+    settingsButtonText: {
+        color: '#007AFF',
     },
 })
