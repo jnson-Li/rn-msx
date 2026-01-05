@@ -34,7 +34,7 @@ const DottedUnderlineText = ({
                 <Svg
                     height={language.id == 'en' ? 2 : dotSize}
                     width={textWidth}
-                    style={{ position: 'absolute', bottom: language.id == 'en' ? -2 : 0 }}
+                    style={{ position: 'absolute', bottom: -3 }}
                 >
                     {Array.from({
                         length: Math.ceil(textWidth / (dotSize + dotSpacing)),
