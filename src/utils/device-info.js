@@ -14,7 +14,7 @@ const getDeviceId = () => {
 
 export const getDeviceInfo = (platform) => {
     return {
-        'my-stonks-channel': Platform.OS === 'android' ? 'googleplay' : 'appstore', // appstore, googleplay
+        'my-stonks-channel': 'appstore', // appstore, googleplay
         'my-stonks-version': pkg.version, // 版本号
         'my-stonks-platform': platform || Platform.OS, // ios,web
         'my-stonks-device-id': getDeviceId(), // 设备ID

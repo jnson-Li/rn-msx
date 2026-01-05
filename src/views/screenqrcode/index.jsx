@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     },
     cameraContainer: {
         flex: 1,
-        backgroundColor: 'red',
+        // backgroundColor: 'red',
     },
     title: {
         fontSize: 20,
