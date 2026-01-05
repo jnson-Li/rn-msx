@@ -17,7 +17,6 @@ import { LinearGradient, vec } from '@shopify/react-native-skia'
 
 export default function AreaRangeChartPage({ data, changePerc }) {
     const [chartData, setChartData] = useState([])
-    console.log('[ changePerc ] >', changePerc)
 
     const getData = () => {
         const newData = data?.map((item, index) => {

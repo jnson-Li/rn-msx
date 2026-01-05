@@ -830,7 +830,7 @@ const Transaction = memo(({ currentUS }) => {
                                     </TouchableOpacity>
                                 )
                             )}
-                            <TouchableOpacity onPress={() => KYCRef.current?.close()}>
+                            <TouchableOpacity onPress={() => KYCOClose()}>
                                 <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                             </TouchableOpacity>
                         </HStack>

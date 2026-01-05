@@ -104,11 +104,11 @@ const SpotStocksContent = ({ route }) => {
                 scrollEnabled,
             )
             if (y < hh) {
-                console.log('ScrollView接近子列表:', y, hh)
+                // console.log('ScrollView接近子列表:', y, hh)
                 outerScrollEnabled.value = false
                 outerScrollY.value = y
             } else {
-                console.log('子列表到位:', outerScrollY.value)
+                // console.log('子列表到位:', outerScrollY.value)
                 outerScrollEnabled.value = true
                 outerScrollY.value = hh
                 scrollTo(outerRef, 0, hh, false)

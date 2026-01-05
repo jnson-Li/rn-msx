@@ -35,7 +35,6 @@ const HotSpotStock = ({ route, navigation }) => {
         setLoading(true)
         try {
             const res = await getStockhomeRankingStat()
-            console.log('[ hotSpotStock ] >', res)
 
             const firstThree = res.data.spot_ranking.slice(0, 3)
             setHotSpotStock(firstThree)

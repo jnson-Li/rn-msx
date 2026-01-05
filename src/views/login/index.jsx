@@ -212,7 +212,6 @@ const Login = ({ route }) => {
             return `${Device.brand}_${Device.modelName}:${v4()}`
         }
     }
-    console.log('[ routes ] >', route)
     // 登录
     const handleLogin = async (values) => {
         if (loginLoading) return
@@ -422,8 +421,8 @@ const Login = ({ route }) => {
                             }}
                         />
                         <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
-                            <Button
-                                className={` rounded-full  p-0 mr-1 items-center justify-center`}
+                            <TouchableOpacity
+                                className={`p-0 mr-1 items-center justify-center`}
                                 onPress={() => {
                                     handleSendCode('new')
                                 }}
@@ -443,7 +442,7 @@ const Login = ({ route }) => {
                                               : t('bind_email_resend_code')}
                                     </AlignAndroidText>
                                 )}
-                            </Button>
+                            </TouchableOpacity>
                             <TouchableOpacity
                                 className="items-center justify-center"
                                 onPress={() => {

@@ -2,32 +2,17 @@ import axios from 'axios'
 import pkg from '../../package.json'
 import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
-import { Platform } from 'react-native'
-
+import { getDeviceInfo } from '@/utils/device-info'
 // import perf from '@react-native-firebase/perf'
 import { emitter } from '@/utils/bus'
-import 'react-native-get-random-values'
-import { v4 } from 'uuid'
-import * as Device from 'expo-device'
+
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 
-const getDeviceId = () => {
-    if (Platform.OS === 'android') {
-        return `${Device.brand}_${Device.deviceName}:${v4()}`
-    } else {
-        return `${Device.brand}_${Device.modelName}:${v4()}`
-    }
-}
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
-    headers: {
-        'my-stonks-channel': Platform.OS === 'android' ? 'googleplay' : 'appstore', // appstore, googleplay
-        'my-stonks-version': pkg.version, // 版本号
-        'my-stonks-platform': 'ios', // ios,web
-        'my-stonks-device-id': getDeviceId(), // 设备ID
-    },
+    headers: getDeviceInfo(),
 })
 
 // 请求拦截器
@@ -58,7 +43,7 @@ service.interceptors.request.use(
             console.log(`
                 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
                 [请求url] - ${config.url} \n
-                [请求参数] - ${JSON.stringify(config.data)}\n
+                [请求参数] - ${JSON.stringify(config.headers)}\n
                 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
                 `)
         } catch (error) {

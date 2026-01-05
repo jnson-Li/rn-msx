@@ -30,7 +30,6 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
                 pageIndex: 1,
                 pageSize: 100000,
             })
-            console.log('[ 历史订单 ] >', res)
             if (res && res.extra.code == 0) {
                 if (res.data.list == null) {
                     setOrderHistoryList([])
