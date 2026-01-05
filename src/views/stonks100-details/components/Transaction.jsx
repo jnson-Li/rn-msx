@@ -271,10 +271,8 @@ const Transaction = memo(({ currentUS }) => {
                                 setBuyLoading(false)
                                 setStatusKYC('unpass')
                                 KYCOpen()
-                                dispatch(setIsKyc(false))
                                 return // 添加return阻止后续代码执行
                             default:
-                                dispatch(setIsKyc(true))
                                 break
                         }
                     } else {
