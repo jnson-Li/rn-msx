@@ -23,7 +23,8 @@ let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
     headers: {
-        'my-stonks-channel': Platform.OS === 'android' ? 'googleplay' : 'appstore', // appstore, googleplay
+        'my-stonks-channel': Platform.OS === 'android' ? 'googleplay' : 'appstore', // appstore, googleplay ,
+        channel: 'appstore',
         'my-stonks-version': pkg.version, // 版本号
         'my-stonks-platform': 'ios', // ios,web
         'my-stonks-device-id': getDeviceId(), // 设备ID

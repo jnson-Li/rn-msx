@@ -1,4 +1,4 @@
-import { View, Text, Pressable, TouchableOpacity } from 'react-native'
+import { View, Text, Pressable, TouchableOpacity, Platform } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
@@ -244,7 +244,9 @@ const Order = ({
     // kyc
     const [statusKYC, setStatusKYC] = useState('home')
     const isKyc = useSelector((state) => state.user.isKyc)
+    const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
+
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
@@ -314,11 +316,11 @@ const Order = ({
                             break
                         case 3:
                             setStatusKYC('unpass')
-                            setShowIdVerification(true)
+                            // setShowIdVerification(true)
                             dispatch(setIsKyc(false))
                             break
                         default:
-                            setShowIdVerification(false)
+                            // setShowIdVerification(false)
                             dispatch(setIsKyc(true))
                             break
                     }
@@ -328,6 +330,14 @@ const Order = ({
                 console.log('[ queryKycStatus ] >', err)
             })
     }
+
+    useEffect(() => {
+        const isIos = Platform.OS === 'ios'
+        // console.log('1233333333333333', isKyc, isLoggedIn, userId)
+        if (isLoggedIn && userId && isIos) {
+            checkKycStatus()
+        }
+    }, [isLoggedIn, isKyc, userId])
 
     const handleLeargeChange = useCallback(
         (number) => {
@@ -398,7 +408,7 @@ const Order = ({
     const verifyFunc = useCallback(() => {
         // 在此之前  先进性kyc检查认证
         if (!isKyc) {
-            checkKycStatus()
+            setShowIdVerification(true)
             return false
         }
 
