@@ -186,6 +186,7 @@ const HomeHead = ({ navigation }) => {
                         <View className="flex-row items-center justify-between w-full gap-2">
                             <View
                                 style={{
+                                    flex: 1,
                                     marginVertical: 8,
                                     display: 'flex',
                                     flexDirection: 'column',
@@ -195,41 +196,50 @@ const HomeHead = ({ navigation }) => {
                                     {'$' + (displayValue || 0)}
                                 </Text>
 
-                                <HStack className="items-center w-full gap-2 mt-2">
+                                <VStack className="items-start w-full gap-2 mt-2">
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                         {t('today_earnings')}
                                     </DottedUnderlineText>
-                                    <Text
-                                        className={`${
-                                            Number(currentAmount?.daily_change_amount) < 0
-                                                ? 'text-[--color-text-down]'
+                                    <HStack className="items-start w-full gap-2">
+                                        <Text
+                                            className={`${
+                                                Number(currentAmount?.daily_change_amount) < 0
+                                                    ? 'text-[--color-text-down]'
+                                                    : Number(currentAmount?.daily_change_amount) > 0
+                                                      ? 'text-[--color-text-up]'
+                                                      : 'text-[--color-text-weak]'
+                                            }`}
+                                        >
+                                            {(Number(currentAmount?.daily_change_amount) || 0) < 0
+                                                ? '-$' +
+                                                  Math.abs(
+                                                      Number(currentAmount?.daily_change_amount) ||
+                                                          0,
+                                                  )
                                                 : Number(currentAmount?.daily_change_amount) > 0
-                                                  ? 'text-[--color-text-up]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        {(Number(currentAmount?.daily_change_amount) || 0) < 0
-                                            ? '-$' +
-                                              Math.abs(
-                                                  Number(currentAmount?.daily_change_amount) || 0,
-                                              )
-                                            : Number(currentAmount?.daily_change_amount) > 0
-                                              ? '+$' +
-                                                (Number(currentAmount?.daily_change_amount) || 0)
-                                              : '$' + Number(currentAmount?.daily_change_amount)}
-                                    </Text>
-                                    <Text
-                                        className={` mr-[8px]  ${
-                                            Number(currentAmount?.daily_change_percent) < 0
-                                                ? 'text-[--color-text-down]'
-                                                : Number(currentAmount?.daily_change_percent) > 0
-                                                  ? 'text-[--color-text-up]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
-                                    </Text>
-                                </HStack>
+                                                  ? '+$' +
+                                                    (Number(currentAmount?.daily_change_amount) ||
+                                                        0)
+                                                  : '$' +
+                                                    Number(currentAmount?.daily_change_amount)}
+                                        </Text>
+                                        <Text
+                                            className={` mr-[8px]  ${
+                                                Number(currentAmount?.daily_change_percent) < 0
+                                                    ? 'text-[--color-text-down]'
+                                                    : Number(currentAmount?.daily_change_percent) >
+                                                        0
+                                                      ? 'text-[--color-text-up]'
+                                                      : 'text-[--color-text-weak]'
+                                            }`}
+                                        >
+                                            (
+                                            {(Number(currentAmount?.daily_change_percent) || 0) +
+                                                '%'}
+                                            )
+                                        </Text>
+                                    </HStack>
+                                </VStack>
                             </View>
                             <View style={{ width: '46%' }}>
                                 <CartesianChart
