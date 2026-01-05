@@ -16,7 +16,6 @@ import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
 import { useRequireLogin } from '@/hooks/useRequireLogin.js'
-import { setIsKyc } from '@/store/slices/userslices'
 import { queryKycStatus } from '@/api/us-trade'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import {
@@ -243,7 +242,7 @@ const Order = ({
     const limitFirstTime = useRef(true)
     // kyc
     const [statusKYC, setStatusKYC] = useState('home')
-    const isKyc = useSelector((state) => state.user.isKyc)
+    const [isKyc, setIsKyc] = useState(false)
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
 
@@ -309,19 +308,21 @@ const Order = ({
     const checkKycStatus = () => {
         queryKycStatus()
             .then((resKYC) => {
-                if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
+                if (resKYC.extra.code == 0) {
+                    // console.log('[ resKYC ] >', resKYC)
                     switch (resKYC.data) {
                         case 1:
                             setStatusKYC('pending')
                             break
                         case 3:
                             setStatusKYC('unpass')
-                            // setShowIdVerification(true)
-                            dispatch(setIsKyc(false))
+                            setIsKyc(true)
+                            break
+                        case 2:
+                            setIsKyc(false)
                             break
                         default:
-                            // setShowIdVerification(false)
-                            dispatch(setIsKyc(true))
+                            setIsKyc(true)
                             break
                     }
                 }
@@ -332,12 +333,10 @@ const Order = ({
     }
 
     useEffect(() => {
-        const isIos = Platform.OS === 'ios'
-        // console.log('1233333333333333', isKyc, isLoggedIn, userId)
-        if (isLoggedIn && userId && isIos) {
+        if (isLoggedIn && userId) {
             checkKycStatus()
         }
-    }, [isLoggedIn, isKyc, userId])
+    }, [isLoggedIn, userId])
 
     const handleLeargeChange = useCallback(
         (number) => {
@@ -407,7 +406,7 @@ const Order = ({
     // 其他缓存函数
     const verifyFunc = useCallback(() => {
         // 在此之前  先进性kyc检查认证
-        if (!isKyc) {
+        if (isKyc) {
             setShowIdVerification(true)
             return false
         }
