@@ -162,6 +162,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             }
         } catch (error) {
             showAlert(t('stonks_error_upload_failed'), { type: 'error' })
+            console.error('上传kyc失败', error)
         } finally {
             setIsUploading(false)
         }
@@ -279,8 +280,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                                 position: 'absolute',
                                                 top: -10,
                                                 right: -10,
-                                                backgroundColor: '#fff',
                                                 zIndex: 1,
+                                                borderRadius: 10,
                                             }}
                                             onPress={() => deleteImage(index)}
                                         >
