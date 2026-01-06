@@ -306,33 +306,37 @@ const Order = ({
 
     // kyc
     const checkKycStatus = () => {
-        queryKycStatus()
-            .then((resKYC) => {
-                if (resKYC.extra.code == 0) {
-                    // console.log('[ resKYC ] >', resKYC)
-                    switch (resKYC.data) {
-                        case 1:
-                            setStatusKYC('pending')
-                            setIsKyc(true)
-                            break
-                        case 3:
-                            setStatusKYC('unpass')
-                            setIsKyc(true)
-                            break
-                        case 2:
-                            setIsKyc(false)
-                            break
-                        default:
-                            setIsKyc(true)
-                            break
+        return new Promise((resolve, reject) => {
+            queryKycStatus()
+                .then((resKYC) => {
+                    if (resKYC.extra.code == 0) {
+                        switch (resKYC.data) {
+                            case 1:
+                                setStatusKYC('pending')
+                                setIsKyc(true)
+                                break
+                            case 3:
+                                setStatusKYC('unpass')
+                                setIsKyc(true)
+                                break
+                            case 2:
+                                setIsKyc(false)
+                                break
+                            default:
+                                setIsKyc(true)
+                                break
+                        }
+                        resolve({ success: true, data: resKYC.data }) // 成功时 resolve
+                    } else {
+                        setIsKyc(true)
+                        resolve({ success: false, error: resKYC.extra }) // 也可以 resolve，但标记为失败
                     }
-                } else {
-                    setIsKyc(true)
-                }
-            })
-            .catch((err) => {
-                console.log('[ queryKycStatus ] >', err)
-            })
+                })
+                .catch((err) => {
+                    console.log('[ queryKycStatus ] >', err)
+                    reject(err) // 错误时 reject
+                })
+        })
     }
 
     useEffect(() => {
@@ -410,7 +414,19 @@ const Order = ({
     const verifyFunc = useCallback(() => {
         // 在此之前  先进性kyc检查认证
         if (isKyc) {
-            setShowIdVerification(true)
+            checkKycStatus().then((resKYC) => {
+                if (resKYC.success) {
+                    if (resKYC.data == 1) {
+                        setStatusKYC('pending')
+                    }
+                    if (resKYC.data == 3) {
+                        setStatusKYC('unpass')
+                    }
+                    setShowIdVerification(true)
+                } else {
+                    setShowIdVerification(true)
+                }
+            })
             return false
         }
 
