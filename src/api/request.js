@@ -12,7 +12,7 @@ const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
-    headers: getDeviceInfo(),
+    headers: getDeviceInfo('ios'),
 })
 
 // 请求拦截器
