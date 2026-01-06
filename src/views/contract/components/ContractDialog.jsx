@@ -1139,7 +1139,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const [isPollingEnabled, setIsPollingEnabled] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const [tabSortStates, setTabSortStates] = useState({
-        0: { coType: 1, activeIndex: 0 }, // 收藏
+        0: { coType: 3, activeIndex: 0 }, // 收藏 cotype 1 RWA合约  2 港股  3 加密货币
         1: { sortParams: {}, activeIndex: 0 }, // RWA合约
         // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
