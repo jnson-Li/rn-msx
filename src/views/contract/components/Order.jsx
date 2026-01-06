@@ -336,7 +336,7 @@ const Order = ({
         if (isLoggedIn && userId) {
             checkKycStatus()
         }
-    }, [isLoggedIn, userId])
+    }, [isLoggedIn, isFocused, userId])
 
     const handleLeargeChange = useCallback(
         (number) => {
