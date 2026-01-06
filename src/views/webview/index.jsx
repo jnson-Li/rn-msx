@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { WebView } from 'react-native-webview'
 import { setTheme, setFollowTheSystem, setLanguage } from '@/store/slices/userslices'
-
+import { getDeviceInfo } from '../../utils/device-info'
 import SafeArealayout from '@/layout/safe-area-layout'
 function MsxWebView({ children }) {
     const webViewRef = useRef(null)
@@ -23,20 +23,14 @@ function MsxWebView({ children }) {
     const [loading, setLoading] = useState(false)
     const { t, i18n } = useTranslation()
 
-    const themeType = [
-        {
-            id: 'auto',
-            title: t('follow_the_system'),
-        },
-        {
-            id: 'light',
-            title: t('daytime_mode'),
-        },
-        {
-            id: 'dark',
-            title: t('night_mode'),
-        },
-    ]
+    const headers = getDeviceInfo('web')
+
+    const injectedJavaScript = `
+(function () {
+  window.__MSX_HEADERS__ = ${JSON.stringify(headers)};
+})();
+true;
+`
 
     const changeThemes = async (item) => {
         setLoading(true)
@@ -103,6 +97,7 @@ function MsxWebView({ children }) {
                     <WebView
                         ref={webViewRef}
                         source={{ uri: process.env.EXPO_PUBLIC_XCARD_API }}
+                        injectedJavaScript={injectedJavaScript}
                         style={styles.webview}
                         showsVerticalScrollIndicator={false}
                         bounces={false}

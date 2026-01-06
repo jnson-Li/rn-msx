@@ -17,6 +17,7 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
 import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 import { queryKycStatus } from '@/api/us-trade'
+import Separator from '@/components/Separator'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import {
     Actionsheet,
@@ -736,7 +737,7 @@ const Order = ({
                                 <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
                             </TouchableOpacity>
                         </HStack>
-                        {/* <Separator /> */}
+                        <Separator />
                         <IdVerificationModal
                             statusKYC={statusKYC}
                             setType={setStatusKYC}

@@ -15,5 +15,6 @@
     "camera_permission_retry": "Solicitar Permissão Novamente",
     "camera_permission_open_settings": "Abrir Configurações",
     "camera_device_unavailable": "Dispositivo de Câmera Indisponível",
+    "stonks_unable_verify_photo": "Não foi possível verificar a foto",
     "camera_device_description": "Seu dispositivo não possui uma câmera disponível"
 }
