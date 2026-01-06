@@ -313,6 +313,7 @@ const Order = ({
                     switch (resKYC.data) {
                         case 1:
                             setStatusKYC('pending')
+                            setIsKyc(true)
                             break
                         case 3:
                             setStatusKYC('unpass')
