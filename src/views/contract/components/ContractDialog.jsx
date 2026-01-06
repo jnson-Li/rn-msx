@@ -1,5 +1,9 @@
-import React, { useState, useEffect, forwardRef, useCallback, useMemo, useRef, } from 'react'
-import BottomSheet, { BottomSheetModal, BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import React, { useState, useEffect, forwardRef, useCallback, useMemo, useRef } from 'react'
+import BottomSheet, {
+    BottomSheetModal,
+    BottomSheetBackdrop,
+    BottomSheetFlatList,
+} from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
 import { Pressable, View, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native'
@@ -25,7 +29,8 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
-    const header = favorite ? ['美股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
+    // const header = favorite ? ['美股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
+    const header = favorite ? ['加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜'] // 隐藏美股
     const getSortParams = (index) => {
         switch (index) {
             case 0:
@@ -179,7 +184,6 @@ const FavoritesListComponents = React.memo(
             } else {
                 fetchData({ coType })
             }
-
         }, [searchText, coType])
 
         useEffect(() => {
@@ -330,8 +334,8 @@ const FavoritesListComponents = React.memo(
                                 </Text>
                             </View>
                         }
-                    // refreshing={isLoading}
-                    // onRefresh={handleInitAndReload} // 下拉刷新
+                        // refreshing={isLoading}
+                        // onRefresh={handleInitAndReload} // 下拉刷新
                     />
                 </View>
             </View>
@@ -1125,7 +1129,6 @@ const CryptoCurrencyListComponents = React.memo(
 )
 
 const ContractDialog = forwardRef((props, ref) => {
-
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
 
     const dispatch = useDispatch()
@@ -1175,7 +1178,7 @@ const ContractDialog = forwardRef((props, ref) => {
         () => [
             {
                 title: t('trade_stonks_favorite'),
-                component: () => (
+                component: () =>
                     isShow === 0 ? (
                         <FavoritesListComponents
                             searchText={searchContract}
@@ -1186,25 +1189,23 @@ const ContractDialog = forwardRef((props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             theme={theme}
                         />
-                    ) : null
-                ),
+                    ) : null,
             },
-            {
-                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
-                component: () => (
-                    isShow === 0 ? (
-                        <RWAContractsListComponents
-                            searchText={searchContract}
-                            isPollingEnabled={isPollingEnabled && activeTab === 1}
-                            sortParams={tabSortStates[1].sortParams}
-                            activeIndex={tabSortStates[1].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(1)}
-                            theme={theme}
-                        />
-                    ) : null
-                ),
-            },
+            // {
+            //     title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+            //     component: () =>
+            //         isShow === 0 ? (
+            //             <RWAContractsListComponents
+            //                 searchText={searchContract}
+            //                 isPollingEnabled={isPollingEnabled && activeTab === 1}
+            //                 sortParams={tabSortStates[1].sortParams}
+            //                 activeIndex={tabSortStates[1].activeIndex}
+            //                 onCloseDialog={handleCloseDialog}
+            //                 onSortChange={createSortChangeHandler(1)}
+            //                 theme={theme}
+            //             />
+            //         ) : null,
+            // },
             // {
             //     title: t('stonks_hk_stock_contract'),
             //     component: () => (
@@ -1221,7 +1222,7 @@ const ContractDialog = forwardRef((props, ref) => {
             // },
             {
                 title: t('stonks_cryptocurrency'),
-                component: () => (
+                component: () =>
                     isShow === 0 ? (
                         <CryptoCurrencyListComponents
                             searchText={searchContract}
@@ -1232,8 +1233,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             onSortChange={createSortChangeHandler(3)}
                             theme={theme}
                         />
-                    ) : null
-                ),
+                    ) : null,
             },
         ],
         [
@@ -1317,11 +1317,18 @@ const ContractDialog = forwardRef((props, ref) => {
                     </View>
                 </View>
                 <View className="w-full px-3" style={{ flex: 1 }}>
-                    <TabView tabs={tabs} border="partial" independent={true} initialTab={activeTab} textSize="sm" onChange={(index) => {
-                        console.log('index', index);
+                    <TabView
+                        tabs={tabs}
+                        border="partial"
+                        independent={true}
+                        initialTab={activeTab}
+                        textSize="sm"
+                        onChange={(index) => {
+                            console.log('index', index)
 
-                        dispatch(setContractHeaderActiveTab(index))
-                    }} />
+                            dispatch(setContractHeaderActiveTab(index))
+                        }}
+                    />
                 </View>
             </View>
         </BottomSheetModal>
