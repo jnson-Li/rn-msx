@@ -326,6 +326,8 @@ const Order = ({
                             setIsKyc(true)
                             break
                     }
+                } else {
+                    setIsKyc(true)
                 }
             })
             .catch((err) => {
