@@ -68,7 +68,7 @@ export default function ContractPage({ route }) {
             symbol = contractSelected
         } else {
             // 默认值
-            symbol = 'AMAT'
+            symbol = 'BTCUSDT' //'AMAT'
         }
 
         if (symbol) {
