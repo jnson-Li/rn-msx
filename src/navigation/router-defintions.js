@@ -21,6 +21,7 @@ import Login from '@/views/login'
 import Advertisement from '@/views/advertisement'
 import SplashScreenPage from '@/views/splash-screen'
 import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
+import NewsDetails from '@/views/news/details'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -68,6 +69,13 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'Advertisement',
+    },
+    {
+        routeName: 'NewsDetails',
+        component: NewsDetails,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
     {
         routeName: 'HomeDrawer',

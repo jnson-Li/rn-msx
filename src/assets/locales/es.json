@@ -16,5 +16,8 @@
     "camera_permission_open_settings": "Abrir Configuración",
     "camera_device_unavailable": "Dispositivo de Cámara No Disponible",
     "stonks_unable_verify_photo": "No se pudo verificar la foto",
+    "msx_news_tab_title": "News",
+    "stonks_mypoint_just_now": "Recién publicado",
+    "stonks_mypoint_hours_ago": " horas atrás",
     "camera_device_description": "Su dispositivo no tiene una cámara disponible"
 }

@@ -21,7 +21,7 @@ import {
     Dimensions,
 } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
-import homeAD1 from '@/assets/images/homeImgs/home_v2_02.png'
+import homeAD1 from '@/assets/images/homeImgs/home_maidian.png'
 import homeAD2 from '@/assets/images/homeImgs/home_v2_04.png'
 import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
@@ -333,13 +333,13 @@ const HomeSwiper = ({ route, navigation }) => {
             >
                 <VStack className="flex-1 gap-1">
                     <Text className="text-[--color-text] font-semibold text-[14px]">
-                        {contentTranslations[i18n.language].pageTitle1}
+                        {t('stonks_invest_simple')}
                     </Text>
                     <Text className="text-[--color-text] font-semibold text-[14px]">
-                        {contentTranslations[i18n.language].pageTitle2}
+                        {t('stonks_msx_research_section')}
                     </Text>
                     <Text className="text-[--color-text-weak] mt-2 text-[12px]">
-                        {contentTranslations[i18n.language].pageTitle3}
+                        {t('stonks_capture_opportunity')}
                     </Text>
                 </VStack>
                 <VStack>

@@ -14,26 +14,23 @@ let service = axios.create({
     timeout: 25000,
     headers: getDeviceInfo('ios'),
 })
-
+console.log('[ apiUrl ] >', apiUrl)
 // 请求拦截器
 service.interceptors.request.use(
     async (config) => {
         try {
-            const language = (await AsyncStorage.getItem('language')) || {
-                id: 'en',
-                title: 'English',
-            }
-            // console.log('[ language ] >>>>>>>>>>>>>>> 语言', language);
+            const rawLanguage = await AsyncStorage.getItem('language')
+
+            const language = rawLanguage ? JSON.parse(rawLanguage) : { id: 'en', title: 'English' }
 
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
             const token = await AsyncStorage.getItem('token')
             // console.log('[ 有token么 ] >', token)
 
-            if (language !== null) {
+            if (language?.id) {
                 config.headers['my-stonks-lang'] = language.id
             }
-
             if (token !== null) {
                 config.headers.Authorization = token
             }
@@ -46,15 +43,14 @@ service.interceptors.request.use(
                 [请求参数] - ${JSON.stringify(config.headers)}\n
                 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
                 `)
+            return config
         } catch (error) {
             config.headers['Authorization'] = ''
-        } finally {
+            console.error('[ interceptor error ]', error)
             return config
         }
     },
-    (error) => {
-        Promise.reject(error)
-    },
+    (error) => Promise.reject(error),
 )
 
 //响应拦截器

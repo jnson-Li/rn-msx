@@ -92,7 +92,7 @@ android {
         applicationId 'com.mystks.mystksdev'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
+        versionCode 10006
         versionName "1.0.0"
     }
     signingConfigs {

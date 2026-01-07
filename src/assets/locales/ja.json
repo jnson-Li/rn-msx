@@ -480,5 +480,11 @@
     "camera_permission_retry": "権限を再リクエスト",
     "camera_permission_open_settings": "設定で有効にする",
     "camera_device_unavailable": "カメラデバイスが利用できません",
+    "msx_news_tab_title": "News",
+    "stonks_mypoint_just_now": "たった今公開",
+    "stonks_mypoint_hours_ago": "時間前に公開",
+    "stonks_invest_simple": "投資をもっと簡単に：買い時と売り時",
+    "stonks_capture_opportunity": "市場のチャンスを的確に捉えるお手伝い！",
+    "stonks_msx_research_section": "MSX 投資研究セクション・麦点",
     "camera_device_description": "お使いのデバイスには利用可能なカメラがありません"
 }

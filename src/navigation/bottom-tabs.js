@@ -12,21 +12,7 @@ import { Text, Pressable, View } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-// import {
-//     HomeIconActive,
-//     HomeInActiveIcon,
-//     AssetActiveIcon,
-//     AssetInActiveIcon,
-//     ContractIconActive,
-//     ContractIconInActive,
-//     IntegralActiveIcon,
-//     IntegralInActiveIcon,
-//     SpotIconActive,
-//     SpotIconInActive,
-//     BankCardIcon,
-//     UserActiveIcon,
-//     UserInActiveIcon,
-// } from '../assets/icon/tabs-icon'
+import News from '@/views/news'
 
 export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
@@ -54,8 +40,8 @@ export default function BottomTabs({ navigation }) {
         // },
         {
             routename: 'Stonks100Details',
-            component: Stonks100Details,
-            title: t('tab_bar_text_deal'),
+            component: News,
+            title: t('msx_news_tab_title'),
             headerShown: false,
             activeIcon: '\ue60b',
             inactiveIcon: '\ue66a',

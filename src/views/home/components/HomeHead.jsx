@@ -150,15 +150,15 @@ const HomeHead = ({ navigation }) => {
             ) : (
                 <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
                     <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                        <AlignAndroidText
+                        <Text
                             className="text-[--color-text-weak]"
                             style={{
                                 fontSize: 14,
                             }}
-                            fontWeight="medium"
+                            // fontWeight="medium"
                         >
                             {t('stonks_stock_account_balance')}
-                        </AlignAndroidText>
+                        </Text>
                         <TouchableOpacity
                             onPress={() => {
                                 dispatch(setShowBalance(!showBalance))
@@ -196,7 +196,7 @@ const HomeHead = ({ navigation }) => {
                                     {'$' + (displayValue || 0)}
                                 </Text>
 
-                                <VStack className="items-start w-full gap-1 mt-2">
+                                <VStack className="items-start w-full gap-1">
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                         {t('today_earnings')}
                                     </DottedUnderlineText>

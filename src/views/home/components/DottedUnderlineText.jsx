@@ -16,9 +16,9 @@ const DottedUnderlineText = ({
     const { language } = useSelector((state) => state.user)
 
     return (
-        <View style={{ marginTop: language.id == 'en' ? -4 : 0 }}>
-            <AlignAndroidText
-                className="text-[--color-text-primary]"
+        <View>
+            <Text
+                className="text-[--color-text-primary] w-full"
                 style={[styles.text, style]}
                 onLayout={(event) => {
                     const { width } = event.nativeEvent.layout
@@ -28,7 +28,7 @@ const DottedUnderlineText = ({
                 }}
             >
                 {children}
-            </AlignAndroidText>
+            </Text>
 
             {textWidth > 0 && (
                 <Svg

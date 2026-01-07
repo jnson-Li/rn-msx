@@ -484,5 +484,11 @@
     "camera_permission_retry": "권한 다시 요청",
     "camera_permission_open_settings": "설정에서 활성화",
     "camera_device_unavailable": "카메라 기기를 사용할 수 없습니다",
+    "msx_news_tab_title": "News",
+    "stonks_mypoint_just_now": "방금 게시됨",
+    "stonks_mypoint_hours_ago": "시간 전 게시됨",
+    "stonks_invest_simple": "투자를 더 쉽게: 매수·매도 타이밍",
+    "stonks_capture_opportunity": "시장 기회를 정확하게 포착하도록 도와드립니다!",
+    "stonks_msx_research_section": "MSX 투자 리서치 섹션 · 마이포인트",
     "camera_device_description": "기기에 사용 가능한 카메라가 없습니다"
 }

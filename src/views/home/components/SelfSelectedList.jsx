@@ -42,7 +42,7 @@ const SelfSelectedList = ({
 
     return (
         <View className="flex-1">
-            <HStack className="items-center w-full gap-4 my-4">
+            {/* <HStack className="items-center w-full gap-4 my-4">
                 {items.map((item, index) => {
                     return (
                         <TouchableOpacity
@@ -59,8 +59,8 @@ const SelfSelectedList = ({
                         </TouchableOpacity>
                     )
                 })}
-            </HStack>
-            {tags == 1 ? (
+            </HStack> */}
+            {/* {tags == 1 ? (
                 <FavoriteList
                     Stext={Stext}
                     outerScrollY={outerScrollY}
@@ -69,16 +69,16 @@ const SelfSelectedList = ({
                     scrollEnabled={scrollEnabled}
                     navigation={navigation}
                 />
-            ) : (
-                <ContractCollectionList
-                    Stext={Stext}
-                    outerScrollY={outerScrollY}
-                    headerHeight={headerHeight}
-                    outerRef={outerRef}
-                    scrollEnabled={scrollEnabled}
-                    navigation={navigation}
-                />
-            )}
+            ) : ( */}
+            <ContractCollectionList
+                Stext={Stext}
+                outerScrollY={outerScrollY}
+                headerHeight={headerHeight}
+                outerRef={outerRef}
+                scrollEnabled={scrollEnabled}
+                navigation={navigation}
+            />
+            {/* )} */}
         </View>
     )
 }

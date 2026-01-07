@@ -492,5 +492,11 @@
     "camera_permission_retry": "重新请求权限",
     "camera_permission_open_settings": "去设置中开启",
     "camera_device_unavailable": "相机设备不可用",
+    "msx_news_tab_title": "新闻",
+    "stonks_mypoint_just_now": "刚刚发布",
+    "stonks_mypoint_hours_ago": "小时前发布",
+    "stonks_invest_simple": "投资变简单: 买点与卖点",
+    "stonks_capture_opportunity": "助您精准捕捉市场机遇!",
+    "stonks_msx_research_section": "MSX 投研板块 · 麦点",
     "camera_device_description": "您的设备没有可用的相机"
 }

@@ -56,10 +56,10 @@ const ContractCollectionList = ({
     // const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = useMemo(
         () => [
-            {
-                key: 1,
-                label: t('stonks_stonks100'),
-            },
+            // {
+            //     key: 1,
+            //     label: t('stonks_stonks100'),
+            // },
             // {
             //     key: 2,
             //     label: t('stonks_hk_stonks'),
@@ -75,6 +75,7 @@ const ContractCollectionList = ({
         pageIndex: 1,
         pageSize: 200,
         favorite: 1,
+        coType: 3,
     })
 
     const [hasMore, setHasMore] = useState(true)
@@ -224,7 +225,7 @@ const ContractCollectionList = ({
     }
     return (
         <View className="flex-1">
-            <HStack className="items-center w-full gap-4 my-4">
+            {/* <HStack className="items-center w-full gap-4 my-4">
                 {items.map((item, index) => {
                     return (
                         <TouchableOpacity
@@ -242,7 +243,7 @@ const ContractCollectionList = ({
                         </TouchableOpacity>
                     )
                 })}
-            </HStack>
+            </HStack> */}
             <HStack className="items-center justify-between w-full my-4">
                 <Text className="text-[--color-text-weak] text-[14px]">
                     # {t('swaptrade_market_item_name')}

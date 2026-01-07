@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
     Text,
     View,
-    RefreshControl,
+    Platform,
     TouchableOpacity,
     StyleSheet,
     FlatList,
@@ -11,6 +11,7 @@ import {
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
+import Animated from 'react-native-reanimated'
 
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
 import { HStack, VStack, Spinner } from '@/components/ui'
@@ -24,16 +25,25 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-const CryptocurrencyList = ({ navigation, close, Stext }) => {
+import useNestedScrolling from '@/hooks/useNestedScrolling'
+
+const CryptocurrencyList = ({
+    Stext = '',
+    outerScrollY,
+    headerHeight,
+    outerRef,
+    scrollEnabled,
+}) => {
     const isFocused = useIsFocused()
     const toast = useToast()
+    const { scrollHandler, listRef } = useNestedScrolling(outerScrollY, headerHeight, outerRef)
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const [isAuthenticated, setisAuthenticated] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [contractStonkList, setContractStonkList] = useState([])
-    // const navigation = useNavigation()
+    const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
     const items = useMemo(
@@ -71,32 +81,13 @@ const CryptocurrencyList = ({ navigation, close, Stext }) => {
     const timerAccectRef = useRef(null) // 定时器引用
     console.log('[ 加密货币列表] >', totalRef.current)
 
-    useEffect(() => {
-        paramsRef.current.search = Stext
-        getData('type')
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getData('interval')
-            }, 5000)
-        } else {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
-        }
-        return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
-        }
-    }, [isFocused, tags, Stext])
-
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ 加密货币列表] >', res.data?.count)
+                    console.log('[ 加密货币列表] >', res)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                     } else {
@@ -162,6 +153,32 @@ const CryptocurrencyList = ({ navigation, close, Stext }) => {
             })
         }
     }
+
+    useEffect(() => {
+        paramsRef.current.search = Stext
+        getData('type')
+        if (!hasMore && contractStonkList.length == 0) {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+            return
+        }
+        if (isFocused && !timerAccectRef.current) {
+            timerAccectRef.current = setInterval(() => {
+                getData('interval')
+            }, 5000)
+        } else if (!isFocused && timerAccectRef.current) {
+            clearInterval(timerAccectRef.current)
+            timerAccectRef.current = null
+        }
+        return () => {
+            if (timerAccectRef.current) {
+                clearInterval(timerAccectRef.current)
+                timerAccectRef.current = null
+            }
+        }
+    }, [isFocused, hasMore, Stext, tags])
     return (
         <View className="flex-1">
             <HStack className="items-center w-full gap-4 my-4">
@@ -233,7 +250,8 @@ const CryptocurrencyList = ({ navigation, close, Stext }) => {
                     }}
                 />
             ) : (
-                <FlatList
+                <Animated.FlatList
+                    ref={listRef}
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
@@ -251,7 +269,6 @@ const CryptocurrencyList = ({ navigation, close, Stext }) => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
-                                    close && close()
                                     navigation.navigate('ContractPage', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"
@@ -315,24 +332,12 @@ const CryptocurrencyList = ({ navigation, close, Stext }) => {
                     initialNumToRender={10}
                     maxToRenderPerBatch={5}
                     windowSize={5}
-                    // onEndReached={() => {
-                    //     loadMoreThrottled()
-                    // }}
-                    // onEndReachedThreshold={0.1}
-                    getItemLayout={(data, index) => ({
-                        length: ITEM_HEIGHT,
-                        offset: ITEM_HEIGHT * index,
-                        index,
-                    })}
-                    refreshControl={
-                        <RefreshControl
-                            tintColor="#d9d9d9"
-                            refreshing={refreshing}
-                            onRefresh={() => {
-                                refreshData()
-                            }}
-                        />
-                    }
+                    onScroll={scrollHandler}
+                    scrollEventThrottle={16}
+                    overScrollMode={Platform.OS == 'android' ? 'never' : 'auto'}
+                    bounces={Platform.OS == 'android' ? false : true}
+                    nestedScrollEnabled={true}
+                    scrollEnabled={Platform.OS == 'android' ? scrollEnabled : true}
                 />
             )}
         </View>

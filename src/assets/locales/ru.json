@@ -476,5 +476,11 @@
     "camera_permission_retry": "Запросить разрешение снова",
     "camera_permission_open_settings": "Открыть настройки",
     "camera_device_unavailable": "Камера недоступна",
+    "msx_news_tab_title": "News",
+    "stonks_mypoint_just_now": "Только что опубликовано",
+    "stonks_mypoint_hours_ago": " часов назад",
+    "stonks_invest_simple": "Инвестиции проще: точки покупки и продажи",
+    "stonks_capture_opportunity": "Помогаем точно уловить рыночные возможности!",
+    "stonks_msx_research_section": "Инвестиционный раздел MSX · MaiPoint",
     "camera_device_description": "На вашем устройстве нет доступной камеры"
 }

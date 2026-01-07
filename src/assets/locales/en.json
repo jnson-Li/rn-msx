@@ -491,5 +491,11 @@
     "camera_permission_retry": "Request Permission Again",
     "camera_permission_open_settings": "Open Settings",
     "camera_device_unavailable": "Camera Device Unavailable",
+    "msx_news_tab_title": "News",
+    "stonks_mypoint_just_now": "Just published",
+    "stonks_mypoint_hours_ago": " hours ago",
+    "stonks_invest_simple": "Investing Made Simple: Buy & Sell Points",
+    "stonks_capture_opportunity": "Helping You Precisely Capture Market Opportunities!",
+    "stonks_msx_research_section": "MSX Research Section · MaiPoint",
     "camera_device_description": "Your device does not have an available camera"
 }
