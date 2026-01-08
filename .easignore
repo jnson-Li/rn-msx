@@ -11,6 +11,7 @@ node_modules/       # EAS 会重新安装生产依赖
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+dist/
 
 # 2. 排除原生构建临时文件
 /android
