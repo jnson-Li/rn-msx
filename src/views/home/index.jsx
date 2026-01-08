@@ -70,7 +70,7 @@ export default function HomePage() {
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
 
-    const [status, requestPermission] = MediaLibrary.usePermissions()
+    // const [status, requestPermission] = MediaLibrary.usePermissions()
     const [tabIndex, setTabIndex] = useState(0)
     const [Stext, setStext] = useState('')
     const [searchText, setSearchText] = useState('')
@@ -209,14 +209,14 @@ export default function HomePage() {
         ]
     }, [outerScrollY, Stext, scrollEnabled, i18n.language])
 
-    const checkHandle = () => {
-        if (status === null) {
-            requestPermission()
-        }
-    }
-    useEffect(() => {
-        checkHandle()
-    }, [])
+    // const checkHandle = () => {
+    //     if (status === null) {
+    //         requestPermission()
+    //     }
+    // }
+    // useEffect(() => {
+    //     checkHandle()
+    // }, [])
     const contractSearchHandleClose = () => setContractSearch(false)
     const searchHandleOpen = () => {
         if (tabIndex === 0) {

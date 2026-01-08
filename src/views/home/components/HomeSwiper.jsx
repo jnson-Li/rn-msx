@@ -319,6 +319,7 @@ const HomeSwiper = ({ route, navigation }) => {
             style={{
                 width: '100%',
                 height: 120,
+                marginTop: 20,
             }}
             initialPage={0}
             onPageSelected={onPageSelected}

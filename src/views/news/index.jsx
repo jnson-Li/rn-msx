@@ -173,15 +173,15 @@ const News = () => {
                     {newsArticles.map((item, index) => {
                         return (
                             <VStack key={index} className="gap-6 mt-6">
-                                <HStack className="">
+                                <HStack className="my-4">
                                     <Text className="text-[--color-text] text-[20px] font-medium">
                                         {item?.langs[0]?.content}
                                     </Text>
-                                    <Icon
+                                    {/* <Icon
                                         size={30}
                                         className="text-[--color-text-weak]"
                                         icon="&#xe657;"
-                                    />
+                                    /> */}
                                 </HStack>
                                 {item?.article_list.map((items, index) => {
                                     return (
