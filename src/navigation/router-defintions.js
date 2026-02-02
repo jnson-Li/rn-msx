@@ -7,7 +7,7 @@ import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
 import withdrawalScreen from '@/views/accont/withdrawal'
 import TestComponents from '@/views/contract/testcomponents'
-import ShareModal from '@/views/stonks100-details/components/ShareModal'
+// import ShareModal from '@/views/stonks100-details/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
 import AccountSecurity from '@/views/home-drawer/components/AccountSecurity'
@@ -105,13 +105,13 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'bind_the_identity_verification_app',
     },
-    {
-        routeName: 'ShareModal',
-        component: ShareModal,
-        headerShown: true,
-        presentation: 'card',
-        title: 'swaptrade_share_header_share',
-    },
+    // {
+    //     routeName: 'ShareModal',
+    //     component: ShareModal,
+    //     headerShown: true,
+    //     presentation: 'card',
+    //     title: 'swaptrade_share_header_share',
+    // },
     {
         routeName: 'HistoryPop',
         component: HistoryPop,

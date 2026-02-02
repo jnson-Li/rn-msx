@@ -10,7 +10,7 @@ import ShareLogo2 from '@/assets/images/share/share-logo2.png'
 import logo from '@/assets/images/logo-dark.png'
 import QRCode from 'react-native-qrcode-svg'
 import ViewShot from 'react-native-view-shot'
-import * as MediaLibrary from 'expo-media-library'
+// import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/modal'
 
 const ShareModal = ({ route }) => {
-    const [status, requestPermission] = MediaLibrary.usePermissions()
+    // const [status, requestPermission] = MediaLibrary.usePermissions()
     const toast = useToast()
 
     const { copyToClipboard } = useCopyText()
@@ -59,7 +59,7 @@ const ShareModal = ({ route }) => {
     const onSaveImageAsync = async () => {
         try {
             const localUri = await imageRef.current.capture()
-            await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
+            // await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
             if (localUri) {
                 toast.show({
                     message: t('picture_saved__album'),
