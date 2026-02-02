@@ -10,7 +10,7 @@ import ShareLogo2 from '@/assets/images/share/share-logo2.png'
 import logo from '@/assets/images/logo-dark.png'
 import QRCode from 'react-native-qrcode-svg'
 import { getInviteCode } from '@/api/invite.js'
-import * as MediaLibrary from 'expo-media-library'
+// import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -24,7 +24,7 @@ const ContractShareDialog = ({}, ref) => {
         rateReturn: 0,
         markPrice: 0,
     })
-    const [status, requestPermission] = MediaLibrary.usePermissions()
+    // const [status, requestPermission] = MediaLibrary.usePermissions()
     const [url, setUrl] = useState('')
     const toast = useToast()
     const bottomSheetRef = useRef(null)

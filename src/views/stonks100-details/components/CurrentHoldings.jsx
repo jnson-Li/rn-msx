@@ -242,7 +242,7 @@ const CurrentHoldings = ({ route }) => {
                             </Text>
                         </VStack>
 
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             className="items-center justify-center w-1/5 h-14"
                             onPress={() => {
                                 setShareInfo(item)
@@ -250,7 +250,7 @@ const CurrentHoldings = ({ route }) => {
                             }}
                         >
                             <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe606;" />
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </HStack>
                 )}
                 ListEmptyComponent={

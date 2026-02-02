@@ -71,6 +71,11 @@ export default ({ config }) => {
             // googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
+            blockedPermissions: [
+                'android.permission.READ_MEDIA_IMAGES',
+                'android.permission.READ_MEDIA_VIDEO',
+                'android.permission.READ_EXTERNAL_STORAGE',
+            ],
             splash: {
                 image: './assets/iconbg.png',
                 resizeMode: 'contain',
@@ -109,16 +114,7 @@ export default ({ config }) => {
                         'MSX uses Face ID to let you securely authenticate and protect access to your account.',
                 },
             ],
-            [
-                'expo-media-library',
-                {
-                    photosPermission:
-                        'MSX accesses your photo library to let you manage and view images that you choose to save from the app.',
-                    savePhotosPermission:
-                        'MSX saves images to your photo library when you choose to export or save screenshots and charts from the app.',
-                    isAccessMediaLocationEnabled: false,
-                },
-            ],
+
             [
                 'expo-notifications',
                 {

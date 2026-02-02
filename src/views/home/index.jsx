@@ -49,7 +49,6 @@ import { Button, ButtonText } from '@/components/ui/button'
 import { Input, InputField } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
 import TabView from '@/components/TabView'
-import * as MediaLibrary from 'expo-media-library'
 import HomeMessage from '../../assets/icon/HomeMessage'
 import HomeService from '../../assets/icon/HomeService'
 import HomeMore from '../../assets/icon/HomeMore'
@@ -70,7 +69,6 @@ export default function HomePage() {
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
 
-    // const [status, requestPermission] = MediaLibrary.usePermissions()
     const [tabIndex, setTabIndex] = useState(0)
     const [Stext, setStext] = useState('')
     const [searchText, setSearchText] = useState('')
