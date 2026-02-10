@@ -67,6 +67,11 @@ export default ({ config }) => {
         },
 
         android: {
+            adaptiveIcon: {
+                foregroundImage: './assets/LOGO.png',
+                backgroundImage: './assets/LOGObg.png',
+                backgroundColor: '#000000',
+            },
             package: getUniqueIdentifier(),
             // googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
