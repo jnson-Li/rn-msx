@@ -12,41 +12,44 @@ const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
-    headers: getDeviceInfo('ios'),
 })
 console.log('[ apiUrl ] >', apiUrl)
 // 请求拦截器
+
 service.interceptors.request.use(
     async (config) => {
         try {
+            // 不覆盖 headers 类型
+            Object.assign(config.headers, getDeviceInfo())
+
             const rawLanguage = await AsyncStorage.getItem('language')
+            const token = await AsyncStorage.getItem('token')
 
             const language = rawLanguage ? JSON.parse(rawLanguage) : { id: 'en', title: 'English' }
-
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
             // config.metadata = { httpMetric }
-            const token = await AsyncStorage.getItem('token')
-            // console.log('[ 有token么 ] >', token)
-
             if (language?.id) {
                 config.headers['my-stonks-lang'] = language.id
             }
-            if (token !== null) {
+
+            if (token) {
                 config.headers.Authorization = token
             }
-            PendingQueen.addPending(config)
             // await httpMetric.start()
 
-            console.log(`
-                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-                [请求url] - ${config.url} \n
-                [请求参数] - ${JSON.stringify(config.headers)}\n
-                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-                `)
+            // console.log(`
+            //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            //     [请求url] - ${config.url} \n
+            //     [请求body] - ${JSON.stringify(config.data)} \n
+            //     [请求参数] - ${JSON.stringify(config.headers)}\n
+            //     <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            //     `)
+            PendingQueen.addPending(config)
+
             return config
         } catch (error) {
-            config.headers['Authorization'] = ''
             console.error('[ interceptor error ]', error)
+            delete config.headers.Authorization
             return config
         }
     },
@@ -61,7 +64,7 @@ service.interceptors.response.use(
         // console.log(`
         //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
         //     [响应url] - ${response.config.url} \n
-        //     [response.config.data] - ${JSON.stringify(response.config)}\n
+        //     [response.config.data] - ${JSON.stringify(response.config.data)}\n
         //     [响应数据] - ${JSON.stringify(response.data.code)}\n
         //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
         //     `)

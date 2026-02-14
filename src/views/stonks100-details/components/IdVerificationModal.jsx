@@ -34,6 +34,10 @@ import unpassWhite from '@/assets/images/us-trade/unpass_white.png'
 // import { setType } from '@/store/slices/homeslices'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+
+const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB 大小限制
 
 const IdVerificationModal = ({ close, statusKYC, setType }) => {
@@ -117,7 +121,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
     }
     const handleUploadAllFile = async () => {
         setIsUploading(true)
-
+        const url = `${apiUrl}/api/v1/stock_kyc/upload`
+        const token = await AsyncStorage.getItem('token')
         try {
             let formData = new FormData()
             // 使用 switch 将 key 转换为对应的 id_type 数值
@@ -140,25 +145,31 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             }
             formData.append('id_type', idTypeValue) // 使用转换后的数值
 
-            images.forEach((file, index) => {
+            images.forEach((item, index) => {
                 formData.append(`photo${index + 1}`, {
-                    uri: file.uri,
-                    name: file.fileName || 'image.jpg',
-                    type: file.type || 'image/jpeg',
+                    uri: item.uri,
+
+                    name: item.fileName || `photo${index + 1}.jpg`,
+                    type: item.mimeType || 'image/jpeg',
                 })
             })
 
-            console.log('[ 照片信息 ] >', formData)
-            const res = await stockKycUpload(formData)
-            console.log('[ 上传照片返回 ] >', res)
-            if (res.extra.code == 0) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    Authorization: token,
+                },
+                body: formData,
+            })
+
+            const text = await res.text()
+            const json = JSON.parse(text)
+            if (json.code == 0) {
                 showAlert(`${t('okd_upload_success_label')}`)
                 setImages([])
                 close()
             } else {
-                showAlert(res.extra.message || t('stonks_error_upload_failed'), { type: 'error' })
-                // API返回错误处理
-                throw new Error(res.extra.message || t('stonks_error_upload_failed'))
+                showAlert(json.msg || t('stonks_error_upload_failed'), { type: 'error' })
             }
         } catch (error) {
             showAlert(t('stonks_error_upload_failed'), { type: 'error' })
