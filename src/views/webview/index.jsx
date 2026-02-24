@@ -23,7 +23,7 @@ function MsxWebView({ children }) {
     const [loading, setLoading] = useState(false)
     const { t, i18n } = useTranslation()
 
-    const headers = getDeviceInfo('web')
+    const headers = getDeviceInfo()
 
     const injectedJavaScript = `
 (function () {
