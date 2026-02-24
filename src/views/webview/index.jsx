@@ -96,6 +96,12 @@ true;
                     automaticallyAdjustContentInsets={false}
                     javaScriptEnabled
                     domStorageEnabled
+                    originWhitelist={['*']}
+                    mixedContentMode="always"
+                    thirdPartyCookiesEnabled
+                    sharedCookiesEnabled
+                    onError={(e) => console.log(e.nativeEvent)}
+                    onHttpError={(e) => console.log(e.nativeEvent)}
                     onMessage={handleWebMessage}
                 />
             </View>
