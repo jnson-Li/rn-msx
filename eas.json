@@ -66,6 +66,7 @@
                 "EXPO_PUBLIC_XCARD_API": "https://x.msx.com/",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
             },
+            "environment": "production",
             "channel": "production-android"
         },
         "production": {
