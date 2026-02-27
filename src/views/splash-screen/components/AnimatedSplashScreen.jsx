@@ -10,14 +10,16 @@ import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { versionSwitch } from '@/api/auth'
+import { setAppType } from '@/store/slices/userslices'
 
 function AnimatedSplashScreen({ children }) {
-    const [currentVersion, setCurrentVersion] = useState('')
     const [adConfig, setAdConfig] = useState(false)
     const [isAppReady, setIsAppReady] = useState(false)
     const [loginLoading, setLoginLoading] = useState(true)
     const navigation = useNavigation()
-    const { theme, isFirstLaunch, userInfo } = useSelector((state) => state.user)
+    const dispatch = useDispatch()
+
+    const { theme, isFirstLaunch, userInfo, appType } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/iconfont/NotoSansSC-Regular.ttf'),
@@ -40,10 +42,9 @@ function AnimatedSplashScreen({ children }) {
             const res = await versionSwitch()
             console.log('[ 获取版本 ] >', res)
             if (res.extra.code === 0) {
-                setCurrentVersion(res.extra.raw.data)
+                dispatch(setAppType(res.extra.raw.data))
             }
         } catch (e) {
-            setCurrentVersion('app')
             console.warn(e)
         } finally {
             setLoginLoading(false)
@@ -97,11 +98,11 @@ function AnimatedSplashScreen({ children }) {
     }, [])
     useEffect(() => {
         if (loginLoading) return
-        if (currentVersion === 'app') {
+        if (appType === 'app') {
             launch()
         }
         prepare()
-    }, [isAppReady, loginLoading, currentVersion, loaded, error])
+    }, [isAppReady, loginLoading, appType, loaded, error])
     return (
         <View className="relative flex-1">
             <MsxWebView />

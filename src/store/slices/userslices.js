@@ -7,7 +7,7 @@ const userSlice = createSlice({
         userInfo: {},
         isLoggedIn: false,
         chainId: '501',
-        theme: 'light',
+        theme: 'dark',
         language: {
             id: 'en',
             title: 'English',
@@ -22,6 +22,7 @@ const userSlice = createSlice({
         period: '15m',
         contractHeaderActiveTab: 0,
         showBalance: false,
+        appType: 'app',
     },
     reducers: {
         setToken: (state, action) => {
@@ -77,6 +78,9 @@ const userSlice = createSlice({
         setFirstLogin: (state, action) => {
             state.isFirstLogin = action.payload
         },
+        setAppType: (state, action) => {
+            state.appType = action.payload
+        },
     },
 })
 
@@ -98,5 +102,6 @@ export const {
     setShowBalance,
     setFirstLaunch,
     setFirstLogin,
+    setAppType,
 } = userSlice.actions
 export default userSlice.reducer

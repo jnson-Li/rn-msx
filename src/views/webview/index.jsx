@@ -1,14 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react'
-import {
-    BackHandler,
-    ToastAndroid,
-    Animated,
-    Button,
-    Platform,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native'
+import { ToastAndroid, Animated, Button, Platform, StyleSheet, Text, View } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
@@ -16,22 +7,29 @@ import { WebView } from 'react-native-webview'
 import { setTheme, setFollowTheSystem, setLanguage } from '@/store/slices/userslices'
 import { getDeviceInfo } from '../../utils/device-info'
 import SafeArealayout from '@/layout/safe-area-layout'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import pkg from '../../../package.json'
 function MsxWebView({ children }) {
     const webViewRef = useRef(null)
     const { theme, followTheSystem } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const [loading, setLoading] = useState(false)
     const { t, i18n } = useTranslation()
-
+    const insets = useSafeAreaInsets()
     const headers = getDeviceInfo()
+    const injectedJavaScript = useMemo(
+        () => `
+    (function () {
+      window.__MSX_HEADERS__ = ${JSON.stringify(headers)};
+      window.__MSX_LOCALES__ = { version: '${pkg.version}', theme: '${theme}', language: '${i18n.language}' };
 
-    const injectedJavaScript = `
-(function () {
-  window.__MSX_HEADERS__ = ${JSON.stringify(headers)};
-})();
-true;
-`
-
+      document.documentElement.style.setProperty('--safe-bottom', '${insets.bottom}px');
+    })();
+    true;
+    `,
+        [headers, insets.bottom],
+    )
+    console.log('[ injectedJavaScript ] >', injectedJavaScript)
     const changeThemes = async (item) => {
         setLoading(true)
         try {
@@ -85,11 +83,11 @@ true;
 
     return (
         <SafeArealayout>
-            <View style={[styles.container]}>
+            <View style={{ flex: 1, paddingBottom: insets.bottom }}>
                 <WebView
                     ref={webViewRef}
                     source={{ uri: process.env.EXPO_PUBLIC_XCARD_API }}
-                    injectedJavaScript={injectedJavaScript}
+                    injectedJavaScriptBeforeContentLoaded={injectedJavaScript}
                     style={styles.webview}
                     showsVerticalScrollIndicator={false}
                     bounces={false}
@@ -137,9 +135,6 @@ true;
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
     webview: {
         flex: 1,
         backgroundColor: 'transparent',

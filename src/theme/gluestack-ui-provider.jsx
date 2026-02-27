@@ -17,7 +17,7 @@ import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast'
 import * as SplashScreen from 'expo-splash-screen'
-
+import * as NavigationBar from 'expo-navigation-bar'
 import * as Notifications from 'expo-notifications'
 import {
     setTheme,
@@ -55,10 +55,21 @@ export function GluestackUIProvider(props) {
     const locale = useLocales()
     const lastBackPressTime = useRef(0)
     const insets = useSafeAreaInsets()
-
-    // console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
+    useEffect(() => {
+        dispatch(setTheme('dark'))
+    }, [])
+    console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)
-
+    useEffect(() => {
+        if (Platform.OS !== 'android') return
+        ;(async () => {
+            try {
+                await NavigationBar.setBackgroundColorAsync(theme == 'dark' ? '#000000' : '#fffff')
+            } catch (e) {
+                console.log('NavigationBar error:', e)
+            }
+        })()
+    }, [theme])
     useEffect(() => {
         const initLanguage = async () => {
             try {
@@ -82,12 +93,6 @@ export function GluestackUIProvider(props) {
 
         initLanguage()
     }, [locale, language.id, isFirstOpenApp])
-
-    useEffect(() => {
-        if (followTheSystem == 'auto') {
-            dispatch(setTheme(colorScheme))
-        }
-    }, [colorScheme, followTheSystem])
 
     useEffect(() => {
         const backAction = () => {
