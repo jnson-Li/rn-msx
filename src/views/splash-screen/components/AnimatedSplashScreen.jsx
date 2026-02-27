@@ -100,12 +100,12 @@ function AnimatedSplashScreen({ children }) {
         if (loginLoading) return
         if (appType === 'app') {
             launch()
+            prepare()
         }
-        prepare()
     }, [isAppReady, loginLoading, appType, loaded, error])
     return (
         <View className="relative flex-1">
-            <MsxWebView />
+            <MsxWebView setIsAppReady={setIsAppReady} />
             {!isAppReady && (
                 <View
                     style={[StyleSheet.absoluteFillObject, { zIndex: 999 }]}

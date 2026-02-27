@@ -154,7 +154,7 @@ export default ({ config }) => {
             fallbackToCacheTimeout: 0,
         },
 
-        runtimeVersion: `${pkg.version}-${VARIANT}`,
+        runtimeVersion: `${pkg.version}-${pkg.buildNumber}-${VARIANT}`,
 
         owner: 'msx-exchange',
     }

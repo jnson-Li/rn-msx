@@ -9,7 +9,7 @@ import { getDeviceInfo } from '../../utils/device-info'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import pkg from '../../../package.json'
-function MsxWebView({ children }) {
+function MsxWebView({ setIsAppReady }) {
     const webViewRef = useRef(null)
     const { theme, followTheSystem } = useSelector((state) => state.user)
     const dispatch = useDispatch()
@@ -29,7 +29,7 @@ function MsxWebView({ children }) {
     `,
         [headers, insets.bottom],
     )
-    console.log('[ injectedJavaScript ] >', injectedJavaScript)
+    // console.log('[ injectedJavaScript ] >', injectedJavaScript)
     const changeThemes = async (item) => {
         setLoading(true)
         try {
@@ -101,6 +101,7 @@ function MsxWebView({ children }) {
                     onError={(e) => console.log(e.nativeEvent)}
                     onHttpError={(e) => console.log(e.nativeEvent)}
                     onMessage={handleWebMessage}
+                    onLoadEnd={() => setIsAppReady(true)}
                 />
             </View>
         </SafeArealayout>
