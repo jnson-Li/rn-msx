@@ -11,6 +11,7 @@ import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { versionSwitch } from '@/api/auth'
 import { setAppType } from '@/store/slices/userslices'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 function AnimatedSplashScreen({ children }) {
     const [adConfig, setAdConfig] = useState(false)
@@ -18,6 +19,7 @@ function AnimatedSplashScreen({ children }) {
     const [loginLoading, setLoginLoading] = useState(true)
     const navigation = useNavigation()
     const dispatch = useDispatch()
+    const insets = useSafeAreaInsets()
 
     const { theme, isFirstLaunch, userInfo, appType } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({
@@ -98,7 +100,7 @@ function AnimatedSplashScreen({ children }) {
     }, [])
     useEffect(() => {
         if (loginLoading) return
-        if (appType === 'app') {
+        if (appType !== 'mobile') {
             launch()
             prepare()
         }
@@ -129,7 +131,7 @@ function AnimatedSplashScreen({ children }) {
                         style={{
                             fontSize: 14,
                             position: 'absolute',
-                            bottom: 80,
+                            bottom: 80 + insets.bottom,
                             left: 0,
                             right: 0,
                             textAlign: 'center',

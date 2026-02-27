@@ -488,7 +488,7 @@ const Login = ({ route }) => {
                 className="flex-wrap items-center justify-center w-full"
                 style={{
                     position: 'absolute',
-                    bottom: 50,
+                    bottom: 50 + insets.bottom,
                     left: 14,
                 }}
             >

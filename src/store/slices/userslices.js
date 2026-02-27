@@ -22,7 +22,7 @@ const userSlice = createSlice({
         period: '15m',
         contractHeaderActiveTab: 0,
         showBalance: false,
-        appType: 'app',
+        appType: '',
     },
     reducers: {
         setToken: (state, action) => {
