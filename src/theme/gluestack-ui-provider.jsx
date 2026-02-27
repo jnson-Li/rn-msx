@@ -56,7 +56,9 @@ export function GluestackUIProvider(props) {
     const lastBackPressTime = useRef(0)
     const insets = useSafeAreaInsets()
     useEffect(() => {
-        dispatch(setTheme('dark'))
+        if (!isFirstOpenApp) {
+            dispatch(setTheme('dark'))
+        }
     }, [])
     console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)
