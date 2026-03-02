@@ -121,6 +121,24 @@ export default ({ config }) => {
             ],
 
             [
+                'expo-build-properties',
+                {
+                    android: {
+                        buildArchs: ['arm64-v8a'],
+                        ndk: {
+                            abiFilters: ['arm64-v8a'],
+                        },
+                        gradleProperties: {
+                            reactNativeArchitectures: 'arm64-v8a',
+                        },
+                        enableSeparateBuildPerCPUArchitecture: true,
+                        enableProguardInReleaseBuilds: true,
+                        enableMinifyInReleaseBuilds: true,
+                        enableShrinkResourcesInReleaseBuilds: true,
+                    },
+                },
+            ],
+            [
                 'expo-notifications',
                 {
                     color: '#ffffff',
@@ -138,6 +156,7 @@ export default ({ config }) => {
                 },
             ],
             ['expo-localization'],
+            './plugins/withArm64Only',
         ],
 
         extra: {
