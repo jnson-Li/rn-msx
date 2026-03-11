@@ -31,7 +31,7 @@ function AnimatedSplashScreen({ children }) {
 
     const onImageLoaded = useCallback(async () => {
         try {
-            await SplashScreen.hideAsync()
+            // await SplashScreen.hideAsync()
             // Load stuff
         } catch (e) {
             // handle errors

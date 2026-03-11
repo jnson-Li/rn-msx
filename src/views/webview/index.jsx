@@ -8,6 +8,9 @@ import { setTheme, setFollowTheSystem, setLanguage } from '@/store/slices/usersl
 import { getDeviceInfo } from '../../utils/device-info'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import * as MediaLibrary from 'expo-media-library'
+import * as FileSystemLegacy from 'expo-file-system/legacy'
+import { Alert } from 'react-native'
 import pkg from '../../../package.json'
 function MsxWebView({ setIsAppReady }) {
     const webViewRef = useRef(null)
@@ -29,6 +32,31 @@ function MsxWebView({ setIsAppReady }) {
     `,
         [headers, insets.bottom],
     )
+
+    async function saveBase64ImageToAlbum({ dataUrl, fileName = 'share-image.png' }) {
+        // 1. 申请权限
+        const permission = await MediaLibrary.requestPermissionsAsync(true)
+        if (!permission.granted) {
+            Alert.alert('没有权限', '请先允许保存到相册')
+            return
+        }
+
+        // 2. 去掉 dataURL 前缀，只保留 base64 内容
+        const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, '')
+
+        // 3. 写入缓存目录
+        const fileUri = FileSystemLegacy.cacheDirectory + fileName
+
+        await FileSystemLegacy.writeAsStringAsync(fileUri, base64, {
+            encoding: FileSystemLegacy.EncodingType.Base64,
+        })
+
+        // 4. 保存到系统相册
+        await MediaLibrary.saveToLibraryAsync(fileUri)
+
+        Alert.alert('保存成功', '图片已保存到相册')
+    }
+
     // console.log('[ injectedJavaScript ] >', injectedJavaScript)
     const changeThemes = async (item) => {
         setLoading(true)
@@ -72,6 +100,10 @@ function MsxWebView({ setIsAppReady }) {
                     console.log('[ RN接收change_language ] >', action, params)
                     changeLanguageHandler(params)
                     break
+                case 'SAVE_IMAGE':
+                    console.log('[ RN接收SAVE_IMAGE ] >', action, params)
+                    await saveBase64ImageToAlbum(params)
+                    break
 
                 default:
                     throw new Error('Unknown action')
@@ -86,7 +118,7 @@ function MsxWebView({ setIsAppReady }) {
             <View style={{ flex: 1, paddingBottom: insets.bottom }}>
                 <WebView
                     ref={webViewRef}
-                    source={{ uri: process.env.EXPO_PUBLIC_XCARD_API }}
+                    source={{ uri: 'http://192.168.0.104:9999/' }}
                     injectedJavaScriptBeforeContentLoaded={injectedJavaScript}
                     style={styles.webview}
                     showsVerticalScrollIndicator={false}
