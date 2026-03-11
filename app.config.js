@@ -77,20 +77,10 @@ export default ({ config }) => {
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
-                'android.permission.READ_MEDIA_IMAGES',
                 'android.permission.READ_MEDIA_VIDEO',
                 'android.permission.READ_EXTERNAL_STORAGE',
             ],
-            splash: {
-                image: './assets/iconbg.png',
-                resizeMode: 'contain',
-                backgroundColor: '#ffffff',
-                dark: {
-                    image: './assets/iconbg.png',
-                    resizeMode: 'contain',
-                    backgroundColor: '#000000',
-                },
-            },
+
             versionCode: Number(pkg.buildNumber),
         },
 
@@ -102,6 +92,27 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
+            [
+                'expo-splash-screen',
+                {
+                    backgroundColor: '#ffffff',
+                    image: './assets/launchLightSmall.png',
+                    dark: {
+                        image: './assets/launchDarkSmall.png',
+                        backgroundColor: '#000000',
+                    },
+                    imageWidth: 150,
+                },
+            ],
+            [
+                'expo-media-library',
+                {
+                    photosPermission:
+                        'MSX accesses your photo library so you can select existing images or save generated share images when you choose to.',
+                    savePhotosPermission:
+                        'MSX uses your photo library permission to save generated share images when you choose to.',
+                },
+            ],
             [
                 'expo-image-picker',
                 {
