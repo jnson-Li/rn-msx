@@ -32,7 +32,7 @@ const content = {
             title: '1. 接受条款与主体说明',
             content: [
                 '1.1 协议达成： 通过访问或使用 MSX 协议（以下简称“本平台”），您确认已阅读、理解并同意受本隐私协议及其关联的服务条款约束。 ',
-                '1.2 主体声明： 本平台由 MSX HOLDING LLC.（一家根据美国法律设立的公司）作为 App Store 开发者账户持有者和名义发布主体；其关联方 MYSTONKS HOLDING LTD.（一家根据加拿大法律设立的公司）作为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。用户与 MYSTONKS HOLDING LTD. 建立服务关系，所有服务相关的交互及数据处理均由该实体负责，并适用加拿大法律及相关税务规定。',
+                '1.2 本平台 Mystonks HOLDING LTD.(MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
             ],
         },
         {
@@ -166,7 +166,7 @@ const content = {
             title: '1. 條款接受與實體披露',
             content: [
                 '1.1 條款接受：透過訪問或使用 MSX 協議（以下簡稱「本平台」），即表示您確認已閱讀、理解並同意受本隱私政策及其相關服務條款的約束。',
-                '1.2 實體披露：本平台由 MSX HOLDING LLC（一家根據美國法律成立的公司）持有並以 App Store 開發者帳號持有者的身份名義發布。其關聯公司 MYSTONKS HOLDING LTD.（一家根據加拿大法律成立的公司）作為實際服務提供商，負責本平台的開發、運營、維護、用戶支持及所有相關服務。透過使用本平台，您與 MYSTONKS HOLDING LTD. 建立了服務關係，該公司將全權負責所有與服務相關的交互和數據處理。此關係受加拿大法律和相關稅務條例的管轄。',
+                '1.2 本平台 Mystonks HOLDING LTD.(MSX) 為實際服務提供者，負責本平台之開發、營運、維護、用戶支援及所有相關服務。',
             ],
         },
         {
@@ -300,7 +300,7 @@ const content = {
             title: '1. Acceptance of Terms and Entity Disclosure',
             content: [
                 '1.1 Acceptance of Terms: By accessing or using the MSX Protocol (hereinafter referred to as "the Platform"), you acknowledge that you have read, understood, and agreed to be bound by this Privacy Policy and its associated Terms of Service.',
-                '1.2 Entity Disclosure: The Platform is held and nominally published by MSX HOLDING LLC. (a company incorporated under the laws of the United States) as the App Store developer account holder. Its affiliate, MYSTONKS HOLDING LTD. (a company incorporated under the laws of Canada), acts as the actual service provider, responsible for the development, operation, maintenance, user support, and all related services of the Platform. By using the Platform, you establish a service relationship with MYSTONKS HOLDING LTD., which shall be solely responsible for all service-related interactions and data processing. This relationship is governed by Canadian laws and relevant tax regulations.',
+                '1.2 Entity Disclosure: Mystonks HOLDING LTD. (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
             ],
         },
         {
@@ -434,7 +434,7 @@ const content = {
             title: '1. 規約への同意と主体の開示',
             content: [
                 '1.1 規約への同意：MSXプロトコル（以下、「本プラットフォーム」といいます）にアクセスまたは使用することにより、利用者は本プライバシーポリシーおよび関連する利用規約を読み、理解し、拘束されることに同意したものとみなされます。',
-                '1.2 主体の開示：本プラットフォームは、App Storeのデベロッパーアカウント保持者として、MSX HOLDING LLC.（米国法に基づいて設立された会社）によって保有および名目上公開されています。その関連会社であるMYSTONKS HOLDING LTD.（カナダ法に基づいて設立された会社）が実際のサービスプロバイダーとして、本プラットフォームの開発、運営、メンテナンス、ユーザーサポート、およびすべての関連サービスを担当します。本プラットフォームを使用することにより、利用者はMYSTONKS HOLDING LTD.との間にサービス関係を確立し、同社がすべてのサービス関連のやり取りおよびデータ処理に対して単独で責任を負うものとします。この関係はカナダの法律および関連する税務規制に準拠します。',
+                '1.2 主体の開示：本プラットフォームの実際のサービス提供者は Mystonks HOLDING LTD.(MSX) であり、本プラットフォームの開発、運営、メンテナンス、ユーザーサポート、およびすべての関連サービスを担当します。',
             ],
         },
         {
@@ -568,7 +568,7 @@ const content = {
             title: '1. 약관 동의 및 주체 공개',
             content: [
                 '1.1 약관 동의: MSX 프로토콜(이하 "플랫폼")에 접속하거나 이를 이용함으로써 귀하는 본 개인정보 처리방침 및 관련 서비스 약관을 읽고 이해했으며 이에 구속되는 데 동의함을 인정합니다.',
-                '1.2 주체 공개: 플랫폼은 App Store 개발자 계정 보유자로서 MSX HOLDING LLC.(미국 법률에 따라 설립된 회사)가 보유하고 명목상 게시합니다. 그 계열사인 MYSTONKS HOLDING LTD.(캐나다 법률에 따라 설립된 회사)가 실제 서비스 제공자로서 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다. 플랫폼을 사용함으로써 귀하는 MYSTONKS HOLDING LTD.와 서비스 관계를 형성하게 되며, 해당 회사가 모든 서비스 관련 상호작용 및 데이터 처리에 대해 전적인 책임을 집니다. 이 관계는 캐나다 법률 및 관련 세무 규정의 관할을 받습니다.',
+                '1.2 주체 공개: 본 플랫폼의 실제 서비스 제공자는 Mystonks HOLDING LTD.(MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
             ],
         },
         {
@@ -702,7 +702,7 @@ const content = {
             title: '1. Принятие условий и раскрытие информации о юридическом лице',
             content: [
                 '1.1 Принятие условий: Получая доступ к Протоколу MSX (далее именуемому «Платформа») или используя его, вы подтверждаете, что прочитали, поняли и соглашаетесь соблюдать настоящую Политику конфиденциальности и связанные с ней Условия обслуживания.',
-                '1.2 Раскрытие информации о юридическом лице: Платформа принадлежит и номинально публикуется компанией MSX HOLDING LLC. (компания, зарегистрированная в соответствии с законодательством США) в качестве держателя учетной записи разработчика App Store. Ее дочерняя компания, MYSTONKS HOLDING LTD. (компания, зарегистрированная в соответствии с законодательством Канады), выступает в качестве фактического поставщика услуг, ответственного за разработку, эксплуатацию, обслуживание, поддержку пользователей и все сопутствующие услуги Платформы. Используя Платформу, вы устанавливаете сервисные отношения с MYSTONKS HOLDING LTD., которая несет единоличную ответственность за все взаимодействия, связанные с обслуживанием, и обработку данных. Эти отношения регулируются законами Канады и соответствующими налоговыми правилами.',
+                '1.2 Раскрытие информации о юридическом лице: Фактическим поставщиком услуг Платформы является Mystonks HOLDING LTD. (MSX), которая отвечает за разработку, эксплуатацию, обслуживание, поддержку пользователей и все связанные услуги Платформы.',
             ],
         },
         {
@@ -836,7 +836,7 @@ const content = {
             title: '1. Aceptación de los Términos y Divulgación de la Entidad',
             content: [
                 '1.1 Aceptación de los Términos: Al acceder o utilizar el Protocolo MSX (en adelante, la "Plataforma"), usted reconoce que ha leído, comprendido y aceptado estar sujeto a esta Política de Privacidad y sus Términos de Servicio asociados.',
-                '1.2 Divulgación de la Entidad: La Plataforma es propiedad y está publicada nominalmente por MSX HOLDING LLC. (una empresa constituida bajo las leyes de los Estados Unidos) como titular de la cuenta de desarrollador de la App Store. Su afiliada, MYSTONKS HOLDING LTD. (una empresa constituida bajo las leyes de Canadá), actúa como el proveedor de servicios real, responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados con la Plataforma. Al utilizar la Plataforma, usted establece una relación de servicio con MYSTONKS HOLDING LTD., que será la única responsable de todas las interacciones relacionadas con el servicio y el procesamiento de datos. Esta relación se rige por las leyes canadienses y las regulaciones fiscales pertinentes.',
+                '1.2 Divulgación de la Entidad: Mystonks HOLDING LTD. (MSX) es el proveedor de servicios real de la Plataforma y es responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados de la Plataforma.',
             ],
         },
         {
@@ -970,7 +970,7 @@ const content = {
             title: '1. Aceitação dos Termos e Divulgação da Entidade',
             content: [
                 '1.1 Aceitação dos Termos: Ao acessar ou usar o Protocolo MSX (doravante referido como "a Plataforma"), você reconhece que leu, entendeu e concordou em estar vinculado por esta Política de Privacidade e seus Termos de Serviço associados.',
-                '1.2 Divulgação da Entidade: A Plataforma é detida e nominalmente publicada pela MSX HOLDING LLC. (uma empresa constituída sob as leis dos Estados Unidos) como titular da conta de desenvolvedor da App Store. Sua afiliada, MYSTONKS HOLDING LTD. (uma empresa constituída sob as leis do Canadá), atua como a prestadora de serviços real, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados à Plataforma. Ao usar a Plataforma, você estabelece uma relação de serviço com a MYSTONKS HOLDING LTD., que será a única responsável por todas as interações relacionadas ao serviço e processamento de dados. Esta relação é regida pelas leis canadenses e regulamentos fiscais relevantes.',
+                '1.2 Divulgação da Entidade: A Mystonks HOLDING LTD. (MSX) é a prestadora de serviços real da Plataforma, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados da Plataforma.',
             ],
         },
         {
