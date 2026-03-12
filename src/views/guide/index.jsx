@@ -47,12 +47,12 @@ export default function Guide({ navigation }) {
             <View className="flex-1 bg-[--bg-color]">
                 <PagerView
                     ref={pagerRef}
-                    style={{ paddingTop: insets.top, flex: 8 }}
+                    style={{ flex: 1 }}
                     onPageScroll={onPageScroll}
                     onPageSelected={onPageSelected}
                     initialPage={currentPage}
                 >
-                    <View key="1" className="flex items-center flex-1 px-5 pt-10">
+                    <View key="1" className="flex items-center flex-1 px-5 ">
                         <VStack className="flex items-center justify-center flex-1">
                             <Image
                                 source={require('@/assets/images/guide/guide_one.png')}
@@ -142,7 +142,6 @@ export default function Guide({ navigation }) {
                         style={{
                             paddingBottom: insets.bottom + 10,
                             height: 200,
-                            marginTop: 20,
                         }}
                     >
                         {/* 指示器 */}
@@ -198,12 +197,11 @@ export default function Guide({ navigation }) {
                         </TouchableOpacity>
                     </View>
                 ) : (
-                    <View
-                        className="items-center w-full px-4"
+                    <VStack
+                        className="items-center justify-center w-full px-4 "
                         style={{
                             paddingBottom: insets.bottom + 10,
                             height: 200,
-                            marginTop: 20,
                         }}
                     >
                         <Button
@@ -216,7 +214,7 @@ export default function Guide({ navigation }) {
                                 {t('guide_return')}
                             </ButtonText>
                         </Button>
-                    </View>
+                    </VStack>
                 )}
             </View>
         )
