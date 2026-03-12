@@ -32,7 +32,7 @@ const content = {
             title: '1. 接受条款与主体说明',
             content: [
                 '1.1 协议达成： 通过访问或使用 MSX 协议（以下简称“本平台”），您确认已阅读、理解并同意受本隐私协议及其关联的服务条款约束。 ',
-                '1.2 本平台 Mystonks HOLDING LTD.(MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
+                '1.2 本平台 MSX HOLDING LTD.(MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
             ],
         },
         {
@@ -166,7 +166,7 @@ const content = {
             title: '1. 條款接受與實體披露',
             content: [
                 '1.1 條款接受：透過訪問或使用 MSX 協議（以下簡稱「本平台」），即表示您確認已閱讀、理解並同意受本隱私政策及其相關服務條款的約束。',
-                '1.2 本平台 Mystonks HOLDING LTD.(MSX) 為實際服務提供者，負責本平台之開發、營運、維護、用戶支援及所有相關服務。',
+                '1.2 本平台 MSX HOLDING LTD.(MSX) 為實際服務提供者，負責本平台之開發、營運、維護、用戶支援及所有相關服務。',
             ],
         },
         {
@@ -300,7 +300,7 @@ const content = {
             title: '1. Acceptance of Terms and Entity Disclosure',
             content: [
                 '1.1 Acceptance of Terms: By accessing or using the MSX Protocol (hereinafter referred to as "the Platform"), you acknowledge that you have read, understood, and agreed to be bound by this Privacy Policy and its associated Terms of Service.',
-                '1.2 Entity Disclosure: Mystonks HOLDING LTD. (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
+                '1.2 Entity Disclosure: MSX HOLDING LTD. (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
             ],
         },
         {
@@ -434,7 +434,7 @@ const content = {
             title: '1. 規約への同意と主体の開示',
             content: [
                 '1.1 規約への同意：MSXプロトコル（以下、「本プラットフォーム」といいます）にアクセスまたは使用することにより、利用者は本プライバシーポリシーおよび関連する利用規約を読み、理解し、拘束されることに同意したものとみなされます。',
-                '1.2 主体の開示：本プラットフォームの実際のサービス提供者は Mystonks HOLDING LTD.(MSX) であり、本プラットフォームの開発、運営、メンテナンス、ユーザーサポート、およびすべての関連サービスを担当します。',
+                '1.2 主体の開示：本プラットフォームの実際のサービス提供者は MSX HOLDING LTD.(MSX) であり、本プラットフォームの開発、運営、メンテナンス、ユーザーサポート、およびすべての関連サービスを担当します。',
             ],
         },
         {
@@ -568,7 +568,7 @@ const content = {
             title: '1. 약관 동의 및 주체 공개',
             content: [
                 '1.1 약관 동의: MSX 프로토콜(이하 "플랫폼")에 접속하거나 이를 이용함으로써 귀하는 본 개인정보 처리방침 및 관련 서비스 약관을 읽고 이해했으며 이에 구속되는 데 동의함을 인정합니다.',
-                '1.2 주체 공개: 본 플랫폼의 실제 서비스 제공자는 Mystonks HOLDING LTD.(MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
+                '1.2 주체 공개: 본 플랫폼의 실제 서비스 제공자는 MSX HOLDING LTD.(MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
             ],
         },
         {
@@ -702,7 +702,7 @@ const content = {
             title: '1. Принятие условий и раскрытие информации о юридическом лице',
             content: [
                 '1.1 Принятие условий: Получая доступ к Протоколу MSX (далее именуемому «Платформа») или используя его, вы подтверждаете, что прочитали, поняли и соглашаетесь соблюдать настоящую Политику конфиденциальности и связанные с ней Условия обслуживания.',
-                '1.2 Раскрытие информации о юридическом лице: Фактическим поставщиком услуг Платформы является Mystonks HOLDING LTD. (MSX), которая отвечает за разработку, эксплуатацию, обслуживание, поддержку пользователей и все связанные услуги Платформы.',
+                '1.2 Раскрытие информации о юридическом лице: Фактическим поставщиком услуг Платформы является MSX HOLDING LTD. (MSX), которая отвечает за разработку, эксплуатацию, обслуживание, поддержку пользователей и все связанные услуги Платформы.',
             ],
         },
         {
@@ -836,7 +836,7 @@ const content = {
             title: '1. Aceptación de los Términos y Divulgación de la Entidad',
             content: [
                 '1.1 Aceptación de los Términos: Al acceder o utilizar el Protocolo MSX (en adelante, la "Plataforma"), usted reconoce que ha leído, comprendido y aceptado estar sujeto a esta Política de Privacidad y sus Términos de Servicio asociados.',
-                '1.2 Divulgación de la Entidad: Mystonks HOLDING LTD. (MSX) es el proveedor de servicios real de la Plataforma y es responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados de la Plataforma.',
+                '1.2 Divulgación de la Entidad: MSX HOLDING LTD. (MSX) es el proveedor de servicios real de la Plataforma y es responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados de la Plataforma.',
             ],
         },
         {
@@ -970,7 +970,7 @@ const content = {
             title: '1. Aceitação dos Termos e Divulgação da Entidade',
             content: [
                 '1.1 Aceitação dos Termos: Ao acessar ou usar o Protocolo MSX (doravante referido como "a Plataforma"), você reconhece que leu, entendeu e concordou em estar vinculado por esta Política de Privacidade e seus Termos de Serviço associados.',
-                '1.2 Divulgação da Entidade: A Mystonks HOLDING LTD. (MSX) é a prestadora de serviços real da Plataforma, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados da Plataforma.',
+                '1.2 Divulgação da Entidade: A MSX HOLDING LTD. (MSX) é a prestadora de serviços real da Plataforma, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados da Plataforma.',
             ],
         },
         {

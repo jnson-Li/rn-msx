@@ -7,6 +7,7 @@ import Animated, { useAnimatedReaction, runOnJS, useSharedValue } from 'react-na
 import { assetSnapshot } from '@/api/accont'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const styles = StyleSheet.create({
     dotted: {
@@ -131,10 +132,10 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         <View className="flex-row" style={{ marginTop: 24, gap: 4 }}>
             <View className="flex-col justify-between flex-1" style={{ gap: 8 }}>
                 {/* 标题 */}
-                <View className="flex-row items-end gap-[4px]">
-                    <Text className="text-[--color-text-weak] font-[400] text-[14px] leading-[14px]">
+                <View className="flex-row items-center  gap-[4px]">
+                    <AlignAndroidText className="text-[--color-text-weak] font-[400] text-[14px]">
                         {t('stonks_stock_account_balance')}
-                    </Text>
+                    </AlignAndroidText>
                     <TouchableOpacity onPress={onTipsPress} hitSlop={10}>
                         <Tips />
                     </TouchableOpacity>
@@ -154,7 +155,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
 
                 {/* 今日收益 */}
-                <View className="flex-row items-center flex-1 flex-wrap" style={{ gap: 4 }}>
+                <View className="flex-row flex-wrap items-center flex-1" style={{ gap: 4 }}>
                     <TouchableOpacity onPress={onTodayEarningsPress}>
                         <Text className="text-[--color-text] font-[400] text-[14px]">
                             {t('stonks_assets_today_earnings')}

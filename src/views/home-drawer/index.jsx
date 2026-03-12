@@ -7,8 +7,10 @@ import { Image } from 'expo-image'
 import { HStack, VStack } from '@/components/ui'
 import { useNavigation } from '@react-navigation/core'
 import { setTheme, setLanguage } from '@/store/slices/userslices'
-import logo from '@/assets/images/other-logo.png'
-import logoDark from '@/assets/images/other-logo-dark.png'
+// import logo from '@/assets/images/other-logo.png'
+// import logoDark from '@/assets/images/other-logo-dark.png'
+import logoDark from '../../../assets/launchDarkSmall.png'
+import logo from '../../../assets/launchLightSmall.png'
 import { useTranslation } from 'react-i18next'
 import { obfuscateEmail } from '@/utils/utils'
 import BottomDrawer from '@/components/BottomDrawer'
@@ -31,7 +33,7 @@ import {
 } from '@/components/ui/modal'
 const HomeDrawer = () => {
     const dispatch = useDispatch()
-    const { theme, language, userInfo,isLoggedIn } = useSelector((state) => state.user)
+    const { theme, language, userInfo, isLoggedIn } = useSelector((state) => state.user)
     const navigation = useNavigation()
     // const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
@@ -67,8 +69,9 @@ const HomeDrawer = () => {
                 <Image
                     source={theme == 'light' ? logo : logoDark}
                     style={{
-                        width: 160,
-                        height: 48,
+                        width: 100,
+                        height: 30,
+                        marginVertical: 10,
                     }}
                     contentFit="contain"
                 />
@@ -168,16 +171,18 @@ const HomeDrawer = () => {
                     </TouchableOpacity>
                 </VStack>
 
-            { isLoggedIn &&  <Button
-                    className={`w-full h-14 mt-20 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
-                    onPress={() => {
-                        setLogOutModal(true)
-                    }}
-                >
-                    <ButtonText className="text-[--color-text-high] text-lg">
-                        {t('log_out')}
-                    </ButtonText>
-                </Button>}
+                {isLoggedIn && (
+                    <Button
+                        className={`w-full h-14 mt-20 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
+                        onPress={() => {
+                            setLogOutModal(true)
+                        }}
+                    >
+                        <ButtonText className="text-[--color-text-high] text-lg">
+                            {t('log_out')}
+                        </ButtonText>
+                    </Button>
+                )}
                 <Modal
                     isOpen={logOutModal}
                     onClose={() => {

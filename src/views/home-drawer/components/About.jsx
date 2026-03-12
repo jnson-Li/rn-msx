@@ -10,6 +10,8 @@ import { Image } from 'expo-image'
 import iconbg from '../../../../assets/iconbg.png'
 import TermService from '../../login/components/TermService'
 import PrivacyProtection from '../../login/components/PrivacyProtection'
+import pkg from '../../../../package.json'
+
 const About = () => {
     const { t, i18n } = useTranslation()
 
@@ -34,12 +36,12 @@ const About = () => {
                     }}
                     contentFit="contain"
                 />
-                <Text className="text-[--color-text] mt-2 text-lg font-bold">My Stonks</Text>
-                <Text className="text-[--color-text] text-lg">version 1.0.0</Text>
+                <Text className="text-[--color-text] mt-2 text-lg font-bold">MSX</Text>
+                <Text className="text-[--color-text] text-lg">version {pkg.version}</Text>
             </VStack>
 
             <HStack
-                className="flex-wrap items-center justify-center "
+                className="flex-wrap items-center justify-center"
                 style={{
                     position: 'absolute',
                     bottom: 100,

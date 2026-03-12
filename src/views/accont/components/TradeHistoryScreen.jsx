@@ -6,6 +6,8 @@ import { useToast } from '@/hooks/useToast.jsx'
 import ModalAlert from '@/components/ModalAlert'
 import { useTranslation } from 'react-i18next'
 import navigation from '@/navigation/navigation'
+import AlignAndroidText from '@/components/AlignAndroidText'
+
 export default function TradeHistoryScreen() {
     const [visible, setVisible] = useState(false)
     const toast = useToast()
@@ -30,10 +32,10 @@ export default function TradeHistoryScreen() {
     return (
         <>
             <View className="flex-col gap-3">
-                <View className="flex-row items-end gap-[4px]">
-                    <Text className="text-[--color-text] font-[500] text-[16px] leading-[20px]">
+                <View className="flex-row items-center gap-[4px]">
+                    <AlignAndroidText className="text-[--color-text] font-[500] text-[16px] ">
                         {t('account_asset_staking')}
-                    </Text>
+                    </AlignAndroidText>
                     <TouchableOpacity hitSlop={10} onPress={handleBalanceTips}>
                         <Tips size={14} />
                     </TouchableOpacity>
