@@ -13,6 +13,13 @@ const getUniqueIdentifier = () => {
     return 'com.msx.msxexapp'
 }
 
+const getAndroidIdentifier = () => {
+    if (IS_DEV) return 'com.mystks.mystksdev'
+    if (IS_PREVIEW_DEV) return 'com.mystks.preview'
+    if (IS_PREVIEW_PRO) return 'com.stonks.prepro'
+    return 'com.msx.exapp'
+}
+
 const getAppName = () => {
     if (IS_DEV) return 'MSX(Dev)'
     if (IS_PREVIEW_DEV) return 'MSX(PreDev)'
@@ -72,7 +79,7 @@ export default ({ config }) => {
                 backgroundImage: './assets/LOGObg.png',
                 backgroundColor: '#000000',
             },
-            package: getUniqueIdentifier(),
+            package: getAndroidIdentifier(),
             // googleServicesFile: './assets/google-services.json',
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
