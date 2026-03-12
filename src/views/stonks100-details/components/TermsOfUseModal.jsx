@@ -7,7 +7,7 @@ const TermsOfUseModal = (props) => {
         zh: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS 使用条款',
+                mainTitle: 'MSX 使用条款',
                 updateTime: '最近更新时间 2024年8月29日',
             },
             {
@@ -86,7 +86,7 @@ const TermsOfUseModal = (props) => {
         zh_TW: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS 使用條款',
+                mainTitle: 'MSX 使用條款',
                 updateTime: '最近更新時間 2024年8月29日',
             },
             {
@@ -165,7 +165,7 @@ const TermsOfUseModal = (props) => {
         en: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS Terms of Use',
+                mainTitle: 'MSX Terms of Use',
                 updateTime: 'Last updated on August 29, 2024',
             },
             {
@@ -248,7 +248,7 @@ const TermsOfUseModal = (props) => {
         ja: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS 利用規約',
+                mainTitle: 'MSX 利用規約',
                 updateTime: '最終更新日: 2024年8月29日',
             },
             {
@@ -331,7 +331,7 @@ const TermsOfUseModal = (props) => {
         ko: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS 이용 약관',
+                mainTitle: 'MSX 이용 약관',
                 updateTime: '최종 업데이트: 2024년 8월 29일',
             },
             {
@@ -412,7 +412,7 @@ const TermsOfUseModal = (props) => {
         ru: [
             {
                 isMainTitle: true,
-                mainTitle: 'MYSTONKS Условия использования',
+                mainTitle: 'MSX Условия использования',
                 updateTime: 'Последнее обновление: 29 августа 2024 г.',
             },
             {
@@ -495,7 +495,7 @@ const TermsOfUseModal = (props) => {
         es: [
             {
                 isMainTitle: true,
-                mainTitle: 'Términos de Uso de MYSTONKS',
+                mainTitle: 'Términos de Uso de MSX',
                 updateTime: 'Última actualización el 29 de agosto de 2024',
             },
             {
@@ -578,7 +578,7 @@ const TermsOfUseModal = (props) => {
         pt: [
             {
                 isMainTitle: true,
-                mainTitle: 'Termos de Uso do MYSTONKS',
+                mainTitle: 'Termos de Uso do MSX',
                 updateTime: 'Última atualização em 29 de agosto de 2024',
             },
             {

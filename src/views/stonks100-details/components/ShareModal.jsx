@@ -99,7 +99,7 @@ const ShareModal = ({ route }) => {
                     break
                 case 'Telegram':
                     await Linking.openURL(
-                        `https://t.me/share/url?text=MYSTONKS&url=${encodeURIComponent(url)}`,
+                        `https://t.me/share/url?text=MSX&url=${encodeURIComponent(url)}`,
                     )
                     break
                 default:

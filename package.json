@@ -21,7 +21,7 @@
         "build-android-pre": "eas build --profile preview-dev --platform android --local",
         "build-local-android-pre": "eas build --profile preview-dev --platform android --local",
         "build-local-ios-dev": "eas build --profile development --platform ios --local",
-        "build-local-ios-pre": "eas build --profile preview --platform ios --local",
+        "build-local-ios-pre": "eas build --profile preview-dev --platform ios --local",
         "build:dev": "eas build --platform all --profile development --non-interactive",
         "build:predev": "eas build --platform all --profile preview-dev --non-interactive",
         "build:prepro": "eas build --platform all --profile preview-pro --non-interactive",

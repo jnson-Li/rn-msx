@@ -1862,7 +1862,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-skia (2.0.0-next.4):
+  - react-native-skia (2.4.18):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3084,7 +3084,7 @@ SPEC CHECKSUMS:
   react-native-pager-view: f238ed7fb53458bd03366944a33686f067c83e9a
   react-native-render-html: 5afc4751f1a98621b3009432ef84c47019dcb2bd
   react-native-safe-area-context: 562163222d999b79a51577eda2ea8ad2c32b4d06
-  react-native-skia: 5c086469906cf854e26126b5b88dcbb6c93eb90f
+  react-native-skia: a3d14ebb62e02a9cf07cd6782e686a309172c507
   react-native-view-shot: 57c7b8158751f19f32cb885109574712955ea016
   react-native-webview: 520bcb79c3f2af91e157cdd695732a34ab5f25c8
   React-NativeModulesApple: d94850b316446b0c39a82eb278d6efaa1a634055
