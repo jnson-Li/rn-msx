@@ -144,33 +144,6 @@ function MsxWebView({ setIsAppReady }) {
             </View>
         </SafeArealayout>
     )
-    // return (
-    //     <SafeArealayout>
-    //         <KeyboardAwareScrollView
-    //             style={{ flex: 1 }}
-    //             contentContainerStyle={{ flex: 1 }}
-    //             enableOnAndroid={true}
-    //             keyboardOpeningTime={0}
-    //             extraScrollHeight={0}
-    //             keyboardShouldPersistTaps="handled"
-    //         >
-    //             <View style={[styles.container]}>
-    //                 <WebView
-    //                     ref={webViewRef}
-    //                     source={{ uri: process.env.EXPO_PUBLIC_XCARD_API }}
-    //                     injectedJavaScript={injectedJavaScript}
-    //                     style={styles.webview}
-    //                     showsVerticalScrollIndicator={false}
-    //                     bounces={false}
-    //                     automaticallyAdjustContentInsets={false}
-    //                     javaScriptEnabled
-    //                     domStorageEnabled
-    //                     onMessage={handleWebMessage}
-    //                 />
-    //             </View>
-    //         </KeyboardAwareScrollView>
-    //     </SafeArealayout>
-    // )
 }
 
 const styles = StyleSheet.create({

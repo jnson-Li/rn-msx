@@ -33,7 +33,7 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-// SplashScreen.preventAutoHideAsync()
+SplashScreen.preventAutoHideAsync()
 if (Text.defaultProps == null) Text.defaultProps = {}
 Text.defaultProps.allowFontScaling = false
 

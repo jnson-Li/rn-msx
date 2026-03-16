@@ -9,8 +9,6 @@ import { useTranslation } from 'react-i18next'
 import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
-import { versionSwitch } from '@/api/auth'
-import { setAppType } from '@/store/slices/userslices'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 function AnimatedSplashScreen({ children }) {
@@ -31,27 +29,14 @@ function AnimatedSplashScreen({ children }) {
 
     const onImageLoaded = useCallback(async () => {
         try {
-            // await SplashScreen.hideAsync()
+            await SplashScreen.hideAsync()
             // Load stuff
         } catch (e) {
             // handle errors
         } finally {
-            // setAppReady(true)
+            // setIsAppReady(true)
         }
     }, [])
-    const getversion = async () => {
-        try {
-            const res = await versionSwitch()
-            console.log('[ 获取版本 ] >', res)
-            if (res.extra.code === 0) {
-                dispatch(setAppType(res.extra.raw.data))
-            }
-        } catch (e) {
-            console.warn(e)
-        } finally {
-            setLoginLoading(false)
-        }
-    }
 
     function launch() {
         if (isFirstLaunch) {
@@ -83,64 +68,53 @@ function AnimatedSplashScreen({ children }) {
             }
         }
     }
-    async function prepare() {
-        try {
-            if (loaded || error) {
-                await new Promise((resolve) => setTimeout(resolve, 2000))
-                setIsAppReady(true)
+    useEffect(() => {
+        async function prepare() {
+            try {
+                if (loaded || error) {
+                    await new Promise((resolve) => setTimeout(resolve, 2000))
+                    launch()
+                }
+            } catch (e) {
+                console.warn('prepare:', e)
+            } finally {
             }
-        } catch (e) {
-            console.warn(e)
-        } finally {
         }
-    }
-
-    useEffect(() => {
-        getversion()
-    }, [])
-    useEffect(() => {
-        if (loginLoading) return
-        if (appType !== 'mobile') {
-            launch()
-            prepare()
-        }
-    }, [isAppReady, loginLoading, appType, loaded, error])
+        prepare()
+    }, [loaded, error])
     return (
         <View className="relative flex-1">
-            <MsxWebView setIsAppReady={setIsAppReady} />
-            {!isAppReady && (
-                <View
-                    style={[StyleSheet.absoluteFillObject, { zIndex: 999 }]}
-                    className=" bg-[--bg-color]"
+            <View
+                style={[StyleSheet.absoluteFillObject, { zIndex: 999 }]}
+                className=" bg-[--bg-color]"
+            >
+                <Image
+                    source={theme === 'dark' ? launchDark : launchLight}
+                    style={{
+                        width: 136,
+                        height: 44,
+                        position: 'absolute',
+                        left: '50%',
+                        top: '40%',
+                        transform: [{ translateX: -68 }, { translateY: -22 }],
+                        resizeMode: 'contain',
+                    }}
+                    onLoadEnd={onImageLoaded}
+                />
+                <Text
+                    className="text-[--color-text]"
+                    style={{
+                        fontSize: 14,
+                        position: 'absolute',
+                        bottom: 80 + insets.bottom,
+                        left: 0,
+                        right: 0,
+                        textAlign: 'center',
+                    }}
                 >
-                    <Image
-                        source={theme === 'dark' ? launchDark : launchLight}
-                        style={{
-                            width: 136,
-                            height: 44,
-                            position: 'absolute',
-                            left: '50%',
-                            top: '40%',
-                            transform: [{ translateX: -68 }, { translateY: -22 }],
-                            resizeMode: 'contain',
-                        }}
-                        onLoadEnd={onImageLoaded}
-                    />
-                    <Text
-                        className="text-[--color-text]"
-                        style={{
-                            fontSize: 14,
-                            position: 'absolute',
-                            bottom: 80 + insets.bottom,
-                            left: 0,
-                            right: 0,
-                            textAlign: 'center',
-                        }}
-                    >
-                        {t('stonks_brand_slogan')}
-                    </Text>
-                </View>
-            )}
+                    {t('stonks_brand_slogan')}
+                </Text>
+            </View>
         </View>
     )
 }
