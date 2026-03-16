@@ -10,6 +10,7 @@ import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { WebView } from 'react-native-webview'
 
 function AnimatedSplashScreen({ children }) {
     const [adConfig, setAdConfig] = useState(false)
@@ -114,6 +115,18 @@ function AnimatedSplashScreen({ children }) {
                 >
                     {t('stonks_brand_slogan')}
                 </Text>
+            </View>
+
+            {/* WebView 预热 */}
+            <View
+                style={{
+                    width: 0,
+                    height: 0,
+                    position: 'absolute',
+                    opacity: 0,
+                }}
+            >
+                <WebView source={{ uri: 'about:blank' }} javaScriptEnabled domStorageEnabled />
             </View>
         </View>
     )
