@@ -29,8 +29,72 @@ export default function WalletH5Page() {
     (function() {
 
         localStorage.setItem('token', '${token}');
+        localStorage.setItem('theme', '${theme}');
 
         window.APP_ENV = 'expo';
+
+         // 调试：确认注入成功
+        console.log('[WebView] Token injected:', !!localStorage.getItem('token'));
+        console.log('[WebView] Theme injected:', localStorage.getItem('theme'));
+        
+        // 错误捕获函数
+    function sendError(type, error) {
+        try {
+            window.ReactNativeWebView.postMessage(JSON.stringify({
+                type: type,
+                message: error.message || String(error),
+                stack: error.stack,
+                timestamp: new Date().toISOString()
+            }));
+        } catch (e) {
+            console.log('Error sending message:', e);
+        }
+    }
+    
+    // 捕获全局错误
+    window.onerror = function(message, source, lineno, colno, error) {
+        sendError('JS_ERROR', { message, source, lineno, colno, stack: error?.stack });
+        return true; // 阻止默认处理
+    };
+    
+    // 捕获未处理的 Promise 错误
+    window.addEventListener('unhandledrejection', function(event) {
+        sendError('PROMISE_ERROR', event.reason);
+    });
+    
+    // 重写 console.error
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+        sendError('CONSOLE_ERROR', { 
+            message: args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+            ).join(' ')
+        });
+        originalConsoleError.apply(console, args);
+    };
+    asdasdad
+    // 捕获所有控制台方法（可选）
+    ['log', 'warn', 'info', 'debug'].forEach(method => {
+        const original = console[method];
+        console[method] = function(...args) {
+            // 可以选择只发送 error 级别的，或者全部发送
+            if (method === 'error') {
+                window.ReactNativeWebView?.postMessage(JSON.stringify({
+                    type: 'CONSOLE_' + method.toUpperCase(),
+                    message: args.map(arg => 
+                        typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                    ).join(' ')
+                }));
+            }
+            original.apply(console, args);
+        };
+    });
+
+        // 发送注入完成的消息
+         window.ReactNativeWebView?.postMessage(JSON.stringify({
+            type: 'INJECTION_COMPLETE',
+            hasToken: !!localStorage.getItem('token')
+        }));
 
     })();
     true;
@@ -80,6 +144,16 @@ export default function WalletH5Page() {
                 }}
                 onLoadEnd={() => {
                     setWebReady(true)
+                }}
+                onError={(err) => {
+                    console.log('[ WalletH5Page-error ] >', err)
+                }}
+                onMessage={(event) => {
+                    const data = JSON.parse(event.nativeEvent.data)
+                    console.log('[WebView Message]', data)
+                    if (data.type === 'INJECTION_COMPLETE') {
+                        console.log('注入完成，是否有token:', data.hasToken)
+                    }
                 }}
                 bounces={false}
                 overScrollMode="never"

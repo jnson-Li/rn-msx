@@ -155,7 +155,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
 
                 {/* 今日收益 */}
-                <View className="flex-row flex-wrap items-center flex-1" style={{ gap: 4 }}>
+                <View className="flex-row  items-center flex-1" style={{ gap: 4 }}>
                     <TouchableOpacity onPress={onTodayEarningsPress}>
                         <Text className="text-[--color-text] font-[400] text-[14px]">
                             {t('stonks_assets_today_earnings')}

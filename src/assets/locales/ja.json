@@ -773,5 +773,6 @@
     "stonks_submit_another": "もう一度送信",
     "stonks_withdraw_not_arrived_title": "なぜ出金が着金しないのですか？",
     "commonall_enterfield_title_wallet": "ウォレット",
+    "commonall_modal_text_insufficient_balance": "Insufficient balance",
     "stonks_withdraw_not_arrived_desc": "通常、出金は30分以内に処理され、システムはリアルタイムで計算してgas手数料を自動的に設定します。短期間でオンチェーンの活動が急激に増加すると、送信が失敗する可能性があり、プラットフォームが送信リクエストを再開する必要があるため、この出金に時間がかかる場合があります。出金がまだ着金していない場合は、カスタマーサポートに連絡してログインメールアドレス/UIDを提供してください。プラットフォームが即座に確認して処理いたします。ご理解いただきありがとうございます！"
 }

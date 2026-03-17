@@ -150,6 +150,11 @@ export default function AccountPage({ route, navigation }) {
 
     const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
 
+    const assetBalanceCard = useMemo(
+        () => <AssetBalanceCard onTipsPress={handleBalanceTips} onTodayEarningsPress={() => {}} />,
+        [],
+    )
+
     // 数据来源
     useTradingData(currentMyPosition?.posList)
 
@@ -252,7 +257,12 @@ export default function AccountPage({ route, navigation }) {
                                 {t('account_asset_withdraw')}
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity className="flex-col items-center gap-[4px]">
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('Transfer')
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_transfer')}
@@ -275,9 +285,11 @@ export default function AccountPage({ route, navigation }) {
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
                     <TopTabs
                         tabs={topTab}
-                        border="partial"
+                        // border="partial"
                         initial={activeTab}
                         onChange={setActiveTab}
+                        underLine={false}
+                        paddingBottom={1}
                     >
                         <View className="flex-1">
                             <PortfolioScreen
