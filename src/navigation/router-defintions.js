@@ -23,6 +23,8 @@ import SplashScreenPage from '@/views/splash-screen'
 import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
 import NewsDetails from '@/views/news/details'
 import Transfer from '@/views/accont/transfer'
+import TransferState from '@/views/accont/transferstate'
+
 function withSafeArea(Component) {
     return function Wrapped(props) {
         return (
@@ -200,6 +202,13 @@ export const publicRoutes = [
         component: Transfer,
         headerShown: true,
         presentation: 'card',
-        title: 'Transfer',
+        title: 'account_asset_transfer',
+    },
+    {
+        routeName: 'TransferState',
+        component: TransferState,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
 ]

@@ -786,5 +786,8 @@
     "stonks_withdraw_not_arrived_title": "为什么我的提现未到账？",
     "commonall_enterfield_title_wallet": "钱包",
     "commonall_modal_text_insufficient_balance": "余额不足",
+    "stonks_account": "账户",
+    "tradechart_header_nav_btn_trade": "交易",
+    "account_asset_status": "状态",
     "stonks_withdraw_not_arrived_desc": "通常情况下，提现将会在30分钟内处理完毕，系统会实时测算并自动设置gas费；若短时间段内链上活跃度迅速升高，可能会导致您的发送失败，需要平台再次发起发送请求，所以导致此笔提现将花费较长时间，若您的提现尚未到账，请您主动联系客服并提供登录邮箱/UID，平台将会立即为您核查处理，感谢您的理解！"
 }

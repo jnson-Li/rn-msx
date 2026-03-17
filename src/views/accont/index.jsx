@@ -57,7 +57,7 @@ const MarginBalanceCard = () => {
             .catch((err) => {
                 console.log('获取划转信息失败', err)
             })
-    }, [])
+    }, [isFocused])
 
     const getTextColor = (value) => {
         if (value > 0) return 'text-[--color-text-up]'
@@ -268,7 +268,12 @@ export default function AccountPage({ route, navigation }) {
                                 {t('account_asset_transfer')}
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity className="flex-col items-center gap-[4px]">
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('TransferState')
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}

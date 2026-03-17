@@ -785,5 +785,8 @@
     "stonks_withdraw_not_arrived_title": "Why hasn't my withdrawal arrived?",
     "commonall_enterfield_title_wallet": "Wallet",
     "commonall_modal_text_insufficient_balance": "Insufficient balance",
+    "stonks_account": "Account",
+    "tradechart_header_nav_btn_trade": "Trade",
+    "account_asset_status": "Status",
     "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!"
 }

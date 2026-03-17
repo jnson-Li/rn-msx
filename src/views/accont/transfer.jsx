@@ -17,6 +17,8 @@ import {
     getTransferInfo,
     xcardTransferFee,
 } from '@/api/xcard'
+import dayjs from 'dayjs'
+import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero } from '@/utils/utils'
@@ -30,11 +32,12 @@ const ACCOUNT_TYPES = {
     XCARD: 5, // X Card账户
 }
 
-export default function Transfer() {
+export default function Transfer({ route, navigation }) {
     const [transferInfo, setTransferInfo] = useState({}) // 划转信息
     const [transferAmount, setTransferAmount] = useState('')
     const theme = useSelector((state) => state.user.theme)
     const { t } = useTranslation()
+    const toast = useToast()
     const ALL_ACCOUNT_OPTIONS = [
         { label: t('xcard_funding_account'), value: ACCOUNT_TYPES.FUNDING },
         { label: t('account_asset_trading_account'), value: ACCOUNT_TYPES.TRADING },
@@ -207,8 +210,10 @@ export default function Transfer() {
             // setTransferState(true)
             submitTransferInfo(params)
                 .then((res) => {
-                    if (res.code == 0) {
+                    console.log('划转》》》》》》》》》》[ res ] >', res)
+                    if (res.extra.code == 0) {
                         // setTransferState(true)
+                        console.log('222222222222222222222')
                         let param = {
                             applyTime: dayjs().valueOf(),
                             fromAcctType: fromAccount.value,
@@ -221,14 +226,22 @@ export default function Transfer() {
                             //     2
                             // ),
                         }
-                        navigate('/transferstate', { state: param, replace: true })
+                        navigation.navigate('TransferState', param)
                     } else {
-                        toast.error(res.msg)
+                        console.log('asssssssssssssssss')
+                        toast.show({
+                            message: 111111,
+                            duration: 2000,
+                            position: 'top',
+                            bgColor: 'error',
+                            textColor: 'white',
+                            // offset: 80,
+                        })
                     }
                 })
                 .catch((err) => {})
         },
-        [fromAccount, toAccount, transferAmount, feeData],
+        [fromAccount, toAccount, transferAmount, feeData, navigation, toast],
     )
 
     return (
@@ -281,9 +294,10 @@ export default function Transfer() {
                             icon="&#xe605;"
                             style={{
                                 transform: [{ rotate: '90deg' }],
+                                color: jsTheme[theme].bgColor,
                             }}
                             size={24}
-                            className="text-[--color-bg]"
+                            // className="text-[--bg-color]"
                         ></Icon>
                     </Pressable>
                 </View>
@@ -382,12 +396,12 @@ export default function Transfer() {
             <View style={{ paddingBottom: 30 }}>
                 <Button
                     // onClick={() => setIsPayPassword(true)}
-                    type="yellow"
                     onPress={onSubmit}
                     isDisabled={!transferAmount || watchState().show}
-                    className="w-full"
-                    isRounded
-                    title={t('bind_email_confirm') + t('account_asset_transfer')}
+                    borderRadius={8}
+                    style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
+                    fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
+                    title={t('ok_component_okline_common_confirm') + t('account_asset_transfer')}
                 ></Button>
             </View>
         </View>

@@ -336,3 +336,19 @@ export const obfuscateEmail = (email) => {
         return `${localPart.substring(0, 3)}****@${domain}`
     }
 }
+
+export const truncateDecimals2 = (value, decimals) => {
+    if (value === null || value === undefined || value === '') return '0'
+    const strValue = String(value)
+    if (!strValue.includes('.')) {
+        // 没有小数点，补0
+        return `${strValue}.${'0'.repeat(decimals)}`
+    }
+    const [integerPart, decimalPart] = strValue.split('.')
+    if (decimalPart.length <= decimals) {
+        // 小数位数不够，补0
+        return `${integerPart}.${decimalPart.padEnd(decimals, '0')}`
+    }
+    // 截断
+    return `${integerPart}.${decimalPart.substring(0, decimals)}`
+}
