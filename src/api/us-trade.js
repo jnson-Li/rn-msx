@@ -85,9 +85,15 @@ export const stockWithdraw = (data) => {
 
 // 获取用户的充币和提币记录
 export const getDepositWithdrawRecord = (data) => {
+    const { type, pageIndex, pageSize, ...rest } = data || {}
     return service({
-        url: `/api/v1/stock_wallet/history/${data.type}`,
+        url: `/api/v1/stock_wallet/history/${type}`,
         method: 'get',
+        params: {
+            pageIndex,
+            pageSize,
+            ...rest,
+        },
     })
 }
 

@@ -24,10 +24,11 @@ export default function rechargeScreen({ route, navigation }) {
             headerRight: () => (
                 <TouchableOpacity
                     onPress={() => {
-                        navigation.navigate('HistoryPop', {
-                            name: t('stonks_receive_history'),
-                            type: 'receive', // send:充币记录  receive:提币记录
-                        })
+                        // navigation.navigate('HistoryPop', {
+                        //     name: t('stonks_receive_history'),
+                        //     type: 'receive', // send:充币记录  receive:提币记录
+                        // })
+                        navigation.navigate('RechargeRecord')
                     }}
                     style={{
                         paddingTop: 5,

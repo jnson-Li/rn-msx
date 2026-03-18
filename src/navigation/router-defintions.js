@@ -25,6 +25,8 @@ import NewsDetails from '@/views/news/details'
 import LoginSuccess from '@/views/login/components/LoginSuccess'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
+import RechargeRecord from '@/views/accont/rechargerecord'
+import WithdrawalRecord from '@/views/accont/withdrawalrecord'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -218,5 +220,19 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'RechargeRecord',
+        component: RechargeRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'commonall_column_tab_receive',
+    },
+    {
+        routeName: 'WithdrawalRecord',
+        component: WithdrawalRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_withdraw',
     },
 ]

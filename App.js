@@ -20,10 +20,10 @@ export default function App() {
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
-                            <WebViewProvider>
-                                <WebViewSync />
-                                <RootRouter />
-                            </WebViewProvider>
+                            {/* <WebViewProvider> */}
+                            {/* <WebViewSync /> */}
+                            <RootRouter />
+                            {/* </WebViewProvider> */}
                         </GluestackUIProvider>
                     </GestureHandlerRootView>
                 </SafeAreaProvider>

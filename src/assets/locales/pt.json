@@ -311,5 +311,7 @@
     "stonks_account": "Conta",
     "tradechart_header_nav_btn_trade": "Negociar",
     "account_asset_status": "Status",
+    "account_asset_records": "Registros",
+    "swaptrade_order_status_succeed": "Concluído",
     "stonks_withdraw_not_arrived_desc": "Normalmente, os saques serão processados em 30 minutos, e o sistema calculará e definirá automaticamente a taxa de gas em tempo real. Se a atividade on-chain aumentar rapidamente em um curto período, pode causar falha no envio, exigindo que a plataforma reinicie a solicitação de envio, o que resultará em um tempo de processamento mais longo para este saque. Se seu saque ainda não chegou, entre em contato com o atendimento ao cliente e forneça seu e-mail de login/UID, e a plataforma verificará e processará imediatamente. Obrigado pela compreensão!"
 }
