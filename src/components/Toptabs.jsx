@@ -31,6 +31,8 @@ const TopTabs = ({
     rightChildren,
     onChange,
     shouldAnimate = true,
+    underLine = true,
+    paddingBottom = 0,
     border = 'none', // 支持 'none' | 'partial' | 'full'
     ...props
 }) => {
@@ -134,7 +136,7 @@ const TopTabs = ({
     return (
         <>
             <View
-                className={`flex-row items-center justify-between ${
+                className={`flex-row items-center justify-between${
                     border === 'full' ? 'border-b border-[--color-background-primary100]' : ''
                 } ${props.className || ''}`}
             >
@@ -142,7 +144,10 @@ const TopTabs = ({
                     ref={scrollViewRef}
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.contentContainer}
+                    contentContainerStyle={[
+                        styles.contentContainer,
+                        { paddingVertical: paddingBottom || 10 },
+                    ]}
                     className={`relative ${border === 'partial' ? 'border-b border-[--color-background-primary100]' : ''}`}
                 >
                     {tabs.map((tab, index) => (
@@ -158,7 +163,7 @@ const TopTabs = ({
                                 })
                             }}
                             style={{
-                                paddingBottom: 10,
+                                paddingBottom: paddingBottom || 10,
                                 paddingLeft: index === 0 ? 0 : 10, //  只移除第一个的左边距
                                 paddingRight: 10,
                                 alignItems: 'center',
@@ -178,7 +183,7 @@ const TopTabs = ({
                             </View>
                         </Pressable>
                     ))}
-                    <Animated.View style={[underlineStyle]} />
+                    {underLine && <Animated.View style={[underlineStyle]} />}
                 </ScrollView>
                 {rightChildren && <>{rightChildren}</>}
             </View>

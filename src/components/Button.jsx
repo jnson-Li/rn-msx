@@ -39,6 +39,7 @@ export default function Button({
     icon = null, // 新增：图标组件
     iconPosition = 'left', // 新增：图标位置 'left' | 'right'
     iconGap = 8, // 新增：图标与文字间距
+    ...props
 }) {
     const bgColorMap = {
         green: '--color-text-up',
@@ -74,6 +75,7 @@ export default function Button({
                 opacity: isDisabled ? 0.65 : 1,
                 borderRadius: isRounded ? height / 2 : borderRadius,
                 borderWidth: isOutline ? 1 : 0,
+                ...props.style,
             }}
             className={`w-full ${isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
@@ -85,10 +87,7 @@ export default function Button({
                 )}
 
                 {title && (
-                    <Text
-                        className={`text-[${textColor}] `}
-                        style={{ lineHeight: height, }}
-                    >
+                    <Text className={`text-[${textColor}] `} style={{ lineHeight: height }}>
                         {title}
                     </Text>
                 )}
@@ -98,9 +97,7 @@ export default function Button({
                         {icon}
                     </View>
                 )}
-
             </View>
-
         </TouchableOpacity>
     )
 }

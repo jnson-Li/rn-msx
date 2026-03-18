@@ -8,6 +8,7 @@ import {
     FlatList,
     Dimensions,
     Platform,
+    Pressable,
 } from 'react-native'
 import { useState, useEffect, useRef, useCallback, useMemo, use } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,8 +21,10 @@ import {
     WalletBalance,
 } from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
+import Icon from '@/components/Icon'
 import { useSelector, useDispatch } from 'react-redux'
 import TabView from '@/components/TabView'
+import { truncateDecimalTrimZero } from '@/utils/utils'
 import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
@@ -32,36 +35,28 @@ import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
 import { useRequireLogin } from '@/hooks/useRequireLogin.js'
+import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 
 const MarginBalanceCard = () => {
-    const [balanceData, setBalanceData] = useState({
-        walletBalance: '$0.00',
-        marginBalance: '$0.00',
-        unrealizedPnL: '$0.00',
-    })
+    // const [balanceData, setBalanceData] = useState({
+    //     walletBalance: '$0.00',
+    //     marginBalance: '$0.00',
+    //     unrealizedPnL: '$0.00',
+    // })
+    const [transferInfo, setTransferInfo] = useState({})
     const isFocused = useIsFocused()
     const { t } = useTranslation()
 
-    const fetchBalanceData = async () => {
-        try {
-            const res = await getStockContractPositions({ page: 1, pageSize: 100 })
-            setBalanceData({
-                walletBalance: res.data.balance,
-                marginBalance: res.data.AcctBalance,
-                unrealizedPnL: res.data.pnlTotal,
-            })
-        } catch (error) {
-            console.error('Failed to fetch balance data:', error)
-        }
-    }
-
+    // 获取划转信息
     useEffect(() => {
-        if (!isFocused) return
-
-        fetchBalanceData()
-        const interval = setInterval(fetchBalanceData, 2000)
-
-        return () => clearInterval(interval)
+        getTransferInfo()
+            .then((res) => {
+                console.log('res.data>>>>>>>>>>>>', res.data)
+                setTransferInfo(res.data)
+            })
+            .catch((err) => {
+                console.log('获取划转信息失败', err)
+            })
     }, [isFocused])
 
     const getTextColor = (value) => {
@@ -71,48 +66,49 @@ const MarginBalanceCard = () => {
     }
 
     return (
-        <View className="flex-row bg-[--bg-color] gap-3">
-            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                <WalletBalance />
-                <Text className="text-[--color-text-weak] text-[12px] font-[400]">钱包余额</Text>
-                <Text
-                    className={`text-[--color-text] text-[16px] font-[600]`}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.5}
-                >
-                    {balanceData.walletBalance}
+        <View className="flex-col gap-[16px]">
+            <View className="flex-row justify-between">
+                <Text className="text-[--color-text] text-[16px] font-[600] leading-normal">
+                    {t('account_asset_account_distribution')}
                 </Text>
+                <Pressable>
+                    <Icon size={20} className="text-[--color-text-subtle]" icon="&#xe6cd;" />
+                </Pressable>
             </View>
+            <View className="flex-row bg-[--bg-color] gap-3">
+                <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px]">
+                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
+                        {t('xcard_funding_account')}
+                    </Text>
+                    <Text
+                        className={`text-[--color-text] text-[22px] font-[500] leading-normal`}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}
+                    >
+                        $
+                        {Number.isFinite(Number(transferInfo?.fundAcctBal))
+                            ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
+                            : '--'}
+                    </Text>
+                </View>
 
-            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                <MarginBalance />
-                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
-                    {t('stonks_margin_balance')}
-                </Text>
-                <Text
-                    className={`text-[--color-text] text-[16px] font-[600]`}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.5}
-                >
-                    {balanceData.marginBalance}
-                </Text>
-            </View>
-
-            <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px] gap-2">
-                <UnrealizedPnL />
-                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
-                    {t('stonks_unrealized_pnl')}
-                </Text>
-                <Text
-                    className={`${getTextColor(balanceData.unrealizedPnL)} text-[16px] font-[600]`}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.5}
-                >
-                    {balanceData.unrealizedPnL}
-                </Text>
+                <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px]">
+                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
+                        {t('account_asset_trading_account')}
+                    </Text>
+                    <Text
+                        className={`text-[--color-text] text-[22px] font-[500] leading-normal`}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}
+                    >
+                        $
+                        {Number.isFinite(Number(transferInfo?.tradeAcctBal))
+                            ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
+                            : '--'}
+                    </Text>
+                </View>
             </View>
         </View>
     )
@@ -153,6 +149,11 @@ export default function AccountPage({ route, navigation }) {
     )
 
     const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
+
+    const assetBalanceCard = useMemo(
+        () => <AssetBalanceCard onTipsPress={handleBalanceTips} onTodayEarningsPress={() => {}} />,
+        [],
+    )
 
     // 数据来源
     useTradingData(currentMyPosition?.posList)
@@ -210,7 +211,7 @@ export default function AccountPage({ route, navigation }) {
     }, [changeListState, isFocused])
 
     return (
-        <View className="flex-1 px-3">
+        <View className="flex-1 px-[20px]">
             <ScrollView
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
@@ -229,48 +230,55 @@ export default function AccountPage({ route, navigation }) {
                     />
                     {/* 充值提现 */}
                     <View
-                        className="flex-row items-center justify-between"
-                        style={{ marginTop: 15, marginBottom: 28, gap: 20 }}
+                        className="flex-row items-center justify-between px-[12px]"
+                        style={{ marginTop: 20, marginBottom: 35 }}
                     >
-                        <View className="flex-1">
-                            <Button
-                                type="black"
-                                title={
-                                    isLoggedIn
-                                        ? t('commonall_column_tab_receive')
-                                        : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
-                                }
-                                borderRadius={8}
-                                icon={<Recharge fill={theme === 'dark' ? '#000' : '#fff'} />}
-                                fontColor="--bg-color"
-                                onPress={() =>
-                                    requireLogin(() => {
-                                        navigation.navigate('SelectAssetScreen', {
-                                            type: 'receive',
-                                        })
-                                    })
-                                }
-                            />
-                        </View>
-                        <View className="flex-1">
-                            <Button
-                                type="black"
-                                title={
-                                    isLoggedIn
-                                        ? t('commonall_button_text_send')
-                                        : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
-                                }
-                                isOutline
-                                icon={<Withdrawal fill={theme === 'dark' ? '#fff' : '#000'} />}
-                                borderRadius={8}
-                                fontColor="--bg-color"
-                                onPress={() =>
-                                    requireLogin(() => {
-                                        navigation.navigate('SelectAssetScreen', { type: 'send' })
-                                    })
-                                }
-                            />
-                        </View>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('SelectAssetScreen', {
+                                    type: 'receive',
+                                })
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                                {t('commonall_column_tab_receive')}
+                            </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('SelectAssetScreen', { type: 'send' })
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                                {t('account_asset_withdraw')}
+                            </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('Transfer')
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                                {t('account_asset_transfer')}
+                            </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('TransferState')
+                            }}
+                            className="flex-col items-center gap-[4px]"
+                        >
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                                {t('xcard_transfer')}
+                            </Text>
+                        </TouchableOpacity>
                     </View>
 
                     {/* 保证金 */}
@@ -282,9 +290,11 @@ export default function AccountPage({ route, navigation }) {
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
                     <TopTabs
                         tabs={topTab}
-                        border="partial"
+                        // border="partial"
                         initial={activeTab}
                         onChange={setActiveTab}
+                        underLine={false}
+                        paddingBottom={1}
                     >
                         <View className="flex-1">
                             <PortfolioScreen

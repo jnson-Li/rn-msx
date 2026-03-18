@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
+import WalletH5Page from '@/views/wallet'
 import Stonks100Details from '@/views/stonks100-details'
 // import SpotStocks from '@/views/spot-stocks'
 import MarketPage from '@/views/market'
@@ -19,8 +20,15 @@ export default function BottomTabs({ navigation }) {
     const Tab = createBottomTabNavigator()
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
-
+    const isLogin = useSelector((state) => state.user.isLoggedIn)
     console.log('是否有虚拟导航栏:', insets.bottom)
+
+    const CustomIcon = ({ name, size, color }) => (
+        <Text style={{ fontFamily: 'iconfont', fontSize: size, color }}>
+            {String.fromCharCode(parseInt(name, 16))}
+        </Text>
+    )
+
     const getTabs = (t) => [
         {
             routename: 'HomePage',
@@ -29,6 +37,7 @@ export default function BottomTabs({ navigation }) {
             headerShown: false,
             activeIcon: '\ue609',
             inactiveIcon: '\ue669',
+            needLogin: false,
         },
         // {
         //     routename: 'MarketPage',
@@ -45,6 +54,7 @@ export default function BottomTabs({ navigation }) {
             headerShown: false,
             activeIcon: '\ue60b',
             inactiveIcon: '\ue66a',
+            needLogin: false,
         },
         {
             routename: 'ContractPage',
@@ -53,6 +63,16 @@ export default function BottomTabs({ navigation }) {
             headerShown: false,
             activeIcon: '\ue60d',
             inactiveIcon: '\ue60e',
+            needLogin: false,
+        },
+        {
+            routename: 'WalletH5Page',
+            component: WalletH5Page,
+            title: t('commonall_enterfield_title_wallet'),
+            headerShown: false,
+            activeIcon: '\ue6b1',
+            inactiveIcon: '\ue6b1',
+            needLogin: true,
         },
         {
             routename: 'AccontPage',
@@ -61,6 +81,7 @@ export default function BottomTabs({ navigation }) {
             headerShown: false,
             activeIcon: '\ue66b',
             inactiveIcon: '\ue610',
+            needLogin: true,
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
@@ -79,7 +100,7 @@ export default function BottomTabs({ navigation }) {
                                     fontFamily: 'iconfont',
                                     fontSize: size,
                                     color: focused
-                                        ? jsTheme[theme].tabBarActiveColor
+                                        ? jsTheme[theme].colorTextGreen //tabBarActiveColor
                                         : jsTheme[theme].colorTextSubtle,
                                 }}
                             >
@@ -98,6 +119,13 @@ export default function BottomTabs({ navigation }) {
                             android_ripple={{ color: 'transparent' }}
                             style={props.style}
                             delay={800} // 限制点击间隔 (毫秒)
+                            onPress={(e) => {
+                                if (currentTab?.needLogin && !isLogin) {
+                                    navigation.navigate('Login')
+                                    return
+                                }
+                                props.onPress?.(e)
+                            }}
                         />
                     ),
                 }
@@ -114,7 +142,7 @@ export default function BottomTabs({ navigation }) {
                             <Text
                                 style={{
                                     color: focused
-                                        ? jsTheme[theme].tabBarActiveColor
+                                        ? jsTheme[theme].colorTextGreen //tabBarActiveColor
                                         : jsTheme[theme].colorTextSubtle,
                                     textAlign: 'center',
                                     flexWrap: 'wrap',

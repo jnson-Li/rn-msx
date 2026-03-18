@@ -277,19 +277,38 @@ export const subtractAbsInOrder = (num1, num2) => {
     const result = abs1.minus(abs2)
     return result.toString()
 }
-export const truncateDecimalTrimZero = (number, decimalPlaces) => {
-    if (number == 0) return '0'
+
+export const truncateDecimalTrimZero = (
+    number,
+    decimalPlaces = 6,
+    useThousandSeparator = false,
+) => {
     const bn = new BigNumber(number)
-    if (bn.isNaN()) return '--'
+    if (!bn.isFinite()) return ''
 
-    // 截断到指定小数位
-    const truncated = bn
-        .decimalPlaces(decimalPlaces, BigNumber.ROUND_DOWN)
-        .toFixed(2)
-        .replace(/\.?0+$/, '')
+    // 截断到指定位数（向零截断）
+    const truncated = bn.decimalPlaces(decimalPlaces, BigNumber.ROUND_DOWN)
 
-    // 转字符串并移除末尾 0 和无用小数点
-    return truncated
+    // 用明确的小数位格式化，避免受全局 DECIMAL_PLACES 影响 & 避免科学计数法
+    let s = truncated.toFixed(decimalPlaces)
+
+    // 去掉尾随 0 和多余的小数点
+    s = s
+        .replace(/(\.\d*?[1-9])0+$/, '$1')
+        .replace(/\.0+$/, '')
+        .replace(/\.$/, '')
+
+    // 如果需要千分位格式化
+    if (useThousandSeparator) {
+        // 分离整数部分和小数部分
+        const parts = s.split('.')
+        // 给整数部分添加千分位
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+        // 重新组合
+        s = parts.join('.')
+    }
+
+    return s
 }
 
 // 邮箱脱敏函数
@@ -316,4 +335,20 @@ export const obfuscateEmail = (email) => {
     } else {
         return `${localPart.substring(0, 3)}****@${domain}`
     }
+}
+
+export const truncateDecimals2 = (value, decimals) => {
+    if (value === null || value === undefined || value === '') return '0'
+    const strValue = String(value)
+    if (!strValue.includes('.')) {
+        // 没有小数点，补0
+        return `${strValue}.${'0'.repeat(decimals)}`
+    }
+    const [integerPart, decimalPart] = strValue.split('.')
+    if (decimalPart.length <= decimals) {
+        // 小数位数不够，补0
+        return `${integerPart}.${decimalPart.padEnd(decimals, '0')}`
+    }
+    // 截断
+    return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }

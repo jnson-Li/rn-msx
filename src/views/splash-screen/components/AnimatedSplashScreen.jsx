@@ -10,7 +10,7 @@ import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
+import { WebView } from 'react-native-webview'
 function AnimatedSplashScreen({ children }) {
     const [adConfig, setAdConfig] = useState(false)
     const [isAppReady, setIsAppReady] = useState(false)
