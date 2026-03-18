@@ -17,6 +17,7 @@ import {
     getTransferInfo,
     xcardTransferFee,
 } from '@/api/xcard'
+import { HistoryIcon } from '@/assets/icon'
 import dayjs from 'dayjs'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
@@ -58,6 +59,26 @@ export default function Transfer({ route, navigation }) {
     })
 
     const [loading, setLoading] = useState(false)
+
+    useLayoutEffect(() => {
+        navigation.setOptions({
+            headerRight: () => (
+                <TouchableOpacity
+                    onPress={() => {
+                        navigation.navigate('TransferRecord')
+                    }}
+                    style={{
+                        paddingTop: 5,
+                        paddingLeft: 8,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
+                >
+                    <HistoryIcon />
+                </TouchableOpacity>
+            ),
+        })
+    }, [navigation, t])
 
     const selectFromAccountType = useMemo(() => {
         if (toAccount.value === ACCOUNT_TYPES.XCARD || toAccount.value === ACCOUNT_TYPES.TRADING) {
@@ -228,13 +249,12 @@ export default function Transfer({ route, navigation }) {
                         }
                         navigation.navigate('TransferState', param)
                     } else {
-                        console.log('asssssssssssssssss')
                         toast.show({
-                            message: 111111,
+                            message: res.extra.msg,
+                            type: 'error',
                             duration: 2000,
                             position: 'top',
-                            bgColor: 'error',
-                            textColor: 'white',
+                            offset: -80,
                             // offset: 80,
                         })
                     }

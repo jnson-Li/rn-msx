@@ -283,6 +283,7 @@ export default function RechargeRecord() {
                 contentContainerClassName="pb-4"
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
+                showsVerticalScrollIndicator={false}
                 ListFooterComponent={
                     loading && hasMore ? (
                         <View className="items-center justify-center py-3">

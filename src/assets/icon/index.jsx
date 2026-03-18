@@ -19,6 +19,10 @@ import LogoIcon from './LogoIcon'
 import DownArrow from './DownArrow'
 import ScanIcon from './ScanIcon'
 import TopUp from './TopUp'
+import RechargeRecordIcon from './accont/RechargeRecordIcon'
+import WithdrawalRecordIcon from './accont/WithdrawalRecordIcon'
+import TransferRecordIcon from './accont/TransferRecordIcon'
+import GlobalRemitIcon from './accont/GlobalRemitIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -43,4 +47,8 @@ export {
     DownArrow,
     ScanIcon,
     TopUp,
+    RechargeRecordIcon,
+    WithdrawalRecordIcon,
+    TransferRecordIcon,
+    GlobalRemitIcon,
 }
