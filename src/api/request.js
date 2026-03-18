@@ -61,13 +61,12 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        // console.log(`
-        //     >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-        //     [响应url] - ${response.config.url} \n
-        //     [response.config.data] - ${JSON.stringify(response.config.data)}\n
-        //     [响应数据] - ${JSON.stringify(response.data.code)}\n
-        //    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-        //     `)
+        console.log(`
+            >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
+            [响应url] - ${response.config.url} \n
+            [响应数据] - ${JSON.stringify(response.data)}\n
+           <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
+            `)
         // httpMetric.setHttpResponseCode(response.status)
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()

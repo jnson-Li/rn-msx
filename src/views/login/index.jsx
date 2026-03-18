@@ -12,23 +12,28 @@ import {
     ModalBody,
     ModalFooter,
 } from '@/components/ui/modal'
-import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { View, Text, TouchableOpacity, Image, Keyboard, Platform } from 'react-native'
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    SafeAreaView,
+    Keyboard,
+    Platform,
+    ScrollView,
+    KeyboardAvoidingView,
+} from 'react-native'
 import { sendEmailCode, emailLogin, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { setUserInfo, setIsLoggedIn, setFirstLogin } from '@/store/slices/userslices'
-import Icon from '@/components/Icon'
 import MarqueeText from './components/MarqueeText'
 import InfoLogin from '../../assets/icon/InfoLogin'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import * as Linking from 'expo-linking'
 import 'react-native-get-random-values'
 import { v4 } from 'uuid'
 import * as Device from 'expo-device'
@@ -37,11 +42,13 @@ import { persistor } from '@/store'
 const env = process.env.EXPO_PUBLIC_APP_VARIANT
 import TermService from './components/TermService'
 import PrivacyProtection from './components/PrivacyProtection'
-import LoginBack from '@/assets/icon/LoginBack'
+import LoginComponents from './components/LoginComponents'
+import RegisterComponents from './components/RegisterComponents'
 const DOMAINS = [
     '@gmail.com',
     '@hotmail.com',
     '@yahoo.com',
+    '@163.com',
     '@qq.com',
     '@outlook.com',
     '@icloud.com',
@@ -52,7 +59,8 @@ const Login = ({ route }) => {
     const [emailError, setEmailError] = useState(false)
     const [MACCodeError, setMACCodeError] = useState(false)
     const [MACCodeModal, setMACCodeModal] = useState(false)
-    const { theme, isFirstLogin } = useSelector((state) => state.user)
+    const { theme, loginOrRegister } = useSelector((state) => state.user)
+
     const [email, setEmail] = useState('')
     const toast = useToast()
     const { t, i18n } = useTranslation()
@@ -117,13 +125,6 @@ const Login = ({ route }) => {
         setCode2FA(value)
     }
 
-    const goToLogin = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'BottomTabs' }],
-        })
-    }
-
     // 发送验证码
     const handleSendCode = async () => {
         if (codeLoading) return
@@ -149,7 +150,7 @@ const Login = ({ route }) => {
                     type: 'success',
                     duration: 2000,
                     position: 'bottom',
-                    offset: 60,
+                    offset: 0,
                     isLogin: true,
                 })
                 setFirstMAC(true)
@@ -170,7 +171,7 @@ const Login = ({ route }) => {
                     type: 'error',
                     duration: 2000,
                     position: 'bottom',
-                    offset: 60,
+                    offset: 0,
                     isLogin: true,
                 })
             }
@@ -181,7 +182,7 @@ const Login = ({ route }) => {
                 type: 'error',
                 duration: 2000,
                 position: 'bottom',
-                offset: 60,
+                offset: 0,
                 isLogin: true,
             })
         } finally {
@@ -189,91 +190,11 @@ const Login = ({ route }) => {
         }
     }
 
-    const handleNavigate = async (to) => {
-        try {
-            switch (to) {
-                case '1':
-                    await Linking.openURL(`https://msx.com/term-service`)
-                    break
-                case '2':
-                    await Linking.openURL(`https://msx.com/privacy-protection`)
-                    break
-                default:
-                    break
-            }
-        } catch (error) {
-            console.error('隐私条款跳转失败:', error)
-        }
-    }
     const getDeviceId = () => {
         if (Platform.OS === 'android') {
             return `${Device.brand}_${Device.deviceName}:${v4()}`
         } else {
             return `${Device.brand}_${Device.modelName}:${v4()}`
-        }
-    }
-    // 登录
-    const handleLogin = async (values) => {
-        if (loginLoading) return
-        const codeRegex = /^\d{6}$/
-        if (!codeRegex.test(code)) {
-            setMACCodeError(true)
-            return
-        } else {
-            setMACCodeError(false)
-        }
-
-        if (show2FAModal && !codeRegex.test(code2FA)) {
-            setCodeError2FA(true)
-            return
-        }
-
-        Keyboard.dismiss()
-        try {
-            setLoginLoading(true)
-            const response = await emailLogin({
-                email: email,
-                email_code: code,
-                '2fa_code': code2FA,
-                device_id: getDeviceId(),
-            })
-            console.log('[ 登录返回 ] >', response)
-            if (response.extra.code === 0 && response.data.token) {
-                toast.show({
-                    message: t('login_success'),
-                    type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 60,
-                    isLogin: true,
-                })
-                storeData(response.data.token)
-            } else if (response.extra.code === 400) {
-                toast.show({
-                    message: response.extra.msg,
-                    type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 60,
-                    isLogin: true,
-                })
-            } else if (response.extra.code === 4102) {
-                setShow2FAModal(true)
-            } else if (response.extra.code === 4103) {
-                setCodeError2FA(true)
-            }
-        } catch (error) {
-            toast.show({
-                message: error.msg || t('login_failed'),
-                type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 60,
-                isLogin: true,
-            })
-            console.error('登录失败:', error)
-        } finally {
-            setLoginLoading(false)
         }
     }
 
@@ -301,206 +222,63 @@ const Login = ({ route }) => {
     }
 
     return (
-        <VStack className="flex-1 p-4 pt-20 bg-[--color-text-high] ">
-            <HStack className="items-center justify-between w-full">
-                <TouchableOpacity onPress={() => goToLogin()}>
-                    <LoginBack />
-                </TouchableOpacity>
-                <Text className="text-[--color-text] text-[16px] font-medium">
-                    {t('commonall_modal_btn_log_in')}
-                </Text>
-            </HStack>
-            <MarqueeText text={t('login_top_tip')} />
-            <Text className="text-[--color-text] py-6 text-[24px] font-semibold">
-                {!isFirstLogin ? t('login_welcome_back') : t('login_welcome_MSX')}
-            </Text>
-            <VStack className="w-full ">
-                <Input
-                    className={`mb-2 rounded-xl h-14   ${!isFocus ? 'border-[--color-text-subtle]' : emailError ? 'border-[--color-text-error]' : 'border-[--color-text]'}  mt-2 `}
-                    variant="outline"
-                    size="md"
-                    isDisabled={false}
-                    isInvalid={false}
-                    isReadOnly={false}
-                    onBlur={() => {
-                        setIsFocus(false)
-                        setTimeout(() => setShowSuggestions(false), 200)
-                    }}
-                    onFocus={() => {
-                        setIsFocus(true)
-                        if (email && !email.includes('@')) {
-                            setSuggestions(DOMAINS.map((domain) => email + domain))
-                            setShowSuggestions(true)
-                        }
-                    }}
+        <SafeAreaView
+            className="flex-1 p-4 pt-16 bg-[--bg-color]"
+            style={{ paddingBottom: insets.bottom }}
+        >
+            <KeyboardAvoidingView
+                className="flex-1"
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    contentContainerStyle={{ flexGrow: 1 }}
                 >
-                    <InputField
-                        className="text-[--color-text]"
-                        keyboardType="email-address"
-                        placeholderTextColor={
-                            theme == 'dark'
-                                ? jsTheme.dark.colorTextSubtle
-                                : jsTheme.light.colorTextSubtle
-                        }
-                        placeholder={t('bind_email_validation_required')}
-                        value={email}
-                        onChangeText={(text) => {
-                            handleEmailChange(text)
-                        }}
-                    />
-                    <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
-                        {email != '' && (
-                            <TouchableOpacity
-                                className="items-center justify-center"
-                                onPress={() => {
-                                    setEmail('')
-                                }}
-                            >
-                                <Icon
-                                    size={16}
-                                    style={{
-                                        color:
-                                            theme == 'dark'
-                                                ? 'rgba(255, 255, 255, 0.30)'
-                                                : '#D9D9D9',
-                                    }}
-                                    icon="&#xe66e;"
-                                />
-                            </TouchableOpacity>
-                        )}
-                    </InputSlot>
-                </Input>
-
-                {showSuggestions && suggestions.length > 0 && (
-                    <VStack className="w-full gap-4 p-4 bg-[--color-background-primary50] rounded-xl  ">
-                        {suggestions.map((item) => (
-                            <TouchableOpacity
-                                key={item}
-                                className="w-full"
-                                onPress={() => handleSuggestionPress(item)}
-                            >
-                                <Text className="text-[--color-text] text-[14px]">{item}</Text>
-                            </TouchableOpacity>
-                        ))}
-                    </VStack>
-                )}
-                {emailError && (
-                    <Text className="text-[--color-text-error] text-[12px]">
-                        {t('agent_application_invalid_email')}
-                    </Text>
-                )}
-                <HStack className="items-center gap-6 mt-4 mb-2">
-                    <Input
-                        className={`flex-1 h-14 rounded-xl  ${!isFocusCode ? 'border-[--color-text-subtle]' : MACCodeError ? 'border-[--color-text-error]' : 'border-[--color-text]'} `}
-                        variant="outline"
-                        size="md"
-                        isDisabled={false}
-                        isInvalid={false}
-                        isReadOnly={false}
-                        onFocus={() => setIsFocusCode(true)}
-                        onBlur={() => setIsFocusCode(false)}
-                    >
-                        <InputField
-                            className="text-[--color-text]"
-                            keyboardType="numeric"
-                            placeholderTextColor={
-                                theme == 'dark'
-                                    ? jsTheme.dark.colorTextSubtle
-                                    : jsTheme.light.colorTextSubtle
-                            }
-                            placeholder={t('bind_email_validation_code_required')}
-                            value={code}
-                            onChangeText={(text) => {
-                                setCode(text)
-                                const codeRegex = /^\d{6}$/
-                                if (!codeRegex.test(text)) {
-                                    setMACCodeError(true)
-                                } else {
-                                    setMACCodeError(false)
-                                }
-                            }}
+                    {loginOrRegister === 'login' ? (
+                        <LoginComponents
+                            redirectTo={redirectTo}
+                            setMACCodeModal={setMACCodeModal}
                         />
-                        <InputSlot className="flex-row items-center justify-center h-full pr-3 ">
-                            <TouchableOpacity
-                                className={`p-0 mr-1 items-center justify-center`}
-                                onPress={() => {
-                                    handleSendCode('new')
-                                }}
-                                disabled={countdown > 0}
-                            >
-                                {codeLoading ? (
-                                    <ButtonSpinner color={'#d9d9d9'} />
-                                ) : (
-                                    <AlignAndroidText
-                                        fontWeight="medium"
-                                        className={`${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[--color-text]'} text-[12px]`}
-                                    >
-                                        {countdown > 0
-                                            ? `${t('login_code_time') + countdown}S`
-                                            : !firstMAC
-                                              ? t('bind_email_send_code')
-                                              : t('bind_email_resend_code')}
-                                    </AlignAndroidText>
-                                )}
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                className="items-center justify-center"
-                                onPress={() => {
-                                    setMACCodeModal(true)
-                                }}
-                            >
-                                <InfoLogin />
-                            </TouchableOpacity>
-                        </InputSlot>
-                    </Input>
-                </HStack>
-                {MACCodeError && (
-                    <Text className="text-[--color-text-error] text-[12px]">
-                        {t('login_code_check')}
-                    </Text>
-                )}
-            </VStack>
-            <Button
-                className={`w-full h-14 mt-10 rounded-lg ${email == '' || code == '' || emailError || MACCodeError ? 'bg-[--btn-disabled-bg-color]' : 'bg-[--btn-bg-color]'}  px-4  items-center justify-center`}
-                onPress={() => {
-                    handleLogin()
-                }}
-                disabled={loginLoading || email == '' || code == '' || emailError || MACCodeError}
-            >
-                {loginLoading && <ButtonSpinner color={'#d9d9d9'} />}
+                    ) : (
+                        <RegisterComponents setMACCodeModal={setMACCodeModal} />
+                    )}
 
-                <ButtonText className="text-[--color-text-high] text-lg">
-                    {t('commonall_modal_btn_log_in')}
-                </ButtonText>
-            </Button>
-
-            {env == 'development' && (
-                <TouchableOpacity
-                    className="p-4 mt-12 border border-[--color-text-error]"
-                    onPress={() => persistor.purge()}
-                >
-                    <Text className="text-[--color-text] text-center text-[12px]">
-                        测试环境清除缓存
-                    </Text>
-                </TouchableOpacity>
-            )}
-            <HStack
-                className="flex-wrap items-center justify-center w-full"
-                style={{
-                    position: 'absolute',
-                    bottom: 50 + insets.bottom,
-                    left: 14,
-                }}
-            >
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
-                <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
-                </TouchableOpacity>
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
-                <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
-                </TouchableOpacity>
-            </HStack>
+                    {env == 'development' && (
+                        <TouchableOpacity
+                            className="p-4 mt-12 border border-[--color-text-error]"
+                            onPress={() => persistor.purge()}
+                        >
+                            <Text className="text-[--color-text] text-center text-[12px]">
+                                测试环境清除缓存
+                            </Text>
+                        </TouchableOpacity>
+                    )}
+                    <HStack
+                        className="flex-wrap items-center justify-center w-full"
+                        style={{
+                            position: 'absolute',
+                            bottom: 50,
+                        }}
+                    >
+                        <Text className="text-[--color-text-weak] text-[12px]">
+                            {t('login_foot_tip1')}
+                        </Text>
+                        <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
+                            <Text className="text-[--color-text] text-[12px]">
+                                {t('login_foot_tip2')}
+                            </Text>
+                        </TouchableOpacity>
+                        <Text className="text-[--color-text-weak] text-[12px]">
+                            {t('login_foot_tip3')}
+                        </Text>
+                        <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
+                            <Text className="text-[--color-text] text-[12px]">
+                                {t('login_foot_tip4')}
+                            </Text>
+                        </TouchableOpacity>
+                    </HStack>
+                </ScrollView>
+            </KeyboardAvoidingView>
             <Modal
                 isOpen={MACCodeModal}
                 onClose={() => {
@@ -537,7 +315,7 @@ const Login = ({ route }) => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
-            <Modal
+            {/* <Modal
                 isOpen={show2FAModal}
                 onClose={() => {
                     setCode2FA('')
@@ -589,7 +367,7 @@ const Login = ({ route }) => {
                         </Button>
                     </ModalFooter>
                 </ModalContent>
-            </Modal>
+            </Modal> */}
             <TermService
                 confirmSendModule={confirmSendModule}
                 confirmSendModuleClose={confirmSendModuleClose}
@@ -598,7 +376,7 @@ const Login = ({ route }) => {
                 PrivacyProtectionModule={PrivacyProtectionModule}
                 PrivacyProtectionClose={PrivacyProtectionClose}
             />
-        </VStack>
+        </SafeAreaView>
     )
 }
 export default Login

@@ -8,7 +8,7 @@ const AlignAndroidText = ({ className, style, children, fontWeight = 'normal', .
             const fontFamily = fontWeight == 'medium' ? 'androidFontMedium' : 'androidFont'
             setFontFamily(fontFamily)
         }
-    }, [])
+    }, [fontWeight])
     return (
         <Text
             {...props}

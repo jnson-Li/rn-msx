@@ -22,8 +22,11 @@ function AnimatedSplashScreen({ children }) {
     const { theme, isFirstLaunch, userInfo, appType } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
-        androidFont: require('@/assets/iconfont/NotoSansSC-Regular.ttf'),
-        androidFontMedium: require('@/assets/iconfont/NotoSansSCVariableFontwght.ttf'),
+        androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
+        androidFontMedium: require('@/assets/fonts/NotoSansSCVariableFontwght.ttf'),
+        MaisonNeueMedium: require('@/assets/fonts/MaisonNeueMedium.otf'),
+        MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
+        MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
     })
     const { t, i18n } = useTranslation()
 

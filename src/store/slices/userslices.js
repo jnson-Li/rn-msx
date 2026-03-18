@@ -13,7 +13,7 @@ const userSlice = createSlice({
             title: 'English',
         },
         isFirstLaunch: true,
-        isFirstLogin: true,
+        loginOrRegister: 'register',
         followTheSystem: 'auto',
         biometricIdentification: false,
         validatorApp: false,
@@ -75,8 +75,8 @@ const userSlice = createSlice({
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
         },
-        setFirstLogin: (state, action) => {
-            state.isFirstLogin = action.payload
+        setLoginOrRegister: (state, action) => {
+            state.loginOrRegister = action.payload
         },
         setAppType: (state, action) => {
             state.appType = action.payload
@@ -101,7 +101,7 @@ export const {
     setContractHeaderActiveTab,
     setShowBalance,
     setFirstLaunch,
-    setFirstLogin,
+    setLoginOrRegister,
     setAppType,
 } = userSlice.actions
 export default userSlice.reducer

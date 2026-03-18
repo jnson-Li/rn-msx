@@ -102,3 +102,142 @@ export const disable2FA = (data) => {
         data,
     })
 }
+
+// 注册
+export const xcardUserRegister = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/register`,
+        method: 'post',
+        data,
+    })
+}
+// 注册v2
+export const xcardUserRegisterV2 = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/v2/register`,
+        method: 'post',
+        data,
+    })
+}
+// 登陆
+export const xcardUserLogin = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/login`,
+        method: 'post',
+        data,
+    })
+}
+// 登陆V2
+export const xcardUserLoginV2 = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/v2/login`,
+        method: 'post',
+        data,
+    })
+}
+
+// 重置2FA
+export const replace2FA = (data) => {
+    return service({
+        url: `/api/v1/2fa/xcard/rebind`,
+        method: 'post',
+        data,
+    })
+}
+// 解绑2FA
+export const unbind2FA = (data) => {
+    return service({
+        url: `/api/v1/2fa/xcard/disable`,
+        method: 'post',
+        data,
+    })
+}
+export const togglePayPassword = (data) => {
+    return service({
+        url: `/api/v1/trade-pwd/toggle`,
+        method: 'post',
+        data,
+    })
+}
+// 设置交易密码
+export const setPayPassword = (data) => {
+    return service({
+        url: `/api/v1/trade-pwd/set`,
+        method: 'post',
+        data,
+    })
+}
+// 修改交易密码
+export const changePayPassword2FaAPI = (data) => {
+    return service({
+        url: `/api/v1/trade-pwd/verify-2fa`,
+        method: 'post',
+        data,
+    })
+}
+// 修改交易密码
+export const changePayPasswordAPI = (data) => {
+    return service({
+        url: `/api/v1/trade-pwd/change`,
+        method: 'post',
+        data,
+    })
+}
+
+// 修改登录密码
+export const changeLoginPasswordAPI = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/change-password`,
+        method: 'post',
+        data,
+    })
+}
+// 修改登录密码
+export const resetLoginPasswordAPI = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/reset-password`,
+        method: 'post',
+        data,
+    })
+}
+
+// 修改卡片PIN码发送OTP
+export const changeCardPinOTP = (data) => {
+    return service({
+        url: `/api/v1/xcard/card/send/otp`,
+        method: 'post',
+        data,
+    })
+}
+// 修改卡片PIN码
+export const changeCardPin = (data) => {
+    return service({
+        url: `/api/v1/xcard/card/revise/pin`,
+        method: 'post',
+        data,
+    })
+}
+// 设置免PIN支付限额
+export const noPinLimit = (data) => {
+    return service({
+        url: `/api/v1/xcard/card/no-pin-limit`,
+        method: 'post',
+        data,
+    })
+}
+// 获取免PIN支付限额信息
+export const getNoPinLimitInfo = (data) => {
+    return service({
+        url: `/api/v1/xcard/card/no-pin-limit-info`,
+        method: 'post',
+        data,
+    })
+}
+// 获取用户类型
+export const getUserType = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/check-user-type`,
+        method: 'post',
+        data,
+    })
+}

@@ -1,0 +1,638 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import {
+    View,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    Pressable,
+    ActivityIndicator,
+    Keyboard,
+} from 'react-native'
+import { useForm, Controller } from 'react-hook-form'
+import { useSelector, useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import { useNavigation } from '@react-navigation/native'
+import { useToast } from '@/hooks/useToast.jsx'
+import Icon from '@/components/Icon'
+import { sendEmailCode, xcardUserLoginV2, getUserProfile, getUserType } from '@/api/auth'
+import translations from './code-info'
+import { md5Password } from '@/utils/crypto'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/userslices'
+import { CloseIcon } from '@/assets/icon'
+import FormInput from '@/components/FormInput'
+import LoginBack from '@/assets/icon/LoginBack'
+import { HStack, VStack } from '@/components/ui'
+import AppText from '@/components/AppText'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import AppButton from '@/components/AppButton'
+
+const DOMAINS = [
+    '@gmail.com',
+    '@hotmail.com',
+    '@yahoo.com',
+    '@163.com',
+    '@qq.com',
+    '@outlook.com',
+    '@icloud.com',
+]
+
+const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
+    const navigation = useNavigation()
+    const dispatch = useDispatch()
+    const { t, i18n } = useTranslation()
+    const toast = useToast()
+
+    const [loginLoading, setLoginLoading] = useState(false)
+    const [codeLoading, setCodeLoading] = useState(false)
+    const [countdown, setCountdown] = useState(0)
+    const [firstMAC, setFirstMAC] = useState(false)
+    const [passwordVisible, setPasswordVisible] = useState(false)
+    const [userType, setUserType] = useState({})
+    const [suggestions, setSuggestions] = useState([])
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const [isFocused, setIsFocused] = useState(false)
+    const [step, setStep] = useState(1)
+    const [formData, setFormData] = useState({})
+
+    const timerRef = useRef(null)
+
+    const currentLang = i18n.language || 'en'
+    const t_local = translations[currentLang] || translations.en
+
+    const {
+        control,
+        clearErrors,
+        handleSubmit,
+        watch,
+        trigger,
+        setValue,
+        reset,
+        getValues,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            email: '',
+            password: '',
+            code: '',
+        },
+        mode: 'onChange',
+    })
+
+    const email = watch('email')
+
+    const handleFieldChange = (name, text, onChange) => {
+        if (onChange) {
+            onChange(text)
+        } else {
+            setValue(name, text, {
+                shouldValidate: true,
+                shouldDirty: true,
+            })
+        }
+
+        if (!text.trim()) {
+            clearErrors(name)
+        }
+    }
+
+    const getFieldError = (name, value) => {
+        if (!value?.trim()) return undefined
+
+        const err = errors[name]
+        return err?.message ? String(err.message) : undefined
+    }
+    const storeData = async (value) => {
+        try {
+            await AsyncStorage.setItem('token', value)
+            dispatch(setIsLoggedIn(true))
+            dispatch(setLoginOrRegister('login'))
+            const res = await getUserProfile()
+            dispatch(setUserInfo(res.data))
+            if (redirectTo) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs', params: { screen: redirectTo } }],
+                })
+            } else {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs' }],
+                })
+            }
+        } catch (e) {
+            console.error('保存token失败:', e)
+        }
+    }
+    const initForm = async (type, token = '', values = '', intercomJwt = '') => {
+        try {
+            if (timerRef.current) {
+                clearInterval(timerRef.current)
+            }
+        } catch (err) {
+            console.error('[ initForm error ]', err)
+        } finally {
+            setCountdown(0)
+            setFirstMAC(false)
+            reset()
+        }
+    }
+
+    const startCountdown = () => {
+        setCountdown(60)
+
+        if (timerRef.current) {
+            clearInterval(timerRef.current)
+        }
+
+        timerRef.current = setInterval(() => {
+            setCountdown((prev) => {
+                if (prev <= 1) {
+                    if (timerRef.current) {
+                        clearInterval(timerRef.current)
+                    }
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+    }
+
+    // 发送验证码
+    const handleSendCode = async () => {
+        if (codeLoading) return
+
+        try {
+            Keyboard.dismiss()
+            setCodeLoading(true)
+
+            const currentFormData = getValues()
+            const targetEmail = formData.email || currentFormData.email
+
+            const response = await sendEmailCode({
+                email: targetEmail,
+                code_type: 'login',
+            })
+            console.log('[ response ] >', response)
+            if (response.extra.code === 0) {
+                toast.show({
+                    message: t('bind_email_success_sent'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'bottom',
+                    offset: 0,
+                    isLogin: true,
+                })
+
+                setFirstMAC(true)
+                startCountdown()
+            } else {
+                toast.show({
+                    message: response.msg || t('change_email_error_send_failed'),
+                    type: 'error',
+                    duration: 2000,
+                    position: 'bottom',
+                    offset: 0,
+                    isLogin: true,
+                })
+            }
+        } catch (error) {
+            console.error('发送验证码失败:', error)
+
+            toast.show({
+                message: t('change_email_error_send_failed'),
+                type: 'error',
+                duration: 2000,
+                position: 'bottom',
+                offset: 0,
+                isLogin: true,
+            })
+        } finally {
+            setCodeLoading(false)
+        }
+    }
+
+    const onSubmit = async (values) => {
+        if (loginLoading) return
+
+        try {
+            setLoginLoading(true)
+
+            setFormData((prev) => ({ ...prev, ...values }))
+
+            if (step === 1) {
+                const res = await getUserType({
+                    email: values.email,
+                })
+                console.log('[ 邮箱类型 ] >', res)
+                if (res.extra.code === 0 && res.data.exists) {
+                    setUserType(res.data)
+
+                    if (res.data?.userType == 1) {
+                        setStep(3)
+                    } else if (res.data?.userType == 2) {
+                        setStep(2)
+                    }
+                } else {
+                    toast.show({
+                        message: t_local.stonks_account_not_registered_autoregister,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+
+                    initForm(3)
+                }
+            } else if (step === 2) {
+                const allData = { ...formData, ...values }
+                console.log('[ allData ] >', allData)
+                setStep(3)
+            } else if (step === 3) {
+                Keyboard.dismiss()
+                const allData = { ...formData, ...values }
+                const encryptedPwd = await md5Password(allData.password || '')
+
+                const res = await xcardUserLoginV2({
+                    email: allData.email,
+                    email_code: values.code,
+                    pwd: encryptedPwd,
+                    confirm_pwd: encryptedPwd,
+                    device_id: 'app',
+                })
+
+                console.log('[ 登录返回 ] >', res)
+
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: t_local.stonks_welcome_back,
+                        type: 'success',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+                    storeData(res.data?.token)
+                    initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
+                } else {
+                    toast.show({
+                        message: res.msg || t_local.stonks_login_failed_retry,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+                }
+            }
+        } catch (error) {
+            console.log('Login Failed:', error)
+        } finally {
+            setLoginLoading(false)
+        }
+    }
+
+    function maskEmail(email) {
+        if (typeof email !== 'string') return ''
+
+        const [name, domain] = email.split('@')
+        if (!name || !domain) return email
+
+        if (name.length <= 4) {
+            return `${'*'.repeat(name.length)}@${domain}`
+        }
+
+        const visible = name.slice(0, name.length - 4)
+        return `${visible}****@${domain}`
+    }
+
+    const handleClearEmail = () => {
+        handleFieldChange('email', '')
+        setSuggestions([])
+        setShowSuggestions(false)
+    }
+
+    const handleEmailChange = (text) => {
+        handleFieldChange('email', text)
+
+        if (!text.trim()) {
+            setSuggestions([])
+            setShowSuggestions(false)
+            return
+        }
+
+        const atIndex = text.indexOf('@')
+
+        if (atIndex === -1) {
+            setSuggestions(DOMAINS.map((domain) => text + domain))
+            setShowSuggestions(text.length > 0)
+        } else {
+            const username = text.substring(0, atIndex)
+            const partialDomain = text.substring(atIndex)
+
+            const matchedDomains = DOMAINS.filter((domain) =>
+                domain.startsWith(partialDomain.toLowerCase()),
+            )
+
+            if (matchedDomains.length > 0 && partialDomain.length > 0) {
+                setSuggestions(matchedDomains.map((domain) => username + domain))
+                setShowSuggestions(true)
+            } else {
+                setShowSuggestions(false)
+            }
+        }
+    }
+    const handleSuggestionPress = async (item) => {
+        setValue('email', item, { shouldValidate: true, shouldDirty: true })
+        setShowSuggestions(false)
+        await trigger('email')
+    }
+
+    const titleText = useMemo(() => {
+        if (step === 1) return t_local.welcome_back
+        if (step === 2) return t_local.stonks_input_password_v2
+        return t_local.stonks_email_verification
+    }, [step, t_local])
+
+    useEffect(() => {
+        return () => {
+            if (timerRef.current) {
+                clearInterval(timerRef.current)
+            }
+        }
+    }, [])
+
+    const goToLogin = () => {
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomTabs' }],
+        })
+    }
+    const handleMainButtonPress = async () => {
+        if (step === 1) {
+            const ok = await trigger('email')
+            if (ok) {
+                handleSubmit(onSubmit)()
+            }
+            return
+        }
+
+        if (step === 2) {
+            const ok = await trigger('password')
+            if (ok) {
+                handleSubmit(onSubmit)()
+            }
+            return
+        }
+
+        if (step === 3) {
+            const ok = await trigger('code')
+            if (ok) {
+                handleSubmit(onSubmit)()
+            }
+        }
+    }
+
+    return (
+        <View className="flex-1">
+            <HStack className="items-center justify-between w-full">
+                <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
+                    <LoginBack />
+                </TouchableOpacity>
+                {step === 1 && (
+                    <TouchableOpacity onPress={() => dispatch(setLoginOrRegister('register'))}>
+                        <Text className="text-[16px] font-medium text-[--color-text-green-deep]">
+                            {t_local.register}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+            </HStack>
+            <View className="flex-1 pt-6">
+                <Text className="pt-6 text-[24px] font-semibold text-[--color-text]">
+                    {titleText}
+                </Text>
+
+                <View className="w-full mt-2">
+                    {step === 1 && (
+                        <>
+                            <Controller
+                                control={control}
+                                name="email"
+                                rules={{
+                                    validate: (value) => {
+                                        const num =
+                                            /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+                                                value || '',
+                                            ) && (value || '').split('@')[0].length
+
+                                        return num || t_local.stonks_valid_email
+                                    },
+                                }}
+                                render={({ field: { value } }) => (
+                                    <FormInput
+                                        label={t('commonall_enterfield_title_email')}
+                                        value={value}
+                                        onFocus={() => setIsFocused(true)}
+                                        onBlur={() => setIsFocused(false)}
+                                        onChangeText={handleEmailChange}
+                                        placeholder={t_local.stonks_input_email}
+                                        autoCapitalize="none"
+                                        keyboardType="email-address"
+                                        error={getFieldError('email', value)}
+                                        rightIcon={email ? <CloseIcon size={16} /> : null}
+                                        onPressRightIcon={email ? handleClearEmail : undefined}
+                                        containerClassName="mt-8"
+                                        rightSlotClassName="min-w-[20px]"
+                                    />
+                                )}
+                            />
+
+                            {isFocused && showSuggestions && suggestions.length > 0 && (
+                                <View className="my-4 w-full rounded-xl bg-[--color-background-primary50]">
+                                    {suggestions.map((item) => (
+                                        <Pressable
+                                            key={item}
+                                            className="w-full p-3"
+                                            onPress={() => handleSuggestionPress(item)}
+                                        >
+                                            <Text className="text-[14px] text-[--color-text]">
+                                                {item}
+                                            </Text>
+                                        </Pressable>
+                                    ))}
+                                </View>
+                            )}
+                        </>
+                    )}
+
+                    {step === 2 && (
+                        <>
+                            <Text className="pb-8 text-[14px] text-[--color-text-weak]">
+                                {maskEmail(formData.email || getValues('email'))}
+                            </Text>
+
+                            <Controller
+                                control={control}
+                                name="password"
+                                rules={{
+                                    validate: (value) => {
+                                        const num =
+                                            /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_\-+=<>?{}[\]~]{8,16}$/.test(
+                                                value || '',
+                                            )
+                                        return num || t_local.login_password_rule
+                                    },
+                                }}
+                                render={({ field: { onChange, onBlur, value } }) => (
+                                    <FormInput
+                                        label={t_local.stonks_password}
+                                        value={value}
+                                        onChangeText={(text) =>
+                                            handleFieldChange('password', text, onChange)
+                                        }
+                                        onBlur={onBlur}
+                                        placeholder={t_local.stonks_input_password}
+                                        secureTextEntry={!passwordVisible}
+                                        autoCapitalize="none"
+                                        error={getFieldError('password', value)}
+                                        rightIcon={
+                                            passwordVisible ? (
+                                                <Icon
+                                                    size={16}
+                                                    className="ml-2 text-[--color-icon-subtle]"
+                                                    icon="&#xe6b6;"
+                                                />
+                                            ) : (
+                                                <Icon
+                                                    size={16}
+                                                    className="ml-2 text-[--color-icon-subtle]"
+                                                    icon="&#xe6b7;"
+                                                />
+                                            )
+                                        }
+                                        onPressRightIcon={() =>
+                                            setPasswordVisible(!passwordVisible)
+                                        }
+                                        rightSlotClassName="min-w-[24px]"
+                                    />
+                                )}
+                            />
+                        </>
+                    )}
+
+                    {step === 3 && (
+                        <>
+                            <Text className="pb-8 text-[14px] text-[--color-text-weak]">
+                                {t_local.stonks_input_email_2 +
+                                    ' ' +
+                                    maskEmail(formData.email || getValues('email')) +
+                                    ' ' +
+                                    t_local.stonks_received_verification_code}
+                            </Text>
+
+                            <Controller
+                                control={control}
+                                name="code"
+                                rules={{
+                                    validate: (value) => {
+                                        const num = /^\d{6}$/.test(value || '')
+                                        return num || t_local.login_code_check
+                                    },
+                                }}
+                                render={({ field: { onChange, onBlur, value } }) => (
+                                    <FormInput
+                                        label={t_local.security_email_code}
+                                        value={value}
+                                        onChangeText={(text) =>
+                                            handleFieldChange('code', text, onChange)
+                                        }
+                                        onBlur={onBlur}
+                                        placeholder={t_local.stonks_input_captcha}
+                                        keyboardType="number-pad"
+                                        error={getFieldError('code', value)}
+                                        rightIcon={
+                                            codeLoading ? (
+                                                <ActivityIndicator size="small" />
+                                            ) : (
+                                                <Pressable
+                                                    className={`rounded-lg px-2 py-1 ${
+                                                        countdown > 0
+                                                            ? 'bg-[--color-text-placeholder]'
+                                                            : 'bg-[--color-text-green]'
+                                                    }`}
+                                                    onPress={() => {
+                                                        if (countdown > 0) return
+                                                        handleSendCode()
+                                                    }}
+                                                >
+                                                    <AlignAndroidText
+                                                        className={`text-[12px] ${
+                                                            countdown > 0
+                                                                ? 'text-[--color-text-subtle]'
+                                                                : 'text-[#000]'
+                                                        }`}
+                                                    >
+                                                        {countdown > 0
+                                                            ? `${t_local.login_code_time + countdown}S`
+                                                            : !firstMAC
+                                                              ? t_local.login_send_code
+                                                              : t_local.login_resend_code}
+                                                    </AlignAndroidText>
+                                                </Pressable>
+                                            )
+                                        }
+                                        // rightSlotClassName="min-w-[88px]"
+                                    />
+                                )}
+                            />
+                        </>
+                    )}
+
+                    <AppButton
+                        className="mt-8"
+                        onPress={handleMainButtonPress}
+                        loading={loginLoading}
+                        type="primary"
+                    >
+                        {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
+                    </AppButton>
+
+                    {step == 2 && (
+                        <View className="flex-row justify-start w-full mt-4">
+                            <Pressable
+                            // onPress={() =>
+                            //     navigation.navigate('VerificationCode', {
+                            //         type: 'forget',
+                            //     })
+                            // }
+                            >
+                                <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
+                                    {t_local.login_forgot_password}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    {step == 3 && (
+                        <Pressable
+                            className="flex-row items-center justify-start gap-1 mt-4"
+                            onPress={() => setMACCodeModal(true)}
+                        >
+                            <Icon
+                                size={13}
+                                className="ml-2 text-[--color-text-green-deep]"
+                                icon="&#xe6b9;"
+                            />
+                            <AlignAndroidText className="text-[13px] font-medium text-[--color-text-green-deep]">
+                                {t_local.stonks_code_not_received}
+                            </AlignAndroidText>
+                        </Pressable>
+                    )}
+                </View>
+            </View>
+        </View>
+    )
+}
+
+export default LoginComponents

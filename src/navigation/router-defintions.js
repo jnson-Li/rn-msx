@@ -22,6 +22,7 @@ import Advertisement from '@/views/advertisement'
 import SplashScreenPage from '@/views/splash-screen'
 import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
 import NewsDetails from '@/views/news/details'
+import LoginSuccess from '@/views/login/components/LoginSuccess'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -104,6 +105,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'bind_the_identity_verification_app',
+    },
+    {
+        routeName: 'LoginSuccess',
+        component: LoginSuccess,
+        headerShown: false,
+        presentation: 'card',
+        title: 'LoginSuccess',
     },
     // {
     //     routeName: 'ShareModal',
