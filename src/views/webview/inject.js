@@ -1,8 +1,21 @@
-export function getInjectScript() {
+export function getInjectScript({ token = '', theme = 'light' } = {}) {
+    const safeToken = JSON.stringify(String(token ?? ''))
+    const safeTheme = JSON.stringify(String(theme ?? 'light'))
     return `
     (function () {
 
         window.APP_ENV = 'expo';
+        
+        localStorage.setItem('token', ${safeToken});
+        localStorage.setItem('theme', ${safeTheme});
+
+        window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {
+            detail: { theme: '${safeToken}' }
+        }));
+
+        window.dispatchEvent(new CustomEvent('APP_THEME_CHANGE', {
+            detail: { theme: '${safeTheme}' }
+        }));
 
         function send(type, payload) {
             window.ReactNativeWebView.postMessage(JSON.stringify({

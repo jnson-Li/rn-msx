@@ -1,9 +1,11 @@
-import React, { useRef, useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { View, StyleSheet } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
+import { useSelector } from 'react-redux'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export const webviewControl = {
     show: () => {},
@@ -14,9 +16,35 @@ export const webviewControl = {
 
 export default function WebViewProvider({ children }) {
     const ref = useRef(null)
+    const [token, setToken] = useState(null)
+    const theme = useSelector((state) => state.user.theme)
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
+
+    // 关键：避免每次 re-render 重新传入新的 injectedJavaScriptBeforeContentLoaded 导致 WebView 重载
+    const injectedJavaScriptBeforeContentLoaded = useMemo(
+        () => getInjectScript({ token, theme }),
+        [token, theme],
+    )
+
+    useEffect(() => {
+        const init = async () => {
+            const storedToken = await AsyncStorage.getItem('token')
+            setToken(storedToken || '')
+        }
+        init()
+    }, [])
+
+    // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
+    const webSource = useMemo(
+        () => ({
+            uri: 'https://xcard-test-frontend.pages.dev/xcard',
+        }),
+        [],
+    )
+    const webViewStyle = useMemo(() => ({ flex: 1 }), [])
+
     // ✅ 动态获取 TabBar 高度（关键）
 
     useEffect(() => {
@@ -46,21 +74,17 @@ export default function WebViewProvider({ children }) {
             >
                 <WebView
                     ref={ref}
-                    source={{
-                        uri: 'https://xcard-test-frontend.pages.dev/xcard',
-                    }}
-                    style={{ flex: 1 }}
+                    source={webSource}
+                    style={webViewStyle}
                     javaScriptEnabled
                     domStorageEnabled
-                    injectedJavaScriptBeforeContentLoaded={getInjectScript()}
+                    injectedJavaScriptBeforeContentLoaded={injectedJavaScriptBeforeContentLoaded}
                     onMessage={(event) => {
                         const data = JSON.parse(event.nativeEvent.data || '{}')
 
                         if (data.type === 'INJECTION_COMPLETE') {
-                            WebViewManager.markReady()
+                            console.log('H5 -> RN:', data)
                         }
-
-                        console.log('H5 -> RN:', data)
                     }}
                     bounces={false}
                     overScrollMode="never"
