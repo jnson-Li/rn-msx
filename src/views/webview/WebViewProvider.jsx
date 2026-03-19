@@ -6,6 +6,7 @@ import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { syncTheme, syncToken } from './sync'
 import { emitter } from '@/utils/bus'
 
 export const webviewControl = {
@@ -19,6 +20,7 @@ export default function WebViewProvider({ children }) {
     const ref = useRef(null)
     const [token, setToken] = useState(null)
     const theme = useSelector((state) => state.user.theme)
+
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
@@ -46,6 +48,13 @@ export default function WebViewProvider({ children }) {
         }
         init()
     }, [])
+
+    useEffect(() => {
+        if (WebViewManager.ready && theme) {
+            console.log('Theme changed, syncing to WebView:', theme)
+            syncTheme(theme)
+        }
+    }, [theme])
 
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
@@ -87,7 +96,12 @@ export default function WebViewProvider({ children }) {
             >
                 {shouldLoadWebView && (
                     <WebView
-                        ref={ref}
+                        ref={(node) => {
+                            ref.current = node
+                            if (node) {
+                                WebViewManager.setRef(node)
+                            }
+                        }}
                         source={webSource}
                         style={webViewStyle}
                         javaScriptEnabled
@@ -96,13 +110,18 @@ export default function WebViewProvider({ children }) {
                             injectedJavaScriptBeforeContentLoaded
                         }
                         onMessage={(event) => {
-                            const data = JSON.parse(event.nativeEvent.data || '{}')
+                            const raw = event?.nativeEvent?.data
+                            let data = {}
+                            try {
+                                data = JSON.parse(raw || '{}')
+                            } catch (e) {
+                                console.warn('H5 message parse failed:', e, raw)
+                                return
+                            }
 
                             if (data.type === 'INJECTION_COMPLETE') {
                                 WebViewManager.markReady()
                             }
-
-                            console.log('H5 -> RN:', data)
                         }}
                         onNavigationStateChange={(navState) => {
                             console.log('当前URL:', navState.url)
