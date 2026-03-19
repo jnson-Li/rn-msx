@@ -314,5 +314,15 @@
     "account_asset_records": "Registros",
     "swaptrade_order_status_succeed": "Concluído",
     "stonks_network_fee": "Taxa de rede",
-    "stonks_withdraw_not_arrived_desc": "Normalmente, os saques serão processados em 30 minutos, e o sistema calculará e definirá automaticamente a taxa de gas em tempo real. Se a atividade on-chain aumentar rapidamente em um curto período, pode causar falha no envio, exigindo que a plataforma reinicie a solicitação de envio, o que resultará em um tempo de processamento mais longo para este saque. Se seu saque ainda não chegou, entre em contato com o atendimento ao cliente e forneça seu e-mail de login/UID, e a plataforma verificará e processará imediatamente. Obrigado pela compreensão!"
+    "stonks_withdraw_not_arrived_desc": "Normalmente, os saques serão processados em 30 minutos, e o sistema calculará e definirá automaticamente a taxa de gas em tempo real. Se a atividade on-chain aumentar rapidamente em um curto período, pode causar falha no envio, exigindo que a plataforma reinicie a solicitação de envio, o que resultará em um tempo de processamento mais longo para este saque. Se seu saque ainda não chegou, entre em contato com o atendimento ao cliente e forneça seu e-mail de login/UID, e a plataforma verificará e processará imediatamente. Obrigado pela compreensão!",
+
+    "personal_center_common_functions": "Funções comuns",
+    "personal_center_trading": "Negociação",
+    "personal_center_rwa": "RWA",
+    "personal_center_rwa_contract": "Contratos RWA",
+    "personal_center_spot_contract": "Contratos cripto",
+    "personal_center_more": "Mais",
+    "personal_center_welfare_center": "Centro de benefícios",
+    "personal_center_maipoint": "MaiPoint",
+    "personal_center_help": "Ajuda"
 }

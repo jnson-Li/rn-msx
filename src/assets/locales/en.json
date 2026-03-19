@@ -792,5 +792,15 @@
     "account_asset_records": "Records",
     "swaptrade_order_status_succeed": "Complete",
     "stonks_network_fee": "Network Fee",
-    "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!"
+    "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!",
+
+    "personal_center_common_functions": "Common Functions",
+    "personal_center_trading": "Trading",
+    "personal_center_rwa": "RWA",
+    "personal_center_rwa_contract": "RWA Contracts",
+    "personal_center_spot_contract": "Crypto Contracts",
+    "personal_center_more": "More",
+    "personal_center_welfare_center": "Welfare Center",
+    "personal_center_maipoint": "MaiPoint",
+    "personal_center_help": "Help"
 }

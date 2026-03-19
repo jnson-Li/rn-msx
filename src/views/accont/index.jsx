@@ -282,7 +282,7 @@ export default function AccountPage({ route, navigation }) {
                         </TouchableOpacity>
                         <TouchableOpacity
                             // onPress={() => {
-                            //     navigation.navigate('TransferState')
+                            //     navigation.navigate('PersonalCenter')
                             // }}
                             className="flex-col items-center gap-[4px]"
                         >

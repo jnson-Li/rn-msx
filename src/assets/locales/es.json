@@ -357,5 +357,15 @@
     "commonall_modal_text_insufficient_balance": "Saldo insuficiente",
     "stonks_account": "Cuenta",
     "tradechart_header_nav_btn_trade": "Operar",
-    "stonks_withdraw_not_arrived_desc": "Normalmente, los retiros se procesarán en 30 minutos, y el sistema calculará y establecerá automáticamente la tarifa de gas en tiempo real. Si la actividad on-chain aumenta rápidamente en un período corto, puede causar que su envío falle, requiriendo que la plataforma reinicie la solicitud de envío, lo que resultará en que este retiro tome más tiempo. Si su retiro aún no ha llegado, contacte al servicio al cliente y proporcione su correo electrónico de inicio de sesión/UID, y la plataforma verificará y procesará inmediatamente. ¡Gracias por su comprensión!"
+    "stonks_withdraw_not_arrived_desc": "Normalmente, los retiros se procesarán en 30 minutos, y el sistema calculará y establecerá automáticamente la tarifa de gas en tiempo real. Si la actividad on-chain aumenta rápidamente en un período corto, puede causar que su envío falle, requiriendo que la plataforma reinicie la solicitud de envío, lo que resultará en que este retiro tome más tiempo. Si su retiro aún no ha llegado, contacte al servicio al cliente y proporcione su correo electrónico de inicio de sesión/UID, y la plataforma verificará y procesará inmediatamente. ¡Gracias por su comprensión!",
+
+    "personal_center_common_functions": "Funciones frecuentes",
+    "personal_center_trading": "Trading",
+    "personal_center_rwa": "RWA",
+    "personal_center_rwa_contract": "Contratos RWA",
+    "personal_center_spot_contract": "Contratos cripto",
+    "personal_center_more": "Más",
+    "personal_center_welfare_center": "Centro de beneficios",
+    "personal_center_maipoint": "MaiPoint",
+    "personal_center_help": "Ayuda"
 }

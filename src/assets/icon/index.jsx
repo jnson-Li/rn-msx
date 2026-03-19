@@ -23,6 +23,19 @@ import RechargeRecordIcon from './accont/RechargeRecordIcon'
 import WithdrawalRecordIcon from './accont/WithdrawalRecordIcon'
 import TransferRecordIcon from './accont/TransferRecordIcon'
 import GlobalRemitIcon from './accont/GlobalRemitIcon'
+import PersonalTransferIcon from './personal-center/PersonalTransferIcon'
+import CardManageIcon from './personal-center/CardManageIcon'
+import RwaIcon from './personal-center/RwaIcon'
+import RwaContractIcon from './personal-center/RwaContractIcon'
+import SpotContractIcon from './personal-center/SpotContractIcon'
+import AnnouncementCenterIcon from './personal-center/AnnouncementCenterIcon'
+import WelfareCenterIcon from './personal-center/WelfareCenterIcon'
+import MaiPointIcon from './personal-center/MaiPointIcon'
+import SecurityCenterIcon from './personal-center/SecurityCenterIcon'
+import OnlineServiceIcon from './personal-center/OnlineServiceIcon'
+import PreferenceSettingIcon from './personal-center/PreferenceSettingIcon'
+import CheckVersionIcon from './personal-center/CheckVersionIcon'
+import WalletIcon from './personal-center/WalletIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -51,4 +64,17 @@ export {
     WithdrawalRecordIcon,
     TransferRecordIcon,
     GlobalRemitIcon,
+    PersonalTransferIcon,
+    CardManageIcon,
+    RwaIcon,
+    RwaContractIcon,
+    SpotContractIcon,
+    AnnouncementCenterIcon,
+    WelfareCenterIcon,
+    MaiPointIcon,
+    SecurityCenterIcon,
+    OnlineServiceIcon,
+    PreferenceSettingIcon,
+    CheckVersionIcon,
+    WalletIcon,
 }
