@@ -6,6 +6,7 @@ import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { emitter } from '@/utils/bus'
 
 export const webviewControl = {
     show: () => {},
@@ -22,11 +23,21 @@ export default function WebViewProvider({ children }) {
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
 
-    // 关键：避免每次 re-render 重新传入新的 injectedJavaScriptBeforeContentLoaded 导致 WebView 重载
-    const injectedJavaScriptBeforeContentLoaded = useMemo(
-        () => getInjectScript({ token, theme }),
-        [token, theme],
-    )
+    // 只有拿到 token 后才开始预加载 WebView
+    const shouldLoadWebView = Boolean(token)
+
+    // 首次加载时注入 token/theme；后续变化走 WebViewSync（避免 WebView reload）
+    const initialEnvRef = useRef({ token: '', theme: 'light', ready: false })
+    if (!initialEnvRef.current.ready && token) {
+        initialEnvRef.current = { token, theme, ready: true }
+    }
+
+    const injectedJavaScriptBeforeContentLoaded = useMemo(() => {
+        return getInjectScript({
+            token: initialEnvRef.current.token,
+            theme: initialEnvRef.current.theme,
+        })
+    }, [initialEnvRef.current.ready])
 
     useEffect(() => {
         const init = async () => {
@@ -39,11 +50,13 @@ export default function WebViewProvider({ children }) {
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
         () => ({
-            uri: 'https://xcard-test-frontend.pages.dev/xcard',
+            uri: 'https://xcard-test-frontend.pages.dev/xcard#/xcard',
         }),
         [],
     )
     const webViewStyle = useMemo(() => ({ flex: 1 }), [])
+    const lastUrlRef = useRef('')
+    const baseUrl = 'https://xcard-test-frontend.pages.dev/xcard#/xcard'
 
     // ✅ 动态获取 TabBar 高度（关键）
 
@@ -72,27 +85,46 @@ export default function WebViewProvider({ children }) {
                     visible ? styles.show : styles.hide,
                 ]}
             >
-                <WebView
-                    ref={ref}
-                    source={webSource}
-                    style={webViewStyle}
-                    javaScriptEnabled
-                    domStorageEnabled
-                    injectedJavaScriptBeforeContentLoaded={injectedJavaScriptBeforeContentLoaded}
-                    onMessage={(event) => {
-                        const data = JSON.parse(event.nativeEvent.data || '{}')
-
-                        if (data.type === 'INJECTION_COMPLETE') {
-                            console.log('H5 -> RN:', data)
+                {shouldLoadWebView && (
+                    <WebView
+                        ref={ref}
+                        source={webSource}
+                        style={webViewStyle}
+                        javaScriptEnabled
+                        domStorageEnabled
+                        injectedJavaScriptBeforeContentLoaded={
+                            injectedJavaScriptBeforeContentLoaded
                         }
-                    }}
-                    bounces={false}
-                    overScrollMode="never"
-                    contentMode="mobile"
-                    showsHorizontalScrollIndicator={false}
-                    showsVerticalScrollIndicator={false}
-                    startInLoadingState={false}
-                />
+                        onMessage={(event) => {
+                            const data = JSON.parse(event.nativeEvent.data || '{}')
+
+                            if (data.type === 'INJECTION_COMPLETE') {
+                                WebViewManager.markReady()
+                            }
+
+                            console.log('H5 -> RN:', data)
+                        }}
+                        onNavigationStateChange={(navState) => {
+                            console.log('当前URL:', navState.url)
+                            const url = navState?.url || ''
+                            if (!url || url === lastUrlRef.current) return
+                            lastUrlRef.current = url
+
+                            // url 离开首页（进入 H5 二级页/详情）就隐藏 TabBar
+                            const shouldHideTabbar = url !== baseUrl
+                            emitter.emit('H5_TABBAR_VISIBILITY', {
+                                hidden: shouldHideTabbar,
+                                url,
+                            })
+                        }}
+                        bounces={false}
+                        overScrollMode="never"
+                        contentMode="mobile"
+                        showsHorizontalScrollIndicator={false}
+                        showsVerticalScrollIndicator={false}
+                        startInLoadingState={false}
+                    />
+                )}
             </View>
         </View>
     )

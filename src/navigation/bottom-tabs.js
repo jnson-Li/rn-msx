@@ -14,6 +14,8 @@ import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import News from '@/views/news'
+import { emitter } from '@/utils/bus'
+import { useState } from 'react'
 
 export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
@@ -21,6 +23,7 @@ export default function BottomTabs({ navigation }) {
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
+    const [tabBarHidden, setTabBarHidden] = useState(false)
     console.log('是否有虚拟导航栏:', insets.bottom)
 
     const CustomIcon = ({ name, size, color }) => (
@@ -86,6 +89,15 @@ export default function BottomTabs({ navigation }) {
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
     console.log('[ insets.bottom ] >', insets.bottom)
+
+    useEffect(() => {
+        const handler = ({ hidden }) => {
+            setTabBarHidden(Boolean(hidden))
+        }
+        emitter.on('H5_TABBAR_VISIBILITY', handler)
+        return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
+    }, [])
+
     return (
         <Tab.Navigator
             lazy={true} // 启用懒加载
@@ -111,6 +123,7 @@ export default function BottomTabs({ navigation }) {
                     tabBarStyle: {
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
+                        display: tabBarHidden ? 'none' : 'flex',
                     },
 
                     tabBarButton: (props) => (

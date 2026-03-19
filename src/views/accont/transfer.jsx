@@ -25,6 +25,8 @@ import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
+import { useFocusEffect } from '@react-navigation/core'
+
 import Button from '@/components/Button'
 
 const ACCOUNT_TYPES = {
@@ -97,19 +99,18 @@ export default function Transfer({ route, navigation }) {
         return ALL_ACCOUNT_OPTIONS.filter((item) => item.value !== fromAccount.value)
     }, [fromAccount])
 
-    useEffect(() => {
-        getTransferInfo()
-            .then((res) => {
-                setTransferInfo(res.data)
-            })
-            .catch((err) => {
-                console.log('获取划转信息失败', err)
-            })
-        // xcardUserTransferQuota().then((res) => {
-        //     // console.log('res.data', res.data)
-        //     setFreeQuota(res.data)
-        // })
-    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            getTransferInfo()
+                .then((res) => {
+                    setTransferInfo(res.data)
+                })
+                .catch((err) => {
+                    console.log('获取划转信息失败', err)
+                })
+            setTransferAmount('')
+        }, []),
+    )
 
     useEffect(() => {
         if (!transferAmount) {
