@@ -1,24 +1,43 @@
-export function getInjectScript() {
+export function getInjectScript({ token = '', theme = 'light' } = {}) {
+    const safeToken = JSON.stringify(String(token ?? ''))
+    const safeTheme = JSON.stringify(String(theme ?? 'light'))
     return `
     (function () {
-
-        window.APP_ENV = 'expo';
-
         function send(type, payload) {
+            if (!window.ReactNativeWebView || !window.ReactNativeWebView.postMessage) return;
             window.ReactNativeWebView.postMessage(JSON.stringify({
                 type: type,
                 payload: payload
             }));
         }
 
-        // RN -> H5 通信入口
-        window.addEventListener("message", function(event){
-            console.log("RN message:", event.data)
-        });
+        try {
+            window.APP_ENV = 'expo';
 
-        send("INJECTION_COMPLETE", {
-            ready: true
-        });
+            localStorage.setItem('token', ${safeToken});
+            localStorage.setItem('theme', ${safeTheme});
+
+            window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {
+                detail: { token: ${safeToken} }
+            }));
+
+            window.dispatchEvent(new CustomEvent('APP_THEME_CHANGE', {
+                detail: { theme: ${safeTheme} }
+            }));
+
+            // RN -> H5 通信入口
+            window.addEventListener("message", function(event){
+                console.log("RN message:", event.data);
+            });
+
+            send("INJECTION_COMPLETE", {
+                ready: true
+            });
+        } catch (e) {
+            send("INJECTION_ERROR", {
+                message: String(e && e.message ? e.message : e)
+            });
+        }
 
     })();
     true;

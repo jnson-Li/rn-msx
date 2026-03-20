@@ -1,25 +1,29 @@
-import { useEffect, useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { View } from 'react-native'
-import { webviewControl } from '@/views/webview/WebViewProvider'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useFocusEffect } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { webviewControl } from '@/views/webview/WebViewProvider'
+
 export default function WalletH5Page() {
     const tabBarHeight = useBottomTabBarHeight()
     const insets = useSafeAreaInsets()
+
+    // 进入页面显示 WebView，离开页面隐藏（WebView 常驻实现“预加载/秒开”）
     useFocusEffect(
         useCallback(() => {
             webviewControl.show()
-
             return () => {
                 webviewControl.hide()
             }
         }, []),
     )
 
+    // 让 WebView 层适配 TabBar + 安全区
     useEffect(() => {
         webviewControl.setTabBarHeight(tabBarHeight)
         webviewControl.setInsetsTop(insets.top)
-    }, [tabBarHeight])
+    }, [tabBarHeight, insets.top])
+
     return <View style={{ flex: 1 }} />
 }

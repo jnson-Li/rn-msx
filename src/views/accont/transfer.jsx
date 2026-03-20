@@ -7,7 +7,6 @@ import {
     Keyboard,
     Image,
     StyleSheet,
-    TextInput,
     Pressable,
 } from 'react-native'
 import Icon from '@/components/Icon'
@@ -17,6 +16,7 @@ import {
     getTransferInfo,
     xcardTransferFee,
 } from '@/api/xcard'
+import { HistoryIcon } from '@/assets/icon'
 import dayjs from 'dayjs'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +24,11 @@ import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
+import { useFocusEffect } from '@react-navigation/core'
+
 import Button from '@/components/Button'
+import { useForm } from 'react-hook-form'
+import FormField from '@/components/FormField.jsx'
 
 const ACCOUNT_TYPES = {
     FUNDING: 3, // 资金账户
@@ -34,8 +38,18 @@ const ACCOUNT_TYPES = {
 
 export default function Transfer({ route, navigation }) {
     const [transferInfo, setTransferInfo] = useState({}) // 划转信息
-    const [transferAmount, setTransferAmount] = useState('')
+    const [amountInputFocused, setAmountInputFocused] = useState(null)
     const theme = useSelector((state) => state.user.theme)
+    const {
+        control,
+        watch,
+        setValue,
+        formState: { errors },
+    } = useForm({
+        defaultValues: { transferAmount: '' },
+        mode: 'onChange',
+    })
+    const transferAmount = watch('transferAmount')
     const { t } = useTranslation()
     const toast = useToast()
     const ALL_ACCOUNT_OPTIONS = [
@@ -59,6 +73,26 @@ export default function Transfer({ route, navigation }) {
 
     const [loading, setLoading] = useState(false)
 
+    useLayoutEffect(() => {
+        navigation.setOptions({
+            headerRight: () => (
+                <TouchableOpacity
+                    onPress={() => {
+                        navigation.navigate('TransferRecord')
+                    }}
+                    style={{
+                        paddingTop: 5,
+                        paddingLeft: 8,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
+                >
+                    <HistoryIcon />
+                </TouchableOpacity>
+            ),
+        })
+    }, [navigation, t])
+
     const selectFromAccountType = useMemo(() => {
         if (toAccount.value === ACCOUNT_TYPES.XCARD || toAccount.value === ACCOUNT_TYPES.TRADING) {
             setFromAccount(ALL_ACCOUNT_OPTIONS.find((item) => item.value === ACCOUNT_TYPES.FUNDING))
@@ -76,19 +110,18 @@ export default function Transfer({ route, navigation }) {
         return ALL_ACCOUNT_OPTIONS.filter((item) => item.value !== fromAccount.value)
     }, [fromAccount])
 
-    useEffect(() => {
-        getTransferInfo()
-            .then((res) => {
-                setTransferInfo(res.data)
-            })
-            .catch((err) => {
-                console.log('获取划转信息失败', err)
-            })
-        // xcardUserTransferQuota().then((res) => {
-        //     // console.log('res.data', res.data)
-        //     setFreeQuota(res.data)
-        // })
-    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            getTransferInfo()
+                .then((res) => {
+                    setTransferInfo(res.data)
+                })
+                .catch((err) => {
+                    console.log('获取划转信息失败', err)
+                })
+            setValue('transferAmount', '')
+        }, []),
+    )
 
     useEffect(() => {
         if (!transferAmount) {
@@ -168,23 +201,23 @@ export default function Transfer({ route, navigation }) {
 
     // 重置 待处理
     useEffect(() => {
-        setTransferAmount('')
-    }, [fromAccount, toAccount])
+        setValue('transferAmount', '')
+    }, [fromAccount, toAccount, setValue])
 
     const onClickAll = useCallback(() => {
-        // setTransferAmount('')
-        // console.log('aasda', transferInfo)
-        // 待处理
-        // if (fromAccount.value === ACCOUNT_TYPES.XCARD) {
-        //     setTransferAmount(truncateDecimalTrimZero(Number(transferInfo?.xcardAcctBal), 2))
-        // }
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
-            setTransferAmount(truncateDecimalTrimZero(Number(transferInfo?.tradeAcctBal), 2))
+            setValue(
+                'transferAmount',
+                truncateDecimalTrimZero(Number(transferInfo?.tradeAcctBal), 2),
+            )
         }
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
-            setTransferAmount(truncateDecimalTrimZero(Number(transferInfo?.fundAcctBal), 2))
+            setValue(
+                'transferAmount',
+                truncateDecimalTrimZero(Number(transferInfo?.fundAcctBal), 2),
+            )
         }
-    }, [fromAccount, transferInfo])
+    }, [fromAccount, transferInfo, setValue])
 
     // 显示余额
     const showBanlance = useMemo(() => {
@@ -228,13 +261,12 @@ export default function Transfer({ route, navigation }) {
                         }
                         navigation.navigate('TransferState', param)
                     } else {
-                        console.log('asssssssssssssssss')
                         toast.show({
-                            message: 111111,
+                            message: res.extra.msg,
+                            type: 'error',
                             duration: 2000,
                             position: 'top',
-                            bgColor: 'error',
-                            textColor: 'white',
+                            offset: -80,
                             // offset: 80,
                         })
                     }
@@ -309,45 +341,45 @@ export default function Transfer({ route, navigation }) {
 
                     <View className="flex flex-col gap-[12px]">
                         <View>
-                            {/* 输入框 */}
-                            <View
-                                style={{ paddingVertical: 5 }}
-                                className="flex flex-row  items-center rounded-[8px] border border-[--color-border-line] px-[16px]"
-                            >
-                                <TextInput
-                                    placeholder={t('account_asset_enter_transfer_amount').replace(
-                                        '{num}',
-                                        5,
-                                    )}
-                                    className="flex-1 text-[14px] text-[--color-text]"
-                                    value={transferAmount}
-                                    onChangeText={(value) => {
-                                        // 限制小数点后2位 最大12位
-                                        if (/^\d{0,12}(\.\d{0,2})?$/.test(value)) {
-                                            setTransferAmount(value)
-                                        }
-                                    }}
-                                    keyboardType="numeric"
-                                />
-
-                                {/* suffix */}
-                                <Pressable
-                                    className="flex flex-row items-center gap-[8px]"
-                                    onPress={onClickAll}
-                                >
-                                    <Text className="text-[14px] font-[500] text-[--color-text]">
-                                        USD
-                                    </Text>
-                                    <Text
-                                        style={{ color: jsTheme[theme].colorTextGreen }}
-                                        className="text-[14px] font-[400] text-[--color-text-green]"
+                            <FormField
+                                name="transferAmount"
+                                control={control}
+                                rules={{
+                                    validate: (value) =>
+                                        !value ||
+                                        /^\d{0,12}(\.\d{0,2})?$/.test(value) ||
+                                        t('account_asset_enter_transfer_amount').replace(
+                                            '{num}',
+                                            5,
+                                        ),
+                                }}
+                                placeholder={t('account_asset_enter_transfer_amount').replace(
+                                    '{num}',
+                                    5,
+                                )}
+                                keyboardType="numeric"
+                                errors={errors}
+                                focusedField={amountInputFocused}
+                                onFocus={setAmountInputFocused}
+                                onBlur={() => setAmountInputFocused(null)}
+                                rightSlot={
+                                    <Pressable
+                                        className="flex flex-row items-center gap-[8px]"
+                                        onPress={onClickAll}
                                     >
-                                        {t('commonall_column_tab_all')}
-                                    </Text>
-                                </Pressable>
-                            </View>
-
-                            {/* 错误提示 */}
+                                        <Text className="text-[14px] font-[500] text-[--color-text]">
+                                            USD
+                                        </Text>
+                                        <Text
+                                            style={{ color: jsTheme[theme].colorTextGreen }}
+                                            className="text-[14px] font-[400] text-[--color-text-green]"
+                                        >
+                                            {t('commonall_column_tab_all')}
+                                        </Text>
+                                    </Pressable>
+                                }
+                            />
+                            {/* 错误提示（余额、最小金额等） */}
                             {watchState().show && (
                                 <Text className="text-[12px] font-[400] text-[--color-text-error]">
                                     {watchState().message}

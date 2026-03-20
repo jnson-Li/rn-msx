@@ -774,9 +774,22 @@
     "stonks_submit_another": "もう一度送信",
     "stonks_withdraw_not_arrived_title": "なぜ出金が着金しないのですか？",
     "commonall_enterfield_title_wallet": "ウォレット",
-    "commonall_modal_text_insufficient_balance": "Insufficient balance",
-    "stonks_account": "계좌",
+    "commonall_modal_text_insufficient_balance": "残高不足",
+    "stonks_account": "アカウント",
     "tradechart_header_nav_btn_trade": "取引",
     "account_asset_status": "ステータス",
-    "stonks_withdraw_not_arrived_desc": "通常、出金は30分以内に処理され、システムはリアルタイムで計算してgas手数料を自動的に設定します。短期間でオンチェーンの活動が急激に増加すると、送信が失敗する可能性があり、プラットフォームが送信リクエストを再開する必要があるため、この出金に時間がかかる場合があります。出金がまだ着金していない場合は、カスタマーサポートに連絡してログインメールアドレス/UIDを提供してください。プラットフォームが即座に確認して処理いたします。ご理解いただきありがとうございます！"
+    "account_asset_records": "記録",
+    "swaptrade_order_status_succeed": "完了",
+    "stonks_network_fee": "ネットワーク手数料",
+    "stonks_withdraw_not_arrived_desc": "通常、出金は30分以内に処理され、システムはリアルタイムで計算してgas手数料を自動的に設定します。短期間でオンチェーンの活動が急激に増加すると、送信が失敗する可能性があり、プラットフォームが送信リクエストを再開する必要があるため、この出金に時間がかかる場合があります。出金がまだ着金していない場合は、カスタマーサポートに連絡してログインメールアドレス/UIDを提供してください。プラットフォームが即座に確認して処理いたします。ご理解いただきありがとうございます！",
+
+    "personal_center_common_functions": "よく使う機能",
+    "personal_center_trading": "取引",
+    "personal_center_rwa": "RWA",
+    "personal_center_rwa_contract": "RWA契約",
+    "personal_center_spot_contract": "暗号契約",
+    "personal_center_more": "もっと見る",
+    "personal_center_welfare_center": "福利センター",
+    "personal_center_maipoint": "MaiPoint",
+    "personal_center_help": "ヘルプ"
 }

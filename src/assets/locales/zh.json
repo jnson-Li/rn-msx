@@ -790,5 +790,18 @@
     "stonks_account": "账户",
     "tradechart_header_nav_btn_trade": "交易",
     "account_asset_status": "状态",
-    "stonks_withdraw_not_arrived_desc": "通常情况下，提现将会在30分钟内处理完毕，系统会实时测算并自动设置gas费；若短时间段内链上活跃度迅速升高，可能会导致您的发送失败，需要平台再次发起发送请求，所以导致此笔提现将花费较长时间，若您的提现尚未到账，请您主动联系客服并提供登录邮箱/UID，平台将会立即为您核查处理，感谢您的理解！"
+    "account_asset_records": "记录",
+    "swaptrade_order_status_succeed": "已完成",
+    "stonks_network_fee": "网络手续费",
+    "stonks_withdraw_not_arrived_desc": "通常情况下，提现将会在30分钟内处理完毕，系统会实时测算并自动设置gas费；若短时间段内链上活跃度迅速升高，可能会导致您的发送失败，需要平台再次发起发送请求，所以导致此笔提现将花费较长时间，若您的提现尚未到账，请您主动联系客服并提供登录邮箱/UID，平台将会立即为您核查处理，感谢您的理解！",
+
+    "personal_center_common_functions": "常见功能",
+    "personal_center_trading": "交易",
+    "personal_center_rwa": "RWA",
+    "personal_center_rwa_contract": "RWA合约",
+    "personal_center_spot_contract": "币币合约",
+    "personal_center_more": "更多",
+    "personal_center_welfare_center": "福利中心",
+    "personal_center_maipoint": "麦点",
+    "personal_center_help": "帮助"
 }

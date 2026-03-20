@@ -14,16 +14,21 @@ class WebViewManager {
 
     setRef(ref) {
         this.webviewRef = ref
+        this.flushQueue()
     }
 
     markReady() {
         this.ready = true
+        this.flushQueue()
+    }
 
-        this.queue.forEach((js) => {
-            this.inject(js)
-        })
-
+    flushQueue() {
+        if (!this.webviewRef || !this.ready || this.queue.length === 0) return
+        const pending = [...this.queue]
         this.queue = []
+        pending.forEach((js) => {
+            this.webviewRef.injectJavaScript(js)
+        })
     }
 
     inject(js) {

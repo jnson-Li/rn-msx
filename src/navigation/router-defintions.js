@@ -26,6 +26,11 @@ import LoginSuccess from '@/views/login/components/LoginSuccess'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
 import RankingScreen from '@/views/ranking'
+import RechargeRecord from '@/views/accont/rechargerecord'
+import WithdrawalRecord from '@/views/accont/withdrawalrecord'
+import TransactionDetail from '@/views/accont/transaction_detail'
+import TransferRecord from '@/views/accont/transferrecord'
+import PersonalCenter from '@/views/personal-center/index'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -226,5 +231,38 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'Ranking',
+        routeName: 'RechargeRecord',
+        component: RechargeRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'commonall_column_tab_receive',
+    },
+    {
+        routeName: 'WithdrawalRecord',
+        component: WithdrawalRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_withdraw',
+    },
+    {
+        routeName: 'TransactionDetail',
+        component: TransactionDetail,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'TransferRecord',
+        component: TransferRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_transfer',
+    },
+    {
+        routeName: 'PersonalCenter',
+        component: PersonalCenter,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
 ]

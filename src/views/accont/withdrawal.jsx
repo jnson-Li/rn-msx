@@ -60,10 +60,11 @@ export default function withdrawalScreen({ route, navigation }) {
             headerRight: () => (
                 <TouchableOpacity
                     onPress={() => {
-                        navigation.navigate('HistoryPop', {
-                            name: t('stonks_receive_history'),
-                            type: 'send',
-                        })
+                        // navigation.navigate('HistoryPop', {
+                        //     name: t('stonks_receive_history'),
+                        //     type: 'send',
+                        // })
+                        navigation.navigate('WithdrawalRecord')
                     }}
                     style={{
                         paddingTop: 5,

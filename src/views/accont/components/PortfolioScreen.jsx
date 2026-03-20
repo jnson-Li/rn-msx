@@ -22,7 +22,7 @@ import Animated, {
     useAnimatedRef,
     scrollTo,
 } from 'react-native-reanimated'
-
+import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
@@ -34,12 +34,15 @@ const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 const RWAStock = ({ item }) => {
     const { t } = useTranslation()
     return (
-        <View className="flex-col mb-5">
+        <View
+            className="flex-col mb-5 px-[14px] py-[12px]"
+            style={{ paddingHorizontal: 14, borderRadius: 10 }}
+        >
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
                 {/* left */}
                 <View className="flex-row items-center flex-1 gap-3">
-                    <View
+                    {/* <View
                         className="bg-[--color-text]"
                         style={{
                             width: 30,
@@ -51,23 +54,27 @@ const RWAStock = ({ item }) => {
                     >
                         <Text className="text-[14px] font-[500] text-[--bg-color] text-center">
                             {String(item.symbol).slice(0, 1)}
-                        </Text>
-                    </View>
+                        </Text>                 
+                    </View> */}
+
+                    <Blurred3DBadge symbol={item.symbol} src={item.icon} />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">
                             {/* {item.symbol + '.M'} */}
                             {item.symbol}
                         </Text>
                         {/* <View className="flex-row gap-1">
-              <Text className="text-[12px] font-[500] text-[--color-text-subtle]">买入/做多 </Text>
-              <Text className="text-[12px] font-[500] text-[--color-text]">10X</Text>
-            </View> */}
+                            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                买入/做多{' '}
+                            </Text>
+                            <Text className="text-[12px] font-[500] text-[--color-text]">10X</Text>
+                        </View> */}
                     </View>
                 </View>
                 {/* right */}
-                <TouchableOpacity className="flex justify-end mt-1" hitSlop={10}>
+                {/* <TouchableOpacity className="flex justify-end mt-1" hitSlop={10}>
                     <Share size={20} />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
             <View className="flex-col gap-3 mt-2">
                 <View className="flex-row justify-between">
@@ -89,8 +96,14 @@ const RWAStock = ({ item }) => {
                         <Text className="text-[14px] font-[500] text-[--color-text]">
                             {item.pnlAmt}
                         </Text>
-                        <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
-                            {item.pnlRatio + '%'}
+                        <Text
+                            className={`text-[12px] font-[500] ${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
+                        >
+                            {item?.pnlRatio > 0
+                                ? `+${item?.pnlRatio}%`
+                                : item?.pnlRatio < 0
+                                  ? `${item?.pnlRatio}%`
+                                  : '0%'}
                         </Text>
                     </View>
                 </View>
@@ -100,7 +113,18 @@ const RWAStock = ({ item }) => {
                             {t('stonks_latest_price')}
                         </Text>
                         <Text className="text-[14px] font-[500] text-[--color-text]">
-                            ${item.price}
+                            ${item.price}{' '}
+                            <Text
+                                className={`${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
+                            >
+                                {`(${
+                                    item?.pnlRatio > 0
+                                        ? `+${item?.pnlRatio}%`
+                                        : item?.pnlRatio < 0
+                                          ? `${item?.pnlRatio}%`
+                                          : '0%'
+                                })`}
+                            </Text>
                         </Text>
                     </View>
                     <View className="flex-col items-end gap-1">
@@ -217,7 +241,7 @@ const RWAContract = ({ item, handleShare }) => {
     }
 
     return (
-        <View className="flex-col mb-5">
+        <View className="flex-col mb-5 " style={{ paddingHorizontal: 14, borderRadius: 10 }}>
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
                 {/* left */}
@@ -257,9 +281,9 @@ const RWAContract = ({ item, handleShare }) => {
                     </View>
                 </View>
                 {/* right */}
-                <TouchableOpacity className="flex justify-end mt-1" hitSlop={10} onPress={() => {}}>
+                {/* <TouchableOpacity className="flex justify-end mt-1" hitSlop={10} onPress={() => {}}>
                     <Share size={20} />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
             <View className="flex-col gap-3 mt-2">
                 <View className="flex-row justify-between">

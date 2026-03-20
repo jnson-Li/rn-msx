@@ -22,6 +22,12 @@ import {
 } from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
 import Icon from '@/components/Icon'
+import {
+    RechargeRecordIcon,
+    WithdrawalRecordIcon,
+    TransferRecordIcon,
+    GlobalRemitIcon,
+} from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
 import TabView from '@/components/TabView'
 import { truncateDecimalTrimZero } from '@/utils/utils'
@@ -241,7 +247,9 @@ export default function AccountPage({ route, navigation }) {
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                                <RechargeRecordIcon width={24} height={24} />
+                            </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('commonall_column_tab_receive')}
                             </Text>
@@ -252,7 +260,9 @@ export default function AccountPage({ route, navigation }) {
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                                <WithdrawalRecordIcon width={24} height={24} />
+                            </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_withdraw')}
                             </Text>
@@ -263,18 +273,22 @@ export default function AccountPage({ route, navigation }) {
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                                <TransferRecordIcon width={24} height={24} />
+                            </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_transfer')}
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                            onPress={() => {
-                                navigation.navigate('TransferState')
-                            }}
+                            // onPress={() => {
+                            //     navigation.navigate('PersonalCenter')
+                            // }}
                             className="flex-col items-center gap-[4px]"
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]"></View>
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                                <GlobalRemitIcon width={24} height={24} />
+                            </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}
                             </Text>
