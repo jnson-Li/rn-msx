@@ -1,7 +1,8 @@
 import React, { ReactNode, useMemo } from 'react'
-import { TouchableOpacity, ActivityIndicator, ViewStyle, StyleProp } from 'react-native'
+import { TouchableOpacity, ActivityIndicator, ViewStyle, StyleProp, Text } from 'react-native'
 import { useSelector } from 'react-redux'
 import AlignAndroidText from './AlignAndroidText'
+import { green } from 'react-native-reanimated/lib/typescript/Colors'
 
 type ButtonType = 'primary' | 'secondary' | 'success' | 'danger' | 'ghost' | 'text'
 
@@ -26,8 +27,8 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#D9D9D9]',
             disabledText: 'text-[#999999]',
         },
-        secondary: {
-            bg: 'bg-[#F5F5F5]',
+        green: {
+            bg: 'bg-[#BCFF2F]',
             text: 'text-black',
             disabledBg: 'bg-[#F0F0F0]',
             disabledText: 'text-[#999999]',
@@ -64,11 +65,11 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#3A3A3A]',
             disabledText: 'text-[#888888]',
         },
-        secondary: {
-            bg: 'bg-[#1F1F1F]',
-            text: 'text-white',
-            disabledBg: 'bg-[#2A2A2A]',
-            disabledText: 'text-[#777777]',
+        green: {
+            bg: 'bg-[#BCFF2F]',
+            text: 'text-black',
+            disabledBg: 'bg-[#F0F0F0]',
+            disabledText: 'text-[#999999]',
         },
         success: {
             bg: 'bg-[--color-text-green]',
@@ -104,7 +105,7 @@ const AppButton = ({
     disabled = false,
     type = 'primary',
     className = '',
-    textClassName = '',
+    textClassName = 'text-[16px]',
     style,
     textStyle,
     activeOpacity = 0.8,
@@ -134,13 +135,12 @@ const AppButton = ({
             {loading ? (
                 <ActivityIndicator />
             ) : typeof children === 'string' || typeof children === 'number' ? (
-                <AlignAndroidText
-                    fontWeight="medium"
-                    className={`text-[16px] ${textColorClass} ${textClassName}`}
-                    style={[textStyle]}
+                <Text
+                    style={{ fontFamily: 'androidFontMedium', includeFontPadding: false }}
+                    className={` ${textColorClass} ${textClassName}`}
                 >
                     {children}
-                </AlignAndroidText>
+                </Text>
             ) : (
                 children
             )}

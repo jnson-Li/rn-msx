@@ -15,6 +15,7 @@ module.exports = function (api) {
                     alias: {
                         '@': './src', // 你希望用 @ 指向 src 目录
                     },
+                    extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
                 },
             ],
             'react-native-reanimated/plugin',

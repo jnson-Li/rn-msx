@@ -32,9 +32,9 @@ const DottedUnderlineText = ({
 
             {textWidth > 0 && (
                 <Svg
-                    height={language.id == 'en' ? 2 : dotSize}
+                    height={dotSize}
                     width={textWidth}
-                    style={{ position: 'absolute', bottom: -3 }}
+                    style={{ position: 'absolute', bottom: -1 }}
                 >
                     {Array.from({
                         length: Math.ceil(textWidth / (dotSize + dotSpacing)),
@@ -54,12 +54,9 @@ const DottedUnderlineText = ({
 }
 
 const styles = StyleSheet.create({
-    container: {
-        marginTop: -4,
-    },
     text: {
         fontSize: 14,
-        marginTop: 10,
+        // marginTop: 10,
     },
 })
 

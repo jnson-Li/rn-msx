@@ -25,6 +25,7 @@ import NewsDetails from '@/views/news/details'
 import LoginSuccess from '@/views/login/components/LoginSuccess'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
+import RankingScreen from '@/views/ranking'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -218,5 +219,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'RankingScreen',
+        component: RankingScreen,
+        headerShown: true,
+        presentation: 'card',
+        title: 'Ranking',
     },
 ]

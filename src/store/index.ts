@@ -7,6 +7,10 @@ import homeSlice from './slices/homeslices.js'
 import contractSlice from './slices/contractslices.js'
 import authSlice from './slices/auth-slice.js'
 import dealSlice from './slices/dealslices.js'
+import marketSlice from './slices/market-slice'
+import favoriteSlice from './slices/favorite-slice'
+import pendingActionSlice from './slices/pending-action-slice'
+import appFlagsSlice from './slices/app-slice'
 const rootReducer = combineReducers({
     user: userSlice,
     home: homeSlice,
@@ -14,12 +18,16 @@ const rootReducer = combineReducers({
     globle: globleslices,
     auth: authSlice,
     deal: dealSlice,
+    market: marketSlice,
+    favorite: favoriteSlice,
+    pendingAction: pendingActionSlice,
+    appFlags: appFlagsSlice,
 })
 
 const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['user'], // 需要持久化的模块
+    whitelist: ['user', 'market', 'favorite', 'pendingAction', 'appFlags'],
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
@@ -39,3 +47,5 @@ const persistor = persistStore(appStore)
 // })
 
 export { appStore, persistor }
+export type RootState = ReturnType<typeof appStore.getState>
+export type AppDispatch = typeof appStore.dispatch

@@ -1,55 +1,39 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
-import Animated, {
-    useSharedValue,
-    useAnimatedReaction,
-    useAnimatedScrollHandler,
-    useAnimatedRef,
-    scrollTo,
-    runOnJS,
-    useDerivedValue,
-} from 'react-native-reanimated'
+
 import Icon from '@/components/Icon'
 import { getStockhomeAssets, stockMyAcctPos } from '@/api/us-trade'
-import { setShowBalance, setIsLoggedIn } from '@/store/slices/userslices'
+import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-} from 'react-native'
+import { Text, View, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
-import { CartesianChart, Line, useChartPressState } from 'victory-native'
-import { Circle } from '@shopify/react-native-skia'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { Button, ButtonText } from '@/components/ui/button'
 import DottedUnderlineText from './DottedUnderlineText'
-import homeLogin from '@/assets/images/homeImgs/homeLogin.png'
+import homeLogin from '@/assets/images/homeImgs/login.webp'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
+import AppButton from '@/components/AppButton'
+import { formatNumberMany } from '@/utils/utils'
+import translations from '@/views/login/components/code-info'
 
 const HomeHead = ({ navigation }) => {
     const dispatch = useDispatch()
-    const { t } = useTranslation()
     const isFocused = useIsFocused()
     const timerAccectRef = useRef(null) // 定时器引用
+    const { t, i18n } = useTranslation()
 
-    const [loading, setLoading] = useState(false)
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
-    const { state, isActive } = useChartPressState({ x: 0, y: { highTmp: 0 } })
     const [displayValue, setDisplayValue] = useState('0.00')
 
-    const [charData, setCharData] = useState([])
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
         daily_change_amount: 0,
         total_asset: 0,
     })
+    const currentLang = i18n.language || 'en'
+    const t_local = translations[currentLang] || translations.en
     const goToLogin = () => {
         navigation.reset({
             index: 0,
@@ -105,20 +89,10 @@ const HomeHead = ({ navigation }) => {
                     highTmp: Number(item.amount),
                 }
             })
-            setCharData(dayData)
             setDisplayValue(res.data?.total_asset)
         }
     }, [setCurrentAmount])
 
-    useAnimatedReaction(
-        () => state.y.highTmp.value.value,
-        (currentValue) => {
-            if (isActive) {
-                runOnJS(setDisplayValue)(currentValue.toFixed(2))
-            }
-        },
-        [isActive],
-    )
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -126,31 +100,57 @@ const HomeHead = ({ navigation }) => {
                     <Image
                         source={homeLogin}
                         style={{
-                            width: 160,
-                            height: 160,
+                            width: '100%',
+                            height: 212,
                         }}
                         contentFit="contain"
                     />
-                    <Text className="text-[--color-text] text-center font-medium text-[14px]">
-                        {t('sign_in_title')}
+                    <Text className="text-[--color-text] text-center font-medium text-[26px]">
+                        {t_local.stonks_decentralized_rwa_trading}{' '}
+                        {/* 欢迎来到Stonks100，登录后开启财富之旅！ */}
                     </Text>
-                    <Button
-                        className={`w-full h-12 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
-                        onPress={() => {
-                            goToLogin()
-                        }}
-                    >
-                        <ButtonText className="text-[--color-text-high] text-lg">
-                            {t('commonall_modal_btn_log_in') +
-                                '/' +
-                                t('commonall_modal_btn_sign_in')}
-                        </ButtonText>
-                    </Button>
+                    <Text className="text-[--color-text] text-center font-medium text-[20px]">
+                        {t_local.stonks_quality_assets_flow}
+                    </Text>
+
+                    <View className="flex-row items-center justify-between w-full gap-6 mt-8">
+                        <Pressable
+                            className="h-[44px] flex-1 items-center bg-[--btn-bg-color] justify-center rounded-full"
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('register'))
+                                navigation.navigate('Login')
+                            }}
+                        >
+                            <Text className="text-[14px] font-semibold text-black">
+                                {t_local.register}
+                            </Text>
+                        </Pressable>
+
+                        <Pressable
+                            className="h-[44px] flex-1 items-center justify-center rounded-full"
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('login'))
+                                navigation.navigate('Login')
+                            }}
+                            style={{
+                                backgroundColor: theme === 'dark' ? '#383838' : '#F2F2F2',
+                            }}
+                        >
+                            <Text
+                                className="text-[14px] font-semibold"
+                                style={{
+                                    color: theme === 'dark' ? '#fff' : '#000',
+                                }}
+                            >
+                                {t_local.login}
+                            </Text>
+                        </Pressable>
+                    </View>
                 </VStack>
             ) : (
                 <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <HStack className="items-center w-full gap-2 mt-4 mb-2">
-                        <Text
+                    <HStack className="items-center w-full mt-4">
+                        <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={{
                                 fontSize: 14,
@@ -158,24 +158,25 @@ const HomeHead = ({ navigation }) => {
                             // fontWeight="medium"
                         >
                             {t('stonks_stock_account_balance')}
-                        </Text>
+                        </AlignAndroidText>
                         <TouchableOpacity
                             onPress={() => {
                                 dispatch(setShowBalance(!showBalance))
                             }}
                         >
-                            <Icon
-                                size={20}
-                                style={{
-                                    transform: [
-                                        {
-                                            rotateZ: showBalance ? `-90deg` : '90deg',
-                                        }, // X轴旋转
-                                    ],
-                                }}
-                                className=" text-[--color-text-weak]"
-                                icon="&#xe657;"
-                            />
+                            {showBalance ? (
+                                <Icon
+                                    size={16}
+                                    className="ml-2 text-[--color-icon-subtle]"
+                                    icon="&#xe6b6;"
+                                />
+                            ) : (
+                                <Icon
+                                    size={16}
+                                    className="ml-2 text-[--color-icon-subtle]"
+                                    icon="&#xe6b7;"
+                                />
+                            )}
                         </TouchableOpacity>
                     </HStack>
                     {showBalance ? (
@@ -184,103 +185,54 @@ const HomeHead = ({ navigation }) => {
                         </Text>
                     ) : (
                         <View className="flex-row items-center justify-between w-full gap-2">
-                            <View
-                                style={{
-                                    flex: 1,
-                                    marginVertical: 8,
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                }}
-                            >
+                            <VStack>
                                 <Text className="text-[--color-text] text-[32px] font-semibold">
-                                    {'$' + (displayValue || 0)}
+                                    {'$' + formatNumberMany(displayValue)}
                                 </Text>
 
-                                <VStack className="items-start w-full gap-1">
+                                <HStack className="items-center w-full gap-2 ">
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                         {t('today_earnings')}
                                     </DottedUnderlineText>
-                                    <HStack className="items-start w-full gap-2">
-                                        <Text
-                                            className={`${
-                                                Number(currentAmount?.daily_change_amount) < 0
-                                                    ? 'text-[--color-text-down]'
-                                                    : Number(currentAmount?.daily_change_amount) > 0
-                                                      ? 'text-[--color-text-up]'
-                                                      : 'text-[--color-text-weak]'
-                                            }`}
-                                        >
-                                            {(Number(currentAmount?.daily_change_amount) || 0) < 0
-                                                ? '-$' +
-                                                  Math.abs(
-                                                      Number(currentAmount?.daily_change_amount) ||
-                                                          0,
-                                                  )
+                                    <Text
+                                        className={`${
+                                            Number(currentAmount?.daily_change_amount) < 0
+                                                ? 'text-[--color-text-down-rn]'
                                                 : Number(currentAmount?.daily_change_amount) > 0
-                                                  ? '+$' +
-                                                    (Number(currentAmount?.daily_change_amount) ||
-                                                        0)
-                                                  : '$' +
-                                                    Number(currentAmount?.daily_change_amount)}
-                                        </Text>
-                                        <Text
-                                            className={` mr-[8px]  ${
-                                                Number(currentAmount?.daily_change_percent) < 0
-                                                    ? 'text-[--color-text-down]'
-                                                    : Number(currentAmount?.daily_change_percent) >
-                                                        0
-                                                      ? 'text-[--color-text-up]'
-                                                      : 'text-[--color-text-weak]'
-                                            }`}
-                                        >
-                                            (
-                                            {(Number(currentAmount?.daily_change_percent) || 0) +
-                                                '%'}
-                                            )
-                                        </Text>
-                                    </HStack>
-                                </VStack>
-                            </View>
-                            <View style={{ width: '46%' }}>
-                                <CartesianChart
-                                    data={charData}
-                                    xKey="day"
-                                    yKeys={['highTmp']}
-                                    axisOptions={{
-                                        lineColor: 'transparent',
-                                        tickCount: 0,
-                                    }}
-                                    chartPressState={state}
-                                    frame={{
-                                        lineWidth: 0,
-                                        strokeColor: 'transparent',
-                                    }}
-                                    domainPadding={5}
-                                >
-                                    {({ points }) => (
-                                        <>
-                                            <Line
-                                                points={points.highTmp}
-                                                color="#EB4B6D"
-                                                strokeWidth={2}
-                                                animate={{
-                                                    type: 'timing',
-                                                    duration: 300,
-                                                }}
-                                            />
-                                            {isActive && (
-                                                <Circle
-                                                    cx={state.x.position}
-                                                    cy={state.y.highTmp.position}
-                                                    r={3}
-                                                    color="#EB4B6D"
-                                                    opacity={0.8}
-                                                />
-                                            )}
-                                        </>
-                                    )}
-                                </CartesianChart>
-                            </View>
+                                                  ? 'text-[--color-text-up-rn]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        {(Number(currentAmount?.daily_change_amount) || 0) < 0
+                                            ? '-$' +
+                                              Math.abs(
+                                                  Number(currentAmount?.daily_change_amount) || 0,
+                                              )
+                                            : Number(currentAmount?.daily_change_amount) > 0
+                                              ? '+$' +
+                                                (Number(currentAmount?.daily_change_amount) || 0)
+                                              : '$' + Number(currentAmount?.daily_change_amount)}
+                                    </Text>
+                                    <Text
+                                        className={` mr-[8px]  ${
+                                            Number(currentAmount?.daily_change_percent) < 0
+                                                ? 'text-[--color-text-down-rn]'
+                                                : Number(currentAmount?.daily_change_percent) > 0
+                                                  ? 'text-[--color-text-up-rn]'
+                                                  : 'text-[--color-text-weak]'
+                                        }`}
+                                    >
+                                        ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
+                                    </Text>
+                                </HStack>
+                            </VStack>
+                            <HStack className="items-center">
+                                <TouchableOpacity className="px-4 flex-row bg-[#BCFF2F] text-[#000000] py-2 rounded-md">
+                                    <AlignAndroidText fontWeight="medium" className="text-[12px]">
+                                        {t('commonall_column_tab_receive')}
+                                    </AlignAndroidText>
+                                </TouchableOpacity>
+                            </HStack>
                         </View>
                     )}
                 </View>

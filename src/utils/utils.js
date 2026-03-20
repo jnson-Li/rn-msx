@@ -352,3 +352,19 @@ export const truncateDecimals2 = (value, decimals) => {
     // 截断
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
+export const formatNumberMany = (num) => {
+    if (!num || Number(num) <= 0) {
+        return '0.00'
+    }
+    let str = String(num)
+
+    if (str.includes('.')) {
+        const [intPart, decimalPart] = str.split('.')
+        str = intPart + '.' + decimalPart.slice(0, 2)
+    }
+    const [intPart, decimalPart] = str.split('.')
+
+    const intWithComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+    return decimalPart !== undefined ? `${intWithComma}.${decimalPart}` : intWithComma
+}
