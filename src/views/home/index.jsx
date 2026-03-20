@@ -38,7 +38,7 @@ export default function HomePage() {
             <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity
                     className="bg-[#393939] rounded-full"
-                    onPress={() => navigation.push('HomeDrawer')}
+                    onPress={() => navigation.navigate('PersonalCenter')}
                 >
                     <Image
                         source={require('@/assets/images/homeImgs/avatar.png')}

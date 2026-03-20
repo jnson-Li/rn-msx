@@ -231,12 +231,15 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'Ranking',
+    },
+    {
         routeName: 'RechargeRecord',
         component: RechargeRecord,
         headerShown: true,
         presentation: 'card',
         title: 'commonall_column_tab_receive',
     },
+
     {
         routeName: 'WithdrawalRecord',
         component: WithdrawalRecord,

@@ -44,7 +44,7 @@ interface Props extends SceneRendererProps {
 }
 
 const DEFAULT_THEME: Required<CustomTabBarTheme> = {
-    containerClassName: 'mb-8',
+    containerClassName: 'mb-4',
     contentContainerClassName: 'items-center',
     tabWidth: 0,
     tabHorizontalGap: 16,
@@ -58,7 +58,7 @@ const DEFAULT_THEME: Required<CustomTabBarTheme> = {
     inactiveTextStyle: {},
 
     indicatorColor: '#B7F51D',
-    indicatorWidth: 28,
+    indicatorWidth: 20,
     indicatorHeight: 4,
     indicatorRadius: 999,
     indicatorBottomOffset: 0,
