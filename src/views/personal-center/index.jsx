@@ -297,7 +297,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
             </View>
         )
-    }, [isLogin])
+    }, [isLogin, theme, t])
 
     const getAvailablePopularEntries = useCallback(() => {
         let NEED_RENDER
@@ -323,7 +323,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
             </View>
         )
-    }, [isLogin])
+    }, [isLogin, theme, t])
 
     const getAvailableMoreEntries = useCallback(() => {
         let NEED_RENDER
@@ -349,7 +349,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
             </View>
         )
-    }, [isLogin])
+    }, [isLogin, theme, t])
 
     const getAvailableHelpEntries = useCallback(() => {
         let NEED_RENDER
@@ -375,7 +375,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
             </View>
         )
-    }, [isLogin])
+    }, [isLogin, theme, t])
 
     return (
         <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
@@ -450,19 +450,13 @@ export default function PersonalCenter({ navigation }) {
                             className="flex-1 flex flex-col gap-[8px] justify-between"
                             // style={{ backgroundColor: 'green', width: 30 }}
                         >
-                            <View style={{ flexShrink: 1 }}>
-                                <Text
-                                    className="text-[18px] text-[--color-text] font-[600] leading-normal"
-                                    numberOfLines={0}
-                                >
+                            <View style={{ width: '65%' }}>
+                                <Text className="text-[18px] text-[--color-text] font-[600] leading-normal">
                                     欢迎使用 MSX
                                 </Text>
                             </View>
-                            <View style={{ flexShrink: 1 }}>
-                                <Text
-                                    className="text-[12px] font-[400] text-[--color-text-weak] leading-normal"
-                                    numberOfLines={0}
-                                >
+                            <View style={{ width: '65%' }}>
+                                <Text className="text-[12px] text-wrap font-[400] text-[--color-text-weak] leading-normal">
                                     {t('stonks_brand_slogan')}
                                 </Text>
                             </View>
