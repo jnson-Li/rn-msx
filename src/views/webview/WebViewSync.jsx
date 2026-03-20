@@ -6,14 +6,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 export default function WebViewSync() {
     const [token, setToken] = useState(null)
     const theme = useSelector((state) => state.user.theme)
+    const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
 
     useEffect(() => {
+        let cancelled = false
         const init = async () => {
             const storedToken = await AsyncStorage.getItem('token')
-            setToken(storedToken || '')
+            if (!cancelled) setToken(storedToken || '')
         }
         init()
-    }, [])
+        return () => {
+            cancelled = true
+        }
+    }, [isLoggedIn])
 
     // ✅ token 同步
     useEffect(() => {

@@ -35,7 +35,7 @@ const RWAStock = ({ item }) => {
     const { t } = useTranslation()
     return (
         <View
-            className="flex-col mb-5 px-[14px] py-[12px] bg-[--color-bg-rh]"
+            className="flex-col mb-5 px-[14px] py-[12px]"
             style={{ paddingHorizontal: 14, borderRadius: 10 }}
         >
             {/* 头部 */}

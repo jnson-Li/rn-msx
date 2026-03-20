@@ -20,6 +20,8 @@ export default function WebViewProvider({ children }) {
     const ref = useRef(null)
     const [token, setToken] = useState(null)
     const theme = useSelector((state) => state.user.theme)
+    // 登录/登出后 AsyncStorage 会变，但本组件不会自动重读；仅 mount 读一次会导致「先登录再进钱包」时 token 仍为空、WebView 不挂载 → 黑屏
+    const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
 
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
@@ -42,12 +44,16 @@ export default function WebViewProvider({ children }) {
     }, [initialEnvRef.current.ready])
 
     useEffect(() => {
-        const init = async () => {
+        let cancelled = false
+        const syncTokenFromStorage = async () => {
             const storedToken = await AsyncStorage.getItem('token')
-            setToken(storedToken || '')
+            if (!cancelled) setToken(storedToken || '')
         }
-        init()
-    }, [])
+        syncTokenFromStorage()
+        return () => {
+            cancelled = true
+        }
+    }, [isLoggedIn])
 
     useEffect(() => {
         if (WebViewManager.ready && theme) {
