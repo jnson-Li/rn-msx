@@ -248,7 +248,7 @@ export default function AccountPage({ route, navigation }) {
                             className="flex-col items-center gap-[4px]"
                         >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
-                                <RechargeRecordIcon width={24} height={24} />
+                                <RechargeRecordIcon width={24} height={24} fill="#000000" />
                             </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('commonall_column_tab_receive')}
@@ -261,7 +261,7 @@ export default function AccountPage({ route, navigation }) {
                             className="flex-col items-center gap-[4px]"
                         >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
-                                <WithdrawalRecordIcon width={24} height={24} />
+                                <WithdrawalRecordIcon width={24} height={24} fill="#000000" />
                             </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_withdraw')}
@@ -274,7 +274,7 @@ export default function AccountPage({ route, navigation }) {
                             className="flex-col items-center gap-[4px]"
                         >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
-                                <TransferRecordIcon width={24} height={24} />
+                                <TransferRecordIcon width={24} height={24} fill="#000000" />
                             </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_transfer')}
@@ -287,7 +287,7 @@ export default function AccountPage({ route, navigation }) {
                             className="flex-col items-center gap-[4px]"
                         >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
-                                <GlobalRemitIcon width={24} height={24} />
+                                <GlobalRemitIcon width={24} height={24} fill="#000000" />
                             </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}

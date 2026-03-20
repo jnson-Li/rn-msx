@@ -60,6 +60,15 @@ export function GluestackUIProvider(props) {
             dispatch(setTheme('dark'))
         }
     }, [])
+
+    // 跟随系统：当用户选择“跟随系统”时，把 Redux 的 theme 同步到系统亮/暗，
+    useEffect(() => {
+        if (followTheSystem !== 'auto') return
+        if (!colorScheme) return
+        if (theme === colorScheme) return
+        dispatch(setTheme(colorScheme))
+    }, [followTheSystem, colorScheme, theme, dispatch])
+
     console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)
     useEffect(() => {

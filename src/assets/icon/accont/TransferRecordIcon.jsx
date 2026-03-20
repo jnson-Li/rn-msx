@@ -2,9 +2,9 @@ import React from 'react'
 import { Svg, Path } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 
-const TransferRecordIcon = ({ width = 26, height = 26, color }) => {
-    const strokeColor = color
-        ? color
+const TransferRecordIcon = ({ width = 26, height = 26, fill }) => {
+    const strokeColor = fill
+        ? fill
         : useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
 
     return (
