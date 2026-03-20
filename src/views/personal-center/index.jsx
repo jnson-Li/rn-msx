@@ -1,12 +1,12 @@
-import React, { useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { obfuscateEmail } from '@/utils/utils'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { clearUser } from '@/store/slices/userslices'
+import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
 
 import {
     Button as UIButton,
@@ -46,58 +46,73 @@ import {
     ModalBody,
     ModalFooter,
 } from '@/components/ui/modal'
+
 const QUICK_ACCESS_ITEMS = [
     {
         key: 'recharge',
         label: '充值',
         labelKey: 'commonall_column_tab_receive',
         icon: <RechargeRecordIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'withdrawal',
         label: '提现',
         labelKey: 'account_asset_withdraw',
         icon: <WithdrawalRecordIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'campaign',
         label: '划转',
         labelKey: 'account_asset_transfer',
         icon: <PersonalTransferIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'wallet',
         label: '钱包',
         labelKey: 'commonall_enterfield_title_wallet',
         icon: <WalletIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'TransferRecord',
         label: '全球速汇',
         labelKey: 'xcard_transfer',
         icon: <GlobalRemitIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'CardManage',
         label: '卡片管理',
         labelKey: 'xcard_card_management',
         icon: <CardManageIcon size={22} />,
+        needLogin: true,
     },
 ]
 
 const POPULAR_ITEMS = [
-    { key: 'deposit', label: 'RWA', labelKey: 'personal_center_rwa', icon: <RwaIcon size={22} /> },
+    {
+        key: 'deposit',
+        label: 'RWA',
+        labelKey: 'personal_center_rwa',
+        icon: <RwaIcon size={22} />,
+        needLogin: false,
+    },
     {
         key: 'withdraw',
         label: 'RWA合约',
         labelKey: 'personal_center_rwa_contract',
         icon: <RwaContractIcon size={22} />,
+        needLogin: false,
     },
     {
         key: 'transfer',
         label: '币币合约',
         labelKey: 'personal_center_spot_contract',
         icon: <SpotContractIcon size={22} />,
+        needLogin: false,
     },
 ]
 
@@ -108,18 +123,21 @@ const MORE_ITEMS = [
         label: '公告中心',
         labelKey: 'account_asset_announcement_center',
         icon: <AnnouncementCenterIcon size={22} />,
+        needLogin: false,
     },
     {
         key: 'welfare',
         label: '福利中心',
         labelKey: 'personal_center_welfare_center',
         icon: <WelfareCenterIcon size={22} />,
+        needLogin: false,
     },
     {
         key: 'maipoint',
         label: '麦点',
         labelKey: 'personal_center_maipoint',
         icon: <MaiPointIcon size={22} />,
+        needLogin: false,
     },
 ]
 
@@ -130,33 +148,41 @@ const HELP_ITEMS = [
         label: '安全中心',
         labelKey: 'account_asset_security_center',
         icon: <SecurityCenterIcon size={22} />,
+        needLogin: true,
     },
     {
         key: 'online',
         label: '在线客服',
         labelKey: 'account_asset_online_support',
         icon: <OnlineServiceIcon size={22} />,
+        needLogin: false,
     },
     {
         key: 'preference',
         label: '偏好设置',
         labelKey: 'account_asset_preference_settings',
         icon: <PreferenceSettingIcon size={22} />,
+        needLogin: false,
     },
     {
         key: 'check',
         label: '检查更新',
         labelKey: 'account_asset_version_history',
         icon: <CheckVersionIcon size={22} />,
+        needLogin: false,
     },
 ]
 export default function PersonalCenter({ navigation }) {
+    const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
     const userInfo = useSelector((state) => state.user.userInfo)
     const theme = useSelector((state) => state.user.theme)
+    const isLogin = useSelector((state) => state.user.isLoggedIn)
     const colors = jsTheme[theme]
+
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
+
     const handleQuickItemPress = (item) => {
         switch (item.key) {
             case 'recharge':
@@ -200,7 +226,7 @@ export default function PersonalCenter({ navigation }) {
                 console.log('Online support pressed')
                 break
             case 'preference':
-                navigation.navigate('ChangeLanguage')
+                navigation.navigate('PreferenceSettings')
                 break
             case 'check':
                 navigation.navigate('About')
@@ -238,7 +264,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
                 <Text
                     numberOfLines={1}
-                    className="text-[12px] font-[400] leading-normal text-center"
+                    className="text-[12px] font-[400] leading-normal text-center text-[--color-text]"
                     style={{ color: colors.colorText }}
                 >
                     {item.labelKey ? t(item.labelKey) : item.label}
@@ -247,9 +273,114 @@ export default function PersonalCenter({ navigation }) {
         )
     }
 
+    const getAvailableQuickEntries = useCallback(() => {
+        let NEED_RENDER
+
+        if (isLogin) {
+            NEED_RENDER = QUICK_ACCESS_ITEMS
+        } else {
+            NEED_RENDER = QUICK_ACCESS_ITEMS.filter((item) => !item.needLogin === true)
+        }
+
+        if (NEED_RENDER.length === 0) return null
+
+        return (
+            <View style={{ marginBottom: 40 }}>
+                <Text
+                    className="text-[16px] font-[400] leading-normal"
+                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                >
+                    {t('personal_center_common_functions')}
+                </Text>
+                <View className="flex-row flex-wrap">
+                    {NEED_RENDER.map((item) => renderGridItem(item, handleQuickItemPress))}
+                </View>
+            </View>
+        )
+    }, [isLogin])
+
+    const getAvailablePopularEntries = useCallback(() => {
+        let NEED_RENDER
+
+        if (isLogin) {
+            NEED_RENDER = POPULAR_ITEMS
+        } else {
+            NEED_RENDER = POPULAR_ITEMS.filter((item) => !item.needLogin === true)
+        }
+        console.log('POPULAR_ITEMS', NEED_RENDER)
+        if (NEED_RENDER.length === 0) return null
+
+        return (
+            <View style={{ marginBottom: 40 }}>
+                <Text
+                    className="text-[16px] font-[400] leading-normal"
+                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                >
+                    {t('personal_center_trading')}
+                </Text>
+                <View className="flex-row flex-wrap">
+                    {NEED_RENDER.map((item) => renderGridItem(item, handlePopularItemPress))}
+                </View>
+            </View>
+        )
+    }, [isLogin])
+
+    const getAvailableMoreEntries = useCallback(() => {
+        let NEED_RENDER
+
+        if (isLogin) {
+            NEED_RENDER = MORE_ITEMS
+        } else {
+            NEED_RENDER = MORE_ITEMS.filter((item) => !item.needLogin === true)
+        }
+
+        if (NEED_RENDER.length === 0) return null
+
+        return (
+            <View style={{ marginBottom: 40 }}>
+                <Text
+                    className="text-[16px] font-[400] leading-normal"
+                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                >
+                    {t('personal_center_more')}
+                </Text>
+                <View className="flex-row flex-wrap">
+                    {NEED_RENDER.map((item) => renderGridItem(item, handleMoreItemPress))}
+                </View>
+            </View>
+        )
+    }, [isLogin])
+
+    const getAvailableHelpEntries = useCallback(() => {
+        let NEED_RENDER
+
+        if (isLogin) {
+            NEED_RENDER = HELP_ITEMS
+        } else {
+            NEED_RENDER = HELP_ITEMS.filter((item) => !item.needLogin === true)
+        }
+
+        if (NEED_RENDER.length === 0) return null
+
+        return (
+            <View style={{ marginBottom: 40 }}>
+                <Text
+                    className="text-[16px] font-[400] leading-normal"
+                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                >
+                    {t('personal_center_help')}
+                </Text>
+                <View className="flex-row flex-wrap">
+                    {NEED_RENDER.map((item) => renderGridItem(item, handleHelpItemPress))}
+                </View>
+            </View>
+        )
+    }, [isLogin])
+
     return (
         <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
             <ScrollView
+                bounces={false}
                 className="flex-1 px-5"
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 40 }}
@@ -270,7 +401,7 @@ export default function PersonalCenter({ navigation }) {
                             width: 60,
                             height: 60,
                             borderRadius: 30,
-                            marginRight: 10,
+                            marginRight: 16,
                         }}
                         source={{
                             uri:
@@ -280,105 +411,129 @@ export default function PersonalCenter({ navigation }) {
                         contentFit="contain"
                     />
 
-                    <View className="flex-1 flex-col">
-                        <Text
-                            className="text-[18px] font-[600] leading-normal"
-                            style={{ color: colors.colorTextPrimary, marginBottom: 2 }}
-                            numberOfLines={1}
-                        >
-                            {obfuscateEmail(userInfo.email)}
-                        </Text>
-                        <Text
-                            className="text-[12px] font-[400] leading-normal"
-                            style={{ color: colors.colorTextWeak, marginBottom: 6 }}
-                        >
-                            Profile and setting
-                        </Text>
-
-                        <View
-                            className="flex-row justify-center items-center border"
-                            style={{
-                                borderColor: colors.colorTextGreen,
-                                paddingHorizontal: 8,
-                                paddingVertical: 2,
-                                borderRadius: 4,
-                                alignSelf: 'flex-start',
-                            }}
-                        >
+                    {isLogin ? (
+                        <View className="flex-1 flex-col">
                             <Text
-                                className="text-[10px] font-[400] leading-normal"
-                                style={{ color: colors.colorTextGreenDeep }}
+                                className="text-[18px] font-[600] leading-normal"
+                                style={{ color: colors.colorTextPrimary, marginBottom: 2 }}
+                                numberOfLines={1}
                             >
-                                {userInfo.email_verified ? '已认证' : '未认证'}
+                                {obfuscateEmail(userInfo.email)}
                             </Text>
+                            <Text
+                                className="text-[12px] font-[400] leading-normal"
+                                style={{ color: colors.colorTextWeak, marginBottom: 6 }}
+                            >
+                                UID: {userInfo.id}
+                            </Text>
+
+                            {/* <View
+                                className="flex-row justify-center items-center border"
+                                style={{
+                                    borderColor: colors.colorTextGreen,
+                                    paddingHorizontal: 8,
+                                    paddingVertical: 2,
+                                    borderRadius: 4,
+                                    alignSelf: 'flex-start',
+                                }}
+                            >
+                                <Text
+                                    className="text-[10px] font-[400] leading-normal"
+                                    style={{ color: colors.colorTextGreenDeep }}
+                                >
+                                    {userInfo.email_verified ? '已认证' : '未认证'}
+                                </Text>
+                            </View> */}
                         </View>
-                    </View>
+                    ) : (
+                        <View
+                            className="flex-1 flex flex-col gap-[8px] justify-between"
+                            // style={{ backgroundColor: 'green', width: 30 }}
+                        >
+                            <View style={{ flexShrink: 1 }}>
+                                <Text
+                                    className="text-[18px] text-[--color-text] font-[600] leading-normal"
+                                    numberOfLines={0}
+                                >
+                                    欢迎使用 MSX
+                                </Text>
+                            </View>
+                            <View style={{ flexShrink: 1 }}>
+                                <Text
+                                    className="text-[12px] font-[400] text-[--color-text-weak] leading-normal"
+                                    numberOfLines={0}
+                                >
+                                    {t('stonks_brand_slogan')}
+                                </Text>
+                            </View>
+                        </View>
+                    )}
 
                     {/* <Icon icon={'\ue613'} size={16} style={{ color: colors.colorIconSubtle }} /> */}
                 </TouchableOpacity>
 
-                {/* 快捷入口 */}
-                <View style={{ marginBottom: 40 }}>
-                    <Text
-                        className="text-[16px] font-[400] leading-normal"
-                        style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
-                    >
-                        {t('personal_center_common_functions')}
-                    </Text>
-                    <View className="flex-row flex-wrap">
-                        {QUICK_ACCESS_ITEMS.map((item) =>
-                            renderGridItem(item, handleQuickItemPress),
-                        )}
+                {!isLogin && (
+                    <View className="mb-[32px] flex-row justify-between flex-nowrap flex-shrink-0">
+                        <View style={{ width: '46%' }}>
+                            <Button
+                                // onClick={() => setIsPayPassword(true)}
+                                onPress={() => {
+                                    dispatch(setLoginOrRegister('register'))
+                                    navigation.navigate('Login')
+                                }}
+                                isRounded
+                                style={{
+                                    backgroundColor: jsTheme[theme].btnBgColor,
+                                }}
+                                fontColor="--bg-color"
+                                title={t('commonall_modal_btn_sign_in')}
+                            ></Button>
+                        </View>
+                        <View style={{ width: '46%' }}>
+                            <Button
+                                // onClick={() => setIsPayPassword(true)}
+                                onPress={() => {
+                                    dispatch(setLoginOrRegister('login'))
+                                    navigation.navigate('Login')
+                                }}
+                                isRounded
+                                style={{
+                                    backgroundColor: jsTheme[theme].colorBackgroundPrimary300,
+                                }}
+                                title={t('commonall_modal_btn_log_in')}
+                            ></Button>
+                        </View>
                     </View>
-                </View>
+                )}
+
+                {/* 快捷入口 */}
+
+                {getAvailableQuickEntries()}
 
                 {/* Popular 区域 */}
-                <View style={{ marginBottom: 40 }}>
-                    <Text
-                        className="text-[16px] font-[400] leading-normal"
-                        style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
-                    >
-                        {t('personal_center_trading')}
-                    </Text>
-                    <View className="flex-row flex-wrap">
-                        {POPULAR_ITEMS.map((item) => renderGridItem(item, handlePopularItemPress))}
-                    </View>
-                </View>
-                {/* 更多 */}
-                <View style={{ marginBottom: 40 }}>
-                    <Text
-                        className="text-[16px] font-[400] leading-normal"
-                        style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
-                    >
-                        {t('personal_center_more')}
-                    </Text>
-                    <View className="flex-row flex-wrap">
-                        {MORE_ITEMS.map((item) => renderGridItem(item, handleMoreItemPress))}
-                    </View>
-                </View>
-                {/* 帮助 */}
-                <View style={{ marginBottom: 40 }}>
-                    <Text
-                        className="text-[16px] font-[400] leading-normal"
-                        style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
-                    >
-                        {t('personal_center_help')}
-                    </Text>
-                    <View className="flex-row flex-wrap">
-                        {HELP_ITEMS.map((item) => renderGridItem(item, handleHelpItemPress))}
-                    </View>
-                </View>
 
-                <Button
-                    // onClick={() => setIsPayPassword(true)}
-                    onPress={() => setLogOutModal(true)}
-                    isRounded
-                    style={{
-                        backgroundColor:
-                            theme == 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(248,248,248,1)',
-                    }}
-                    title={t('log_out')}
-                ></Button>
+                {getAvailablePopularEntries()}
+
+                {/* 更多 */}
+
+                {getAvailableMoreEntries()}
+
+                {/* 帮助 */}
+
+                {getAvailableHelpEntries()}
+
+                {isLogin && (
+                    <Button
+                        // onClick={() => setIsPayPassword(true)}
+                        onPress={() => setLogOutModal(true)}
+                        isRounded
+                        style={{
+                            backgroundColor:
+                                theme == 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(248,248,248,1)',
+                        }}
+                        title={t('log_out')}
+                    ></Button>
+                )}
 
                 <Modal
                     isOpen={logOutModal}

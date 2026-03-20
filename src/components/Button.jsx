@@ -87,7 +87,10 @@ export default function Button({
                 )}
 
                 {title && (
-                    <Text className={`text-[${textColor}] `} style={{ lineHeight: height }}>
+                    <Text
+                        className={`text-[${textColor}] text-[14px] font-[500]`}
+                        style={{ lineHeight: height }}
+                    >
                         {title}
                     </Text>
                 )}

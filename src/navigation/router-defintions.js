@@ -31,6 +31,7 @@ import WithdrawalRecord from '@/views/accont/withdrawalrecord'
 import TransactionDetail from '@/views/accont/transaction_detail'
 import TransferRecord from '@/views/accont/transferrecord'
 import PersonalCenter from '@/views/personal-center/index'
+import PreferenceSettings from '@/views/personal-center/preference_settings'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -267,5 +268,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'PreferenceSettings',
+        component: PreferenceSettings,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_preference_settings',
     },
 ]
