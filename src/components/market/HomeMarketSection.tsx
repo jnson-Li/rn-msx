@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import React, { useEffect, useMemo } from 'react'
+import { View } from 'react-native'
 import MainSwipeTabs from './MainSwipeTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
@@ -8,6 +8,7 @@ import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
+import AppButton from '../AppButton'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
@@ -28,7 +29,7 @@ export default function HomeMarketSection({
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('home')
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
 
     const homeRoutes: { key: HomeMainTabKey; title: string }[] = [
         { key: 'favorites', title: t('swaptrade_market_item_favorites') },
@@ -52,21 +53,12 @@ export default function HomeMarketSection({
         refreshInterval: 5000,
     })
 
-    const favoritesHasData = useMemo(() => {
-        if (activeTab === 'favorites') {
-            if (activeCache.list && activeCache.list.length > 0) {
-                return 480
-            }
-            return 400
-        } else {
-            return 480
-        }
-    }, [activeTab, activeCache.list])
-    console.log('[ activeCache.list.length ] >', activeCache.list.length, activeTab)
+    useEffect(() => {
+        console.log('[ activeCache.list.length ] >', activeCache.list.length, activeTab)
+    }, [activeCache.list.length, activeTab])
+
     const shouldShowFooterButton =
         (activeTab === 'favorites' && activeCache.list.length > 0) || activeTab !== 'favorites'
-
-    const footerButtonText = activeTab === 'favorites' ? 'View more' : 'View more'
 
     const handlePressFooter = () => {
         if (activeTab === 'favorites') {
@@ -82,7 +74,7 @@ export default function HomeMarketSection({
 
         if (sceneTab === 'favorites') {
             return (
-                <View className="flex-1">
+                <View className="">
                     <FavoritesContent
                         scrollEnabled={false}
                         scene="home"
@@ -103,7 +95,7 @@ export default function HomeMarketSection({
         }
 
         return (
-            <View className="flex-1">
+            <View className="h-[480px]">
                 <MarketCategoryTabs
                     value={activeCategory}
                     options={activeCategoryConfig}
@@ -127,7 +119,6 @@ export default function HomeMarketSection({
     return (
         <View className="flex-1">
             <MainSwipeTabs
-                tabHeight={favoritesHasData}
                 index={activeIndex}
                 routes={homeRoutes}
                 onIndexChange={(index) => setActiveTab(homeRoutes[index].key)}
@@ -135,15 +126,18 @@ export default function HomeMarketSection({
                 tabBarTheme={{
                     showIndicator: false,
                 }}
+                minHeight={400}
             />
 
             {shouldShowFooterButton ? (
-                <Pressable
+                <AppButton
+                    className="mt-4 rounded-full"
+                    textClassName="text-[14px]"
                     onPress={handlePressFooter}
-                    className=" items-center justify-center rounded-full  bg-[#111216] h-[44px]"
+                    type="gray"
                 >
-                    <Text className="text-[14px] font-medium text-white">{footerButtonText}</Text>
-                </Pressable>
+                    {t('commonall_text_btn_view_more')}
+                </AppButton>
             ) : null}
         </View>
     )

@@ -8,6 +8,7 @@ import MarketList from '@/components/market/MarketList'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const routes = [
     { key: 'hot', title: 'Hot' },
@@ -57,12 +58,12 @@ export default function RankingScreen({ route }: Props) {
         const idx = routes.findIndex((item) => item.key === activeTab)
         return idx < 0 ? 0 : idx
     }, [activeTab])
-
+    const insets = useSafeAreaInsets()
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
 
         return (
-            <View className="flex-1">
+            <View style={{ height: '100%' }}>
                 <MarketCategoryTabs
                     value={activeCategory}
                     options={activeCategoryConfig}
@@ -83,13 +84,13 @@ export default function RankingScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-4">
+        <View className="flex-1 px-4 pt-4" style={{ paddingBottom: insets.bottom }}>
             <MainSwipeTabs
-                tabHeight={600}
                 index={activeIndex}
                 routes={routes}
                 onIndexChange={(index) => setActiveTab(routes[index].key)}
                 renderScene={renderScene}
+                minHeight={400}
             />
         </View>
     )

@@ -319,7 +319,7 @@ const HomeSwiper = ({ route, navigation }) => {
             style={{
                 width: '100%',
                 height: 120,
-                marginTop: 20,
+                marginTop: 40,
             }}
             initialPage={0}
             onPageSelected={onPageSelected}
@@ -366,7 +366,7 @@ const HomeSwiper = ({ route, navigation }) => {
             </TouchableOpacity>
             <TouchableOpacity
                 onPress={() => {
-                    navigation.navigate('ContractPage')
+                    // navigation.navigate('ContractPage')
                 }}
                 className="w-full flex-row px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl "
             >

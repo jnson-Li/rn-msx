@@ -42,7 +42,7 @@ function MarketRow({ item }: { item: MarketRowItem }) {
     const isUp = item.changePct > 0
     const isFlat = item.changePct === 0
 
-    const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#13F000]' : 'bg-[#FF6A00]'
+    const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = item.priceText ?? `$${item.lastPrice}`
     const changeText =
@@ -58,20 +58,26 @@ function MarketRow({ item }: { item: MarketRowItem }) {
 
             <View className="flex-1 pr-3">
                 <View className="flex-row items-center">
-                    <Text className="text-[14px] font-medium text-white">{item.symbol}</Text>
+                    <Text className="text-[14px] font-medium text-[--color-text]">
+                        {item.symbol}
+                    </Text>
                     {item.quoteSymbol ? (
-                        <Text className="ml-1 text-[12px] text-[#7C7C80]">{item.quoteSymbol}</Text>
+                        <Text className="ml-1 text-[12px] text-[--color-text-subtle]">
+                            {item.quoteSymbol}
+                        </Text>
                     ) : null}
                 </View>
             </View>
 
-            <Text className="text-right text-[14px] font-medium text-white">{priceText}</Text>
+            <Text className="text-right text-[14px] font-medium text-[--color-text]">
+                {priceText}
+            </Text>
 
             <View
                 className={` min-w-[72px] items-center rounded-[4px] py-1  ${badgeClass}`}
                 style={{ marginLeft: 24 }}
             >
-                <Text className="text-[14px] font-semibold text-black">{changeText}</Text>
+                <Text className="text-[14px] font-[500] text-black">{changeText}</Text>
             </View>
         </View>
     )
@@ -189,7 +195,7 @@ export default function MarketList({
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={contentContainerStyle}
-                removeClippedSubviews
+                removeClippedSubviews={false}
                 initialNumToRender={12}
                 maxToRenderPerBatch={10}
                 windowSize={10}

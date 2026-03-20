@@ -2,8 +2,10 @@ class SocketService {
     constructor() {
         this.ws = null
         this.isConnected = false
-        // 单订阅管理 - 只保存当前活跃订阅
-        this.currentSubscription = null // { key, marklist, callback }
+        this.isConnecting = false
+        this.manuallyClosed = false
+        this.pendingConnectPromise = null
+        this.currentSubscription = null // { key, marklist, callbacks }
         this.reconnectTimer = null
         this.reconnectAttempts = 0
         this.maxReconnectAttempts = 5
@@ -11,62 +13,147 @@ class SocketService {
         this.url = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=0`
     }
 
-    // 连接WebSocket
+    getReadyStateLabel() {
+        const state = this.ws?.readyState
+
+        switch (state) {
+            case WebSocket.CONNECTING:
+                return 'CONNECTING'
+            case WebSocket.OPEN:
+                return 'OPEN'
+            case WebSocket.CLOSING:
+                return 'CLOSING'
+            case WebSocket.CLOSED:
+                return 'CLOSED'
+            default:
+                return 'UNINITIALIZED'
+        }
+    }
+
+    clearReconnectTimer() {
+        if (this.reconnectTimer) {
+            clearTimeout(this.reconnectTimer)
+            this.reconnectTimer = null
+        }
+    }
+
     connect() {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            return Promise.resolve()
+        if (this.ws) {
+            const state = this.ws.readyState
+            if (state === WebSocket.OPEN) {
+                return Promise.resolve()
+            }
+
+            if (state === WebSocket.CONNECTING && this.pendingConnectPromise) {
+                return this.pendingConnectPromise
+            }
         }
 
-        return new Promise((resolve, reject) => {
+        if (this.pendingConnectPromise) {
+            return this.pendingConnectPromise
+        }
+
+        this.manuallyClosed = false
+        this.clearReconnectTimer()
+        this.isConnecting = true
+
+        this.pendingConnectPromise = new Promise((resolve, reject) => {
+            let settled = false
+
             try {
-                this.ws = new WebSocket(this.url)
+                const ws = new WebSocket(this.url)
+                this.ws = ws
 
-                this.ws.onopen = () => {
-                    console.log('TradingWebSocket 连接成功')
+                ws.onopen = () => {
+                    settled = true
                     this.isConnected = true
+                    this.isConnecting = false
                     this.reconnectAttempts = 0
+                    this.pendingConnectPromise = null
 
-                    // 重新订阅当前订阅
+                    console.log('[TradingWebSocket] connected', {
+                        url: this.url,
+                        readyState: this.getReadyStateLabel(),
+                    })
+
                     this.resubscribeCurrentSubscription()
                     resolve()
                 }
 
-                this.ws.onmessage = (event) => {
+                ws.onmessage = (event) => {
                     try {
                         const data = JSON.parse(event.data)
                         this.handleMessage(data)
                     } catch (error) {
-                        console.error('WebSocket 消息解析失败:', error)
+                        console.error('[TradingWebSocket] message parse failed', error)
                     }
                 }
 
-                this.ws.onerror = (error) => {
-                    console.error('WebSocket 错误:', error)
+                ws.onerror = (event) => {
+                    console.error('[TradingWebSocket] error event', {
+                        url: this.url,
+                        readyState: this.getReadyStateLabel(),
+                        message: event?.message ?? null,
+                        isTrusted: event?.isTrusted ?? null,
+                    })
+
                     this.isConnected = false
-                    reject(error)
+
+                    if (!settled) {
+                        settled = true
+                        this.isConnecting = false
+                        this.pendingConnectPromise = null
+                        reject(event)
+                    }
                 }
 
-                this.ws.onclose = () => {
-                    console.log('WebSocket 连接关闭')
+                ws.onclose = (event) => {
+                    const wasActiveSocket = this.ws === ws
+
+                    if (wasActiveSocket) {
+                        this.ws = null
+                    }
+
                     this.isConnected = false
-                    this.scheduleReconnect()
+                    this.isConnecting = false
+                    this.pendingConnectPromise = null
+
+                    console.warn('[TradingWebSocket] closed', {
+                        code: event?.code ?? null,
+                        reason: event?.reason ?? '',
+                        wasClean: event?.wasClean ?? null,
+                        manual: this.manuallyClosed,
+                        reconnectAttempts: this.reconnectAttempts,
+                    })
+
+                    if (!settled) {
+                        settled = true
+                        reject(event)
+                    }
+
+                    if (!this.manuallyClosed) {
+                        this.scheduleReconnect()
+                    }
                 }
             } catch (error) {
+                settled = true
+                this.isConnected = false
+                this.isConnecting = false
+                this.pendingConnectPromise = null
                 reject(error)
             }
         })
+
+        return this.pendingConnectPromise
     }
 
-    // 处理接收到的消息
     handleMessage(data) {
-        // 如果有当前订阅，调用其回调函数
         if (this.currentSubscription && this.currentSubscription.callbacks) {
             this.currentSubscription.callbacks.forEach((callback) => {
                 try {
-                    // console.log('handleMessage', callback)
                     callback(data)
                 } catch (error) {
-                    console.error('回调函数执行错误:', error)
+                    console.error('[TradingWebSocket] callback failed', error)
                 }
             })
         }
@@ -75,22 +162,25 @@ class SocketService {
     subscribe(symbol, sType, resolution, callback, marklist = []) {
         const subscriptionKey = `${sType}_${symbol}_${resolution}`
 
-        // 如果当前订阅的key相同，直接添加回调函数
         if (this.currentSubscription && this.currentSubscription.key === subscriptionKey) {
             this.currentSubscription.callbacks.add(callback)
-            // 检查 marklist 是否需要更新
+
             if (JSON.stringify(this.currentSubscription.marklist) !== JSON.stringify(marklist)) {
-                console.log(`更新订阅的 marklist: ${subscriptionKey}`)
+                console.log('[TradingWebSocket] update subscription marklist', {
+                    subscriptionKey,
+                })
                 this.currentSubscription.marklist = marklist
-                // 重新发送订阅请求以更新 marklist
+
                 if (this.isConnected) {
                     this.sendSubscriptionRequest(subscriptionKey, marklist)
                 }
             }
         } else {
-            // 如果有当前订阅且不同于新订阅，先取消当前订阅
             if (this.currentSubscription && this.currentSubscription.key !== subscriptionKey) {
-                console.log(`取消之前的订阅: ${this.currentSubscription.key}`)
+                console.log('[TradingWebSocket] replace subscription', {
+                    from: this.currentSubscription.key,
+                    to: subscriptionKey,
+                })
                 this.sendUnsubscriptionRequest(this.currentSubscription.key)
             }
 
@@ -100,50 +190,56 @@ class SocketService {
                 callbacks: new Set([callback]),
             }
 
-            // 如果已连接，立即发送订阅请求
             if (this.isConnected) {
                 this.sendSubscriptionRequest(subscriptionKey, marklist)
+            } else {
+                this.connect().catch((error) => {
+                    console.error('[TradingWebSocket] connect before subscribe failed', error)
+                })
             }
         }
 
-        // 返回取消订阅的函数
         return () => this.unsubscribe(callback)
     }
 
-    // 取消当前订阅
     unsubscribe(callback) {
-        if (this.currentSubscription) {
-            const subscriptionKey = this.currentSubscription.key
-            this.currentSubscription.callbacks.delete(callback)
+        if (!this.currentSubscription) {
+            return
+        }
 
-            if (this.currentSubscription.callbacks.size === 0) {
-                // 发送取消订阅请求
-                if (this.isConnected) {
-                    this.sendUnsubscriptionRequest(subscriptionKey)
-                }
+        const subscriptionKey = this.currentSubscription.key
+        this.currentSubscription.callbacks.delete(callback)
 
-                // 清除当前订阅
-                this.currentSubscription = null
-                console.log(`已取消订阅: ${subscriptionKey}`)
+        if (this.currentSubscription.callbacks.size === 0) {
+            if (this.isConnected) {
+                this.sendUnsubscriptionRequest(subscriptionKey)
             }
+
+            this.currentSubscription = null
+            console.log('[TradingWebSocket] unsubscribed', { subscriptionKey })
         }
     }
 
-    // 发送订阅请求
     sendSubscriptionRequest(subscriptionKey, marklist) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
             const message = {
                 action: 'subscribe',
                 symbol: subscriptionKey,
-                marklist: marklist,
+                marklist,
             }
 
-            console.log('发送订阅请求:', message)
+            console.log('[TradingWebSocket] send subscribe', message)
             this.ws.send(JSON.stringify(message))
+            return true
         }
+
+        console.warn('[TradingWebSocket] skip subscribe, socket not open', {
+            subscriptionKey,
+            readyState: this.getReadyStateLabel(),
+        })
+        return false
     }
 
-    // 发送取消订阅请求
     sendUnsubscriptionRequest(subscriptionKey) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
             const message = {
@@ -151,15 +247,23 @@ class SocketService {
                 symbol: subscriptionKey,
             }
 
-            console.log('发送取消订阅请求:', message)
+            console.log('[TradingWebSocket] send unsubscribe', message)
             this.ws.send(JSON.stringify(message))
+            return true
         }
+
+        console.warn('[TradingWebSocket] skip unsubscribe, socket not open', {
+            subscriptionKey,
+            readyState: this.getReadyStateLabel(),
+        })
+        return false
     }
 
-    // 重新订阅当前订阅
     resubscribeCurrentSubscription() {
         if (this.currentSubscription) {
-            console.log(`重连后重新订阅: ${this.currentSubscription.key}`)
+            console.log('[TradingWebSocket] resubscribe after reconnect', {
+                subscriptionKey: this.currentSubscription.key,
+            })
             this.sendSubscriptionRequest(
                 this.currentSubscription.key,
                 this.currentSubscription.marklist,
@@ -167,46 +271,69 @@ class SocketService {
         }
     }
 
-    // 安排重连
     scheduleReconnect() {
-        if (this.reconnectAttempts < this.maxReconnectAttempts) {
-            this.reconnectTimer = setTimeout(() => {
-                this.reconnectAttempts++
-                console.log(`尝试重连 (${this.reconnectAttempts}/${this.maxReconnectAttempts})`)
-                this.connect().catch(() => {
-                    // 重连失败，会再次触发 onclose
-                })
-            }, this.reconnectInterval)
-        } else {
-            console.error('WebSocket 重连次数已达上限')
+        if (this.manuallyClosed || this.reconnectTimer || this.isConnecting) {
+            return
         }
+
+        if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+            console.error('[TradingWebSocket] max reconnect attempts reached', {
+                maxReconnectAttempts: this.maxReconnectAttempts,
+            })
+            return
+        }
+
+        const nextAttempt = this.reconnectAttempts + 1
+        const delay = this.reconnectInterval * Math.pow(1.5, this.reconnectAttempts)
+
+        console.log('[TradingWebSocket] schedule reconnect', {
+            attempt: nextAttempt,
+            maxReconnectAttempts: this.maxReconnectAttempts,
+            delay,
+        })
+
+        this.reconnectTimer = setTimeout(() => {
+            this.reconnectTimer = null
+            this.reconnectAttempts = nextAttempt
+
+            this.connect().catch((error) => {
+                console.error('[TradingWebSocket] reconnect failed', {
+                    attempt: this.reconnectAttempts,
+                    error,
+                })
+            })
+        }, delay)
     }
 
-    // 断开连接
-    disconnect() {
-        if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer)
-        }
+    disconnect(code = 1000, reason = 'Manual disconnect') {
+        this.manuallyClosed = true
+        this.clearReconnectTimer()
+        this.pendingConnectPromise = null
+        this.reconnectAttempts = 0
+        this.isConnecting = false
 
         if (this.ws) {
-            this.ws.close()
+            console.log('[TradingWebSocket] disconnect', {
+                code,
+                reason,
+                readyState: this.getReadyStateLabel(),
+            })
+            this.ws.close(code, reason)
+            this.ws = null
         }
 
         this.isConnected = false
         this.currentSubscription = null
     }
 
-    // 获取连接状态
     getConnectionStatus() {
         return this.isConnected
     }
 
-    // 获取当前订阅信息
     getCurrentSubscription() {
         return this.currentSubscription
     }
 
-    // 检查是否有活跃订阅
     hasActiveSubscription() {
         return this.currentSubscription !== null
     }
@@ -214,7 +341,8 @@ class SocketService {
 
 const tradingSocketService = new SocketService()
 
-// 在应用启动时连接
-tradingSocketService.connect().catch(console.error)
+tradingSocketService.connect().catch((error) => {
+    console.error('[TradingWebSocket] initial connect failed', error)
+})
 
 export default tradingSocketService

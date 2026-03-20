@@ -8,35 +8,38 @@ import {
     makeCategoryConfigKey,
     makeMarketCacheKey,
 } from '@/store/slices/market-slice'
-import type { MarketScene } from '@/types/market'
+import type { MarketCacheEntry, MarketScene } from '@/types/market'
+
+const emptyCache: MarketCacheEntry = {
+    list: [],
+    total: 0,
+    loading: false,
+    error: null,
+    lastUpdated: null,
+}
 
 export default function useMarketSceneState(scene: MarketScene) {
     const dispatch = useDispatch<AppDispatch>()
     const sceneState = useSelector((state: RootState) => state.market.uiByScene[scene])
-    const categoryConfigByKey = useSelector((state: RootState) => state.market.categoryConfigByKey)
-    const cacheByKey = useSelector((state: RootState) => state.market.cacheByKey)
 
     const activeTab = sceneState.activeMainTab
     const activeCategory = sceneState.activeCategoryByTab[activeTab]
     const activeSort = sceneState.sortByTab[activeTab]
+    const activeCategoryConfigKey = useMemo(
+        () => makeCategoryConfigKey(scene, activeTab),
+        [scene, activeTab],
+    )
+    const activeCacheKey = useMemo(
+        () => makeMarketCacheKey(scene, activeTab, activeCategory, activeSort),
+        [scene, activeTab, activeCategory, activeSort],
+    )
 
-    const activeCategoryConfig = useMemo(() => {
-        const key = makeCategoryConfigKey(scene, activeTab)
-        return categoryConfigByKey[key] ?? []
-    }, [scene, activeTab, categoryConfigByKey])
-
-    const activeCache = useMemo(() => {
-        const key = makeMarketCacheKey(scene, activeTab, activeCategory, activeSort)
-        return (
-            cacheByKey[key] ?? {
-                list: [],
-                total: 0,
-                loading: false,
-                error: null,
-                lastUpdated: null,
-            }
-        )
-    }, [scene, activeTab, activeCategory, activeSort, cacheByKey])
+    const activeCategoryConfig = useSelector(
+        (state: RootState) => state.market.categoryConfigByKey[activeCategoryConfigKey] ?? [],
+    )
+    const activeCache = useSelector(
+        (state: RootState) => state.market.cacheByKey[activeCacheKey] ?? emptyCache,
+    )
 
     return {
         activeTab,

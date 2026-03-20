@@ -27,6 +27,7 @@ function AnimatedSplashScreen({ children }) {
         MaisonNeueMedium: require('@/assets/fonts/MaisonNeueMedium.otf'),
         MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
         MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
+        TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn-Bold.otf'),
     })
     const { t, i18n } = useTranslation()
 

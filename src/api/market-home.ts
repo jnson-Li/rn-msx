@@ -212,10 +212,9 @@ function sortMockList(
 }
 
 function getMockCount(scene: string, tab: string) {
-    if (scene === 'home') return 20
+    if (scene === 'home') return 7
     if (scene === 'ranking') return 50
-    if (scene === 'market' && tab === 'favorites') return 80
-    if (scene === 'market') return 120
+    if (scene === 'market') return 300
     return 20
 }
 
@@ -245,6 +244,7 @@ export const getMarketCategoryConfig = async (
 export const getMarketList = async (
     params: FetchMarketListParams,
 ): Promise<{ data: MarketListResponse }> => {
+    console.log('[ params ] >', params)
     if (ENABLE_MARKET_MOCK) {
         const count = getMockCount(params.scene, params.tab)
         const fullList = randomizeRows(count, params.category)

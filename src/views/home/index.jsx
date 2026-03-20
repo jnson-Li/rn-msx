@@ -56,10 +56,14 @@ export default function HomePage() {
                         {t('toptabs_search')}
                     </AlignAndroidText>
                 </HStack>
-                <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                <TouchableOpacity
+                // onPress={() => navigation.push('HomeDrawer')}
+                >
                     <HomeService />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                <TouchableOpacity
+                // onPress={() => navigation.push('HomeDrawer')}
+                >
                     <HomeMessage />
                 </TouchableOpacity>
             </View>
