@@ -234,8 +234,8 @@ export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) 
                             <Text
                                 className={
                                     focused
-                                        ? mergedTheme.activeTextClassName
-                                        : mergedTheme.inactiveTextClassName
+                                        ? 'text-[--color-text] '
+                                        : 'text-[--color-text-subtle-weak] '
                                 }
                                 style={[
                                     styles.label,

@@ -18,12 +18,14 @@ export default function MarketCategoryTabs({ value, options, onChange }: Props) 
                         key={item.key}
                         onPress={() => onChange(item.key)}
                         className={`mr-2 rounded-full px-4 py-2 ${
-                            active ? 'bg-[#1C1C1E]' : 'bg-transparent'
+                            active ? 'bg-[--color-border-line]' : 'bg-transparent'
                         }`}
                     >
                         <Text
                             className={`text-[12px] ${
-                                active ? 'font-medium text-white' : 'text-[#6E6E73]'
+                                active
+                                    ? 'font-medium text-[--color-text]'
+                                    : 'text-[--color-text-subtle-weak]'
                             }`}
                         >
                             {item.label}

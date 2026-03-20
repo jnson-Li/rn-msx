@@ -13,6 +13,7 @@ import { setLanguage, setTheme, setFollowTheSystem } from '@/store/slices/usersl
 import { jsTheme } from '@/theme/jstheme'
 import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
@@ -40,6 +41,7 @@ export default function PreferenceSettings() {
     const language = useSelector((state) => state.user.language)
     const followTheSystem = useSelector((state) => state.user.followTheSystem)
     const systemColorScheme = useColorScheme() ?? 'light'
+    const { requireLogin } = useRequireLogin()
 
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
     const colors = jsTheme[theme]
@@ -143,7 +145,14 @@ export default function PreferenceSettings() {
         },
         [dispatch, theme, toast],
     )
-
+    const handleFollow = async () => {
+        requireLogin(
+            async () => {
+                themeCardRef.current?.open()
+            },
+            { stack: 'PreferenceSettings' },
+        )
+    }
     const settingsRows = useMemo(
         () => [
             {
@@ -156,7 +165,7 @@ export default function PreferenceSettings() {
                 key: 'theme',
                 label: t('account_asset_theme'),
                 value: themeDisplayLabel,
-                onPress: () => themeCardRef.current?.open(),
+                onPress: () => handleFollow(),
             },
         ],
         [t, language?.title, themeDisplayLabel],
