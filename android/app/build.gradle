@@ -92,7 +92,7 @@ android {
         applicationId 'com.mystks.mystksdev'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 100113
+        versionCode 100114
         versionName "1.0.5"
         ndk {
             abiFilters "arm64-v8a"

@@ -103,7 +103,7 @@ export default function MarketScreen({ route }: Props) {
         }
 
         return (
-            <View className="flex-1 bg-black">
+            <View style={{ height: '100%' }}>
                 <MarketCategoryTabs
                     value={activeCategory}
                     options={activeCategoryConfig}
@@ -123,9 +123,8 @@ export default function MarketScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-4 bg-black">
+        <View className="flex-1 px-4 pt-4 ">
             <MainSwipeTabs
-                tabHeight={600}
                 index={activeIndex}
                 routes={routes}
                 onIndexChange={(index) => setActiveTab(routes[index].key)}
@@ -133,6 +132,7 @@ export default function MarketScreen({ route }: Props) {
                 tabBarTheme={{
                     showIndicator: false,
                 }}
+                minHeight={400}
             />
         </View>
     )

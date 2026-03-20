@@ -1,12 +1,16 @@
-import React, { useMemo } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-    TabBar,
-    type NavigationState,
-    type Route,
-    type SceneRendererProps,
-    type TabDescriptor,
-} from 'react-native-tab-view'
+    Animated,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    type LayoutChangeEvent,
+    type TextStyle,
+    type ViewStyle,
+} from 'react-native'
+import { type NavigationState, type Route, type SceneRendererProps } from 'react-native-tab-view'
 
 export interface CustomTabBarRoute extends Route {
     title: string
@@ -15,16 +19,19 @@ export interface CustomTabBarRoute extends Route {
 export interface CustomTabBarTheme {
     containerClassName?: string
     contentContainerClassName?: string
+    containerStyle?: ViewStyle
+    contentContainerStyle?: ViewStyle
 
     tabWidth?: number
     tabHorizontalGap?: number
     tabPaddingHorizontal?: number
     tabPaddingVertical?: number
+    tabStyle?: ViewStyle
 
     activeTextClassName?: string
     inactiveTextClassName?: string
-    activeTextStyle?: any
-    inactiveTextStyle?: any
+    activeTextStyle?: TextStyle
+    inactiveTextStyle?: TextStyle
 
     indicatorColor?: string
     indicatorWidth?: number
@@ -43,32 +50,36 @@ interface Props extends SceneRendererProps {
     theme?: CustomTabBarTheme
 }
 
+type TabMetrics = {
+    x: number
+    width: number
+}
+
 const DEFAULT_THEME: Required<CustomTabBarTheme> = {
-    containerClassName: 'mb-4',
-    contentContainerClassName: 'items-center',
+    containerClassName: 'mb-2',
+    contentContainerClassName: 'items-center ',
+    containerStyle: {},
+    contentContainerStyle: {},
     tabWidth: 0,
     tabHorizontalGap: 16,
     tabPaddingHorizontal: 8,
     tabPaddingVertical: 8,
-
-    // Keep typography metrics stable between focused/unfocused states.
+    tabStyle: {},
     activeTextClassName: 'text-white',
     inactiveTextClassName: 'text-[#6E6E73]',
     activeTextStyle: {},
     inactiveTextStyle: {},
-
     indicatorColor: '#B7F51D',
     indicatorWidth: 20,
-    indicatorHeight: 4,
+    indicatorHeight: 2,
     indicatorRadius: 999,
     indicatorBottomOffset: 0,
-
     showIndicator: true,
     scrollEnabled: true,
     centerActiveTab: true,
 }
 
-export default function CustomTabBar({ navigationState, position, jumpTo, layout, theme }: Props) {
+export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) {
     const mergedTheme = useMemo(
         () => ({
             ...DEFAULT_THEME,
@@ -76,19 +87,156 @@ export default function CustomTabBar({ navigationState, position, jumpTo, layout
         }),
         [theme],
     )
+    const scrollViewRef = useRef<ScrollView>(null)
+    const indicatorTranslateX = useRef(new Animated.Value(0)).current
+    const [tabMetrics, setTabMetrics] = useState<Record<string, TabMetrics>>({})
+    const [containerWidth, setContainerWidth] = useState(0)
+    const [contentWidth, setContentWidth] = useState(0)
 
-    const options = useMemo<Record<string, TabDescriptor<CustomTabBarRoute>>>(
-        () =>
-            navigationState.routes.reduce<Record<string, TabDescriptor<CustomTabBarRoute>>>(
-                (acc, route) => {
-                    acc[route.key] = {
-                        label: ({ focused }) => (
+    const activeRoute = navigationState.routes[navigationState.index]
+    const allMeasured = navigationState.routes.every((route) => !!tabMetrics[route.key])
+
+    const getIndicatorMetrics = useCallback(
+        (routeKey: string) => {
+            const metrics = tabMetrics[routeKey]
+            if (!metrics) return null
+
+            const indicatorWidth = mergedTheme.indicatorWidth
+
+            return {
+                x: metrics.x + (metrics.width - indicatorWidth) / 2,
+            }
+        },
+        [mergedTheme.indicatorWidth, tabMetrics],
+    )
+
+    const scrollToActiveTab = useCallback(
+        (routeKey: string, animated = true) => {
+            if (!mergedTheme.scrollEnabled || !mergedTheme.centerActiveTab || !containerWidth)
+                return
+
+            const metrics = tabMetrics[routeKey]
+            if (!metrics) return
+
+            const targetX = Math.max(
+                0,
+                Math.min(
+                    metrics.x + metrics.width / 2 - containerWidth / 2,
+                    contentWidth - containerWidth,
+                ),
+            )
+
+            scrollViewRef.current?.scrollTo({ x: targetX, animated })
+        },
+        [
+            containerWidth,
+            contentWidth,
+            mergedTheme.centerActiveTab,
+            mergedTheme.scrollEnabled,
+            tabMetrics,
+        ],
+    )
+
+    useEffect(() => {
+        if (!mergedTheme.showIndicator || !activeRoute || !allMeasured) return
+
+        const nextMetrics = getIndicatorMetrics(activeRoute.key)
+        if (!nextMetrics) return
+
+        Animated.parallel([
+            Animated.timing(indicatorTranslateX, {
+                toValue: nextMetrics.x,
+                duration: 220,
+                useNativeDriver: false,
+            }),
+        ]).start()
+
+        scrollToActiveTab(activeRoute.key)
+    }, [
+        activeRoute,
+        allMeasured,
+        getIndicatorMetrics,
+        indicatorTranslateX,
+        mergedTheme.showIndicator,
+        scrollToActiveTab,
+    ])
+
+    const onContainerLayout = useCallback((event: LayoutChangeEvent) => {
+        setContainerWidth(event.nativeEvent.layout.width)
+    }, [])
+
+    const onContentSizeChange = useCallback((width: number) => {
+        setContentWidth(width)
+    }, [])
+
+    const onTabLayout = useCallback(
+        (routeKey: string) => (event: LayoutChangeEvent) => {
+            const { x, width } = event.nativeEvent.layout
+
+            setTabMetrics((prev) => {
+                const previous = prev[routeKey]
+                if (previous && previous.x === x && previous.width === width) {
+                    return prev
+                }
+
+                return {
+                    ...prev,
+                    [routeKey]: {
+                        x,
+                        width,
+                    },
+                }
+            })
+        },
+        [],
+    )
+
+    return (
+        <View
+            className={mergedTheme.containerClassName}
+            style={[styles.container, mergedTheme.containerStyle]}
+            onLayout={onContainerLayout}
+        >
+            <ScrollView
+                ref={scrollViewRef}
+                horizontal
+                bounces={false}
+                scrollEnabled={mergedTheme.scrollEnabled}
+                showsHorizontalScrollIndicator={false}
+                contentContainerClassName={mergedTheme.contentContainerClassName}
+                contentContainerStyle={[styles.contentContainer, mergedTheme.contentContainerStyle]}
+                onContentSizeChange={onContentSizeChange}
+            >
+                {navigationState.routes.map((route, index) => {
+                    const focused = navigationState.index === index
+                    const isLast = index === navigationState.routes.length - 1
+
+                    return (
+                        <Pressable
+                            key={route.key}
+                            onLayout={onTabLayout(route.key)}
+                            onPress={() => jumpTo(route.key)}
+                            style={[
+                                styles.tab,
+                                {
+                                    width: mergedTheme.tabWidth || undefined,
+                                    paddingHorizontal: mergedTheme.tabPaddingHorizontal,
+                                    paddingVertical: mergedTheme.tabPaddingVertical,
+                                    paddingBottom:
+                                        mergedTheme.tabPaddingVertical +
+                                        mergedTheme.indicatorHeight +
+                                        4,
+                                    marginRight: isLast ? 0 : mergedTheme.tabHorizontalGap,
+                                },
+                                mergedTheme.tabStyle,
+                            ]}
+                        >
                             <Text
-                                className={`text-[16px] font-semibold ${
+                                className={
                                     focused
                                         ? mergedTheme.activeTextClassName
                                         : mergedTheme.inactiveTextClassName
-                                }`}
+                                }
                                 style={[
                                     styles.label,
                                     focused
@@ -98,81 +246,51 @@ export default function CustomTabBar({ navigationState, position, jumpTo, layout
                             >
                                 {route.title}
                             </Text>
-                        ),
-                    }
+                        </Pressable>
+                    )
+                })}
 
-                    return acc
-                },
-                {},
-            ),
-        [
-            mergedTheme.activeTextClassName,
-            mergedTheme.inactiveTextClassName,
-            mergedTheme.activeTextStyle,
-            mergedTheme.inactiveTextStyle,
-            navigationState.routes,
-        ],
-    )
-
-    const indicatorStyle = mergedTheme.showIndicator
-        ? {
-              backgroundColor: mergedTheme.indicatorColor,
-              height: mergedTheme.indicatorHeight,
-              borderRadius: mergedTheme.indicatorRadius,
-              width: mergedTheme.indicatorWidth,
-              marginHorizontal: 'auto' as const,
-              bottom: mergedTheme.indicatorBottomOffset,
-          }
-        : styles.hiddenIndicator
-
-    return (
-        <View className={mergedTheme.containerClassName}>
-            <TabBar
-                navigationState={navigationState}
-                position={position}
-                jumpTo={jumpTo}
-                layout={layout}
-                options={options}
-                scrollEnabled={mergedTheme.scrollEnabled}
-                gap={mergedTheme.tabHorizontalGap}
-                style={styles.tabBar}
-                contentContainerStyle={styles.contentContainer}
-                tabStyle={{
-                    width: mergedTheme.tabWidth || 'auto',
-                    paddingHorizontal: mergedTheme.tabPaddingHorizontal,
-                    paddingVertical: mergedTheme.tabPaddingVertical,
-                    minHeight: 0,
-                }}
-                labelStyle={styles.label}
-                indicatorStyle={indicatorStyle}
-                indicatorContainerStyle={styles.indicatorContainer}
-                pressColor="transparent"
-                pressOpacity={0.7}
-                activeColor="transparent"
-                inactiveColor="transparent"
-            />
+                {mergedTheme.showIndicator && allMeasured ? (
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[
+                            styles.indicator,
+                            {
+                                height: mergedTheme.indicatorHeight,
+                                borderRadius: mergedTheme.indicatorRadius,
+                                backgroundColor: mergedTheme.indicatorColor,
+                                bottom: mergedTheme.indicatorBottomOffset,
+                                width: mergedTheme.indicatorWidth,
+                                transform: [{ translateX: indicatorTranslateX }],
+                            },
+                        ]}
+                    />
+                ) : null}
+            </ScrollView>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    tabBar: {
-        backgroundColor: 'transparent',
-        elevation: 0,
-        shadowOpacity: 0,
+    container: {
+        position: 'relative',
     },
     contentContainer: {
         alignItems: 'center',
     },
+    tab: {
+        minHeight: 0,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     label: {
         flexShrink: 0,
-        includeFontPadding: false,
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
     },
-    indicatorContainer: {
-        bottom: 0,
-    },
-    hiddenIndicator: {
-        opacity: 0,
-        height: 0,
+    indicator: {
+        position: 'absolute',
+        left: 0,
     },
 })

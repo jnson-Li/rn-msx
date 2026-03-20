@@ -1,5 +1,7 @@
 import React from 'react'
 import { Pressable, Text, View } from 'react-native'
+import AppButton from '@/components/AppButton'
+import { useTranslation } from 'react-i18next'
 
 export interface AnnouncementItem {
     id: string
@@ -22,23 +24,28 @@ export default function HomeAnnouncementSection({
     onPressMore,
     moreText = 'View more',
 }: Props) {
+    const { t } = useTranslation()
     return (
-        <View className="bg-black">
-            <Text className="mb-6 text-[16px] font-medium text-white">{title}</Text>
+        <View>
+            <Text className="mb-6 text-[16px] font-medium text-[--color-text]">{title}</Text>
 
             {list.map((item) => (
                 <Pressable key={item.id} onPress={() => onPressItem?.(item)} className="mb-7">
-                    <Text className="text-[14px] font-medium text-white">{item.title}</Text>
-                    <Text className="mt-3 text-[12px] text-[#8E8E93]">{item.time}</Text>
+                    <Text className="text-[14px] font-medium text-[--color-text]">
+                        {item.title}
+                    </Text>
+                    <Text className="mt-3 text-[12px] text-[--color-text-weak]">{item.time}</Text>
                 </Pressable>
             ))}
 
-            <Pressable
+            <AppButton
+                className="mt-8 rounded-full"
+                textClassName="text-[14px]"
                 onPress={onPressMore}
-                className="mt-2 items-center justify-center rounded-full bg-[#111216] h-[44px]"
+                type="gray"
             >
-                <Text className="text-[14px] font-medium text-white">{moreText}</Text>
-            </Pressable>
+                {t('commonall_text_btn_view_more')}
+            </AppButton>
         </View>
     )
 }

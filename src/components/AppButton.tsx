@@ -1,10 +1,8 @@
 import React, { ReactNode, useMemo } from 'react'
 import { TouchableOpacity, ActivityIndicator, ViewStyle, StyleProp, Text } from 'react-native'
 import { useSelector } from 'react-redux'
-import AlignAndroidText from './AlignAndroidText'
-import { green } from 'react-native-reanimated/lib/typescript/Colors'
 
-type ButtonType = 'primary' | 'secondary' | 'success' | 'danger' | 'ghost' | 'text'
+type ButtonType = 'primary' | 'green' | 'gray' | 'danger' | 'ghost' | 'text'
 
 interface AppButtonProps {
     children: ReactNode
@@ -18,6 +16,8 @@ interface AppButtonProps {
     textStyle?: any
     activeOpacity?: number
 }
+
+const HAS_ROUNDED_CLASS_REGEX = /(^|\s)rounded(?:-[^\s]+)?(?=\s|$)/
 
 const BUTTON_THEME_MAP = {
     light: {
@@ -33,8 +33,8 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#F0F0F0]',
             disabledText: 'text-[#999999]',
         },
-        success: {
-            bg: 'bg-[--color-text-green]',
+        gray: {
+            bg: 'bg-[#F8F8F8]',
             text: 'text-black',
             disabledBg: 'bg-[--color-text-placeholder]',
             disabledText: 'text-[--color-text-subtle]',
@@ -71,9 +71,9 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#F0F0F0]',
             disabledText: 'text-[#999999]',
         },
-        success: {
-            bg: 'bg-[--color-text-green]',
-            text: 'text-black',
+        gray: {
+            bg: 'bg-[#FFFFFF14]',
+            text: 'text-[#FFFFFF]',
             disabledBg: 'bg-[--color-text-placeholder]',
             disabledText: 'text-[--color-text-subtle]',
         },
@@ -118,8 +118,9 @@ const AppButton = ({
 
     const wrapperClassName = useMemo(() => {
         const bgClass = isDisabled ? colorConfig.disabledBg : colorConfig.bg
+        const radiusClass = HAS_ROUNDED_CLASS_REGEX.test(className) ? '' : 'rounded-xl'
 
-        return `h-12 items-center justify-center rounded-xl ${bgClass} ${className}`
+        return `h-12 items-center justify-center ${radiusClass} ${bgClass} ${className}`
     }, [isDisabled, colorConfig, className])
 
     const textColorClass = isDisabled ? colorConfig.disabledText : colorConfig.text

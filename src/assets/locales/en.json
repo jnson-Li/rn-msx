@@ -66,7 +66,7 @@
     "swaptrade_market_dropdown_5m": "5m",
     "swaptrade_market_dropdown_24h": "24h",
     "swaptrade_market_input_label_period": "Period",
-    "swaptrade_market_item_favorites": "Watchlist",
+    "swaptrade_market_item_favorites": "Favorites",
     "swaptrade_market_item_name": "Name",
     "swaptrade_market_placeorder_btn_buy_symbol": "Buy {symbol}",
     "swaptrade_market_placeorder_label_balance": "Balance",
