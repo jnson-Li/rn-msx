@@ -201,9 +201,9 @@ const HomeHead = ({ navigation }) => {
                                     <Text
                                         className={`${
                                             Number(currentAmount?.daily_change_amount) < 0
-                                                ? 'text-[--color-text-down-rn]'
+                                                ? 'text-[#FF5000]'
                                                 : Number(currentAmount?.daily_change_amount) > 0
-                                                  ? 'text-[--color-text-up-rn]'
+                                                  ? 'text-[#00C805]'
                                                   : 'text-[--color-text-weak]'
                                         }`}
                                     >
@@ -220,9 +220,9 @@ const HomeHead = ({ navigation }) => {
                                     <Text
                                         className={` mr-[8px]  ${
                                             Number(currentAmount?.daily_change_percent) < 0
-                                                ? 'text-[--color-text-down-rn]'
+                                                ? 'text-[#FF5000]'
                                                 : Number(currentAmount?.daily_change_percent) > 0
-                                                  ? 'text-[--color-text-up-rn]'
+                                                  ? 'text-[#00C805]'
                                                   : 'text-[--color-text-weak]'
                                         }`}
                                     >
