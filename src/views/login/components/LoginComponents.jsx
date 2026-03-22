@@ -429,12 +429,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     </TouchableOpacity>
                 )}
             </HStack>
-            <View className="flex-1 pt-6">
+            <View className="flex-1">
                 <Text className="pt-6 text-[24px] font-semibold text-[--color-text]">
                     {titleText}
                 </Text>
 
-                <View className="w-full mt-2">
+                <View className="w-full mt-8">
                     {step === 1 && (
                         <>
                             <Controller
