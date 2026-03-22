@@ -1,35 +1,30 @@
 diff --git a/node_modules/expo-skeleton-loading/index.d.ts b/node_modules/expo-skeleton-loading/index.d.ts
+index 42f485d..921b405 100644
 --- a/node_modules/expo-skeleton-loading/index.d.ts
 +++ b/node_modules/expo-skeleton-loading/index.d.ts
-@@ -1,11 +1,20 @@
+@@ -1,11 +1,22 @@
 -export interface SkeletonLoading {
--    /**
--     * background of the loader componenet
--     */
--    background: string,
 +import type React from 'react'
- 
--    /**
--     * highlight color of the loader component
--     */
--    highlight: string
--}
-+export interface SkeletonLoadingProps {
-+    /**
-+     * Background color of the loader component.
-+     */
-+    background: string
 +
-+    /**
++export interface SkeletonLoadingProps {
+     /**
+-     * background of the loader componenet
++     * Background color of the loader component.
+      */
+-    background: string,
++    background: string
+ 
+     /**
+-     * highlight color of the loader component
 +     * Highlight color of the loader component.
-+     */
-+    highlight: string
+      */
+     highlight: string
 +
 +    /**
 +     * Skeleton layout content.
 +     */
 +    children: React.ReactElement
-+}
+ }
 +
 +declare const SkeletonLoading: React.FC<SkeletonLoadingProps>
 +
