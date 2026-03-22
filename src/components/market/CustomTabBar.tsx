@@ -56,14 +56,14 @@ type TabMetrics = {
 }
 
 const DEFAULT_THEME: Required<CustomTabBarTheme> = {
-    containerClassName: 'mb-2',
+    containerClassName: '',
     contentContainerClassName: 'items-center ',
     containerStyle: {},
     contentContainerStyle: {},
     tabWidth: 0,
     tabHorizontalGap: 16,
-    tabPaddingHorizontal: 8,
-    tabPaddingVertical: 8,
+    tabPaddingHorizontal: 0,
+    tabPaddingVertical: 0,
     tabStyle: {},
     activeTextClassName: 'text-white',
     inactiveTextClassName: 'text-[#6E6E73]',

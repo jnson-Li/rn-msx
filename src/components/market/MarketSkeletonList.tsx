@@ -1,6 +1,6 @@
 import React from 'react'
 import { View } from 'react-native'
-import Skeleton from 'expo-skeleton-loading'
+import SkeletonLoading from 'expo-skeleton-loading'
 
 interface Props {
     rows?: number
@@ -8,7 +8,7 @@ interface Props {
 
 export default function MarketSkeletonList({ rows = 7 }: Props) {
     return (
-        <Skeleton backgroundColor="#1A1A1A" highlightColor="#2A2A2A" isLoading>
+        <SkeletonLoading background="#1A1A1A" highlight="#2A2A2A">
             <View className="px-1">
                 {Array.from({ length: rows }).map((_, idx) => (
                     <View
@@ -61,6 +61,6 @@ export default function MarketSkeletonList({ rows = 7 }: Props) {
                     </View>
                 ))}
             </View>
-        </Skeleton>
+        </SkeletonLoading>
     )
 }

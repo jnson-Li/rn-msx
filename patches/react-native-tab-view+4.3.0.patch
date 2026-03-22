@@ -1,0 +1,96 @@
+diff --git a/node_modules/react-native-tab-view/src/TabBarItemLabel.tsx b/node_modules/react-native-tab-view/src/TabBarItemLabel.tsx
+--- a/node_modules/react-native-tab-view/src/TabBarItemLabel.tsx
++++ b/node_modules/react-native-tab-view/src/TabBarItemLabel.tsx
+@@ -1,19 +1,27 @@
+ import React from 'react';
+-import type { StyleProp, ViewStyle } from 'react-native';
++import type { StyleProp, TextStyle } from 'react-native';
+ import { Animated, StyleSheet } from 'react-native';
+ 
+ interface TabBarItemLabelProps {
+   color: string;
+   label?: string;
+-  style: StyleProp<ViewStyle>;
++  style: StyleProp<TextStyle>;
+   icon: React.ReactNode;
++  allowFontScaling?: boolean;
+ }
+ 
+ export const TabBarItemLabel = React.memo(
+-  ({ color, label, style, icon }: TabBarItemLabelProps) => {
++  ({
++    color,
++    label,
++    style,
++    icon,
++    allowFontScaling,
++  }: TabBarItemLabelProps) => {
+     if (!label) {
+       return null;
+     }
+ 
+     return (
+       <Animated.Text
++        allowFontScaling={allowFontScaling}
+         style={[
+           styles.label,
+           icon ? { marginTop: 0 } : null,
+diff --git a/node_modules/react-native-tab-view/src/TabBarItem.tsx b/node_modules/react-native-tab-view/src/TabBarItem.tsx
+--- a/node_modules/react-native-tab-view/src/TabBarItem.tsx
++++ b/node_modules/react-native-tab-view/src/TabBarItem.tsx
+@@ -182,6 +182,7 @@ const TabBarItemInternal = <T extends Route>({
+         })
+       ) : (
+         <TabBarItemLabel
++          allowFontScaling={labelAllowFontScaling}
+           color={focused ? activeColor : inactiveColor}
+           icon={icon}
+           label={labelText}
+diff --git a/node_modules/react-native-tab-view/lib/module/TabBarItemLabel.js b/node_modules/react-native-tab-view/lib/module/TabBarItemLabel.js
+--- a/node_modules/react-native-tab-view/lib/module/TabBarItemLabel.js
++++ b/node_modules/react-native-tab-view/lib/module/TabBarItemLabel.js
+@@ -6,12 +6,14 @@ export const TabBarItemLabel = /*#__PURE__*/React.memo(({
+   color,
+   label,
+   style,
+-  icon
++  icon,
++  allowFontScaling
+ }) => {
+   if (!label) {
+     return null;
+   }
+   return /*#__PURE__*/_jsx(Animated.Text, {
++    allowFontScaling: allowFontScaling,
+     style: [styles.label, icon ? {
+       marginTop: 0
+     } : null, style, {
+diff --git a/node_modules/react-native-tab-view/lib/module/TabBarItem.js b/node_modules/react-native-tab-view/lib/module/TabBarItem.js
+--- a/node_modules/react-native-tab-view/lib/module/TabBarItem.js
++++ b/node_modules/react-native-tab-view/lib/module/TabBarItem.js
+@@ -96,6 +96,7 @@ const TabBarItemInternal = ({
+     allowFontScaling: labelAllowFontScaling,
+     route
+   }) : /*#__PURE__*/_jsx(TabBarItemLabel, {
++    allowFontScaling: labelAllowFontScaling,
+     color: focused ? activeColor : inactiveColor,
+     icon: icon,
+     label: labelText,
+diff --git a/node_modules/react-native-tab-view/lib/typescript/src/TabBarItemLabel.d.ts b/node_modules/react-native-tab-view/lib/typescript/src/TabBarItemLabel.d.ts
+--- a/node_modules/react-native-tab-view/lib/typescript/src/TabBarItemLabel.d.ts
++++ b/node_modules/react-native-tab-view/lib/typescript/src/TabBarItemLabel.d.ts
+@@ -1,10 +1,11 @@
+ import React from 'react';
+-import type { StyleProp, ViewStyle } from 'react-native';
++import type { StyleProp, TextStyle } from 'react-native';
+ interface TabBarItemLabelProps {
+     color: string;
+     label?: string;
+-    style: StyleProp<ViewStyle>;
++    style: StyleProp<TextStyle>;
+     icon: React.ReactNode;
++    allowFontScaling?: boolean;
+ }
+-export declare const TabBarItemLabel: React.MemoExoticComponent<({ color, label, style, icon }: TabBarItemLabelProps) => import("react/jsx-runtime").JSX.Element | null>;
++export declare const TabBarItemLabel: React.MemoExoticComponent<({ color, label, style, icon, allowFontScaling, }: TabBarItemLabelProps) => import("react/jsx-runtime").JSX.Element | null>;
+ export {};

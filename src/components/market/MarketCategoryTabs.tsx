@@ -10,7 +10,7 @@ interface Props {
 
 export default function MarketCategoryTabs({ value, options, onChange }: Props) {
     return (
-        <View className="flex-row items-center mb-4">
+        <View className="flex-row items-center my-4">
             {options.map((item) => {
                 const active = item.key === value
                 return (

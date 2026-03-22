@@ -11,15 +11,22 @@ import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView } from 'react-native-webview'
+import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
+
+const SPLASH_DELAY_MS = 2000
+const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
+
 function AnimatedSplashScreen({ children }) {
     const [adConfig, setAdConfig] = useState(false)
     const [isAppReady, setIsAppReady] = useState(false)
     const [loginLoading, setLoginLoading] = useState(true)
+    const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
 
     const { theme, isFirstLaunch, userInfo, appType } = useSelector((state) => state.user)
+    const { splashDelayLastShownAt } = useSelector((state) => state.appFlags)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
@@ -75,8 +82,18 @@ function AnimatedSplashScreen({ children }) {
     useEffect(() => {
         async function prepare() {
             try {
-                if (loaded || error) {
-                    await new Promise((resolve) => setTimeout(resolve, 2000))
+                if ((loaded || error) && !hasPreparedRef.current) {
+                    hasPreparedRef.current = true
+                    const now = Date.now()
+                    const shouldWait =
+                        !splashDelayLastShownAt ||
+                        now - splashDelayLastShownAt >= SPLASH_DELAY_COOLDOWN_MS
+
+                    if (shouldWait) {
+                        await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
+                        dispatch(setSplashDelayLastShownAt(now))
+                    }
+
                     launch()
                 }
             } catch (e) {
@@ -85,7 +102,7 @@ function AnimatedSplashScreen({ children }) {
             }
         }
         prepare()
-    }, [loaded, error])
+    }, [dispatch, error, loaded, splashDelayLastShownAt])
     return (
         <View className="relative flex-1">
             <View
@@ -110,7 +127,7 @@ function AnimatedSplashScreen({ children }) {
                     style={{
                         fontSize: 14,
                         position: 'absolute',
-                        bottom: 80 + insets.bottom,
+                        bottom: 30 + insets.bottom,
                         left: 0,
                         right: 0,
                         textAlign: 'center',

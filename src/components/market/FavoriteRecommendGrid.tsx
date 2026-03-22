@@ -1,6 +1,8 @@
 import React from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { useDispatch } from 'react-redux'
+import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
+import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
 import type { FavoriteRecommendItem } from '@/store/slices/favorite-slice'
 import { toggleRecommendSymbol } from '@/store/slices/favorite-slice'
 
@@ -13,15 +15,7 @@ interface Props {
 }
 
 function CheckCircle({ checked }: { checked: boolean }) {
-    return (
-        <View
-            className={`h-[16px] w-[16px] items-center justify-center rounded-full border ${
-                checked ? 'border-white bg-white' : 'border-[#6E6E73] bg-transparent'
-            }`}
-        >
-            {checked ? <Text className="text-[12px] font-bold text-black">✓</Text> : null}
-        </View>
-    )
+    return checked ? <FavoriteCheck size={16} /> : <FavoriteUnCheck size={16} />
 }
 
 export default function FavoriteRecommendGrid({
@@ -35,23 +29,23 @@ export default function FavoriteRecommendGrid({
 
     return (
         <View className="flex-1">
-            <Text className="mb-4 text-[16px] font-semibold text-white">选择币种</Text>
+            <Text className="mb-4 text-[16px] font-semibold text-white">{title}</Text>
             <View className="flex-row flex-wrap justify-between">
                 {items.map((item) => (
                     <Pressable
                         key={item.symbol}
                         disabled={submitting}
                         onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[#111216] px-6 py-6"
+                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[#111216] px-4 py-6"
                     >
                         <View className="flex-row items-center justify-between flex-1">
                             <View className="flex-1">
                                 <View className="flex-row flex-wrap items-center">
-                                    <Text className="text-[14px] font-medium text-white">
+                                    <Text className="text-[14px] font-medium text-[--color-text]">
                                         {item.symbol}
                                     </Text>
                                     {item.quoteSymbol ? (
-                                        <Text className="ml-2 text-[12px] text-[#A1A1AA]">
+                                        <Text className="ml-1 text-[12px] font-medium text-[--color-text-subtle]">
                                             {item.quoteSymbol}
                                         </Text>
                                     ) : null}
@@ -67,14 +61,14 @@ export default function FavoriteRecommendGrid({
             <Pressable
                 disabled={submitting}
                 onPress={onSubmit}
-                className={`mt-6 items-center justify-center rounded-full h-12 ${
-                    submitting ? 'bg-[#8BAE2D]' : 'bg-[#B7F51D]'
+                className={`mt-4 items-center justify-center rounded-full h-12 ${
+                    submitting ? 'bg-[#8BAE2D]' : 'bg-[#BCFF2F]'
                 }`}
             >
                 {submitting ? (
                     <ActivityIndicator color="#000" />
                 ) : (
-                    <Text className="text-[14px] font-semibold text-black">{submitText}</Text>
+                    <Text className="text-[14px] font-medium text-black">{submitText}</Text>
                 )}
             </Pressable>
         </View>

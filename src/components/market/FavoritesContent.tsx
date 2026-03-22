@@ -48,7 +48,7 @@ export default function FavoritesContent({
 
     if (!hasFavoritesData && !loading) {
         return (
-            <View style={{ height: scene === 'market' ? '100%' : 400 }}>
+            <View style={{ height: scene === 'market' ? '100%' : 420 }}>
                 <FavoriteRecommendGrid
                     title={scene === 'market' ? 'Select currency' : ''}
                     items={favoriteState.recommendList}
@@ -67,7 +67,7 @@ export default function FavoritesContent({
     }
 
     return (
-        <View style={{ height: scene === 'market' ? '100%' : 480 }}>
+        <View style={{ height: scene === 'market' ? '100%' : 'auto' }}>
             <MarketCategoryTabs
                 value={activeCategory}
                 options={activeCategoryConfig}
