@@ -124,6 +124,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 email: formData.email,
                 code_type: 'register',
             })
+            console.log('[ response ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -135,7 +136,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 })
                 setFirstMAC(true)
                 startCountdown()
-            } else if (response.code === 12304) {
+            } else if (response.extra.code === 12304) {
                 toast.show({
                     message: t_local.stonks_account_exists_autologin,
                     type: 'error',
