@@ -18,6 +18,27 @@ export function syncToken(token) {
     `)
 }
 
+/** 将 RN 侧安全区与 WebView 底部留白同步到 H5（供 env(safe-area) 不足或 100vh 穿透时使用） */
+export function syncWebViewInsets({ top = 0, bottom = 0, layoutBottom = 0 } = {}) {
+    const t = Number(top) || 0
+    const b = Number(bottom) || 0
+    const lb = Number(layoutBottom) || 0
+    WebViewManager.inject(`
+        try {
+            var r = document.documentElement;
+            r.style.setProperty('--rn-safe-area-inset-top', '${t}px');
+            r.style.setProperty('--rn-safe-area-inset-bottom', '${b}px');
+            r.style.setProperty('--rn-webview-layout-bottom', '${lb}px');
+            window.dispatchEvent(new CustomEvent('APP_SAFE_AREA_INSETS', {
+                detail: { top: ${t}, bottom: ${b}, layoutBottom: ${lb} }
+            }));
+        } catch (e) {
+            console.error('Safe area sync failed:', e);
+        }
+        true;
+    `)
+}
+
 export function syncTheme(theme) {
     const safeTheme = JSON.stringify(theme) // 使用 JSON.stringify 更安全
     WebViewManager.inject(`

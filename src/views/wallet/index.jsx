@@ -19,12 +19,12 @@ export default function WalletH5Page() {
         }, []),
     )
 
-    // 让 WebView 层适配 TabBar + 安全区
+    // 让 WebView 层适配 TabBar + 安全区（须包含 insets.bottom，否则异步得到的安全区不会同步到 WebView）
     useEffect(() => {
         webviewControl.setTabBarHeight(tabBarHeight)
         webviewControl.setInsetsTop(insets.top)
         webviewControl.setInseTsBottom(insets.bottom)
-    }, [tabBarHeight, insets.top])
+    }, [tabBarHeight, insets.top, insets.bottom])
 
     return <View style={{ flex: 1 }} />
 }
