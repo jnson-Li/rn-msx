@@ -23,6 +23,7 @@ export default function WalletH5Page() {
     useEffect(() => {
         webviewControl.setTabBarHeight(tabBarHeight)
         webviewControl.setInsetsTop(insets.top)
+        webviewControl.setInseTsBottom(insets.bottom)
     }, [tabBarHeight, insets.top])
 
     return <View style={{ flex: 1 }} />

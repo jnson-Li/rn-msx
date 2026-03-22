@@ -15,6 +15,7 @@ export const webviewControl = {
     hide: () => {},
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
+    setInseTsBottom: (h) => {},
 }
 
 export default function WebViewProvider({ children }) {
@@ -30,6 +31,7 @@ export default function WebViewProvider({ children }) {
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
+    const [insetsBottom, setInsetsBottom] = useState(0)
 
     // 只有拿到 token 后才开始预加载 WebView
     const shouldLoadWebView = Boolean(token)
@@ -117,6 +119,7 @@ export default function WebViewProvider({ children }) {
         webviewControl.hide = () => setVisible(false)
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
+        webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
     }, [])
 
     // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
@@ -132,7 +135,7 @@ export default function WebViewProvider({ children }) {
                 pointerEvents={visible ? 'auto' : 'none'}
                 style={[
                     styles.webviewContainer,
-                    { top: insetsTop, bottom: tabBarHeight }, // ✅ 用动态值
+                    { top: insetsTop, bottom: tabBarHeight + insetsBottom }, // ✅ 用动态值
                     visible ? styles.show : styles.hide,
                 ]}
             >
@@ -146,10 +149,7 @@ export default function WebViewProvider({ children }) {
                                 }
                             }}
                             source={webSource}
-                            style={[
-                                { flex: 1 },
-                                obscuringWebView && { opacity: 0 },
-                            ]}
+                            style={[{ flex: 1 }, obscuringWebView && { opacity: 0 }]}
                             pointerEvents={obscuringWebView ? 'none' : 'auto'}
                             javaScriptEnabled
                             domStorageEnabled
