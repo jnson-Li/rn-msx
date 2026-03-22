@@ -142,7 +142,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
 
                 {/* 余额显示 */}
-                <View className="flex-row items-center" style={{ height: 32 }}>
+                <View className="flex-row items-center flex-1" style={{ height: 32 }}>
                     <Text
                         className="text-[--color-text] font-[700] text-[32px]"
                         style={{ lineHeight: 32 }}
