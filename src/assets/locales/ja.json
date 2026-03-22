@@ -2,6 +2,8 @@
     "stonks_next_step": "次へ",
     "login_failed": "ログイン失敗",
     "no_permission": "権限がありません",
+    "webview_xcard_load_failed": "ページの読み込みに失敗しました。ネットワークを確認して再度お試しください",
+    "webview_xcard_tap_refresh": "タップして更新",
     "a11y_web_icon_success_universal_default": "成功",
     "chart_tooltip_triggerprice_lastprice": "最終価格",
     "colisting_general_btn_cancel": "キャンセルする",

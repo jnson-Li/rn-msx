@@ -2,6 +2,8 @@
     "stonks_next_step": "다음",
     "login_failed": "로그인 실패",
     "no_permission": "권한 없음",
+    "webview_xcard_load_failed": "페이지를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요",
+    "webview_xcard_tap_refresh": "탭하여 새로고침",
     "a11y_web_icon_success_universal_default": "성공",
     "chart_tooltip_triggerprice_lastprice": "마지막",
     "colisting_general_btn_cancel": "취소",
