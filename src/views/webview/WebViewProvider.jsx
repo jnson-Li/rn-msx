@@ -7,7 +7,7 @@ import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { syncTheme, syncToken } from './sync'
+import { syncTheme, syncToken, syncWebViewInsets } from './sync'
 import { emitter } from '@/utils/bus'
 
 export const webviewControl = {
@@ -32,6 +32,8 @@ export default function WebViewProvider({ children }) {
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
     const [insetsBottom, setInsetsBottom] = useState(0)
+    /** H5 离开首页隐藏 TabBar 时，布局上不应再预留 TabBar 高度（否则可能仍按旧高度留白或测量不准） */
+    const [h5TabBarHidden, setH5TabBarHidden] = useState(false)
 
     // 只有拿到 token 后才开始预加载 WebView
     const shouldLoadWebView = Boolean(token)
@@ -122,6 +124,22 @@ export default function WebViewProvider({ children }) {
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
     }, [])
 
+    useEffect(() => {
+        const handler = ({ hidden }) => setH5TabBarHidden(Boolean(hidden))
+        emitter.on('H5_TABBAR_VISIBILITY', handler)
+        return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
+    }, [])
+
+    const webviewLayoutBottom = (h5TabBarHidden ? 0 : tabBarHeight) + insetsBottom
+
+    useEffect(() => {
+        syncWebViewInsets({
+            top: insetsTop,
+            bottom: insetsBottom,
+            layoutBottom: webviewLayoutBottom,
+        })
+    }, [insetsTop, insetsBottom, webviewLayoutBottom])
+
     // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
     const obscuringWebView = loadError || retrying
 
@@ -135,7 +153,8 @@ export default function WebViewProvider({ children }) {
                 pointerEvents={visible ? 'auto' : 'none'}
                 style={[
                     styles.webviewContainer,
-                    { top: insetsTop, bottom: tabBarHeight + insetsBottom }, // ✅ 用动态值
+                    Platform.OS === 'android' && styles.webviewClip,
+                    { top: insetsTop, bottom: webviewLayoutBottom },
                     visible ? styles.show : styles.hide,
                 ]}
             >
@@ -255,6 +274,9 @@ const styles = StyleSheet.create({
         right: 0,
         zIndex: 999,
         elevation: 999,
+    },
+    webviewClip: {
+        overflow: 'hidden',
     },
 
     show: {
