@@ -2,6 +2,8 @@
     "stonks_next_step": "Далее",
     "login_failed": "Ошибка входа",
     "no_permission": "Нет разрешения",
+    "webview_xcard_load_failed": "Не удалось загрузить страницу. Проверьте сеть и повторите попытку",
+    "webview_xcard_tap_refresh": "Нажмите для обновления",
     "a11y_web_icon_success_universal_default": "Выполнено",
     "chart_tooltip_triggerprice_lastprice": "Последняя",
     "colisting_general_btn_cancel": "Отменить",
