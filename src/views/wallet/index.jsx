@@ -13,6 +13,7 @@ export default function WalletH5Page() {
     useFocusEffect(
         useCallback(() => {
             webviewControl.show()
+            webviewControl.reload()
             return () => {
                 webviewControl.hide()
             }

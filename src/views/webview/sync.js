@@ -55,3 +55,21 @@ export function syncTheme(theme) {
         true;
     `)
 }
+
+/** 与偏好设置里切换语言后 Redux 一致，同步到 H5（localStorage + APP_LANGUAGE_CHANGE） */
+export function syncLanguage(language) {
+    const lang = language && typeof language === 'object' ? language : { id: 'en', title: 'English' }
+    const safeLang = JSON.stringify(lang)
+    WebViewManager.inject(`
+        try {
+            var lang = ${safeLang};
+            localStorage.setItem('language', lang.id);
+            window.dispatchEvent(new CustomEvent('APP_LANGUAGE_CHANGE', {
+                detail: { language: lang }
+            }));
+        } catch (e) {
+            console.error('Language sync failed:', e);
+        }
+        true;
+    `)
+}
