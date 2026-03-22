@@ -76,20 +76,20 @@ const QUICK_ACCESS_ITEMS = [
         icon: <WalletIcon size={22} />,
         needLogin: true,
     },
-    {
-        key: 'TransferRecord',
-        label: '全球速汇',
-        labelKey: 'xcard_transfer',
-        icon: <GlobalRemitIcon size={22} />,
-        needLogin: true,
-    },
-    {
-        key: 'CardManage',
-        label: '卡片管理',
-        labelKey: 'xcard_card_management',
-        icon: <CardManageIcon size={22} />,
-        needLogin: true,
-    },
+    // {
+    //     key: 'TransferRecord',
+    //     label: '全球速汇',
+    //     labelKey: 'xcard_transfer',
+    //     icon: <GlobalRemitIcon size={22} />,
+    //     needLogin: true,
+    // },
+    // {
+    //     key: 'CardManage',
+    //     label: '卡片管理',
+    //     labelKey: 'xcard_card_management',
+    //     icon: <CardManageIcon size={22} />,
+    //     needLogin: true,
+    // },
 ]
 
 const POPULAR_ITEMS = [
@@ -150,13 +150,13 @@ const HELP_ITEMS = [
         icon: <SecurityCenterIcon size={22} />,
         needLogin: true,
     },
-    {
-        key: 'online',
-        label: '在线客服',
-        labelKey: 'account_asset_online_support',
-        icon: <OnlineServiceIcon size={22} />,
-        needLogin: false,
-    },
+    // {
+    //     key: 'online',
+    //     label: '在线客服',
+    //     labelKey: 'account_asset_online_support',
+    //     icon: <OnlineServiceIcon size={22} />,
+    //     needLogin: false,
+    // },
     {
         key: 'preference',
         label: '偏好设置',
@@ -506,11 +506,11 @@ export default function PersonalCenter({ navigation }) {
 
                 {/* Popular 区域 */}
 
-                {getAvailablePopularEntries()}
+                {/* {getAvailablePopularEntries()} */}
 
                 {/* 更多 */}
 
-                {getAvailableMoreEntries()}
+                {/* {getAvailableMoreEntries()} */}
 
                 {/* 帮助 */}
 

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, StyleSheet } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { View, StyleSheet, Text, Pressable, Platform, ActivityIndicator } from 'react-native'
 import { WebView } from 'react-native-webview'
+import { useTranslation } from 'react-i18next'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
@@ -17,8 +18,11 @@ export const webviewControl = {
 }
 
 export default function WebViewProvider({ children }) {
+    const { t } = useTranslation()
     const ref = useRef(null)
     const [token, setToken] = useState(null)
+    const [loadError, setLoadError] = useState(false)
+    const [retrying, setRetrying] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     // 登录/登出后 AsyncStorage 会变，但本组件不会自动重读；仅 mount 读一次会导致「先登录再进钱包」时 token 仍为空、WebView 不挂载 → 黑屏
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
@@ -30,18 +34,15 @@ export default function WebViewProvider({ children }) {
     // 只有拿到 token 后才开始预加载 WebView
     const shouldLoadWebView = Boolean(token)
 
-    // 首次加载时注入 token/theme；后续变化走 WebViewSync（避免 WebView reload）
-    const initialEnvRef = useRef({ token: '', theme: 'light', ready: false })
-    if (!initialEnvRef.current.ready && token) {
-        initialEnvRef.current = { token, theme, ready: true }
-    }
-
-    const injectedJavaScriptBeforeContentLoaded = useMemo(() => {
-        return getInjectScript({
-            token: initialEnvRef.current.token,
-            theme: initialEnvRef.current.theme,
-        })
-    }, [initialEnvRef.current.ready])
+    // 每次登录会话用当前 token/theme 注入；退出后 token 清空，下次挂载必须用新账号的 token（勿复用 initialEnvRef，否则会一直是首次登录时的旧 token）
+    const injectedJavaScriptBeforeContentLoaded = useMemo(
+        () =>
+            getInjectScript({
+                token: token ?? '',
+                theme,
+            }),
+        [token, theme],
+    )
 
     useEffect(() => {
         let cancelled = false
@@ -54,6 +55,39 @@ export default function WebViewProvider({ children }) {
             cancelled = true
         }
     }, [isLoggedIn])
+
+    useEffect(() => {
+        setLoadError(false)
+        setRetrying(false)
+    }, [token])
+
+    const handleWebViewError = useCallback(() => {
+        setLoadError(true)
+        setRetrying(false)
+    }, [])
+
+    const handleHttpError = useCallback((event) => {
+        const code = event?.nativeEvent?.statusCode
+        if (code != null && code >= 400) {
+            setLoadError(true)
+            setRetrying(false)
+        }
+    }, [])
+
+    const handleLoadEnd = useCallback(() => {
+        setRetrying(false)
+    }, [])
+
+    const handleLoad = useCallback(() => {
+        setLoadError(false)
+        setRetrying(false)
+    }, [])
+
+    const handleRetry = useCallback(() => {
+        setLoadError(false)
+        setRetrying(true)
+        ref.current?.reload?.()
+    }, [])
 
     useEffect(() => {
         if (WebViewManager.ready && theme) {
@@ -69,7 +103,6 @@ export default function WebViewProvider({ children }) {
         }),
         [],
     )
-    const webViewStyle = useMemo(() => ({ flex: 1 }), [])
     const lastUrlRef = useRef('')
     const baseUrl = 'https://xcard-test-frontend.pages.dev/xcard#/xcard'
 
@@ -86,6 +119,9 @@ export default function WebViewProvider({ children }) {
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
     }, [])
 
+    // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
+    const obscuringWebView = loadError || retrying
+
     return (
         <View style={{ flex: 1 }}>
             {/* 页面内容（包含 TabBar） */}
@@ -101,54 +137,111 @@ export default function WebViewProvider({ children }) {
                 ]}
             >
                 {shouldLoadWebView && (
-                    <WebView
-                        ref={(node) => {
-                            ref.current = node
-                            if (node) {
-                                WebViewManager.setRef(node)
+                    <View className="flex-1" collapsable={false}>
+                        <WebView
+                            ref={(node) => {
+                                ref.current = node
+                                if (node) {
+                                    WebViewManager.setRef(node)
+                                }
+                            }}
+                            source={webSource}
+                            style={[
+                                { flex: 1 },
+                                obscuringWebView && { opacity: 0 },
+                            ]}
+                            pointerEvents={obscuringWebView ? 'none' : 'auto'}
+                            javaScriptEnabled
+                            domStorageEnabled
+                            injectedJavaScriptBeforeContentLoaded={
+                                injectedJavaScriptBeforeContentLoaded
                             }
-                        }}
-                        source={webSource}
-                        style={webViewStyle}
-                        javaScriptEnabled
-                        domStorageEnabled
-                        injectedJavaScriptBeforeContentLoaded={
-                            injectedJavaScriptBeforeContentLoaded
-                        }
-                        onMessage={(event) => {
-                            const raw = event?.nativeEvent?.data
-                            let data = {}
-                            try {
-                                data = JSON.parse(raw || '{}')
-                            } catch (e) {
-                                console.warn('H5 message parse failed:', e, raw)
-                                return
+                            onError={handleWebViewError}
+                            onHttpError={handleHttpError}
+                            onLoad={handleLoad}
+                            onLoadEnd={handleLoadEnd}
+                            onRenderProcessGone={
+                                Platform.OS === 'android'
+                                    ? (e) => {
+                                          if (e.nativeEvent?.didCrash) {
+                                              handleWebViewError()
+                                          }
+                                          return true
+                                      }
+                                    : undefined
                             }
+                            onContentProcessDidTerminate={handleWebViewError}
+                            onMessage={(event) => {
+                                const raw = event?.nativeEvent?.data
+                                let data = {}
+                                try {
+                                    data = JSON.parse(raw || '{}')
+                                } catch (e) {
+                                    console.warn('H5 message parse failed:', e, raw)
+                                    return
+                                }
 
-                            if (data.type === 'INJECTION_COMPLETE') {
-                                WebViewManager.markReady()
-                            }
-                        }}
-                        onNavigationStateChange={(navState) => {
-                            console.log('当前URL:', navState.url)
-                            const url = navState?.url || ''
-                            if (!url || url === lastUrlRef.current) return
-                            lastUrlRef.current = url
+                                if (data.type === 'INJECTION_COMPLETE') {
+                                    WebViewManager.markReady()
+                                }
+                            }}
+                            onNavigationStateChange={(navState) => {
+                                console.log('当前URL:', navState.url)
+                                const url = navState?.url || ''
+                                if (!url || url === lastUrlRef.current) return
+                                lastUrlRef.current = url
 
-                            // url 离开首页（进入 H5 二级页/详情）就隐藏 TabBar
-                            const shouldHideTabbar = url !== baseUrl
-                            emitter.emit('H5_TABBAR_VISIBILITY', {
-                                hidden: shouldHideTabbar,
-                                url,
-                            })
-                        }}
-                        bounces={false}
-                        overScrollMode="never"
-                        contentMode="mobile"
-                        showsHorizontalScrollIndicator={false}
-                        showsVerticalScrollIndicator={false}
-                        startInLoadingState={false}
-                    />
+                                // url 离开首页（进入 H5 二级页/详情）就隐藏 TabBar
+                                const shouldHideTabbar = url !== baseUrl
+                                emitter.emit('H5_TABBAR_VISIBILITY', {
+                                    hidden: shouldHideTabbar,
+                                    url,
+                                })
+                            }}
+                            bounces={false}
+                            overScrollMode="never"
+                            contentMode="mobile"
+                            showsHorizontalScrollIndicator={false}
+                            showsVerticalScrollIndicator={false}
+                            startInLoadingState={false}
+                        />
+                        {(loadError || retrying) && (
+                            <View
+                                className={`absolute inset-0 z-[1000] items-center justify-center bg-[--bg-color] px-7 `}
+                                style={{ elevation: 1000 }}
+                                pointerEvents="auto"
+                            >
+                                {retrying ? (
+                                    <ActivityIndicator
+                                        size="large"
+                                        color={theme === 'dark' ? '#fff' : '#333'}
+                                    />
+                                ) : (
+                                    <>
+                                        <Text
+                                            className={`mb-5 text-center text-[15px] leading-[22px] text-[--color-text] `}
+                                        >
+                                            {t('webview_xcard_load_failed')}
+                                        </Text>
+                                        <Pressable
+                                            onPress={handleRetry}
+                                            className={`min-w-[140px] items-center rounded-full py-3 px-7 active:opacity-85 bg-[--btn-bg-color]`}
+                                        >
+                                            <Text
+                                                className={`text-[15px] font-semibold ${
+                                                    theme === 'dark'
+                                                        ? 'text-[#000000]'
+                                                        : 'text-white'
+                                                }`}
+                                            >
+                                                {t('webview_xcard_tap_refresh')}
+                                            </Text>
+                                        </Pressable>
+                                    </>
+                                )}
+                            </View>
+                        )}
+                    </View>
                 )}
             </View>
         </View>

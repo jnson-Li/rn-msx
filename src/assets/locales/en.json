@@ -2,6 +2,8 @@
     "stonks_next_step": "Next",
     "login_failed": "Login failed",
     "no_permission": "No permission",
+    "webview_xcard_load_failed": "This page failed to load. Check your network and try again.",
+    "webview_xcard_tap_refresh": "Tap to refresh",
     "a11y_web_icon_success_universal_default": "Success",
     "chart_tooltip_triggerprice_lastprice": "Last",
     "colisting_general_btn_cancel": "Cancel",
