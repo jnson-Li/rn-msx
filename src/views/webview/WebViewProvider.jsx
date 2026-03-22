@@ -9,10 +9,13 @@ import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncTheme, syncToken, syncWebViewInsets, syncLanguage } from './sync'
 import { emitter } from '@/utils/bus'
+import { jsTheme } from '@/theme/jstheme'
 
 export const webviewControl = {
     show: () => {},
     hide: () => {},
+    /** 重新加载 H5（切到钱包 Tab 等场景可调用以拉取最新数据） */
+    reload: () => {},
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
@@ -24,10 +27,14 @@ export default function WebViewProvider({ children }) {
     const [token, setToken] = useState(null)
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
+    /** 首次加载 / reload / 整页导航时的全屏 loading（与错误重试遮罩同区域） */
+    const [webLoading, setWebLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     // 登录/登出后 AsyncStorage 会变，但本组件不会自动重读；仅 mount 读一次会导致「先登录再进钱包」时 token 仍为空、WebView 不挂载 → 黑屏
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
+
+    const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
@@ -65,11 +72,13 @@ export default function WebViewProvider({ children }) {
     useEffect(() => {
         setLoadError(false)
         setRetrying(false)
+        if (token) setWebLoading(true)
     }, [token])
 
     const handleWebViewError = useCallback(() => {
         setLoadError(true)
         setRetrying(false)
+        setWebLoading(false)
     }, [])
 
     const handleHttpError = useCallback((event) => {
@@ -77,16 +86,23 @@ export default function WebViewProvider({ children }) {
         if (code != null && code >= 400) {
             setLoadError(true)
             setRetrying(false)
+            setWebLoading(false)
         }
+    }, [])
+
+    const handleLoadStart = useCallback(() => {
+        setWebLoading(true)
     }, [])
 
     const handleLoadEnd = useCallback(() => {
         setRetrying(false)
+        setWebLoading(false)
     }, [])
 
     const handleLoad = useCallback(() => {
         setLoadError(false)
         setRetrying(false)
+        setWebLoading(false)
     }, [])
 
     const handleRetry = useCallback(() => {
@@ -128,6 +144,12 @@ export default function WebViewProvider({ children }) {
 
         webviewControl.show = () => setVisible(true)
         webviewControl.hide = () => setVisible(false)
+        webviewControl.reload = () => {
+            setLoadError(false)
+            setRetrying(false)
+            setWebLoading(true)
+            ref.current?.reload?.()
+        }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
@@ -150,7 +172,7 @@ export default function WebViewProvider({ children }) {
     }, [insetsTop, insetsBottom, webviewLayoutBottom])
 
     // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
-    const obscuringWebView = loadError || retrying
+    const obscuringWebView = loadError || retrying || webLoading
 
     return (
         <View style={{ flex: 1 }}>
@@ -177,7 +199,10 @@ export default function WebViewProvider({ children }) {
                                 }
                             }}
                             source={webSource}
-                            style={[{ flex: 1 }, obscuringWebView && { opacity: 0 }]}
+                            style={[
+                                { flex: 1, backgroundColor: palette.bgColor },
+                                obscuringWebView && { opacity: 0 },
+                            ]}
                             pointerEvents={obscuringWebView ? 'none' : 'auto'}
                             javaScriptEnabled
                             domStorageEnabled
@@ -186,6 +211,7 @@ export default function WebViewProvider({ children }) {
                             }
                             onError={handleWebViewError}
                             onHttpError={handleHttpError}
+                            onLoadStart={handleLoadStart}
                             onLoad={handleLoad}
                             onLoadEnd={handleLoadEnd}
                             onRenderProcessGone={
@@ -233,34 +259,49 @@ export default function WebViewProvider({ children }) {
                             showsVerticalScrollIndicator={false}
                             startInLoadingState={false}
                         />
-                        {(loadError || retrying) && (
+                        {(loadError || retrying || webLoading) && (
                             <View
-                                className={`absolute inset-0 z-[1000] items-center justify-center bg-[--bg-color] px-7 `}
-                                style={{ elevation: 1000 }}
+                                style={[
+                                    styles.overlay,
+                                    {
+                                        backgroundColor: palette.bgColor,
+                                        elevation: 1000,
+                                    },
+                                ]}
                                 pointerEvents="auto"
                             >
-                                {retrying ? (
+                                {retrying || webLoading ? (
                                     <ActivityIndicator
                                         size="large"
-                                        color={theme === 'dark' ? '#fff' : '#333'}
+                                        color={palette.colorBackgroundPrimary300}
                                     />
                                 ) : (
                                     <>
                                         <Text
-                                            className={`mb-5 text-center text-[15px] leading-[22px] text-[--color-text] `}
+                                            style={[
+                                                styles.overlayMessage,
+                                                { color: palette.colorText },
+                                            ]}
                                         >
                                             {t('webview_xcard_load_failed')}
                                         </Text>
                                         <Pressable
                                             onPress={handleRetry}
-                                            className={`min-w-[140px] items-center rounded-full py-3 px-7 active:opacity-85 bg-[--btn-bg-color]`}
+                                            style={[
+                                                styles.retryBtn,
+                                                { backgroundColor: palette.btnBgColor },
+                                            ]}
                                         >
                                             <Text
-                                                className={`text-[15px] font-semibold ${
-                                                    theme === 'dark'
-                                                        ? 'text-[#000000]'
-                                                        : 'text-white'
-                                                }`}
+                                                style={[
+                                                    styles.retryBtnText,
+                                                    {
+                                                        color:
+                                                            theme === 'dark'
+                                                                ? '#000000'
+                                                                : '#ffffff',
+                                                    },
+                                                ]}
                                             >
                                                 {t('webview_xcard_tap_refresh')}
                                             </Text>
@@ -277,6 +318,30 @@ export default function WebViewProvider({ children }) {
 }
 
 const styles = StyleSheet.create({
+    overlay: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 1000,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 28,
+    },
+    overlayMessage: {
+        marginBottom: 20,
+        textAlign: 'center',
+        fontSize: 15,
+        lineHeight: 22,
+    },
+    retryBtn: {
+        minWidth: 140,
+        alignItems: 'center',
+        borderRadius: 999,
+        paddingVertical: 12,
+        paddingHorizontal: 28,
+    },
+    retryBtnText: {
+        fontSize: 15,
+        fontWeight: '600',
+    },
     webviewContainer: {
         position: 'absolute',
         left: 0,
