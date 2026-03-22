@@ -82,9 +82,9 @@ export function syncLanguage(language) {
     WebViewManager.inject(`
         try {
             var lang = ${safeLang};
-            localStorage.setItem('language', lang.id);
+            localStorage.setItem('language', '${lang.id}');
             window.dispatchEvent(new CustomEvent('APP_LANGUAGE_CHANGE', {
-                detail: { language: lang }
+                detail: { language: '${lang.id}' }
             }));
         } catch (e) {
             console.error('Language sync failed:', e);

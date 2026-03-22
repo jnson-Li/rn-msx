@@ -118,13 +118,6 @@ export default function WebViewProvider({ children }) {
         }
     }, [theme])
 
-    useEffect(() => {
-        if (WebViewManager.ready && language?.id) {
-            // console.log('Language changed, syncing to WebView:', language)
-            syncLanguage(language)
-        }
-    }, [language])
-
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
         () => ({
