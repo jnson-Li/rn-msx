@@ -1,7 +1,7 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import HomePage from '@/views/home'
+import HomePage from '@/views/home/HomePage'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import WalletH5Page from '@/views/wallet'
@@ -42,14 +42,14 @@ export default function BottomTabs({ navigation }) {
             inactiveIcon: '\ue669',
             needLogin: false,
         },
-        {
-            routename: 'MarketPage',
-            component: MarketPage,
-            title: t('tab_bar_text_market'),
-            headerShown: false,
-            activeIcon: '\ue60a',
-            inactiveIcon: '\ue60c',
-        },
+        // {
+        //     routename: 'MarketPage',
+        //     component: MarketPage,
+        //     title: t('tab_bar_text_market'),
+        //     headerShown: false,
+        //     activeIcon: '\ue60a',
+        //     inactiveIcon: '\ue60c',
+        // },
         {
             routename: 'Stonks100Details',
             component: News,
@@ -59,15 +59,15 @@ export default function BottomTabs({ navigation }) {
             inactiveIcon: '\ue66a',
             needLogin: false,
         },
-        // {
-        //     routename: 'ContractPage',
-        //     component: ContractPage,
-        //     title: t('tab_bar_text_contract'),
-        //     headerShown: false,
-        //     activeIcon: '\ue60d',
-        //     inactiveIcon: '\ue60e',
-        //     needLogin: false,
-        // },
+        {
+            routename: 'ContractPage',
+            component: ContractPage,
+            title: t('tab_bar_text_contract'),
+            headerShown: false,
+            activeIcon: '\ue60d',
+            inactiveIcon: '\ue60e',
+            needLogin: false,
+        },
         {
             routename: 'WalletH5Page',
             component: WalletH5Page,
