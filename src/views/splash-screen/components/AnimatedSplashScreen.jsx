@@ -125,7 +125,7 @@ function AnimatedSplashScreen({ children }) {
                     style={{
                         fontSize: 14,
                         position: 'absolute',
-                        bottom: 30 + insets.bottom,
+                        bottom: 40 + insets.bottom,
                         left: 0,
                         right: 0,
                         textAlign: 'center',

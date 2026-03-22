@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { createModal } from '@gluestack-ui/modal';
-import { Pressable, View, ScrollView, ViewStyle } from 'react-native';
+import { Keyboard, Platform, Pressable, ScrollView, View, ViewStyle } from 'react-native';
 import {
   Motion,
   AnimatePresence,
@@ -111,15 +111,44 @@ type IModalCloseButtonProps = React.ComponentProps<typeof UIModal.CloseButton> &
   VariantProps<typeof modalCloseButtonStyle> & { className?: string };
 
 const Modal = React.forwardRef<React.ComponentRef<typeof UIModal>, IModalProps>(
-  ({ className, size = 'md', ...props }, ref) => (
-    <UIModal
-      ref={ref}
-      {...props}
-      pointerEvents="box-none"
-      className={modalStyle({ size, class: className })}
-      context={{ size }}
-    />
-  )
+  ({ className, size = 'md', avoidKeyboard, ...props }, ref) => {
+    const [androidKeyboardHeight, setAndroidKeyboardHeight] = React.useState(0);
+
+    React.useEffect(() => {
+      if (!avoidKeyboard || Platform.OS !== 'android') {
+        setAndroidKeyboardHeight(0);
+        return;
+      }
+
+      const showSubscription = Keyboard.addListener('keyboardDidShow', (event) => {
+        setAndroidKeyboardHeight(event.endCoordinates?.height ?? 0);
+      });
+      const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+        setAndroidKeyboardHeight(0);
+      });
+
+      return () => {
+        showSubscription.remove();
+        hideSubscription.remove();
+      };
+    }, [avoidKeyboard]);
+
+    return (
+      <UIModal
+        ref={ref}
+        {...props}
+        avoidKeyboard={avoidKeyboard}
+        pointerEvents="box-none"
+        className={modalStyle({ size, class: className })}
+        context={{ size }}
+        style={
+          avoidKeyboard && Platform.OS === 'android' && androidKeyboardHeight > 0
+            ? { paddingBottom: androidKeyboardHeight }
+            : undefined
+        }
+      />
+    );
+  }
 );
 
 const ModalBackdrop = React.forwardRef<

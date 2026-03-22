@@ -221,11 +221,16 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         try {
             setLoginLoading(true)
 
-            setFormData((prev) => ({ ...prev, ...values }))
+            const normalizedValues = {
+                ...values,
+                email: (values.email || '').replace(/\s+/g, ''),
+            }
+
+            setFormData((prev) => ({ ...prev, ...normalizedValues }))
             Keyboard.dismiss()
             if (step === 1) {
                 const res = await getUserType({
-                    email: values.email,
+                    email: normalizedValues.email,
                 })
                 console.log('[ 邮箱类型 ] >', res)
                 if (res.extra.code === 0 && res.data.exists) {
@@ -249,16 +254,16 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     initForm(3)
                 }
             } else if (step === 2) {
-                const allData = { ...formData, ...values }
+                const allData = { ...formData, ...normalizedValues }
                 console.log('[ allData ] >', allData)
                 setStep(3)
             } else if (step === 3) {
-                const allData = { ...formData, ...values }
+                const allData = { ...formData, ...normalizedValues }
                 const encryptedPwd = await md5Password(allData.password || '')
 
                 const res = await xcardUserLoginV2({
                     email: allData.email,
-                    email_code: values.code,
+                    email_code: normalizedValues.code,
                     pwd: encryptedPwd,
                     confirm_pwd: encryptedPwd,
                     device_id: 'app',
@@ -315,23 +320,25 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         setShowSuggestions(false)
     }
 
-    const handleEmailChange = (text) => {
-        handleFieldChange('email', text)
+    const handleEmailChange = (text, onChange) => {
+        const normalizedText = text.replace(/\s+/g, '')
 
-        if (!text.trim()) {
+        handleFieldChange('email', normalizedText, onChange)
+
+        if (!normalizedText) {
             setSuggestions([])
             setShowSuggestions(false)
             return
         }
 
-        const atIndex = text.indexOf('@')
+        const atIndex = normalizedText.indexOf('@')
 
         if (atIndex === -1) {
-            setSuggestions(DOMAINS.map((domain) => text + domain))
-            setShowSuggestions(text.length > 0)
+            setSuggestions(DOMAINS.map((domain) => normalizedText + domain))
+            setShowSuggestions(normalizedText.length > 0)
         } else {
-            const username = text.substring(0, atIndex)
-            const partialDomain = text.substring(atIndex)
+            const username = normalizedText.substring(0, atIndex)
+            const partialDomain = normalizedText.substring(atIndex)
 
             const matchedDomains = DOMAINS.filter((domain) =>
                 domain.startsWith(partialDomain.toLowerCase()),
@@ -396,10 +403,22 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         }
     }
 
+    const stepBack = () => {
+        if (userType.userType == 1 && step === 3) {
+            setStep(step - 2)
+        } else {
+            if (step > 1) {
+                setStep(step - 1)
+            } else {
+                goToLogin()
+            }
+        }
+    }
+
     return (
         <View className="flex-1">
             <HStack className="items-center justify-between w-full">
-                <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
+                <TouchableOpacity onPress={stepBack}>
                     <LoginBack />
                 </TouchableOpacity>
                 {step === 1 && (
@@ -410,12 +429,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     </TouchableOpacity>
                 )}
             </HStack>
-            <View className="flex-1 pt-6">
+            <View className="flex-1">
                 <Text className="pt-6 text-[24px] font-semibold text-[--color-text]">
                     {titleText}
                 </Text>
 
-                <View className="w-full mt-2">
+                <View className="w-full mt-8">
                     {step === 1 && (
                         <>
                             <Controller
@@ -431,13 +450,16 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         return num || t_local.stonks_valid_email
                                     },
                                 }}
-                                render={({ field: { value } }) => (
+                                render={({ field: { onChange, onBlur, value } }) => (
                                     <FormInput
                                         label={t('commonall_enterfield_title_email')}
-                                        value={value}
+                                        value={value ?? ''}
                                         onFocus={() => setIsFocused(true)}
-                                        onBlur={() => setIsFocused(false)}
-                                        onChangeText={handleEmailChange}
+                                        onBlur={() => {
+                                            setIsFocused(false)
+                                            onBlur()
+                                        }}
+                                        onChangeText={(text) => handleEmailChange(text, onChange)}
                                         placeholder={t_local.stonks_input_email}
                                         autoCapitalize="none"
                                         keyboardType="email-address"
@@ -600,21 +622,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
 
-                    {step == 2 && (
+                    {/* {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">
                             <Pressable
-                            // onPress={() =>
-                            //     navigation.navigate('VerificationCode', {
-                            //         type: 'forget',
-                            //     })
-                            // }
+                            onPress={() =>
+                                navigation.navigate('VerificationCode', {
+                                    type: 'forget',
+                                })
+                            }
                             >
                                 <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
                                     {t_local.login_forgot_password}
                                 </Text>
                             </Pressable>
                         </View>
-                    )}
+                    )} */}
 
                     {step == 3 && (
                         <Pressable
