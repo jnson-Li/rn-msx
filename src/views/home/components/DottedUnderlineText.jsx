@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Text, View, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import { useSelector, useDispatch } from 'react-redux'
 
 const DottedUnderlineText = ({
     children,
@@ -11,11 +13,12 @@ const DottedUnderlineText = ({
     dotOffset = 0, // 点距离文字的间距
 }) => {
     const [textWidth, setTextWidth] = useState(0)
+    const { language } = useSelector((state) => state.user)
 
     return (
-        <View style={styles.container}>
+        <View>
             <Text
-                className="text-[--color-text-primary]"
+                className="text-[--color-text-primary] w-full"
                 style={[styles.text, style]}
                 onLayout={(event) => {
                     const { width } = event.nativeEvent.layout
@@ -28,7 +31,11 @@ const DottedUnderlineText = ({
             </Text>
 
             {textWidth > 0 && (
-                <Svg height={dotSize} width={textWidth} style={styles.underline}>
+                <Svg
+                    height={language.id == 'en' ? 2 : dotSize}
+                    width={textWidth}
+                    style={{ position: 'absolute', bottom: -3 }}
+                >
                     {Array.from({
                         length: Math.ceil(textWidth / (dotSize + dotSpacing)),
                     }).map((_, i) => (
@@ -48,17 +55,11 @@ const DottedUnderlineText = ({
 
 const styles = StyleSheet.create({
     container: {
-        alignSelf: 'flex-end',
-        paddingBottom: 2,
+        marginTop: -4,
     },
     text: {
         fontSize: 14,
-        lineHeight: 18,
-    },
-    underline: {
-        position: 'absolute',
-        left: 0,
-        bottom: 0,
+        marginTop: 10,
     },
 })
 

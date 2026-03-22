@@ -124,10 +124,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             console.error('保存token失败:', e)
         }
     }
-    const initForm = async (type, token = '', values = '', intercomJwt = '') => {
+    const initForm = async (type) => {
         try {
             if (timerRef.current) {
                 clearInterval(timerRef.current)
+            }
+            if (type === 3) {
+                dispatch(setLoginOrRegister('register'))
             }
         } catch (err) {
             console.error('[ initForm error ]', err)
@@ -219,7 +222,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             setLoginLoading(true)
 
             setFormData((prev) => ({ ...prev, ...values }))
-
+            Keyboard.dismiss()
             if (step === 1) {
                 const res = await getUserType({
                     email: values.email,
@@ -250,7 +253,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 console.log('[ allData ] >', allData)
                 setStep(3)
             } else if (step === 3) {
-                Keyboard.dismiss()
                 const allData = { ...formData, ...values }
                 const encryptedPwd = await md5Password(allData.password || '')
 

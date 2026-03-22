@@ -135,6 +135,16 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 })
                 setFirstMAC(true)
                 startCountdown()
+            } else if (response.code === 12304) {
+                toast.show({
+                    message: t_local.stonks_account_exists_autologin,
+                    type: 'error',
+                    duration: 2000,
+                    position: 'bottom',
+                    offset: 0,
+                    isLogin: true,
+                })
+                initForm(3)
             } else {
                 toast.show({
                     message: response.extra.msg,
@@ -202,10 +212,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         }
     }
 
-    const initForm = async (type, token = '', values = '', intercomJwt = '') => {
+    const initForm = async (type) => {
         try {
             if (timerRef.current) {
                 clearInterval(timerRef.current)
+            }
+            if (type === 3) {
+                dispatch(setLoginOrRegister('login'))
             }
         } catch (err) {
             console.error('[ initForm error ]', err)
