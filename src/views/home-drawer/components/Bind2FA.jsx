@@ -105,7 +105,7 @@ const Bind2FA = () => {
                 setFirstMAC(true)
             } else {
                 toast.show({
-                    message: '发送验证码失败,请稍后重试',
+                    message: t('change_email_error_send_failed'),
                     type: 'error',
                     duration: 2000,
                     position: 'top',
@@ -115,7 +115,7 @@ const Bind2FA = () => {
         } catch (error) {
             console.error('发送验证码失败:', error)
             toast.show({
-                message: '发送验证码失败,请稍后重试',
+                message: t('change_email_error_send_failed'),
                 type: 'error',
                 duration: 2000,
                 position: 'top',
@@ -148,7 +148,7 @@ const Bind2FA = () => {
                 setSecret(response.data)
                 setStep(2)
                 setEmailCodeModal(false)
-            } else if (response.extra.code == 400) {
+            } else if (response.extra.code == 4101) {
                 setEmailCodeError(true)
             }
         } catch (error) {
@@ -200,7 +200,7 @@ const Bind2FA = () => {
                 setStep(3)
                 setShow2FAModal(false)
                 fetchUserInfo()
-            } else if (response.extra.code == 400) {
+            } else if (response.extra.code == 4108) {
                 setCodeError2FA(true)
             }
         } catch (error) {
@@ -340,9 +340,10 @@ const Bind2FA = () => {
                     setEmailCodeModal(false)
                 }}
                 size="md"
+                avoidKeyboard
             >
                 <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
+                <ModalContent className="bg-[--bg-color] border-0 rounded-2xl">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('change_email_step1_title')}
@@ -429,9 +430,10 @@ const Bind2FA = () => {
                     setShow2FAModal(false)
                 }}
                 size="md"
+                avoidKeyboard
             >
                 <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
+                <ModalContent className="bg-[--bg-color] rounded-2xl border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('verification_bind_the_identity')}
