@@ -6,11 +6,9 @@ import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import MsxWebView from '@/views/webview'
 import launchDark from '../../../../assets/launchDarkSmall.png'
 import launchLight from '../../../../assets/launchLightSmall.png'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { WebView } from 'react-native-webview'
 import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 
 const SPLASH_DELAY_MS = 2000

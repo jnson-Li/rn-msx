@@ -1,51 +1,33 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import React, { useState, useEffect } from 'react'
+import { View, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 
-const getInitial = (symbol) => {
-    if (!symbol) return '?'
-    return String(symbol).trim().charAt(0).toUpperCase() || '?'
-}
-
-const getPaletteFromSymbol = (symbol) => {
-    const text = String(symbol || 'A')
-    let seed = 0
-
-    for (let index = 0; index < text.length; index += 1) {
-        seed = text.charCodeAt(index) + ((seed << 5) - seed)
-    }
-
-    const hue = Math.abs(seed) % 360
-
-    return {
-        shellStart: `hsl(${hue} 34% 28%)`,
-        shellEnd: `hsl(${(hue + 20) % 360} 30% 16%)`,
-        coreStart: `hsl(${hue} 48% 46%)`,
-        coreEnd: `hsl(${(hue + 14) % 360} 42% 30%)`,
-        glow: `hsla(${hue} 60% 42% / 0.24)`,
-        text: '#F6F7FB',
-    }
-}
-
-const Blurred3DBadge = ({ src, symbol, containerSize = 46, size = 30 }) => {
+const Blurred3DBadge = ({
+    src,
+    symbol,
+    containerSize = 46,
+    size = 30,
+    depth = 4,
+    rotateX = 40,
+    rotateY = -20,
+}) => {
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
 
+    // 当src变化时，重置状态
     useEffect(() => {
         setImageError(false)
         setImageLoaded(false)
     }, [src])
 
-    const initial = getInitial(symbol)
-    const palette = useMemo(() => getPaletteFromSymbol(symbol), [symbol])
-    const hasValidSrc = Boolean(src) && !imageError
+    // 生成备用图片URL
+    const getFallbackSrc = () => {
+        const initial = symbol?.charAt(0)?.toUpperCase() || 'A'
+        return `https://api.dicebear.com/9.x/initials/svg?radius=0&seed=${initial}&backgroundColor=000000`
+    }
 
-    const coreSize = size
-    const shellSize = Math.max(size + 3, size)
-    const shadowWidth = Math.max(size * 0.58, 10)
-    const shadowHeight = Math.max(size * 0.72, 11)
-    const imageInset = Math.max(Math.round(size * 0.08), 2)
+    // 决定使用哪个图片源
+    const imageSrc = imageError ? getFallbackSrc() : src
 
     const handleImageError = () => {
         setImageError(true)
@@ -55,141 +37,112 @@ const Blurred3DBadge = ({ src, symbol, containerSize = 46, size = 30 }) => {
         setImageLoaded(true)
     }
 
-    const styles = useMemo(
-        () =>
-            StyleSheet.create({
-                container: {
-                    width: containerSize,
-                    height: containerSize,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                },
-                shadowTail: {
-                    position: 'absolute',
-                    width: shadowWidth,
-                    height: shadowHeight,
-                    borderRadius: shadowHeight,
-                    backgroundColor: 'rgba(0, 0, 0, 0.22)',
-                    transform: [{ translateX: shellSize * 0.15 }, { translateY: shellSize * 0.06 }],
-                    shadowColor: '#000',
-                    shadowOffset: { width: 3, height: 4 },
-                    shadowOpacity: 0.12,
-                    shadowRadius: 6,
-                    elevation: 2,
-                },
-                glow: {
-                    position: 'absolute',
-                    width: shellSize * 0.9,
-                    height: shellSize * 0.9,
-                    borderRadius: shellSize,
-                    backgroundColor: palette.glow,
-                    opacity: hasValidSrc ? 0.18 : 0.28,
-                    transform: [{ translateY: shellSize * 0.04 }],
-                },
-                shell: {
-                    width: shellSize,
-                    height: shellSize,
-                    borderRadius: shellSize,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.1,
-                    shadowRadius: 8,
-                    elevation: 3,
-                },
-                core: {
-                    width: coreSize,
-                    height: coreSize,
-                    borderRadius: coreSize,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    overflow: 'hidden',
-                    borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: 'rgba(255,255,255,0.14)',
-                },
-                imagePlate: {
-                    width: coreSize - imageInset * 2,
-                    height: coreSize - imageInset * 2,
-                    borderRadius: coreSize,
-                    backgroundColor: 'rgba(255,255,255,0.94)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    overflow: 'hidden',
-                },
-                image: {
-                    width: '90%',
-                    height: '90%',
-                },
-                fallbackText: {
-                    color: palette.text,
-                    fontSize: Math.max(Math.floor(coreSize * 0.42), 10),
-                    fontWeight: '800',
-                    letterSpacing: 0.4,
-                },
-                gloss: {
-                    position: 'absolute',
-                    top: coreSize * 0.08,
-                    left: coreSize * 0.16,
-                    width: coreSize * 0.34,
-                    height: coreSize * 0.22,
-                    borderRadius: 999,
-                    backgroundColor: 'rgba(255,255,255,0.1)',
-                    transform: [{ rotate: '-18deg' }],
-                },
-            }),
-        [
-            containerSize,
-            coreSize,
-            hasValidSrc,
-            imageInset,
-            palette.glow,
-            palette.text,
-            shadowHeight,
-            shadowWidth,
-            shellSize,
-        ],
-    )
+    const styles = StyleSheet.create({
+        container: {
+            width: containerSize,
+            height: containerSize,
+            borderRadius: containerSize,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        blurBackground: {
+            position: 'absolute',
+            top: -10,
+            left: -10,
+            right: -10,
+            bottom: -10,
+            opacity: 0.5,
+        },
+        mainContainer: {
+            alignItems: 'center',
+            justifyContent: 'center',
+            // 添加透视效果，增强3D感
+            transform: [
+                { perspective: 1000 }, // 透视距离，数值越小透视效果越强
+                { rotateX: `${rotateX}deg` }, // X轴旋转
+                { rotateY: `${rotateY}deg` }, // Y轴旋转
+            ],
+        },
+        backLayer: {
+            position: 'absolute',
+            width: size,
+            height: size,
+            borderRadius: 8,
+            opacity: 0.6,
+        },
+        sideLayer: {
+            position: 'absolute',
+            width: size,
+            height: size,
+            borderRadius: 20,
+            opacity: 0.08,
+        },
+        frontLayer: {
+            width: size,
+            height: size,
+            borderRadius: 8,
+            shadowColor: 'var(--color-icon-weak)',
+            shadowOffset: { width: 2, height: 5 },
+            shadowOpacity: 0.8,
+            shadowRadius: 5,
+            elevation: 5,
+            overflow: 'hidden',
+        },
+        frontImage: {
+            width: '100%',
+            height: '100%',
+        },
+        glossOverlay: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            borderRadius: 8,
+            backgroundColor: 'rgba(255,255,255,0.15)', // 使用纯色替代渐变
+        },
+        hiddenImage: {
+            width: 0,
+            height: 0,
+            opacity: 0,
+        },
+    })
 
     return (
-        <View style={styles.container}>
-            <View style={styles.shadowTail} />
-            <View style={styles.glow} />
+        <View className="border border-[--color-border-header2] " style={styles.container}>
+            {/* 背景模糊层 */}
+            <Image
+                source={{ uri: imageSrc }}
+                style={styles.blurBackground}
+                blurRadius={8}
+                contentFit="cover"
+            />
 
-            <LinearGradient
-                colors={[palette.shellStart, palette.shellEnd]}
-                start={{ x: 0.2, y: 0.1 }}
-                end={{ x: 0.85, y: 0.95 }}
-                style={styles.shell}
-            >
-                <LinearGradient
-                    colors={
-                        hasValidSrc
-                            ? ['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.04)']
-                            : [palette.coreStart, palette.coreEnd]
-                    }
-                    start={{ x: 0.2, y: 0.1 }}
-                    end={{ x: 0.85, y: 0.95 }}
-                    style={styles.core}
-                >
-                    {hasValidSrc ? (
-                        <View style={styles.imagePlate}>
-                            <Image
-                                source={{ uri: src }}
-                                style={styles.image}
-                                contentFit="contain"
-                                transition={120}
-                                onError={handleImageError}
-                                onLoad={handleImageLoad}
-                            />
-                        </View>
-                    ) : (
-                        <Text style={styles.fallbackText}>{initial}</Text>
-                    )}
+            {/* 主体立体部分 - 应用旋转 */}
+            <View style={styles.mainContainer}>
+                {/* 正面层 */}
+                <View style={styles.frontLayer}>
+                    <Image
+                        source={{ uri: imageSrc }}
+                        style={styles.frontImage}
+                        contentFit="cover"
+                        onError={handleImageError}
+                        onLoad={handleImageLoad}
+                    />
 
-                    {(hasValidSrc || imageLoaded || !src) && <View style={styles.gloss} />}
-                </LinearGradient>
-            </LinearGradient>
+                    {/* 光泽层 */}
+                    <View style={styles.glossOverlay} />
+                </View>
+            </View>
+
+            {/* 隐藏的图片用于加载检测 */}
+            <Image
+                source={{ uri: src }}
+                style={styles.hiddenImage}
+                onError={handleImageError}
+                onLoad={handleImageLoad}
+            />
         </View>
     )
 }
