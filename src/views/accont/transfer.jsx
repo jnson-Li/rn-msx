@@ -279,8 +279,9 @@ export default function Transfer({ route, navigation }) {
     )
 
     return (
-        <View className="flex-1 flex-col justify-between px-[20px]">
-            <View className="flex flex-col gap-[20px]">
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View className="flex-1 flex-col justify-between px-[20px]">
+                <View className="flex flex-col gap-[20px]">
                 <View className="relative flex w-full flex-col gap-[12px]">
                     <View className="select-none rounded-[8px] border border-[--color-border-line] px-[16px] py-[12px]">
                         <View
@@ -438,6 +439,7 @@ export default function Transfer({ route, navigation }) {
                     title={t('ok_component_okline_common_confirm') + t('account_asset_transfer')}
                 ></Button>
             </View>
-        </View>
+            </View>
+        </TouchableWithoutFeedback>
     )
 }
