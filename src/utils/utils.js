@@ -368,3 +368,84 @@ export const formatNumberMany = (num) => {
 
     return decimalPart !== undefined ? `${intWithComma}.${decimalPart}` : intWithComma
 }
+
+/**
+ * 10分钟倒计时函数
+ * @param {Function} callback - 每秒更新时调用的回调函数，接收剩余秒数
+ * @param {Function} onComplete - 倒计时结束时调用的回调函数
+ * @returns {Object} 包含start、pause、resume、stop方法的对象
+ */
+export const countdownTimer = (callback, onComplete) => {
+    let remainingTime = 10 * 60 // 10分钟 = 600秒
+    let timerId = null
+    let isPaused = false
+
+    const timer = {
+        // 开始倒计时
+        start() {
+            if (timerId !== null) return // 已经在运行
+
+            const startTime = Date.now()
+
+            timerId = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000)
+                remainingTime = Math.max(0, 10 * 60 - elapsed)
+
+                // 调用回调函数，传入剩余秒数
+                if (callback) {
+                    callback(remainingTime)
+                }
+
+                // 倒计时完成
+                if (remainingTime === 0) {
+                    clearInterval(timerId)
+                    timerId = null
+                    if (onComplete) {
+                        onComplete()
+                    }
+                }
+            }, 1000)
+        },
+
+        // 暂停倒计时
+        pause() {
+            if (timerId !== null) {
+                clearInterval(timerId)
+                timerId = null
+                isPaused = true
+            }
+        },
+
+        // 继续倒计时
+        resume() {
+            if (isPaused) {
+                isPaused = false
+                this.start()
+            }
+        },
+
+        // 停止并重置
+        stop() {
+            if (timerId !== null) {
+                clearInterval(timerId)
+                timerId = null
+            }
+            remainingTime = 10 * 60
+            isPaused = false
+        },
+
+        // 获取剩余时间（秒）
+        getRemaining() {
+            return remainingTime
+        },
+
+        // 获取格式化的时间 (MM:SS)
+        getFormattedTime() {
+            const minutes = Math.floor(remainingTime / 60)
+            const seconds = remainingTime % 60
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+        },
+    }
+
+    return timer
+}

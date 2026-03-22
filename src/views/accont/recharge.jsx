@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useState, useEffect, useCallback, useRef } from
 import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
 import { getDepositAddress } from '@/api/us-trade.js'
 import QRCode from 'react-native-qrcode-svg'
+import { xcardRechargeRate } from '@/api/xcard'
 import { RightArrow2, SuccessIcon2, Tips, HistoryIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
@@ -9,12 +10,18 @@ import Lightning from '@/assets/images/Lightning.png'
 import ModalAlert from '@/components/ModalAlert'
 import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
+import BigNumber from 'bignumber.js'
+import { truncateDecimalTrimZero, countdownTimer } from '@/utils/utils'
+
 export default function rechargeScreen({ route, navigation }) {
     const [address, setAddress] = useState('') //设置选择的链
     const [minReciveMount, setMinReciveMount] = useState(false)
+    const [receiveFreeInfo, setReceiveFreeInfo] = useState({})
     const [copySuccess, setCopySuccess] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
+    const rechargeFeeCardRef = useRef(null)
 
+    const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
     const rechargeInfo = route.params
 
@@ -64,7 +71,32 @@ export default function rechargeScreen({ route, navigation }) {
             .catch((error) => {
                 console.error('[ getDepositAddresserror ] >', error)
             })
+        xcardRechargeRate().then((res) => {
+            console.log('[ xcardRechargeRate ] >', res)
+            if (res.extra.code === 0) {
+                console.log('[ xcardRechargeRate ] > 2', res)
+                setReceiveFreeInfo(res.data)
+            }
+        })
     }
+
+    useEffect(() => {
+        const countdown = countdownTimer(
+            (remaining) => {
+                // 每秒调用一次，传入剩余秒数
+                setCountdown(countdown.getFormattedTime())
+            },
+            () => {
+                // 倒计时完成时调用
+                console.log('倒计时完成！')
+            },
+        )
+        countdown.start()
+        return () => {
+            // 在组件卸载时清除计时器
+            countdown.stop()
+        }
+    }, [])
 
     useEffect(() => {
         getAddress()
@@ -88,9 +120,53 @@ export default function rechargeScreen({ route, navigation }) {
         TRON: require('@/assets/images/chain-logo/TRON.png'),
     }
 
+    const formatFeeDisplay = (rate, fixFee) => {
+        const hasFixFee = fixFee != null && !new BigNumber(String(fixFee)).isZero()
+
+        if (hasFixFee) {
+            const parts = []
+            if (rate != null) {
+                parts.push(`${new BigNumber(String(rate)).times(100)}%`)
+            }
+            parts.push(`${new BigNumber(String(fixFee))} USDT`)
+            return parts.join(' + ')
+        }
+
+        if (rate != null) {
+            return `${new BigNumber(String(rate)).times(100)}%`
+        }
+
+        return ''
+    }
+
+    const calculateExample = (rate, fixFee, amount) => {
+        const amt = new BigNumber(String(amount))
+        const rateBn = rate != null ? new BigNumber(String(rate)) : new BigNumber(0)
+        const fixBn =
+            fixFee != null && !new BigNumber(String(fixFee)).isZero()
+                ? new BigNumber(String(fixFee))
+                : new BigNumber(0)
+        const fee = amt.times(rateBn).plus(fixBn)
+        const received = BigNumber.maximum(amt.minus(fee), 0)
+        return {
+            fee: truncateDecimalTrimZero(fee, 8),
+            received: truncateDecimalTrimZero(received, 8),
+        }
+    }
+
     return (
         <>
             <View className="flex-1 px-3">
+                {/* 倒计时 */}
+                <View className="flex-col items-center gap-2 rounded-[12px] bg-[--color-border-header] px-5 py-2">
+                    <Text className="text-center text-[12px] font-[400] leading-normal text-[--color-text-weak]">
+                        {t('account_asset_deposit_security_notice')}
+                    </Text>
+                    <Text className="text-center text-[14px] font-[500] text-[--color-text]">
+                        {t('account_asset_address_validity_period') + ' '}
+                        {countdown}
+                    </Text>
+                </View>
                 <View className="flex-row items-center justify-center py-6">
                     <View
                         className="border border-[--color-border-line] bg-[--color-background-primary100]"
@@ -188,6 +264,26 @@ export default function rechargeScreen({ route, navigation }) {
                             </Text>
                         </View>
                     </View>
+                    {/* 充值费率 */}
+                    {rechargeInfo.name !== 'RWA' && (
+                        <View className="flex-row items-center justify-between">
+                            <TouchableOpacity
+                                hitSlop={10}
+                                className="flex-row items-center gap-1"
+                                onPress={() => rechargeFeeCardRef.current?.open()}
+                            >
+                                <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">
+                                    {t('xcard_recharge_rate')}
+                                </Text>
+                                <Tips size={14} />
+                            </TouchableOpacity>
+                            <View className="flex-row items-center gap-1">
+                                <Text className="text-[14px] font-[500] text-[--color-text]">
+                                    {formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee)}
+                                </Text>
+                            </View>
+                        </View>
+                    )}
                     {/* 预估道长时速 */}
                     <View className="flex-row items-center justify-between">
                         <TouchableOpacity
@@ -219,6 +315,9 @@ export default function rechargeScreen({ route, navigation }) {
                                   ))}
                         </View>
                     </View>
+                    <Text className="text-[14px] text-[--color-text-subtle]">
+                        *{t('stonks_deposit_network_token_warning')}
+                    </Text>
                 </View>
             </View>
             {/* 模态框 */}
@@ -270,6 +369,67 @@ export default function rechargeScreen({ route, navigation }) {
                         </Text>
                         <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
                             {t('account_asset_deposit_time_explanation')}
+                        </Text>
+                    </View>
+                </View>
+            </BottomCard>
+            <BottomCard ref={rechargeFeeCardRef} snapPoints={['65%']}>
+                <View className="px-6 py-8">
+                    <View className="flex-col gap-6">
+                        <Text className="text-center text-[18px] font-[600] text-[--color-text]">
+                            {t('xcard_recharge_rate')}
+                        </Text>
+                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                            {t('xcard_recharge_fee_description')
+                                .replace(
+                                    '**${fee}%**',
+                                    formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee),
+                                )
+                                .replace(
+                                    '${fee}%',
+                                    formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee),
+                                )}
+                        </Text>
+                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                            {t('xcard_recharge_fee_exemption')}
+                        </Text>
+                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                            {t('xcard_calculation_example')
+                                .replace(
+                                    '${num}',
+                                    calculateExample(
+                                        receiveFreeInfo?.rate,
+                                        receiveFreeInfo?.fixFee,
+                                        100,
+                                    ).fee,
+                                )
+                                .replace(
+                                    '${num2}',
+                                    calculateExample(
+                                        receiveFreeInfo?.rate,
+                                        receiveFreeInfo?.fixFee,
+                                        1000,
+                                    ).fee,
+                                )
+                                .replace(
+                                    '${100 - num}',
+                                    calculateExample(
+                                        receiveFreeInfo?.rate,
+                                        receiveFreeInfo?.fixFee,
+                                        100,
+                                    ).received,
+                                )
+                                .replace(
+                                    '${1000 - num2}',
+                                    calculateExample(
+                                        receiveFreeInfo?.rate,
+                                        receiveFreeInfo?.fixFee,
+                                        1000,
+                                    ).received,
+                                )}
+                        </Text>
+                        <Text className="text-[14px] font-[400] text-[--color-text-subtle] leading-[20px]">
+                            {t('xcard_fee_notice')}
                         </Text>
                     </View>
                 </View>

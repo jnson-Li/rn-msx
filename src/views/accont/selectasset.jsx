@@ -4,6 +4,8 @@ import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
+import { truncateDecimalTrimZero } from '@/utils/utils'
+
 export default function SelectAssetScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
     const { type } = route.params
@@ -58,33 +60,46 @@ export default function SelectAssetScreen({ route, navigation }) {
                 },
             ])
         }
-        if (type === 'send') {
-            stockMyAcctPos({
-                symbol: '',
-                userId: 1,
-            })
-                .then((res) => {
-                    console.log('res.data.items.map', res.data.items)
-                    if (!Array.isArray(res.data.items)) {
-                        return null
-                    } else {
-                        setOptions((prev) => [
-                            // {
-                            //   name: 'USDT',
-                            //   subtitle: 'Tether',
-                            //   logo: require('@/assets/images/chain-logo/USDT.png'),
-                            // },
-                            ...res.data.items.map((item) => ({
-                                name: item.symbol,
-                                subtitle: item.name,
-                                balance: item.balance,
-                                price: item.price,
-                            })),
-                        ])
-                    }
-                })
-                .catch((err) => {})
+    }, [type])
+
+    useEffect(() => {
+        if (type !== 'send') return
+
+        const fetchData = async () => {
+            try {
+                const stockData = await stockMyAcctPos({ symbol: '', userId: 1 })
+
+                if (!Array.isArray(stockData.data.items)) {
+                    setOptions([
+                        {
+                            name: 'USDT',
+                            subtitle: 'Tether',
+                            logo: usdtLogo,
+                            balance: 0,
+                            price: 1,
+                        },
+                    ])
+                    return null
+                }
+                const formattedOptions = stockData.data.items
+                    .map((item) => ({
+                        ...item,
+                        name: item.symbol,
+                        subtitle: item.name,
+                        balance: truncateDecimalTrimZero(item.balance, 2),
+                        price: item.price,
+                    }))
+                    // USDT 优先排序
+                    .sort((a, b) => (a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0))
+
+                let newOptions = formattedOptions.slice(0, 1) || [] // 紧急需求，去掉RWA提现
+                setOptions(newOptions || [])
+            } catch (error) {
+                message.error(error.message || 'Error fetching data')
+            } finally {
+            }
         }
+        fetchData()
     }, [type])
 
     const renderItems = useCallback((type, options) => {

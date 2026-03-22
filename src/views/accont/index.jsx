@@ -77,9 +77,9 @@ const MarginBalanceCard = () => {
                 <Text className="text-[--color-text] text-[16px] font-[600] leading-normal">
                     {t('account_asset_account_distribution')}
                 </Text>
-                <Pressable>
+                {/* <Pressable>
                     <Icon size={20} className="text-[--color-text-subtle]" icon="&#xe6cd;" />
-                </Pressable>
+                </Pressable> */}
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
                 <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px]">
@@ -236,8 +236,8 @@ export default function AccountPage({ route, navigation }) {
                     />
                     {/* 充值提现 */}
                     <View
-                        className="flex-row items-center justify-between px-[12px]"
-                        style={{ marginTop: 20, marginBottom: 35 }}
+                        className="flex-row items-center  px-[12px]"
+                        style={{ marginTop: 20, marginBottom: 35, gap: 35 }}
                     >
                         <TouchableOpacity
                             onPress={() => {
@@ -280,10 +280,11 @@ export default function AccountPage({ route, navigation }) {
                                 {t('account_asset_transfer')}
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
-                            // onPress={() => {
-                            //     navigation.navigate('PersonalCenter')
-                            // }}
+                        {/* 全球速汇暂时不加 */}
+                        {/* <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('PersonalCenter')
+                            }}
                             className="flex-col items-center gap-[4px]"
                         >
                             <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
@@ -292,7 +293,7 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}
                             </Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
 
                     {/* 保证金 */}

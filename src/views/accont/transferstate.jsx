@@ -9,9 +9,11 @@ import success from '@/assets/images/assetselector/success.png'
 import other from '@/assets/images/assetselector/other.png'
 import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export default function TransferState({ route, navigation }) {
     const { t } = useTranslation()
+    const insets = useSafeAreaInsets()
 
     const record = route.params || {}
 
@@ -103,7 +105,7 @@ export default function TransferState({ route, navigation }) {
                     </View>
                 </View>
             </View>
-            <View style={{ paddingBottom: 30 }} className="flex justify-center">
+            <View style={{ paddingBottom: 30 + insets.bottom }} className="flex justify-center">
                 <Button
                     onPress={() => {
                         navigation.navigate('BottomTabs', { screen: 'AccontPage' })

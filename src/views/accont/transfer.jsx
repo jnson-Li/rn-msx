@@ -25,6 +25,7 @@ import { truncateDecimalTrimZero } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useFocusEffect } from '@react-navigation/core'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -72,6 +73,7 @@ export default function Transfer({ route, navigation }) {
     })
 
     const [loading, setLoading] = useState(false)
+    const insets = useSafeAreaInsets()
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -425,7 +427,7 @@ export default function Transfer({ route, navigation }) {
                     </View>
                 </View>
             </View>
-            <View style={{ paddingBottom: 30 }}>
+            <View style={{ paddingBottom: 30 + insets.bottom }}>
                 <Button
                     // onClick={() => setIsPayPassword(true)}
                     onPress={onSubmit}
