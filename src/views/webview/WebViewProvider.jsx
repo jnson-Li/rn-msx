@@ -103,7 +103,6 @@ export default function WebViewProvider({ children }) {
         }),
         [],
     )
-    const webViewStyle = useMemo(() => ({ flex: 1 }), [])
     const lastUrlRef = useRef('')
     const baseUrl = 'https://xcard-test-frontend.pages.dev/xcard#/xcard'
 
@@ -120,6 +119,9 @@ export default function WebViewProvider({ children }) {
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
     }, [])
 
+    // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
+    const obscuringWebView = loadError || retrying
+
     return (
         <View style={{ flex: 1 }}>
             {/* 页面内容（包含 TabBar） */}
@@ -135,7 +137,7 @@ export default function WebViewProvider({ children }) {
                 ]}
             >
                 {shouldLoadWebView && (
-                    <View className="flex-1">
+                    <View className="flex-1" collapsable={false}>
                         <WebView
                             ref={(node) => {
                                 ref.current = node
@@ -144,7 +146,11 @@ export default function WebViewProvider({ children }) {
                                 }
                             }}
                             source={webSource}
-                            style={webViewStyle}
+                            style={[
+                                { flex: 1 },
+                                obscuringWebView && { opacity: 0 },
+                            ]}
+                            pointerEvents={obscuringWebView ? 'none' : 'auto'}
                             javaScriptEnabled
                             domStorageEnabled
                             injectedJavaScriptBeforeContentLoaded={
