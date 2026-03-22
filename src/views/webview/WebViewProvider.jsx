@@ -7,7 +7,7 @@ import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { syncTheme, syncToken, syncWebViewInsets } from './sync'
+import { syncTheme, syncToken, syncWebViewInsets, syncLanguage } from './sync'
 import { emitter } from '@/utils/bus'
 
 export const webviewControl = {
@@ -25,6 +25,7 @@ export default function WebViewProvider({ children }) {
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const theme = useSelector((state) => state.user.theme)
+    const language = useSelector((state) => state.user.language)
     // 登录/登出后 AsyncStorage 会变，但本组件不会自动重读；仅 mount 读一次会导致「先登录再进钱包」时 token 仍为空、WebView 不挂载 → 黑屏
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
 
@@ -44,8 +45,9 @@ export default function WebViewProvider({ children }) {
             getInjectScript({
                 token: token ?? '',
                 theme,
+                language,
             }),
-        [token, theme],
+        [token, theme, language],
     )
 
     useEffect(() => {
@@ -99,6 +101,13 @@ export default function WebViewProvider({ children }) {
             syncTheme(theme)
         }
     }, [theme])
+
+    useEffect(() => {
+        if (WebViewManager.ready && language?.id) {
+            // console.log('Language changed, syncing to WebView:', language)
+            syncLanguage(language)
+        }
+    }, [language])
 
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(

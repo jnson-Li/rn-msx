@@ -1,6 +1,11 @@
-export function getInjectScript({ token = '', theme = 'light' } = {}) {
+const defaultLanguage = { id: 'en', title: 'English' }
+
+export function getInjectScript({ token = '', theme = 'light', language = defaultLanguage } = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
+    const safeLanguage = JSON.stringify(
+        language && typeof language === 'object' ? language : defaultLanguage,
+    )
     return `
     (function () {
         function send(type, payload) {
@@ -16,6 +21,8 @@ export function getInjectScript({ token = '', theme = 'light' } = {}) {
 
             localStorage.setItem('token', ${safeToken});
             localStorage.setItem('theme', ${safeTheme});
+            var __appLang = ${safeLanguage};
+            localStorage.setItem('language', __appLang.id);
 
             window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {
                 detail: { token: ${safeToken} }
@@ -23,6 +30,10 @@ export function getInjectScript({ token = '', theme = 'light' } = {}) {
 
             window.dispatchEvent(new CustomEvent('APP_THEME_CHANGE', {
                 detail: { theme: ${safeTheme} }
+            }));
+
+            window.dispatchEvent(new CustomEvent('APP_LANGUAGE_CHANGE', {
+                detail: { language: __appLang }
             }));
 
             // RN -> H5 通信入口
