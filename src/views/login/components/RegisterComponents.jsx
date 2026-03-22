@@ -406,10 +406,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 </View>
                             )}
                             <HStack className="justify-between mt-6 mb-2">
-                                <AlignAndroidText
-                                    fontWeight="medium"
-                                    className="text-[14px] font-medium text-[--color-text]"
-                                >
+                                <AlignAndroidText className="text-[14px] text-[--color-text]">
                                     {t_local.stonks_bind_xcard}
                                 </AlignAndroidText>
                             </HStack>
@@ -455,7 +452,10 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 </AlignAndroidText>
                                 <Icon
                                     icon="&#xe69b;"
-                                    className={`ml-1 text-[--color-text] ${showInvitationCode ? 'rotate-180' : ''}`}
+                                    className="ml-1 text-[--color-text]"
+                                    style={{
+                                        transform: [{ rotate: showInvitationCode ? '180deg' : '0deg' }],
+                                    }}
                                     size={16}
                                 />
                             </TouchableOpacity>
