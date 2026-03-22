@@ -11,6 +11,10 @@ import IntegralInActiveIcon from './IntegralInActiveIcon'
 import BankCardIcon from './BankCardIcon'
 import UserActiveIcon from './UserActiveIcon'
 import UserInActiveIcon from './UserInActiveIcon'
+import NewsActiveIcon from './NewsActiveIcon'
+import NewsInActiveIcon from './NewsInActiveIcon'
+import DealActiveIcon from './DealActiveIcon'
+import DealInActiveIcon from './DealInActiveIcon'
 
 export {
     HomeIconActive,
@@ -26,4 +30,8 @@ export {
     BankCardIcon,
     UserActiveIcon,
     UserInActiveIcon,
+    NewsActiveIcon,
+    NewsInActiveIcon,
+    DealActiveIcon,
+    DealInActiveIcon,
 }

@@ -225,7 +225,10 @@ const CryptocurrencyList = ({
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
                     renderItem={({ item, index }) => (
-                        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                        <SkeletonLoading
+                            background={theme == 'dark' ? '#555555' : '#AFAFAF'}
+                            highlight={theme == 'dark' ? '#555555' : '#AFAFAF'}
+                        >
                             <View className="flex flex-row items-center justify-between py-4">
                                 <View className="flex-row items-center justify-between flex-1">
                                     <View className="flex flex-row items-center justify-between">

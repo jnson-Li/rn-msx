@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
@@ -37,18 +37,11 @@ import TermService from './components/TermService'
 import PrivacyProtection from './components/PrivacyProtection'
 import LoginComponents from './components/LoginComponents'
 import RegisterComponents from './components/RegisterComponents'
-const DOMAINS = [
-    '@gmail.com',
-    '@hotmail.com',
-    '@yahoo.com',
-    '@163.com',
-    '@qq.com',
-    '@outlook.com',
-    '@icloud.com',
-]
+
 const Login = ({ route }) => {
     const [MACCodeModal, setMACCodeModal] = useState(false)
     const { theme, loginOrRegister } = useSelector((state) => state.user)
+    const insets = useSafeAreaInsets()
 
     const toast = useToast()
     const { t, i18n } = useTranslation()
@@ -111,7 +104,7 @@ const Login = ({ route }) => {
                     position: 'absolute',
                     left: 16,
                     right: 16,
-                    bottom: 50,
+                    bottom: 44 + insets.bottom,
                 }}
             >
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>

@@ -16,6 +16,22 @@ import { useSelector } from 'react-redux'
 import News from '@/views/news'
 import { emitter } from '@/utils/bus'
 import { useState } from 'react'
+import {
+    HomeIconActive,
+    HomeInActiveIcon,
+    AssetActiveIcon,
+    AssetInActiveIcon,
+    ContractIconActive,
+    ContractIconInActive,
+    IntegralActiveIcon,
+    IntegralInActiveIcon,
+    SpotIconActive,
+    SpotIconInActive,
+    NewsActiveIcon,
+    NewsInActiveIcon,
+    DealActiveIcon,
+    DealInActiveIcon,
+} from '../assets/icon/tabs-icon'
 
 export default function BottomTabs({ navigation }) {
     const { t, i18n } = useTranslation()
@@ -38,8 +54,8 @@ export default function BottomTabs({ navigation }) {
             component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
-            activeIcon: '\ue609',
-            inactiveIcon: '\ue669',
+            activeIcon: <HomeIconActive />,
+            inactiveIcon: <HomeInActiveIcon />,
             needLogin: false,
         },
         // {
@@ -55,8 +71,8 @@ export default function BottomTabs({ navigation }) {
             component: News,
             title: t('msx_news_tab_title'),
             headerShown: false,
-            activeIcon: '\ue60b',
-            inactiveIcon: '\ue66a',
+            activeIcon: <NewsActiveIcon />,
+            inactiveIcon: <NewsInActiveIcon />,
             needLogin: false,
         },
         {
@@ -64,8 +80,8 @@ export default function BottomTabs({ navigation }) {
             component: ContractPage,
             title: t('tab_bar_text_contract'),
             headerShown: false,
-            activeIcon: '\ue60d',
-            inactiveIcon: '\ue60e',
+            activeIcon: <DealActiveIcon />,
+            inactiveIcon: <DealInActiveIcon />,
             needLogin: false,
         },
         {
@@ -73,8 +89,8 @@ export default function BottomTabs({ navigation }) {
             component: WalletH5Page,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
-            activeIcon: '\ue6b1',
-            inactiveIcon: '\ue6b1',
+            activeIcon: <IntegralActiveIcon />,
+            inactiveIcon: <IntegralInActiveIcon />,
             needLogin: true,
         },
         {
@@ -82,8 +98,8 @@ export default function BottomTabs({ navigation }) {
             component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
-            activeIcon: '\ue66b',
-            inactiveIcon: '\ue610',
+            activeIcon: <AssetActiveIcon />,
+            inactiveIcon: <AssetInActiveIcon />,
             needLogin: true,
         },
     ]
