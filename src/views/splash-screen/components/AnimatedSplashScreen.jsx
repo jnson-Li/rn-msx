@@ -18,6 +18,7 @@ function AnimatedSplashScreen({ children }) {
     const [adConfig, setAdConfig] = useState(false)
     const [isAppReady, setIsAppReady] = useState(false)
     const [loginLoading, setLoginLoading] = useState(true)
+    const [isSplashImageReady, setIsSplashImageReady] = useState(false)
     const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
     const dispatch = useDispatch()
@@ -39,15 +40,13 @@ function AnimatedSplashScreen({ children }) {
     const onImageLoaded = useCallback(async () => {
         try {
             await SplashScreen.hideAsync()
-            // Load stuff
         } catch (e) {
-            // handle errors
         } finally {
-            // setIsAppReady(true)
+            setIsSplashImageReady(true)
         }
     }, [])
 
-    function launch() {
+    const launch = useCallback(() => {
         if (isFirstLaunch) {
             // 1. 新用户：展示引导页
             navigation.reset({
@@ -76,11 +75,13 @@ function AnimatedSplashScreen({ children }) {
                 }
             }
         }
-    }
+    }, [adConfig, isFirstLaunch, navigation, userInfo])
     useEffect(() => {
         async function prepare() {
             try {
-                if ((loaded || error) && !hasPreparedRef.current) {
+                // 先确保字体准备完成，且原生 splash 已经被当前启动页图片安全地隐藏，
+                // 避免第二次启动不走延时分支时，先 reset 路由导致原生 splash 留在屏幕上。
+                if ((loaded || error) && isSplashImageReady && !hasPreparedRef.current) {
                     hasPreparedRef.current = true
                     const now = Date.now()
                     const shouldWait =
@@ -100,7 +101,7 @@ function AnimatedSplashScreen({ children }) {
             }
         }
         prepare()
-    }, [dispatch, error, loaded, splashDelayLastShownAt])
+    }, [dispatch, error, isSplashImageReady, launch, loaded, splashDelayLastShownAt])
     return (
         <View className="relative flex-1">
             <View
@@ -125,7 +126,7 @@ function AnimatedSplashScreen({ children }) {
                     style={{
                         fontSize: 14,
                         position: 'absolute',
-                        bottom: 40 + insets.bottom,
+                        bottom: 44 + insets.bottom,
                         left: 0,
                         right: 0,
                         textAlign: 'center',

@@ -106,13 +106,13 @@ export default function BottomTabs({ navigation }) {
     const tabs = useMemo(() => getTabs(t), [i18n.language])
     console.log('[ insets.bottom ] >', insets.bottom)
 
-    useEffect(() => {
-        const handler = ({ hidden }) => {
-            setTabBarHidden(Boolean(hidden))
-        }
-        emitter.on('H5_TABBAR_VISIBILITY', handler)
-        return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
-    }, [])
+    // useEffect(() => {
+    //     const handler = ({ hidden }) => {
+    //         setTabBarHidden(Boolean(hidden))
+    //     }
+    //     emitter.on('H5_TABBAR_VISIBILITY', handler)
+    //     return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
+    // }, [])
 
     return (
         <Tab.Navigator
@@ -139,7 +139,7 @@ export default function BottomTabs({ navigation }) {
                     tabBarStyle: {
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
-                        display: tabBarHidden ? 'none' : 'flex',
+                        // display: tabBarHidden ? 'none' : 'flex',
                     },
 
                     tabBarButton: (props) => (
