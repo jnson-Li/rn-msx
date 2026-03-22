@@ -121,13 +121,13 @@ export default function WebViewProvider({ children }) {
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
         () => ({
-            uri: `${process.env.EXPO_PUBLIC_XCARD_API}/xcard#/xcard`,
+            uri: `${process.env.EXPO_PUBLIC_XCARD_API}xcard`,
         }),
         [],
     )
     const lastUrlRef = useRef('')
-    const baseUrl = `${process.env.EXPO_PUBLIC_XCARD_API}/xcard#/xcard`
-
+    const baseUrl = `${process.env.EXPO_PUBLIC_XCARD_API}xcard`
+    console.log('[ baseUrl ] >', baseUrl, webSource)
     // ✅ 动态获取 TabBar 高度（关键）
 
     useEffect(() => {
