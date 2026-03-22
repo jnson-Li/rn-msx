@@ -171,13 +171,13 @@ export default function BottomTabs({ navigation }) {
                             <Text
                                 style={{
                                     color: focused
-                                        ? jsTheme[theme].colorTextGreen //tabBarActiveColor
+                                        ? jsTheme[theme].btnBgColor //tabBarActiveColor
                                         : jsTheme[theme].colorTextSubtle,
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
                                     fontSize: 10,
-                                    fontWeight: focused ? '600' : '400',
+                                    fontWeight: focused ? '500' : '400',
                                 }}
                             >
                                 {tab.title}
