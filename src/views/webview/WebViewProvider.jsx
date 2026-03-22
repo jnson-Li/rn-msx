@@ -178,7 +178,7 @@ export default function WebViewProvider({ children }) {
                 style={[
                     styles.webviewContainer,
                     Platform.OS === 'android' && styles.webviewClip,
-                    { top: insetsTop, bottom: webviewLayoutBottom },
+                    { top: insetsTop, bottom: tabBarHeight },
                     visible ? styles.show : styles.hide,
                 ]}
             >
