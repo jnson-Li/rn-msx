@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { FlatList, ListRenderItem, Pressable, Text, View } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
-
+import { t } from 'i18next'
+import { truncateDecimals2 } from '@/utils/utils'
+import Blurred3DBadge from '../Blurred3DImage'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -39,21 +41,20 @@ function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' |
 }
 
 function MarketRow({ item }: { item: MarketRowItem }) {
-    const isUp = item.changePct > 0
-    const isFlat = item.changePct === 0
+    const price = Number(item.price ?? 0)
+    const todaysChangePerc = Number(item.todaysChangePerc ?? 0)
+    const isUp = todaysChangePerc > 0
+    const isFlat = todaysChangePerc === 0
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
-    const priceText = item.priceText ?? `$${item.lastPrice}`
-    const changeText =
-        item.changeText ?? `${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%`
+    const priceText = `$${truncateDecimals2(price, 2)}`
+    const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
 
     return (
         <View className="flex-row items-center h-[50px]">
             <View className="mr-3 h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1C1C1E]">
-                <Text className="text-[12px] font-semibold text-white">
-                    {item.symbol.slice(0, 2)}
-                </Text>
+                <Blurred3DBadge src={item.icon} symbol={item.symbol} containerSize={28} size={20} />
             </View>
 
             <View className="flex-1 pr-3">
@@ -61,11 +62,7 @@ function MarketRow({ item }: { item: MarketRowItem }) {
                     <Text className="text-[14px] font-medium text-[--color-text]">
                         {item.symbol}
                     </Text>
-                    {item.quoteSymbol ? (
-                        <Text className="ml-1 text-[12px] text-[--color-text-subtle]">
-                            {item.quoteSymbol}
-                        </Text>
-                    ) : null}
+                    <Text className="ml-1 text-[12px] text-[--color-text-subtle]">/USDT</Text>
                 </View>
             </View>
 
@@ -98,7 +95,9 @@ function MarketListHeader({
 
     return (
         <View className="flex-row items-center px-1 mb-2">
-            <Text className="flex-1 text-[13px] text-[#6E6E73]">Name</Text>
+            <Text className="flex-1 text-[13px] text-[#6E6E73]">
+                {t('swaptrade_market_item_name')}
+            </Text>
 
             <Pressable
                 onPress={onPressSortPrice}
@@ -109,7 +108,7 @@ function MarketListHeader({
                         sortState.field === 'lastPrice' ? 'text-white' : 'text-[#6E6E73]'
                     }`}
                 >
-                    Last Price
+                    {t('stonks_latest_price')}
                 </Text>
                 {/* <SortArrow
                     active={sortState.field === 'lastPrice'}
@@ -151,10 +150,10 @@ export default function MarketList({
     emptyText = 'No data',
     contentContainerStyle,
 }: Props) {
-    const displayItems = useMemo(() => {
-        if (typeof limit === 'number') return items.slice(0, limit)
-        return items
-    }, [items, limit])
+    // const displayItems = useMemo(() => {
+    //     if (typeof limit === 'number') return items.slice(0, limit)
+    //     return items
+    // }, [items, limit])
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
         return <MarketRow item={item} />
@@ -172,7 +171,7 @@ export default function MarketList({
         )
     }
 
-    if (!displayItems.length) {
+    if (!items.length) {
         return (
             <View className="py-8">
                 <Text className="text-center text-[14px] text-[#7C7C80]">{emptyText}</Text>
@@ -189,19 +188,27 @@ export default function MarketList({
                 onPressSortChange={onPressSortChange}
             />
 
-            <FlatList
-                data={displayItems}
-                keyExtractor={(item, index) => `${item.symbol}-${index}`}
-                renderItem={renderItem}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={contentContainerStyle}
-                removeClippedSubviews={false}
-                initialNumToRender={12}
-                maxToRenderPerBatch={10}
-                windowSize={10}
-                updateCellsBatchingPeriod={50}
-                scrollEnabled={scrollEnabled}
-            />
+            {scrollEnabled ? (
+                <FlatList
+                    data={items}
+                    keyExtractor={(item, index) => `${item.symbol}-${index}`}
+                    renderItem={renderItem}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={contentContainerStyle}
+                    removeClippedSubviews={false}
+                    initialNumToRender={12}
+                    maxToRenderPerBatch={10}
+                    windowSize={10}
+                    updateCellsBatchingPeriod={50}
+                    // scrollEnabled={scrollEnabled}
+                />
+            ) : (
+                <View style={contentContainerStyle}>
+                    {items.map((item, index) => (
+                        <MarketRow key={`${item.symbol}-${index}`} item={item} />
+                    ))}
+                </View>
+            )}
         </View>
     )
 }

@@ -66,6 +66,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     // React Hook Form 初始化
     const {
         control,
+        clearErrors,
         handleSubmit,
         watch,
         setValue,
@@ -81,9 +82,24 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         mode: 'onChange',
     })
 
-    const emailValue = watch('email')
+    const email = watch('email')
     const xcardValue = watch('xcard')
     const invitationValue = watch('invitationCode')
+
+    const handleFieldChange = (name, text, onChange) => {
+        if (onChange) {
+            onChange(text)
+        } else {
+            setValue(name, text, {
+                shouldValidate: true,
+                shouldDirty: true,
+            })
+        }
+
+        if (!text.trim()) {
+            clearErrors(name)
+        }
+    }
 
     const startCountdown = () => {
         setCountdown(60)
@@ -249,19 +265,45 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             setLoginLoading(false)
         }
     }
+    const getFieldError = (name, value) => {
+        if (!value?.trim()) return undefined
 
+        const err = errors[name]
+        return err?.message ? String(err.message) : undefined
+    }
+    const handleClearEmail = () => {
+        handleFieldChange('email', '')
+        setSuggestions([])
+        setShowSuggestions(false)
+    }
     const handleEmailChange = (text) => {
-        setValue('email', text, { shouldValidate: true })
+        handleFieldChange('email', text)
+
+        if (!text.trim()) {
+            setSuggestions([])
+            setShowSuggestions(false)
+            return
+        }
+
         const atIndex = text.indexOf('@')
+
         if (atIndex === -1) {
-            setSuggestions(DOMAINS.map((d) => text + d))
+            setSuggestions(DOMAINS.map((domain) => text + domain))
             setShowSuggestions(text.length > 0)
         } else {
-            const name = text.substring(0, atIndex)
-            const partial = text.substring(atIndex)
-            const matched = DOMAINS.filter((d) => d.startsWith(partial.toLowerCase()))
-            setSuggestions(matched.map((d) => name + d))
-            setShowSuggestions(matched.length > 0)
+            const username = text.substring(0, atIndex)
+            const partialDomain = text.substring(atIndex)
+
+            const matchedDomains = DOMAINS.filter((domain) =>
+                domain.startsWith(partialDomain.toLowerCase()),
+            )
+
+            if (matchedDomains.length > 0 && partialDomain.length > 0) {
+                setSuggestions(matchedDomains.map((domain) => username + domain))
+                setShowSuggestions(true)
+            } else {
+                setShowSuggestions(false)
+            }
         }
     }
     const goToLogin = () => {
@@ -303,20 +345,30 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 control={control}
                                 name="email"
                                 rules={{
-                                    required: true,
-                                    pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+                                    validate: (value) => {
+                                        const num =
+                                            /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+                                                value || '',
+                                            ) && (value || '').split('@')[0].length
+
+                                        return num || t_local.stonks_valid_email
+                                    },
                                 }}
                                 render={({ field: { value } }) => (
                                     <FormInput
                                         label={t('commonall_enterfield_title_email')}
                                         value={value}
                                         onFocus={() => setIsFocused(true)}
-                                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                                        onBlur={() => setIsFocused(false)}
                                         onChangeText={handleEmailChange}
-                                        placeholder={t_local.stonks_input_email_suggestion}
-                                        rightIcon={emailValue ? <CloseIcon size={16} /> : null}
-                                        onPressRightIcon={() => setValue('email', '')}
-                                        error={errors.email ? t_local.stonks_valid_email : ''}
+                                        placeholder={t_local.stonks_input_email}
+                                        autoCapitalize="none"
+                                        keyboardType="email-address"
+                                        error={getFieldError('email', value)}
+                                        rightIcon={email ? <CloseIcon size={16} /> : null}
+                                        onPressRightIcon={email ? handleClearEmail : undefined}
+                                        containerClassName="mt-8"
+                                        rightSlotClassName="min-w-[20px]"
                                     />
                                 )}
                             />

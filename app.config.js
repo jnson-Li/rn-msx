@@ -31,15 +31,15 @@ export default ({ config }) => {
     return {
         ...config,
 
-        name: getAppName(),
+        slug: 'mystksreactnative',
         version: pkg.version,
-        slug: 'msx-exchange',
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
         icon: './assets/iconbg.png',
-        scheme: 'msxexapp',
+        name: getAppName(),
         installer: 'yarn',
+        scheme: 'mystonks',
 
         ios: {
             ...config?.ios,
@@ -180,19 +180,19 @@ export default ({ config }) => {
         extra: {
             ...config?.extra,
             eas: {
-                projectId: 'ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+                projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
             },
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
         },
 
         updates: {
             enabled: true,
-            url: 'https://u.expo.dev/ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+            url: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
             fallbackToCacheTimeout: 0,
         },
 
         runtimeVersion: `${pkg.version}-${pkg.buildNumber}-${VARIANT}`,
 
-        owner: 'msx-exchange',
+        owner: 'mystonks',
     }
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
-import MainSwipeTabs from './MainSwipeTabs'
+import MainStaticTabs from './MainStaticTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import FavoritesContent from './FavoritesContent'
@@ -54,7 +54,7 @@ export default function HomeMarketSection({
     })
 
     useEffect(() => {
-        console.log('[ activeCache.list.length ] >', activeCache.list.length, activeTab)
+        console.log('[ activeCache.list.length ] >', activeCache.list, activeTab)
     }, [activeCache.list.length, activeTab])
 
     const shouldShowFooterButton =
@@ -95,7 +95,7 @@ export default function HomeMarketSection({
         }
 
         return (
-            <View className="h-[480px]">
+            <View className="">
                 <MarketCategoryTabs
                     value={activeCategory}
                     options={activeCategoryConfig}
@@ -118,7 +118,7 @@ export default function HomeMarketSection({
 
     return (
         <View className="flex-1">
-            <MainSwipeTabs
+            <MainStaticTabs
                 index={activeIndex}
                 routes={homeRoutes}
                 onIndexChange={(index) => setActiveTab(homeRoutes[index].key)}

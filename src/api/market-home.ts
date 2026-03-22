@@ -5,9 +5,39 @@ import type {
     MarketCategoryConfigResponse,
     MarketListResponse,
     MarketRowItem,
+    MarketScene,
 } from '@/types/market'
 
-const ENABLE_MARKET_MOCK = true
+const ENABLE_MARKET_CATEGORY_MOCK = true
+const MARKET_LIST_MOCK_BY_SCENE: Partial<Record<MarketScene, boolean>> = {
+    market: true,
+}
+
+const HOME_RANKING_LIMIT_BY_SCENE: Record<'home' | 'ranking', number> = {
+    home: 7,
+    ranking: 50,
+}
+
+const BOARD_TAB_BY_UI_TAB: Record<string, string> = {
+    favorites: 'favorite',
+    hot: 'hot',
+    gainers: 'gainers',
+    losers: 'losers',
+    new: 'new',
+}
+
+const BOARD_PRODUCT_BY_CATEGORY: Record<string, number> = {
+    '1': 1,
+    '2': 2,
+    '3': 3,
+    '4': 4,
+    all: 4,
+    rwa: 1,
+    crypto: 2,
+    futures: 2,
+    rwa_futures: 2,
+    crypto_futures: 3,
+}
 
 const mockCategoryMap: Record<string, { key: string; label: string }[]> = {
     'home:favorites': [
@@ -224,10 +254,53 @@ function mockDelay<T>(data: T, ms = 500): Promise<{ data: T }> {
     })
 }
 
+function resolveBoardTab(tab: string) {
+    return BOARD_TAB_BY_UI_TAB[tab] ?? tab
+}
+
+function resolveBoardProduct(category: string) {
+    return BOARD_PRODUCT_BY_CATEGORY[category] ?? 4
+}
+
+function buildMarketListRequest(params: FetchMarketListParams) {
+    if (params.scene === 'home' || params.scene === 'ranking') {
+        return {
+            url: '/api/v1/stockhome/market_board',
+            params: {
+                tab: resolveBoardTab(params.tab),
+                product: resolveBoardProduct(params.category),
+                limit: HOME_RANKING_LIMIT_BY_SCENE[params.scene],
+            },
+            clientSort: false,
+        }
+    }
+
+    return {
+        url: '/api/v1/market/list',
+        params,
+        clientSort: false,
+    }
+}
+
+function normalizeMarketListResponse(
+    data: any,
+    sortField?: 'lastPrice' | 'changePct',
+    sortOrder?: 'asc' | 'desc',
+): MarketListResponse {
+    const rawList = Array.isArray(data?.list) ? data.list : []
+    const list = sortMockList(rawList, sortField, sortOrder)
+    const total = typeof data?.total === 'number' ? data.total : list.length
+
+    return {
+        list,
+        total,
+    }
+}
+
 export const getMarketCategoryConfig = async (
     params: FetchCategoryConfigParams,
 ): Promise<{ data: MarketCategoryConfigResponse }> => {
-    if (ENABLE_MARKET_MOCK) {
+    if (ENABLE_MARKET_CATEGORY_MOCK) {
         const key = `${params.scene}:${params.tab}`
         return mockDelay({
             categories: mockCategoryMap[key] ?? [],
@@ -244,8 +317,9 @@ export const getMarketCategoryConfig = async (
 export const getMarketList = async (
     params: FetchMarketListParams,
 ): Promise<{ data: MarketListResponse }> => {
-    console.log('[ params ] >', params)
-    if (ENABLE_MARKET_MOCK) {
+    const shouldUseMock = MARKET_LIST_MOCK_BY_SCENE[params.scene] ?? false
+
+    if (shouldUseMock) {
         const count = getMockCount(params.scene, params.tab)
         const fullList = randomizeRows(count, params.category)
         const sortedList = sortMockList(fullList, params.sortField, params.sortOrder)
@@ -256,9 +330,18 @@ export const getMarketList = async (
         })
     }
 
-    return service({
-        url: `/api/v1/market/list`,
+    const request = buildMarketListRequest(params)
+    const res = await service({
+        url: request.url,
         method: 'get',
-        params,
+        params: request.params,
     })
+    console.log('[ getMarketList ] >', res)
+    if (!request.clientSort) {
+        return res
+    }
+
+    return {
+        data: normalizeMarketListResponse(res.data, params.sortField, params.sortOrder),
+    }
 }

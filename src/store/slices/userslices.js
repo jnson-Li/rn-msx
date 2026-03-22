@@ -14,7 +14,7 @@ const userSlice = createSlice({
         },
         isFirstLaunch: true,
         loginOrRegister: 'register',
-        followTheSystem: 'auto',
+        followTheSystem: 'dark',
         biometricIdentification: false,
         validatorApp: false,
         isKyc: false,

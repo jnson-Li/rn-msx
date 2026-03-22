@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
-import MainSwipeTabs from '@/components/market/MainSwipeTabs'
+import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import FavoritesContent from '@/components/market/FavoritesContent'
@@ -12,12 +12,7 @@ import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
 import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
 import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
-
-const routes = [
-    { key: 'favorites', title: 'Favorites' },
-    { key: 'spot', title: 'Spot' },
-    { key: 'futures', title: 'Futures' },
-]
+import { useTranslation } from 'react-i18next'
 
 interface Props {
     route?: {
@@ -39,6 +34,13 @@ export default function MarketScreen({ route }: Props) {
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('market')
+    const { t, i18n } = useTranslation()
+
+    const routes = [
+        { key: 'favorites', title: t('swaptrade_market_item_favorites') },
+        { key: 'spot', title: t('dela_spot') },
+        { key: 'futures', title: t('trade_chart_function_filter_options_futures') },
+    ]
 
     useFirstInstallFlag()
 
@@ -80,7 +82,7 @@ export default function MarketScreen({ route }: Props) {
     const activeIndex = useMemo(() => {
         const idx = routes.findIndex((item) => item.key === activeTab)
         return idx < 0 ? 0 : idx
-    }, [activeTab])
+    }, [activeTab, i18n.language])
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
@@ -124,15 +126,14 @@ export default function MarketScreen({ route }: Props) {
 
     return (
         <View className="flex-1 px-4 pt-4 ">
-            <MainSwipeTabs
+            <MainSwipeTabsTabView
                 index={activeIndex}
                 routes={routes}
                 onIndexChange={(index) => setActiveTab(routes[index].key)}
                 renderScene={renderScene}
-                tabBarTheme={{
-                    showIndicator: false,
-                }}
                 minHeight={400}
+                fillHeight
+                showIndicator={false}
             />
         </View>
     )

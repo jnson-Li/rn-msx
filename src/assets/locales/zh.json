@@ -227,7 +227,7 @@
     "stonks_margin": "保证金",
     "stonks_trigger_condition": "触发条件",
     "stonks_close_all_positions": "全部平仓",
-    "stonks_latest_price": "最新价格",
+    "stonks_latest_price": "最新价",
     "stonks_limit_order": "限价委托",
     "stonks_market_order": "市价委托",
     "stonks_realized_pnl": "已实现盈亏",

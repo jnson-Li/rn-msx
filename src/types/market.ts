@@ -22,8 +22,18 @@ export interface MarketCategoryItem {
 export interface MarketRowItem {
     symbol: string
     name: string
-    lastPrice: number
-    changePct: number
+    nameZh?: string
+    price?: number
+    todaysChange?: number
+    todaysChangePerc?: number
+    icon?: string
+    isFavorite?: number
+    product?: number
+    category?: string
+    productType?: string
+    favoriteType?: number
+    lastPrice?: number
+    changePct?: number
     logo?: string
     priceText?: string
     changeText?: string
@@ -55,8 +65,17 @@ export interface SceneUIState {
 
 export interface MarketState {
     uiByScene: Record<MarketScene, SceneUIState>
+}
+
+export interface MarketSceneDataState {
     categoryConfigByKey: Record<string, MarketCategoryItem[]>
     cacheByKey: Record<string, MarketCacheEntry>
+}
+
+export interface MarketDataState {
+    home: MarketSceneDataState
+    market: MarketSceneDataState
+    ranking: MarketSceneDataState
 }
 
 export interface FetchMarketListParams {

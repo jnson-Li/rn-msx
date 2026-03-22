@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
-import { persistStore, persistReducer, createTransform } from 'redux-persist'
+import { persistStore, persistReducer, PersistConfig } from 'redux-persist'
 import globleslices from './slices/globleslices.js'
 import userSlice from './slices/userslices.js'
 import homeSlice from './slices/homeslices.js'
@@ -8,6 +8,7 @@ import contractSlice from './slices/contractslices.js'
 import authSlice from './slices/auth-slice.js'
 import dealSlice from './slices/dealslices.js'
 import marketSlice from './slices/market-slice'
+import marketDataSlice from './slices/market-data-slice'
 import favoriteSlice from './slices/favorite-slice'
 import pendingActionSlice from './slices/pending-action-slice'
 import appFlagsSlice from './slices/app-slice'
@@ -19,15 +20,18 @@ const rootReducer = combineReducers({
     auth: authSlice,
     deal: dealSlice,
     market: marketSlice,
+    marketData: marketDataSlice,
     favorite: favoriteSlice,
     pendingAction: pendingActionSlice,
     appFlags: appFlagsSlice,
 })
 
-const persistConfig = {
+type RootReducerState = ReturnType<typeof rootReducer>
+
+const persistConfig: PersistConfig<RootReducerState> = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['user', 'market', 'favorite', 'pendingAction', 'appFlags'],
+    whitelist: ['user', 'favorite', 'pendingAction', 'appFlags'],
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

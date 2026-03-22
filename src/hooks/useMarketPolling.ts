@@ -3,12 +3,13 @@ import { AppState } from 'react-native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import { getMarketCategoryConfig, getMarketList } from '@/api/market-home'
+import { setSceneActiveCategory } from '@/store/slices/market-slice'
 import {
     fetchMarketListFailure,
     fetchMarketListStart,
     fetchMarketListSuccess,
     setCategoryConfig,
-} from '@/store/slices/market-slice'
+} from '@/store/slices/market-data-slice'
 import type { MarketScene, SortState } from '@/types/market'
 
 interface UseMarketPollingParams {
@@ -42,17 +43,30 @@ export default function useMarketPolling({
     const fetchCategoryConfig = useCallback(async () => {
         try {
             const res = await getMarketCategoryConfig({ scene, tab })
+            const categories = res.data.categories ?? []
+
             dispatch(
                 setCategoryConfig({
                     scene,
                     tab,
-                    categories: res.data.categories ?? [],
+                    categories,
                 }),
             )
+
+            const valid = categories.some((item) => item.key === category)
+            if (!valid && categories.length > 0) {
+                dispatch(
+                    setSceneActiveCategory({
+                        scene,
+                        tab,
+                        category: categories[0].key,
+                    }),
+                )
+            }
         } catch (error) {
             console.log('[getMarketCategoryConfig error]', error)
         }
-    }, [dispatch, scene, tab])
+    }, [dispatch, scene, tab, category])
 
     const fetchList = useCallback(
         async (silent = false) => {
