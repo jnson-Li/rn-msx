@@ -251,11 +251,11 @@ export default function PersonalCenter({ navigation }) {
                 key={item.key}
                 activeOpacity={0.8}
                 style={{ marginBottom: 24 }}
-                className="w-1/4 items-center"
+                className="items-center w-1/4"
                 onPress={onPress ? () => onPress(item) : undefined}
             >
                 <View
-                    className=" items-center justify-center"
+                    className="items-center justify-center "
                     style={{
                         marginBottom: 8,
                     }}
@@ -412,7 +412,7 @@ export default function PersonalCenter({ navigation }) {
                     />
 
                     {isLogin ? (
-                        <View className="flex-1 flex-col">
+                        <View className="flex-col flex-1">
                             <Text
                                 className="text-[18px] font-[600] leading-normal"
                                 style={{ color: colors.colorTextPrimary, marginBottom: 2 }}
@@ -428,7 +428,7 @@ export default function PersonalCenter({ navigation }) {
                             </Text>
 
                             {/* <View
-                                className="flex-row justify-center items-center border"
+                                className="flex-row items-center justify-center border"
                                 style={{
                                     borderColor: colors.colorTextGreen,
                                     paddingHorizontal: 8,

@@ -245,7 +245,7 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4 px-4">
             <View className="flex-row items-center justify-between h-12 gap-3 ">
-                <TouchableOpacity onPress={() => navigation.push('HomeDrawer')}>
+                <TouchableOpacity onPress={() => navigation.push('PersonalCenter')}>
                     <HomeMore />
                 </TouchableOpacity>
                 <Input

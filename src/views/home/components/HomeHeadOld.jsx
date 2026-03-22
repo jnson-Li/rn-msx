@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import Icon from '@/components/Icon'
 import { getStockhomeAssets, stockMyAcctPos } from '@/api/us-trade'
-import { setShowBalance, setIsLoggedIn } from '@/store/slices/userslices'
+import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import {
@@ -27,7 +27,7 @@ import { HStack, VStack } from '@/components/ui'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { Button, ButtonText } from '@/components/ui/button'
+import AppButton from '@/components/AppButton'
 import DottedUnderlineText from './DottedUnderlineText'
 import homeLogin from '@/assets/images/homeImgs/homeLogin.png'
 import { useIsFocused } from '@react-navigation/native'
@@ -134,18 +134,30 @@ const HomeHead = ({ navigation }) => {
                     <Text className="text-[--color-text] text-center font-medium text-[14px]">
                         {t('sign_in_title')}
                     </Text>
-                    <Button
-                        className={`w-full h-12 mt-10 rounded-lg  bg-[--btn-bg-color] px-4  items-center justify-center`}
-                        onPress={() => {
-                            goToLogin()
-                        }}
-                    >
-                        <ButtonText className="text-[--color-text-high] text-lg">
-                            {t('commonall_modal_btn_log_in') +
-                                '/' +
-                                t('commonall_modal_btn_sign_in')}
-                        </ButtonText>
-                    </Button>
+                    <View className="flex-row items-center justify-between w-full gap-6 mt-8">
+                        <AppButton
+                            className="h-[44px] flex-1 rounded-full"
+                            textClassName="text-[14px]"
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('register'))
+                                navigation.navigate('Login')
+                            }}
+                            type="primary"
+                        >
+                            {t('commonall_modal_btn_sign_in')}
+                        </AppButton>
+                        <AppButton
+                            className="h-[44px] flex-1 rounded-full"
+                            textClassName="text-[14px]"
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('login'))
+                                navigation.navigate('Login')
+                            }}
+                            type="gray"
+                        >
+                            {t('commonall_modal_btn_log_in')}
+                        </AppButton>
+                    </View>
                 </VStack>
             ) : (
                 <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
