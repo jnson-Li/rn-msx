@@ -110,7 +110,7 @@ export default function TransferState({ route, navigation }) {
                     onPress={() => {
                         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
                     }}
-                    title={t('commonall_enterfield_title_wallet')}
+                    title={t('stonks_asset')}
                     borderRadius={8}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}

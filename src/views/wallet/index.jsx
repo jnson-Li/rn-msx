@@ -4,6 +4,7 @@ import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useFocusEffect } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { webviewControl } from '@/views/webview/WebViewProvider'
+import { syncReload } from '@/views/webview/sync'
 
 export default function WalletH5Page() {
     const tabBarHeight = useBottomTabBarHeight()
@@ -13,7 +14,7 @@ export default function WalletH5Page() {
     useFocusEffect(
         useCallback(() => {
             webviewControl.show()
-            webviewControl.reload()
+            // syncReload()
             return () => {
                 webviewControl.hide()
             }

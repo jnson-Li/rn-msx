@@ -11,7 +11,7 @@ import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRa
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
-// import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
+import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
 import { useSelector, useDispatch } from 'react-redux'
 import { useIsFocused } from '@react-navigation/native'
 import {
@@ -128,7 +128,7 @@ export default function ContractPage({ route }) {
             <ContractSwitchMarginDialog ref={switchMarginRef} />
             <ContractAdjustMarginDialog ref={adjustMarginRef} />
             <ContractLeverageDialog ref={leverageRef} />
-            {/* <ContractShareDialog ref={shareDialogRef} /> */}
+            <ContractShareDialog ref={shareDialogRef} />
         </>
     )
 }

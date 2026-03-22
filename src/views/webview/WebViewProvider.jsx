@@ -238,6 +238,7 @@ export default function WebViewProvider({ children }) {
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
                                 }
+                                // console.log('data>>>>>>>>>>>>>>>>>>>>>>>>>>>', data)
                             }}
                             onNavigationStateChange={(navState) => {
                                 console.log('当前URL:', navState.url)

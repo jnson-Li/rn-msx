@@ -56,9 +56,28 @@ export function syncTheme(theme) {
     `)
 }
 
+/** 通知 H5 进入钱包等场景需刷新数据（与 APP_TOKEN_CHANGE 等事件一致，由页面监听） */
+export function syncReload() {
+    WebViewManager.inject(`
+        try {
+            window.dispatchEvent(new CustomEvent('APP_RELOAD_CHANGE', {
+                detail: {}
+            }));
+            window.ReactNativeWebView.postMessage(JSON.stringify({
+                type: 'RELOAD',
+                payload: {}
+            }));
+        } catch (e) {
+            console.error('Reload sync failed:', e);
+        }
+        true;
+    `)
+}
+
 /** 与偏好设置里切换语言后 Redux 一致，同步到 H5（localStorage + APP_LANGUAGE_CHANGE） */
 export function syncLanguage(language) {
-    const lang = language && typeof language === 'object' ? language : { id: 'en', title: 'English' }
+    const lang =
+        language && typeof language === 'object' ? language : { id: 'en', title: 'English' }
     const safeLang = JSON.stringify(lang)
     WebViewManager.inject(`
         try {
