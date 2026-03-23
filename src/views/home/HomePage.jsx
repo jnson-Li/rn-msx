@@ -37,6 +37,7 @@ import ContractGainersList from '@/views/market/components/ContractGainersList'
 import ContractNewstList from '@/views/market/components/ContractNewstList'
 import SelfSelectedList from './components/SelfSelectedList'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
     Actionsheet,
@@ -68,6 +69,7 @@ export default function HomePage() {
     const [showActionsheet, setShowActionsheet] = useState(false)
     const [sendModule, setSendModule] = useState(false)
     const [receiveModule, setReceiveModule] = useState(false)
+    const insets = useSafeAreaInsets()
 
     const [tabIndex, setTabIndex] = useState(0)
     const [Stext, setStext] = useState('')
@@ -243,7 +245,11 @@ export default function HomePage() {
         }
     }, [searchText])
     return (
-        <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4 px-4">
+        <View
+            key={refreshKey}
+            className="flex-1 bg-[--bg-color] pt-4 px-4"
+            // style={{ paddingBottom: insets.bottom }}
+        >
             <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity onPress={() => navigation.push('PersonalCenter')}>
                     <HomeMore />

@@ -20,18 +20,45 @@ import { PublicKey } from '@solana/web3.js'
 import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
+import { getUserType } from '@/api/auth'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import {
+    Button as GUIButton,
+    ButtonText,
+    ButtonSpinner,
+    ButtonIcon,
+    ButtonGroup,
+} from '@/components/ui/button'
+import VerificationCodeInput from '@/components/VerificationCodeInput'
+import { Heading } from '@/components/ui/heading'
+import { Icon as GUIcon } from '@/components/ui/icon'
+import { useToast } from '@/hooks/useToast.jsx'
 
 export default function withdrawalScreen({ route, navigation }) {
-    const { theme } = useSelector((state) => state.user)
+    const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
     // 输入框聚焦状态
     const [addressInputFocused, setAddressInputFocused] = useState(null)
     const [networkInputFocused, setNetworkInputFocused] = useState(null)
     const [amountInputFocused, setAmountInputFocused] = useState(null)
+    const [userType, setUserType] = useState(null)
+    const [show2FAModal, setShow2FAModal] = useState(false)
+    const [codeError2FA, setCodeError2FA] = useState(false)
 
     const [selectChain, setSelectChain] = useState(0) //设置选择的链;
     const selectNetworkCardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
+    const [code2FA, setCode2FA] = useState('')
+    const [step2Loading, setStep2Loading] = useState(false)
+    const toast = useToast()
 
     const insets = useSafeAreaInsets()
     const withdrawalInfo = route.params
@@ -112,7 +139,9 @@ export default function withdrawalScreen({ route, navigation }) {
             },
         ]
     }, [])
-
+    const get2FACodeValue = (value) => {
+        setCode2FA(value)
+    }
     const symboyType = (symbol) => {
         if (symbol === 'USDT') {
             return {
@@ -154,31 +183,53 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [watch, handleAddressValidation])
 
     const onSubmit = useCallback(
-        (data) => {
-            const { address, amount } = data
+        (formData) => {
+            const { address, amount } = formData ?? getValues()
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
                 amount: parseFloat(amount),
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
-
+            if (userType && userType == 2) {
+                params.twoFACode = code2FA
+            }
             stockWithdraw(params)
                 .then((res) => {
                     console.log('[ 提现申请 ] >', res)
                     if (res.extra.code == 0) {
                         setSuccessPage(true)
+                        setShow2FAModal(true)
+                    } else if (res.extra.code == 12005) {
+                        setCodeError2FA(true)
                     } else {
-                        // showAlert(res.extra.msg, { type: 'error' })
+                        setShow2FAModal(true)
+                        toast.show({
+                            message: res.extra.msg,
+                            type: 'error',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -20,
+                        })
                     }
                 })
                 .catch((error) => {
                     console.error('[ 提币失败 ] >', error)
                 })
-            console.log('提交提现申请', data, params)
+            console.log('提交提现申请', { address, amount }, params)
         },
-        [selectChain],
+        [code2FA, getValues, selectChain, selectNetwork, userType, withdrawalInfo.name],
     )
+    // 获取用户来源
+    useEffect(() => {
+        getUserType({ email: userInfo?.email })
+            .then((res) => {
+                setUserType(res.data?.userType) //res.data?.userType
+            })
+            .catch((err) => {
+                console.log('获取用户来源失败', err)
+            })
+    }, [])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -367,7 +418,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
-                                onPress={handleSubmit(onSubmit)}
+                                onPress={() => setShow2FAModal(true)}
                                 fontColor="--bg-color"
                                 borderRadius={8}
                             />
@@ -446,6 +497,56 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
+            <Modal
+                isOpen={show2FAModal}
+                onClose={() => {
+                    setShow2FAModal(false)
+                }}
+                size="md"
+                avoidKeyboard
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] rounded-2xl border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('verification_bind_the_identity')}
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">
+                            {t('input_verification_code_the_identity')}
+                        </Text>
+                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        {codeError2FA && (
+                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                                {t('verification_code_error')}
+                            </Text>
+                        )}
+                    </ModalBody>
+                    <ModalFooter>
+                        <GUIButton
+                            className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
+                            onPress={handleSubmit(onSubmit)}
+                            disabled={step2Loading}
+                        >
+                            {step2Loading ? (
+                                <ButtonSpinner color={'#d9d9d9'} />
+                            ) : (
+                                <ButtonText className="text-[--color-text-high] text-lg">
+                                    {t('ok_component_okline_common_confirm')}
+                                </ButtonText>
+                            )}
+                        </GUIButton>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </>
     )
 }

@@ -121,13 +121,13 @@ export default function WebViewProvider({ children }) {
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
         () => ({
-            uri: 'https://xcard-test-frontend.pages.dev/xcard#/xcard',
+            uri: `${process.env.EXPO_PUBLIC_XCARD_API}xcard`,
         }),
         [],
     )
     const lastUrlRef = useRef('')
-    const baseUrl = 'https://xcard-test-frontend.pages.dev/xcard#/xcard'
-
+    const baseUrl = `${process.env.EXPO_PUBLIC_XCARD_API}xcard`
+    console.log('[ baseUrl ] >', baseUrl, webSource)
     // ✅ 动态获取 TabBar 高度（关键）
 
     useEffect(() => {
@@ -178,7 +178,7 @@ export default function WebViewProvider({ children }) {
                 style={[
                     styles.webviewContainer,
                     Platform.OS === 'android' && styles.webviewClip,
-                    { top: insetsTop, bottom: webviewLayoutBottom },
+                    { top: insetsTop, bottom: tabBarHeight },
                     visible ? styles.show : styles.hide,
                 ]}
             >
