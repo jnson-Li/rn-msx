@@ -79,7 +79,7 @@ const QUICK_ACCESS_ITEMS = [
     {
         key: 'wallet',
         label: '钱包',
-        labelKey: 'commonall_enterfield_title_wallet',
+        labelKey: 'X card',
         icon: <WalletIcon size={22} />,
         needLogin: true,
     },
