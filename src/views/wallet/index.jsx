@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
@@ -17,8 +17,10 @@ export default function WalletH5Page({ route, navigation }) {
     const userInfo = useSelector((state) => state.user.userInfo)
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const isFocused = useIsFocused()
+    const isUserRechageRef = useRef(null)
 
     useEffect(() => {
+        if (!userInfo?.email) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
                 console.log('[ getUserType ] >', res)
@@ -37,13 +39,21 @@ export default function WalletH5Page({ route, navigation }) {
         useCallback(() => {
             if (userType == null) return
 
-            if (userType !== 2) {
-                setNotYetOpenSheet((s) => ({
-                    visible: true,
-                    presentKey: s.presentKey + 1,
-                }))
+            if (userType == 1) {
+                console.log('[ getUserType ] >>>>>>>>>>>>>>>>>', userType)
+                // Android 下原生 WebView 可能盖住 BottomSheet，先隐藏 WebView 再下一帧弹窗
                 webviewControl.hide()
-                return
+                const timer = setTimeout(() => {
+                    setNotYetOpenSheet((s) => ({
+                        visible: true,
+                        presentKey: s.presentKey + 1,
+                    }))
+                }, 0)
+
+                return () => {
+                    clearTimeout(timer)
+                    webviewControl.hide()
+                }
             }
 
             webviewControl.show()
