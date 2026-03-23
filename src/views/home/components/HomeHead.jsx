@@ -44,41 +44,34 @@ const HomeHead = ({ navigation }) => {
         })
     }
 
-    useEffect(() => {
-        if (!isLoggedIn) {
-            return
-        }
-        getStockMyAcctPos()
+    // useEffect(() => {
+    //     if (!isLoggedIn) {
+    //         return
+    //     }
+    //     getStockMyAcctPos()
 
-        if (isFocused && !timerAccectRef.current) {
-            timerAccectRef.current = setInterval(() => {
-                getStockMyAcctPos()
-            }, 10000)
-        } else if (isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = setInterval(() => {
-                if (isMountedRef.current) {
-                    getStockMyAcctPos()
-                }
-            }, 10000)
-        } else if (!isFocused && timerAccectRef.current) {
-            clearInterval(timerAccectRef.current)
-            timerAccectRef.current = null
-        }
-
-        // 获取所有键值对
-        // AsyncStorage.getAllKeys().then((keys) => {
-        //     AsyncStorage.multiGet(keys).then((stores) => {
-        //         console.log('Storage Contents:', stores)
-        //     })
-        // })
-        return () => {
-            if (timerAccectRef.current) {
-                clearInterval(timerAccectRef.current)
-                timerAccectRef.current = null
-            }
-        }
-    }, [isFocused, isLoggedIn])
+    //     if (isFocused && !timerAccectRef.current) {
+    //         timerAccectRef.current = setInterval(() => {
+    //             getStockMyAcctPos()
+    //         }, 10000)
+    //     } else if (isFocused && timerAccectRef.current) {
+    //         clearInterval(timerAccectRef.current)
+    //         timerAccectRef.current = setInterval(() => {
+    //             if (isMountedRef.current) {
+    //                 getStockMyAcctPos()
+    //             }
+    //         }, 10000)
+    //     } else if (!isFocused && timerAccectRef.current) {
+    //         clearInterval(timerAccectRef.current)
+    //         timerAccectRef.current = null
+    //     }
+    //     return () => {
+    //         if (timerAccectRef.current) {
+    //             clearInterval(timerAccectRef.current)
+    //             timerAccectRef.current = null
+    //         }
+    //     }
+    // }, [isFocused, isLoggedIn])
 
     const getStockMyAcctPos = useCallback(async () => {
         const res = await getStockhomeAssets({ days: 7 })

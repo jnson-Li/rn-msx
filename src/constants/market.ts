@@ -61,7 +61,10 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         // spot: [{ key: 'rwa', labelKey: 'market_category_rwa' }],
-        futures: [{ key: 'rwa_futures', labelKey: 'market_category_rwa_futures' }],
+        futures: [
+            { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
+            { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
+        ],
     },
     ranking: {
         hot: [

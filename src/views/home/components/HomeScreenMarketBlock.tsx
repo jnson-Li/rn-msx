@@ -44,7 +44,7 @@ export default function HomeScreenMarketBlock() {
                         symbol: item.symbol,
                         name: item.name ?? item.symbol,
                         quoteSymbol: '/USDT',
-                        type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
+                        type: Number(item.product ?? item.favoriteType ?? 1),
                         selected: true,
                     })),
                 ),

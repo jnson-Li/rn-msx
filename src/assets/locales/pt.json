@@ -236,6 +236,7 @@
     "ipo_load_more": "Carregar mais",
     "ipo_detail_equity_center": "Centro de Ações",
     "ipo_detail_quota": "Cota",
+    "market_today_change": "Variação de hoje",
     "ipo_detail_countdown": "Até o fechamento da subscrição: {{days}}d {{hours}}h {{minutes}}m {{seconds}}s",
     "ipo_detail_not_started": "Não iniciado",
     "ipo_detail_subscribe": "Inscrever-se",

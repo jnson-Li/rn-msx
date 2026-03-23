@@ -5,10 +5,8 @@ import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
-import { useNavigation } from '@react-navigation/core'
-type MarketListNavigation = {
-    navigate: (screen: 'ContractPage', params?: { symbol?: string }) => void
-}
+import navigation from '@/navigation/navigation'
+import NetworkError from '@/assets/icon/NetworkError'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -50,7 +48,6 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const navigation = useNavigation<MarketListNavigation>()
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -61,7 +58,10 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
         <TouchableOpacity
             className="flex-row items-center h-[50px]"
             onPress={() => {
-                navigation.navigate('ContractPage', { symbol: item.symbol })
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: { symbol: item.symbol },
+                })
             }}
         >
             <View className="mr-3 h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1C1C1E]">
@@ -117,19 +117,15 @@ function MarketListHeader({
 
     return (
         <View className="flex-row items-center px-1 mb-2">
-            <Text className="flex-1 text-[13px] text-[#6E6E73]">
+            <Text className={`text-[12px] flex-1 text-[--color-text-subtle]`}>
                 {t('swaptrade_market_item_name')}
             </Text>
 
             <Pressable
-                onPress={onPressSortPrice}
+                // onPress={onPressSortPrice}
                 className="w-[96px] flex-row items-center justify-end"
             >
-                <Text
-                    className={`text-[13px] ${
-                        sortState.field === 'lastPrice' ? 'text-white' : 'text-[#6E6E73]'
-                    }`}
-                >
+                <Text className={`text-[12px] text-[--color-text-subtle]`}>
                     {t('stonks_latest_price')}
                 </Text>
                 {/* <SortArrow
@@ -139,16 +135,12 @@ function MarketListHeader({
             </Pressable>
 
             <Pressable
-                onPress={onPressSortChange}
+                // onPress={onPressSortChange}
                 className="flex-row items-center justify-end "
                 style={{ width: 92 }}
             >
-                <Text
-                    className={`text-[13px] ${
-                        sortState.field === 'changePct' ? 'text-white' : 'text-[#6E6E73]'
-                    }`}
-                >
-                    Today
+                <Text className={`text-[12px] text-[--color-text-subtle]`}>
+                    {t('market_today_change')}
                 </Text>
                 {/* <SortArrow
                     active={sortState.field === 'changePct'}
@@ -183,35 +175,55 @@ export default function MarketList({
     }
 
     const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
+    const header = (
+        <MarketListHeader
+            showHeader={showHeader}
+            sortState={sortState}
+            onPressSortPrice={onPressSortPrice}
+            onPressSortChange={onPressSortChange}
+        />
+    )
 
     if ((loading && items.length === 0) || shouldShowInitialLoading) {
-        return <MarketSkeletonList rows={typeof limit === 'number' ? limit : 7} />
+        return (
+            <View className="flex-1">
+                {header}
+                <MarketSkeletonList rows={typeof limit === 'number' ? limit : 7} />
+            </View>
+        )
     }
 
     if (error && items.length === 0) {
         return (
-            <View className="py-8">
-                <Text className="text-center text-[14px] text-[#FF6A6A]">{error}</Text>
+            <View className="flex-1">
+                {header}
+                <View className="flex-col items-center justify-center w-full gap-2 py-8">
+                    <NetworkError size={100} />
+                    <Text className="text-center text-[16px] text-[--color-text]">
+                        {t('market_list_error_title')}
+                    </Text>
+                    <Text className="text-center text-[12px] text-[--color-text-subtle]">
+                        {t('market_list_error_network_retry')}
+                    </Text>
+                </View>
             </View>
         )
     }
 
     if (!items.length) {
         return (
-            <View className="py-8">
-                <Text className="text-center text-[14px] text-[#7C7C80]">{emptyText}</Text>
+            <View className="flex-1">
+                {header}
+                <View className="py-8">
+                    <Text className="text-center text-[14px] text-[#7C7C80]">{emptyText}</Text>
+                </View>
             </View>
         )
     }
 
     return (
         <View className="flex-1">
-            <MarketListHeader
-                showHeader={showHeader}
-                sortState={sortState}
-                onPressSortPrice={onPressSortPrice}
-                onPressSortChange={onPressSortChange}
-            />
+            {header}
 
             {scrollEnabled ? (
                 <FlatList

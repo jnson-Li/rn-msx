@@ -58,7 +58,7 @@ service.interceptors.request.use(
                     `url: ${buildFullUrl(config)}`,
                     `params: ${safeStringify(config.params ?? null)}`,
                     `data: ${safeStringify(config.data ?? null)}`,
-                    `headers: ${safeStringify(config.headers ?? null)}`,
+                    // `headers: ${safeStringify(config.headers ?? null)}`,
                 ].join('\n'),
             )
             PendingQueen.addPending(config)
@@ -84,7 +84,7 @@ service.interceptors.response.use(
                 `status: ${status}`,
                 `method: ${(response.config.method || 'get').toUpperCase()}`,
                 `url: ${buildFullUrl(response.config)}`,
-                `data: ${safeStringify(data ?? null)}`,
+                `data: ${safeStringify(data.data.list.length ?? null)}`,
             ].join('\n'),
         )
         // httpMetric.setHttpResponseCode(response.status)

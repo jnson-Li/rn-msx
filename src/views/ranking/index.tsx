@@ -43,7 +43,7 @@ export default function RankingScreen({ route }: Props) {
                 { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
                 { key: 'gainers', title: t('stonks_top_gainers') },
                 { key: 'losers', title: t('stonks_top_losers') },
-                { key: 'new', title: t('chart_tooltip_triggerprice_lastprice') },
+                { key: 'new', title: t('stonks_new_coin_ranking') },
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
     )
