@@ -343,10 +343,10 @@ const ContractHeader = ({
 
             {isShow && userConfig && (
                 <HStack className="items-center justify-between w-full gap-3">
-                    <View className="flex-row items-center gap-2" style={{ width: '65%' }}>
+                    <View className="flex-row items-center gap-2" style={{ width: '60%' }}>
                         <TouchableOpacity
                             onPress={() => switchMarginRef?.current?.open()}
-                            style={{ width: '60%' }}
+                            style={{ width: '50%' }}
                             className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
                         >
                             <Text className="text-[14px] text-[--color-text] font-[500]">
