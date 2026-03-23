@@ -185,7 +185,7 @@ export default function PersonalCenter({ navigation }) {
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
     const colors = jsTheme[theme]
-
+    const isFocused = useIsFocused()
     const isUserRechageRef = useRef(null)
     // 当前用户来源
     const [userType, setUserType] = useState(null)
@@ -196,67 +196,70 @@ export default function PersonalCenter({ navigation }) {
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
 
-    const handleQuickItemPress = (item) => {
-        switch (item.key) {
-            case 'recharge':
-                // if (!userType) return
-                console.log('[ userType ] >', userType)
-                // 判断当前用户来源 1:老用户 2:xcard用户
-                if (userType && userType === 1) {
-                    navigation.navigate('SelectAssetScreen', {
-                        type: 'receive',
-                    })
-                    return
-                }
-                if (isUserRechageRef.current === null) {
-                    return
-                }
-                if (isUserRechageRef.current) {
-                    navigation.navigate('SelectAssetScreen', {
-                        type: 'receive',
-                    })
-                } else {
-                    setBindCardPresentKey((k) => k + 1)
-                    setBindCardPopVisible(true)
-                }
-                break
-            case 'withdrawal':
-                navigation.navigate('SelectAssetScreen', {
-                    type: 'send',
-                })
-                break
-            case 'campaign':
-                if (userType && userType === 1) {
-                    setNotYetOpenSheet((s) => ({
-                        visible: true,
-                        presentKey: s.presentKey + 1,
-                    }))
-                    return
-                }
-                navigation.navigate('Transfer')
-                break
-            case 'wallet':
-                navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
-                break
-            default:
-                console.log('Quick item pressed:', item.key)
-        }
-    }
-
-    useFocusEffect(
-        useCallback(() => {
-            getUserType({ email: userInfo?.email })
-                .then((res) => {
-                    console.log('[ getUserType ] >', res)
-                    setUserType(res.data?.userType) //res.data?.userType
-                })
-                .catch((err) => {
-                    console.log('获取用户来源失败', err)
-                })
-            xcardRechargeRate().then((res) => {
-                isUserRechageRef.current = res.data?.hasBindCard
+    useEffect(() => {
+        if (!userInfo?.email) return
+        getUserType({ email: userInfo?.email })
+            .then((res) => {
+                console.log('[ getUserType ] >', res)
+                setUserType(res.data?.userType) //res.data?.userType
             })
-        }, []),
+            .catch((err) => {
+                console.log('获取用户来源失败', err)
+            })
+        xcardRechargeRate().then((res) => {
+            isUserRechageRef.current = res.data?.hasBindCard
+        })
+    }, [isFocused, userInfo?.email])
+
+    const handleQuickItemPress = useCallback(
+        (item) => {
+            switch (item.key) {
+                case 'recharge':
+                    if (userType == null) return
+                    console.log('[ userType ] >', userType)
+                    // 判断当前用户来源 1:老用户 2:xcard用户
+                    if (userType && userType === 1) {
+                        navigation.navigate('SelectAssetScreen', {
+                            type: 'receive',
+                        })
+                        return
+                    }
+                    if (isUserRechageRef.current === null) {
+                        return
+                    }
+                    console.log('[ isUserRechageRef ] >', isUserRechageRef.current, userType)
+                    if (isUserRechageRef.current) {
+                        navigation.navigate('SelectAssetScreen', {
+                            type: 'receive',
+                        })
+                    } else {
+                        setBindCardPresentKey((k) => k + 1)
+                        setBindCardPopVisible(true)
+                    }
+                    break
+                case 'withdrawal':
+                    navigation.navigate('SelectAssetScreen', {
+                        type: 'send',
+                    })
+                    break
+                case 'campaign':
+                    if (userType && userType === 1) {
+                        setNotYetOpenSheet((s) => ({
+                            visible: true,
+                            presentKey: s.presentKey + 1,
+                        }))
+                        return
+                    }
+                    navigation.navigate('Transfer')
+                    break
+                case 'wallet':
+                    navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
+                    break
+                default:
+                    console.log('Quick item pressed:', item.key)
+            }
+        },
+        [navigation, userType],
     )
 
     const handlePopularItemPress = (item) => {
@@ -350,7 +353,7 @@ export default function PersonalCenter({ navigation }) {
                 </View>
             </View>
         )
-    }, [isLogin, theme, t])
+    }, [isLogin, theme, t, handleQuickItemPress])
 
     const getAvailablePopularEntries = useCallback(() => {
         let NEED_RENDER

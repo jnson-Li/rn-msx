@@ -13,10 +13,24 @@ const NotYetOpen = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const cardRef = useRef(null)
 
     useEffect(() => {
+        let openTimer = null
+        let retryTimer = null
+
         if (open) {
-            cardRef.current?.open()
+            // 冷启动首次进入时 BottomSheet 可能尚未完全就绪；延后一帧并重试一次，避免首弹丢失
+            openTimer = setTimeout(() => {
+                cardRef.current?.open()
+                retryTimer = setTimeout(() => {
+                    cardRef.current?.open()
+                }, 120)
+            }, 0)
         } else {
             cardRef.current?.close()
+        }
+
+        return () => {
+            if (openTimer) clearTimeout(openTimer)
+            if (retryTimer) clearTimeout(retryTimer)
         }
     }, [open, presentKey])
 

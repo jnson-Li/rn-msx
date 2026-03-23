@@ -18,7 +18,7 @@ import Animated, {
     useDerivedValue,
     useAnimatedProps,
     withTiming,
-    runOnJS
+    runOnJS,
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
@@ -53,7 +53,6 @@ const PositionListItem = React.memo(
 
         // 监听实时数据更新
         useEffect(() => {
-
             const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                 if (!realTimeData?.mark_prices?.[item.symbol]) return
 
@@ -72,7 +71,7 @@ const PositionListItem = React.memo(
                 const unrealizedPnL = priceDiff * quantity
                 // 计算回报率
                 const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-                // 全仓模式下共享账户可用余额 更新实时数据未实现盈亏 
+                // 全仓模式下共享账户可用余额 更新实时数据未实现盈亏
                 if (item.marginMode === 1) {
                     onPnLUpdate?.(item.id, unrealizedPnL)
                 }
@@ -93,21 +92,17 @@ const PositionListItem = React.memo(
         }
 
         // 动画样式
-        const pnlAnimatedStyle = useAnimatedStyle(
-            () => ({
-                color: getColor(pnlValue.value),
-                fontSize: 18,
-                fontWeight: 'bold',
-            }),
-        )
+        const pnlAnimatedStyle = useAnimatedStyle(() => ({
+            color: getColor(pnlValue.value),
+            fontSize: 18,
+            fontWeight: 'bold',
+        }))
 
-        const rateAnimatedStyle = useAnimatedStyle(
-            () => ({
-                color: getColor(rateValue.value),
-                fontSize: 18,
-                fontWeight: 'bold',
-            }),
-        )
+        const rateAnimatedStyle = useAnimatedStyle(() => ({
+            color: getColor(rateValue.value),
+            fontSize: 18,
+            fontWeight: 'bold',
+        }))
 
         // 格式化文本
         const pnlText = useDerivedValue(() => formatPnl(pnlValue.value))
@@ -124,7 +119,6 @@ const PositionListItem = React.memo(
         const markPriceAnimatedProps = useAnimatedProps(() => ({
             text: formatPrice(markPriceValue.value),
         }))
-
 
         const handleSharePress = () => {
             'worklet'
@@ -165,12 +159,12 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                         hitSlop={50}
                         onPress={handleSharePress}
                     >
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <SettingRow
@@ -416,7 +410,7 @@ export default function MyPosition({
     useEffect(() => {
         if (!isFocused) return
         const initialPnlMap = {}
-        positions.forEach(item => {
+        positions.forEach((item) => {
             initialPnlMap[item.id] = item.marginMode === 1 ? parseFloat(item.pnl || 0) : 0
         })
         pnlMapRef.current = initialPnlMap
@@ -425,7 +419,7 @@ export default function MyPosition({
         const total = Object.values(initialPnlMap).reduce((sum, val) => sum + val, 0)
 
         cacleRealtimePnlAndBalance(total)
-        console.log("total", total);
+        console.log('total', total)
 
         // 清理定时器
         return () => {
@@ -435,21 +429,24 @@ export default function MyPosition({
         }
     }, [positions.length, isFocused, cacleRealtimePnlAndBalance])
 
-    const handlePnLUpdate = useCallback((positionId, newPnL) => {
-        pnlMapRef.current[positionId] = newPnL
-        pendingUpdateRef.current = true
+    const handlePnLUpdate = useCallback(
+        (positionId, newPnL) => {
+            pnlMapRef.current[positionId] = newPnL
+            pendingUpdateRef.current = true
 
-        if (updateTimerRef.current) {
-            clearTimeout(updateTimerRef.current)
-        }
+            if (updateTimerRef.current) {
+                clearTimeout(updateTimerRef.current)
+            }
 
-        updateTimerRef.current = setTimeout(() => {
-            const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
-            cacleRealtimePnlAndBalance(total)
+            updateTimerRef.current = setTimeout(() => {
+                const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
+                cacleRealtimePnlAndBalance(total)
 
-            pendingUpdateRef.current = false
-        }, 800)
-    }, [cacleRealtimePnlAndBalance])
+                pendingUpdateRef.current = false
+            }, 800)
+        },
+        [cacleRealtimePnlAndBalance],
+    )
 
     if (positions.length === 0) return <EmptyDataComponent showEmpty={true} />
 
