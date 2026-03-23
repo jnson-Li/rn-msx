@@ -41,6 +41,7 @@ import VerificationCodeInput from '@/components/VerificationCodeInput'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useFocusEffect } from '@react-navigation/core'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -52,8 +53,9 @@ export default function withdrawalScreen({ route, navigation }) {
     const [userType, setUserType] = useState(null)
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
+    const withdrawalInfo = route.params
 
-    const [selectChain, setSelectChain] = useState(0) //设置选择的链;
+    const [selectChain, setSelectChain] = useState(withdrawalInfo.name === 'USDT' ? 0 : 2) //设置选择的链;
     const selectNetworkCardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
     const [code2FA, setCode2FA] = useState('')
@@ -61,7 +63,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const toast = useToast()
 
     const insets = useSafeAreaInsets()
-    const withdrawalInfo = route.params
+
     const {
         control,
         handleSubmit,
@@ -114,6 +116,23 @@ export default function withdrawalScreen({ route, navigation }) {
         console.log('withdrawalInfo', withdrawalInfo)
     }, [navigation, withdrawalInfo])
 
+    useFocusEffect(
+        useCallback(() => {
+            getUserType({ email: userInfo?.email })
+                .then((res) => {
+                    setUserType(res.data?.userType) //res.data?.userType
+                })
+                .catch((err) => {
+                    console.log('获取用户来源失败', err)
+                })
+        }, []),
+    )
+
+    const FIX_FEE = useMemo(() => {
+        // userType 为 2 时手续费 5，为 1 时手续费 0.5
+        return userType === 2 ? 5 : 0.5
+    }, [userType])
+
     const selectNetwork = useMemo(() => {
         return [
             {
@@ -136,6 +155,20 @@ export default function withdrawalScreen({ route, navigation }) {
                 handlingfee: '0.00004 SOL≈ $30.748175',
                 moneytime: '≈5 ' + t('account_asset_minutes'),
                 ChainId: '8453',
+            },
+            // {
+            //     name: 'ETH (Ethereum)',
+            //     icon: EthLogo,
+            //     handlingfee: '0.00004 ETH≈ $30.748175',
+            //     moneytime: '≈5 ' + t('account_asset_minutes'),
+            //     ChainId: '1',
+            // },
+            {
+                name: 'TRON (Tron)',
+                icon: require('@/assets/images/chain-logo/TRON.png'),
+                handlingfee: '0.00004 TRX≈ $30.748175',
+                moneytime: '≈5 ' + t('account_asset_minutes'),
+                ChainId: '1120',
             },
         ]
     }, [])
@@ -160,27 +193,50 @@ export default function withdrawalScreen({ route, navigation }) {
         setVisible(!visible)
     }, [visible])
 
-    const handleAddressValidation = useCallback((value) => {
-        // 以太坊
-        if (/^0x[a-fA-F0-9]{40}$/.test(value)) return true
-        // Solana
-        try {
-            new PublicKey(value)
-            return true
-        } catch (e) {
-            return t('account_asset_enter_correct_address')
-        }
-    }, [])
+    const handleAddressValidation = useCallback(
+        (value) => {
+            const trimmedValue = value.trim()
+            // 如果选择的链为sol 则只验证 Solana 地址
+            if (selectChain === 0) {
+                try {
+                    new PublicKey(trimmedValue)
+                    return true
+                } catch (e) {
+                    return t('account_asset_enter_correct_address')
+                }
+            } else if (selectChain === 3) {
+                const trc20Regex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
+                const isTRC20Address = trc20Regex.test(trimmedValue)
+
+                if (isTRC20Address) {
+                    return true
+                }
+                return t('correct_tron_address_prompt')
+            } else {
+                // 选择的链为 BSC 或 BASE 则验证 EVM 地址
+                const isEVMAddress = /^0x[a-fA-F0-9]{40}$/.test(trimmedValue)
+                if (isEVMAddress) {
+                    return true
+                }
+                return t('stonks_please_enter_ethereum_address')
+            }
+        },
+        [withdrawalInfo.name, selectChain],
+    )
 
     const buttonIsDisabled = useCallback(() => {
         const address = watch('address')
-        const network = watch('network')
         const amount = watch('amount')
         const isAddressValid = handleAddressValidation(address) === true
-        const isNetworkSelected = network !== ''
-        const isAmountValid = parseFloat(amount) > 0
-        return Boolean(!(isAddressValid && isNetworkSelected && isAmountValid))
-    }, [watch, handleAddressValidation])
+        const isAmountValid =
+            withdrawalInfo.name === 'USDT' ? parseFloat(amount) > FIX_FEE : parseFloat(amount) > 0
+        // TRON 链金额限制检查
+        let isTronLimitValid = true
+        if (selectChain === 3) {
+            isTronLimitValid = parseFloat(amount) <= 50000
+        }
+        return Boolean(!(isAddressValid && isAmountValid && isTronLimitValid))
+    }, [watch, handleAddressValidation, selectChain, withdrawalInfo.name])
 
     const onSubmit = useCallback(
         (formData) => {
@@ -220,16 +276,6 @@ export default function withdrawalScreen({ route, navigation }) {
         },
         [code2FA, getValues, selectChain, selectNetwork, userType, withdrawalInfo.name],
     )
-    // 获取用户来源
-    useEffect(() => {
-        getUserType({ email: userInfo?.email })
-            .then((res) => {
-                setUserType(res.data?.userType) //res.data?.userType
-            })
-            .catch((err) => {
-                console.log('获取用户来源失败', err)
-            })
-    }, [])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -395,21 +441,18 @@ export default function withdrawalScreen({ route, navigation }) {
                                     <View style={[styles.dotted]} />
                                 </TouchableOpacity>
                                 <Text className="text-[--color-text] font-[500] text-[14px] leading-5">
-                                    0.5 USDT
+                                    {FIX_FEE} USDT
                                 </Text>
                             </View>
                             <View className="flex-row items-center justify-between">
                                 <View>
                                     <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
                                         {' '}
-                                        {t('account_asset_expected_arrival')}
+                                        {t('account_asset_expected_arrival')}33
                                     </Text>
                                 </View>
                                 <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
-                                    {Number(watch('amount')) - 0.05 > 0
-                                        ? Number(watch('amount')) - 0.05
-                                        : 0}{' '}
-                                    USDT
+                                    {Math.max(Number(watch('amount')) - FIX_FEE, 0).toFixed(2)} USDT
                                 </Text>
                             </View>
                         </View>
@@ -426,7 +469,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef} snapPoints={['70%']}>
+            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
                 <View className="gap-6 px-6">
                     <View className="flex-col gap-6 mt-6">
                         <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
