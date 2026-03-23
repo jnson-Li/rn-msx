@@ -91,7 +91,6 @@ export default function SelectAssetScreen({ route, navigation }) {
                     }))
                     // USDT 优先排序
                     .sort((a, b) => (a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0))
-
                 let newOptions = formattedOptions.slice(0, 1) || [] // 紧急需求，去掉RWA提现
                 setOptions(newOptions || [])
             } catch (error) {
@@ -166,7 +165,10 @@ export default function SelectAssetScreen({ route, navigation }) {
                         <View className="flex-col items-end justify-center">
                             {item.balance && (
                                 <Text className="text-[--color-text] text-[14px] font-[500]">
-                                    {item.balance}
+                                    {truncateDecimalTrimZero(
+                                        Number(item.price) * Number(item.balance),
+                                        2,
+                                    ) ?? '0'}{' '}
                                 </Text>
                             )}
 
