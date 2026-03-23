@@ -15,7 +15,7 @@ import {
     type TabBarProps,
     type TabDescriptor,
 } from 'react-native-tab-view'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 
 export interface MainSwipeTabsRoute extends Route {
     title: string
@@ -45,9 +45,6 @@ interface Props {
     indicatorStyle?: StyleProp<ViewStyle>
 }
 
-const DEFAULT_ACTIVE_COLOR = '#FFFFFF'
-const DEFAULT_INACTIVE_COLOR = '#6E6E73'
-
 export default function MainSwipeTabs({
     index,
     routes,
@@ -60,8 +57,8 @@ export default function MainSwipeTabs({
     scrollEnabled = true,
     showIndicator = true,
     tabTextSize = 16,
-    activeColor = DEFAULT_ACTIVE_COLOR,
-    inactiveColor = DEFAULT_INACTIVE_COLOR,
+    activeColor,
+    inactiveColor,
     gap = 28,
     tabPaddingHorizontal = 0,
     tabPaddingVertical = 0,
@@ -75,6 +72,9 @@ export default function MainSwipeTabs({
     const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
     const [containerHeight, setContainerHeight] = useState(0)
     const { theme } = useSelector((state: any) => state.user)
+    const resolvedActiveColor = activeColor ?? (theme === 'dark' ? '#ffffff' : '#000000')
+    const resolvedInactiveColor =
+        inactiveColor ?? (theme === 'dark' ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF')
 
     const currentHeight = useMemo(() => {
         const route = routes[index]
@@ -133,8 +133,8 @@ export default function MainSwipeTabs({
                 {...props}
                 options={tabBarOptions}
                 scrollEnabled={scrollEnabled}
-                activeColor={theme === 'dark' ? '#FFF' : '#000'}
-                inactiveColor={theme === 'dark' ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF'}
+                activeColor={resolvedActiveColor}
+                inactiveColor={resolvedInactiveColor}
                 gap={gap}
                 bounces={false}
                 style={[styles.tabBar, tabBarStyle]}
@@ -152,10 +152,10 @@ export default function MainSwipeTabs({
             />
         ),
         [
-            activeColor,
             gap,
-            inactiveColor,
             indicatorStyle,
+            resolvedActiveColor,
+            resolvedInactiveColor,
             scrollEnabled,
             showIndicator,
             tabBarContentContainerStyle,
