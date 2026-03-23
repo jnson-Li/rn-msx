@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState, useRef, useEffect } from 'react'
 import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
@@ -7,6 +7,11 @@ import { jsTheme } from '@/theme/jstheme'
 import { obfuscateEmail } from '@/utils/utils'
 import { clearSessionAndLogout } from '@/utils/logout'
 import { setLoginOrRegister } from '@/store/slices/userslices'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
+import { useFocusEffect, useIsFocused } from '@react-navigation/native'
+import { getUserType } from '@/api/auth'
+import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 
 import {
     Button as UIButton,
@@ -46,6 +51,8 @@ import {
     ModalBody,
     ModalFooter,
 } from '@/components/ui/modal'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
+import NotYetOpen from '@/components/NotYetOpen'
 
 const QUICK_ACCESS_ITEMS = [
     {
@@ -143,13 +150,13 @@ const MORE_ITEMS = [
 
 // 帮助
 const HELP_ITEMS = [
-    {
-        key: 'security',
-        label: '安全中心',
-        labelKey: 'account_asset_security_center',
-        icon: <SecurityCenterIcon size={22} />,
-        needLogin: true,
-    },
+    // {
+    //     key: 'security',
+    //     label: '安全中心',
+    //     labelKey: 'account_asset_security_center',
+    //     icon: <SecurityCenterIcon size={22} />,
+    //     needLogin: true,
+    // },
     // {
     //     key: 'online',
     //     label: '在线客服',
@@ -180,15 +187,39 @@ export default function PersonalCenter({ navigation }) {
     const isLogin = useSelector((state) => state.user.isLoggedIn)
     const colors = jsTheme[theme]
 
+    const isUserRechageRef = useRef(null)
+    // 当前用户来源
+    const [userType, setUserType] = useState(null)
+    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
 
     const handleQuickItemPress = (item) => {
         switch (item.key) {
             case 'recharge':
-                navigation.navigate('SelectAssetScreen', {
-                    type: 'receive',
-                })
+                // if (!userType) return
+                console.log('[ userType ] >', userType)
+                // 判断当前用户来源 1:老用户 2:xcard用户
+                if (userType && userType === 1) {
+                    navigation.navigate('SelectAssetScreen', {
+                        type: 'receive',
+                    })
+                    return
+                }
+                if (isUserRechageRef.current === null) {
+                    return
+                }
+                if (isUserRechageRef.current) {
+                    navigation.navigate('SelectAssetScreen', {
+                        type: 'receive',
+                    })
+                } else {
+                    setBindCardPresentKey((k) => k + 1)
+                    setBindCardPopVisible(true)
+                }
                 break
             case 'withdrawal':
                 navigation.navigate('SelectAssetScreen', {
@@ -196,6 +227,13 @@ export default function PersonalCenter({ navigation }) {
                 })
                 break
             case 'campaign':
+                if (userType && userType === 1) {
+                    setNotYetOpenSheet((s) => ({
+                        visible: true,
+                        presentKey: s.presentKey + 1,
+                    }))
+                    return
+                }
                 navigation.navigate('Transfer')
                 break
             case 'wallet':
@@ -205,6 +243,22 @@ export default function PersonalCenter({ navigation }) {
                 console.log('Quick item pressed:', item.key)
         }
     }
+
+    useFocusEffect(
+        useCallback(() => {
+            getUserType({ email: userInfo?.email })
+                .then((res) => {
+                    console.log('[ getUserType ] >', res)
+                    setUserType(res.data?.userType) //res.data?.userType
+                })
+                .catch((err) => {
+                    console.log('获取用户来源失败', err)
+                })
+            xcardRechargeRate().then((res) => {
+                isUserRechageRef.current = res.data?.hasBindCard
+            })
+        }, []),
+    )
 
     const handlePopularItemPress = (item) => {
         console.log('Popular item pressed:', item.key)
@@ -579,6 +633,21 @@ export default function PersonalCenter({ navigation }) {
                     </ModalContent>
                 </Modal>
                 {/*  */}
+                <CardBindingPop
+                    open={bindCardPopVisible}
+                    presentKey={bindCardPresentKey}
+                    onClose={() => setBindCardPopVisible(false)}
+                    onConfirm={() => {
+                        setBindCardPopVisible(false)
+                        navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
+                    }}
+                    content={t('xcard_bind_card_before_recharge')}
+                />
+                <NotYetOpen
+                    open={notYetOpenSheet.visible}
+                    presentKey={notYetOpenSheet.presentKey}
+                    onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
+                />
             </ScrollView>
         </View>
     )

@@ -133,8 +133,9 @@ export default function AccountPage({ route, navigation }) {
     const isUserRechageRef = useRef(null)
     // 当前用户来源
     const [userType, setUserType] = useState(null)
-    const [NotYetOpenDialog, setNotYetOpenDialog] = useState(false)
-    const [goBankCardDialog, setGoBankCardDialog] = useState(false)
+    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
 
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
@@ -285,7 +286,8 @@ export default function AccountPage({ route, navigation }) {
                                         type: 'receive',
                                     })
                                 } else {
-                                    setGoBankCardDialog(true)
+                                    setBindCardPresentKey((k) => k + 1)
+                                    setBindCardPopVisible(true)
                                 }
                             }}
                             className="flex-col items-center gap-[4px]"
@@ -312,10 +314,13 @@ export default function AccountPage({ route, navigation }) {
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => {
-                                if (!userType) return
-
+                                // if (!userType) return
+                                console.log('[ userType ] >', userType)
                                 if (userType && userType === 1) {
-                                    setNotYetOpenDialog(true)
+                                    setNotYetOpenSheet((s) => ({
+                                        visible: true,
+                                        presentKey: s.presentKey + 1,
+                                    }))
                                     return
                                 }
                                 navigation.navigate('Transfer')
@@ -408,15 +413,20 @@ export default function AccountPage({ route, navigation }) {
                 </View>
             </ModalAlert>
             <CardBindingPop
-                open={goBankCardDialog}
-                onClose={() => setGoBankCardDialog(false)}
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
                 onConfirm={() => {
-                    setGoBankCardDialog(false)
+                    setBindCardPopVisible(false)
                     navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
                 }}
                 content={t('xcard_bind_card_before_recharge')}
             />
-            <NotYetOpen open={NotYetOpenDialog} onClose={() => setNotYetOpenDialog(false)} />
+            <NotYetOpen
+                open={notYetOpenSheet.visible}
+                presentKey={notYetOpenSheet.presentKey}
+                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
+            />
         </View>
     )
 }

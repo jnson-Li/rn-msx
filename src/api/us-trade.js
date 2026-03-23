@@ -60,7 +60,7 @@ export const stockCancel = (data) => {
 // 我的持仓
 export const stockMyAcctPos = (data) => {
     return service({
-        url: `/api/v1/stock/myAcctPos`,
+        url: `/api/v1/stock/myAcctList`,
         method: 'post',
         data,
     })

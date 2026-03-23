@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text } from 'react-native'
+import { View, Text, TouchableOpacity } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
-const CardBindingPop = ({ open, onClose, onConfirm, content }) => {
+
+const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const { t } = useTranslation()
     const cardRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
@@ -16,7 +17,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content }) => {
         } else {
             cardRef.current?.close()
         }
-    }, [open])
+    }, [open, presentKey])
 
     const handleSheetChanges = useCallback(
         (visible) => {
@@ -51,13 +52,22 @@ const CardBindingPop = ({ open, onClose, onConfirm, content }) => {
                         />
                     </View>
                     <View className="flex-1">
-                        <Button
-                            title={t('xcard_bind_card')}
-                            style={{ backgroundColor: jsTheme[theme].btnBgColor }}
-                            fontColor={jsTheme[theme].bgColor}
-                            borderRadius={10}
+                        <TouchableOpacity
                             onPress={handleConfirm}
-                        />
+                            activeOpacity={0.85}
+                            className="h-[44px] w-full items-center justify-center"
+                            style={{
+                                backgroundColor: jsTheme[theme].btnBgColor,
+                                borderRadius: 10,
+                            }}
+                        >
+                            <Text
+                                className="text-[14px] font-[500]"
+                                style={{ color: jsTheme[theme].bgColor, lineHeight: 44 }}
+                            >
+                                {t('xcard_bind_card')}
+                            </Text>
+                        </TouchableOpacity>
                     </View>
                 </View>
             </View>

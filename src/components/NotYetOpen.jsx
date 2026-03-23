@@ -7,7 +7,7 @@ import Button from '@/components/Button'
 import UnDevelopDark from '@/assets/images/undeveloped/undevelop_dark.png'
 import UnDevelopLight from '@/assets/images/undeveloped/undevelop_light.png'
 
-const NotYetOpen = ({ open, onClose, onConfirm, content }) => {
+const NotYetOpen = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const cardRef = useRef(null)
@@ -18,7 +18,7 @@ const NotYetOpen = ({ open, onClose, onConfirm, content }) => {
         } else {
             cardRef.current?.close()
         }
-    }, [open])
+    }, [open, presentKey])
 
     const handleSheetChanges = useCallback(
         (visible) => {
