@@ -58,14 +58,13 @@ export default function WebViewProvider({ children }) {
     )
 
     useEffect(() => {
-        let cancelled = false
         const syncTokenFromStorage = async () => {
             const storedToken = await AsyncStorage.getItem('token')
-            if (!cancelled) setToken(storedToken || '')
+            setToken(storedToken || '')
         }
         syncTokenFromStorage()
-        return () => {
-            cancelled = true
+        if (isLoggedIn) {
+            ref.current?.reload?.()
         }
     }, [isLoggedIn])
 
@@ -111,12 +110,12 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    useEffect(() => {
-        if (WebViewManager.ready && theme) {
-            console.log('Theme changed, syncing to WebView:', theme)
-            syncTheme(theme)
-        }
-    }, [theme])
+    // useEffect(() => {
+    //     if (WebViewManager.ready && theme) {
+    //         console.log('Theme changed, syncing to WebView:', theme)
+    //         syncTheme(theme)
+    //     }
+    // }, [theme])
 
     // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(

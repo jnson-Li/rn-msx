@@ -21,7 +21,7 @@ export function getInjectScript({ token = '', theme = 'light', language = defaul
 
             localStorage.setItem('token', ${safeToken});
             localStorage.setItem('theme', ${safeTheme});
-            var __appLang = ${safeLanguage};
+
             localStorage.setItem('language', __appLang.id);
 
             window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {
@@ -33,7 +33,7 @@ export function getInjectScript({ token = '', theme = 'light', language = defaul
             }));
 
             window.dispatchEvent(new CustomEvent('APP_LANGUAGE_CHANGE', {
-                detail: { language: __appLang }
+                detail: { language: ${safeLanguage.id} }
             }));
 
             // RN -> H5 通信入口
