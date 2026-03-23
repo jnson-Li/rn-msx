@@ -253,6 +253,13 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate('Transfer')
                     break
                 case 'wallet':
+                    if (userType && userType === 1) {
+                        setNotYetOpenSheet((s) => ({
+                            visible: true,
+                            presentKey: s.presentKey + 1,
+                        }))
+                        return
+                    }
                     navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
                     break
                 default:
