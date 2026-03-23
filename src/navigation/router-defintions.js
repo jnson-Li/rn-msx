@@ -236,7 +236,7 @@ export const publicRoutes = [
         component: RankingScreen,
         headerShown: true,
         presentation: 'card',
-        title: 'Ranking',
+        title: 'ranking_screen_title',
     },
     {
         routeName: 'RechargeRecord',

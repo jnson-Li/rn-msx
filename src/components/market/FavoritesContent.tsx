@@ -84,7 +84,7 @@ export default function FavoritesContent({
     }
 
     return (
-        <View style={{ height: scene === 'market' ? '100%' : 'auto' }}>
+        <View style={{ height: '100%' }}>
             <MarketCategoryTabs
                 value={activeCategory}
                 options={activeCategoryConfig}

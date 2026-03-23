@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { getLocalCategoryConfigByKey } from '@/constants/market'
 import type {
-    MarketCategoryItem,
     MarketCacheEntry,
     MarketDataState,
     MarketRowItem,
@@ -74,19 +73,6 @@ const marketDataSlice = createSlice({
     name: 'marketData',
     initialState,
     reducers: {
-        setCategoryConfig: (
-            state,
-            action: PayloadAction<{
-                scene: MarketScene
-                tab: string
-                categories: MarketCategoryItem[]
-            }>,
-        ) => {
-            const { scene, tab, categories } = action.payload
-            const key = makeCategoryConfigKey(tab)
-            state[scene].categoryConfigByKey[key] = categories
-        },
-
         fetchMarketListStart: (
             state,
             action: PayloadAction<{
@@ -117,14 +103,18 @@ const marketDataSlice = createSlice({
                 sort: SortState
                 list: MarketRowItem[]
                 total: number
+                preserveListOnEmpty?: boolean
             }>,
         ) => {
-            const { scene, tab, category, sort, list, total } = action.payload
+            const { scene, tab, category, sort, list, total, preserveListOnEmpty } = action.payload
             const key = makeMarketCacheKey(tab, category, sort)
+            const prev = state[scene].cacheByKey[key] ?? createEmptyCache()
+            const shouldKeepPreviousList =
+                preserveListOnEmpty === true && prev.list.length > 0 && list.length === 0
 
             state[scene].cacheByKey[key] = {
-                list,
-                total,
+                list: shouldKeepPreviousList ? prev.list : list,
+                total: shouldKeepPreviousList ? prev.total : total,
                 loading: false,
                 error: null,
                 lastUpdated: Date.now(),
@@ -161,7 +151,6 @@ const marketDataSlice = createSlice({
 })
 
 export const {
-    setCategoryConfig,
     fetchMarketListStart,
     fetchMarketListSuccess,
     fetchMarketListFailure,

@@ -15,6 +15,7 @@ import {
     type TabBarProps,
     type TabDescriptor,
 } from 'react-native-tab-view'
+import { useSelector, useDispatch } from 'react-redux'
 
 export interface MainSwipeTabsRoute extends Route {
     title: string
@@ -73,6 +74,7 @@ export default function MainSwipeTabs({
     const { width } = useWindowDimensions()
     const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
     const [containerHeight, setContainerHeight] = useState(0)
+    const { theme } = useSelector((state: any) => state.user)
 
     const currentHeight = useMemo(() => {
         const route = routes[index]
@@ -131,8 +133,8 @@ export default function MainSwipeTabs({
                 {...props}
                 options={tabBarOptions}
                 scrollEnabled={scrollEnabled}
-                activeColor={activeColor}
-                inactiveColor={inactiveColor}
+                activeColor={theme === 'dark' ? '#FFF' : '#000'}
+                inactiveColor={theme === 'dark' ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF'}
                 gap={gap}
                 bounces={false}
                 style={[styles.tabBar, tabBarStyle]}

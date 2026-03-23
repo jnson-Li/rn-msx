@@ -83,7 +83,7 @@ export default function HomeMarketSection({
 
         if (sceneTab === 'favorites') {
             return (
-                <View className="">
+                <View style={{ height: '100%' }}>
                     <FavoritesContent
                         scrollEnabled={false}
                         scene="home"
@@ -105,7 +105,7 @@ export default function HomeMarketSection({
         }
 
         return (
-            <View className="">
+            <View style={{ height: '100%' }}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}

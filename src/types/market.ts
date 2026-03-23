@@ -51,10 +51,6 @@ export interface MarketListResponse {
     total: number
 }
 
-export interface MarketCategoryConfigResponse {
-    categories: Array<Pick<MarketCategoryItem, 'key'>>
-}
-
 export interface MarketCacheEntry {
     list: MarketRowItem[]
     total: number
@@ -92,9 +88,4 @@ export interface FetchMarketListParams {
     sortOrder?: Exclude<SortOrder, null>
     page?: number
     pageSize?: number
-}
-
-export interface FetchCategoryConfigParams {
-    scene: MarketScene
-    tab: string
 }

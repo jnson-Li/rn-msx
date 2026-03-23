@@ -2,7 +2,8 @@ import React, { memo, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { TextStyle, ViewStyle } from 'react-native'
 import { Image } from 'expo-image'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
+import { jsTheme } from '@/theme/jstheme'
 
 type Blurred3DBadgeProps = {
     src?: string | null
@@ -28,7 +29,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     frontLayer: {
-        shadowColor: 'var(--color-icon-weak)',
         shadowOffset: { width: 2, height: 5 },
         shadowOpacity: 0.8,
         shadowRadius: 5,
@@ -49,11 +49,8 @@ const styles = StyleSheet.create({
     },
     fallbackContainer: {
         borderWidth: 1,
-        borderColor: 'var(--color-border-header2)',
-        backgroundColor: '#1C1C1E',
     },
     fallbackText: {
-        color: 'var(--color-text)',
         fontWeight: '700',
     },
 })
@@ -79,6 +76,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
         Image.prefetch(src, 'memory-disk').catch(() => {})
     }, [src])
     const { theme } = useSelector((state: any) => state.user)
+    const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
     const imageSrc = imageError ? null : src
@@ -92,17 +90,20 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: palette.colorBorderHeader2,
+            backgroundColor: theme === 'dark' ? '#1C1C1E' : palette.colorBackgroundPrimary50,
         }),
-        [containerSize],
+        [containerSize, palette.colorBackgroundPrimary50, palette.colorBorderHeader2, theme],
     )
 
     const fallbackTextStyle = useMemo(
         (): TextStyle => ({
             ...styles.fallbackText,
             fontSize: Math.max(12, Math.round(containerSize * 0.42)),
-            color: theme === 'dark' ? '#FFFFFF' : '#000000',
+            color: palette.colorText,
         }),
-        [containerSize, theme],
+        [containerSize, palette.colorText],
     )
 
     const mainContainerStyle = useMemo(
@@ -127,9 +128,11 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 width: size,
                 height: size,
                 borderRadius: 8,
+                shadowColor: palette.colorIconWeak,
+                backgroundColor: palette.colorBackgroundPrimary50,
             },
         ],
-        [size],
+        [palette.colorBackgroundPrimary50, palette.colorIconWeak, size],
     )
 
     const glossOverlayStyle = useMemo(
@@ -137,24 +140,31 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             styles.glossOverlay,
             {
                 borderRadius: 8,
+                backgroundColor:
+                    theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)',
             },
         ],
-        [],
+        [theme],
     )
 
     if (shouldRenderFallbackText) {
         return (
-            <View style={[containerStyle, styles.fallbackContainer]}>
+            <View style={[styles.fallbackContainer, containerStyle]}>
                 <Text style={fallbackTextStyle}>{fallbackText}</Text>
             </View>
         )
     }
 
     return (
-        <View className="border border-[--color-border-header2]" style={containerStyle}>
+        <View style={containerStyle}>
             <Image
                 source={{ uri: imageSrc }}
-                style={styles.blurBackground}
+                style={[
+                    styles.blurBackground,
+                    {
+                        opacity: theme === 'dark' ? 0.42 : 0.28,
+                    },
+                ]}
                 blurRadius={8}
                 contentFit="cover"
                 cachePolicy="memory-disk"

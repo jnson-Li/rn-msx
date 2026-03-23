@@ -1,8 +1,6 @@
 import service from '@/api/request.js'
 import type {
-    FetchCategoryConfigParams,
     FetchMarketListParams,
-    MarketCategoryConfigResponse,
     MarketListResponse,
 } from '@/types/market'
 
@@ -50,16 +48,6 @@ function buildMarketListRequest(params: FetchMarketListParams) {
             limit: MARKET_BOARD_LIMIT_BY_SCENE[params.scene],
         },
     }
-}
-
-export const getMarketCategoryConfig = async (
-    params: FetchCategoryConfigParams,
-): Promise<{ data: MarketCategoryConfigResponse }> => {
-    return service({
-        url: `/api/v1/market/categoryConfig`,
-        method: 'get',
-        params,
-    })
 }
 
 export const getMarketList = async (

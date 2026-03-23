@@ -27,17 +27,21 @@ export default function FavoriteRecommendGrid({
 }: Props) {
     const dispatch = useDispatch()
     const displayItems = items.slice(0, 8)
-
+    console.log('[ FavoriteRecommendGrid ] >', displayItems)
     return (
         <View className="flex-1">
-            <Text className="mb-4 text-[16px] font-semibold text-white">{title}</Text>
-            <View className="flex-row flex-wrap justify-between">
+            {title && (
+                <Text className="mb-4 mt-6 text-[16px] font-semibold text-[--color-text]">
+                    {title}
+                </Text>
+            )}
+            <View className="flex-row flex-wrap justify-between mt-4">
                 {displayItems.map((item) => (
                     <Pressable
                         key={item.symbol}
                         disabled={submitting}
                         onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[#111216] px-4 py-6"
+                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[--background-color-bg-rh] px-4 py-6"
                     >
                         <View className="flex-row items-center justify-between flex-1">
                             <View className="flex-1">
@@ -45,11 +49,9 @@ export default function FavoriteRecommendGrid({
                                     <Text className="text-[14px] font-medium text-[--color-text]">
                                         {item.symbol}
                                     </Text>
-                                    {item.quoteSymbol ? (
-                                        <Text className="ml-1 text-[12px] font-medium text-[--color-text-subtle]">
-                                            {item.quoteSymbol}
-                                        </Text>
-                                    ) : null}
+                                    <Text className="ml-1 text-[12px] font-medium text-[--color-text-subtle]">
+                                        /USDT
+                                    </Text>
                                 </View>
                             </View>
 
