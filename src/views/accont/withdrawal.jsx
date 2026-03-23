@@ -21,6 +21,7 @@ import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
+import { truncateDecimalTrimZero } from '@/utils/utils'
 import {
     Modal,
     ModalBackdrop,
@@ -350,9 +351,9 @@ export default function withdrawalScreen({ route, navigation }) {
                                     >
                                         <CloseIcon />
                                     </TouchableOpacity>
-                                    <TouchableOpacity className="mt-1" onPress={handleScan}>
+                                    {/* <TouchableOpacity className="mt-1" onPress={handleScan}>
                                         <ScanIcon size={18} />
-                                    </TouchableOpacity>
+                                    </TouchableOpacity> */}
                                 </View>
                             }
                         />
@@ -423,10 +424,16 @@ export default function withdrawalScreen({ route, navigation }) {
                         <View className="flex-row justify-between">
                             <Text className="text-[--color-text-subtle] font-[500] text-[12px]">
                                 {t('account_asset_equivalent')}:{' '}
-                                {'$ ' + (withdrawalInfo?.price ?? '0')}
+                                {'$ ' +
+                                    (truncateDecimalTrimZero(
+                                        Number(withdrawalInfo?.price) *
+                                            Number(withdrawalInfo?.balance),
+                                        2,
+                                    ) ?? '0')}
                             </Text>
                             <Text className="text-[--color-text-subtle] font-[500] text-[12px]">
-                                {t('account_asset_available')}: {withdrawalInfo?.balance ?? '0'}
+                                {t('account_asset_available')}:{' '}
+                                {truncateDecimalTrimZero(withdrawalInfo?.balance, 2) ?? '0'}
                             </Text>
                         </View>
                     </View>
