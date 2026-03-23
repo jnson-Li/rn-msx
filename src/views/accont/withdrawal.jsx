@@ -308,9 +308,11 @@ export default function withdrawalScreen({ route, navigation }) {
                 </View>
                 <View className="w-full">
                     <Button
-                        type="black"
                         title={t('account_asset_ok')}
                         onPress={handleSuccessConfirm}
+                        style={{
+                            backgroundColor: jsTheme[theme].btnBgColor,
+                        }}
                         fontColor="--bg-color"
                         borderRadius={8}
                     />
@@ -469,7 +471,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 onPress={() => {
                                     if (userType && userType == 1) {
                                         console.log('userType>>>>>>>>>>', userType)
-                                        // handleSubmit(onSubmit)()
+                                        handleSubmit(onSubmit)()
                                     } else {
                                         setShow2FAModal(true)
                                     }

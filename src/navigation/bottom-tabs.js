@@ -80,7 +80,7 @@ export default function BottomTabs() {
         {
             routename: 'WalletH5Page',
             component: WalletH5Page,
-            title: 'X Card',
+            title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: <IntegralActiveIcon />,
             inactiveIcon: <IntegralInActiveIcon />,
