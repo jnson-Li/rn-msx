@@ -62,10 +62,10 @@ export default function WebViewProvider({ children }) {
             const storedToken = await AsyncStorage.getItem('token')
             setToken(storedToken || '')
         }
-        syncTokenFromStorage()
         if (isLoggedIn) {
             ref.current?.reload?.()
         }
+        syncTokenFromStorage()
     }, [isLoggedIn])
 
     useEffect(() => {

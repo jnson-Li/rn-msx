@@ -314,7 +314,7 @@ export default function AccountPage({ route, navigation }) {
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => {
-                                if (!userType) return
+                                // if (!userType) return
                                 console.log('[ userType ] >', userType)
                                 if (userType && userType === 1) {
                                     setNotYetOpenSheet((s) => ({
