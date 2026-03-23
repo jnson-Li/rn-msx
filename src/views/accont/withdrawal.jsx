@@ -42,7 +42,7 @@ import VerificationCodeInput from '@/components/VerificationCodeInput'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useFocusEffect } from '@react-navigation/core'
+import { useFocusEffect, useIsFocused } from '@react-navigation/core'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -62,7 +62,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
     const toast = useToast()
-
+    const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
 
     const {
@@ -117,17 +117,15 @@ export default function withdrawalScreen({ route, navigation }) {
         console.log('withdrawalInfo', withdrawalInfo)
     }, [navigation, withdrawalInfo])
 
-    useFocusEffect(
-        useCallback(() => {
-            getUserType({ email: userInfo?.email })
-                .then((res) => {
-                    setUserType(res.data?.userType) //res.data?.userType
-                })
-                .catch((err) => {
-                    console.log('获取用户来源失败', err)
-                })
-        }, []),
-    )
+    useEffect(() => {
+        getUserType({ email: userInfo?.email })
+            .then((res) => {
+                setUserType(res.data?.userType) //res.data?.userType
+            })
+            .catch((err) => {
+                console.log('获取用户来源失败', err)
+            })
+    }, [isFocused, userInfo?.email])
 
     const FIX_FEE = useMemo(() => {
         // userType 为 2 时手续费 5，为 1 时手续费 0.5
@@ -471,7 +469,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 onPress={() => {
                                     if (userType && userType == 1) {
                                         console.log('userType>>>>>>>>>>', userType)
-                                        handleSubmit(onSubmit)()
+                                        // handleSubmit(onSubmit)()
                                     } else {
                                         setShow2FAModal(true)
                                     }

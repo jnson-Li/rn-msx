@@ -165,21 +165,19 @@ export default function AccountPage({ route, navigation }) {
         [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
     )
 
-    useFocusEffect(
-        useCallback(() => {
-            getUserType({ email: userInfo?.email })
-                .then((res) => {
-                    console.log('[ getUserType ] >', res)
-                    setUserType(res.data?.userType) //res.data?.userType
-                })
-                .catch((err) => {
-                    console.log('获取用户来源失败', err)
-                })
-            xcardRechargeRate().then((res) => {
-                isUserRechageRef.current = res.data?.hasBindCard
+    useEffect(() => {
+        getUserType({ email: userInfo?.email })
+            .then((res) => {
+                console.log('[ getUserType ] >', res)
+                setUserType(res.data?.userType) //res.data?.userType
             })
-        }, []),
-    )
+            .catch((err) => {
+                console.log('获取用户来源失败', err)
+            })
+        xcardRechargeRate().then((res) => {
+            isUserRechageRef.current = res.data?.hasBindCard
+        })
+    }, [isFocused, userInfo?.email])
 
     const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
 
@@ -278,9 +276,11 @@ export default function AccountPage({ route, navigation }) {
                                     })
                                     return
                                 }
+
                                 if (isUserRechageRef.current === null) {
                                     return
                                 }
+                                // console.log('isUserRechageRef.current', isUserRechageRef.current)
                                 if (isUserRechageRef.current) {
                                     navigation.navigate('SelectAssetScreen', {
                                         type: 'receive',
@@ -337,7 +337,12 @@ export default function AccountPage({ route, navigation }) {
                         {/* 全球速汇暂时不加 */}
                         {/* <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('PersonalCenter')
+                                navigation.navigate('BottomTabs', {
+                                    screen: 'ContractPage',
+                                    params: {
+                                        symbol: 'SOLUSDT',
+                                    },
+                                })
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
