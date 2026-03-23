@@ -1,9 +1,9 @@
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native'
-import { memo, useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { memo, useState, useMemo, useEffect } from 'react'
 import { Tips } from '@/assets/icon'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
-import Animated, { useAnimatedReaction, runOnJS, useSharedValue } from 'react-native-reanimated'
+import { useAnimatedReaction, runOnJS, useSharedValue } from 'react-native-reanimated'
 import { assetSnapshot } from '@/api/accont'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -25,12 +25,10 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     const [todayEarningsPercent, setTodayEarningsPercent] = useState('0.00%')
     const [chartData, setChartData] = useState([])
     const isFocused = useIsFocused()
-    // 保存原始的收益数据
     const originalEarnings = useSharedValue({ amount: 0, percent: 0 })
     const { state, isActive } = useChartPressState({ x: 0, y: { amount: 0 } })
     const { t } = useTranslation()
 
-    // 监听图表的 Y 值变化，更新显示的余额
     useAnimatedReaction(
         () => state.y.amount.value.value,
         (currentValue) => {
@@ -57,25 +55,20 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } =
                     res.data
 
-                // 没有数据直接返回
                 if (!Array.isArray(asset_snapshots) || asset_snapshots.length === 0) {
                     return
                 }
 
-                // 将快照数据转换为图表数据格式
                 const formattedChartData = asset_snapshots.map((item, index) => ({
                     day: index,
                     amount: parseFloat(item.amount),
                 }))
 
                 setChartData(formattedChartData)
-
                 setDisplayValue(total_asset)
-
                 setTodayEarnings(parseFloat(daily_change_amount).toFixed(2))
                 setTodayEarningsPercent(daily_change_percent)
 
-                // 保存原始数据
                 originalEarnings.value = {
                     amount: parseFloat(daily_change_amount).toFixed(2),
                     percent: daily_change_percent,
@@ -96,7 +89,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     }, [isFocused])
 
     const displayConfig = useMemo(() => {
-        // 处理 '--' 的情况（点击图表时）
         if (todayEarnings === '--') {
             return {
                 earnings: '--',
@@ -109,14 +101,12 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         const isNegative = changeAmount < 0
         const isZero = changeAmount === 0
 
-        // 颜色判断：负数红色、零色、正数绿色
         const colorClass = isNegative
             ? 'text-[--color-text-down]'
             : isZero
               ? 'text-[--color-text]'
               : 'text-[--color-text-up]'
 
-        // 格式化显示：负数不加符号（已有-），零不加符号，正数加+
         const sign = isNegative ? '' : isZero ? '' : '+'
         const formattedEarnings = `${sign}${changeAmount.toFixed(2)}`
         const formattedPercent = `${sign}${todayEarningsPercent}%`
@@ -131,7 +121,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     return (
         <View className="flex-row" style={{ marginTop: 24, gap: 4 }}>
             <View className="flex-col justify-between flex-1" style={{ gap: 8 }}>
-                {/* 标题 */}
                 <View className="flex-row items-center  gap-[4px]">
                     <AlignAndroidText className="text-[--color-text-weak] font-[400] text-[14px]">
                         {t('stonks_stock_account_balance')}
@@ -141,7 +130,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </TouchableOpacity>
                 </View>
 
-                {/* 余额显示 */}
                 <View className="flex-row items-center flex-1" style={{ height: 32 }}>
                     <Text
                         className="text-[--color-text] font-[700] text-[32px]"
@@ -154,7 +142,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </Text>
                 </View>
 
-                {/* 今日收益 */}
                 <View className="flex-col items-start flex-1" style={{ gap: 4 }}>
                     <TouchableOpacity onPress={onTodayEarningsPress}>
                         <Text className="text-[--color-text] font-[400] text-[14px]">
@@ -162,20 +149,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         </Text>
                         <View style={styles.dotted} />
                     </TouchableOpacity>
-                    <View className="">
-                        <Text
-                            className={`${displayConfig.colorClass} font-[400] text-[14px] `}
-                            // numberOfLines={1} // 限制为一行
-                            // adjustsFontSizeToFit // 自动调整字体大小
-                            // minimumFontScale={0.8} // 最小缩放比例
-                        >
+                    <View>
+                        <Text className={`${displayConfig.colorClass} font-[400] text-[14px] `}>
                             {displayConfig.earnings} ({displayConfig.percent})
                         </Text>
                     </View>
                 </View>
             </View>
 
-            {/* 右侧：图表 */}
             <View className="flex-1">
                 {chartData.length > 0 && (
                     <CartesianChart

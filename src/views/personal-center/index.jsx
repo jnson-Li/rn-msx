@@ -52,6 +52,7 @@ import {
 } from '@/components/ui/modal'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
+import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 
 const QUICK_ACCESS_ITEMS = [
     {
@@ -192,6 +193,7 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const { navigateToWalletH5 } = useWalletH5Access()
 
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
@@ -253,13 +255,13 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate('Transfer')
                     break
                 case 'wallet':
-                    navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
+                    navigateToWalletH5()
                     break
                 default:
                     console.log('Quick item pressed:', item.key)
             }
         },
-        [navigation, userType],
+        [navigateToWalletH5, navigation, userType],
     )
 
     const handlePopularItemPress = (item) => {
@@ -641,7 +643,7 @@ export default function PersonalCenter({ navigation }) {
                     onClose={() => setBindCardPopVisible(false)}
                     onConfirm={() => {
                         setBindCardPopVisible(false)
-                        navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
+                        navigateToWalletH5()
                     }}
                     content={t('xcard_bind_card_before_recharge')}
                 />

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -36,6 +37,7 @@ export default function BottomTabs() {
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     const { requireLogin } = useRequireLogin()
+    const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
 
     const getTabs = (t) => [
@@ -133,6 +135,11 @@ export default function BottomTabs() {
                             onPress={(e) => {
                                 if (!currentTab?.needLogin) {
                                     props.onPress?.(e)
+                                    return
+                                }
+
+                                if (currentTab?.routename === 'WalletH5Page') {
+                                    withWalletH5Access(() => props.onPress?.(e))
                                     return
                                 }
 
