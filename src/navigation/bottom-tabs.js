@@ -5,17 +5,14 @@ import HomePage from '@/views/home/HomePage'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import WalletH5Page from '@/views/wallet'
-import Stonks100Details from '@/views/stonks100-details'
 // import SpotStocks from '@/views/spot-stocks'
-import MarketPage from '@/views/market'
-import { useRef, useEffect, useMemo } from 'react'
-import { Text, Pressable, View } from 'react-native'
+import { useRef, useMemo } from 'react'
+import { Text, Pressable } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import News from '@/views/news'
-import { emitter } from '@/utils/bus'
-import { useState } from 'react'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -25,28 +22,19 @@ import {
     ContractIconInActive,
     IntegralActiveIcon,
     IntegralInActiveIcon,
-    SpotIconActive,
-    SpotIconInActive,
     NewsActiveIcon,
     NewsInActiveIcon,
     DealActiveIcon,
     DealInActiveIcon,
 } from '../assets/icon/tabs-icon'
 
-export default function BottomTabs({ navigation }) {
+export default function BottomTabs() {
     const { t, i18n } = useTranslation()
     const Tab = createBottomTabNavigator()
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
-    const isLogin = useSelector((state) => state.user.isLoggedIn)
-    const [tabBarHidden, setTabBarHidden] = useState(false)
+    const { requireLogin } = useRequireLogin()
     console.log('是否有虚拟导航栏:', insets.bottom)
-
-    const CustomIcon = ({ name, size, color }) => (
-        <Text style={{ fontFamily: 'iconfont', fontSize: size, color }}>
-            {String.fromCharCode(parseInt(name, 16))}
-        </Text>
-    )
 
     const getTabs = (t) => [
         {
@@ -106,14 +94,6 @@ export default function BottomTabs({ navigation }) {
     const tabs = useMemo(() => getTabs(t), [i18n.language])
     console.log('[ insets.bottom ] >', insets.bottom)
 
-    // useEffect(() => {
-    //     const handler = ({ hidden }) => {
-    //         setTabBarHidden(Boolean(hidden))
-    //     }
-    //     emitter.on('H5_TABBAR_VISIBILITY', handler)
-    //     return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
-    // }, [])
-
     return (
         <Tab.Navigator
             lazy={true} // 启用懒加载
@@ -139,7 +119,6 @@ export default function BottomTabs({ navigation }) {
                     tabBarStyle: {
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
-                        // display: tabBarHidden ? 'none' : 'flex',
                     },
 
                     tabBarButton: (props) => (
@@ -149,11 +128,14 @@ export default function BottomTabs({ navigation }) {
                             style={props.style}
                             delay={800} // 限制点击间隔 (毫秒)
                             onPress={(e) => {
-                                if (currentTab?.needLogin && !isLogin) {
-                                    navigation.navigate('Login')
+                                if (!currentTab?.needLogin) {
+                                    props.onPress?.(e)
                                     return
                                 }
-                                props.onPress?.(e)
+
+                                requireLogin(() => props.onPress?.(e), {
+                                    stack: currentTab.routename,
+                                })
                             }}
                         />
                     ),
