@@ -455,7 +455,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 <View>
                                     <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
                                         {' '}
-                                        {t('account_asset_expected_arrival')}33
+                                        {t('account_asset_expected_arrival')}
                                     </Text>
                                 </View>
                                 <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
@@ -465,10 +465,20 @@ export default function withdrawalScreen({ route, navigation }) {
                         </View>
                         <View className="w-full mt-8">
                             <Button
-                                type="black"
+                                // type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
-                                onPress={() => setShow2FAModal(true)}
+                                onPress={() => {
+                                    if (userType && userType == 1) {
+                                        console.log('userType>>>>>>>>>>', userType)
+                                        handleSubmit(onSubmit)()
+                                    } else {
+                                        setShow2FAModal(true)
+                                    }
+                                }}
+                                style={{
+                                    backgroundColor: jsTheme[theme].btnBgColor,
+                                }}
                                 fontColor="--bg-color"
                                 borderRadius={8}
                             />

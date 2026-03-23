@@ -143,13 +143,13 @@ const MORE_ITEMS = [
 
 // 帮助
 const HELP_ITEMS = [
-    {
-        key: 'security',
-        label: '安全中心',
-        labelKey: 'account_asset_security_center',
-        icon: <SecurityCenterIcon size={22} />,
-        needLogin: true,
-    },
+    // {
+    //     key: 'security',
+    //     label: '安全中心',
+    //     labelKey: 'account_asset_security_center',
+    //     icon: <SecurityCenterIcon size={22} />,
+    //     needLogin: true,
+    // },
     // {
     //     key: 'online',
     //     label: '在线客服',

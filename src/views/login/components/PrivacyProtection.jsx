@@ -300,7 +300,7 @@ const content = {
             title: '1. Acceptance of Terms and Entity Disclosure',
             content: [
                 '1.1 Acceptance of Terms: By accessing or using the MSX Protocol (hereinafter referred to as "the Platform"), you acknowledge that you have read, understood, and agreed to be bound by this Privacy Policy and its associated Terms of Service.',
-                '1.2 This Platform is operated by Mystonks Holding LTD. (MSX) as the actual service provider, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
+                '1.2 This Platform is operated by Mystonks Holding LTD. Registration Number: 1540081 (MSX) as the actual service provider, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
             ],
         },
         {
