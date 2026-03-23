@@ -37,11 +37,14 @@ import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { getStockContractPositions } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
-import { useIsFocused } from '@react-navigation/native'
+import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
 import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
+import { getUserType } from '@/api/auth'
+import CardBindingPop from './components/CardBindingPop'
+import NotYetOpen from '@/components/NotYetOpen'
 
 const MarginBalanceCard = () => {
     // const [balanceData, setBalanceData] = useState({
@@ -125,6 +128,13 @@ export default function AccountPage({ route, navigation }) {
     const [activeTab, setActiveTab] = useState(0)
     const [visible, setVisible] = useState(false)
     const [changeListState, setChangeListState] = useState(0) // 切换持仓
+    const userInfo = useSelector((state) => state.user.userInfo)
+
+    const isUserRechageRef = useRef(null)
+    // 当前用户来源
+    const [userType, setUserType] = useState(null)
+    const [NotYetOpenDialog, setNotYetOpenDialog] = useState(false)
+    const [goBankCardDialog, setGoBankCardDialog] = useState(false)
 
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
@@ -152,6 +162,22 @@ export default function AccountPage({ route, navigation }) {
             },
         ],
         [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
+    )
+
+    useFocusEffect(
+        useCallback(() => {
+            getUserType({ email: userInfo?.email })
+                .then((res) => {
+                    console.log('[ getUserType ] >', res)
+                    setUserType(res.data?.userType) //res.data?.userType
+                })
+                .catch((err) => {
+                    console.log('获取用户来源失败', err)
+                })
+            xcardRechargeRate().then((res) => {
+                isUserRechageRef.current = res.data?.hasBindCard
+            })
+        }, []),
     )
 
     const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
@@ -241,9 +267,26 @@ export default function AccountPage({ route, navigation }) {
                     >
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('SelectAssetScreen', {
-                                    type: 'receive',
-                                })
+                                // 确保用户来源已获取
+                                if (!userType) return
+                                console.log('[ userType ] >', userType)
+                                // 判断当前用户来源 1:老用户 2:xcard用户
+                                if (userType && userType === 1) {
+                                    navigation.navigate('SelectAssetScreen', {
+                                        type: 'receive',
+                                    })
+                                    return
+                                }
+                                if (isUserRechageRef.current === null) {
+                                    return
+                                }
+                                if (isUserRechageRef.current) {
+                                    navigation.navigate('SelectAssetScreen', {
+                                        type: 'receive',
+                                    })
+                                } else {
+                                    setGoBankCardDialog(true)
+                                }
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
@@ -269,6 +312,12 @@ export default function AccountPage({ route, navigation }) {
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => {
+                                if (!userType) return
+
+                                if (userType && userType === 1) {
+                                    setNotYetOpenDialog(true)
+                                    return
+                                }
                                 navigation.navigate('Transfer')
                             }}
                             className="flex-col items-center gap-[4px]"
@@ -358,6 +407,16 @@ export default function AccountPage({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
+            <CardBindingPop
+                open={goBankCardDialog}
+                onClose={() => setGoBankCardDialog(false)}
+                onConfirm={() => {
+                    setGoBankCardDialog(false)
+                    navigation.navigate('BottomTabs', { screen: 'WalletH5Page' })
+                }}
+                content={t('xcard_bind_card_before_recharge')}
+            />
+            <NotYetOpen open={NotYetOpenDialog} onClose={() => setNotYetOpenDialog(false)} />
         </View>
     )
 }
