@@ -56,7 +56,9 @@ export const publicRoutes = [
         component: BottomTabs,
         title: 'Tabs',
         headerShown: false,
-        presentation: 'modal',
+        presentation: 'card',
+        animation: 'none',
+        hideSplashOnMount: true,
         useLayout: true,
     },
     {
@@ -65,6 +67,7 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'Guide',
+        hideSplashOnMount: true,
     },
     {
         routeName: 'Login',
@@ -79,6 +82,7 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'Advertisement',
+        hideSplashOnMount: true,
     },
     {
         routeName: 'NewsDetails',

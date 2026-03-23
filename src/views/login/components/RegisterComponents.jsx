@@ -347,7 +347,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 )}
             </HStack>
 
-            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View className="flex-1">
                 <Text className="pt-6 text-[24px] font-semibold text-[--color-text]">
                     {titleText}
                 </Text>
@@ -454,7 +454,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     icon="&#xe69b;"
                                     className="ml-1 text-[--color-text]"
                                     style={{
-                                        transform: [{ rotate: showInvitationCode ? '180deg' : '0deg' }],
+                                        transform: [
+                                            { rotate: showInvitationCode ? '180deg' : '0deg' },
+                                        ],
                                     }}
                                     size={16}
                                 />
@@ -615,7 +617,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                         {step === 1 ? t_local.stonks_create_account_v2 : t_local.stonks_continue}
                     </AppButton>
                 </View>
-            </ScrollView>
+            </View>
         </View>
     )
 }
