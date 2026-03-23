@@ -663,6 +663,8 @@
     "stay_tuned": "お楽しみに",
     "market_empty_no_pairs": "このグループにはまだ取引ペアが追加されていません",
     "market_empty_no_sell": "現在販売はありません",
+    "market_empty_no_favorites": "お気に入りはまだありません",
+    "market_empty_no_favorites_in_category": "{{category}} にお気に入りはまだありません",
     "share_commission": "紹介手数料",
     "correct_tron_address_prompt": "正しいTRONアドレスを入力してください",
     "stonks_payment_settings": "支払い設定",
@@ -793,5 +795,10 @@
     "personal_center_more": "もっと見る",
     "personal_center_welfare_center": "福利センター",
     "personal_center_maipoint": "MaiPoint",
-    "personal_center_help": "ヘルプ"
+    "personal_center_help": "ヘルプ",
+    "stonks_new_coin_ranking": "新規上場一覧",
+    "stonks_select_coin": "銘柄を選択",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA先物",
+    "market_category_crypto_futures": "暗号資産先物"
 }

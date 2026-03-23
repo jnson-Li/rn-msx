@@ -253,7 +253,7 @@
     "stonks_opening_time": "开仓时间",
     "stonks_closing_time": "平仓时间",
     "stonks_contract_asset_overview": "合约资产总览",
-    "stonks_add_to_favorites": "添加收藏",
+    "stonks_add_to_favorites": "添加至自选",
     "stonks_margin_mode_changed_successfully": "修改保证金模式成功",
     "stonks_adjust_margin_mode": "调整保证金模式",
     "stonks_adjusting_margin_applies_current_contract": "调整保证金模式仅对当前合约生效",
@@ -675,6 +675,8 @@
     "stay_tuned": "敬请期待",
     "market_empty_no_pairs": "该分组尚未添加币对",
     "market_empty_no_sell": "暂无可卖",
+    "market_empty_no_favorites": "暂无自选",
+    "market_empty_no_favorites_in_category": "{{category}} 暂无自选",
     "share_commission": "分享佣金",
     "correct_tron_address_prompt": "请填写正确的波场地址",
     "stonks_payment_settings": "支付设置",
@@ -805,5 +807,10 @@
     "personal_center_more": "更多",
     "personal_center_welfare_center": "福利中心",
     "personal_center_maipoint": "麦点",
-    "personal_center_help": "帮助"
+    "personal_center_help": "帮助",
+    "stonks_new_coin_ranking": "新币榜",
+    "stonks_select_coin": "选择币种",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA合约",
+    "market_category_crypto_futures": "币币合约"
 }

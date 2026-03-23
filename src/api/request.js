@@ -14,6 +14,20 @@ let service = axios.create({
     timeout: 25000,
 })
 console.log('[ apiUrl ] >', apiUrl)
+
+function safeStringify(value) {
+    try {
+        return JSON.stringify(value, null, 2)
+    } catch (error) {
+        return String(value)
+    }
+}
+
+function buildFullUrl(config = {}) {
+    const base = config.baseURL || ''
+    const url = config.url || ''
+    return `${base}${url}`
+}
 // 请求拦截器
 
 service.interceptors.request.use(
@@ -37,13 +51,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            console.log(`
-                >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-                [请求url] - ${config.url} \n
-                [请求body] - ${JSON.stringify(config.data)} \n
-                [请求参数] - ${JSON.stringify(config.headers)}\n
-                <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-                `)
+            console.log(
+                [
+                    '[HTTP Request]',
+                    `method: ${(config.method || 'get').toUpperCase()}`,
+                    `url: ${buildFullUrl(config)}`,
+                    `params: ${safeStringify(config.params ?? null)}`,
+                    `data: ${safeStringify(config.data ?? null)}`,
+                    `headers: ${safeStringify(config.headers ?? null)}`,
+                ].join('\n'),
+            )
             PendingQueen.addPending(config)
 
             return config
@@ -61,12 +78,15 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        console.log(`
-            >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Response Begin>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n
-            [响应url] - ${response.config.url} \n
-            [响应数据] - ${JSON.stringify(response.data)}\n
-           <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<End<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n
-            `)
+        console.log(
+            [
+                '[HTTP Response]',
+                `status: ${status}`,
+                `method: ${(response.config.method || 'get').toUpperCase()}`,
+                `url: ${buildFullUrl(response.config)}`,
+                `data: ${safeStringify(data ?? null)}`,
+            ].join('\n'),
+        )
         // httpMetric.setHttpResponseCode(response.status)
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()
@@ -92,6 +112,15 @@ service.interceptors.response.use(
 
     async (error) => {
         try {
+            console.log(
+                [
+                    '[HTTP Error]',
+                    `method: ${(error?.config?.method || 'get').toUpperCase()}`,
+                    `url: ${buildFullUrl(error?.config)}`,
+                    `message: ${error?.message || 'Unknown error'}`,
+                    `response: ${safeStringify(error?.response?.data ?? null)}`,
+                ].join('\n'),
+            )
             // console.error('[ 请求error ] >', error?.response)
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)

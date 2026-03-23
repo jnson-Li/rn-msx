@@ -10,8 +10,9 @@ import { Text, View, Pressable, TouchableOpacity } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { Button, ButtonText } from '@/components/ui/button'
-import DottedUnderlineText from './DottedUnderlineText'
+import DottedUnderlineText from './DottedUnderlineTextNew'
 import homeLogin from '@/assets/images/homeImgs/login.webp'
+import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.png'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
@@ -81,7 +82,7 @@ const HomeHead = ({ navigation }) => {
 
     const getStockMyAcctPos = useCallback(async () => {
         const res = await getStockhomeAssets({ days: 7 })
-        console.log('[ 我的持仓首页 ] >', res.data)
+        // console.log('[ 我的持仓首页 ] >', res.data)
 
         if (res.extra.code == 0) {
             // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
@@ -103,7 +104,7 @@ const HomeHead = ({ navigation }) => {
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
                     <Image
-                        source={homeLogin}
+                        source={theme === 'light' ? homeLogin_ligth : homeLogin}
                         style={{
                             width: '100%',
                             height: 212,
@@ -193,7 +194,7 @@ const HomeHead = ({ navigation }) => {
 
                                 <TouchableOpacity
                                     className="flex-row items-center w-full gap-2 "
-                                    onPress={() => setVisible(true)}
+                                    // onPress={() => setVisible(true)}
                                 >
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                         {t('today_earnings')}
@@ -231,7 +232,14 @@ const HomeHead = ({ navigation }) => {
                                 </TouchableOpacity>
                             </VStack>
                             <HStack className="items-center">
-                                <TouchableOpacity className="px-4 flex-row bg-[#BCFF2F] text-[#000000] py-2 rounded-md">
+                                <TouchableOpacity
+                                    className="px-4 flex-row bg-[#BCFF2F] text-[#000000] py-2 rounded-md"
+                                    onPress={() =>
+                                        navigation.navigate('BottomTabs', {
+                                            screen: 'AccontPage',
+                                        })
+                                    }
+                                >
                                     <AlignAndroidText fontWeight="medium" className="text-[12px]">
                                         {t('commonall_column_tab_receive')}
                                     </AlignAndroidText>

@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { getLocalCategoryConfigByKey } from '@/constants/market'
 import type {
     MarketCategoryItem,
     MarketCacheEntry,
@@ -19,15 +20,15 @@ const createEmptyCache = (): MarketCacheEntry => ({
     lastUpdated: null,
 })
 
-const createEmptySceneData = (): MarketSceneDataState => ({
-    categoryConfigByKey: {},
+const createEmptySceneData = (scene: MarketScene): MarketSceneDataState => ({
+    categoryConfigByKey: getLocalCategoryConfigByKey(scene),
     cacheByKey: {},
 })
 
 const initialState: MarketDataState = {
-    home: createEmptySceneData(),
-    market: createEmptySceneData(),
-    ranking: createEmptySceneData(),
+    home: createEmptySceneData('home'),
+    market: createEmptySceneData('market'),
+    ranking: createEmptySceneData('ranking'),
 }
 
 export const makeCategoryConfigKey = (tab: string) => tab
@@ -46,7 +47,9 @@ const pruneMarketCache = (
 ) => {
     const sceneData = state[scene]
     const scopePrefix = `${tab}:`
-    const scopedKeys = Object.keys(sceneData.cacheByKey).filter((key) => key.startsWith(scopePrefix))
+    const scopedKeys = Object.keys(sceneData.cacheByKey).filter((key) =>
+        key.startsWith(scopePrefix),
+    )
 
     if (scopedKeys.length <= MAX_CACHE_ENTRIES_PER_SCOPE) {
         return
@@ -152,7 +155,7 @@ const marketDataSlice = createSlice({
         },
 
         clearSceneMarketData: (state, action: PayloadAction<{ scene: MarketScene }>) => {
-            state[action.payload.scene] = createEmptySceneData()
+            state[action.payload.scene] = createEmptySceneData(action.payload.scene)
         },
     },
 })

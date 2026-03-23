@@ -23,20 +23,11 @@ export default function MainStaticTabs({
     const transitionTranslateX = useRef(new Animated.Value(0)).current
     const previousIndexRef = useRef(index)
     const animationIdRef = useRef(0)
-    const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
     const [containerWidth, setContainerWidth] = useState(0)
     const [transitionRoute, setTransitionRoute] = useState<CustomTabBarRoute | null>(null)
     const [transitionDirection, setTransitionDirection] = useState<1 | -1>(1)
 
     const activeRoute = routes[index]
-
-    const currentHeight = useMemo(() => {
-        if (!activeRoute) return minHeight
-
-        const previousHeight = transitionRoute ? sceneHeights[transitionRoute.key] ?? 0 : 0
-
-        return Math.max(sceneHeights[activeRoute.key] ?? 0, previousHeight, minHeight)
-    }, [activeRoute, minHeight, sceneHeights, transitionRoute])
 
     useEffect(() => {
         position.setValue(index)
@@ -103,24 +94,6 @@ export default function MainStaticTabs({
         [index, onIndexChange, routes],
     )
 
-    const handleSceneLayout = useCallback(
-        (routeKey: string) => (event: LayoutChangeEvent) => {
-            const nextHeight = Math.ceil(event.nativeEvent.layout.height)
-
-            setSceneHeights((prev) => {
-                if (prev[routeKey] === nextHeight) {
-                    return prev
-                }
-
-                return {
-                    ...prev,
-                    [routeKey]: nextHeight,
-                }
-            })
-        },
-        [],
-    )
-
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
         const nextWidth = Math.ceil(event.nativeEvent.layout.width)
 
@@ -163,7 +136,7 @@ export default function MainStaticTabs({
 
             <View
                 onLayout={handleContainerLayout}
-                style={{ minHeight: currentHeight, overflow: 'hidden' }}
+                style={{ height: minHeight, overflow: 'hidden' }}
                 {...panResponder.panHandlers}
             >
                 {transitionRoute && containerWidth > 0 ? (
@@ -176,40 +149,26 @@ export default function MainStaticTabs({
                     >
                         {transitionDirection === 1 ? (
                             <>
-                                <View
-                                    style={{ width: containerWidth }}
-                                    onLayout={handleSceneLayout(transitionRoute.key)}
-                                >
+                                <View style={{ width: containerWidth }}>
                                     {renderScene({ route: transitionRoute })}
                                 </View>
-                                <View
-                                    style={{ width: containerWidth }}
-                                    onLayout={handleSceneLayout(activeRoute.key)}
-                                >
+                                <View style={{ width: containerWidth }}>
                                     {renderScene({ route: activeRoute })}
                                 </View>
                             </>
                         ) : (
                             <>
-                                <View
-                                    style={{ width: containerWidth }}
-                                    onLayout={handleSceneLayout(activeRoute.key)}
-                                >
+                                <View style={{ width: containerWidth }}>
                                     {renderScene({ route: activeRoute })}
                                 </View>
-                                <View
-                                    style={{ width: containerWidth }}
-                                    onLayout={handleSceneLayout(transitionRoute.key)}
-                                >
+                                <View style={{ width: containerWidth }}>
                                     {renderScene({ route: transitionRoute })}
                                 </View>
                             </>
                         )}
                     </Animated.View>
                 ) : (
-                    <View onLayout={handleSceneLayout(activeRoute.key)}>
-                        {renderScene({ route: activeRoute })}
-                    </View>
+                    <View>{renderScene({ route: activeRoute })}</View>
                 )}
             </View>
         </View>

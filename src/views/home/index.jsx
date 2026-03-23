@@ -46,7 +46,7 @@ export default function HomePage() {
                     />
                 </TouchableOpacity>
 
-                <HStack
+                {/* <HStack
                     className="flex h-[36px] flex-1  items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
                     onClick={() => navigate('/market')}
                 >
@@ -57,15 +57,15 @@ export default function HomePage() {
                     </AlignAndroidText>
                 </HStack>
                 <TouchableOpacity
-                // onPress={() => navigation.push('HomeDrawer')}
+                onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeService />
                 </TouchableOpacity>
                 <TouchableOpacity
-                // onPress={() => navigation.push('HomeDrawer')}
+                onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeMessage />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
 
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>

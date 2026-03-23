@@ -16,6 +16,11 @@ export interface SortState {
 
 export interface MarketCategoryItem {
     key: string
+    labelKey: string
+}
+
+export interface LocalizedMarketCategoryItem {
+    key: string
     label: string
 }
 
@@ -23,6 +28,7 @@ export interface MarketRowItem {
     symbol: string
     name: string
     nameZh?: string
+    type?: number
     price?: number
     todaysChange?: number
     todaysChangePerc?: number
@@ -46,7 +52,7 @@ export interface MarketListResponse {
 }
 
 export interface MarketCategoryConfigResponse {
-    categories: MarketCategoryItem[]
+    categories: Array<Pick<MarketCategoryItem, 'key'>>
 }
 
 export interface MarketCacheEntry {

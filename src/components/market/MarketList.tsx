@@ -1,15 +1,20 @@
-import React from 'react'
-import { FlatList, ListRenderItem, Pressable, Text, View } from 'react-native'
+import React, { memo } from 'react'
+import { FlatList, ListRenderItem, Pressable, Text, TouchableOpacity, View } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
+import { useNavigation } from '@react-navigation/core'
+type MarketListNavigation = {
+    navigate: (screen: 'ContractPage', params?: { symbol?: string }) => void
+}
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
     loading: boolean
     error: string | null
+    hasRequested?: boolean
     limit?: number
     showHeader?: boolean
     sortState?: SortState
@@ -40,11 +45,12 @@ function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' |
     )
 }
 
-function MarketRow({ item }: { item: MarketRowItem }) {
-    const price = Number(item.price ?? 0)
-    const todaysChangePerc = Number(item.todaysChangePerc ?? 0)
+const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
+    const price = Number(item.price ?? item.lastPrice ?? 0)
+    const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
+    const navigation = useNavigation<MarketListNavigation>()
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -52,17 +58,33 @@ function MarketRow({ item }: { item: MarketRowItem }) {
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
 
     return (
-        <View className="flex-row items-center h-[50px]">
+        <TouchableOpacity
+            className="flex-row items-center h-[50px]"
+            onPress={() => {
+                navigation.navigate('ContractPage', { symbol: item.symbol })
+            }}
+        >
             <View className="mr-3 h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1C1C1E]">
                 <Blurred3DBadge src={item.icon} symbol={item.symbol} containerSize={28} size={20} />
             </View>
 
             <View className="flex-1 pr-3">
-                <View className="flex-row items-center">
+                <View className="flex-row items-center gap-1">
                     <Text className="text-[14px] font-medium text-[--color-text]">
                         {item.symbol}
                     </Text>
-                    <Text className="ml-1 text-[12px] text-[--color-text-subtle]">/USDT</Text>
+                    {item.product !== 1 ? (
+                        <View
+                            className="px-[4px]  rounded-[4px]"
+                            style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                        >
+                            <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </Text>
+                        </View>
+                    ) : (
+                        <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
+                    )}
                 </View>
             </View>
 
@@ -76,9 +98,9 @@ function MarketRow({ item }: { item: MarketRowItem }) {
             >
                 <Text className="text-[14px] font-[500] text-black">{changeText}</Text>
             </View>
-        </View>
+        </TouchableOpacity>
     )
-}
+})
 
 function MarketListHeader({
     showHeader,
@@ -142,6 +164,7 @@ export default function MarketList({
     items,
     loading,
     error,
+    hasRequested = true,
     limit,
     showHeader = true,
     sortState = { field: null, order: null },
@@ -159,7 +182,9 @@ export default function MarketList({
         return <MarketRow item={item} />
     }
 
-    if (loading && items.length === 0) {
+    const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
+
+    if ((loading && items.length === 0) || shouldShowInitialLoading) {
         return <MarketSkeletonList rows={typeof limit === 'number' ? limit : 7} />
     }
 
@@ -191,7 +216,7 @@ export default function MarketList({
             {scrollEnabled ? (
                 <FlatList
                     data={items}
-                    keyExtractor={(item, index) => `${item.symbol}-${index}`}
+                    keyExtractor={(item) => item.symbol}
                     renderItem={renderItem}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={contentContainerStyle}
@@ -204,8 +229,8 @@ export default function MarketList({
                 />
             ) : (
                 <View style={contentContainerStyle}>
-                    {items.map((item, index) => (
-                        <MarketRow key={`${item.symbol}-${index}`} item={item} />
+                    {items.map((item) => (
+                        <MarketRow key={item.symbol} item={item} />
                     ))}
                 </View>
             )}

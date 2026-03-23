@@ -667,6 +667,8 @@
     "stay_tuned": "기대해 주세요",
     "market_empty_no_pairs": "이 그룹에 아직 거래쌍이 추가되지 않았습니다",
     "market_empty_no_sell": "현재 판매 중이 아닙니다",
+    "market_empty_no_favorites": "관심 종목이 아직 없습니다",
+    "market_empty_no_favorites_in_category": "{{category}}에 관심 종목이 아직 없습니다",
     "share_commission": "추천 수수료",
     "correct_tron_address_prompt": "올바른 트론 주소를 입력해 주세요",
     "stonks_payment_settings": "결제 설정",
@@ -797,5 +799,10 @@
     "personal_center_more": "더 보기",
     "personal_center_welfare_center": "복지 센터",
     "personal_center_maipoint": "MaiPoint",
-    "personal_center_help": "도움말"
+    "personal_center_help": "도움말",
+    "stonks_new_coin_ranking": "신규 상장",
+    "stonks_select_coin": "코인 선택",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA 선물",
+    "market_category_crypto_futures": "암호화폐 선물"
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
+import { useIsFocused } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
@@ -7,7 +8,8 @@ import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
-import { setSceneActiveMainTab } from '@/store/slices/market-slice'
+import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
+import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 
@@ -15,6 +17,7 @@ interface Props {
     route?: {
         params?: {
             initialTab?: 'hot' | 'gainers' | 'losers' | 'new'
+            initialCategory?: string
         }
     }
 }
@@ -25,20 +28,25 @@ export default function RankingScreen({ route }: Props) {
         activeTab,
         activeCategory,
         activeSort,
-        activeCategoryConfig,
-        activeCache,
+        visibleMainTabs,
+        getTabState,
         setActiveTab,
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('ranking')
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
+    const isFocused = useIsFocused()
 
-    const routes = [
-        { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
-        { key: 'gainers', title: t('stonks_top_gainers') },
-        { key: 'losers', title: t('stonks_top_losers') },
-        { key: 'new', title: t('chart_tooltip_triggerprice_lastprice') },
-    ]
+    const routes = useMemo<{ key: string; title: string }[]>(
+        () =>
+            [
+                { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
+                { key: 'gainers', title: t('stonks_top_gainers') },
+                { key: 'losers', title: t('stonks_top_losers') },
+                { key: 'new', title: t('chart_tooltip_triggerprice_lastprice') },
+            ].filter((item) => visibleMainTabs.includes(item.key)),
+        [t, visibleMainTabs],
+    )
     useEffect(() => {
         const initialTab = route?.params?.initialTab
         if (initialTab) {
@@ -46,37 +54,54 @@ export default function RankingScreen({ route }: Props) {
         }
     }, [dispatch, route?.params?.initialTab])
 
+    useEffect(() => {
+        const initialTab = route?.params?.initialTab
+        const initialCategory = route?.params?.initialCategory
+
+        if (initialTab && initialCategory) {
+            dispatch(
+                setSceneActiveCategory({
+                    scene: 'ranking',
+                    tab: initialTab,
+                    category: initialCategory,
+                }),
+            )
+        }
+    }, [dispatch, route?.params?.initialCategory, route?.params?.initialTab])
+
     useMarketPolling({
         scene: 'ranking',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: true,
+        enabled: isFocused,
         refreshInterval: 5000,
     })
 
     const activeIndex = useMemo(() => {
         const idx = routes.findIndex((item) => item.key === activeTab)
         return idx < 0 ? 0 : idx
-    }, [activeTab, i18n.language])
+    }, [activeTab, routes])
     const insets = useSafeAreaInsets()
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
+        const tabState = getTabState(sceneTab)
 
         return (
             <View style={{ height: '100%' }}>
                 <MarketCategoryTabs
-                    value={activeCategory}
-                    options={activeCategoryConfig}
+                    value={tabState.category}
+                    options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
                 />
 
                 <MarketList
-                    items={activeCache.list}
-                    loading={activeCache.loading}
-                    error={activeCache.error}
+                    items={tabState.cache.list}
+                    loading={tabState.cache.loading}
+                    error={tabState.cache.error}
+                    hasRequested={tabState.hasRequested}
                     limit={50}
-                    sortState={activeSort}
+                    sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                 />
@@ -86,14 +111,16 @@ export default function RankingScreen({ route }: Props) {
 
     return (
         <View className="flex-1 px-4 pt-2" style={{ paddingBottom: insets.bottom }}>
-            <MainSwipeTabsTabView
-                index={activeIndex}
-                routes={routes}
-                onIndexChange={(index) => setActiveTab(routes[index].key)}
-                renderScene={renderScene}
-                minHeight={400}
-                fillHeight
-            />
+            {routes.length > 0 ? (
+                <MainSwipeTabsTabView
+                    index={activeIndex}
+                    routes={routes}
+                    onIndexChange={(index) => setActiveTab(routes[index].key)}
+                    renderScene={renderScene}
+                    minHeight={400}
+                    fillHeight
+                />
+            ) : null}
         </View>
     )
 }

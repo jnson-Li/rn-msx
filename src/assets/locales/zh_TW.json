@@ -254,7 +254,6 @@
     "stonks_opening_time": "開倉時間",
     "stonks_closing_time": "平倉時間",
     "stonks_contract_asset_overview": "合約資產總覽",
-    "stonks_add_to_favorites": "添加收藏",
     "stonks_margin_mode_changed_successfully": "修改保證金模式成功",
     "stonks_adjusting_margin_applies_current_contract": "調整保證金模式僅對當前合約生效",
     "stonks_cross_margin_mode": "全倉保證金模式：保證金資產相同的全倉倉位共享該資產的全倉保證金。在強制平倉事件中，交易者可能會損失全部該保證金及該保證金資產下的所有全倉倉位",
@@ -667,6 +666,8 @@
     "stay_tuned": "敬請期待",
     "market_empty_no_pairs": "該分組尚未添加幣對",
     "market_empty_no_sell": "暫無可賣",
+    "market_empty_no_favorites": "暫無自選",
+    "market_empty_no_favorites_in_category": "{{category}} 暫無自選",
     "share_commission": "分享佣金",
     "correct_tron_address_prompt": "請填寫正確的波場地址",
     "stonks_payment_settings": "支付設定",
@@ -797,5 +798,11 @@
     "personal_center_more": "更多",
     "personal_center_welfare_center": "福利中心",
     "personal_center_maipoint": "麥點",
-    "personal_center_help": "幫助"
+    "personal_center_help": "幫助",
+    "stonks_add_to_favorites": "加入自選",
+    "stonks_new_coin_ranking": "新幣榜",
+    "stonks_select_coin": "選擇幣種",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA合約",
+    "market_category_crypto_futures": "幣幣合約"
 }

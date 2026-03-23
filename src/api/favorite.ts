@@ -1,6 +1,8 @@
 import service from '@/api/request.js'
+import type { FavoriteBatchItem } from '@/types/favorite'
+import type { MarketRowItem } from '@/types/market'
 
-const ENABLE_FAVORITE_MOCK = true
+const ENABLE_FAVORITE_MOCK = false
 
 function mockDelay<T>(data: T, ms = 400): Promise<{ data: T }> {
     return new Promise((resolve) => {
@@ -10,31 +12,30 @@ function mockDelay<T>(data: T, ms = 400): Promise<{ data: T }> {
 
 export const getFavoriteRecommendList = async (): Promise<{
     data: {
-        list: Array<{
-            symbol: string
-            name: string
-            quoteSymbol: string
-        }>
+        list: any[]
     }
 }> => {
     if (ENABLE_FAVORITE_MOCK) {
         return mockDelay({
             list: [
-                { symbol: 'AAPL.M', name: 'Apple Inc', quoteSymbol: '/USDT' },
-                { symbol: 'MSFT.M', name: 'Microsoft Corp', quoteSymbol: '/USDT' },
-                { symbol: 'GOOGL.M', name: 'Alphabet Inc', quoteSymbol: '/USDT' },
-                { symbol: 'AMZN.M', name: 'Amazon.com Inc', quoteSymbol: '/USDT' },
-                { symbol: 'META.M', name: 'Meta Platforms', quoteSymbol: '/USDT' },
-                { symbol: 'NVDA.M', name: 'Nvidia Corporation', quoteSymbol: '/USDT' },
-                { symbol: 'TSLA.M', name: 'Tesla Inc', quoteSymbol: '/USDT' },
-                { symbol: 'NFLX.M', name: 'Netflix Inc', quoteSymbol: '/USDT' },
+                { symbol: 'AAPL.M', name: 'Apple Inc', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'MSFT.M', name: 'Microsoft Corp', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'GOOGL.M', name: 'Alphabet Inc', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'AMZN.M', name: 'Amazon.com Inc', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'META.M', name: 'Meta Platforms', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'NVDA.M', name: 'Nvidia Corporation', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'TSLA.M', name: 'Tesla Inc', quoteSymbol: '/USDT', type: 1 },
+                { symbol: 'NFLX.M', name: 'Netflix Inc', quoteSymbol: '/USDT', type: 1 },
             ],
         })
     }
 
     return service({
-        url: `/api/v1/favorite/recommend`,
+        url: `/api/v1/stockhome/market_board`,
         method: 'get',
+        params: {
+            tab: 'select',
+        },
     })
 }
 
@@ -56,7 +57,7 @@ export const getUserFavorites = async (): Promise<{
 }
 
 export const addUserFavorites = async (data: {
-    symbols: string[]
+    items: FavoriteBatchItem[]
 }): Promise<{
     data: {
         success: boolean
@@ -66,12 +67,12 @@ export const addUserFavorites = async (data: {
     if (ENABLE_FAVORITE_MOCK) {
         return mockDelay({
             success: true,
-            symbols: data.symbols,
+            symbols: data.items.map((item) => item.symbol),
         })
     }
 
     return service({
-        url: `/api/v1/favorite/add`,
+        url: `/api/v1/favorite/batch`,
         method: 'post',
         data,
     })

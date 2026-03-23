@@ -26,6 +26,7 @@ import { HStack, VStack } from '@/components/ui'
 import AppText from '@/components/AppText'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
+import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 
 const DOMAINS = [
     '@gmail.com',
@@ -59,6 +60,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+    const { replayPendingAction } = useReplayPendingAction()
 
     const {
         control,
@@ -109,6 +111,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             dispatch(setLoginOrRegister('login'))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            await replayPendingAction()
             if (redirectTo) {
                 navigation.reset({
                     index: 0,
@@ -191,7 +194,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 startCountdown()
             } else {
                 toast.show({
-                    message: response.msg || t('change_email_error_send_failed'),
+                    message: response.extra.msg || t('change_email_error_send_failed'),
                     type: 'error',
                     duration: 2000,
                     position: 'bottom',
@@ -284,7 +287,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
-                        message: res.msg || t_local.stonks_login_failed_retry,
+                        message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
                         duration: 2000,
                         position: 'bottom',

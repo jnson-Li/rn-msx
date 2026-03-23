@@ -15,6 +15,8 @@ import NewsActiveIcon from './NewsActiveIcon'
 import NewsInActiveIcon from './NewsInActiveIcon'
 import DealActiveIcon from './DealActiveIcon'
 import DealInActiveIcon from './DealInActiveIcon'
+import MarketActiveIcon from './MarketActiveIcon'
+import MarketInActiveIcon from './MarketInActiveIcon'
 
 export {
     HomeIconActive,
@@ -34,4 +36,6 @@ export {
     NewsInActiveIcon,
     DealActiveIcon,
     DealInActiveIcon,
+    MarketActiveIcon,
+    MarketInActiveIcon,
 }

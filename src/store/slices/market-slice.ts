@@ -6,7 +6,7 @@ const initialState: MarketState = {
         home: {
             activeMainTab: 'favorites',
             activeCategoryByTab: {
-                favorites: 'rwa',
+                favorites: 'all',
                 hot: 'rwa',
                 gainers: 'rwa',
                 losers: 'rwa',
@@ -24,8 +24,8 @@ const initialState: MarketState = {
             activeMainTab: 'favorites',
             activeCategoryByTab: {
                 favorites: 'all',
-                spot: 'crypto',
-                futures: 'crypto_futures',
+                spot: 'rwa',
+                futures: 'rwa_futures',
             },
             sortByTab: {
                 favorites: { field: null, order: null },
@@ -125,11 +125,7 @@ const marketSlice = createSlice({
     },
 })
 
-export const {
-    setSceneActiveMainTab,
-    setSceneActiveCategory,
-    setSceneSort,
-    toggleSceneSortField,
-} = marketSlice.actions
+export const { setSceneActiveMainTab, setSceneActiveCategory, setSceneSort, toggleSceneSortField } =
+    marketSlice.actions
 
 export default marketSlice.reducer

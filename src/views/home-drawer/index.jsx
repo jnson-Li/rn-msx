@@ -19,8 +19,7 @@ import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/co
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { clearUser } from '@/store/slices/userslices'
+import { clearSessionAndLogout } from '@/utils/logout'
 
 import {
     Modal,
@@ -56,8 +55,8 @@ const HomeDrawer = () => {
     //     setLanguageModal(false)
     // }
     const logOut = async () => {
-        dispatch(clearUser())
-        await AsyncStorage.removeItem('token')
+        setLogOutModal(false)
+        await clearSessionAndLogout()
         navigation.reset({
             index: 0,
             routes: [{ name: 'Login' }],

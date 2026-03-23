@@ -29,6 +29,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import LoginBack from '@/assets/icon/LoginBack'
 import { CloseIcon } from '@/assets/icon'
 import { useToast } from '@/hooks/useToast.jsx'
+import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 
 const DOMAINS = [
     '@gmail.com',
@@ -62,6 +63,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const timerRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+    const { replayPendingAction } = useReplayPendingAction()
 
     // React Hook Form 初始化
     const {
@@ -202,6 +204,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             dispatch(setIsLoggedIn(true))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            await replayPendingAction()
 
             navigation.reset({
                 index: 0,

@@ -1,6 +1,7 @@
+import type { FavoriteBatchItem } from '@/types/favorite'
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
-export interface FavoriteRecommendItem {
+export interface FavoriteRecommendItem extends FavoriteBatchItem {
     symbol: string
     name: string
     quoteSymbol?: string
@@ -9,24 +10,15 @@ export interface FavoriteRecommendItem {
 
 export interface FavoriteState {
     favoriteSymbols: string[]
+    favoritesLoaded: boolean
     recommendList: FavoriteRecommendItem[]
     recommendLoaded: boolean
 }
 
-const defaultRecommendSymbols: FavoriteRecommendItem[] = [
-    { symbol: 'AAPL.M', name: 'Apple Inc', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'MSFT.M', name: 'Microsoft Corp', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'GOOGL.M', name: 'Alphabet Inc', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'AMZN.M', name: 'Amazon.com Inc', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'META.M', name: 'Meta Platforms', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'NVDA.M', name: 'Nvidia Corporation', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'TSLA.M', name: 'Tesla Inc', quoteSymbol: '/USDT', selected: true },
-    { symbol: 'NFLX.M', name: 'Netflix Inc', quoteSymbol: '/USDT', selected: true },
-]
-
 const initialState: FavoriteState = {
     favoriteSymbols: [],
-    recommendList: defaultRecommendSymbols,
+    favoritesLoaded: false,
+    recommendList: [],
     recommendLoaded: false,
 }
 
@@ -57,16 +49,19 @@ const favoriteSlice = createSlice({
         addFavoriteSymbols: (state, action: PayloadAction<string[]>) => {
             const merged = Array.from(new Set([...state.favoriteSymbols, ...action.payload]))
             state.favoriteSymbols = merged
+            state.favoritesLoaded = true
         },
 
         removeFavoriteSymbol: (state, action: PayloadAction<string>) => {
             state.favoriteSymbols = state.favoriteSymbols.filter(
                 (symbol) => symbol !== action.payload,
             )
+            state.favoritesLoaded = true
         },
 
         replaceFavoriteSymbols: (state, action: PayloadAction<string[]>) => {
             state.favoriteSymbols = Array.from(new Set(action.payload))
+            state.favoritesLoaded = true
         },
     },
 })

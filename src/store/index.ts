@@ -12,7 +12,9 @@ import marketDataSlice from './slices/market-data-slice'
 import favoriteSlice from './slices/favorite-slice'
 import pendingActionSlice from './slices/pending-action-slice'
 import appFlagsSlice from './slices/app-slice'
-const rootReducer = combineReducers({
+const RESET_APP_SESSION = 'app/resetSession'
+
+const combinedReducer = combineReducers({
     user: userSlice,
     home: homeSlice,
     contract: contractSlice,
@@ -26,7 +28,44 @@ const rootReducer = combineReducers({
     appFlags: appFlagsSlice,
 })
 
-type RootReducerState = ReturnType<typeof rootReducer>
+type RootReducerState = ReturnType<typeof combinedReducer>
+
+export const resetAppSession = () =>
+    ({
+        type: RESET_APP_SESSION,
+    }) as const
+
+const rootReducer = (state: RootReducerState | undefined, action: { type: string }) => {
+    if (action.type === RESET_APP_SESSION) {
+        const initialState = combinedReducer(undefined, { type: '@@INIT' })
+
+        if (!state) {
+            return initialState
+        }
+
+        return {
+            ...initialState,
+            user: {
+                ...initialState.user,
+                theme: state.user.theme,
+                language: state.user.language,
+                chainId: state.user.chainId,
+                isFirstLaunch: state.user.isFirstLaunch,
+                loginOrRegister: state.user.loginOrRegister,
+                followTheSystem: state.user.followTheSystem,
+                biometricIdentification: state.user.biometricIdentification,
+                validatorApp: state.user.validatorApp,
+                isFirstOpenApp: state.user.isFirstOpenApp,
+                period: state.user.period,
+                contractHeaderActiveTab: state.user.contractHeaderActiveTab,
+                appType: state.user.appType,
+            },
+            appFlags: state.appFlags,
+        }
+    }
+
+    return combinedReducer(state, action)
+}
 
 const persistConfig: PersistConfig<RootReducerState> = {
     key: 'root',

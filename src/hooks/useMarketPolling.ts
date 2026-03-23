@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
 import { useDispatch } from 'react-redux'
+import { getLocalCategoryConfig, getSceneMainTabKeys } from '@/constants/market'
 import type { AppDispatch } from '@/store'
 import { getMarketCategoryConfig, getMarketList } from '@/api/market-home'
-import { setSceneActiveCategory } from '@/store/slices/market-slice'
 import {
     fetchMarketListFailure,
     fetchMarketListStart,
@@ -40,33 +40,42 @@ export default function useMarketPolling({
         }
     }, [])
 
-    const fetchCategoryConfig = useCallback(async () => {
-        try {
-            const res = await getMarketCategoryConfig({ scene, tab })
-            const categories = res.data.categories ?? []
+    const fetchCategoryConfigVisibility = useCallback(async () => {
+        const tabKeys = getSceneMainTabKeys(scene)
 
-            dispatch(
-                setCategoryConfig({
-                    scene,
-                    tab,
-                    categories,
-                }),
-            )
+        await Promise.all(
+            tabKeys.map(async (tabKey) => {
+                const localCategories = getLocalCategoryConfig(scene, tabKey)
 
-            const valid = categories.some((item) => item.key === category)
-            if (!valid && categories.length > 0) {
-                dispatch(
-                    setSceneActiveCategory({
-                        scene,
-                        tab,
-                        category: categories[0].key,
-                    }),
-                )
-            }
-        } catch (error) {
-            console.log('[getMarketCategoryConfig error]', error)
-        }
-    }, [dispatch, scene, tab, category])
+                try {
+                    const res = await getMarketCategoryConfig({ scene, tab: tabKey })
+                    const remoteCategories = res.data.categories ?? []
+                    const remoteCategoryKeys = new Set(remoteCategories.map((item) => item.key))
+                    const categories =
+                        remoteCategories.length === 0
+                            ? localCategories
+                            : localCategories.filter((item) => remoteCategoryKeys.has(item.key))
+
+                    dispatch(
+                        setCategoryConfig({
+                            scene,
+                            tab: tabKey,
+                            categories,
+                        }),
+                    )
+                } catch (error) {
+                    dispatch(
+                        setCategoryConfig({
+                            scene,
+                            tab: tabKey,
+                            categories: localCategories,
+                        }),
+                    )
+                    console.log('[getMarketCategoryConfig error]', scene, tabKey, error)
+                }
+            }),
+        )
+    }, [dispatch, scene])
 
     const fetchList = useCallback(
         async (silent = false) => {
@@ -112,18 +121,21 @@ export default function useMarketPolling({
                 )
             } finally {
                 if (enabled && appStateRef.current === 'active') {
+                    clearTimer()
                     timerRef.current = setTimeout(() => {
                         fetchList(true)
                     }, refreshInterval)
                 }
             }
         },
-        [dispatch, scene, tab, category, sort, enabled, refreshInterval],
+        [clearTimer, dispatch, scene, tab, category, sort, enabled, refreshInterval],
     )
 
     useEffect(() => {
-        fetchCategoryConfig()
-    }, [fetchCategoryConfig])
+        if (!enabled) return
+
+        fetchCategoryConfigVisibility()
+    }, [enabled, fetchCategoryConfigVisibility])
 
     useEffect(() => {
         if (!enabled) {

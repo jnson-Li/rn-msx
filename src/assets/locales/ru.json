@@ -659,6 +659,8 @@
     "stay_tuned": "Следите за обновлениями",
     "market_empty_no_pairs": "В эту группу пока не добавлены торговые пары",
     "market_empty_no_sell": "В данный момент не продаётся",
+    "market_empty_no_favorites": "Избранного пока нет",
+    "market_empty_no_favorites_in_category": "В категории {{category}} пока нет избранного",
     "share_commission": "Реферальная комиссия",
     "correct_tron_address_prompt": "Пожалуйста, укажите правильный адрес Tron",
     "stonks_payment_settings": "Настройки платежей",
@@ -789,5 +791,10 @@
     "personal_center_more": "Ещё",
     "personal_center_welfare_center": "Центр благ",
     "personal_center_maipoint": "MaiPoint",
-    "personal_center_help": "Помощь"
+    "personal_center_help": "Помощь",
+    "stonks_new_coin_ranking": "Новые листинги",
+    "stonks_select_coin": "Выбрать актив",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA-фьючерсы",
+    "market_category_crypto_futures": "Крипто-фьючерсы"
 }

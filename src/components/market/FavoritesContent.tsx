@@ -1,12 +1,13 @@
 import React from 'react'
 import { View } from 'react-native'
-import type { SortState } from '@/types/market'
+import { useSelector } from 'react-redux'
+import type { RootState } from '@/store'
+import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
-import useAuthInterceptAction from '@/hooks/useAuthInterceptAction'
-import { useSelector } from 'react-redux'
-import type { RootState } from '@/store'
+import { t } from 'i18next'
 
 interface Props {
     scrollEnabled?: boolean
@@ -14,9 +15,10 @@ interface Props {
     list: any[]
     loading: boolean
     error: string | null
+    hasRequested?: boolean
     limit?: number
     activeCategory: string
-    activeCategoryConfig: { key: string; label: string }[]
+    activeCategoryConfig: LocalizedMarketCategoryItem[]
     sortState: SortState
     onChangeCategory: (category: string) => void
     onPressSortPrice: () => void
@@ -31,6 +33,7 @@ export default function FavoritesContent({
     list,
     loading,
     error,
+    hasRequested = true,
     limit,
     activeCategory,
     activeCategoryConfig,
@@ -38,29 +41,43 @@ export default function FavoritesContent({
     onChangeCategory,
     onPressSortPrice,
     onPressSortChange,
-    contentContainerStyle,
 }: Props) {
     const favoriteState = useSelector((state: RootState) => state.favorite)
-    const { interceptAddFavorites, submittingFavorites } = useAuthInterceptAction()
+    const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
 
-    // 核心改动：只根据“接口是否有返回数据”判断显示列表还是推荐自选
     const hasFavoritesData = list.length > 0
+    const defaultCategoryKey = activeCategoryConfig[0]?.key ?? 'all'
+    const activeCategoryLabel =
+        activeCategoryConfig.find((item) => item.key === activeCategory)?.label ?? activeCategory
+    const emptyText =
+        activeCategory === defaultCategoryKey
+            ? t('market_empty_no_favorites')
+            : t('market_empty_no_favorites_in_category', { category: activeCategoryLabel })
+    const shouldShowRecommendGrid =
+        activeCategory === defaultCategoryKey &&
+        favoriteState.favoritesLoaded &&
+        favoriteState.favoriteSymbols.length === 0 &&
+        !loading &&
+        !hasFavoritesData
 
-    if (!hasFavoritesData && !loading) {
+    if (shouldShowRecommendGrid) {
         return (
             <View style={{ height: scene === 'market' ? '100%' : 420 }}>
                 <FavoriteRecommendGrid
-                    title={scene === 'market' ? 'Select currency' : ''}
+                    title={scene === 'market' ? t('stonks_select_coin') : ''}
                     items={favoriteState.recommendList}
                     submitting={submittingFavorites}
                     onSubmit={() => {
-                        const selectedSymbols = favoriteState.recommendList
+                        const selectedItems = favoriteState.recommendList
                             .filter((item) => item.selected)
-                            .map((item) => item.symbol)
+                            .map((item) => ({
+                                symbol: item.symbol,
+                                type: item.type,
+                            }))
 
-                        interceptAddFavorites(selectedSymbols)
+                        submitFavoriteItems(selectedItems)
                     }}
-                    submitText="Add to Favorites"
+                    submitText={t('stonks_add_to_favorites')}
                 />
             </View>
         )
@@ -79,7 +96,9 @@ export default function FavoritesContent({
                 items={list}
                 loading={loading}
                 error={error}
+                hasRequested={hasRequested}
                 limit={limit}
+                emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}
                 onPressSortChange={onPressSortChange}

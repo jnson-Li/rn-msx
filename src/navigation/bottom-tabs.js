@@ -1,7 +1,7 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import HomePage from '@/views/home/HomePage'
+import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import WalletH5Page from '@/views/wallet'
@@ -11,21 +11,23 @@ import { Text, Pressable } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import News from '@/views/news'
+import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     HomeIconActive,
     HomeInActiveIcon,
     AssetActiveIcon,
     AssetInActiveIcon,
-    ContractIconActive,
-    ContractIconInActive,
+    MarketActiveIcon,
+    MarketInActiveIcon,
     IntegralActiveIcon,
     IntegralInActiveIcon,
     NewsActiveIcon,
     NewsInActiveIcon,
     DealActiveIcon,
     DealInActiveIcon,
+    SpotIconActive,
+    SpotIconInActive,
 } from '../assets/icon/tabs-icon'
 
 export default function BottomTabs() {
@@ -46,23 +48,24 @@ export default function BottomTabs() {
             inactiveIcon: <HomeInActiveIcon />,
             needLogin: false,
         },
-        // {
-        //     routename: 'MarketPage',
-        //     component: MarketPage,
-        //     title: t('tab_bar_text_market'),
-        //     headerShown: false,
-        //     activeIcon: '\ue60a',
-        //     inactiveIcon: '\ue60c',
-        // },
         {
-            routename: 'Stonks100Details',
-            component: News,
-            title: t('msx_news_tab_title'),
+            routename: 'MarketPage',
+            component: MarketPage,
+            title: t('tab_bar_text_market'),
             headerShown: false,
-            activeIcon: <NewsActiveIcon />,
-            inactiveIcon: <NewsInActiveIcon />,
+            activeIcon: <MarketActiveIcon />,
+            inactiveIcon: <MarketInActiveIcon />,
             needLogin: false,
         },
+        // {
+        //     routename: 'Stonks100Details',
+        //     component: News,
+        //     title: t('msx_news_tab_title'),
+        //     headerShown: false,
+        //     activeIcon: <NewsActiveIcon />,
+        //     inactiveIcon: <NewsInActiveIcon />,
+        //     needLogin: false,
+        // },
         {
             routename: 'ContractPage',
             component: ContractPage,

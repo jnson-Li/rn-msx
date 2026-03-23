@@ -5,8 +5,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { obfuscateEmail } from '@/utils/utils'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
+import { clearSessionAndLogout } from '@/utils/logout'
+import { setLoginOrRegister } from '@/store/slices/userslices'
 
 import {
     Button as UIButton,
@@ -237,8 +237,8 @@ export default function PersonalCenter({ navigation }) {
     }
 
     const logOut = async () => {
-        dispatch(clearUser())
-        await AsyncStorage.removeItem('token')
+        setLogOutModal(false)
+        await clearSessionAndLogout()
         navigation.reset({
             index: 0,
             routes: [{ name: 'Login' }],

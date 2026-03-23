@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
+import { useIsFocused } from '@react-navigation/native'
 import MainStaticTabs from './MainStaticTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
@@ -12,7 +13,7 @@ import AppButton from '../AppButton'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
-    onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>) => void
+    onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>, category: string) => void
 }
 
 export default function HomeMarketSection({
@@ -23,42 +24,49 @@ export default function HomeMarketSection({
         activeTab,
         activeCategory,
         activeSort,
-        activeCategoryConfig,
         activeCache,
+        visibleMainTabs,
+        getTabState,
         setActiveTab,
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('home')
     const { t } = useTranslation()
+    const isFocused = useIsFocused()
 
-    const homeRoutes: { key: HomeMainTabKey; title: string }[] = [
-        { key: 'favorites', title: t('swaptrade_market_item_favorites') },
-        { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
-        { key: 'gainers', title: t('stonks_top_gainers') },
-        { key: 'losers', title: t('stonks_top_losers') },
-        { key: 'new', title: t('chart_tooltip_triggerprice_lastprice') },
-    ]
+    const homeRoutes = useMemo<{ key: string; title: string }[]>(
+        () =>
+            [
+                { key: 'favorites', title: t('swaptrade_market_item_favorites') },
+                { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
+                { key: 'gainers', title: t('stonks_top_gainers') },
+                { key: 'losers', title: t('stonks_top_losers') },
+                { key: 'new', title: t('stonks_new_coin_ranking') },
+            ].filter((item) => visibleMainTabs.includes(item.key)),
+        [t, visibleMainTabs],
+    )
 
     const activeIndex = useMemo(() => {
         const idx = homeRoutes.findIndex((item) => item.key === activeTab)
         return idx < 0 ? 0 : idx
-    }, [activeTab, t])
+    }, [activeTab, homeRoutes])
 
     useMarketPolling({
         scene: 'home',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: true,
+        enabled: isFocused,
         refreshInterval: 5000,
     })
 
-    useEffect(() => {
-        console.log('[ activeCache.list.length ] >', activeCache.list, activeTab)
-    }, [activeCache.list.length, activeTab])
+    // useEffect(() => {
+    //     console.log('[ activeCache.list.length ] >', activeCache.list, activeTab)
+    // }, [activeCache.list.length, activeTab])
 
     const shouldShowFooterButton =
-        (activeTab === 'favorites' && activeCache.list.length > 0) || activeTab !== 'favorites'
+        homeRoutes.length > 0 &&
+        ((activeTab === 'favorites' && activeCache.list.length > 0) || activeTab !== 'favorites')
 
     const handlePressFooter = () => {
         if (activeTab === 'favorites') {
@@ -66,11 +74,12 @@ export default function HomeMarketSection({
             return
         }
 
-        onPressViewMoreRanking?.(activeTab as Exclude<HomeMainTabKey, 'favorites'>)
+        onPressViewMoreRanking?.(activeTab as Exclude<HomeMainTabKey, 'favorites'>, activeCategory)
     }
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key as HomeMainTabKey
+        const tabState = getTabState(sceneTab)
 
         if (sceneTab === 'favorites') {
             return (
@@ -78,13 +87,14 @@ export default function HomeMarketSection({
                     <FavoritesContent
                         scrollEnabled={false}
                         scene="home"
-                        list={activeCache.list}
-                        loading={activeCache.loading}
-                        error={activeCache.error}
+                        list={tabState.cache.list}
+                        loading={tabState.cache.loading}
+                        error={tabState.cache.error}
+                        hasRequested={tabState.hasRequested}
                         limit={7}
-                        activeCategory={activeCategory}
-                        activeCategoryConfig={activeCategoryConfig}
-                        sortState={activeSort}
+                        activeCategory={tabState.category}
+                        activeCategoryConfig={tabState.categoryConfig}
+                        sortState={tabState.sort}
                         onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                         onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
@@ -97,18 +107,19 @@ export default function HomeMarketSection({
         return (
             <View className="">
                 <MarketCategoryTabs
-                    value={activeCategory}
-                    options={activeCategoryConfig}
+                    value={tabState.category}
+                    options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
                 />
 
                 <MarketList
                     scrollEnabled={false}
-                    items={activeCache.list}
-                    loading={activeCache.loading}
-                    error={activeCache.error}
+                    items={tabState.cache.list}
+                    loading={tabState.cache.loading}
+                    error={tabState.cache.error}
+                    hasRequested={tabState.hasRequested}
                     limit={7}
-                    sortState={activeSort}
+                    sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                 />
@@ -118,16 +129,18 @@ export default function HomeMarketSection({
 
     return (
         <View className="flex-1">
-            <MainStaticTabs
-                index={activeIndex}
-                routes={homeRoutes}
-                onIndexChange={(index) => setActiveTab(homeRoutes[index].key)}
-                renderScene={renderScene}
-                tabBarTheme={{
-                    showIndicator: false,
-                }}
-                minHeight={400}
-            />
+            {homeRoutes.length > 0 ? (
+                <MainStaticTabs
+                    index={activeIndex}
+                    routes={homeRoutes}
+                    onIndexChange={(index) => setActiveTab(homeRoutes[index].key)}
+                    renderScene={renderScene}
+                    tabBarTheme={{
+                        showIndicator: false,
+                    }}
+                    minHeight={430}
+                />
+            ) : null}
 
             {shouldShowFooterButton ? (
                 <AppButton

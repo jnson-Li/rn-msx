@@ -2,18 +2,26 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useRef } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
-import { View, TouchableOpacity } from 'react-native'
+import { BackHandler, Platform, ToastAndroid, View, TouchableOpacity } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
-import { clearUser } from '@/store/slices/userslices'
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearSessionAndLogout } from '@/utils/logout'
 
 import BackIcon from '@/assets/icon/BackIcon'
+
+const HOME_TAB_ROUTE = 'HomePage'
+const BOTTOM_TAB_ROUTES = new Set([
+    'HomePage',
+    'MarketPage',
+    'ContractPage',
+    'WalletH5Page',
+    'AccontPage',
+])
 
 function RouteContent({ router, props }) {
     useEffect(() => {
@@ -30,7 +38,7 @@ export default function RootRouter() {
     const RootNavigator = createNativeStackNavigator()
     const { t } = useTranslation()
     const { theme } = useSelector((state) => state.user)
-    const dispatch = useDispatch()
+    const lastBackPressTimeRef = useRef(0)
 
     const isDark = theme === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light
@@ -48,8 +56,7 @@ export default function RootRouter() {
     }, [isDark])
 
     const logOut = async () => {
-        dispatch(clearUser())
-        await AsyncStorage.removeItem('token')
+        await clearSessionAndLogout()
         navigationRef.reset({
             index: 0,
             routes: [{ name: 'Login' }],
@@ -59,6 +66,48 @@ export default function RootRouter() {
         emitter.on('logOut', logOut)
         return () => emitter.off('logOut', logOut)
     }, [])
+
+    useEffect(() => {
+        if (Platform.OS !== 'android') return
+
+        const onBackPress = () => {
+            if (!navigationRef.isReady()) return false
+
+            const rootState = navigationRef.getRootState()
+            const currentRootRoute = rootState?.routes?.[rootState.index ?? 0]
+            const currentLeafRoute = navigationRef.getCurrentRoute()
+            const isOnBottomTabsRoot = currentRootRoute?.name === 'BottomTabs'
+            const isOnNonHomeBottomTab =
+                isOnBottomTabsRoot &&
+                BOTTOM_TAB_ROUTES.has(currentLeafRoute?.name) &&
+                currentLeafRoute?.name !== HOME_TAB_ROUTE
+
+            if (isOnNonHomeBottomTab) {
+                navigationRef.navigate('BottomTabs', { screen: HOME_TAB_ROUTE })
+                return true
+            }
+
+            if (navigationRef.canGoBack()) {
+                navigationRef.goBack()
+                return true
+            }
+
+            const now = Date.now()
+            const isDoublePress = now - lastBackPressTimeRef.current < 2000
+
+            if (isDoublePress) {
+                BackHandler.exitApp()
+                return true
+            }
+
+            lastBackPressTimeRef.current = now
+            ToastAndroid.show(t('exit_application'), ToastAndroid.SHORT)
+            return true
+        }
+
+        const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress)
+        return () => subscription.remove()
+    }, [t])
 
     return (
         <View className="flex-1 ">

@@ -328,7 +328,7 @@ const HomeSwiper = ({ route, navigation }) => {
         >
             <TouchableOpacity
                 onPress={() => {
-                    navigation.navigate('Stonks100Details')
+                    navigation.navigate('News')
                 }}
                 className="w-full flex-row px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl "
             >

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
+import { useIsFocused } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
@@ -12,6 +13,7 @@ import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
 import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
 import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
+import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -28,19 +30,24 @@ export default function MarketScreen({ route }: Props) {
         activeTab,
         activeCategory,
         activeSort,
-        activeCategoryConfig,
-        activeCache,
+        visibleMainTabs,
+        getTabState,
         setActiveTab,
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('market')
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
+    const isFocused = useIsFocused()
 
-    const routes = [
-        { key: 'favorites', title: t('swaptrade_market_item_favorites') },
-        { key: 'spot', title: t('dela_spot') },
-        { key: 'futures', title: t('trade_chart_function_filter_options_futures') },
-    ]
+    const routes = useMemo<{ key: string; title: string }[]>(
+        () =>
+            [
+                { key: 'favorites', title: t('swaptrade_market_item_favorites') },
+                { key: 'spot', title: t('dela_spot') },
+                { key: 'futures', title: t('trade_chart_function_filter_options_futures') },
+            ].filter((item) => visibleMainTabs.includes(item.key)),
+        [t, visibleMainTabs],
+    )
 
     useFirstInstallFlag()
 
@@ -53,17 +60,23 @@ export default function MarketScreen({ route }: Props) {
 
     useEffect(() => {
         const loadFavoriteData = async () => {
-            const recommendRes = await getFavoriteRecommendList()
+            const [recommendRes, favoritesRes] = await Promise.all([
+                getFavoriteRecommendList(),
+                getUserFavorites(),
+            ])
+
             dispatch(
                 setRecommendList(
                     (recommendRes.data.list ?? []).map((item) => ({
-                        ...item,
+                        symbol: item.symbol,
+                        name: item.name ?? item.symbol,
+                        quoteSymbol: item.quoteSymbol,
+                        type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
                         selected: true,
                     })),
                 ),
             )
 
-            const favoritesRes = await getUserFavorites()
             dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
         }
 
@@ -75,27 +88,30 @@ export default function MarketScreen({ route }: Props) {
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: true,
+        enabled: isFocused,
         refreshInterval: 5000,
     })
 
     const activeIndex = useMemo(() => {
         const idx = routes.findIndex((item) => item.key === activeTab)
         return idx < 0 ? 0 : idx
-    }, [activeTab, i18n.language])
+    }, [activeTab, routes])
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
+        const tabState = getTabState(sceneTab)
+
         if (sceneTab === 'favorites') {
             return (
                 <FavoritesContent
                     scene="market"
-                    list={activeCache.list}
-                    loading={activeCache.loading}
-                    error={activeCache.error}
-                    activeCategory={activeCategory}
-                    activeCategoryConfig={activeCategoryConfig}
-                    sortState={activeSort}
+                    list={tabState.cache.list}
+                    loading={tabState.cache.loading}
+                    error={tabState.cache.error}
+                    hasRequested={tabState.hasRequested}
+                    activeCategory={tabState.category}
+                    activeCategoryConfig={tabState.categoryConfig}
+                    sortState={tabState.sort}
                     onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
@@ -107,16 +123,17 @@ export default function MarketScreen({ route }: Props) {
         return (
             <View style={{ height: '100%' }}>
                 <MarketCategoryTabs
-                    value={activeCategory}
-                    options={activeCategoryConfig}
+                    value={tabState.category}
+                    options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
                 />
 
                 <MarketList
-                    items={activeCache.list}
-                    loading={activeCache.loading}
-                    error={activeCache.error}
-                    sortState={activeSort}
+                    items={tabState.cache.list}
+                    loading={tabState.cache.loading}
+                    error={tabState.cache.error}
+                    hasRequested={tabState.hasRequested}
+                    sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                 />
@@ -126,15 +143,17 @@ export default function MarketScreen({ route }: Props) {
 
     return (
         <View className="flex-1 px-4 pt-4 ">
-            <MainSwipeTabsTabView
-                index={activeIndex}
-                routes={routes}
-                onIndexChange={(index) => setActiveTab(routes[index].key)}
-                renderScene={renderScene}
-                minHeight={400}
-                fillHeight
-                showIndicator={false}
-            />
+            {routes.length > 0 ? (
+                <MainSwipeTabsTabView
+                    index={activeIndex}
+                    routes={routes}
+                    onIndexChange={(index) => setActiveTab(routes[index].key)}
+                    renderScene={renderScene}
+                    minHeight={400}
+                    fillHeight
+                    showIndicator={false}
+                />
+            ) : null}
         </View>
     )
 }

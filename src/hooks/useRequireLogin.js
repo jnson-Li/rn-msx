@@ -1,8 +1,10 @@
-// app/hooks/useRequireLogin.js
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Alert } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { addUserFavorites, getUserFavorites } from '@/api/favorite'
+import { setPendingAddFavoritesAction } from '@/store/slices/pending-action-slice'
+import { addFavoriteSymbols, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 
 const LOGIN_I18N = {
     zh: {
@@ -15,7 +17,7 @@ const LOGIN_I18N = {
         title: '提示',
         message: '此功能需要登入，是否前往登入？',
         cancel: '取消',
-        confirm: '前往登入',
+        confirm: '去登入',
     },
     en: {
         title: 'Notice',
@@ -25,12 +27,12 @@ const LOGIN_I18N = {
     },
     ja: {
         title: 'お知らせ',
-        message: 'この機能を利用するにはログインが必要です。ログイン画面へ移動しますか？',
+        message: 'この機能を利用するにはログインが必要です。ログインページに移動しますか？',
         cancel: 'キャンセル',
-        confirm: 'ログインへ',
+        confirm: 'ログイン',
     },
     ko: {
-        title: '안내',
+        title: '알림',
         message: '이 기능을 사용하려면 로그인이 필요합니다. 로그인 페이지로 이동하시겠습니까?',
         cancel: '취소',
         confirm: '로그인',
@@ -56,7 +58,7 @@ const LOGIN_I18N = {
     },
     th: {
         title: 'แจ้งเตือน',
-        message: 'ฟังก์ชันนี้ต้องเข้าสู่ระบบ คุณต้องการไปยังหน้าเข้าสู่ระบบหรือไม่?',
+        message: 'ฟังก์ชันนี้ต้องเข้าสู่ระบบ คุณต้องการไปที่หน้าเข้าสู่ระบบหรือไม่?',
         cancel: 'ยกเลิก',
         confirm: 'เข้าสู่ระบบ',
     },
@@ -68,36 +70,93 @@ const LOGIN_I18N = {
     },
 }
 
-const getLoginTexts = (lang) => {
-    return LOGIN_I18N[lang] || LOGIN_I18N['en']
+const getLoginTexts = (lang) => LOGIN_I18N[lang] || LOGIN_I18N.en
+
+const normalizeFavoriteItems = (items) => {
+    const uniqueItems = new Map()
+
+    items.forEach((item) => {
+        const symbol = item?.symbol
+        if (!symbol) return
+
+        const type = Number(item?.type ?? 1)
+        const uniqueKey = `${symbol}:${type}`
+
+        if (!uniqueItems.has(uniqueKey)) {
+            uniqueItems.set(uniqueKey, {
+                symbol,
+                type,
+            })
+        }
+    })
+
+    return Array.from(uniqueItems.values())
 }
 
 export const useRequireLogin = () => {
+    const dispatch = useDispatch()
     const navigation = useNavigation()
+    const [submittingFavorites, setSubmittingFavorites] = useState(false)
 
     const { isLoggedIn, language } = useSelector((state) => state.user)
 
     const requireLogin = useCallback(
-        (onAuthedAction, redirectTo) => {
+        (onAuthedAction, redirectTo, onRequireAuth) => {
             if (isLoggedIn) {
                 onAuthedAction?.()
-                return
+                return true
             }
 
-            const t = getLoginTexts(language.id)
+            const t = getLoginTexts(language?.id)
 
             Alert.alert(t.title, t.message, [
                 { text: t.cancel, style: 'cancel' },
                 {
                     text: t.confirm,
                     onPress: () => {
+                        onRequireAuth?.()
                         navigation.navigate('Login', redirectTo || undefined)
                     },
                 },
             ])
+
+            return false
         },
-        [isLoggedIn, navigation, language.id],
+        [isLoggedIn, language?.id, navigation],
     )
 
-    return { requireLogin, isLoggedIn }
+    const submitFavoriteItems = useCallback(
+        async (items) => {
+            const normalizedItems = normalizeFavoriteItems(items)
+
+            if (!normalizedItems.length) return
+
+            const runSubmit = async () => {
+                try {
+                    setSubmittingFavorites(true)
+
+                    await addUserFavorites({ items: normalizedItems })
+
+                    dispatch(addFavoriteSymbols(normalizedItems.map((item) => item.symbol)))
+
+                    const favoritesRes = await getUserFavorites()
+                    dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
+                } finally {
+                    setSubmittingFavorites(false)
+                }
+            }
+
+            return requireLogin(runSubmit, undefined, () => {
+                dispatch(setPendingAddFavoritesAction({ items: normalizedItems }))
+            })
+        },
+        [dispatch, requireLogin],
+    )
+
+    return {
+        requireLogin,
+        isLoggedIn,
+        submittingFavorites,
+        submitFavoriteItems,
+    }
 }

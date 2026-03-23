@@ -7,6 +7,7 @@ import HomeMarketSection from '@/components/market/HomeMarketSection'
 import HomeAnnouncementSection, { type AnnouncementItem } from './HomeAnnouncementSection'
 import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
 import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
+import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 
 const mockAnnouncements: AnnouncementItem[] = [
     {
@@ -32,17 +33,23 @@ export default function HomeScreenMarketBlock() {
 
     useEffect(() => {
         const bootstrapFavorites = async () => {
-            const recommendRes = await getFavoriteRecommendList()
+            const [recommendRes, favoritesRes] = await Promise.all([
+                getFavoriteRecommendList(),
+                getUserFavorites(),
+            ])
+            console.log('[ recommendRes ] >', recommendRes.data.list[0])
             dispatch(
                 setRecommendList(
                     (recommendRes.data.list ?? []).map((item) => ({
-                        ...item,
+                        symbol: item.symbol,
+                        name: item.name ?? item.symbol,
+                        quoteSymbol: '/USDT',
+                        type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
                         selected: true,
                     })),
                 ),
             )
-
-            const favoritesRes = await getUserFavorites()
+            console.log('[ favoritesRes ] >', recommendRes.data.list[0])
             dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
         }
 
@@ -56,12 +63,24 @@ export default function HomeScreenMarketBlock() {
                     onPressViewMoreFavorites={() => {
                         navigation.navigate('MarketPage', { initialTab: 'favorites' })
                     }}
-                    onPressViewMoreRanking={(tab) => {
-                        navigation.navigate('RankingScreen', { initialTab: tab })
+                    onPressViewMoreRanking={(tab, category) => {
+                        dispatch(setSceneActiveMainTab({ scene: 'ranking', tab }))
+                        dispatch(
+                            setSceneActiveCategory({
+                                scene: 'ranking',
+                                tab,
+                                category,
+                            }),
+                        )
+
+                        navigation.navigate('RankingScreen', {
+                            initialTab: tab,
+                            initialCategory: category,
+                        })
                     }}
                 />
             </View>
-            <View className="mt-10">
+            {/* <View className="mt-10">
                 <HomeAnnouncementSection
                     list={mockAnnouncements}
                     onPressItem={(item: any) => {
@@ -71,7 +90,7 @@ export default function HomeScreenMarketBlock() {
                         console.log('announcement more')
                     }}
                 />
-            </View>
+            </View> */}
         </View>
     )
 }

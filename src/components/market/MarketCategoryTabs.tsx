@@ -1,10 +1,10 @@
 import React from 'react'
 import { Pressable, Text, View } from 'react-native'
-import type { MarketCategoryItem } from '@/types/market'
+import type { LocalizedMarketCategoryItem } from '@/types/market'
 
 interface Props {
     value: string
-    options: MarketCategoryItem[]
+    options: LocalizedMarketCategoryItem[]
     onChange: (value: string) => void
 }
 

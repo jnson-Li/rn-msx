@@ -243,6 +243,8 @@
     "stay_tuned": "Mantente Atento",
     "market_empty_no_pairs": "Aún no se han agregado pares de negociación a este grupo",
     "market_empty_no_sell": "No disponible para la venta",
+    "market_empty_no_favorites": "Aún no hay favoritos",
+    "market_empty_no_favorites_in_category": "No hay favoritos en {{category}}",
     "share_commission": "Comisión de Referido",
     "correct_tron_address_prompt": "Por favor, ingrese la dirección TRON correcta",
     "stonks_payment_settings": "Configuración de pagos",
@@ -369,5 +371,11 @@
     "personal_center_more": "Más",
     "personal_center_welfare_center": "Centro de beneficios",
     "personal_center_maipoint": "MaiPoint",
-    "personal_center_help": "Ayuda"
+    "personal_center_help": "Ayuda",
+    "stonks_add_to_favorites": "Agregar a favoritos",
+    "stonks_new_coin_ranking": "Nuevos listados",
+    "stonks_select_coin": "Seleccionar activo",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "Futuros RWA",
+    "market_category_crypto_futures": "Futuros cripto"
 }

@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import type { RootState, AppDispatch } from '@/store'
 import { clearPendingAction } from '@/store/slices/pending-action-slice'
 import { addFavoriteSymbols } from '@/store/slices/favorite-slice'
-import { addUserFavorites } from '@/api/favorite'
+import { addUserFavorites, getUserFavorites } from '@/api/favorite'
+import { replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 
 export default function useReplayPendingAction() {
     const dispatch = useDispatch<AppDispatch>()
@@ -11,11 +12,14 @@ export default function useReplayPendingAction() {
 
     const replayPendingAction = useCallback(async () => {
         if (pendingAction.type === 'ADD_FAVORITES') {
-            const symbols = pendingAction.payload?.symbols ?? []
+            const items = pendingAction.payload?.items ?? []
 
-            if (symbols.length) {
-                await addUserFavorites({ symbols })
-                dispatch(addFavoriteSymbols(symbols))
+            if (items.length) {
+                await addUserFavorites({ items })
+                dispatch(addFavoriteSymbols(items.map((item) => item.symbol)))
+
+                const favoritesRes = await getUserFavorites()
+                dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
             }
 
             dispatch(clearPendingAction())

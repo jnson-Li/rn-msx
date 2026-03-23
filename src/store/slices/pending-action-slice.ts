@@ -1,3 +1,4 @@
+import type { FavoriteBatchItem } from '@/types/favorite'
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 export type PendingActionType = 'ADD_FAVORITES' | null
@@ -5,7 +6,7 @@ export type PendingActionType = 'ADD_FAVORITES' | null
 export interface PendingActionState {
     type: PendingActionType
     payload: {
-        symbols?: string[]
+        items?: FavoriteBatchItem[]
     } | null
 }
 
@@ -18,7 +19,10 @@ const pendingActionSlice = createSlice({
     name: 'pendingAction',
     initialState,
     reducers: {
-        setPendingAddFavoritesAction: (state, action: PayloadAction<{ symbols: string[] }>) => {
+        setPendingAddFavoritesAction: (
+            state,
+            action: PayloadAction<{ items: FavoriteBatchItem[] }>,
+        ) => {
             state.type = 'ADD_FAVORITES'
             state.payload = action.payload
         },

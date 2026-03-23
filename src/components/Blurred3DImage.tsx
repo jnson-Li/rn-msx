@@ -1,0 +1,180 @@
+import React, { memo, useEffect, useMemo, useState } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import type { TextStyle, ViewStyle } from 'react-native'
+import { Image } from 'expo-image'
+import { useSelector, useDispatch } from 'react-redux'
+
+type Blurred3DBadgeProps = {
+    src?: string | null
+    symbol?: string
+    containerSize?: number
+    size?: number
+    depth?: number
+    rotateX?: number
+    rotateY?: number
+}
+
+const styles = StyleSheet.create({
+    blurBackground: {
+        position: 'absolute',
+        top: -10,
+        left: -10,
+        right: -10,
+        bottom: -10,
+        opacity: 0.5,
+    },
+    mainContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    frontLayer: {
+        shadowColor: 'var(--color-icon-weak)',
+        shadowOffset: { width: 2, height: 5 },
+        shadowOpacity: 0.8,
+        shadowRadius: 5,
+        elevation: 5,
+        overflow: 'hidden',
+    },
+    frontImage: {
+        width: '100%',
+        height: '100%',
+    },
+    glossOverlay: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'rgba(255,255,255,0.15)',
+    },
+    fallbackContainer: {
+        borderWidth: 1,
+        borderColor: 'var(--color-border-header2)',
+        backgroundColor: '#1C1C1E',
+    },
+    fallbackText: {
+        color: 'var(--color-text)',
+        fontWeight: '700',
+    },
+})
+
+const Blurred3DBadge = memo(function Blurred3DBadge({
+    src,
+    symbol,
+    containerSize = 46,
+    size = 30,
+    depth = 4,
+    rotateX = 40,
+    rotateY = -20,
+}: Blurred3DBadgeProps) {
+    const [imageError, setImageError] = useState(false)
+
+    useEffect(() => {
+        setImageError(false)
+    }, [src])
+
+    useEffect(() => {
+        if (!src) return
+
+        Image.prefetch(src, 'memory-disk').catch(() => {})
+    }, [src])
+    const { theme } = useSelector((state: any) => state.user)
+
+    const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
+    const imageSrc = imageError ? null : src
+    const shouldRenderFallbackText = !imageSrc
+
+    const containerStyle = useMemo(
+        (): ViewStyle => ({
+            width: containerSize,
+            height: containerSize,
+            borderRadius: containerSize,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+        }),
+        [containerSize],
+    )
+
+    const fallbackTextStyle = useMemo(
+        (): TextStyle => ({
+            ...styles.fallbackText,
+            fontSize: Math.max(12, Math.round(containerSize * 0.42)),
+            color: theme === 'dark' ? '#FFFFFF' : '#000000',
+        }),
+        [containerSize, theme],
+    )
+
+    const mainContainerStyle = useMemo(
+        () => [
+            styles.mainContainer,
+            {
+                transform: [
+                    { perspective: 1000 },
+                    { translateY: -depth / 2 },
+                    { rotateX: `${rotateX}deg` },
+                    { rotateY: `${rotateY}deg` },
+                ],
+            },
+        ],
+        [depth, rotateX, rotateY],
+    )
+
+    const frontLayerStyle = useMemo(
+        () => [
+            styles.frontLayer,
+            {
+                width: size,
+                height: size,
+                borderRadius: 8,
+            },
+        ],
+        [size],
+    )
+
+    const glossOverlayStyle = useMemo(
+        () => [
+            styles.glossOverlay,
+            {
+                borderRadius: 8,
+            },
+        ],
+        [],
+    )
+
+    if (shouldRenderFallbackText) {
+        return (
+            <View style={[containerStyle, styles.fallbackContainer]}>
+                <Text style={fallbackTextStyle}>{fallbackText}</Text>
+            </View>
+        )
+    }
+
+    return (
+        <View className="border border-[--color-border-header2]" style={containerStyle}>
+            <Image
+                source={{ uri: imageSrc }}
+                style={styles.blurBackground}
+                blurRadius={8}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+            />
+
+            <View style={mainContainerStyle}>
+                <View style={frontLayerStyle}>
+                    <Image
+                        source={{ uri: imageSrc }}
+                        style={styles.frontImage}
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
+                        onError={() => setImageError(true)}
+                    />
+
+                    <View style={glossOverlayStyle} />
+                </View>
+            </View>
+        </View>
+    )
+})
+
+export default Blurred3DBadge

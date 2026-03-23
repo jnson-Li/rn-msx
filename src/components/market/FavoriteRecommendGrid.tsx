@@ -26,12 +26,13 @@ export default function FavoriteRecommendGrid({
     submitting = false,
 }: Props) {
     const dispatch = useDispatch()
+    const displayItems = items.slice(0, 8)
 
     return (
         <View className="flex-1">
             <Text className="mb-4 text-[16px] font-semibold text-white">{title}</Text>
             <View className="flex-row flex-wrap justify-between">
-                {items.map((item) => (
+                {displayItems.map((item) => (
                     <Pressable
                         key={item.symbol}
                         disabled={submitting}

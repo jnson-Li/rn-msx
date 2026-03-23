@@ -102,7 +102,7 @@
     "trade_charts_subtitle_riskreward_isoposition": "Isolated",
     "trade_input_text_gain": "Change",
     "trade_input_text_loss": "Change",
-    "trade_pricelist_subtab_perpetual": "Perpetual",
+    "trade_pricelist_subtab_perpetual": "Perp",
     "trade_stop_order_chart_tp_sl_hover_close": "Close",
     "trade_stop_order_chart_tp_sl_quick_add_sl": "SL",
     "trade_stop_order_chart_tp_sl_quick_add_tp": "TP",
@@ -674,6 +674,8 @@
     "stay_tuned": "Stay Tuned",
     "market_empty_no_pairs": "No trading pairs added to this group yet",
     "market_empty_no_sell": "Not Available for Sale",
+    "market_empty_no_favorites": "No favorites yet",
+    "market_empty_no_favorites_in_category": "No favorites in {{category}}",
     "share_commission": "Referral Commission",
     "correct_tron_address_prompt": "Please enter the correct TRON address",
     "stonks_payment_settings": "Payment Settings",
@@ -804,5 +806,10 @@
     "personal_center_more": "More",
     "personal_center_welfare_center": "Welfare Center",
     "personal_center_maipoint": "MaiPoint",
-    "personal_center_help": "Help"
+    "personal_center_help": "Help",
+    "stonks_new_coin_ranking": "New",
+    "stonks_select_coin": "Select Asset",
+    "market_category_rwa": "RWA",
+    "market_category_rwa_futures": "RWA Futures",
+    "market_category_crypto_futures": "Crypto Futures"
 }
