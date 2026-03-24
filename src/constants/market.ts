@@ -4,7 +4,7 @@ export const MARKET_REFRESH_INTERVAL = 5000
 export const MARKET_STALE_TIME = 4000
 
 export const SCENE_DEFAULT_MAIN_TAB: Record<MarketScene, MainTabKey> = {
-    home: 'favorites',
+    home: 'hot',
     market: 'favorites',
     ranking: 'hot',
 }
@@ -28,27 +28,32 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
     home: {
         favorites: [
             { key: 'all', labelKey: 'commonall_column_tab_all' },
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         hot: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         gainers: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         losers: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         new: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
@@ -56,11 +61,15 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
     market: {
         favorites: [
             { key: 'all', labelKey: 'commonall_column_tab_all' },
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
-        // spot: [{ key: 'rwa', labelKey: 'market_category_rwa' }],
+        spot: [
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
+        ],
         futures: [
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
@@ -68,22 +77,26 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
     },
     ranking: {
         hot: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         gainers: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         losers: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
         new: [
-            // { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],

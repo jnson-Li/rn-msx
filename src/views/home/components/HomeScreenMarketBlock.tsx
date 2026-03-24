@@ -1,60 +1,104 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
+import dayjs from 'dayjs'
+import { useTranslation } from 'react-i18next'
 import type { AppDispatch } from '@/store'
 import HomeMarketSection from '@/components/market/HomeMarketSection'
 import HomeAnnouncementSection, { type AnnouncementItem } from './HomeAnnouncementSection'
 import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
+import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 
-const mockAnnouncements: AnnouncementItem[] = [
-    {
-        id: '1',
-        title: 'MSX Announcement Regarding the Discontinuation of RSS3, MEMEFI, GHST, and RIO Spot Products',
-        time: '2026/03/12 01:00',
-    },
-    {
-        id: '2',
-        title: "Announcement Regarding MSX's Adjustment of USDG Annualized Rewards",
-        time: '2026/03/12 01:00',
-    },
-    {
-        id: '3',
-        title: "Update on MSX's Upcoming Feature Enhancements and User Experience Improvements",
-        time: '2026/03/13 10:00',
-    },
-]
+const ANNOUNCEMENT_PREVIEW_SIZE = 3
 
 export default function HomeScreenMarketBlock() {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
+    const { t, i18n } = useTranslation()
+    const [announcementList, setAnnouncementList] = useState<AnnouncementItem[]>([])
+    const [announcementLoading, setAnnouncementLoading] = useState(true)
+
+    const formatAnnouncementTime = (timestamp?: number) => {
+        if (!timestamp) return ''
+
+        const now = dayjs()
+        const publishTime = dayjs(timestamp)
+        const hoursDiff = now.diff(publishTime, 'hour')
+
+        if (hoursDiff < 24) {
+            if (hoursDiff === 0) {
+                return t('stonks_mypoint_just_now')
+            }
+            return `${hoursDiff}${t('stonks_mypoint_hours_ago')}`
+        }
+
+        return publishTime.format('YYYY-MM-DD HH:mm')
+    }
 
     useEffect(() => {
         const bootstrapFavorites = async () => {
-            const [recommendRes, favoritesRes] = await Promise.all([
-                getFavoriteRecommendList(),
-                getUserFavorites(),
-            ])
-            console.log('[ recommendRes ] >', recommendRes.data.list[0])
-            dispatch(
-                setRecommendList(
-                    (recommendRes.data.list ?? []).map((item) => ({
-                        symbol: item.symbol,
-                        name: item.name ?? item.symbol,
-                        quoteSymbol: '/USDT',
-                        type: Number(item.product ?? item.favoriteType ?? 1),
-                        selected: true,
-                    })),
-                ),
-            )
-            console.log('[ favoritesRes ] >', recommendRes.data.list[0])
-            dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
+            try {
+                const [recommendRes, favoritesRes] = await Promise.all([
+                    getFavoriteRecommendList(),
+                    getUserFavorites(),
+                ])
+                console.log('[ recommendRes ] >', recommendRes.data.list[0])
+                dispatch(
+                    setRecommendList(
+                        (recommendRes.data.list ?? []).map((item) => ({
+                            symbol: item.symbol,
+                            name: item.name ?? item.symbol,
+                            quoteSymbol: '/USDT',
+                            type: Number(item.product ?? item.favoriteType ?? 1),
+                            selected: true,
+                        })),
+                    ),
+                )
+                console.log('[ favoritesRes ] >', recommendRes.data.list[0])
+                dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
+            } catch (error) {
+                console.error('Failed to bootstrap favorites:', error)
+            }
         }
 
         bootstrapFavorites()
     }, [dispatch])
+
+    useEffect(() => {
+        const loadAnnouncementPreview = async () => {
+            setAnnouncementLoading(true)
+            try {
+                const res: any = await getAnnouncementPage({
+                    lang: i18n.language,
+                    pageIndex: 1,
+                    pageSize: 10,
+                    classKey: 'system_msg',
+                })
+                console.log('[ getAnnouncementPageres ] >', res)
+                if (res?.extra?.code === 0) {
+                    setAnnouncementList(
+                        (res.data?.list ?? [])
+                            .slice(0, ANNOUNCEMENT_PREVIEW_SIZE)
+                            .map((item: any) => ({
+                                id: String(item.id),
+                                title: item.actualTitle ?? '',
+                                time: formatAnnouncementTime(item.ctime),
+                            })),
+                    )
+                }
+            } catch (error) {
+                console.error('Failed to load announcement preview:', error)
+                setAnnouncementList([])
+            } finally {
+                setAnnouncementLoading(false)
+            }
+        }
+
+        loadAnnouncementPreview()
+    }, [i18n.language])
 
     return (
         <View className="flex-1 pb-10 mt-6">
@@ -80,17 +124,18 @@ export default function HomeScreenMarketBlock() {
                     }}
                 />
             </View>
-            {/* <View className="mt-10">
+            <View className="mt-10">
                 <HomeAnnouncementSection
-                    list={mockAnnouncements}
-                    onPressItem={(item: any) => {
-                        console.log('announcement click', item)
+                    list={announcementList}
+                    loading={announcementLoading}
+                    onPressItem={(item) => {
+                        navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
                     }}
                     onPressMore={() => {
-                        console.log('announcement more')
+                        navigation.navigate('Announcement')
                     }}
                 />
-            </View> */}
+            </View>
         </View>
     )
 }

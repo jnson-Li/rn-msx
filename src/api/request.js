@@ -84,7 +84,7 @@ service.interceptors.response.use(
                 `status: ${status}`,
                 `method: ${(response.config.method || 'get').toUpperCase()}`,
                 // `url: ${buildFullUrl(response.config)}`,
-                // `data: ${safeStringify(data.data.list.length ?? null)}`,
+                `data: ${safeStringify(data?.data ?? null)}`,
             ].join('\n'),
         )
         // httpMetric.setHttpResponseCode(response.status)
@@ -94,11 +94,11 @@ service.interceptors.response.use(
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
-            if (code === 401) {
-                emitter.emit('logOut')
-                handleResponseError(data)
-                return new Promise(() => {})
-            }
+            // if (code === 401) {
+            //     emitter.emit('logOut')
+            //     handleResponseError(data)
+            //     return new Promise(() => {})
+            // }
             return {
                 data: responseData,
                 extra: {

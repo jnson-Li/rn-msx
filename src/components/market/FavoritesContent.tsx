@@ -98,6 +98,7 @@ export default function FavoritesContent({
                 error={error}
                 hasRequested={hasRequested}
                 limit={limit}
+                activeCategoryKey={activeCategory}
                 emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}

@@ -17,19 +17,14 @@ import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector, useDispatch } from 'react-redux'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const News = () => {
     const { i18n, t } = useTranslation()
-    const [secondaryPage, setSecondaryPage] = useState(0)
-    const [secondaryPageList, setSecondaryPageList] = useState([])
+    const insets = useSafeAreaInsets()
+
     const [newsArticles, setNewsArticles] = useState([])
-    const [newsArticles2, setNewsArticles2] = useState([])
-    const [bannerList, setBannerList] = useState([])
-    const [selectedArticleList, setSelectedArticleList] = useState([])
-    const [selectedPage, setSelectedPage] = useState(1) // 精选文章页码，从1开始
-    const [totalPages, setTotalPages] = useState(1) // 总页数
-    const [currentPageData, setCurrentPageData] = useState([]) // 当前页数据
-    const [homeMarketClassify, setHomeMarketClassify] = useState(null)
+
     const navigation = useNavigation()
     const [loading, setLoading] = useState(true)
     const theme = useSelector((state) => state.user.theme)
@@ -54,52 +49,6 @@ const News = () => {
         return publishTime.format('YYYY-MM-DD HH:mm')
     }
 
-    // 翻页处理函数
-    const handlePrevPage = () => {
-        if (selectedPage > 1) {
-            setSelectedPage(selectedPage - 1)
-        }
-    }
-
-    const handleNextPage = () => {
-        if (selectedPage < totalPages) {
-            setSelectedPage(selectedPage + 1)
-        }
-    }
-
-    const getBannerList = async () => {
-        // 获取banner列表
-        const res = await mPointBannerPage({
-            position: '1',
-            size: 5,
-        })
-        if (res.code == 0) {
-            setBannerList(res.data.list || [])
-        }
-    }
-    const getSelectedArticleList = async () => {
-        // 获取精选文章列表
-        const res = await mPointSelectedArticle({
-            size: 12,
-        })
-        if (res.code == 0) {
-            const list = res.data.list || []
-            // 转换数据格式以匹配 JSX 中使用的字段
-            const formattedList = list.map((item) => ({
-                id: item.id,
-                image:
-                    item.handpick_img_url ||
-                    item.cover_url ||
-                    'https://via.placeholder.com/152x216',
-                title: item.title || '',
-                description: item.abstract || '',
-                tags: item.tags ? item.tags.map((tag) => tag.content || tag) : [],
-                ctime: formatArticleTime(item?.ctime),
-            }))
-            setSelectedArticleList(formattedList)
-        }
-    }
-
     const getNewsArticles = async () => {
         setLoading(true)
         try {
@@ -120,19 +69,8 @@ const News = () => {
     }
     useEffect(() => {
         getNewsArticles()
-        // getBannerList()
-        // getSelectedArticleList()
-        // getHomeMarketClassify()
     }, [i18n.language])
-    const getHomeMarketClassify = async () => {
-        const res = await mPointHomeMarketClassify({
-            class_key: 'm-point-market',
-            size: 5,
-        })
-        if (res.code == 0) {
-            setHomeMarketClassify(res.data.list)
-        }
-    }
+
     const handleDetails = (id) => {
         navigation.navigate('NewsDetails', { id: id })
     }
@@ -141,7 +79,9 @@ const News = () => {
         <View
             style={{
                 flex: 1,
-                padding: 16,
+                paddingHorizontal: 16,
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom + 16,
             }}
         >
             {loading ? (

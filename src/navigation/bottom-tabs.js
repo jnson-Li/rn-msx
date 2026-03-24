@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux'
 import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
     HomeIconActive,
     HomeInActiveIcon,

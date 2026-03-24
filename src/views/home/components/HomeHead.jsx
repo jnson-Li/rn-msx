@@ -12,7 +12,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import { Button, ButtonText } from '@/components/ui/button'
 import DottedUnderlineText from './DottedUnderlineTextNew'
 import homeLogin from '@/assets/images/homeImgs/login.webp'
-import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.png'
+import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.webp'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
@@ -104,12 +104,12 @@ const HomeHead = ({ navigation }) => {
                         }}
                         contentFit="contain"
                     />
-                    <Text
+                    {/* <Text
                         className="text-[--color-text] text-center  text-[26px]"
                         style={{ fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' }}
                     >
                         {t_local.stonks_decentralized_rwa_trading}
-                    </Text>
+                    </Text> */}
                     <Text
                         className="text-[--color-text] text-center font-medium text-[20px]"
                         style={{ fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' }}
@@ -127,7 +127,7 @@ const HomeHead = ({ navigation }) => {
                             }}
                             type="primary"
                         >
-                            {t_local.register}
+                            {t('commonall_modal_btn_sign_in')}
                         </AppButton>
                         <AppButton
                             className="h-[44px] flex-1 rounded-full"
@@ -138,7 +138,7 @@ const HomeHead = ({ navigation }) => {
                             }}
                             type="gray"
                         >
-                            {t_local.login}
+                            {t('commonall_modal_btn_log_in')}
                         </AppButton>
                     </View>
                 </VStack>

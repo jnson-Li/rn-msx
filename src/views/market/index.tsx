@@ -133,6 +133,7 @@ export default function MarketScreen({ route }: Props) {
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
+                    activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}

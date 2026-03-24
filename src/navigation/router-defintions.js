@@ -22,6 +22,8 @@ import Advertisement from '@/views/advertisement'
 import SplashScreenPage from '@/views/splash-screen'
 import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
 import NewsDetails from '@/views/news/details'
+import Announcement from '@/views/announcement'
+import AnnouncementDetails from '@/views/announcement/details'
 import LoginSuccess from '@/views/login/components/LoginSuccess'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
@@ -91,6 +93,20 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'Announcement',
+        component: Announcement,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_announcement_center',
+    },
+    {
+        routeName: 'AnnouncementDetails',
+        component: AnnouncementDetails,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_announcement_details',
     },
     {
         routeName: 'HomeDrawer',

@@ -14,7 +14,13 @@ import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
-import { sendEmailCode, xcardUserLoginV2, getUserProfile, getUserType } from '@/api/auth'
+import {
+    sendEmailCode,
+    xcardUserLoginV2,
+    getUserProfile,
+    getUserType,
+    xcardUserLoginV2VerifyPassword,
+} from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -258,8 +264,24 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 }
             } else if (step === 2) {
                 const allData = { ...formData, ...normalizedValues }
-                console.log('[ allData ] >', allData)
-                setStep(3)
+                const encryptedPwd = await md5Password(allData.password || '')
+                const res = await xcardUserLoginV2VerifyPassword({
+                    email: allData.email,
+                    pwd: encryptedPwd,
+                })
+                console.log('[ 校验密码 ] >', res)
+                if (res.extra.code === 0) {
+                    setStep(3)
+                } else {
+                    toast.show({
+                        message: res.extra.msg || t_local.stonks_login_failed_retry,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+                }
             } else if (step === 3) {
                 const allData = { ...formData, ...normalizedValues }
                 const encryptedPwd = await md5Password(allData.password || '')
