@@ -32,98 +32,129 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { t } from 'i18next'
+import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
+
+// --- REGION-RWA-FILTER begin（合约弹窗：美国等地区隐藏 RWA 合约 Tab / 收藏内 RWA 筛选项；回退：删本块及文件中其它 REGION-RWA-FILTER 标记）---
+/** Redux 存 0=收藏 1=RWA合约 2=币币合约；隐藏 RWA 时界面只有两 Tab，下标与 Redux 不一致，需映射 */
+function contractDialogReduxTabToVisibleIndex(activeTab, hideRwa) {
+    if (!hideRwa) return activeTab
+    if (activeTab === 0) return 0
+    if (activeTab === 1) return 1
+    if (activeTab === 2) return 1
+    return 0
+}
+function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
+    if (!hideRwa) return visibleIndex
+    if (visibleIndex === 0) return 0
+    if (visibleIndex === 1) return 2
+    return 0
+}
+// --- REGION-RWA-FILTER end ---
+
 // 头部排序组件
-const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
-    const header = favorite
-        ? [
-              'RWA ' + t('trade_chart_function_filter_options_futures'),
-              t('market_category_crypto_futures'),
-          ]
-        : [
-              t('commonall_column_tab_all'),
-              t('chart_tooltip_triggerprice_lastprice'),
-              t('stonks_top_gainers'),
-              t('stonks_top_losers'),
-          ]
-    // const header = favorite ? ['加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜'] // 隐藏美股
-    const getSortParams = (index) => {
-        switch (index) {
-            case 0:
-                return {}
-            case 1:
-                return { rank: 'desc', sortedBy: 'newest' }
-            case 2:
-                return { rank: 'desc', sortedBy: 'upDownsScope' }
-            case 3:
-                return { rank: 'asc', sortedBy: 'upDownsScope' }
-            default:
-                return {}
+const HeaderComponents = React.memo(
+    ({ onSortChange, activeIndex = 0, favorite = false, hideRwaForRegion = false }) => {
+        const header = favorite
+            ? hideRwaForRegion
+                ? [t('market_category_crypto_futures')]
+                : [
+                      'RWA ' + t('trade_chart_function_filter_options_futures'),
+                      t('market_category_crypto_futures'),
+                  ]
+            : [
+                  t('commonall_column_tab_all'),
+                  t('chart_tooltip_triggerprice_lastprice'),
+                  t('stonks_top_gainers'),
+                  t('stonks_top_losers'),
+              ]
+        // const header = favorite ? ['加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜'] // 隐藏美股
+        const getSortParams = (index) => {
+            switch (index) {
+                case 0:
+                    return {}
+                case 1:
+                    return { rank: 'desc', sortedBy: 'newest' }
+                case 2:
+                    return { rank: 'desc', sortedBy: 'upDownsScope' }
+                case 3:
+                    return { rank: 'asc', sortedBy: 'upDownsScope' }
+                default:
+                    return {}
+            }
         }
-    }
 
-    const getFavoriteParams = (index) => {
-        // 1 美股 2 港股 3 加密货币
-        switch (index) {
-            case 0:
-                return 1
-            case 1:
-                return 3
-            // case 2:
-            //     return 3
-            default:
-                return 1
+        const getFavoriteParams = (index) => {
+            if (hideRwaForRegion) return 3
+            // 1 美股 2 港股 3 加密货币
+            switch (index) {
+                case 0:
+                    return 1
+                case 1:
+                    return 3
+                default:
+                    return 1
+            }
         }
-    }
 
-    const handleSort = (index) => {
-        if (favorite) {
-            onSortChange?.(getFavoriteParams(index), index)
-        } else {
-            onSortChange?.(getSortParams(index), index)
+        const handleSort = (index) => {
+            if (favorite) {
+                onSortChange?.(getFavoriteParams(index), hideRwaForRegion ? 0 : index)
+            } else {
+                onSortChange?.(getSortParams(index), index)
+            }
         }
-    }
 
-    return (
-        <View className="w-full ">
-            <View className="flex-row">
-                {header.map((item, index) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={{
-                            paddingHorizontal: 10,
-                            paddingVertical: 5,
-                            paddingLeft: index === 0 && 0,
-                        }}
-                        hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
-                        onPress={() => handleSort(index)}
-                    >
-                        <Text
-                            className={`text-[${activeIndex === index ? '--color-text' : '--color-text-subtle'}] text-[14px]`}
+        return (
+            <View className="w-full ">
+                <View className="flex-row">
+                    {header.map((item, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={{
+                                paddingHorizontal: 10,
+                                paddingVertical: 5,
+                                paddingLeft: index === 0 && 0,
+                            }}
+                            hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
+                            onPress={() => handleSort(index)}
                         >
-                            {item}
-                        </Text>
-                    </TouchableOpacity>
-                ))}
+                            <Text
+                                className={`text-[${activeIndex === index ? '--color-text' : '--color-text-subtle'}] text-[14px]`}
+                            >
+                                {item}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </View>
+                <View style={{ paddingBottom: 10 }}>
+                    <SettingRow
+                        leftContent={{
+                            value: '#' + t('swaptrade_market_item_name'),
+                            size: 'sm',
+                        }}
+                        rightContent={{
+                            value: t('swaptrade_market_price_24hchange'),
+                            size: 'sm',
+                        }}
+                    />
+                </View>
             </View>
-            <View style={{ paddingBottom: 10 }}>
-                <SettingRow
-                    leftContent={{
-                        value: '#' + t('swaptrade_market_item_name'),
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('swaptrade_market_price_24hchange'),
-                        size: 'sm',
-                    }}
-                />
-            </View>
-        </View>
-    )
-})
+        )
+    },
+)
 
 // 收藏列表
 const FavoritesListComponents = React.memo(
-    ({ searchText, isPollingEnabled, coType, activeIndex, onSortChange, onCloseDialog, theme }) => {
+    ({
+        searchText,
+        isPollingEnabled,
+        coType,
+        activeIndex,
+        onSortChange,
+        onCloseDialog,
+        theme,
+        hideRwaForRegion = false,
+    }) => {
         const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
@@ -283,6 +314,7 @@ const FavoritesListComponents = React.memo(
                     onSortChange={onSortChange}
                     activeIndex={activeIndex}
                     favorite={true}
+                    hideRwaForRegion={hideRwaForRegion}
                 />
                 <View style={{ height: '88%' }}>
                     <BottomSheetFlatList
@@ -1173,6 +1205,9 @@ const CryptoCurrencyListComponents = React.memo(
 
 const ContractDialog = forwardRef((props, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
+    // [REGION-RWA-FILTER] 与行情/榜单共用 appFlags.regionCountryCode
+    const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
+    const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
 
     const dispatch = useDispatch()
     //搜索合约列表
@@ -1201,6 +1236,28 @@ const ContractDialog = forwardRef((props, ref) => {
         }
     }, [isShow])
 
+    // [REGION-RWA-FILTER] 当前在 RWA 合约 Tab 时切到美国等地区，改到币币合约 Tab
+    useEffect(() => {
+        if (!hideRwaForRegion || activeTab !== 1) return
+        dispatch(setContractHeaderActiveTab(2))
+    }, [hideRwaForRegion, activeTab, dispatch])
+
+    // [REGION-RWA-FILTER] 收藏子 Tab 仅保留币币时：RWA coType 改币币；双列时「币币」列 activeIndex 1 归一到 0
+    // 根据是否隐藏 RWA 合约 Tab，更新收藏子 Tab
+    useEffect(() => {
+        if (!hideRwaForRegion) return
+        setTabSortStates((prev) => {
+            const row = prev[0]
+            if (row.coType === 1) {
+                return { ...prev, 0: { ...row, coType: 3, activeIndex: 0 } }
+            }
+            if (row.coType === 3 && row.activeIndex === 1) {
+                return { ...prev, 0: { ...row, activeIndex: 0 } }
+            }
+            return prev
+        })
+    }, [hideRwaForRegion])
+
     const createSortChangeHandler = useCallback((tabIndex) => {
         return (sortParams, activeIndex) => {
             setTabSortStates((prev) => ({
@@ -1217,9 +1274,11 @@ const ContractDialog = forwardRef((props, ref) => {
         ref.current?.close()
     }, [])
 
-    const tabs = useMemo(
-        () => [
+    // [REGION-RWA-FILTER] hideRwaForRegion 为 true 时不渲染 RWA 合约 Tab（key: contract_tab_rwa_futures）
+    const tabs = useMemo(() => {
+        const tabDefinitions = [
             {
+                key: 'contract_tab_favorites',
                 title: t('swaptrade_market_item_favorites'),
                 component: () =>
                     isShow === 0 ? (
@@ -1231,10 +1290,12 @@ const ContractDialog = forwardRef((props, ref) => {
                             onSortChange={createSortChangeHandler(0)}
                             onCloseDialog={handleCloseDialog}
                             theme={theme}
+                            hideRwaForRegion={hideRwaForRegion}
                         />
                     ) : null,
             },
             {
+                key: 'contract_tab_rwa_futures',
                 title: 'RWA' + t('trade_chart_function_filter_options_futures'),
                 component: () =>
                     isShow === 0 ? (
@@ -1249,21 +1310,8 @@ const ContractDialog = forwardRef((props, ref) => {
                         />
                     ) : null,
             },
-            // {
-            //     title: t('stonks_hk_stock_contract'),
-            //     component: () => (
-            //         <HKStockContractsListComponents
-            //             searchText={searchContract}
-            //             isPollingEnabled={isPollingEnabled && activeTab === 2}
-            //             sortParams={tabSortStates[2].sortParams}
-            //             activeIndex={tabSortStates[2].activeIndex}
-            //             onCloseDialog={handleCloseDialog}
-            //             onSortChange={createSortChangeHandler(2)}
-            //             theme={theme}
-            //         />
-            //     ),
-            // },
             {
+                key: 'contract_tab_crypto_futures',
                 title: t('market_category_crypto_futures'),
                 component: () =>
                     isShow === 0 ? (
@@ -1278,15 +1326,25 @@ const ContractDialog = forwardRef((props, ref) => {
                         />
                     ) : null,
             },
-        ],
-        [
-            searchContract,
-            isPollingEnabled,
-            activeTab,
-            tabSortStates,
-            createSortChangeHandler,
-            theme,
-        ],
+        ]
+        // 根据ip限制，动态隐藏 RWA 合约
+        return hideRwaForRegion
+            ? tabDefinitions.filter((tab) => tab.key !== 'contract_tab_rwa_futures')
+            : tabDefinitions
+    }, [
+        searchContract,
+        isPollingEnabled,
+        activeTab,
+        tabSortStates,
+        createSortChangeHandler,
+        theme,
+        isShow,
+        hideRwaForRegion,
+    ])
+
+    const contractDialogVisibleTabIndex = useMemo(
+        () => contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
+        [activeTab, hideRwaForRegion],
     )
 
     const snapPoints = useMemo(() => ['90%'], [])
@@ -1325,7 +1383,10 @@ const ContractDialog = forwardRef((props, ref) => {
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
-                            value: 'RWA' + t('trade_chart_function_filter_options_futures'),
+                            // [REGION-RWA-FILTER] 美国等地区不展示 RWA 文案
+                            value: hideRwaForRegion
+                                ? t('trade_chart_function_filter_options_futures')
+                                : 'RWA' + t('trade_chart_function_filter_options_futures'),
                             size: 'lg',
                             weight: 'bold',
                         }}
@@ -1360,16 +1421,19 @@ const ContractDialog = forwardRef((props, ref) => {
                     </View>
                 </View>
                 <View className="w-full px-3" style={{ flex: 1 }}>
+                    {/* [REGION-RWA-FILTER] initialTab/onChange 与 Redux 的映射见 contractDialogReduxTabToVisibleIndex */}
                     <TabView
                         tabs={tabs}
                         border="partial"
                         independent={true}
-                        initialTab={activeTab}
+                        initialTab={contractDialogVisibleTabIndex}
                         textSize="sm"
                         onChange={(index) => {
-                            console.log('index', index)
-
-                            dispatch(setContractHeaderActiveTab(index))
+                            dispatch(
+                                setContractHeaderActiveTab(
+                                    contractDialogVisibleIndexToRedux(index, hideRwaForRegion),
+                                ),
+                            )
                         }}
                     />
                 </View>
