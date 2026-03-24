@@ -146,12 +146,7 @@ export default function PreferenceSettings() {
         [dispatch, theme, toast],
     )
     const handleFollow = async () => {
-        requireLogin(
-            async () => {
-                themeCardRef.current?.open()
-            },
-            { stack: 'PreferenceSettings' },
-        )
+        themeCardRef.current?.open()
     }
     const settingsRows = useMemo(
         () => [

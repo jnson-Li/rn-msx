@@ -2,7 +2,7 @@ import React, { ReactNode, useMemo } from 'react'
 import { TouchableOpacity, ActivityIndicator, ViewStyle, StyleProp, Text } from 'react-native'
 import { useSelector } from 'react-redux'
 
-type ButtonType = 'primary' | 'green' | 'gray' | 'danger' | 'ghost' | 'text'
+type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'ghost' | 'text'
 
 interface AppButtonProps {
     children: ReactNode
@@ -39,8 +39,8 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[--color-text-placeholder]',
             disabledText: 'text-[--color-text-subtle]',
         },
-        danger: {
-            bg: 'bg-red-500',
+        darkgray: {
+            bg: 'bg-[#383838]',
             text: 'text-white',
             disabledBg: 'bg-red-200',
             disabledText: 'text-white',
@@ -77,8 +77,8 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[--color-text-placeholder]',
             disabledText: 'text-[--color-text-subtle]',
         },
-        danger: {
-            bg: 'bg-red-500',
+        darkgray: {
+            bg: 'bg-[#383838]',
             text: 'text-white',
             disabledBg: 'bg-red-300',
             disabledText: 'text-white',
