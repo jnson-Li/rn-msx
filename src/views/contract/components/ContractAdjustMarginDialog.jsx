@@ -53,7 +53,12 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 )
             }
         }
-    }, [maxAdjustableMargin, currentPosition.posMargin, currentPosition.useMargin])
+    }, [
+        changeSelected.key,
+        maxAdjustableMargin,
+        currentPosition.posMargin,
+        currentPosition.useMargin,
+    ])
 
     const handleAllBtn = () => {
         if (changeSelected.key === 'addMargin') {
