@@ -72,7 +72,7 @@ export default function BottomTabs() {
         {
             routename: 'ContractPage',
             component: ContractPage,
-            title: t('tab_bar_text_contract'),
+            title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
             activeIcon: <DealActiveIcon />,
             inactiveIcon: <DealInActiveIcon />,
@@ -81,7 +81,7 @@ export default function BottomTabs() {
         {
             routename: 'Wallet',
             component: Wallet,
-            title: t('commonall_enterfield_btn_trade'),
+            title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: <IntegralActiveIcon />,
             inactiveIcon: <IntegralInActiveIcon />,
