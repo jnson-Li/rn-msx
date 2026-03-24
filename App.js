@@ -2,6 +2,8 @@
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import RootRouter from '@/navigation'
+// [REGION-RWA-FILTER] 回退：删下一行 import
+import RegionCountryBootstrap from '@/components/RegionCountryBootstrap'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { appStore, persistor } from '@/store/index'
@@ -17,6 +19,8 @@ export default function App() {
     return (
         <Provider store={appStore}>
             <PersistGate loading={null} persistor={persistor}>
+                {/* [REGION-RWA-FILTER] 回退：删下一行组件 */}
+                <RegionCountryBootstrap />
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>

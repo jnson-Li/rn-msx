@@ -1,5 +1,37 @@
 import type { MarketCategoryItem, MarketScene, MainTabKey } from '@/types/market'
 
+// --- REGION-RWA-FILTER begin（回退：删至此块含 end 行）---
+/** 美国等地区需隐藏的品类 key（与 LOCAL_CATEGORY_CONFIG 中 key 一致） */
+export const REGION_HIDDEN_RWA_KEYS = new Set(['rwa', 'rwa_futures'])
+
+export function shouldHideRwaMarketCategoriesForRegion(countryCode: string | undefined | null) {
+    return countryCode != null && String(countryCode).toUpperCase() === 'US'
+}
+
+/** 按地区过滤单列表（配置仍集中在 LOCAL_CATEGORY_CONFIG_BY_SCENE，由调用方传入 countryCode） */
+export function filterMarketCategoryItemsByRegion<T extends { key: string }>(
+    items: T[],
+    countryCode: string | undefined | null,
+): T[] {
+    if (!shouldHideRwaMarketCategoriesForRegion(countryCode)) return items
+    return items.filter((item) => !REGION_HIDDEN_RWA_KEYS.has(item.key))
+}
+
+/** 按地区过滤「主 Tab → 品类列表」整表 */
+export function filterCategoryConfigByRegion(
+    configByTab: Record<string, MarketCategoryItem[]>,
+    countryCode: string | undefined | null,
+): Record<string, MarketCategoryItem[]> {
+    if (!shouldHideRwaMarketCategoriesForRegion(countryCode)) return configByTab
+    return Object.fromEntries(
+        Object.entries(configByTab).map(([tab, categories]) => [
+            tab,
+            filterMarketCategoryItemsByRegion(categories, countryCode),
+        ]),
+    )
+}
+// --- REGION-RWA-FILTER end ---
+
 export const MARKET_REFRESH_INTERVAL = 5000
 export const MARKET_STALE_TIME = 4000
 
@@ -109,6 +141,7 @@ export const getLocalCategoryConfig = (scene: MarketScene, tab: string): MarketC
     ...(LOCAL_CATEGORY_CONFIG_BY_SCENE[scene][tab] ?? []),
 ]
 
+/** 原始全量配置（各场景 × 主 Tab） */
 export const getLocalCategoryConfigByKey = (
     scene: MarketScene,
 ): Record<string, MarketCategoryItem[]> =>
@@ -118,3 +151,11 @@ export const getLocalCategoryConfigByKey = (
             [...categories],
         ]),
     )
+
+// [REGION-RWA-FILTER] 回退时删除本导出
+/** 在「已知地区」下取配置（应用启动拉取 location 后由 Redux 提供 countryCode） */
+export const getFilteredLocalCategoryConfigByKey = (
+    scene: MarketScene,
+    countryCode: string | undefined | null,
+): Record<string, MarketCategoryItem[]> =>
+    filterCategoryConfigByRegion(getLocalCategoryConfigByKey(scene), countryCode)

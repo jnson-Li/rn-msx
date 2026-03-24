@@ -1,5 +1,10 @@
 import { useEffect, useMemo } from 'react'
-import { getLocalCategoryConfigByKey, getSceneMainTabKeys } from '@/constants/market'
+// [REGION-RWA-FILTER] 回退：import 仅保留 getLocalCategoryConfigByKey、getSceneMainTabKeys
+import {
+    filterCategoryConfigByRegion,
+    getLocalCategoryConfigByKey,
+    getSceneMainTabKeys,
+} from '@/constants/market'
 import { useDispatch, useSelector } from 'react-redux'
 import type { RootState, AppDispatch } from '@/store'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +29,13 @@ export default function useMarketSceneState(scene: MarketScene) {
     const { t } = useTranslation()
     const sceneState = useSelector((state: RootState) => state.market.uiByScene[scene])
     const sceneData = useSelector((state: RootState) => state.marketData[scene])
-    const rawCategoryConfigByTab = sceneData?.categoryConfigByKey ?? getLocalCategoryConfigByKey(scene)
+    // --- REGION-RWA-FILTER begin（回退：改回一行 rawCategoryConfigByTab = sceneData ?? getLocal...）---
+    const regionCountryCode = useSelector((state: RootState) => state.appFlags.regionCountryCode)
+    const rawCategoryConfigByTab = useMemo(() => {
+        const base = sceneData?.categoryConfigByKey ?? getLocalCategoryConfigByKey(scene)
+        return filterCategoryConfigByRegion(base, regionCountryCode)
+    }, [sceneData?.categoryConfigByKey, scene, regionCountryCode])
+    // --- REGION-RWA-FILTER end ---
     const categoryConfigByTab = useMemo(
         () =>
             Object.fromEntries(
