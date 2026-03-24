@@ -643,7 +643,8 @@ export default function PersonalCenter({ navigation }) {
                     onClose={() => setBindCardPopVisible(false)}
                     onConfirm={() => {
                         setBindCardPopVisible(false)
-                        navigateToWalletH5()
+                        navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                        // navigateToWalletH5()
                     }}
                     content={t('xcard_bind_card_before_recharge')}
                 />

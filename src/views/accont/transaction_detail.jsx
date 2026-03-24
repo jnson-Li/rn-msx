@@ -140,7 +140,7 @@ export default function TransactionDetail({ route, navigation }) {
                     <Row
                         label={t('xcard_order_id')}
                         value={record.orderNo || '--'}
-                        onPressValue={() => handleCope(record.orderNo)}
+                        // onPressValue={() => handleCope(record.orderNo)}
                     />
                 </View>
             )
@@ -152,7 +152,7 @@ export default function TransactionDetail({ route, navigation }) {
                 <Row
                     label={t('account_asset_address')}
                     value={record.address || '--'}
-                    onPressValue={() => handleCope(record.address)}
+                    // onPressValue={() => handleCope(record.address)}
                 />
                 <Row
                     label={t('stonks_transaction_hash')}
@@ -189,7 +189,7 @@ export default function TransactionDetail({ route, navigation }) {
                 <Row
                     label={t('xcard_order_id')}
                     value={record.orderNo || '--'}
-                    onPressValue={() => handleCope(record.orderNo)}
+                    // onPressValue={() => handleCope(record.orderNo)}
                 />
             </View>
         )

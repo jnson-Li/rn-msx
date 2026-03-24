@@ -20,7 +20,7 @@
     "commonall_column_tab_receive": "受け取る",
     "commonall_enterfield_btn_copy_link": "Copy link",
     "commonall_enterfield_btn_max": "Max",
-    "commonall_enterfield_btn_trade": "Trade",
+    "commonall_enterfield_btn_trade": "取引",
     "commonall_enterfield_text_amount_ccy": "Amount",
     "commonall_enterfield_text_please_enter": "Please enter",
     "commonall_enterfield_text_quantity": "Quantity",
@@ -47,7 +47,7 @@
     "commonall_text_contract_address": "Contract address",
     "commonall_text_title_time": "時間（じかん）",
     "commonall_title_placeholder_select_network": "Select network",
-    "commonall_title_tab_language": "Language",
+    "commonall_title_tab_language": "言語",
     "commonall_toast_text_copied": "Copied",
     "notif_autoscale_title_success": "成功",
     "ok_component_okline_common_change": "変更",
@@ -809,5 +809,6 @@
     "market_category_rwa": "RWA",
     "market_category_rwa_futures": "RWA先物",
     "market_category_crypto_futures": "暗号資産先物",
-    "stonks_service_not_activated": "このサービスをまだ有効にしていません"
+    "stonks_service_not_activated": "このサービスをまだ有効にしていません",
+    "stonks_welcome": "ようこそ"
 }
