@@ -35,8 +35,8 @@ const RWAStock = ({ item }) => {
     const { t } = useTranslation()
     return (
         <View
-            className="flex-col mb-5 px-[14px] py-[12px]"
-            style={{ paddingHorizontal: 14, borderRadius: 10 }}
+            className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
+            style={{ paddingHorizontal: 14 }}
         >
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
@@ -241,7 +241,10 @@ const RWAContract = ({ item, handleShare }) => {
     }
 
     return (
-        <View className="flex-col mb-5 " style={{ paddingHorizontal: 14, borderRadius: 10 }}>
+        <View
+            className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
+            style={{ paddingHorizontal: 14 }}
+        >
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
                 {/* left */}
