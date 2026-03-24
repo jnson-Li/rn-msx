@@ -12,7 +12,7 @@ import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwit
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import {
     setCurrentContract,
     startPollingContractInfo,
@@ -23,6 +23,7 @@ import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 
 export default function ContractPage({ route }) {
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const bottomCardRef = useRef(null)
     const closeThePositionRef = useRef(null) // 平仓
     const closeThePositionBuyRef = useRef(null) // 买入
@@ -55,7 +56,7 @@ export default function ContractPage({ route }) {
     )
 
     useEffect(() => {
-        const symbol = route.params?.symbol || 'BTCUSDT'
+        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
 
         if (symbol) {
             fetchContractDetail(symbol)
