@@ -7,7 +7,7 @@ import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useRef, useMemo } from 'react'
-import { Text, Pressable } from 'react-native'
+import { Text, Pressable, View } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -49,6 +49,7 @@ export default function BottomTabs() {
             activeIcon: <HomeIconActive />,
             inactiveIcon: <HomeInActiveIcon />,
             needLogin: false,
+            isCenter: false,
         },
         {
             routename: 'MarketPage',
@@ -58,6 +59,7 @@ export default function BottomTabs() {
             activeIcon: <MarketActiveIcon />,
             inactiveIcon: <MarketInActiveIcon />,
             needLogin: false,
+            isCenter: false,
         },
         // {
         //     routename: 'Stonks100Details',
@@ -73,9 +75,10 @@ export default function BottomTabs() {
             component: ContractPage,
             title: t('tab_bar_text_deal'),
             headerShown: false,
-            activeIcon: <DealActiveIcon />,
-            inactiveIcon: <DealInActiveIcon />,
+            activeIcon: <DealActiveIcon fill={jsTheme[theme].bgColor} />,
+            inactiveIcon: <DealInActiveIcon fill={jsTheme[theme].bgColor} />,
             needLogin: false,
+            isCenter: true,
         },
         {
             routename: 'Wallet',
@@ -85,6 +88,7 @@ export default function BottomTabs() {
             activeIcon: <IntegralActiveIcon />,
             inactiveIcon: <IntegralInActiveIcon />,
             needLogin: true,
+            isCenter: false,
         },
         {
             routename: 'AccontPage',
@@ -94,9 +98,13 @@ export default function BottomTabs() {
             activeIcon: <AssetActiveIcon />,
             inactiveIcon: <AssetInActiveIcon />,
             needLogin: true,
+            isCenter: false,
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
+
+    const centerTabRouteName = tabs.find((tab) => tab.isCenter)?.routename
+
     console.log('[ insets.bottom ] >', insets.bottom)
 
     return (
@@ -105,8 +113,28 @@ export default function BottomTabs() {
             lazyPreloadDistance={1} // 预加载距离
             screenOptions={({ route }) => {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
+                const isCenterTab = route.name === centerTabRouteName
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
+                        if (isCenterTab) {
+                            return (
+                                <View
+                                    style={{
+                                        width: 48,
+                                        height: 48,
+                                        borderRadius: 24,
+                                        marginTop: -10,
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        backgroundColor: focused
+                                            ? jsTheme[theme].btnBgColor
+                                            : jsTheme[theme].colorText,
+                                    }}
+                                >
+                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
+                                </View>
+                            )
+                        }
                         return (
                             <Text
                                 style={{
@@ -124,13 +152,21 @@ export default function BottomTabs() {
                     tabBarStyle: {
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
+                        height: 48 + insets.bottom,
                     },
 
                     tabBarButton: (props) => (
                         <ThrottlePressable
                             {...props}
                             android_ripple={{ color: 'transparent' }}
-                            style={props.style}
+                            style={[
+                                props.style,
+                                isCenterTab
+                                    ? {
+                                          marginTop: -10,
+                                      }
+                                    : null,
+                            ]}
                             delay={800} // 限制点击间隔 (毫秒)
                             onPress={(e) => {
                                 if (!currentTab?.needLogin) {
@@ -159,6 +195,12 @@ export default function BottomTabs() {
                     component={tab.component}
                     options={{
                         headerShown: tab.headerShown,
+                        tabBarLabelStyle:
+                            tab.routename === centerTabRouteName
+                                ? {
+                                      display: 'none',
+                                  }
+                                : undefined,
                         tabBarLabel: ({ focused, color }) => (
                             <Text
                                 style={{
@@ -168,6 +210,7 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
+                                    marginTop: tab.routename === centerTabRouteName ? 10 : 0,
                                     fontSize: 10,
                                     fontWeight: focused ? '500' : '400',
                                 }}

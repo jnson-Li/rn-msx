@@ -550,9 +550,8 @@ export default function PersonalCenter({ navigation }) {
                                 }}
                                 isRounded
                                 style={{
-                                    backgroundColor: jsTheme[theme].btnBgColor,
+                                    backgroundColor: jsTheme[theme].colorBackgroundPrimary300,
                                 }}
-                                fontColor="--bg-color"
                                 title={t('commonall_modal_btn_log_in')}
                             ></Button>
                         </View>
