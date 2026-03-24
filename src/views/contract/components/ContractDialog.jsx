@@ -34,8 +34,18 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { t } from 'i18next'
 // 头部排序组件
 const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite = false }) => {
-    // const header = favorite ? ['美股', '加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜']
-    const header = favorite ? ['加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜'] // 隐藏美股
+    const header = favorite
+        ? [
+              'RWA ' + t('trade_chart_function_filter_options_futures'),
+              t('market_category_crypto_futures'),
+          ]
+        : [
+              t('commonall_column_tab_all'),
+              t('chart_tooltip_triggerprice_lastprice'),
+              t('stonks_top_gainers'),
+              t('stonks_top_losers'),
+          ]
+    // const header = favorite ? ['加密货币'] : ['全部', '最新', '涨幅榜', '跌幅榜'] // 隐藏美股
     const getSortParams = (index) => {
         switch (index) {
             case 0:
@@ -98,11 +108,11 @@ const HeaderComponents = React.memo(({ onSortChange, activeIndex = 0, favorite =
             <View style={{ paddingBottom: 10 }}>
                 <SettingRow
                     leftContent={{
-                        value: '#名称',
+                        value: '#' + t('swaptrade_market_item_name'),
                         size: 'sm',
                     }}
                     rightContent={{
-                        value: '价格 / 涨跌榜',
+                        value: t('swaptrade_market_price_24hchange'),
                         size: 'sm',
                     }}
                 />
@@ -1172,7 +1182,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const [isPollingEnabled, setIsPollingEnabled] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const [tabSortStates, setTabSortStates] = useState({
-        0: { coType: 3, activeIndex: 0 }, // 收藏 cotype 1 RWA合约  2 港股  3 加密货币
+        0: { coType: 1, activeIndex: 0 }, // 收藏 cotype 1 RWA合约  2 港股  3 加密货币
         1: { sortParams: {}, activeIndex: 0 }, // RWA合约
         // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
@@ -1342,7 +1352,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             <InputField
                                 value={searchContract}
                                 onChangeText={handleSearchChange}
-                                placeholder="按名字或代码搜索"
+                                placeholder={t('stonks_search_name_or_code')}
                                 placeholderTextColor="#afafaf"
                                 className="text-[--color-text-subtle-weak]"
                             />

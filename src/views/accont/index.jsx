@@ -40,7 +40,7 @@ import { useTradingData } from '@/hooks/useTradingData'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
-import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+// import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
@@ -140,7 +140,7 @@ export default function AccountPage({ route, navigation }) {
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
 
-    const { navigateToWalletH5 } = useWalletH5Access()
+    // const { navigateToWalletH5 } = useWalletH5Access()
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
@@ -423,7 +423,7 @@ export default function AccountPage({ route, navigation }) {
                 onClose={() => setBindCardPopVisible(false)}
                 onConfirm={() => {
                     setBindCardPopVisible(false)
-                    navigateToWalletH5()
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
                 }}
                 content={t('xcard_bind_card_before_recharge')}
             />

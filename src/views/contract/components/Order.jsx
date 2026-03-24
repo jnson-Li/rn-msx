@@ -243,7 +243,7 @@ const Order = ({
     const limitFirstTime = useRef(true)
     // kyc
     const [statusKYC, setStatusKYC] = useState('home')
-    const [isKyc, setIsKyc] = useState(false)
+    // const [isKyc, setIsKyc] = useState(false)
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
 
@@ -306,45 +306,45 @@ const Order = ({
     }, [isFocused])
 
     // kyc
-    const checkKycStatus = () => {
-        return new Promise((resolve, reject) => {
-            queryKycStatus()
-                .then((resKYC) => {
-                    if (resKYC.extra.code == 0) {
-                        switch (resKYC.data) {
-                            case 1:
-                                setStatusKYC('pending')
-                                setIsKyc(true)
-                                break
-                            case 3:
-                                setStatusKYC('unpass')
-                                setIsKyc(true)
-                                break
-                            case 2:
-                                setIsKyc(false)
-                                break
-                            default:
-                                setIsKyc(true)
-                                break
-                        }
-                        resolve({ success: true, data: resKYC.data }) // 成功时 resolve
-                    } else {
-                        setIsKyc(true)
-                        resolve({ success: false, error: resKYC.extra }) // 也可以 resolve，但标记为失败
-                    }
-                })
-                .catch((err) => {
-                    console.log('[ queryKycStatus ] >', err)
-                    reject(err) // 错误时 reject
-                })
-        })
-    }
+    // const checkKycStatus = () => {
+    //     return new Promise((resolve, reject) => {
+    //         queryKycStatus()
+    //             .then((resKYC) => {
+    //                 if (resKYC.extra.code == 0) {
+    //                     switch (resKYC.data) {
+    //                         case 1:
+    //                             setStatusKYC('pending')
+    //                             setIsKyc(true)
+    //                             break
+    //                         case 3:
+    //                             setStatusKYC('unpass')
+    //                             setIsKyc(true)
+    //                             break
+    //                         case 2:
+    //                             setIsKyc(false)
+    //                             break
+    //                         default:
+    //                             setIsKyc(true)
+    //                             break
+    //                     }
+    //                     resolve({ success: true, data: resKYC.data }) // 成功时 resolve
+    //                 } else {
+    //                     setIsKyc(true)
+    //                     resolve({ success: false, error: resKYC.extra }) // 也可以 resolve，但标记为失败
+    //                 }
+    //             })
+    //             .catch((err) => {
+    //                 console.log('[ queryKycStatus ] >', err)
+    //                 reject(err) // 错误时 reject
+    //             })
+    //     })
+    // }
 
-    useEffect(() => {
-        if (isLoggedIn && userId) {
-            checkKycStatus()
-        }
-    }, [isLoggedIn, isFocused, userId])
+    // useEffect(() => {
+    //     if (isLoggedIn && userId) {
+    //         checkKycStatus()
+    //     }
+    // }, [isLoggedIn, isFocused, userId])
 
     const handleLeargeChange = useCallback(
         (number) => {
@@ -414,22 +414,22 @@ const Order = ({
     // 其他缓存函数
     const verifyFunc = useCallback(() => {
         // 在此之前  先进性kyc检查认证
-        if (isKyc) {
-            checkKycStatus().then((resKYC) => {
-                if (resKYC.success) {
-                    if (resKYC.data == 1) {
-                        setStatusKYC('pending')
-                    }
-                    if (resKYC.data == 3) {
-                        setStatusKYC('unpass')
-                    }
-                    setShowIdVerification(true)
-                } else {
-                    setShowIdVerification(true)
-                }
-            })
-            return false
-        }
+        // if (isKyc) {
+        //     checkKycStatus().then((resKYC) => {
+        //         if (resKYC.success) {
+        //             if (resKYC.data == 1) {
+        //                 setStatusKYC('pending')
+        //             }
+        //             if (resKYC.data == 3) {
+        //                 setStatusKYC('unpass')
+        //             }
+        //             setShowIdVerification(true)
+        //         } else {
+        //             setShowIdVerification(true)
+        //         }
+        //     })
+        //     return false
+        // }
 
         const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
@@ -456,7 +456,7 @@ const Order = ({
             return false
         }
         return true
-    }, [userInputInfo?.price, userInputInfo?.number, orderType, toast, isKyc])
+    }, [userInputInfo?.price, userInputInfo?.number, orderType, toast]) // isKyc
 
     const validatePayment = useCallback(
         (mode) => {

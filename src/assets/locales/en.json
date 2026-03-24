@@ -820,5 +820,6 @@
     "market_category_rwa": "RWA",
     "market_category_rwa_futures": "RWA Futures",
     "market_category_crypto_futures": "Crypto Futures",
-    "stonks_service_not_activated": "You have not activated this service yet"
+    "stonks_service_not_activated": "You have not activated this service yet",
+    "stonks_welcome": "Welcome"
 }
