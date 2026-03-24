@@ -1220,7 +1220,7 @@ const ContractDialog = forwardRef((props, ref) => {
     const tabs = useMemo(
         () => [
             {
-                title: t('trade_stonks_favorite'),
+                title: t('swaptrade_market_item_favorites'),
                 component: () =>
                     isShow === 0 ? (
                         <FavoritesListComponents

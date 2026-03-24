@@ -41,6 +41,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             return Number(maxAdjustableMargin)
         } else {
             // 减少保证金
+            // console.log('减少保证金', currentPosition.posMargin, currentPosition.useMargin)
             // 检查 posMargin 是否等于 useMargin
             if (Number(currentPosition.posMargin) <= Number(currentPosition.useMargin)) {
                 // 如果相等，则不允许减少保证金
@@ -52,7 +53,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                 )
             }
         }
-    }, [maxAdjustableMargin])
+    }, [maxAdjustableMargin, currentPosition.posMargin, currentPosition.useMargin])
 
     const handleAllBtn = () => {
         if (changeSelected.key === 'addMargin') {
@@ -85,7 +86,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
      * - 减少保证金: currentPosition.posMargin - 用户输入的值
      */
     const calculateLiquidationPrice = (adjustedAmount) => {
-        console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount);
+        console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount)
 
         if (!currentPosition || !contractDetail || adjustedAmount === '') {
             return currentPosition.liqPrice || '--'
