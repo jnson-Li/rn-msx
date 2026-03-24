@@ -4,7 +4,7 @@ import type { MarketScene, MarketState, SortState } from '@/types/market'
 const initialState: MarketState = {
     uiByScene: {
         home: {
-            activeMainTab: 'favorites',
+            activeMainTab: 'hot',
             activeCategoryByTab: {
                 favorites: 'all',
                 hot: 'rwa',

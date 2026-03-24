@@ -1,8 +1,5 @@
 import service from '@/api/request.js'
-import type {
-    FetchMarketListParams,
-    MarketListResponse,
-} from '@/types/market'
+import type { FetchMarketListParams, MarketListResponse } from '@/types/market'
 
 const MARKET_BOARD_LIMIT_BY_SCENE: Record<FetchMarketListParams['scene'], number> = {
     home: 7,
@@ -29,6 +26,7 @@ const BOARD_PRODUCT_BY_CATEGORY: Record<string, number> = {
     rwa: 1,
     rwa_futures: 2,
     crypto_futures: 3,
+    crypto: 3,
 }
 
 function resolveBoardTab(tab: string) {

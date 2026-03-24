@@ -1,5 +1,5 @@
 import React, { memo } from 'react'
-import { FlatList, ListRenderItem, Pressable, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, ListRenderItem, Text, Pressable, View } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
@@ -20,6 +20,7 @@ interface Props {
     onPressSortChange?: () => void
     emptyText?: string
     contentContainerStyle?: object
+    activeCategoryKey?: string
 }
 
 function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' | null }) {
@@ -43,11 +44,18 @@ function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' |
     )
 }
 
-const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
+const MarketRow = memo(function MarketRow({
+    item,
+    activeCategoryKey,
+}: {
+    item: MarketRowItem
+    activeCategoryKey?: string
+}) {
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
+    const showSpotQuote = activeCategoryKey === 'rwa' || activeCategoryKey === 'crypto'
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -55,9 +63,10 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
 
     return (
-        <TouchableOpacity
+        <Pressable
             className="flex-row items-center h-[50px]"
             onPress={() => {
+                if (showSpotQuote) return
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: { symbol: item.symbol },
@@ -73,7 +82,9 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
                     <Text className="text-[14px] font-medium text-[--color-text]">
                         {item.symbol}
                     </Text>
-                    {item.product !== 1 ? (
+                    {showSpotQuote ? (
+                        <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
+                    ) : (
                         <View
                             className="px-[4px]  rounded-[4px]"
                             style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
@@ -82,8 +93,6 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
                                 {t('trade_pricelist_subtab_perpetual')}
                             </Text>
                         </View>
-                    ) : (
-                        <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
                     )}
                 </View>
             </View>
@@ -98,7 +107,7 @@ const MarketRow = memo(function MarketRow({ item }: { item: MarketRowItem }) {
             >
                 <Text className="text-[14px] font-[500] text-black">{changeText}</Text>
             </View>
-        </TouchableOpacity>
+        </Pressable>
     )
 })
 
@@ -164,6 +173,7 @@ export default function MarketList({
     onPressSortChange,
     emptyText = 'No data',
     contentContainerStyle,
+    activeCategoryKey,
 }: Props) {
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
@@ -171,7 +181,7 @@ export default function MarketList({
     // }, [items, limit])
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
-        return <MarketRow item={item} />
+        return <MarketRow item={item} activeCategoryKey={activeCategoryKey} />
     }
 
     const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
@@ -242,7 +252,11 @@ export default function MarketList({
             ) : (
                 <View style={contentContainerStyle}>
                     {items.map((item) => (
-                        <MarketRow key={item.symbol} item={item} />
+                        <MarketRow
+                            key={item.symbol}
+                            item={item}
+                            activeCategoryKey={activeCategoryKey}
+                        />
                     ))}
                 </View>
             )}

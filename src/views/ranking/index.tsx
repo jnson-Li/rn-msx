@@ -101,6 +101,7 @@ export default function RankingScreen({ route }: Props) {
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
                     limit={50}
+                    activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}

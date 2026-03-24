@@ -135,6 +135,14 @@ export const xcardUserLoginV2 = (data) => {
         data,
     })
 }
+// 登陆验证密码
+export const xcardUserLoginV2VerifyPassword = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/v2/check-pwd`,
+        method: 'post',
+        data,
+    })
+}
 
 // 重置2FA
 export const replace2FA = (data) => {
