@@ -1,6 +1,6 @@
 import React from 'react'
 import { View } from 'react-native'
-import { useSelector } from 'react-redux'
+import { AnyIfEmpty, useSelector } from 'react-redux'
 import type { RootState } from '@/store'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -69,7 +69,7 @@ export default function FavoritesContent({
                     submitting={submittingFavorites}
                     onSubmit={() => {
                         const selectedItems = favoriteState.recommendList
-                            .filter((item) => item.selected)
+                            .filter((item: any) => item.selected)
                             .map((item) => ({
                                 symbol: item.symbol,
                                 type: item.type,

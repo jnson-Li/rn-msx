@@ -125,7 +125,7 @@ const HomeHead = ({ navigation }) => {
                                 dispatch(setLoginOrRegister('register'))
                                 navigation.navigate('Login')
                             }}
-                            type="primary"
+                            type="green"
                         >
                             {t('commonall_modal_btn_sign_in')}
                         </AppButton>
@@ -136,7 +136,7 @@ const HomeHead = ({ navigation }) => {
                                 dispatch(setLoginOrRegister('login'))
                                 navigation.navigate('Login')
                             }}
-                            type="gray"
+                            type="darkgray"
                         >
                             {t('commonall_modal_btn_log_in')}
                         </AppButton>
