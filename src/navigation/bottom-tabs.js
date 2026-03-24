@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
-import Wallet from '@/views/wallet'
+import WalletH5Page from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useRef, useMemo } from 'react'
 import { Text, Pressable, View } from 'react-native'
@@ -50,7 +50,6 @@ export default function BottomTabs() {
             activeIcon: <HomeIconActive />,
             inactiveIcon: <HomeInActiveIcon />,
             needLogin: false,
-            isCenter: false,
         },
         {
             routename: 'MarketPage',
@@ -60,7 +59,6 @@ export default function BottomTabs() {
             activeIcon: <MarketActiveIcon />,
             inactiveIcon: <MarketInActiveIcon />,
             needLogin: false,
-            isCenter: false,
         },
         // {
         //     routename: 'Stonks100Details',
@@ -74,22 +72,20 @@ export default function BottomTabs() {
         {
             routename: 'ContractPage',
             component: ContractPage,
-            title: t('tab_bar_text_deal'),
+            title: t('tab_bar_text_contract'),
             headerShown: false,
-            activeIcon: <DealActiveIcon fill={jsTheme[theme].bgColor} />,
-            inactiveIcon: <DealInActiveIcon fill={jsTheme[theme].bgColor} />,
+            activeIcon: <DealActiveIcon />,
+            inactiveIcon: <DealInActiveIcon />,
             needLogin: false,
-            isCenter: true,
         },
         {
-            routename: 'Wallet',
-            component: Wallet,
+            routename: 'WalletH5Page',
+            component: WalletH5Page,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: <IntegralActiveIcon />,
             inactiveIcon: <IntegralInActiveIcon />,
             needLogin: true,
-            isCenter: false,
         },
         {
             routename: 'AccontPage',
@@ -99,13 +95,9 @@ export default function BottomTabs() {
             activeIcon: <AssetActiveIcon />,
             inactiveIcon: <AssetInActiveIcon />,
             needLogin: true,
-            isCenter: false,
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
-
-    const centerTabRouteName = tabs.find((tab) => tab.isCenter)?.routename
-
     console.log('[ insets.bottom ] >', insets.bottom)
 
     return (
@@ -114,60 +106,40 @@ export default function BottomTabs() {
             lazyPreloadDistance={1} // 预加载距离
             screenOptions={({ route }) => {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
-                const isCenterTab = route.name === centerTabRouteName
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
-                        if (isCenterTab) {
+                        if (route.name === 'ContractPage') {
                             return (
                                 <View
                                     style={{
+                                        position: 'absolute',
+                                        top: -TAB_BAR_PROTRUSION_HEIGHT,
                                         width: 48,
                                         height: 48,
-                                        borderRadius: 24,
-                                        marginTop: -10,
+                                        borderRadius: 30,
+                                        backgroundColor: jsTheme[theme].bgColor,
                                         justifyContent: 'center',
                                         alignItems: 'center',
-                                        backgroundColor: focused
-                                            ? jsTheme[theme].btnBgColor
-                                            : jsTheme[theme].colorText,
+                                        backgroundColor: jsTheme[theme].colorText,
                                     }}
                                 >
                                     {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
                                 </View>
                             )
+                        } else {
+                            return focused ? currentTab.activeIcon : currentTab.inactiveIcon
                         }
-                        return (
-                            <Text
-                                style={{
-                                    fontFamily: 'iconfont',
-                                    fontSize: size,
-                                    color: focused
-                                        ? jsTheme[theme].colorTextGreen //tabBarActiveColor
-                                        : jsTheme[theme].colorTextSubtle,
-                                }}
-                            >
-                                {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
-                            </Text>
-                        )
                     },
                     tabBarStyle: {
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
-                        height: 48 + insets.bottom,
                     },
 
                     tabBarButton: (props) => (
                         <ThrottlePressable
                             {...props}
                             android_ripple={{ color: 'transparent' }}
-                            style={[
-                                props.style,
-                                isCenterTab
-                                    ? {
-                                          marginTop: -10,
-                                      }
-                                    : null,
-                            ]}
+                            style={props.style}
                             delay={800} // 限制点击间隔 (毫秒)
                             onPress={(e) => {
                                 if (!currentTab?.needLogin) {
@@ -175,10 +147,10 @@ export default function BottomTabs() {
                                     return
                                 }
 
-                                // if (currentTab?.routename === 'WalletH5Page') {
-                                //     withWalletH5Access(() => props.onPress?.(e))
-                                //     return
-                                // }
+                                if (currentTab?.routename === 'WalletH5Page') {
+                                    withWalletH5Access(() => props.onPress?.(e))
+                                    return
+                                }
 
                                 requireLogin(() => props.onPress?.(e), {
                                     stack: currentTab.routename,
@@ -196,12 +168,6 @@ export default function BottomTabs() {
                     component={tab.component}
                     options={{
                         headerShown: tab.headerShown,
-                        tabBarLabelStyle:
-                            tab.routename === centerTabRouteName
-                                ? {
-                                      display: 'none',
-                                  }
-                                : undefined,
                         tabBarLabel: ({ focused, color }) => (
                             <Text
                                 style={{
@@ -211,7 +177,6 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
-                                    marginTop: tab.routename === centerTabRouteName ? 10 : 0,
                                     fontSize: 10,
                                     fontWeight: focused ? '500' : '400',
                                 }}
