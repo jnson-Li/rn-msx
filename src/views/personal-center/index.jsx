@@ -11,7 +11,7 @@ import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
-
+import AppButton from '@/components/AppButton'
 import {
     Button as UIButton,
     ButtonText,
@@ -527,33 +527,30 @@ export default function PersonalCenter({ navigation }) {
                 {!isLogin && (
                     <View className="mb-[32px] flex-row justify-between flex-nowrap flex-shrink-0">
                         <View style={{ width: '46%' }}>
-                            <Button
-                                // onClick={() => setIsPayPassword(true)}
+                            <AppButton
+                                className="h-[44px] flex-1 rounded-full"
+                                textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('register'))
                                     navigation.navigate('Login')
                                 }}
-                                isRounded
-                                style={{
-                                    backgroundColor: jsTheme[theme].btnBgColor,
-                                }}
-                                fontColor="--bg-color"
-                                title={t('commonall_modal_btn_sign_in')}
-                            ></Button>
+                                type="green"
+                            >
+                                {t('commonall_modal_btn_sign_in')}
+                            </AppButton>
                         </View>
                         <View style={{ width: '46%' }}>
-                            <Button
-                                // onClick={() => setIsPayPassword(true)}
+                            <AppButton
+                                className="h-[44px] flex-1 rounded-full"
+                                textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('login'))
                                     navigation.navigate('Login')
                                 }}
-                                isRounded
-                                style={{
-                                    backgroundColor: jsTheme[theme].colorBackgroundPrimary300,
-                                }}
-                                title={t('commonall_modal_btn_log_in')}
-                            ></Button>
+                                type="darkgray"
+                            >
+                                {t('commonall_modal_btn_log_in')}
+                            </AppButton>
                         </View>
                     </View>
                 )}
