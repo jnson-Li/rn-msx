@@ -253,8 +253,11 @@ const ContractHeader = ({
                                 <Text className="text-[20px] font-bold text-[--color-text]">
                                     {displaySymbol}
                                 </Text>
-                                <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
-                                    <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
+                                <View
+                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                    style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                >
+                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
                                         {t('trade_pricelist_subtab_perpetual')}
                                     </Text>
                                 </View>
