@@ -510,7 +510,7 @@ export default function PersonalCenter({ navigation }) {
                         >
                             <View style={{ width: '65%' }}>
                                 <Text className="text-[18px] text-[--color-text] font-[600] leading-normal">
-                                    欢迎使用 MSX
+                                    {t('stonks_welcome')} MSX
                                 </Text>
                             </View>
                             <View style={{ width: '65%' }}>
