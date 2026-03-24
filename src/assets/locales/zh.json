@@ -818,5 +818,6 @@
     "stonks_select_coin": "选择币种",
     "market_category_rwa": "RWA",
     "market_category_rwa_futures": "RWA合约",
-    "market_category_crypto_futures": "币币合约"
+    "market_category_crypto_futures": "币币合约",
+    "stonks_service_not_activated": "您尚未开通此项服务"
 }

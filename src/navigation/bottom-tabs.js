@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
-import WalletH5Page from '@/views/wallet'
+import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useRef, useMemo } from 'react'
 import { Text, Pressable } from 'react-native'
@@ -71,15 +71,15 @@ export default function BottomTabs() {
         {
             routename: 'ContractPage',
             component: ContractPage,
-            title: t('tab_bar_text_contract'),
+            title: t('tab_bar_text_deal'),
             headerShown: false,
             activeIcon: <DealActiveIcon />,
             inactiveIcon: <DealInActiveIcon />,
             needLogin: false,
         },
         {
-            routename: 'WalletH5Page',
-            component: WalletH5Page,
+            routename: 'Wallet',
+            component: Wallet,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: <IntegralActiveIcon />,
@@ -138,10 +138,10 @@ export default function BottomTabs() {
                                     return
                                 }
 
-                                if (currentTab?.routename === 'WalletH5Page') {
-                                    withWalletH5Access(() => props.onPress?.(e))
-                                    return
-                                }
+                                // if (currentTab?.routename === 'WalletH5Page') {
+                                //     withWalletH5Access(() => props.onPress?.(e))
+                                //     return
+                                // }
 
                                 requireLogin(() => props.onPress?.(e), {
                                     stack: currentTab.routename,

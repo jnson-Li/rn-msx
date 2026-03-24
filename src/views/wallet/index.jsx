@@ -1,32 +1,53 @@
-import { useCallback, useEffect } from 'react'
-import { View } from 'react-native'
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
-import { useFocusEffect } from '@react-navigation/native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { webviewControl } from '@/views/webview/WebViewProvider'
-import { syncReload } from '@/views/webview/sync'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { View, Text, Image } from 'react-native'
+import { useSelector } from 'react-redux'
+import WalletH5Page from './components/WalletH5Page'
+import UnDevelopDark from '@/assets/images/undeveloped/undevelop_dark.png'
+import UnDevelopLight from '@/assets/images/undeveloped/undevelop_light.png'
 
-export default function WalletH5Page() {
-    const tabBarHeight = useBottomTabBarHeight()
-    const insets = useSafeAreaInsets()
+import { getUserType } from '@/api/auth'
+import { useTranslation } from 'react-i18next'
+import { useFocusEffect, useIsFocused } from '@react-navigation/core'
+export default function Wallet() {
+    const userInfo = useSelector((state) => state.user.userInfo)
+    const [userType, setUserType] = useState(null)
+    const { theme } = useSelector((state) => state.user)
+    const isFocused = useIsFocused()
+    const { t } = useTranslation()
 
-    // 进入页面显示 WebView，离开页面隐藏（WebView 常驻实现“预加载/秒开”）
-    useFocusEffect(
-        useCallback(() => {
-            webviewControl.show()
-            syncReload()
-            return () => {
-                webviewControl.hide()
-            }
-        }, []),
-    )
-
-    // 让 WebView 层适配 TabBar + 安全区（须包含 insets.bottom，否则异步得到的安全区不会同步到 WebView）
     useEffect(() => {
-        webviewControl.setTabBarHeight(tabBarHeight)
-        webviewControl.setInsetsTop(insets.top)
-        webviewControl.setInseTsBottom(insets.bottom)
-    }, [tabBarHeight, insets.top, insets.bottom])
+        getUserType({ email: userInfo?.email })
+            .then((res) => {
+                console.log('[ getUserType ] >', res)
+                setUserType(res.data?.userType)
+            })
+            .catch((err) => {
+                console.log('获取用户来源失败', err)
+            })
+    }, [isFocused, userInfo?.email])
 
-    return <View style={{ flex: 1 }} />
+    // 确保获取到用户类型
+    if (!userType) return null
+
+    if (userType === 2) {
+        return <WalletH5Page />
+    }
+
+    return (
+        <View className="flex-1 px-[20px]">
+            <View className="flex-1 flex-col items-center justify-center">
+                <Image
+                    source={theme === 'dark' ? UnDevelopDark : UnDevelopLight}
+                    style={{ width: 130, height: 130 }}
+                    resizeMode="contain"
+                />
+                <Text
+                    style={{ width: '70%' }}
+                    className="mt-[20px] text-center text-[16px] font-[500] text-[--color-text]"
+                >
+                    {t('stonks_service_not_activated')}
+                </Text>
+            </View>
+        </View>
+    )
 }

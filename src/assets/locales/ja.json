@@ -806,5 +806,6 @@
     "stonks_select_coin": "銘柄を選択",
     "market_category_rwa": "RWA",
     "market_category_rwa_futures": "RWA先物",
-    "market_category_crypto_futures": "暗号資産先物"
+    "market_category_crypto_futures": "暗号資産先物",
+    "stonks_service_not_activated": "このサービスをまだ有効にしていません"
 }

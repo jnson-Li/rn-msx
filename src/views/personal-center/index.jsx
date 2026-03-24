@@ -193,7 +193,7 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-    const { navigateToWalletH5 } = useWalletH5Access()
+    // const { navigateToWalletH5 } = useWalletH5Access()
 
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
@@ -255,13 +255,13 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate('Transfer')
                     break
                 case 'wallet':
-                    navigateToWalletH5()
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
                     break
                 default:
                     console.log('Quick item pressed:', item.key)
             }
         },
-        [navigateToWalletH5, navigation, userType],
+        [navigation, userType],
     )
 
     const handlePopularItemPress = (item) => {
@@ -550,8 +550,9 @@ export default function PersonalCenter({ navigation }) {
                                 }}
                                 isRounded
                                 style={{
-                                    backgroundColor: jsTheme[theme].colorBackgroundPrimary300,
+                                    backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
+                                fontColor="--bg-color"
                                 title={t('commonall_modal_btn_log_in')}
                             ></Button>
                         </View>
