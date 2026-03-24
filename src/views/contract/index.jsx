@@ -20,6 +20,7 @@ import {
 } from '@/store/slices/contractslices.js'
 import { getStockContractDetailBySymbol } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
+import { useIsFocused } from '@react-navigation/native'
 
 export default function ContractPage({ route }) {
     const bottomCardRef = useRef(null)
@@ -33,6 +34,7 @@ export default function ContractPage({ route }) {
     const adjustMarginRef = useRef(null) //调整保证金
     const leverageRef = useRef(null) //杠杆倍数
     const shareDialogRef = useRef(null) //分享
+    const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
     // 数据来源
@@ -53,7 +55,7 @@ export default function ContractPage({ route }) {
     )
 
     useEffect(() => {
-        const symbol = route.params?.symbol
+        const symbol = route.params?.symbol || 'BTCUSDT'
 
         if (symbol) {
             fetchContractDetail(symbol)
