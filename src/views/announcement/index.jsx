@@ -7,6 +7,7 @@ import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import { getAnnouncementPage } from '@/api/announcement'
 import { jsTheme } from '@/theme/jstheme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const PAGE_SIZE = 10
 
@@ -38,7 +39,7 @@ const Announcement = () => {
     const hasMoreRef = useRef(true)
     const loadMoreLockRef = useRef(false)
     const onEndReachedDuringMomentumRef = useRef(true)
-
+    const insets = useSafeAreaInsets()
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
 
@@ -175,7 +176,9 @@ const Announcement = () => {
         <View
             style={{
                 flex: 1,
-                padding: 16,
+                paddingHorizontal: 16,
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom + 16,
             }}
         >
             <FlatList
@@ -183,7 +186,7 @@ const Announcement = () => {
                 keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
                     <TouchableOpacity
-                        className="py-5 border-b border-[--color-border]"
+                        className="py-5 "
                         onPress={() => handleDetails(Number(item.id))}
                     >
                         <Text className="text-[--color-text] text-[16px] font-medium">

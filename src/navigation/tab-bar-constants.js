@@ -1,0 +1,1 @@
+export const TAB_BAR_PROTRUSION_HEIGHT = 24

@@ -7,13 +7,14 @@ import AccontPage from '@/views/accont'
 import WalletH5Page from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useRef, useMemo } from 'react'
-import { Text, Pressable } from 'react-native'
+import { Text, Pressable, View } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -107,19 +108,27 @@ export default function BottomTabs() {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
-                        return (
-                            <Text
-                                style={{
-                                    fontFamily: 'iconfont',
-                                    fontSize: size,
-                                    color: focused
-                                        ? jsTheme[theme].colorTextGreen //tabBarActiveColor
-                                        : jsTheme[theme].colorTextSubtle,
-                                }}
-                            >
-                                {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
-                            </Text>
-                        )
+                        if (route.name === 'ContractPage') {
+                            return (
+                                <View
+                                    style={{
+                                        position: 'absolute',
+                                        top: -TAB_BAR_PROTRUSION_HEIGHT,
+                                        width: 48,
+                                        height: 48,
+                                        borderRadius: 30,
+                                        backgroundColor: jsTheme[theme].bgColor,
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        backgroundColor: jsTheme[theme].colorText,
+                                    }}
+                                >
+                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
+                                </View>
+                            )
+                        } else {
+                            return focused ? currentTab.activeIcon : currentTab.inactiveIcon
+                        }
                     },
                     tabBarStyle: {
                         paddingBottom: insets.bottom,

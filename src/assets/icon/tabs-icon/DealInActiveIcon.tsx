@@ -10,7 +10,7 @@ type FavoriteCheckProps = {
 const DealInActiveIcon = ({ size = 16, fill }: FavoriteCheckProps) => {
     const theme = useSelector((state: any) => state.user.theme)
 
-    const fillColor = fill ?? (theme === 'light' ? '#AFAFAF' : 'rgba(255, 255, 255, 0.50)')
+    const fillColor = fill ?? (theme === 'light' ? '#FFFFFF' : '#000000')
     const width = (size * 19) / 17
 
     return (

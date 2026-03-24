@@ -2,19 +2,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, StyleSheet, Text, Pressable, Platform, ActivityIndicator } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { useTranslation } from 'react-i18next'
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { syncTheme, syncToken, syncWebViewInsets, syncLanguage } from './sync'
-import { emitter } from '@/utils/bus'
+import { syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
+import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 
 export const webviewControl = {
     show: () => {},
     hide: () => {},
-    /** 重新加载 H5（切到钱包 Tab 等场景可调用以拉取最新数据） */
     reload: () => {},
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
@@ -27,11 +25,9 @@ export default function WebViewProvider({ children }) {
     const [token, setToken] = useState(null)
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
-    /** 首次加载 / reload / 整页导航时的全屏 loading（与错误重试遮罩同区域） */
     const [webLoading, setWebLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
-    // 登录/登出后 AsyncStorage 会变，但本组件不会自动重读；仅 mount 读一次会导致「先登录再进钱包」时 token 仍为空、WebView 不挂载 → 黑屏
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
 
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
@@ -40,13 +36,9 @@ export default function WebViewProvider({ children }) {
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
     const [insetsBottom, setInsetsBottom] = useState(0)
-    /** H5 离开首页隐藏 TabBar 时，布局上不应再预留 TabBar 高度（否则可能仍按旧高度留白或测量不准） */
-    const [h5TabBarHidden, setH5TabBarHidden] = useState(false)
 
-    // 只有拿到 token 后才开始预加载 WebView
     const shouldLoadWebView = Boolean(token)
 
-    // 每次登录会话用当前 token/theme 注入；退出后 token 清空，下次挂载必须用新账号的 token（勿复用 initialEnvRef，否则会一直是首次登录时的旧 token）
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
             getInjectScript({
@@ -62,9 +54,11 @@ export default function WebViewProvider({ children }) {
             const storedToken = await AsyncStorage.getItem('token')
             setToken(storedToken || '')
         }
+
         if (isLoggedIn) {
             ref.current?.reload?.()
         }
+
         syncTokenFromStorage()
     }, [isLoggedIn])
 
@@ -110,24 +104,12 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    // useEffect(() => {
-    //     if (WebViewManager.ready && theme) {
-    //         console.log('Theme changed, syncing to WebView:', theme)
-    //         syncTheme(theme)
-    //     }
-    // }, [theme])
-
-    // 关键：避免每次 re-render 都创建新的 source 对象，导致 WebView 认为需要重新加载
     const webSource = useMemo(
         () => ({
             uri: `${process.env.EXPO_PUBLIC_XCARD_API}xcard`,
         }),
         [],
     )
-    const lastUrlRef = useRef('')
-    const baseUrl = `${process.env.EXPO_PUBLIC_XCARD_API}xcard`
-    console.log('[ baseUrl ] >', baseUrl, webSource)
-    // ✅ 动态获取 TabBar 高度（关键）
 
     useEffect(() => {
         if (ref.current) {
@@ -147,13 +129,8 @@ export default function WebViewProvider({ children }) {
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
     }, [])
 
-    useEffect(() => {
-        const handler = ({ hidden }) => setH5TabBarHidden(Boolean(hidden))
-        emitter.on('H5_TABBAR_VISIBILITY', handler)
-        return () => emitter.off('H5_TABBAR_VISIBILITY', handler)
-    }, [])
-
-    const webviewLayoutBottom = (h5TabBarHidden ? 0 : tabBarHeight) + insetsBottom
+    const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
+    const webviewLayoutBottom = webviewBottomOffset + insetsBottom
 
     useEffect(() => {
         syncWebViewInsets({
@@ -163,21 +140,18 @@ export default function WebViewProvider({ children }) {
         })
     }, [insetsTop, insetsBottom, webviewLayoutBottom])
 
-    // Android：WebView 在原生层常叠在 RN 兄弟节点之上，zIndex 盖不住系统错误页；出错时用透明度隐藏 WebView，只显示自定义遮罩
     const obscuringWebView = loadError || retrying || webLoading
 
     return (
         <View style={{ flex: 1 }}>
-            {/* 页面内容（包含 TabBar） */}
             <View style={{ flex: 1 }}>{children}</View>
 
-            {/* 👇 WebView 层 */}
             <View
                 pointerEvents={visible ? 'auto' : 'none'}
                 style={[
                     styles.webviewContainer,
                     Platform.OS === 'android' && styles.webviewClip,
-                    { top: insetsTop, bottom: tabBarHeight },
+                    { top: insetsTop, bottom: webviewBottomOffset },
                     visible ? styles.show : styles.hide,
                 ]}
             >
@@ -230,20 +204,6 @@ export default function WebViewProvider({ children }) {
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
                                 }
-                                // console.log('data>>>>>>>>>>>>>>>>>>>>>>>>>>>', data)
-                            }}
-                            onNavigationStateChange={(navState) => {
-                                console.log('当前URL:', navState.url)
-                                const url = navState?.url || ''
-                                if (!url || url === lastUrlRef.current) return
-                                lastUrlRef.current = url
-
-                                // url 离开首页（进入 H5 二级页/详情）就隐藏 TabBar
-                                const shouldHideTabbar = url !== baseUrl
-                                emitter.emit('H5_TABBAR_VISIBILITY', {
-                                    hidden: shouldHideTabbar,
-                                    url,
-                                })
                             }}
                             bounces={false}
                             overScrollMode="never"
@@ -345,12 +305,10 @@ const styles = StyleSheet.create({
     webviewClip: {
         overflow: 'hidden',
     },
-
     show: {
         transform: [{ translateY: 0 }],
         opacity: 1,
     },
-
     hide: {
         transform: [{ translateY: 2000 }],
         opacity: 0,

@@ -11,20 +11,18 @@ import {
     useWindowDimensions,
 } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
-import Icon from '@/components/Icon'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
 const NewsDetails = ({ route }) => {
     const newsDetailsRef = useRef({})
-    const [articleRelated, setArticleRelated] = useState([])
     const [newsDetails, setNewsDetails] = useState({})
     const [loading, setLoading] = useState(true)
-    const [relatedLoading, setRelatedLoading] = useState(true)
     const { t, i18n } = useTranslation()
     const { id } = route?.params
     const { width } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
-
+    const insets = useSafeAreaInsets()
     // 时间格式化函数
     const formatArticleTime = (timestamp) => {
         if (!timestamp) return ''
@@ -73,25 +71,6 @@ const NewsDetails = ({ route }) => {
             setLoading(false)
         }
     }
-    const getArticleRelated = async () => {
-        try {
-            let tagKeys = newsDetailsRef.current.tag_contents?.map((item) => {
-                return item.tag_key
-            })
-            const res = await getMointArticleRelated({
-                id: Number(id),
-                tag_keys: tagKeys || [],
-                size: 10,
-            })
-            if (res.code == 0) {
-                setArticleRelated(res.data.articles || [])
-            }
-        } catch (error) {
-            console.error('获取相关文章失败:', error)
-        } finally {
-            setRelatedLoading(false)
-        }
-    }
 
     useEffect(() => {
         getNewsDetails()
@@ -100,7 +79,9 @@ const NewsDetails = ({ route }) => {
         <View
             style={{
                 flex: 1,
-                padding: 16,
+                paddingHorizontal: 16,
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom + 16,
             }}
         >
             {loading ? (

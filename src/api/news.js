@@ -10,14 +10,11 @@ export const getMointClassifyPage = (data) => {
 }
 // 用户端获取分类文章置顶列表
 export const getMointClassifyPosition = (data) => {
-    return service.post(
-        'https://api9528mystks.mystonks.org/api/v1/m_point/classify/classify-position',
-        data,
-    )
+    return service.post('/api/v1/m_point/classify/classify-position', data)
 }
 // 用户端获取文章详情
 export const getMointArticleDetail = (data) => {
-    return service.post('https://api9528mystks.mystonks.org/api/v1/m_point/article/detail', data)
+    return service.post('/api/v1/m_point/article/detail', data)
 }
 // 相关文章列表
 export const getMointArticleRelated = (data) => {

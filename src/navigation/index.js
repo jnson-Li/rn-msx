@@ -110,7 +110,7 @@ export default function RootRouter() {
     }, [t])
 
     return (
-        <View className="flex-1 ">
+        <View className="flex-1">
             <NavigationContainer ref={navigationRef} theme={themeLay}>
                 <RootNavigator.Navigator
                     screenOptions={{

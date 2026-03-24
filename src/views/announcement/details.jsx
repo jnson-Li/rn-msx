@@ -6,6 +6,7 @@ import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
 import { getAnnouncementDetail } from '@/api/announcement'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
@@ -14,6 +15,7 @@ const AnnouncementDetails = ({ route }) => {
     const { id } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
+    const insets = useSafeAreaInsets()
 
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
@@ -69,7 +71,9 @@ const AnnouncementDetails = ({ route }) => {
         <View
             style={{
                 flex: 1,
-                padding: 16,
+                paddingHorizontal: 16,
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom + 16,
             }}
         >
             {loading ? (

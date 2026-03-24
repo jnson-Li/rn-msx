@@ -94,11 +94,11 @@ service.interceptors.response.use(
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
-            if (code === 401) {
-                emitter.emit('logOut')
-                handleResponseError(data)
-                return new Promise(() => {})
-            }
+            // if (code === 401) {
+            //     emitter.emit('logOut')
+            //     handleResponseError(data)
+            //     return new Promise(() => {})
+            // }
             return {
                 data: responseData,
                 extra: {
