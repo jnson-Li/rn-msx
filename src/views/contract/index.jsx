@@ -1,5 +1,5 @@
 import { TouchableWithoutFeedback, Keyboard } from 'react-native'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
 import ContractPositionBuyDialog from '@/views/contract/components/ContractPositionBuyDialog'
@@ -12,8 +12,7 @@ import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwit
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import { useSelector, useDispatch } from 'react-redux'
-import { useIsFocused } from '@react-navigation/native'
+import { useDispatch } from 'react-redux'
 import {
     setCurrentContract,
     startPollingContractInfo,
@@ -35,11 +34,7 @@ export default function ContractPage({ route }) {
     const leverageRef = useRef(null) //杠杆倍数
     const shareDialogRef = useRef(null) //分享
 
-    const contractSelected = useSelector((state) => state.contract.contractSelected)
-
     const dispatch = useDispatch()
-    const isFocused = useIsFocused()
-    const hasProcessedRouteParams = useRef(false)
     // 数据来源
     // useTradingData()
 
@@ -58,30 +53,12 @@ export default function ContractPage({ route }) {
     )
 
     useEffect(() => {
-        let symbol
-        console.log('[ route.params  ] >', route.params, hasProcessedRouteParams.current)
-
-        if (route.params?.symbol && !hasProcessedRouteParams.current) {
-            symbol = route.params.symbol
-            hasProcessedRouteParams.current = true
-        } else if (contractSelected) {
-            symbol = contractSelected
-        } else {
-            // 默认值
-            symbol = 'BTCUSDT' //'AMAT'
-        }
+        const symbol = route.params?.symbol
 
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [contractSelected, fetchContractDetail, route.params?.symbol])
-
-    useEffect(() => {
-        if (!isFocused) return
-        return () => {
-            hasProcessedRouteParams.current = false
-        }
-    }, [isFocused])
+    }, [fetchContractDetail, route.params?.symbol])
     // 实时获取合约持仓信息
     // useEffect(() => {
     //     if (!isFocused) return

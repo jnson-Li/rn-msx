@@ -6,7 +6,6 @@ import navigation from '@/navigation/navigation'
 import {
     getContractFundingRate,
     getStockContractUserConfig,
-    getStockContractDetailBySymbol,
     favoriteAdd,
     favoriteDelete,
 } from '@/api/contract'
@@ -21,7 +20,6 @@ import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const ContractHeader = ({
-    symbol,
     onPressOpen,
     previewContractAssetsRef,
     moneyRateRef,
@@ -32,17 +30,15 @@ const ContractHeader = ({
     useInternalData = true,
     marklist = [],
 }) => {
-    const [contractDetail, setContractDetail] = useState(null)
     const [moneyRate, setMoneyRate] = useState({})
     const [isCollection, setIsCollection] = useState(false)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
 
     const dispatch = useDispatch()
 
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
 
     const userConfig = useSelector((state) => state.contract.contractUserConfig)
+    const currentContract = useSelector((state) => state.contract.currentContract)
 
     const isFocused = useIsFocused()
     const { t } = useTranslation()
@@ -50,10 +46,6 @@ const ContractHeader = ({
 
     const countdownTimeoutRef = useRef(null)
     const RealTimeDataRef = useRef(null)
-    const cleanSymbol = useMemo(
-        () => (symbol ? String(symbol).replace('.M-USD', '') : null),
-        [symbol],
-    )
 
     useEffect(() => {
         pubSub.subscribe('RealTimeData', (data) => {
@@ -64,47 +56,21 @@ const ContractHeader = ({
 
     const RealTimeData = RealTimeDataRef.current
 
-    const currentPrice = RealTimeData?.close || contractDetail?.price
-    const currentChange = RealTimeData?.change || contractDetail?.diffValue
-    const currentChangePercent = RealTimeData?.change_prec || contractDetail?.upDownsScope
+    const currentPrice = RealTimeData?.close || currentContract?.price
+    const currentChange = RealTimeData?.change || currentContract?.diffValue
+    const currentChangePercent = RealTimeData?.change_prec || currentContract?.upDownsScope
 
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
-
-    // 获取合约详情
-    const fetchContractDetail = useCallback(async () => {
-        console.log('cleanSymbol:', cleanSymbol, 'isFocused:', isFocused)
-        if (!cleanSymbol || !isFocused) return
-
-        setLoading(true)
-        console.log('asdasadasda')
-        setError(null)
-
-        try {
-            const result = await getStockContractDetailBySymbol(cleanSymbol)
-
-            if (result?.data) {
-                setContractDetail(result.data)
-                setIsCollection(result.data.is_favorite === 1)
-            }
-        } catch (err) {
-            if (err.name !== 'AbortError') {
-                console.error('fetchContractDetail error:', err)
-                setError(err)
-            }
-        } finally {
-            setLoading(false)
-        }
-    }, [cleanSymbol, isFocused])
 
     // 获取用户配置
     const fetchUserConfig = useCallback(async () => {
         if (!isFocused) return
-        if (!contractDetail?.symbol || !contractDetail?.type) return
+        if (!currentContract?.symbol || !currentContract?.type) return
 
         try {
             const res = await getStockContractUserConfig({
-                coType: contractDetail.type,
-                symbol: String(contractDetail.symbol),
+                coType: currentContract.type,
+                symbol: String(currentContract.symbol),
             })
 
             if (res?.data) {
@@ -115,17 +81,17 @@ const ContractHeader = ({
                 console.error('fetchUserConfig error:', err)
             }
         }
-    }, [contractDetail?.symbol, contractDetail?.type, isFocused])
+    }, [currentContract?.symbol, currentContract?.type, isFocused])
 
     // 获取资金费率
     const fetchFundingRate = useCallback(async () => {
         if (!isFocused) return
-        if (!contractDetail?.symbol || !contractDetail?.type) return
+        if (!currentContract?.symbol || !currentContract?.type) return
 
         try {
             const res = await getContractFundingRate({
-                coType: contractDetail.type,
-                symbol: String(contractDetail.symbol),
+                coType: currentContract.type,
+                symbol: String(currentContract.symbol),
             })
 
             if (res?.data) {
@@ -136,19 +102,19 @@ const ContractHeader = ({
                 console.error('fetchFundingRate error:', err)
             }
         }
-    }, [contractDetail?.symbol, contractDetail?.type, isFocused])
+    }, [currentContract?.symbol, currentContract?.type, isFocused])
 
     // 处理收藏/取消收藏
     const handleToggleFavorite = useCallback(async () => {
-        if (!contractDetail?.symbol || !contractDetail?.type) return
+        if (!currentContract?.symbol || !currentContract?.type) return
 
         const apiCall = isCollection ? favoriteDelete : favoriteAdd
         const message = isCollection ? t('取消收藏') : t('添加收藏')
 
         try {
             await apiCall({
-                symbol: String(contractDetail.symbol),
-                type: contractDetail.type === 3 ? 3 : 2,
+                symbol: String(currentContract.symbol),
+                type: currentContract.type === 3 ? 3 : 2,
             })
 
             toast.show({
@@ -170,18 +136,18 @@ const ContractHeader = ({
                 offset: -80,
             })
         }
-    }, [contractDetail, isCollection, toast, t])
+    }, [currentContract, isCollection, toast, t])
 
     useEffect(() => {
-        fetchContractDetail()
-    }, [fetchContractDetail])
-
-    useEffect(() => {
-        if (contractDetail) {
+        if (currentContract?.symbol) {
             fetchUserConfig()
             fetchFundingRate()
         }
-    }, [contractDetail, fetchUserConfig, fetchFundingRate])
+    }, [currentContract?.symbol, fetchUserConfig, fetchFundingRate])
+
+    useEffect(() => {
+        setIsCollection(currentContract?.is_favorite === 1)
+    }, [currentContract?.is_favorite])
 
     useEffect(() => {
         // 优化 提前返回 避免不必要的计算
@@ -226,9 +192,11 @@ const ContractHeader = ({
 
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
-        if (!contractDetail?.symbol) return ''
-        return contractDetail.type === 1 ? contractDetail.symbol + '.M-USD' : contractDetail.symbol
-    }, [contractDetail?.symbol, contractDetail?.type])
+        if (!currentContract?.symbol) return ''
+        return currentContract.type === 1
+            ? currentContract.symbol + '.M-USD'
+            : currentContract.symbol
+    }, [currentContract?.symbol, currentContract?.type])
 
     // 缓存价格
     const priceDisplay = useMemo(() => {
@@ -245,7 +213,8 @@ const ContractHeader = ({
         return `${prefix}${value} (${upDownsScope}%)`
     }, [currentChange, currentChangePercent])
 
-    if (loading) {
+    // 没获取到 当前的实时价格时应该也加载骨架屏
+    if (!currentContract?.symbol) {
         return (
             <View className="">
                 <HStack className="items-center justify-between pt-4 pb-4">

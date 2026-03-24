@@ -9,7 +9,12 @@ import Icon from '@/components/Icon'
 import { Pressable, View, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { Input, InputField } from '@/components/ui'
 import { Text } from 'react-native'
-import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/contract.js'
+import {
+    getStockContractProducts,
+    favoriteAdd,
+    favoriteDelete,
+    getStockContractDetailBySymbol,
+} from '@/api/contract.js'
 import { useDispatch, useSelector } from 'react-redux'
 import {
     setContractSelected,
@@ -244,15 +249,22 @@ const FavoritesListComponents = React.memo(
         )
 
         const handleSelectContract = useCallback(
-            (symbol) => {
+            async (symbol) => {
                 let filterSymbol = symbol
                 if (coType === 1) {
                     filterSymbol = String(symbol).replace('.M-USD', '')
                 }
                 dispatch(setContractSelected(filterSymbol))
-                onCloseDialog?.()
+                try {
+                    const res = await getStockContractDetailBySymbol(filterSymbol)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
             },
-            [dispatch, coType],
+            [dispatch, coType, onCloseDialog],
         )
 
         return (
@@ -468,11 +480,18 @@ const RWAContractsListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleSelectContract = useCallback(
-            (symbol) => {
+            async (symbol) => {
                 dispatch(setContractSelected(symbol))
-                onCloseDialog?.()
+                try {
+                    const res = await getStockContractDetailBySymbol(symbol)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
             },
-            [dispatch],
+            [dispatch, onCloseDialog],
         )
 
         const handleAddFavoriteOrCancel = (item) => {
@@ -779,11 +798,18 @@ const HKStockContractsListComponents = React.memo(
         }
 
         const handleSelectContract = useCallback(
-            (symbol) => {
+            async (symbol) => {
                 dispatch(setContractSelected(symbol))
-                onCloseDialog?.()
+                try {
+                    const res = await getStockContractDetailBySymbol(symbol)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
             },
-            [dispatch],
+            [dispatch, onCloseDialog],
         )
 
         return (
@@ -1040,11 +1066,18 @@ const CryptoCurrencyListComponents = React.memo(
         }
 
         const handleSelectContract = useCallback(
-            (symbol) => {
+            async (symbol) => {
                 dispatch(setContractSelected(symbol))
-                onCloseDialog?.()
+                try {
+                    const res = await getStockContractDetailBySymbol(symbol)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
             },
-            [dispatch],
+            [dispatch, onCloseDialog],
         )
 
         return (
@@ -1191,21 +1224,21 @@ const ContractDialog = forwardRef((props, ref) => {
                         />
                     ) : null,
             },
-            // {
-            //     title: 'RWA' + t('trade_chart_function_filter_options_futures'),
-            //     component: () =>
-            //         isShow === 0 ? (
-            //             <RWAContractsListComponents
-            //                 searchText={searchContract}
-            //                 isPollingEnabled={isPollingEnabled && activeTab === 1}
-            //                 sortParams={tabSortStates[1].sortParams}
-            //                 activeIndex={tabSortStates[1].activeIndex}
-            //                 onCloseDialog={handleCloseDialog}
-            //                 onSortChange={createSortChangeHandler(1)}
-            //                 theme={theme}
-            //             />
-            //         ) : null,
-            // },
+            {
+                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+                component: () =>
+                    isShow === 0 ? (
+                        <RWAContractsListComponents
+                            searchText={searchContract}
+                            isPollingEnabled={isPollingEnabled && activeTab === 1}
+                            sortParams={tabSortStates[1].sortParams}
+                            activeIndex={tabSortStates[1].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(1)}
+                            theme={theme}
+                        />
+                    ) : null,
+            },
             // {
             //     title: t('stonks_hk_stock_contract'),
             //     component: () => (
@@ -1221,7 +1254,7 @@ const ContractDialog = forwardRef((props, ref) => {
             //     ),
             // },
             {
-                title: t('stonks_cryptocurrency'),
+                title: t('market_category_crypto_futures'),
                 component: () =>
                     isShow === 0 ? (
                         <CryptoCurrencyListComponents

@@ -12,6 +12,7 @@ import marketDataSlice from './slices/market-data-slice'
 import favoriteSlice from './slices/favorite-slice'
 import pendingActionSlice from './slices/pending-action-slice'
 import appFlagsSlice from './slices/app-slice'
+
 const RESET_APP_SESSION = 'app/resetSession'
 
 const combinedReducer = combineReducers({
@@ -70,7 +71,7 @@ const rootReducer = (state: RootReducerState | undefined, action: { type: string
 const persistConfig: PersistConfig<RootReducerState> = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['user', 'favorite', 'pendingAction', 'appFlags'],
+    whitelist: ['user', 'favorite', 'pendingAction', 'appFlags', 'contract'],
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
