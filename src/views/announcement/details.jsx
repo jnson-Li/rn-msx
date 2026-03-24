@@ -72,8 +72,8 @@ const AnnouncementDetails = ({ route }) => {
             style={{
                 flex: 1,
                 paddingHorizontal: 16,
-                paddingTop: insets.top,
-                paddingBottom: insets.bottom + 16,
+                paddingTop: 16,
+                paddingBottom: insets.bottom,
             }}
         >
             {loading ? (
