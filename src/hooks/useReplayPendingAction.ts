@@ -16,7 +16,7 @@ export default function useReplayPendingAction() {
 
             if (items.length) {
                 await addUserFavorites({ items })
-                dispatch(addFavoriteSymbols(items.map((item) => item.symbol)))
+                dispatch(addFavoriteSymbols(items.map((item: any) => item.symbol)))
 
                 const favoritesRes = await getUserFavorites()
                 dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))

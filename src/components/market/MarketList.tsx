@@ -75,7 +75,13 @@ const MarketRow = memo(function MarketRow({
             }}
         >
             <View className="mr-3 h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1C1C1E]">
-                <Blurred3DBadge src={item.icon} symbol={item.symbol} containerSize={28} size={20} />
+                <Blurred3DBadge
+                    src={item.icon}
+                    symbol={item.symbol}
+                    product={item.product}
+                    containerSize={28}
+                    size={20}
+                />
             </View>
 
             <View className="flex-1 pr-3">

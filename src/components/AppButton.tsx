@@ -1,5 +1,12 @@
 import React, { ReactNode, useMemo } from 'react'
-import { TouchableOpacity, ActivityIndicator, ViewStyle, StyleProp, Text } from 'react-native'
+import {
+    TouchableOpacity,
+    ActivityIndicator,
+    ViewStyle,
+    StyleProp,
+    Text,
+    TextStyle,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 
 type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'ghost' | 'text'
@@ -13,7 +20,7 @@ interface AppButtonProps {
     className?: string
     textClassName?: string
     style?: StyleProp<ViewStyle>
-    textStyle?: any
+    textStyle?: StyleProp<TextStyle>
     activeOpacity?: number
 }
 
@@ -137,7 +144,10 @@ const AppButton = ({
                 <ActivityIndicator />
             ) : typeof children === 'string' || typeof children === 'number' ? (
                 <Text
-                    style={{ fontFamily: 'androidFontMedium', includeFontPadding: false }}
+                    style={[
+                        { fontFamily: 'androidFontMedium', includeFontPadding: false },
+                        textStyle,
+                    ]}
                     className={` ${textColorClass} ${textClassName}`}
                 >
                     {children}

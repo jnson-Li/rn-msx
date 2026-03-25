@@ -1,133 +1,59 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useEffect, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
-import Animated, {
-    useSharedValue,
-    useAnimatedReaction,
-    useAnimatedScrollHandler,
-    useAnimatedRef,
-    scrollTo,
-    runOnJS,
-    useDerivedValue,
-} from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
-import { useSelector, useDispatch } from 'react-redux'
-import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-} from 'react-native'
-import { HStack, VStack } from '@/components/ui'
+import { Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { VStack } from '@/components/ui'
 import homeAD1 from '@/assets/images/homeImgs/home_maidian.png'
 import homeAD2 from '@/assets/images/homeImgs/home_v2_04.png'
 import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
-import { jsTheme } from '@/theme/jstheme'
+import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
 
-const HomeSwiper = ({ route, navigation }) => {
-    const dispatch = useDispatch()
+const styles = StyleSheet.create({
+    pager: {
+        width: '100%',
+        height: verticalScale(120),
+        marginTop: verticalScale(24),
+    },
+    card: {
+        paddingHorizontal: scale(16),
+        borderRadius: scale(16),
+    },
+    cardTitle: {
+        fontSize: Math.max(13, moderateScale(14, 0.2)),
+        lineHeight: Math.max(18, moderateScale(18, 0.2)),
+    },
+    cardDesc: {
+        marginTop: verticalScale(8),
+        fontSize: Math.max(12, moderateScale(12, 0.15)),
+        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+    },
+    cardMedia: {
+        width: scale(90),
+        height: verticalScale(88),
+    },
+    pageIndex: {
+        position: 'absolute',
+        top: -verticalScale(8),
+        right: -scale(2),
+        fontSize: Math.max(12, moderateScale(12, 0.15)),
+        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+    },
+})
+
+const HomeSwiper = ({ navigation }) => {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
-    const timerAccectRef = useRef(null) // 定时器引用
     const pagerRef = useRef(null)
 
-    const [loading, setLoading] = useState(false)
-    const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
-
     // ---- 新增 autoplay 管理相关 refs / state ----
-    const PAGE_COUNT = 3 // 视你的 PagerView 中页数而定（这里是 3 个 HStack），若动态生成请相应改为 React.Children.count(...)
+    const PAGE_COUNT = 2
     const AUTOPLAY_MS = 4000 // 自动翻页间隔
     const PAUSE_AFTER_INTERACTION_MS = 5000 // 用户交互后延迟恢复 autoplay
 
     const pagerTimerRef = useRef(null) // interval id for autoplay
     const resumeTimerRef = useRef(null) // timeout id that restarts autoplay after interaction
     const currentIndexRef = useRef(0) // 保存当前索引，避免闭包问题
-    const [pageIndex, setPageIndex] = useState(0) // 可选：用于在界面上显示当前页或其他逻辑
-
-    const contentTranslations = {
-        zh: {
-            title: '仅需3个步骤',
-            subtitle: '即可开启交易之旅',
-            description: 'MSX为您提供最简单的使用方式和最佳的用户体验，高效便捷由您随心掌控',
-            button: '立即交易',
-            pageTitle1: '去中心化 RWA 交易',
-            pageTitle2: '让优质资产自由流通',
-            pageTitle3: '真实价值上链  从华尔街到你的钱包',
-        },
-        en: {
-            title: 'Only 3 steps required',
-            subtitle: 'Start your trading journey',
-            description:
-                'MSX provides you with the simplest way to use and the best user experience, efficient and convenient at your fingertips',
-            button: 'Trade now',
-            pageTitle1: 'Decentralized',
-            pageTitle2: 'RWA Trading',
-            pageTitle3: 'Real Value On-Chain from Wall Street to Your Wallet',
-        },
-        ja: {
-            title: 'わずか3ステップ',
-            subtitle: '取引の旅を始めましょう',
-            description:
-                'MSXは、最も簡単な使用方法と最高のユーザーエクスペリエンスを提供し、効率的で便利な操作を実現します',
-            button: '今すぐ取引',
-            pageTitle1: '分散型RWA取引',
-            pageTitle2: '高品質資産の自由流通',
-            pageTitle3: 'ブロックチェーンの真価：ウォール街 → あなたのウォレット',
-        },
-        ko: {
-            title: '단 3단계만 필요',
-            subtitle: '거래 여행을 시작하세요',
-            description:
-                'MSX는 간편한 사용법과 최상의 사용자 경험을 선사하며, 효율과 편의를 당신이 마음껏 활용하실 수 있습니다',
-            button: '지금 거래하기',
-            pageTitle1: '탈중앙화 RWA 거래',
-            pageTitle2: '우량자산 자유 유통',
-            pageTitle3: '실제가치 온체인, 월스트리트에서 당신의 지갑까지',
-        },
-        es: {
-            title: 'Solo se requieren 3 pasos',
-            subtitle: 'Comienza tu viaje de trading',
-            description:
-                'MMSX le ofrece la forma más sencilla de utilizarlo y la mejor experiencia de usuario',
-            button: 'Comerciar ahora',
-            pageTitle1: 'Decentralized',
-            pageTitle2: 'RWA Trading',
-            pageTitle3: 'Real Value On-Chain from Wall Street to Your Wallet',
-        },
-        pt: {
-            title: 'Apenas 3 passos necessários',
-            subtitle: 'Comece sua jornada de trading',
-            description:
-                'O MSX oferece a maneira mais simples de usar e a melhor experiência do usuário',
-            button: 'Negociar agora',
-            pageTitle1: 'Decentralized',
-            pageTitle2: 'RWA Trading',
-            pageTitle3: 'Real Value On-Chain from Wall Street to Your Wallet',
-        },
-        ru: {
-            title: 'Требуется всего 3 шага',
-            subtitle: 'Начните свое торговое путешествие',
-            description:
-                'MSX обеспечивает вам самый простой способ использования и наилучший пользовательский опыт',
-            button: 'Торговать сейчас',
-            pageTitle1: 'Decentralized',
-            pageTitle2: 'RWA Trading',
-            pageTitle3: 'Real Value On-Chain from Wall Street to Your Wallet',
-        },
-        zh_TW: {
-            title: '僅需3個步驟',
-            subtitle: '即可開啟交易之旅',
-            description: 'MSX為您提供最簡單的使用方式和最佳的使用者體驗，高效便捷由您隨心所欲掌控',
-            button: '立即交易',
-            pageTitle1: '去中心化 RWA 交易',
-            pageTitle2: '讓優質資產自由流通',
-            pageTitle3: '真實價值上鍊  從華爾街到你的錢包',
-        },
-    }
-
     const cardTranslations = {
         zh: {
             title1: 'MSX 已全面升级域名至<b style="text-decoration: underline;">msx.com</b>',
@@ -211,6 +137,8 @@ const HomeSwiper = ({ route, navigation }) => {
         },
     }
 
+    const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
+
     const goToNextPage = useCallback(() => {
         const next = (currentIndexRef.current + 1) % PAGE_COUNT
         // set native pager
@@ -225,8 +153,7 @@ const HomeSwiper = ({ route, navigation }) => {
             }
         }
         currentIndexRef.current = next
-        runOnJS(setPageIndex)(next)
-    }, [])
+    }, [PAGE_COUNT])
 
     const startAutoPlay = useCallback(() => {
         // 防止重复创建
@@ -286,7 +213,6 @@ const HomeSwiper = ({ route, navigation }) => {
     const onPageSelected = (e) => {
         const idx = e.nativeEvent.position
         currentIndexRef.current = idx
-        setPageIndex(idx)
         // 用户手动切换时暂停并稍后恢复
         pauseAndResumeLater()
     }
@@ -316,11 +242,7 @@ const HomeSwiper = ({ route, navigation }) => {
     return (
         <PagerView
             ref={pagerRef}
-            style={{
-                width: '100%',
-                height: 120,
-                marginTop: 40,
-            }}
+            style={styles.pager}
             initialPage={0}
             onPageSelected={onPageSelected}
             onTouchStart={onPageTouchStart}
@@ -330,36 +252,23 @@ const HomeSwiper = ({ route, navigation }) => {
                 onPress={() => {
                     navigation.navigate('News')
                 }}
-                className="w-full flex-row px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl "
+                className="w-full flex-row border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50]"
+                style={styles.card}
             >
                 <VStack className="flex-1 gap-1">
-                    <Text className="text-[--color-text] font-semibold text-[14px]">
+                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
                         {t('stonks_invest_simple')}
                     </Text>
-                    <Text className="text-[--color-text] font-semibold text-[14px]">
+                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
                         {t('stonks_msx_research_section')}
                     </Text>
-                    <Text className="text-[--color-text-weak] mt-2 text-[12px]">
+                    <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
                         {t('stonks_capture_opportunity')}
                     </Text>
                 </VStack>
                 <VStack>
-                    <Image
-                        source={homeAD1}
-                        style={{
-                            width: 90,
-                            height: 88,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text
-                        className="text-[--color-text] text-[12px]"
-                        style={{
-                            position: 'absolute',
-                            top: -8,
-                            right: -2,
-                        }}
-                    >
+                    <Image source={homeAD1} style={styles.cardMedia} contentFit="contain" />
+                    <Text className="text-[--color-text]" style={styles.pageIndex}>
                         1<Text className="text-[--color-text-subtle-weak]">/2</Text>
                     </Text>
                 </VStack>
@@ -368,33 +277,20 @@ const HomeSwiper = ({ route, navigation }) => {
                 onPress={() => {
                     navigation.navigate('ContractPage')
                 }}
-                className="w-full flex-row px-4 border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50] rounded-2xl "
+                className="w-full flex-row border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50]"
+                style={styles.card}
             >
                 <VStack className="flex-1 gap-2">
-                    <Text className="text-[--color-text] font-semibold text-[14px]">
-                        {cardTranslations[i18n.language].title3}
+                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
+                        {currentCopy.title3}
                     </Text>
-                    <Text className="text-[--color-text-weak] mt-2 text-[12px]">
-                        {cardTranslations[i18n.language].desc3}
+                    <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
+                        {currentCopy.desc3}
                     </Text>
                 </VStack>
                 <VStack>
-                    <Image
-                        source={homeAD2}
-                        style={{
-                            width: 90,
-                            height: 88,
-                        }}
-                        contentFit="contain"
-                    />
-                    <Text
-                        className="text-[--color-text] text-[12px]"
-                        style={{
-                            position: 'absolute',
-                            top: -8,
-                            right: -2,
-                        }}
-                    >
+                    <Image source={homeAD2} style={styles.cardMedia} contentFit="contain" />
+                    <Text className="text-[--color-text]" style={styles.pageIndex}>
                         2<Text className="text-[--color-text-subtle-weak]">/2</Text>
                     </Text>
                 </VStack>

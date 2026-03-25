@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
 import dayjs from 'dayjs'
@@ -11,8 +11,19 @@ import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
+import { verticalScale } from 'react-native-size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
+
+const styles = StyleSheet.create({
+    container: {
+        paddingBottom: verticalScale(40),
+        marginTop: verticalScale(24),
+    },
+    announcement: {
+        marginTop: verticalScale(40),
+    },
+})
 
 export default function HomeScreenMarketBlock() {
     const dispatch = useDispatch<AppDispatch>()
@@ -53,6 +64,7 @@ export default function HomeScreenMarketBlock() {
                             symbol: item.symbol,
                             name: item.name ?? item.symbol,
                             quoteSymbol: '/USDT',
+                            product: item.product,
                             type: Number(item.product ?? item.favoriteType ?? 1),
                             selected: index < 8,
                         })),
@@ -102,7 +114,7 @@ export default function HomeScreenMarketBlock() {
     }, [i18n.language])
 
     return (
-        <View className="flex-1 pb-10 mt-6">
+        <View className="flex-1" style={styles.container}>
             <View className="flex-1">
                 <HomeMarketSection
                     onPressViewMoreFavorites={() => {
@@ -125,7 +137,7 @@ export default function HomeScreenMarketBlock() {
                     }}
                 />
             </View>
-            <View className="mt-10">
+            <View style={styles.announcement}>
                 <HomeAnnouncementSection
                     list={announcementList}
                     loading={announcementLoading}

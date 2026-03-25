@@ -1,15 +1,13 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
-
 import Icon from '@/components/Icon'
-import { getStockhomeAssets, stockMyAcctPos } from '@/api/us-trade'
+import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { Text, View, Pressable, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { Button, ButtonText } from '@/components/ui/button'
 import DottedUnderlineText from './DottedUnderlineTextNew'
 import homeLogin from '@/assets/images/homeImgs/login.webp'
 import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.webp'
@@ -19,6 +17,56 @@ import AppButton from '@/components/AppButton'
 import { formatNumberMany } from '@/utils/utils'
 import translations from '@/views/login/components/code-info'
 import DailyProfitSheet from './DailyProfitSheet'
+import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
+
+const styles = StyleSheet.create({
+    guestImage: {
+        width: '100%',
+        height: verticalScale(212),
+    },
+    guestTitle: {
+        fontSize: Math.max(22, moderateScale(24, 0.2)),
+        lineHeight: Math.max(28, moderateScale(30, 0.2)),
+    },
+    authActions: {
+        marginTop: verticalScale(20),
+        gap: scale(24),
+    },
+    authButton: {
+        height: verticalScale(40),
+    },
+    authButtonText: {
+        fontSize: Math.max(13, moderateScale(14, 0.2)),
+    },
+    accountWrapper: {
+        width: '100%',
+    },
+    balanceLabel: {
+        fontSize: Math.max(13, moderateScale(14, 0.2)),
+    },
+    eyeIcon: {
+        marginLeft: scale(8),
+    },
+    balanceValue: {
+        fontSize: Math.max(28, moderateScale(32, 0.18)),
+        lineHeight: Math.max(34, moderateScale(38, 0.18)),
+    },
+    balanceRow: {
+        gap: scale(8),
+    },
+    profitRightSpace: {
+        marginRight: scale(8),
+    },
+    receiveButton: {
+        paddingHorizontal: scale(16),
+        paddingVertical: verticalScale(8),
+        borderRadius: scale(8),
+    },
+    receiveButtonText: {
+        fontSize: Math.max(12, moderateScale(12, 0.15)),
+        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+    },
+})
 
 const HomeHead = ({ navigation }) => {
     const dispatch = useDispatch()
@@ -37,13 +85,6 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-    const goToLogin = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
-    }
-
     useEffect(() => {
         if (!isLoggedIn) {
             return
@@ -98,10 +139,7 @@ const HomeHead = ({ navigation }) => {
                 <VStack className="items-center justify-center w-full ">
                     <Image
                         source={theme === 'light' ? homeLogin_ligth : homeLogin}
-                        style={{
-                            width: '100%',
-                            height: 212,
-                        }}
+                        style={styles.guestImage}
                         contentFit="contain"
                     />
                     {/* <Text
@@ -111,16 +149,24 @@ const HomeHead = ({ navigation }) => {
                         {t_local.stonks_decentralized_rwa_trading}
                     </Text> */}
                     <Text
-                        className="text-[--color-text] text-center font-medium text-[24px]"
-                        style={{ fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' }}
+                        className="text-[--color-text] text-center font-medium"
+                        style={[
+                            styles.guestTitle,
+                            { fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' },
+                        ]}
                     >
                         {t_local.stonks_quality_assets_flow}
                     </Text>
 
-                    <View className="flex-row items-center justify-between w-full gap-6 mt-8">
+                    <View
+                        className="flex-row items-center justify-between w-full"
+                        style={styles.authActions}
+                    >
                         <AppButton
-                            className="h-[44px] flex-1 rounded-full"
-                            textClassName="text-[14px]"
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
                             onPress={() => {
                                 dispatch(setLoginOrRegister('register'))
                                 navigation.navigate('Login')
@@ -130,8 +176,10 @@ const HomeHead = ({ navigation }) => {
                             {t('commonall_modal_btn_sign_in')}
                         </AppButton>
                         <AppButton
-                            className="h-[44px] flex-1 rounded-full"
-                            textClassName="text-[14px]"
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
                             onPress={() => {
                                 dispatch(setLoginOrRegister('login'))
                                 navigation.navigate('Login')
@@ -143,13 +191,11 @@ const HomeHead = ({ navigation }) => {
                     </View>
                 </VStack>
             ) : (
-                <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                <View style={styles.accountWrapper}>
                     <HStack className="items-center w-full mt-4">
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
-                            style={{
-                                fontSize: 14,
-                            }}
+                            style={styles.balanceLabel}
                             // fontWeight="medium"
                         >
                             {t('stonks_stock_account_balance')}
@@ -161,27 +207,38 @@ const HomeHead = ({ navigation }) => {
                         >
                             {showBalance ? (
                                 <Icon
-                                    size={16}
-                                    className="ml-2 text-[--color-icon-subtle]"
+                                    size={scale(16)}
+                                    className="text-[--color-icon-subtle]"
+                                    style={styles.eyeIcon}
                                     icon="&#xe6b6;"
                                 />
                             ) : (
                                 <Icon
-                                    size={16}
-                                    className="ml-2 text-[--color-icon-subtle]"
+                                    size={scale(16)}
+                                    className="text-[--color-icon-subtle]"
+                                    style={styles.eyeIcon}
                                     icon="&#xe6b7;"
                                 />
                             )}
                         </TouchableOpacity>
                     </HStack>
                     {showBalance ? (
-                        <Text className="text-[--color-text] text-[32px] font-semibold">
+                        <Text
+                            className="text-[--color-text] font-semibold"
+                            style={styles.balanceValue}
+                        >
                             ******
                         </Text>
                     ) : (
-                        <View className="flex-row items-center justify-between w-full gap-2">
+                        <View
+                            className="flex-row items-center justify-between w-full"
+                            style={styles.balanceRow}
+                        >
                             <VStack>
-                                <Text className="text-[--color-text] text-[32px] font-semibold">
+                                <Text
+                                    className="text-[--color-text] font-semibold"
+                                    style={styles.balanceValue}
+                                >
                                     {'$' + formatNumberMany(displayValue)}
                                 </Text>
 
@@ -212,13 +269,14 @@ const HomeHead = ({ navigation }) => {
                                               : '$' + Number(currentAmount?.daily_change_amount)}
                                     </Text>
                                     <Text
-                                        className={` mr-[8px]  ${
+                                        className={`${
                                             Number(currentAmount?.daily_change_percent) < 0
                                                 ? 'text-[#FF5000]'
                                                 : Number(currentAmount?.daily_change_percent) > 0
                                                   ? 'text-[#00C805]'
                                                   : 'text-[--color-text-weak]'
                                         }`}
+                                        style={styles.profitRightSpace}
                                     >
                                         ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
                                     </Text>
@@ -226,14 +284,18 @@ const HomeHead = ({ navigation }) => {
                             </VStack>
                             <HStack className="items-center">
                                 <TouchableOpacity
-                                    className="px-4 flex-row bg-[#BCFF2F] text-[#000000] py-2 rounded-md"
+                                    className="flex-row items-center bg-[#BCFF2F]"
+                                    style={styles.receiveButton}
                                     onPress={() =>
                                         navigation.navigate('BottomTabs', {
                                             screen: 'AccontPage',
                                         })
                                     }
                                 >
-                                    <AlignAndroidText fontWeight="medium" className="text-[12px]">
+                                    <AlignAndroidText
+                                        fontWeight="medium"
+                                        style={styles.receiveButtonText}
+                                    >
                                         {t('commonall_column_tab_receive')}
                                     </AlignAndroidText>
                                 </TouchableOpacity>

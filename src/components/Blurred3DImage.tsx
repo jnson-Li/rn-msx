@@ -8,6 +8,7 @@ import { jsTheme } from '@/theme/jstheme'
 type Blurred3DBadgeProps = {
     src?: string | null
     symbol?: string
+    product?: number | string | null
     containerSize?: number
     size?: number
     depth?: number
@@ -58,6 +59,7 @@ const styles = StyleSheet.create({
 const Blurred3DBadge = memo(function Blurred3DBadge({
     src,
     symbol,
+    product,
     containerSize = 46,
     size = 30,
     depth = 4,
@@ -79,7 +81,8 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
-    const imageSrc = imageError ? null : src
+    const imageSrc = imageError ? null : src ?? null
+    const isCryptoProduct = Number(product) === 3
     const shouldRenderFallbackText = !imageSrc
 
     const containerStyle = useMemo(
@@ -151,6 +154,20 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
         return (
             <View style={[styles.fallbackContainer, containerStyle]}>
                 <Text style={fallbackTextStyle}>{fallbackText}</Text>
+            </View>
+        )
+    }
+
+    if (isCryptoProduct) {
+        return (
+            <View style={containerStyle}>
+                <Image
+                    source={{ uri: imageSrc }}
+                    style={styles.frontImage}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    onError={() => setImageError(true)}
+                />
             </View>
         )
     }

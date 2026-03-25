@@ -1,40 +1,49 @@
-import { Text, View, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
-
-import { useIsFocused } from '@react-navigation/native'
-import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { HStack, VStack } from '@/components/ui'
-import { useSelector, useDispatch } from 'react-redux'
+import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
-import AlignAndroidText from '@/components/AlignAndroidText'
-// import AsyncStorage from '@react-native-async-storage/async-storage'
-
 import HomeHead from './components/HomeHead'
 import HomeSwiper from './components/HomeSwiper'
-
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
-import { ScrollView } from 'react-native'
+import { scale, verticalScale } from 'react-native-size-matters'
+
+const styles = StyleSheet.create({
+    page: {
+        paddingTop: verticalScale(16),
+        paddingHorizontal: scale(16),
+    },
+    header: {
+        height: verticalScale(48),
+        gap: scale(12),
+    },
+    avatarButton: {
+        borderRadius: scale(999),
+        minWidth: scale(36),
+        minHeight: scale(36),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    avatar: {
+        width: scale(28),
+        height: scale(28),
+    },
+})
 
 export default function HomePage() {
-    const dispatch = useDispatch()
-    const isFocused = useIsFocused()
-    const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
-    const { refreshKey, refreshControlProps, triggerRefresh } = useRemountRefresh()
+    const { refreshKey, refreshControlProps } = useRemountRefresh()
 
     return (
-        <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4  px-4">
-            <View className="flex-row items-center justify-between h-12 gap-3 ">
+        <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
+            <View className="flex-row items-center justify-between" style={styles.header}>
                 <TouchableOpacity
-                    className="bg-[#393939] rounded-full"
+                    className="bg-[#393939]"
+                    style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
                     <Image
                         source={require('@/assets/images/homeImgs/avatar.png')}
-                        style={{ width: 28, height: 28 }}
+                        style={styles.avatar}
                     />
                 </TouchableOpacity>
 

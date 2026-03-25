@@ -61,6 +61,7 @@ export default function FavoriteRecommendGrid({
                                     <Blurred3DBadge
                                         src={item.icon}
                                         symbol={item.symbol}
+                                        product={item.product}
                                         containerSize={24}
                                         size={20}
                                     />

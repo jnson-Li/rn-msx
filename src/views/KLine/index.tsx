@@ -161,7 +161,6 @@ export function KLinePage({ symbol, type, isContract = false }) {
     const goodsWebSocket = () => {
         if (Object.keys(goodsRWA)?.length < 1 || !goodsRWA.close || loading) return
         const list = kLineRef.current?.getData()
-        console.log('[ list.len ] >', list[0])
         if (!list || list.length < 1) return
 
         const tsSec = Math.floor(Number(goodsRWA.timestamp) / 1000)
