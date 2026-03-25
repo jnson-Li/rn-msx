@@ -806,5 +806,7 @@
     "market_category_rwa_futures": "RWA-фьючерсы",
     "market_category_crypto_futures": "Крипто-фьючерсы",
     "stonks_service_not_activated": "Вы еще не активировали эту услугу",
-    "stonks_welcome": "Добро пожаловать"
+    "stonks_welcome": "Добро пожаловать",
+    "stonks_add_favorite": "Добавить в избранное",
+    "stonks_remove_favorite": "Удалить из избранного"
 }

@@ -197,3 +197,16 @@ export const getKLineData = (data) => {
 
     return service.post('https://api9528mystks.mystonks.org/api/v1/stockhome/newKline', data)
 }
+
+// RWA 数据
+export const getRwaData = (params) => {
+    return service({
+        url: `/api/v1/stockhome/market_board`,
+        method: 'get',
+        params: {
+            tab: 'hot',
+            product: 1, // 1=RWA现货，2=美港股合约，3=币币合约，4=全部
+            limit: 1000,
+        },
+    })
+}
