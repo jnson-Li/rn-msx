@@ -45,15 +45,16 @@ export default function HomeScreenMarketBlock() {
                     getFavoriteRecommendList(),
                     getUserFavorites(),
                 ])
-                console.log('[ recommendRes ] >', recommendRes.data.list[0])
+                console.log('[ recommendRes ] >', recommendRes.data)
                 dispatch(
                     setRecommendList(
-                        (recommendRes.data.list ?? []).map((item) => ({
+                        (recommendRes.data.list ?? []).map((item, index) => ({
+                            icon: item.icon ?? '',
                             symbol: item.symbol,
                             name: item.name ?? item.symbol,
                             quoteSymbol: '/USDT',
                             type: Number(item.product ?? item.favoriteType ?? 1),
-                            selected: true,
+                            selected: index < 8,
                         })),
                     ),
                 )

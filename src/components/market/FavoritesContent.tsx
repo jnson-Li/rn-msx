@@ -1,7 +1,8 @@
 import React from 'react'
 import { View } from 'react-native'
-import { AnyIfEmpty, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 import type { RootState } from '@/store'
+import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import FavoriteRecommendGrid from './FavoriteRecommendGrid'
@@ -67,14 +68,7 @@ export default function FavoritesContent({
                     title={scene === 'market' ? t('stonks_select_coin') : ''}
                     items={favoriteState.recommendList}
                     submitting={submittingFavorites}
-                    onSubmit={() => {
-                        const selectedItems = favoriteState.recommendList
-                            .filter((item: any) => item.selected)
-                            .map((item) => ({
-                                symbol: item.symbol,
-                                type: item.type,
-                            }))
-
+                    onSubmit={(selectedItems: FavoriteBatchItem[]) => {
                         submitFavoriteItems(selectedItems)
                     }}
                     submitText={t('stonks_add_to_favorites')}

@@ -337,13 +337,18 @@ export function KLinePage({ symbol, type, isContract = false }) {
                     gridLineColor={theme == 'light' ? '#e4e5eb' : '#3d3a3a'}
                     priceLabelRightTextColor={theme == 'light' ? '#000000' : '#ffffff'}
                     priceLabelRightBackgroundColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    increaseColor="#26AD75"
-                    decreaseColor="#F0616D"
+                    increaseColor="#00C805"
+                    decreaseColor="#FF5000"
                     gridColumns={4}
+                    ma1Color="#FF59C5"
+                    ma2Color="#AB6EF5"
+                    ma3Color="#FAAD14"
+                    volMa1Color="#FAAD14"
+                    volMa2Color="#AB6EF5"
                 />
                 {loading ? (
                     <View style={styles.loading} className="bg-[--bg-color]">
-                        <ActivityIndicator color={'#26AD75'} size={40} />
+                        <ActivityIndicator color={'#00C805'} size={40} />
                     </View>
                 ) : null}
             </View>

@@ -5,9 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useSelector, useDispatch } from 'react-redux'
-import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
-import Stonks100List from '@/views/home/components/Stonks100List'
 import { useNavigation } from '@react-navigation/core'
 import AlignAndroidText from '@/components/AlignAndroidText'
 // import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -19,10 +17,6 @@ import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { ScrollView } from 'react-native'
 
-import HomeMessage from '../../assets/icon/HomeMessage'
-import HomeService from '../../assets/icon/HomeService'
-import FilterIcon from '@/assets/icon/FilterIcon'
-
 export default function HomePage() {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
@@ -30,8 +24,6 @@ export default function HomePage() {
     const navigation = useNavigation()
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
     const { refreshKey, refreshControlProps, triggerRefresh } = useRemountRefresh()
-
-    const favoriteSymbols = useSelector((state) => state.favorite.favoriteSymbols)
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color] pt-4  px-4">
@@ -68,7 +60,11 @@ export default function HomePage() {
                 </TouchableOpacity> */}
             </View>
 
-            <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+            <ScrollView
+                className="flex-1"
+                showsVerticalScrollIndicator={false}
+                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
+            >
                 <HomeHead navigation={navigation} />
                 <HomeSwiper navigation={navigation} />
 

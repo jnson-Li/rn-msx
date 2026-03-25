@@ -2,6 +2,7 @@ import type { FavoriteBatchItem } from '@/types/favorite'
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 export interface FavoriteRecommendItem extends FavoriteBatchItem {
+    icon: string
     symbol: string
     name: string
     quoteSymbol?: string

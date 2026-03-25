@@ -55,7 +55,8 @@ const MarketRow = memo(function MarketRow({
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const showSpotQuote = activeCategoryKey === 'rwa' || activeCategoryKey === 'crypto'
+    const showSpotQuote = activeCategoryKey === 'rwa'
+    const hideContractTag = activeCategoryKey === 'rwa' || activeCategoryKey === 'crypto'
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -80,11 +81,11 @@ const MarketRow = memo(function MarketRow({
             <View className="flex-1 pr-3">
                 <View className="flex-row items-center gap-1">
                     <Text className="text-[14px] font-medium text-[--color-text]">
-                        {item.symbol}
+                        {item.symbol}.M
                     </Text>
                     {showSpotQuote ? (
                         <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
-                    ) : (
+                    ) : hideContractTag ? null : (
                         <View
                             className="px-[4px]  rounded-[4px]"
                             style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
@@ -105,7 +106,7 @@ const MarketRow = memo(function MarketRow({
                 className={` min-w-[72px] items-center rounded-[4px] py-1  ${badgeClass}`}
                 style={{ marginLeft: 24 }}
             >
-                <Text className="text-[14px] font-[500] text-black">{changeText}</Text>
+                <Text className="text-[14px] font-[500] text-[--bg-color]">{changeText}</Text>
             </View>
         </Pressable>
     )

@@ -4,12 +4,14 @@ import { useDispatch } from 'react-redux'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
 import type { FavoriteRecommendItem } from '@/store/slices/favorite-slice'
+import type { FavoriteBatchItem } from '@/types/favorite'
 import { toggleRecommendSymbol } from '@/store/slices/favorite-slice'
+import Blurred3DBadge from '../Blurred3DImage'
 
 interface Props {
     title?: string
     items: FavoriteRecommendItem[]
-    onSubmit: () => void
+    onSubmit: (selectedItems: FavoriteBatchItem[]) => void
     submitText?: string
     submitting?: boolean
 }
@@ -27,7 +29,17 @@ export default function FavoriteRecommendGrid({
 }: Props) {
     const dispatch = useDispatch()
     const displayItems = items.slice(0, 8)
-    console.log('[ FavoriteRecommendGrid ] >', displayItems)
+    const handleSubmit = () => {
+        const selectedItems = displayItems
+            .filter((item) => item.selected)
+            .map((item) => ({
+                symbol: item.symbol,
+                type: item.type,
+            }))
+
+        onSubmit(selectedItems)
+    }
+
     return (
         <View className="flex-1">
             {title && (
@@ -41,16 +53,19 @@ export default function FavoriteRecommendGrid({
                         key={item.symbol}
                         disabled={submitting}
                         onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[--background-color-bg-rh] px-4 py-6"
+                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[--background-color-bg-rh] px-3 py-6"
                     >
                         <View className="flex-row items-center justify-between flex-1">
                             <View className="flex-1">
-                                <View className="flex-row flex-wrap items-center">
+                                <View className="flex-row flex-wrap items-center gap-2">
+                                    <Blurred3DBadge
+                                        src={item.icon}
+                                        symbol={item.symbol}
+                                        containerSize={24}
+                                        size={20}
+                                    />
                                     <Text className="text-[14px] font-medium text-[--color-text]">
                                         {item.symbol}
-                                    </Text>
-                                    <Text className="ml-1 text-[12px] font-medium text-[--color-text-subtle]">
-                                        /USDT
                                     </Text>
                                 </View>
                             </View>
@@ -63,7 +78,7 @@ export default function FavoriteRecommendGrid({
 
             <Pressable
                 disabled={submitting}
-                onPress={onSubmit}
+                onPress={handleSubmit}
                 className={`mt-4 items-center justify-center rounded-full h-12 ${
                     submitting ? 'bg-[#8BAE2D]' : 'bg-[#BCFF2F]'
                 }`}

@@ -111,7 +111,7 @@ const HomeHead = ({ navigation }) => {
                         {t_local.stonks_decentralized_rwa_trading}
                     </Text> */}
                     <Text
-                        className="text-[--color-text] text-center font-medium text-[20px]"
+                        className="text-[--color-text] text-center font-medium text-[24px]"
                         style={{ fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' }}
                     >
                         {t_local.stonks_quality_assets_flow}

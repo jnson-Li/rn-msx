@@ -17,7 +17,7 @@ export default function MarketCategoryTabs({ value, options, onChange }: Props) 
                     <Pressable
                         key={item.key}
                         onPress={() => onChange(item.key)}
-                        className={`mr-2 rounded-full px-4 py-2 ${
+                        className={`mr-1 rounded-full px-3 py-2 ${
                             active ? 'bg-[--color-border-line]' : 'bg-transparent'
                         }`}
                     >

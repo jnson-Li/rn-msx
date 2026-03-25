@@ -67,12 +67,12 @@ export default function MarketScreen({ route }: Props) {
 
             dispatch(
                 setRecommendList(
-                    (recommendRes.data.list ?? []).map((item) => ({
+                    (recommendRes.data.list ?? []).map((item, index) => ({
                         symbol: item.symbol,
                         name: item.name ?? item.symbol,
                         quoteSymbol: item.quoteSymbol,
                         type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
-                        selected: true,
+                        selected: index < 8,
                     })),
                 ),
             )

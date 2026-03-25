@@ -35,6 +35,8 @@ export const getFavoriteRecommendList = async (): Promise<{
         method: 'get',
         params: {
             tab: 'select',
+            product: 3,
+            limit: 7,
         },
     })
 }
@@ -70,7 +72,7 @@ export const addUserFavorites = async (data: {
             symbols: data.items.map((item) => item.symbol),
         })
     }
-
+    console.log('[ 一键添加收藏 ] >', data)
     return service({
         url: `/api/v1/favorite/batch`,
         method: 'post',

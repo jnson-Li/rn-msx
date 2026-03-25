@@ -117,10 +117,11 @@ export default function BottomTabs() {
                                         width: 48,
                                         height: 48,
                                         borderRadius: 30,
-                                        backgroundColor: jsTheme[theme].bgColor,
+                                        backgroundColor: focused
+                                            ? jsTheme[theme].colorTextGreen
+                                            : jsTheme[theme].colorText,
                                         justifyContent: 'center',
                                         alignItems: 'center',
-                                        backgroundColor: jsTheme[theme].colorText,
                                     }}
                                 >
                                     {focused ? currentTab.activeIcon : currentTab.inactiveIcon}

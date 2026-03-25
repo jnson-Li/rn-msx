@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Easing, PanResponder, View, type LayoutChangeEvent } from 'react-native'
+import {
+    Animated,
+    Easing,
+    PanResponder,
+    View,
+    type LayoutChangeEvent,
+    type PanResponderGestureState,
+} from 'react-native'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
 
 interface Props {
@@ -26,6 +33,7 @@ export default function MainStaticTabs({
     const [containerWidth, setContainerWidth] = useState(0)
     const [transitionRoute, setTransitionRoute] = useState<CustomTabBarRoute | null>(null)
     const [transitionDirection, setTransitionDirection] = useState<1 | -1>(1)
+    const isHorizontalGestureRef = useRef(false)
 
     const activeRoute = routes[index]
 
@@ -103,23 +111,57 @@ export default function MainStaticTabs({
         })
     }, [])
 
+    const shouldCaptureHorizontalSwipe = useCallback((gestureState: PanResponderGestureState) => {
+        const absDx = Math.abs(gestureState.dx)
+        const absDy = Math.abs(gestureState.dy)
+
+        if (absDx < 10) return false
+
+        return absDx > absDy * 1.8
+    }, [])
+
     const panResponder = useMemo(
         () =>
             PanResponder.create({
-                onMoveShouldSetPanResponder: (_, gestureState) => {
-                    const { dx, dy } = gestureState
+                onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+                    const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
 
-                    return Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2
+                    if (shouldCapture) {
+                        isHorizontalGestureRef.current = true
+                    }
+
+                    return shouldCapture
+                },
+                onMoveShouldSetPanResponder: (_, gestureState) => {
+                    const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
+
+                    if (shouldCapture) {
+                        isHorizontalGestureRef.current = true
+                    }
+
+                    return shouldCapture
+                },
+                onPanResponderGrant: () => {
+                    isHorizontalGestureRef.current = true
                 },
                 onPanResponderRelease: (_, gestureState) => {
-                    handleSwipeTab(gestureState.dx, gestureState.vx)
+                    if (isHorizontalGestureRef.current) {
+                        handleSwipeTab(gestureState.dx, gestureState.vx)
+                    }
+
+                    isHorizontalGestureRef.current = false
                 },
                 onPanResponderTerminate: (_, gestureState) => {
-                    handleSwipeTab(gestureState.dx, gestureState.vx)
+                    if (isHorizontalGestureRef.current) {
+                        handleSwipeTab(gestureState.dx, gestureState.vx)
+                    }
+
+                    isHorizontalGestureRef.current = false
                 },
-                onPanResponderTerminationRequest: () => true,
+                onPanResponderTerminationRequest: () => false,
+                onShouldBlockNativeResponder: () => true,
             }),
-        [handleSwipeTab],
+        [handleSwipeTab, shouldCaptureHorizontalSwipe],
     )
 
     if (!activeRoute) return null
