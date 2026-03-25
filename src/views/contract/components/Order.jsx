@@ -246,7 +246,7 @@ const Order = ({
     // const [isKyc, setIsKyc] = useState(false)
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
-
+    const theme = useSelector((state) => state.user.theme)
     const handleBtnClickRef = useRef(0)
 
     // 使用 useMemo 优化 options 计算
@@ -672,10 +672,10 @@ const Order = ({
                                 : t('stonks_buy_long')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
-                    type="green"
+                    style={{ backgroundColor: theme === 'dark' ? '#00C805' : '#00C805' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text-white"
+                    fontColor="--color-text"
                     onPress={handleBuyClick}
                 />
 
@@ -694,10 +694,10 @@ const Order = ({
                                 : t('stonks_sell_short')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
-                    type="red"
+                    style={{ backgroundColor: theme === 'dark' ? '#FF5000' : '#FF5000' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text-white"
+                    fontColor="--color-text"
                     onPress={handleSellClick}
                 />
 
