@@ -559,6 +559,13 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         isRounded
                         isDisabled={!isButtonEnabled}
                         fontColor={isButtonEnabled ? '--bg-color' : '--color-text'}
+                        style={
+                            isButtonEnabled
+                                ? {
+                                      backgroundColor: '#BCFF2F',
+                                  }
+                                : undefined
+                        }
                         onPress={clickPositionButton}
                     ></Button>
                 </View>

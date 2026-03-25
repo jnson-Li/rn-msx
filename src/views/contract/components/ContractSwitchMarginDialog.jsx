@@ -135,6 +135,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     type="black"
                     isRounded
                     fontColor={'--bg-color'}
+                    style={{ backgroundColor: '#BCFF2F' }}
                     onPress={handleConfirm}
                 ></Button>
             </View>

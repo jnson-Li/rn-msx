@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { pubSub } from '@/views/contract/utils/pubsub'
 
-const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
+const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
     const { t } = useTranslation()
     const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
     const [assetData, setAssetData] = useState(null)
@@ -25,10 +25,8 @@ const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
         } else {
             // 关闭
             if (unsubscribeRef.current) {
-
-
                 unsubscribeRef.current()
-                console.log("打印", unsubscribeRef.current);
+                console.log('打印', unsubscribeRef.current)
                 unsubscribeRef.current = null
             }
         }
@@ -58,7 +56,10 @@ const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
                     />
                     <SettingRow
                         leftContent={{ value: t('stonks_available_balance'), color: 'grey' }}
-                        rightContent={{ value: truncateDecimals(assetData?.availableBalance, 2) + ' USD', weight: 'bold' }}
+                        rightContent={{
+                            value: truncateDecimals(assetData?.availableBalance, 2) + ' USD',
+                            weight: 'bold',
+                        }}
                     />
                     <SettingRow
                         leftContent={{ value: t('stonks_unrealized_pnl'), color: 'grey' }}
@@ -66,7 +67,12 @@ const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
                             value: assetData?.unrealizedPnL
                                 ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USD' //contractPublicInfo?.pnlTotal + ' USD'
                                 : '0 USD',
-                            color: assetData?.unrealizedPnL > 0 ? 'green' : assetData?.unrealizedPnL < 0 ? 'red' : 'grey',
+                            color:
+                                assetData?.unrealizedPnL > 0
+                                    ? 'green'
+                                    : assetData?.unrealizedPnL < 0
+                                      ? 'red'
+                                      : 'grey',
                             weight: 'bold',
                         }}
                     />
@@ -79,9 +85,12 @@ const ContractPreviewAssetsDialog = forwardRef(({ }, ref) => {
             <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
                     title={t('commonall_filter_btn_apply')}
-                    type="black"
+                    // type="black"
                     isRounded
-                    fontColor={'--bg-color'}
+                    fontColor={'#000000'}
+                    style={{
+                        backgroundColor: '#BCFF2F',
+                    }}
                     onPress={() => {
                         ref.current?.close()
                     }}

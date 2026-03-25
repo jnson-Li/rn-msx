@@ -240,6 +240,7 @@ function ContractLeverageDialog(props, ref) {
                     // isDisabled={!marginNumber} // 禁用
                     isRounded
                     fontColor="--bg-color"
+                    style={{ backgroundColor: '#BCFF2F' }}
                     onPress={() => {
                         handleConfirm()
                     }}

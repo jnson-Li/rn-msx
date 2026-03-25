@@ -217,6 +217,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 <Button
                     title={t('commonall_enterfield_title_sell')}
                     type="red"
+                    style={{ backgroundColor: '#FF5000' }}
                     isRounded
                     fontColor={'--color-text-white'}
                     onPress={() => createSellOrder(showdata.mode)}
