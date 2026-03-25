@@ -247,6 +247,8 @@ const Order = ({
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
 
+    const handleBtnClickRef = useRef(0)
+
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
@@ -430,6 +432,10 @@ const Order = ({
         //     })
         //     return false
         // }
+        // 两秒内只能点击一次
+        const now = Date.now()
+        if (now - handleBtnClickRef.current < 2000) return
+        handleBtnClickRef.current = now
 
         const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
