@@ -88,12 +88,16 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     }}
                 />
                 <View className="flex-row items-center gap-[4px] mb-3">
-                    <Text className="text-[14px] font-[600] text-[--color-text]">{
-                        currentContract?.type === 1
+                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                        {currentContract?.type === 1
                             ? currentContract?.symbol + '.M-USD'
-                            : currentContract?.symbol}</Text>
-                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-background-primary100] rounded-[4px]">
-                        <Text className="text-[--color-text-primary] text-center text-[12px] font-[400]">
+                            : currentContract?.symbol}
+                    </Text>
+                    <View
+                        className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                        style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                    >
+                        <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
                             {t('trade_pricelist_subtab_perpetual')}
                         </Text>
                     </View>
@@ -134,7 +138,8 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     title={t('commonall_filter_btn_apply')}
                     type="black"
                     isRounded
-                    fontColor={'--bg-color'}
+                    fontColor={'#000000'}
+                    style={{ backgroundColor: '#BCFF2F' }}
                     onPress={handleConfirm}
                 ></Button>
             </View>

@@ -233,6 +233,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                 <Button
                     title={t('swaptrade_token_detail_text_buy')}
                     type="green"
+                    style={{ backgroundColor: '#00C805' }}
                     isRounded
                     fontColor={'--color-text-white'}
                     onPress={() => createBuyOrder(showdata.mode)}

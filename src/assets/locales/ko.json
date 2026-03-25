@@ -814,5 +814,7 @@
     "market_category_rwa_futures": "RWA 선물",
     "market_category_crypto_futures": "암호화폐 선물",
     "stonks_service_not_activated": "이 서비스를 아직 활성화하지 않았습니다",
-    "stonks_welcome": "환영합니다"
+    "stonks_welcome": "환영합니다",
+    "stonks_add_favorite": "즐겨찾기 추가",
+    "stonks_remove_favorite": "즐겨찾기 취소"
 }

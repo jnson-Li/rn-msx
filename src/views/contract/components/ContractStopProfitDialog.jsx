@@ -598,7 +598,14 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         type={canSubmit ? 'black' : 'disable'}
                         isDisabled={!canSubmit}
                         isRounded
-                        fontColor={canSubmit ? '--bg-color' : '--color-text'}
+                        fontColor={'#000000'}
+                        style={
+                            canSubmit
+                                ? {
+                                      backgroundColor: '#BCFF2F',
+                                  }
+                                : undefined
+                        }
                         onPress={handleConfirm}
                     />
                 </View>
