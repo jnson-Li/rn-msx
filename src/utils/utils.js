@@ -449,3 +449,13 @@ export const countdownTimer = (callback, onComplete) => {
 
     return timer
 }
+
+export const canClick = (delay = 2000) => {
+    let lastTime = 0
+    return () => {
+        const now = Date.now()
+        if (now - lastTime < delay) return false
+        lastTime = now
+        return true
+    }
+}

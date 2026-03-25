@@ -261,8 +261,8 @@ export default function AccountPage({ route, navigation }) {
                     />
                     {/* 充值提现 */}
                     <View
-                        className="flex-row items-center  px-[12px]"
-                        style={{ marginTop: 20, marginBottom: 35, gap: 35 }}
+                        className="flex-row items-center  px-[12px] justify-between"
+                        style={{ marginTop: 20, marginBottom: 35 }}
                     >
                         <TouchableOpacity
                             onPress={() => {

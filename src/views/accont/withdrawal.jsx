@@ -515,9 +515,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                     {item.name}
                                 </Text>
                             </View>
-                            <Text className="text-[--color-text-weak] font-[400] text-[12px]">
+                            {/* 去除手续费 */}
+                            {/* <Text className="text-[--color-text-weak] font-[400] text-[12px]">
                                 {t('commonall_column_tab_fees')}：{item.handlingfee}
-                            </Text>
+                            </Text> */}
                             <Text className="text-[--color-text-weak] font-[400] text-[12px]">
                                 {t('account_asset_arrival_time')}：{item.moneytime}
                             </Text>

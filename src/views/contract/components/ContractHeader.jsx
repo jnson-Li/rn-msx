@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, Pressable } from 'react-native'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
-import { useEffect, useState, useCallback, useRef, useMemo, use } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import navigation from '@/navigation/navigation'
 import {
     getContractFundingRate,
@@ -19,6 +19,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import { truncateDecimalTrimZero } from '@/utils/utils'
 const ContractHeader = ({
     onPressOpen,
     previewContractAssetsRef,
@@ -36,10 +37,12 @@ const ContractHeader = ({
     const dispatch = useDispatch()
 
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
+    const favoriteClickAtRef = useRef(0)
 
     const userConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
-
+    //
+    const [realtimeVersion, setRealtimeVersion] = useState(0)
     const isFocused = useIsFocused()
     const { t } = useTranslation()
     const toast = useToast()
@@ -53,12 +56,19 @@ const ContractHeader = ({
             // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
         })
     }, [])
+    // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
+
+    // useEffect(() => {
+    //     // 切币种时先清空旧tick，避免短时间展示上一币种价格
+    //     RealTimeDataRef.current = null
+    //     setRealtimeVersion((v) => v + 1)
+    // }, [currentContract?.symbol, currentContract?.type])
 
     const RealTimeData = RealTimeDataRef.current
 
-    const currentPrice = RealTimeData?.close || currentContract?.price
-    const currentChange = RealTimeData?.change || currentContract?.diffValue
-    const currentChangePercent = RealTimeData?.change_prec || currentContract?.upDownsScope
+    const currentPrice = RealTimeData?.close ?? currentContract?.price
+    const currentChange = RealTimeData?.change ?? currentContract?.diffValue
+    const currentChangePercent = RealTimeData?.change_prec ?? currentContract?.upDownsScope
 
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
 
@@ -107,9 +117,12 @@ const ContractHeader = ({
     // 处理收藏/取消收藏
     const handleToggleFavorite = useCallback(async () => {
         if (!currentContract?.symbol || !currentContract?.type) return
+        const now = Date.now()
+        if (now - favoriteClickAtRef.current < 2000) return
+        favoriteClickAtRef.current = now
 
         const apiCall = isCollection ? favoriteDelete : favoriteAdd
-        const message = isCollection ? t('取消收藏') : t('添加收藏')
+        const message = isCollection ? t('stonks_remove_favorite') : t('stonks_add_favorite')
 
         try {
             await apiCall({
@@ -201,7 +214,7 @@ const ContractHeader = ({
     // 缓存价格
     const priceDisplay = useMemo(() => {
         if (!currentPrice) return '$0.00'
-        return '$' + (Math.floor(Number(currentPrice) * 100) / 100).toFixed(2)
+        return '$' + truncateDecimalTrimZero(currentPrice, 2)
     }, [currentPrice])
 
     // 缓存涨跌幅

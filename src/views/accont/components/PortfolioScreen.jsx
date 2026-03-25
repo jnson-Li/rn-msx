@@ -56,8 +56,13 @@ const RWAStock = ({ item }) => {
                             {String(item.symbol).slice(0, 1)}
                         </Text>                 
                     </View> */}
+                    <Blurred3DBadge
+                        src={item.icon}
+                        symbol={item.symbol}
+                        containerSize={35}
+                        size={28}
+                    />
 
-                    <Blurred3DBadge symbol={item.symbol} src={item.icon} />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">
                             {/* {item.symbol + '.M'} */}
@@ -394,10 +399,7 @@ export default function PortfolioScreen({
     handleShare,
 }) {
     const { t } = useTranslation()
-    const headersTitle = [
-        t('dela_stonks100') + t('dela_spot'),
-        t('dela_stonks100') + t('tab_bar_text_contract'),
-    ]
+    const headersTitle = [t('dela_spot'), t('tab_bar_text_contract')]
 
     // 安全处理
     const positionList = Array.isArray(currentMyPosition)
@@ -408,13 +410,14 @@ export default function PortfolioScreen({
         : currentMystockPosition || []
 
     return (
-        <View className="flex-1 gap-5">
-            <View className="flex-row gap-5">
+        <View className="flex-1 gap-[12px]">
+            <View className="flex-row gap-[10px]">
                 {headersTitle.map((item, index) => (
                     <TouchableOpacity
                         key={`header-${index}`}
                         onPress={() => setChangeListState(index)}
-                        className={`${changeListState === index ? 'rounded-[6px] bg-[--color-background-primary100]' : ''} p-2`}
+                        style={{ borderRadius: 100 }}
+                        className={`${changeListState === index ? 'bg-[--color-background-primary100]' : ''} px-[12px] h-[30px]  items-center justify-center`}
                     >
                         <Text className="text-[12px] font-[500] text-[--color-text] text-center">
                             {item}

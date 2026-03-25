@@ -33,6 +33,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { t } from 'i18next'
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
+import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
+import { getRwaData } from '@/api/us-trade.js'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 // --- REGION-RWA-FILTER begin（合约弹窗：美国等地区隐藏 RWA 合约 Tab / 收藏内 RWA 筛选项；回退：删本块及文件中其它 REGION-RWA-FILTER 标记）---
 /** Redux 存 0=收藏 1=RWA合约 2=币币合约；隐藏 RWA 时界面只有两 Tab，下标与 Redux 不一致，需映射 */
@@ -44,7 +47,10 @@ function contractDialogReduxTabToVisibleIndex(activeTab, hideRwa) {
     return 0
 }
 function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
-    if (!hideRwa) return visibleIndex
+    if (!hideRwa) {
+        // [REGION-RWA-FILTER] 新增 Tab（展示 getRwaData 的 RWA 数据）不在 Redux 中，用 crypto tab=2 占位
+        return visibleIndex === 3 ? 2 : visibleIndex
+    }
     if (visibleIndex === 0) return 0
     if (visibleIndex === 1) return 2
     return 0
@@ -178,12 +184,15 @@ const FavoritesListComponents = React.memo(
                 if (searchText) params.search = searchText
 
                 const res = await getStockContractProducts(params)
-                if (res.data.count !== 0) {
+                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                const count = res?.data?.count ?? 0
+                if (count !== 0) {
                     if (!isPolling) {
                         // 处理非轮询情况下的数据
                         if (coType === 1) {
                             // 美股合约需要加上后缀
-                            const modifiedData = res.data.list.map((item) => {
+                            const modifiedData = list.map((item) => {
                                 return {
                                     ...item,
                                     symbol: item.symbol + '.M-USD',
@@ -191,13 +200,13 @@ const FavoritesListComponents = React.memo(
                             })
                             setContractList(modifiedData)
                         } else {
-                            setContractList(res.data.list)
+                            setContractList(list)
                         }
                     } else {
                         // TODO: 轮询时
                         setContractList((prevList) => {
                             const updateMap = new Map()
-                            res.data.list.forEach((item) => {
+                            list.forEach((item) => {
                                 updateMap.set(item.id, {
                                     price: item.price,
                                     upDownsScope: item.upDownsScope,
@@ -414,6 +423,8 @@ const RWAContractsListComponents = React.memo(
         const dispatch = useDispatch()
         const { t } = useTranslation()
         const toast = useToast()
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
         const fetchData = async ({
             searchText = '',
             rank = '',
@@ -440,8 +451,11 @@ const RWAContractsListComponents = React.memo(
                 if (rank) params.rank = rank
                 if (sortedBy) params.sorted_by = sortedBy
                 const res = await getStockContractProducts(params)
-                if (res.data.count !== 0) {
-                    const modifiedData = res.data.list.map((item) => {
+                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                const count = res?.data?.count ?? 0
+                if (count !== 0) {
+                    const modifiedData = list.map((item) => {
                         return {
                             ...item,
                             symbol: item.symbol + '.M-USD',
@@ -475,7 +489,7 @@ const RWAContractsListComponents = React.memo(
                         })
                     }
 
-                    dispatch(setContractListStore(res.data.list))
+                    dispatch(setContractListStore(list))
                 } else if (!isPolling) {
                     setContractList([])
                 }
@@ -537,6 +551,8 @@ const RWAContractsListComponents = React.memo(
         )
 
         const handleAddFavoriteOrCancel = (item) => {
+            // 防止短时间重复点击导致重复请求/重复乐观更新
+            if (!canClickGuard()) return null
             const itemId = item.id
             const symbol = item.symbol.replace('.M-USD', '')
             const newFavoriteStatus = !item.is_favorite // 切换收藏状态
@@ -556,7 +572,7 @@ const RWAContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '取消收藏',
+                            message: t('stonks_remove_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -574,7 +590,7 @@ const RWAContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '添加收藏地址',
+                            message: t('stonks_add_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -603,7 +619,9 @@ const RWAContractsListComponents = React.memo(
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     <FavoriteIcon
-                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                        borderColor={
+                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
+                                        }
                                         fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
                                         size={22}
                                     />
@@ -614,31 +632,29 @@ const RWAContractsListComponents = React.memo(
                                             String(item.symbol).replace('.M-USD', ''),
                                         )
                                     }
-                                    className={`py-2.5 px-2 flex-1`}
+                                    className={`py-2.5 px-2 flex-1 flex-row items-center justify-between`}
                                 >
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.symbol,
-                                            weight: 'bold',
-                                        }}
-                                        rightContent={{
-                                            value: '$' + item.price,
-                                            weight: 'bold',
-                                        }}
-                                    />
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.name,
-                                            color: 'grey',
-                                            width: '80%',
-                                        }}
-                                        rightContent={{
-                                            value: item.upDownsScope + '%',
-                                            color: item.upDownsScope > 0 ? 'green' : 'red',
-                                        }}
-                                    />
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {item.symbol}
+                                    </Text>
+
+                                    <View className="flex flex-col items-end">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {'$' + truncateDecimalTrimZero(item.price, 2)}
+                                        </Text>
+                                        <Text
+                                            className={
+                                                item.upDownsScope > 0
+                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
+                                            }
+                                        >
+                                            {item.upDownsScope + '%'}
+                                        </Text>
+                                    </View>
                                 </TouchableOpacity>
                             </View>
+                            // truncateDecimalTrimZero
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
@@ -689,6 +705,8 @@ const HKStockContractsListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
 
         const fetchData = async ({
             searchText = '',
@@ -714,14 +732,17 @@ const HKStockContractsListComponents = React.memo(
                 if (sortedBy) params.sorted_by = sortedBy
 
                 const res = await getStockContractProducts(params)
-                if (res.data.count !== 0) {
+                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                const count = res?.data?.count ?? 0
+                if (count !== 0) {
                     if (!isPolling) {
                         // 处理非轮询情况下的数据
-                        setContractList(res.data.list)
+                        setContractList(list)
                     } else {
                         setContractList((prevList) => {
                             const updateMap = new Map()
-                            res.data.list.forEach((item) => {
+                            list.forEach((item) => {
                                 updateMap.set(item.id, {
                                     price: item.price,
                                     upDownsScope: item.upDownsScope,
@@ -788,6 +809,8 @@ const HKStockContractsListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleAddFavoriteOrCancel = (item) => {
+            // 防止短时间重复点击导致重复请求/重复乐观更新
+            if (!canClickGuard()) return null
             const itemId = item.id
             const symbol = item.symbol
 
@@ -808,7 +831,7 @@ const HKStockContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            message: t('stonks_remove_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -826,7 +849,7 @@ const HKStockContractsListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: t('swaptrade_token_detail_dialog_title_add_address'),
+                            message: t('stonks_add_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -958,6 +981,8 @@ const CryptoCurrencyListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
         const fetchData = async ({
             searchText = '',
             rank = '',
@@ -983,14 +1008,17 @@ const CryptoCurrencyListComponents = React.memo(
                 if (sortedBy) params.sorted_by = sortedBy
 
                 const res = await getStockContractProducts(params)
-                if (res.data.count !== 0) {
+                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                const count = res?.data?.count ?? 0
+                if (count !== 0) {
                     if (!isPolling) {
                         // 处理非轮询情况下的数据
-                        setContractList(res.data.list)
+                        setContractList(list)
                     } else {
                         setContractList((prevList) => {
                             const updateMap = new Map()
-                            res.data.list.forEach((item) => {
+                            list.forEach((item) => {
                                 updateMap.set(item.id, {
                                     price: item.price,
                                     upDownsScope: item.upDownsScope,
@@ -1056,6 +1084,8 @@ const CryptoCurrencyListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleAddFavoriteOrCancel = (item) => {
+            // 防止短时间重复点击导致重复请求/重复乐观更新
+            if (!canClickGuard()) return null
             const itemId = item.id
             const symbol = item.symbol
 
@@ -1076,7 +1106,7 @@ const CryptoCurrencyListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '取消收藏',
+                            message: t('stonks_remove_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -1094,7 +1124,7 @@ const CryptoCurrencyListComponents = React.memo(
                 })
                     .then((res) => {
                         toast.show({
-                            message: '添加收藏地址',
+                            message: t('stonks_add_favorite'),
                             type: 'success',
                             duration: 2000,
                             position: 'top',
@@ -1138,7 +1168,9 @@ const CryptoCurrencyListComponents = React.memo(
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     <FavoriteIcon
-                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
+                                        borderColor={
+                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
+                                        }
                                         fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
                                         size={22}
                                     />
@@ -1153,7 +1185,12 @@ const CryptoCurrencyListComponents = React.memo(
                                             weight: 'bold',
                                         }}
                                         rightContent={{
-                                            value: '$' + item.price,
+                                            value:
+                                                '$' +
+                                                truncateDecimalTrimZero(
+                                                    item.price,
+                                                    item.pricePrecision,
+                                                ),
                                             weight: 'bold',
                                         }}
                                     />
@@ -1203,6 +1240,279 @@ const CryptoCurrencyListComponents = React.memo(
     },
 )
 
+// --- REGION-RWA-FILTER begin（新增 Tab：RWA 看板数据 getRwaData）---
+const RwaMarketBoardListComponents = React.memo(
+    ({
+        searchText,
+        isPollingEnabled,
+        sortParams,
+        activeIndex,
+        onSortChange,
+        onCloseDialog,
+        theme,
+        hideRwaForRegion = false,
+    }) => {
+        const [contractList, setContractList] = useState(null)
+        const [isLoading, setIsLoading] = useState(false)
+        const [isInitialized, setIsInitialized] = useState(false)
+
+        const dispatch = useDispatch()
+        const { t } = useTranslation()
+        const toast = useToast()
+
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
+
+        const normalizeNumber = (v, fallback = 0) => {
+            const n = Number(v)
+            return Number.isFinite(n) ? n : fallback
+        }
+
+        const fetchData = async ({
+            searchText = '',
+            rank = '',
+            sortedBy = '',
+            isPolling = false,
+        } = {}) => {
+            if (hideRwaForRegion) {
+                if (!isPolling) {
+                    setContractList([])
+                    setIsInitialized(true)
+                    setIsLoading(false)
+                }
+                return
+            }
+
+            if (!isPolling) setIsLoading(true)
+            if (isPolling && (!isInitialized || isLoading)) return
+            if (!isPolling && isLoading) return
+
+            try {
+                const rwaRes = await getRwaData({})
+                const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
+
+                // store raw list（用于“调保证金”通过 symbol 反查）
+                dispatch(setContractListStore(rawList))
+
+                const kw = searchText.trim().toLowerCase()
+                const filtered = kw
+                    ? rawList.filter((item) => {
+                          const symbol = String(item?.symbol ?? '').toLowerCase()
+                          const name = String(item?.name ?? '').toLowerCase()
+                          const nameZh = String(item?.nameZh ?? '').toLowerCase()
+                          return symbol.includes(kw) || name.includes(kw) || nameZh.includes(kw)
+                      })
+                    : rawList
+
+                let displayList = filtered.map((item) => {
+                    const baseSymbol = String(item?.symbol ?? '')
+                    const displaySymbol = baseSymbol.includes('.M-USD')
+                        ? baseSymbol
+                        : baseSymbol
+                          ? `${baseSymbol}.M-USD`
+                          : baseSymbol
+
+                    const scope =
+                        item?.upDownsScope ??
+                        item?.todaysChangePerc ??
+                        item?.change_prec ??
+                        item?.changePct ??
+                        0
+
+                    const price = item?.price ?? item?.lastPrice ?? item?.priceText ?? 0
+                    const pricePrecision = item?.pricePrecision ?? item?.price_prec ?? 2
+
+                    return {
+                        ...item,
+                        id: item?.id ?? baseSymbol,
+                        // symbol: displaySymbol,
+                        upDownsScope: normalizeNumber(scope, 0),
+                        price: normalizeNumber(price, 0),
+                        pricePrecision: normalizeNumber(pricePrecision, 2),
+                        is_favorite: item?.is_favorite ?? 0,
+                    }
+                })
+
+                if (sortedBy === 'upDownsScope') {
+                    const order = rank === 'asc' ? 1 : -1
+                    displayList = [...displayList].sort((a, b) => {
+                        return (a.upDownsScope - b.upDownsScope) * order
+                    })
+                }
+
+                setContractList(displayList)
+            } catch (e) {
+                console.warn('获取 RWA 看板数据失败:', e)
+            } finally {
+                setIsInitialized(true)
+                setIsLoading(false)
+            }
+        }
+
+        const debouncedFetchData = useDebounce(fetchData, 300)
+
+        useEffect(() => {
+            setIsInitialized(false)
+            if (searchText) {
+                debouncedFetchData({ searchText, ...sortParams })
+            } else {
+                fetchData({ ...sortParams })
+            }
+        }, [searchText, sortParams])
+
+        useEffect(() => {
+            let intervalId = null
+            if (isPollingEnabled && isInitialized) {
+                intervalId = setInterval(() => {
+                    if (searchText) {
+                        debouncedFetchData({ searchText, ...sortParams, isPolling: true })
+                    } else {
+                        fetchData({ ...sortParams, isPolling: true })
+                    }
+                }, 2000)
+            }
+            return () => {
+                if (intervalId) clearInterval(intervalId)
+            }
+        }, [searchText, sortParams, isPollingEnabled, isInitialized])
+
+        const handleAddFavoriteOrCancel = (item) => {
+            if (!canClickGuard()) return null
+
+            const itemId = item.id
+            const symbol = String(item.symbol ?? '').replace('.M-USD', '')
+            const newFavoriteStatus = !item.is_favorite
+
+            setContractList((prevList) =>
+                (prevList ?? []).map((contract) =>
+                    contract.id === itemId
+                        ? { ...contract, is_favorite: newFavoriteStatus }
+                        : contract,
+                ),
+            )
+
+            const apiPromise = item.is_favorite
+                ? favoriteDelete({ symbol, type: 2 })
+                : favoriteAdd({ symbol, type: 2 })
+
+            apiPromise
+                .then(() => {
+                    toast.show({
+                        message: item.is_favorite
+                            ? t('stonks_remove_favorite')
+                            : t('stonks_add_favorite'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                })
+                .catch((err) => {
+                    console.warn('RWA 看板收藏失败:', err)
+                })
+        }
+
+        const handleSelectContract = useCallback(
+            async (symbol) => {
+                const selected = String(symbol ?? '')
+                dispatch(setContractSelected(selected))
+                try {
+                    const res = await getStockContractDetailBySymbol(selected)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
+            },
+            [dispatch, onCloseDialog],
+        )
+
+        return (
+            <View className="flex-1">
+                <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
+                <View style={{ height: '88%' }}>
+                    <BottomSheetFlatList
+                        data={contractList}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={(item) => String(item.id ?? item.symbol)}
+                        contentContainerStyle={{ paddingBottom: 10 }}
+                        renderItem={({ item }) => (
+                            <View className="flex-row items-center">
+                                <TouchableOpacity
+                                    hitSlop={20}
+                                    onPress={() => handleAddFavoriteOrCancel(item)}
+                                >
+                                    {/* [REGION-RWA-FILTER] RWA 看板：收藏入口显示 Blurred3DBadge */}
+                                    <Blurred3DBadge
+                                        src={item.icon}
+                                        symbol={item.symbol}
+                                        containerSize={28}
+                                        size={20}
+                                    />
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    // onPress={() =>
+                                    //     handleSelectContract(
+                                    //         String(item.symbol ?? '').replace('.M-USD', ''),
+                                    //     )
+                                    // }
+                                    className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                                >
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {item.symbol}
+                                    </Text>
+                                    <View className="flex flex-col items-end">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {'$' +
+                                                truncateDecimalTrimZero(
+                                                    item.price,
+                                                    item.pricePrecision,
+                                                )}
+                                        </Text>
+                                        <Text
+                                            className={
+                                                item.upDownsScope > 0
+                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
+                                            }
+                                        >
+                                            {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                        ListEmptyComponent={
+                            <View className="items-center justify-center flex-1 py-10">
+                                <Text className="text-[--color-text-subtle]">
+                                    {isLoading || contractList == null ? (
+                                        <ActivityIndicator size="small" color="#999" />
+                                    ) : (
+                                        <View className="flex-col items-center justify-center flex-1">
+                                            <Image
+                                                source={
+                                                    theme == 'light' ? frameLightPic : frameDarkPic
+                                                }
+                                                style={{ width: 200, height: 200 }}
+                                                contentFit="contain"
+                                            />
+                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                                {t('colisting_list_text_nodata')}
+                                            </Text>
+                                        </View>
+                                    )}
+                                </Text>
+                            </View>
+                        }
+                    />
+                </View>
+            </View>
+        )
+    },
+)
+// --- REGION-RWA-FILTER end（新增 Tab：RWA 看板数据 getRwaData）---
+
 const ContractDialog = forwardRef((props, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     // [REGION-RWA-FILTER] 与行情/榜单共用 appFlags.regionCountryCode
@@ -1221,6 +1531,8 @@ const ContractDialog = forwardRef((props, ref) => {
         1: { sortParams: {}, activeIndex: 0 }, // RWA合约
         // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
+        // [REGION-RWA-FILTER] 4=RWA 看板数据（getRwaData）
+        4: { sortParams: {}, activeIndex: 0 },
     })
     const insets = useSafeAreaInsets()
 
@@ -1326,10 +1638,32 @@ const ContractDialog = forwardRef((props, ref) => {
                         />
                     ) : null,
             },
+            {
+                // [REGION-RWA-FILTER] 新增 Tab：RWA 看板数据 getRwaData
+                key: 'contract_tab_rwa_market_board',
+                title: t('market_category_rwa'),
+                component: () =>
+                    isShow === 0 ? (
+                        <RwaMarketBoardListComponents
+                            searchText={searchContract}
+                            isPollingEnabled={isPollingEnabled && activeTab === 2}
+                            sortParams={tabSortStates[4].sortParams}
+                            activeIndex={tabSortStates[4].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(4)}
+                            theme={theme}
+                            hideRwaForRegion={hideRwaForRegion}
+                        />
+                    ) : null,
+            },
         ]
-        // 根据ip限制，动态隐藏 RWA 合约
+        // 根据ip限制，动态隐藏 RWA 相关 Tab
         return hideRwaForRegion
-            ? tabDefinitions.filter((tab) => tab.key !== 'contract_tab_rwa_futures')
+            ? tabDefinitions.filter(
+                  (tab) =>
+                      tab.key !== 'contract_tab_rwa_futures' &&
+                      tab.key !== 'contract_tab_rwa_market_board',
+              )
             : tabDefinitions
     }, [
         searchContract,

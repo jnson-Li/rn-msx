@@ -341,5 +341,7 @@
     "market_category_rwa_futures": "Futuros RWA",
     "market_category_crypto_futures": "Futuros cripto",
     "stonks_service_not_activated": "Você ainda não ativou este serviço",
-    "stonks_welcome": "Bem-vindo"
+    "stonks_welcome": "Bem-vindo",
+    "stonks_add_favorite": "Adicionar aos Favoritos",
+    "stonks_remove_favorite": "Remover dos Favoritos"
 }
