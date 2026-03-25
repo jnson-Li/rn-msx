@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
         flexShrink: 0,
         fontSize: 16,
         lineHeight: 22,
-        fontWeight: '600',
+        fontWeight: '500',
     },
     indicator: {
         position: 'absolute',
