@@ -37,9 +37,10 @@ export default function Stonk100Details({ onChangeTradePress }) {
             <View className="pt-4 border-t border-[--color-border-line] px-4">
                 <Button
                     title={t('commonall_modal_btn_trade')}
-                    type="black"
+                    // type="black"
                     isRounded
-                    fontColor="--color-text-high"
+                    fontColor={'#000000'}
+                    style={{ backgroundColor: '#BCFF2F' }}
                     onPress={() => {
                         onChangeTradePress()
                     }}

@@ -558,7 +558,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         type={isButtonEnabled ? 'black' : 'disable'}
                         isRounded
                         isDisabled={!isButtonEnabled}
-                        fontColor={isButtonEnabled ? '--bg-color' : '--color-text'}
+                        fontColor={'#000000'}
                         style={
                             isButtonEnabled
                                 ? {

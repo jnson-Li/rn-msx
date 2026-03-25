@@ -360,7 +360,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         type={marginNumber ? 'black' : 'disable'}
                         isDisabled={!marginNumber} // 禁用
                         isRounded
-                        fontColor={marginNumber ? '--bg-color' : '--color-text'}
+                        fontColor={'#000000'}
                         style={
                             marginNumber
                                 ? {

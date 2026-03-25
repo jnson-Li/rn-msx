@@ -91,7 +91,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     title={t('commonall_filter_btn_apply')}
                     type="black"
                     isRounded
-                    fontColor={'--bg-color'}
+                    fontColor={'#000000'}
                     style={{ backgroundColor: '#BCFF2F' }}
                     onPress={() => {
                         bottomSheetRef.current?.close()
