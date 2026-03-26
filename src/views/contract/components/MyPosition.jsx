@@ -125,9 +125,9 @@ const PositionListItem = React.memo(
             'worklet'
             const shareData = {
                 ...item,
-                avgPrice: formatPrice(markPriceValue.value, 2),
-                pnl: formatPrice(pnlValue.value, 2),
-                rateReturn: formatPrice(rateValue.value, 2),
+                // avgPrice: formatPrice(markPriceValue.value, 2),
+                // pnl: formatPrice(pnlValue.value, 2),
+                // rateReturn: formatPrice(rateValue.value, 2),
             }
             runOnJS(handleShare)(shareData)
         }
@@ -160,9 +160,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <SettingRow

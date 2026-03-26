@@ -83,12 +83,12 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                 </View>
 
                 {/* 分享按钮 */}
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     hitSlop={50}
                     onPress={() => onShare({ ...item, entrance: 'holdingHistory' })}
                 >
                     <Icon size={18} color="--color-text" icon="&#xe606;" />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
 
             {/* PnL 和成交量 */}

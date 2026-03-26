@@ -1,4 +1,4 @@
-import React, { useRef, forwardRef, useImperativeHandle, useState } from 'react'
+import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
 import { View, Text, Pressable, Image, TouchableOpacity } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
@@ -18,6 +18,7 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import BigNumber from 'bignumber.js'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { pubSub } from '@/views/contract/utils/pubsub'
 
 const ContractShareDialog = ({}, ref) => {
     const [currentPosition, setCurrentPosition] = useState({
@@ -140,15 +141,52 @@ const ContractShareDialog = ({}, ref) => {
         return truncateDecimals(pnlRatio, 2)
     }
 
+    useEffect(() => {
+        const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
+            setCurrentPosition((prev) => {
+                if (!prev?.symbol || !realTimeData?.mark_prices?.[prev.symbol]) return prev
+
+                const newMarkPrice = Number(realTimeData.mark_prices[prev.symbol])
+                if (!Number.isFinite(newMarkPrice)) return prev
+
+                const avgPrice = Number(prev.avgPrice)
+                const quantity = Number(prev.nowVolTotal)
+                const usedMargin = Number(prev.posMargin)
+                const isLong = Number(prev.longFlag) === 1
+
+                // 没有持仓关键数据时只刷新标记价格
+                if (![avgPrice, quantity, usedMargin].every(Number.isFinite) || usedMargin <= 0) {
+                    return {
+                        ...prev,
+                        markPrice: newMarkPrice,
+                    }
+                }
+
+                const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
+                const unrealizedPnL = priceDiff * quantity
+                const returnRate = (unrealizedPnL / usedMargin) * 100
+
+                return {
+                    ...prev,
+                    markPrice: newMarkPrice,
+                    pnl: unrealizedPnL,
+                    rateReturn: Number(truncateDecimals(returnRate, 2)),
+                }
+            })
+        })
+
+        return () => unsubscribe()
+    }, [])
+
     useImperativeHandle(ref, () => ({
         open: (data) => {
             const { pnl, rateReturn, markPrice } = data
             let currentShareInfo = { pnl, rateReturn, markPrice, ...data }
             if (isEmpty(pnl, true)) {
-                currentShareInfo.rateReturn = data.realPnl
+                currentShareInfo.pnl = data.realPnl
             }
             if (isEmpty(rateReturn, true)) {
-                currentShareInfo.pnl = getUSContactPnl(data)
+                currentShareInfo.rateReturn = getUSContactPnl(data)
             }
             setCurrentPosition(currentShareInfo)
             getUsTradeCode()
@@ -201,12 +239,11 @@ const ContractShareDialog = ({}, ref) => {
                                     >
                                         {`${
                                             Number(currentPosition?.pnl) > 0
-                                                ? '+' + currentPosition?.pnl + '%'
+                                                ? '+$' + Number(currentPosition?.pnl).toFixed(2)
                                                 : Number(currentPosition?.pnl).toFixed(2) < 0
                                                   ? '-' +
-                                                    Math.abs(currentPosition?.pnl).toFixed(2) +
-                                                    '%'
-                                                  : currentPosition?.pnl + '%'
+                                                    Math.abs(currentPosition?.pnl).toFixed(2)
+                                                  : '$' + Number(currentPosition?.pnl).toFixed(2)
                                         }`}
                                     </Text>
                                     <Text
@@ -220,22 +257,24 @@ const ContractShareDialog = ({}, ref) => {
                                     >
                                         {`${
                                             Number(currentPosition?.rateReturn) > 0
-                                                ? '+$' +
-                                                  Number(currentPosition?.rateReturn).toFixed(2)
+                                                ? '+' +
+                                                  Number(currentPosition?.rateReturn).toFixed(2) +
+                                                  '%'
                                                 : Number(currentPosition?.rateReturn) < 0
-                                                  ? '-$' +
+                                                  ? '-' +
                                                     Math.abs(
                                                         Number(currentPosition?.rateReturn),
-                                                    ).toFixed(2)
-                                                  : '$' +
-                                                    Number(currentPosition?.rateReturn).toFixed(2)
+                                                    ).toFixed(2) +
+                                                    '%'
+                                                  : Number(currentPosition?.rateReturn).toFixed(2) +
+                                                    '%'
                                         }`}
                                     </Text>
                                 </VStack>
                                 <VStack className=" gap-[12px]">
                                     <VStack>
                                         <Text className="text-[--color-text-subtle]">
-                                            {`${t('swaptrade_token_detail_item_balance')} `}
+                                            {`${t('stonks_opening_prices')} `}
                                         </Text>
                                         <Text className="text-[#fff]">{`${currentPosition?.avgPrice}`}</Text>
                                     </VStack>
