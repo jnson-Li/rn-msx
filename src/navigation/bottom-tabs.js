@@ -15,7 +15,7 @@ import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
-import { moderateScale, scale } from '@/utils/size-matters'
+import { moderateScale } from '@/utils/size-matters'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -42,14 +42,20 @@ export default function BottomTabs() {
     const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
 
+    const tabLabelFontSize = Math.max(11, moderateScale(11, 0.55))
+    const tabLabelLineHeight = Math.max(14, moderateScale(14, 0.45))
+    const tabIconSize = Math.max(20, moderateScale(20, 0.7))
+    const contractIconSize = Math.max(20, moderateScale(20, 0.75))
+    const contractBubbleSize = Math.max(52, moderateScale(52, 0.6))
+
     const getTabs = (t) => [
         {
             routename: 'HomePage',
             component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
-            activeIcon: <HomeIconActive />,
-            inactiveIcon: <HomeInActiveIcon />,
+            activeIcon: HomeIconActive,
+            inactiveIcon: HomeInActiveIcon,
             needLogin: false,
         },
         {
@@ -57,8 +63,8 @@ export default function BottomTabs() {
             component: MarketPage,
             title: t('tab_bar_text_market'),
             headerShown: false,
-            activeIcon: <MarketActiveIcon />,
-            inactiveIcon: <MarketInActiveIcon />,
+            activeIcon: MarketActiveIcon,
+            inactiveIcon: MarketInActiveIcon,
             needLogin: false,
         },
         // {
@@ -75,8 +81,8 @@ export default function BottomTabs() {
             component: ContractPage,
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
-            activeIcon: <DealActiveIcon />,
-            inactiveIcon: <DealInActiveIcon />,
+            activeIcon: DealActiveIcon,
+            inactiveIcon: DealInActiveIcon,
             needLogin: false,
         },
         {
@@ -84,8 +90,8 @@ export default function BottomTabs() {
             component: Wallet,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
-            activeIcon: <IntegralActiveIcon />,
-            inactiveIcon: <IntegralInActiveIcon />,
+            activeIcon: IntegralActiveIcon,
+            inactiveIcon: IntegralInActiveIcon,
             needLogin: true,
         },
         {
@@ -93,8 +99,8 @@ export default function BottomTabs() {
             component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
-            activeIcon: <AssetActiveIcon />,
-            inactiveIcon: <AssetInActiveIcon />,
+            activeIcon: AssetActiveIcon,
+            inactiveIcon: AssetInActiveIcon,
             needLogin: true,
         },
     ]
@@ -107,6 +113,8 @@ export default function BottomTabs() {
             lazyPreloadDistance={1} // 预加载距离
             screenOptions={({ route }) => {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
+                const ActiveIcon = currentTab?.activeIcon
+                const InactiveIcon = currentTab?.inactiveIcon
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
                         if (route.name === 'ContractPage') {
@@ -115,9 +123,9 @@ export default function BottomTabs() {
                                     style={{
                                         position: 'absolute',
                                         top: -TAB_BAR_PROTRUSION_HEIGHT,
-                                        width: scale(48),
-                                        height: scale(48),
-                                        borderRadius: scale(30),
+                                        width: contractBubbleSize,
+                                        height: contractBubbleSize,
+                                        borderRadius: contractBubbleSize / 2,
                                         backgroundColor:
                                             theme === 'dark'
                                                 ? focused
@@ -128,11 +136,19 @@ export default function BottomTabs() {
                                         alignItems: 'center',
                                     }}
                                 >
-                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
+                                    {focused ? (
+                                        <ActiveIcon size={contractIconSize} />
+                                    ) : (
+                                        <InactiveIcon size={contractIconSize} />
+                                    )}
                                 </View>
                             )
                         } else {
-                            return focused ? currentTab.activeIcon : currentTab.inactiveIcon
+                            return focused ? (
+                                <ActiveIcon size={tabIconSize} />
+                            ) : (
+                                <InactiveIcon size={tabIconSize} />
+                            )
                         }
                     },
                     tabBarStyle: {
@@ -182,8 +198,8 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
-                                    fontSize: Math.max(10, moderateScale(10, 0.2)),
-                                    lineHeight: Math.max(12, moderateScale(12, 0.15)),
+                                    fontSize: tabLabelFontSize,
+                                    lineHeight: tabLabelLineHeight,
                                     fontWeight: focused ? '500' : '400',
                                 }}
                             >

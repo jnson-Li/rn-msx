@@ -75,6 +75,23 @@ const marketDataSlice = createSlice({
     reducers: {
         clearAllMarketData: () => initialState,
 
+        clearMarketTabData: (
+            state,
+            action: PayloadAction<{
+                scene: MarketScene
+                tab: string
+            }>,
+        ) => {
+            const { scene, tab } = action.payload
+            const scopePrefix = `${tab}:`
+
+            Object.keys(state[scene].cacheByKey).forEach((key) => {
+                if (key.startsWith(scopePrefix)) {
+                    delete state[scene].cacheByKey[key]
+                }
+            })
+        },
+
         fetchMarketListStart: (
             state,
             action: PayloadAction<{
@@ -154,6 +171,7 @@ const marketDataSlice = createSlice({
 
 export const {
     clearAllMarketData,
+    clearMarketTabData,
     fetchMarketListStart,
     fetchMarketListSuccess,
     fetchMarketListFailure,

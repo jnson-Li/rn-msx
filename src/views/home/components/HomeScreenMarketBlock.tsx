@@ -11,6 +11,7 @@ import { getFavoriteRecommendList } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
+import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { verticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
@@ -25,12 +26,18 @@ const styles = StyleSheet.create({
     },
 })
 
-export default function HomeScreenMarketBlock() {
+interface Props {
+    refreshKey?: number
+}
+
+export default function HomeScreenMarketBlock({ refreshKey }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const { t, i18n } = useTranslation()
     const [announcementList, setAnnouncementList] = useState<AnnouncementItem[]>([])
     const [announcementLoading, setAnnouncementLoading] = useState(true)
+
+    useFavoriteMarketCacheRefresh({ scenes: ['home'], refreshKey, watchAuthChange: false })
 
     const formatAnnouncementTime = (timestamp?: number) => {
         if (!timestamp) return ''

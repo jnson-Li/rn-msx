@@ -5,11 +5,10 @@ import { useSelector, useDispatch } from 'react-redux'
 const HomeIconActive = ({ borderColor, fill, size = 18 }) => {
     const theme = useSelector((state) => state.user.theme)
     const fillColor = fill ?? (theme === 'light' ? '#000000' : '#BCFF2F')
-    const width = (size * 19) / 17
     return (
         <Svg
-            width="24"
-            height="24"
+            width={size}
+            height={size}
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
