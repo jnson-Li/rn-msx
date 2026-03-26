@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
-import { useDispatch } from 'react-redux'
-import type { AppDispatch } from '@/store'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
@@ -10,8 +10,8 @@ import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
-import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
-import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
+import { getFavoriteRecommendList } from '@/api/favorite'
+import { markFavoritesLoaded, setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +38,7 @@ export default function MarketScreen({ route }: Props) {
     } = useMarketSceneState('market')
     const { t } = useTranslation()
     const isFocused = useIsFocused()
+    const favoriteState = useSelector((state: RootState) => state.favorite)
 
     const routes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -60,42 +61,51 @@ export default function MarketScreen({ route }: Props) {
 
     useEffect(() => {
         const loadFavoriteData = async () => {
-            const [recommendRes, favoritesRes] = await Promise.all([
-                getFavoriteRecommendList(),
-                getUserFavorites(),
-            ])
+            try {
+                const recommendRes = await getFavoriteRecommendList()
 
-            dispatch(
-                setRecommendList(
-                    (recommendRes.data.list ?? []).map((item, index) => ({
-                        symbol: item.symbol,
-                        name: item.name ?? item.symbol,
-                        quoteSymbol: item.quoteSymbol,
-                        type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
-                        selected: index < 8,
-                    })),
-                ),
-            )
-
-            dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
+                dispatch(
+                    setRecommendList(
+                        (recommendRes.data.list ?? []).map((item, index) => ({
+                            symbol: item.symbol,
+                            name: item.name ?? item.symbol,
+                            quoteSymbol: item.quoteSymbol,
+                            type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
+                            selected: index < 8,
+                        })),
+                    ),
+                )
+            } finally {
+                dispatch(markFavoritesLoaded())
+            }
         }
 
         loadFavoriteData()
     }, [dispatch])
+
+    const activeIndex = useMemo(() => {
+        const idx = routes.findIndex((item) => item.key === activeTab)
+        return idx < 0 ? 0 : idx
+    }, [activeTab, routes])
+
+    const activeTabState = useMemo(() => getTabState(activeTab), [activeTab, getTabState])
+    const defaultFavoriteCategoryKey =
+        activeTab === 'favorites' ? activeTabState.categoryConfig[0]?.key ?? 'all' : 'all'
+    const shouldPausePollingForRecommendGrid =
+        activeTab === 'favorites' &&
+        activeTabState.category === defaultFavoriteCategoryKey &&
+        favoriteState.favoritesLoaded &&
+        favoriteState.favoriteSymbols.length === 0 &&
+        activeTabState.cache.list.length === 0
 
     useMarketPolling({
         scene: 'market',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: isFocused,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
     })
-
-    const activeIndex = useMemo(() => {
-        const idx = routes.findIndex((item) => item.key === activeTab)
-        return idx < 0 ? 0 : idx
-    }, [activeTab, routes])
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key

@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next'
 import type { AppDispatch } from '@/store'
 import HomeMarketSection from '@/components/market/HomeMarketSection'
 import HomeAnnouncementSection, { type AnnouncementItem } from './HomeAnnouncementSection'
-import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
+import { getFavoriteRecommendList } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
-import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
+import { markFavoritesLoaded, setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
-import { verticalScale } from 'react-native-size-matters'
+import { verticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
 
@@ -52,10 +52,7 @@ export default function HomeScreenMarketBlock() {
     useEffect(() => {
         const bootstrapFavorites = async () => {
             try {
-                const [recommendRes, favoritesRes] = await Promise.all([
-                    getFavoriteRecommendList(),
-                    getUserFavorites(),
-                ])
+                const recommendRes = await getFavoriteRecommendList()
                 console.log('[ recommendRes ] >', recommendRes.data)
                 dispatch(
                     setRecommendList(
@@ -70,10 +67,10 @@ export default function HomeScreenMarketBlock() {
                         })),
                     ),
                 )
-                console.log('[ favoritesRes ] >', recommendRes.data.list[0])
-                dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
             } catch (error) {
                 console.error('Failed to bootstrap favorites:', error)
+            } finally {
+                dispatch(markFavoritesLoaded())
             }
         }
 

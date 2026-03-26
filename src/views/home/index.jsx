@@ -5,7 +5,7 @@ import HomeHead from './components/HomeHead'
 import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
-import { scale, verticalScale } from 'react-native-size-matters'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     page: {
@@ -18,8 +18,8 @@ const styles = StyleSheet.create({
     },
     avatarButton: {
         borderRadius: scale(999),
-        minWidth: scale(36),
-        minHeight: scale(36),
+        minWidth: scale(28),
+        minHeight: scale(28),
         alignItems: 'center',
         justifyContent: 'center',
     },

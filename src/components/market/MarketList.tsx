@@ -55,8 +55,9 @@ const MarketRow = memo(function MarketRow({
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const showSpotQuote = activeCategoryKey === 'rwa'
-    const hideContractTag = activeCategoryKey === 'rwa' || activeCategoryKey === 'crypto'
+    const showSpotQuote = activeCategoryKey === 'rwa' || activeCategoryKey === 'rwa_futures'
+    const hideContractTag =
+        activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -67,7 +68,7 @@ const MarketRow = memo(function MarketRow({
         <Pressable
             className="flex-row items-center h-[50px]"
             onPress={() => {
-                if (showSpotQuote) return
+                if (!hideContractTag) return
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: { symbol: item.symbol },
@@ -85,15 +86,16 @@ const MarketRow = memo(function MarketRow({
             </View>
 
             <View className="flex-1 pr-3">
-                <View className="flex-row items-center gap-1">
+                <View className="flex-row items-center">
                     <Text className="text-[14px] font-medium text-[--color-text]">
-                        {item.symbol}.M
+                        {item.symbol}
                     </Text>
-                    {showSpotQuote ? (
-                        <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
-                    ) : hideContractTag ? null : (
+                    {showSpotQuote && (
+                        <Text className="text-[14px] font-medium text-[--color-text]">.M</Text>
+                    )}
+                    {!hideContractTag ? null : (
                         <View
-                            className="px-[4px]  rounded-[4px]"
+                            className="px-[4px] ml-1 rounded-[4px]"
                             style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
                         >
                             <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
