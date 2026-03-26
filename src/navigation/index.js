@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { clearSessionAndLogout } from '@/utils/logout'
+import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 
 import BackIcon from '@/assets/icon/BackIcon'
 
@@ -39,6 +40,8 @@ export default function RootRouter() {
     const { t } = useTranslation()
     const { theme } = useSelector((state) => state.user)
     const lastBackPressTimeRef = useRef(0)
+
+    useFavoriteMarketCacheRefresh()
 
     const isDark = theme === 'dark'
     const themeVars = isDark ? navigateTheme.dark : navigateTheme.light

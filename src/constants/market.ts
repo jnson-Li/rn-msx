@@ -103,8 +103,8 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
             { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
         ],
         futures: [
-            { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
-            { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
+            { key: 'rwa_futures', labelKey: 'market_category_rwa' },
+            { key: 'crypto_futures', labelKey: 'stonks_cryptocurrency' },
         ],
     },
     ranking: {

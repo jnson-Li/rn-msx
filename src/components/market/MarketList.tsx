@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
         lineHeight: Math.max(18, moderateScale(18, 0.15)),
     },
     changeBadge: {
-        minWidth: scale(80),
+        minWidth: scale(72),
         marginLeft: scale(24),
         borderRadius: scale(4),
         paddingVertical: verticalScale(4),
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scale(100),
+        width: scale(92),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -159,9 +159,10 @@ const MarketRow = memo(function MarketRow({
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const showSpotQuote = activeCategoryKey === 'rwa' || activeCategoryKey === 'rwa_futures'
     const hideContractTag =
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
+    const displaySymbol =
+        activeCategoryKey === 'crypto' ? item.symbol.replace(/USDT$/i, '') : item.symbol
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -192,14 +193,56 @@ const MarketRow = memo(function MarketRow({
             <View style={styles.symbolContainer}>
                 <View style={styles.symbolRow}>
                     <Text style={styles.symbolText} className="font-medium text-[--color-text]">
-                        {item.symbol}
+                        {displaySymbol}
                     </Text>
-                    {showSpotQuote && (
-                        <Text style={styles.symbolText} className="font-medium text-[--color-text]">
-                            .M
+                    {activeCategoryKey === 'rwa' && (
+                        <View className="flex flex-row items-center justify-center">
+                            <Text
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                            >
+                                .M
+                            </Text>
+                            <Text
+                                style={styles.contractTagText}
+                                className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                            >
+                                /USDT
+                            </Text>
+                        </View>
+                    )}
+                    {activeCategoryKey === 'crypto' && (
+                        <Text
+                            style={styles.contractTagText}
+                            className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                        >
+                            /USDT
                         </Text>
                     )}
-                    {!hideContractTag ? null : (
+                    {activeCategoryKey === 'rwa_futures' && (
+                        <View className="flex flex-row items-center justify-center">
+                            <Text
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                            >
+                                -USD
+                            </Text>
+                            <View
+                                style={[
+                                    styles.contractTag,
+                                    { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                ]}
+                            >
+                                <Text
+                                    style={styles.contractTagText}
+                                    className="text-center font-[400] text-[#FEAE2B]"
+                                >
+                                    {t('trade_pricelist_subtab_perpetual')}
+                                </Text>
+                            </View>
+                        </View>
+                    )}
+                    {activeCategoryKey === 'crypto_futures' && (
                         <View
                             style={[
                                 styles.contractTag,

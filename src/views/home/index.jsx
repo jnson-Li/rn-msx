@@ -76,7 +76,7 @@ export default function HomePage() {
                 <HomeHead navigation={navigation} />
                 <HomeSwiper navigation={navigation} />
 
-                <HomeScreenMarketBlock navigation={navigation} />
+                <HomeScreenMarketBlock refreshKey={refreshKey} />
             </ScrollView>
         </View>
     )
