@@ -204,9 +204,19 @@ const FavoritesListComponents = React.memo(
                 if (coType === 1) {
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
-                            <Text className="text-[14px] font-[600] text-[--color-text]">
-                                {item.symbol}
-                            </Text>
+                            <View className="flex-row items-center gap-2">
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {item.symbol}
+                                </Text>
+                                <View
+                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                    style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                >
+                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                        {t('trade_pricelist_subtab_perpetual')}
+                                    </Text>
+                                </View>
+                            </View>
                             <View className="flex flex-col items-end">
                                 <Text className="text-[14px] font-[600] text-[--color-text]">
                                     {'$' + truncateDecimalTrimZero(item.price, 2)}
@@ -228,7 +238,23 @@ const FavoritesListComponents = React.memo(
                         <>
                             <SettingRow
                                 leftContent={{
-                                    value: item.symbol,
+                                    value: (
+                                        <View className="flex-row items-center gap-2">
+                                            <Text className="text-[14px] font-[600] text-[--color-text]">
+                                                {item.symbol}
+                                            </Text>
+                                            <View
+                                                className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                                style={{
+                                                    backgroundColor: 'rgba(254, 174, 43, 0.20)',
+                                                }}
+                                            >
+                                                <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                                    {t('trade_pricelist_subtab_perpetual')}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    ),
                                     weight: 'bold',
                                 }}
                                 rightContent={{

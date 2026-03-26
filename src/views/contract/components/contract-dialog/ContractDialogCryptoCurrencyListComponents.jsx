@@ -236,7 +236,23 @@ const CryptoCurrencyListComponents = React.memo(
                             >
                                 <SettingRow
                                     leftContent={{
-                                        value: item.symbol,
+                                        value: (
+                                            <View className="flex-row items-center gap-2">
+                                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                                    {item.symbol}
+                                                </Text>
+                                                <View
+                                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                                    style={{
+                                                        backgroundColor: 'rgba(254, 174, 43, 0.20)',
+                                                    }}
+                                                >
+                                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                                        {t('trade_pricelist_subtab_perpetual')}
+                                                    </Text>
+                                                </View>
+                                            </View>
+                                        ),
                                         weight: 'bold',
                                     }}
                                     rightContent={{
@@ -271,9 +287,7 @@ const CryptoCurrencyListComponents = React.memo(
                                         <View className="flex-col items-center justify-center flex-1">
                                             <Image
                                                 source={
-                                                    theme == 'light'
-                                                        ? frameLightPic
-                                                        : frameDarkPic
+                                                    theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
                                                 style={{
                                                     width: 200,
@@ -297,4 +311,3 @@ const CryptoCurrencyListComponents = React.memo(
 )
 
 export default CryptoCurrencyListComponents
-
