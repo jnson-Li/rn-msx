@@ -25,7 +25,6 @@ const ContractShareDialog = ({}, ref) => {
         rateReturn: 0,
         markPrice: 0,
     })
-    const [status, requestPermission] = MediaLibrary.usePermissions()
     const [url, setUrl] = useState('')
     const toast = useToast()
     const bottomSheetRef = useRef(null)
@@ -43,8 +42,19 @@ const ContractShareDialog = ({}, ref) => {
 
     const onSaveImageAsync = async () => {
         try {
-            const localUri = await imageRef.current.capture()
-            await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
+            const localUri = await imageRef.current?.capture?.()
+            if (!localUri) {
+                toast.show({
+                    message: t('commonall_error_toast'),
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+                return
+            }
+            const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
+            await MediaLibrary.saveToLibraryAsync(assetUri)
             if (localUri) {
                 toast.show({
                     message: t('picture_saved__album'),
@@ -56,15 +66,31 @@ const ContractShareDialog = ({}, ref) => {
             }
         } catch (e) {
             console.error('保存分享错误', e)
+            toast.show({
+                message: t('commonall_error_toast'),
+                type: 'error',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
         }
     }
 
-    const checkHandle = () => {
-        if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
-            requestPermission()
-        } else if (status?.granted) {
-            onSaveImageAsync()
+    const checkHandle = async () => {
+        const currentStatus = await MediaLibrary.requestPermissionsAsync(true)
+
+        if (currentStatus?.granted) {
+            await onSaveImageAsync()
+            return
         }
+
+        toast.show({
+            message: t('commonall_no_permission_toast'),
+            type: 'error',
+            duration: 2000,
+            position: 'top',
+            offset: -80,
+        })
     }
 
     const handleCopyLink = () => {
@@ -152,11 +178,7 @@ const ContractShareDialog = ({}, ref) => {
                     <VStack className=" rounded-[12px] bg-black relative pt-5 px-4">
                         <HStack className="items-center justify-between">
                             <View className="flex items-center gap-[8px]">
-                                <Image
-                                    source={logo}
-                                    style={styles.logo}
-                                    contentFit="contain"
-                                />
+                                <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             <Text className="text-[#fff]">
                                 {/* {addressAbbreviationOther(address, 6, 4)} */}
@@ -245,11 +267,7 @@ const ContractShareDialog = ({}, ref) => {
                         </HStack>
                         {url != '' && (
                             <View className="absolute p-2 bg-white rounded-md right-4 bottom-4">
-                                <QRCode
-                                    value={url}
-                                    size={scale(80)}
-                                    level="M"
-                                />
+                                <QRCode value={url} size={scale(80)} level="M" />
                             </View>
                         )}
                     </VStack>
@@ -297,7 +315,11 @@ const ContractShareDialog = ({}, ref) => {
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
                                 onPress={() => handleNavigate('X')}
                             >
-                                <Icon className=" text-[--bg-color]" size={scale(24)} icon="&#xe64f;" />
+                                <Icon
+                                    className=" text-[--bg-color]"
+                                    size={scale(24)}
+                                    icon="&#xe64f;"
+                                />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 X
@@ -308,7 +330,11 @@ const ContractShareDialog = ({}, ref) => {
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
                                 onPress={() => handleNavigate('Telegram')}
                             >
-                                <Icon className="text-[--bg-color]" size={scale(20)} icon="&#xe650;" />
+                                <Icon
+                                    className="text-[--bg-color]"
+                                    size={scale(20)}
+                                    icon="&#xe650;"
+                                />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 Telegram

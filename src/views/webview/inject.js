@@ -11,7 +11,9 @@ export function getInjectScript({
     const safeLanguage = JSON.stringify(
         language && typeof language === 'object' ? language : defaultLanguage,
     )
-    const safeUrl = url == 'xcard' ? 'xcard' : '/global-transfer'
+    const safeUrl = JSON.stringify(
+        url === 'xcard' ? 'xcard' : '/global-transfer',
+    )
     return `
     (function () {
         function send(type, payload) {

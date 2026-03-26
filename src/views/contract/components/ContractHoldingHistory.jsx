@@ -45,10 +45,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
     }
 
     return (
-        <View
-            className="bg-[--color-background-primary50]"
-            style={styles.historyItemContainer}
-        >
+        <View className="bg-[--color-background-primary50]" style={styles.historyItemContainer}>
             {/* 头部信息 */}
             <View className="flex-row items-center justify-between mb-[10px]">
                 <View className="flex-row items-center gap-[8px]">
@@ -86,12 +83,12 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                 </View>
 
                 {/* 分享按钮 */}
-                {/* <TouchableOpacity
+                <TouchableOpacity
                     hitSlop={50}
                     onPress={() => onShare({ ...item, entrance: 'holdingHistory' })}
                 >
                     <Icon size={18} color="--color-text" icon="&#xe606;" />
-                </TouchableOpacity> */}
+                </TouchableOpacity>
             </View>
 
             {/* PnL 和成交量 */}

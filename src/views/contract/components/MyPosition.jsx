@@ -160,12 +160,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    {/* <TouchableOpacity
-                        hitSlop={50}
-                        onPress={handleSharePress}
-                    >
+                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                 </View>
 
                 <SettingRow
@@ -220,7 +217,7 @@ const PositionListItem = React.memo(
                         weight: 'bold',
                         icon: item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
-                                    <Icon size={scale(24)} color="--color-text" icon="&#xe602;" />
+                                <Icon size={scale(24)} color="--color-text" icon="&#xe602;" />
                             </Pressable>
                         ),
                     }}

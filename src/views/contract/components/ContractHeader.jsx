@@ -21,6 +21,7 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 const ContractHeader = ({
     onPressOpen,
     previewContractAssetsRef,
@@ -47,6 +48,7 @@ const ContractHeader = ({
     const isFocused = useIsFocused()
     const { t } = useTranslation()
     const toast = useToast()
+    const { requireLogin } = useRequireLogin()
 
     const countdownTimeoutRef = useRef(null)
     const RealTimeDataRef = useRef(null)
@@ -116,41 +118,43 @@ const ContractHeader = ({
     }, [currentContract?.symbol, currentContract?.type, isFocused])
 
     // 处理收藏/取消收藏
-    const handleToggleFavorite = useCallback(async () => {
-        if (!currentContract?.symbol || !currentContract?.type) return
-        const now = Date.now()
-        if (now - favoriteClickAtRef.current < 2000) return
-        favoriteClickAtRef.current = now
+    const handleToggleFavorite = useCallback(() => {
+        requireLogin(async () => {
+            if (!currentContract?.symbol || !currentContract?.type) return
+            const now = Date.now()
+            if (now - favoriteClickAtRef.current < 2000) return
+            favoriteClickAtRef.current = now
 
-        const apiCall = isCollection ? favoriteDelete : favoriteAdd
-        const message = isCollection ? t('stonks_remove_favorite') : t('stonks_add_favorite')
+            const apiCall = isCollection ? favoriteDelete : favoriteAdd
+            const message = isCollection ? t('stonks_remove_favorite') : t('stonks_add_favorite')
 
-        try {
-            await apiCall({
-                symbol: String(currentContract.symbol),
-                type: currentContract.type === 3 ? 3 : 2,
-            })
+            try {
+                await apiCall({
+                    symbol: String(currentContract.symbol),
+                    type: currentContract.type === 3 ? 3 : 2,
+                })
 
-            toast.show({
-                message,
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
+                toast.show({
+                    message,
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
 
-            setIsCollection(!isCollection)
-        } catch (error) {
-            console.error('Toggle favorite error:', error)
-            toast.show({
-                message: t('未能添加收藏'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
-        }
-    }, [currentContract, isCollection, toast, t])
+                setIsCollection(!isCollection)
+            } catch (error) {
+                console.error('Toggle favorite error:', error)
+                toast.show({
+                    message: t('未能添加收藏'),
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }
+        })
+    }, [requireLogin, currentContract, isCollection, toast, t])
 
     useEffect(() => {
         if (currentContract?.symbol) {
