@@ -58,6 +58,8 @@ export default function FavoritesContent({
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
 
     const hasFavoritesData = list.length > 0
+    const hasRecommendData = favoriteState.recommendList.length > 0
+    const hasResolvedFavoritesRequest = hasRequested && !loading && !error
     const defaultCategoryKey = activeCategoryConfig[0]?.key ?? 'all'
     const activeCategoryLabel =
         activeCategoryConfig.find((item) => item.key === activeCategory)?.label ?? activeCategory
@@ -67,9 +69,8 @@ export default function FavoritesContent({
             : t('market_empty_no_favorites_in_category', { category: activeCategoryLabel })
     const shouldShowRecommendGrid =
         activeCategory === defaultCategoryKey &&
-        favoriteState.favoritesLoaded &&
-        favoriteState.favoriteSymbols.length === 0 &&
-        (!loading || submittingFavorites) &&
+        hasRecommendData &&
+        hasResolvedFavoritesRequest &&
         !hasFavoritesData
 
     if (shouldShowRecommendGrid) {

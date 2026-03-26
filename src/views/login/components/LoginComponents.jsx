@@ -605,7 +605,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                 <ActivityIndicator size="small" />
                                             ) : (
                                                 <Pressable
-                                                    className={`rounded-lg px-2 py-1 ${
+                                                    className={`rounded-lg px-2 py-2 ${
                                                         countdown > 0
                                                             ? 'bg-[--color-text-placeholder]'
                                                             : 'bg-[--color-text-green]'

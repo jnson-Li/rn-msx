@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
-import { useDispatch, useSelector } from 'react-redux'
-import type { AppDispatch, RootState } from '@/store'
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
@@ -11,7 +11,7 @@ import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
 import { getFavoriteRecommendList } from '@/api/favorite'
-import { markFavoritesLoaded, setRecommendList } from '@/store/slices/favorite-slice'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
@@ -53,7 +53,6 @@ export default function MarketScreen({ route }: Props) {
     } = useMarketSceneState('market')
     const { t } = useTranslation()
     const isFocused = useIsFocused()
-    const favoriteState = useSelector((state: RootState) => state.favorite)
 
     const routes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -92,8 +91,8 @@ export default function MarketScreen({ route }: Props) {
                         })),
                     ),
                 )
-            } finally {
-                dispatch(markFavoritesLoaded())
+            } catch (error) {
+                console.error('Failed to load favorite data:', error)
             }
         }
 
@@ -111,8 +110,9 @@ export default function MarketScreen({ route }: Props) {
     const shouldPausePollingForRecommendGrid =
         activeTab === 'favorites' &&
         activeTabState.category === defaultFavoriteCategoryKey &&
-        favoriteState.favoritesLoaded &&
-        favoriteState.favoriteSymbols.length === 0 &&
+        activeTabState.hasRequested &&
+        !activeTabState.cache.loading &&
+        !activeTabState.cache.error &&
         activeTabState.cache.list.length === 0
 
     useMarketPolling({

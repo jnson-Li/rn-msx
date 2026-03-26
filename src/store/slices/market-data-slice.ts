@@ -73,6 +73,8 @@ const marketDataSlice = createSlice({
     name: 'marketData',
     initialState,
     reducers: {
+        clearAllMarketData: () => initialState,
+
         fetchMarketListStart: (
             state,
             action: PayloadAction<{
@@ -151,6 +153,7 @@ const marketDataSlice = createSlice({
 })
 
 export const {
+    clearAllMarketData,
     fetchMarketListStart,
     fetchMarketListSuccess,
     fetchMarketListFailure,

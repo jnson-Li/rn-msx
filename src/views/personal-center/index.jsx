@@ -53,6 +53,8 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { resetMarketUiState } from '@/store/slices/market-slice'
+import { clearAllMarketData } from '@/store/slices/market-data-slice'
 
 const QUICK_ACCESS_ITEMS = [
     {
@@ -296,6 +298,8 @@ export default function PersonalCenter({ navigation }) {
 
     const logOut = async () => {
         setLogOutModal(false)
+        dispatch(resetMarketUiState())
+        dispatch(clearAllMarketData())
         await clearSessionAndLogout()
         navigation.reset({
             index: 0,
