@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
+import { useSelector } from 'react-redux'
 import MainStaticTabs from './MainStaticTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import FavoritesContent from './FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
+import type { RootState } from '@/store'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
@@ -23,6 +25,7 @@ export default function HomeMarketSection({
     const {
         activeTab,
         activeCategory,
+        activeCategoryConfig,
         activeSort,
         activeCache,
         visibleMainTabs,
@@ -33,6 +36,7 @@ export default function HomeMarketSection({
     } = useMarketSceneState('home')
     const { t } = useTranslation()
     const isFocused = useIsFocused()
+    const favoriteState = useSelector((state: RootState) => state.favorite)
 
     const homeRoutes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -51,12 +55,21 @@ export default function HomeMarketSection({
         return idx < 0 ? 0 : idx
     }, [activeTab, homeRoutes])
 
+    const defaultFavoriteCategoryKey =
+        activeTab === 'favorites' ? activeCategoryConfig[0]?.key ?? 'all' : 'all'
+    const shouldPausePollingForRecommendGrid =
+        activeTab === 'favorites' &&
+        activeCategory === defaultFavoriteCategoryKey &&
+        favoriteState.favoritesLoaded &&
+        favoriteState.favoriteSymbols.length === 0 &&
+        activeCache.list.length === 0
+
     useMarketPolling({
         scene: 'home',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: isFocused,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
     })
 

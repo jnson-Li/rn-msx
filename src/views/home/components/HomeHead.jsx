@@ -17,7 +17,7 @@ import AppButton from '@/components/AppButton'
 import { formatNumberMany } from '@/utils/utils'
 import translations from '@/views/login/components/code-info'
 import DailyProfitSheet from './DailyProfitSheet'
-import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
+import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     guestImage: {
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
         gap: scale(24),
     },
     authButton: {
-        height: verticalScale(40),
+        height: verticalScale(44),
     },
     authButtonText: {
         fontSize: Math.max(13, moderateScale(14, 0.2)),

@@ -33,6 +33,10 @@ const favoriteSlice = createSlice({
             state.recommendLoaded = true
         },
 
+        markFavoritesLoaded: (state) => {
+            state.favoritesLoaded = true
+        },
+
         toggleRecommendSymbol: (state, action: PayloadAction<string>) => {
             const item = state.recommendList.find((it) => it.symbol === action.payload)
             if (item) {
@@ -65,11 +69,13 @@ const favoriteSlice = createSlice({
             state.favoriteSymbols = Array.from(new Set(action.payload))
             state.favoritesLoaded = true
         },
+
     },
 })
 
 export const {
     setRecommendList,
+    markFavoritesLoaded,
     toggleRecommendSymbol,
     setRecommendSelectedSymbols,
     addFavoriteSymbols,

@@ -41,23 +41,6 @@ export const getFavoriteRecommendList = async (): Promise<{
     })
 }
 
-export const getUserFavorites = async (): Promise<{
-    data: {
-        symbols: string[]
-    }
-}> => {
-    if (ENABLE_FAVORITE_MOCK) {
-        return mockDelay({
-            symbols: [],
-        })
-    }
-
-    return service({
-        url: `/api/v1/favorite/list`,
-        method: 'get',
-    })
-}
-
 export const addUserFavorites = async (data: {
     items: FavoriteBatchItem[]
 }): Promise<{

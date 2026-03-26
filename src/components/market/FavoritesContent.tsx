@@ -58,7 +58,7 @@ export default function FavoritesContent({
         activeCategory === defaultCategoryKey &&
         favoriteState.favoritesLoaded &&
         favoriteState.favoriteSymbols.length === 0 &&
-        !loading &&
+        (!loading || submittingFavorites) &&
         !hasFavoritesData
 
     if (shouldShowRecommendGrid) {
@@ -69,7 +69,11 @@ export default function FavoritesContent({
                     items={favoriteState.recommendList}
                     submitting={submittingFavorites}
                     onSubmit={(selectedItems: FavoriteBatchItem[]) => {
-                        submitFavoriteItems(selectedItems)
+                        submitFavoriteItems(selectedItems, {
+                            scene,
+                            category: activeCategory,
+                            sort: sortState,
+                        })
                     }}
                     submitText={t('stonks_add_to_favorites')}
                 />

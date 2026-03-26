@@ -7,7 +7,7 @@ import homeAD1 from '@/assets/images/homeImgs/home_maidian.png'
 import homeAD2 from '@/assets/images/homeImgs/home_v2_04.png'
 import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
-import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
+import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     pager: {
@@ -29,8 +29,8 @@ const styles = StyleSheet.create({
         lineHeight: Math.max(16, moderateScale(16, 0.15)),
     },
     cardMedia: {
-        width: scale(90),
-        height: verticalScale(88),
+        width: scale(80),
+        height: verticalScale(80),
     },
     pageIndex: {
         position: 'absolute',
@@ -256,10 +256,10 @@ const HomeSwiper = ({ navigation }) => {
                 style={styles.card}
             >
                 <VStack className="flex-1 gap-1">
-                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
+                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
                         {t('stonks_invest_simple')}
                     </Text>
-                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
+                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
                         {t('stonks_msx_research_section')}
                     </Text>
                     <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
@@ -281,7 +281,7 @@ const HomeSwiper = ({ navigation }) => {
                 style={styles.card}
             >
                 <VStack className="flex-1 gap-2">
-                    <Text className="text-[--color-text] font-semibold" style={styles.cardTitle}>
+                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
                         {currentCopy.title3}
                     </Text>
                     <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
