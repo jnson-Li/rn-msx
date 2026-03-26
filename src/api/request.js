@@ -13,8 +13,6 @@ let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
 })
-console.log('[ apiUrl ] >', apiUrl)
-
 function safeStringify(value) {
     try {
         return JSON.stringify(value, null, 2)
@@ -84,7 +82,7 @@ service.interceptors.response.use(
                 `status: ${status}`,
                 `method: ${(response.config.method || 'get').toUpperCase()}`,
                 `url: ${buildFullUrl(response.config)}`,
-                // `data: ${safeStringify(data?.data.list.length ?? null)}`,
+                `data: ${safeStringify(data?.data ?? null)}`,
             ].join('\n'),
         )
         // httpMetric.setHttpResponseCode(response.status)
@@ -128,11 +126,11 @@ service.interceptors.response.use(
             }
 
             // 这里捕捉到真正的 HTTP 401
-            if (error?.response?.status === 401) {
-                emitter.emit('logOut')
-                // handleResponseError(data)
-                return new Promise(() => {})
-            }
+            // if (error?.response?.status === 401) {
+            //     emitter.emit('logOut')
+            //     handleResponseError(data)
+            //     return new Promise(() => {})
+            // }
 
             return Promise.reject(error)
         } catch (innerError) {

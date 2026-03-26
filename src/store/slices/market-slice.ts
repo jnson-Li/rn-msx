@@ -55,6 +55,8 @@ const marketSlice = createSlice({
     name: 'market',
     initialState,
     reducers: {
+        resetMarketUiState: () => initialState,
+
         setSceneActiveMainTab: (
             state,
             action: PayloadAction<{ scene: MarketScene; tab: string }>,
@@ -125,7 +127,12 @@ const marketSlice = createSlice({
     },
 })
 
-export const { setSceneActiveMainTab, setSceneActiveCategory, setSceneSort, toggleSceneSortField } =
-    marketSlice.actions
+export const {
+    resetMarketUiState,
+    setSceneActiveMainTab,
+    setSceneActiveCategory,
+    setSceneSort,
+    toggleSceneSortField,
+} = marketSlice.actions
 
 export default marketSlice.reducer

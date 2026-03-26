@@ -72,6 +72,7 @@ export default function MainSwipeTabs({
     const { width } = useWindowDimensions()
     const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
     const [containerHeight, setContainerHeight] = useState(0)
+    const [containerWidth, setContainerWidth] = useState(0)
     const { theme } = useSelector((state: any) => state.user)
     const resolvedActiveColor = activeColor ?? (theme === 'dark' ? '#ffffff' : '#000000')
     const resolvedInactiveColor =
@@ -110,8 +111,10 @@ export default function MainSwipeTabs({
     )
 
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+        const nextWidth = Math.ceil(event.nativeEvent.layout.width)
         const nextHeight = Math.ceil(event.nativeEvent.layout.height)
 
+        setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth))
         setContainerHeight((prev) => (prev === nextHeight ? prev : nextHeight))
     }, [])
 
@@ -168,13 +171,25 @@ export default function MainSwipeTabs({
         ],
     )
 
+    if (!containerWidth) {
+        return (
+            <View
+                style={[
+                    fillHeight ? styles.fill : undefined,
+                    !fillHeight ? { minHeight } : undefined,
+                ]}
+                onLayout={handleContainerLayout}
+            />
+        )
+    }
+
     return (
         <View style={fillHeight ? styles.fill : undefined} onLayout={handleContainerLayout}>
             <TabView
                 navigationState={{ index, routes }}
                 renderScene={wrappedRenderScene}
                 onIndexChange={onIndexChange}
-                initialLayout={{ width }}
+                initialLayout={{ width: containerWidth || width }}
                 swipeEnabled={swipeEnabled}
                 lazy={lazy}
                 renderTabBar={renderTabBar}

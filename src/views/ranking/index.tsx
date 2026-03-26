@@ -1,27 +1,15 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
-import { useDispatch } from 'react-redux'
-import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
-import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
-
-interface Props {
-    route?: {
-        params?: {
-            initialTab?: 'hot' | 'gainers' | 'losers' | 'new'
-            initialCategory?: string
-        }
-    }
-}
 
 const styles = StyleSheet.create({
     screenContainer: {
@@ -34,8 +22,7 @@ const styles = StyleSheet.create({
     },
 })
 
-export default function RankingScreen({ route }: Props) {
-    const dispatch = useDispatch<AppDispatch>()
+export default function RankingScreen() {
     const {
         activeTab,
         activeCategory,
@@ -59,27 +46,6 @@ export default function RankingScreen({ route }: Props) {
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
     )
-    useEffect(() => {
-        const initialTab = route?.params?.initialTab
-        if (initialTab) {
-            dispatch(setSceneActiveMainTab({ scene: 'ranking', tab: initialTab }))
-        }
-    }, [dispatch, route?.params?.initialTab])
-
-    useEffect(() => {
-        const initialTab = route?.params?.initialTab
-        const initialCategory = route?.params?.initialCategory
-
-        if (initialTab && initialCategory) {
-            dispatch(
-                setSceneActiveCategory({
-                    scene: 'ranking',
-                    tab: initialTab,
-                    category: initialCategory,
-                }),
-            )
-        }
-    }, [dispatch, route?.params?.initialCategory, route?.params?.initialTab])
 
     useMarketPolling({
         scene: 'ranking',

@@ -9,7 +9,7 @@ import HomeMarketSection from '@/components/market/HomeMarketSection'
 import HomeAnnouncementSection, { type AnnouncementItem } from './HomeAnnouncementSection'
 import { getFavoriteRecommendList } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
-import { markFavoritesLoaded, setRecommendList } from '@/store/slices/favorite-slice'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 import { verticalScale } from '@/utils/size-matters'
 
@@ -69,8 +69,6 @@ export default function HomeScreenMarketBlock() {
                 )
             } catch (error) {
                 console.error('Failed to bootstrap favorites:', error)
-            } finally {
-                dispatch(markFavoritesLoaded())
             }
         }
 
