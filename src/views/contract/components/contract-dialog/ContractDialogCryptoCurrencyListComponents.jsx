@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     favoriteAdd,
     favoriteDelete,
@@ -16,8 +17,8 @@ import { setContractSelected, setCurrentContract } from '@/store/slices/contract
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import ContractDialogContractListItem from './ContractDialogContractListItem'
 
 const CryptoCurrencyListComponents = React.memo(
     ({
@@ -36,6 +37,7 @@ const CryptoCurrencyListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
         const canClickGuard = useRef(canClick()).current
@@ -139,56 +141,65 @@ const CryptoCurrencyListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleAddFavoriteOrCancel = (item) => {
-            // 防止短时间重复点击导致重复请求/重复乐观更新
-            if (!canClickGuard()) return null
+            return requireLogin(
+                () => {
+                    // 防止短时间重复点击导致重复请求/重复乐观更新
+                    if (!canClickGuard()) return null
 
-            const itemId = item.id
-            const symbol = item.symbol
+                    const itemId = item.id
+                    const symbol = item.symbol
 
-            const newFavoriteStatus = !item.is_favorite // 切换收藏状态
-            setContractList((prevList) =>
-                prevList.map((contract) =>
-                    contract.id === itemId
-                        ? { ...contract, is_favorite: newFavoriteStatus }
-                        : contract,
-                ),
+                    const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+                    setContractList((prevList) =>
+                        prevList.map((contract) =>
+                            contract.id === itemId
+                                ? { ...contract, is_favorite: newFavoriteStatus }
+                                : contract,
+                        ),
+                    )
+
+                    if (item.is_favorite) {
+                        favoriteDelete({
+                            symbol: symbol,
+                            type: 3,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_remove_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('取消收藏失败:', err)
+                            })
+                    } else {
+                        favoriteAdd({
+                            symbol: symbol,
+                            type: 3,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_add_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('添加收藏失败:', err)
+                            })
+                    }
+                },
+                { stack: 'ContractPage' },
+                () => {
+                    onCloseDialog?.()
+                    return new Promise((resolve) => setTimeout(resolve, 350))
+                },
             )
-
-            if (item.is_favorite) {
-                favoriteDelete({
-                    symbol: symbol,
-                    type: 3,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_remove_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('取消收藏失败:', err)
-                    })
-            } else {
-                favoriteAdd({
-                    symbol: symbol,
-                    type: 3,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_add_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('添加收藏失败:', err)
-                    })
-            }
         }
 
         const handleSelectContract = useCallback(
@@ -216,51 +227,40 @@ const CryptoCurrencyListComponents = React.memo(
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={{ paddingBottom: 10 }}
                         renderItem={({ item }) => (
-                            <View className="flex-row items-center">
-                                <TouchableOpacity
-                                    hitSlop={20}
-                                    onPress={() => handleAddFavoriteOrCancel(item)}
-                                >
-                                    <FavoriteIcon
-                                        borderColor={
-                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
-                                        }
-                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                                        size={22}
-                                    />
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    onPress={() => handleSelectContract(String(item.symbol))}
-                                    className={`py-2.5 px-2 flex-1`}
-                                >
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.symbol,
-                                            weight: 'bold',
-                                        }}
-                                        rightContent={{
-                                            value:
-                                                '$' +
-                                                truncateDecimalTrimZero(
-                                                    item.price,
-                                                    item.pricePrecision,
-                                                ),
-                                            weight: 'bold',
-                                        }}
-                                    />
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.name,
-                                            color: 'grey',
-                                            width: '80%',
-                                        }}
-                                        rightContent={{
-                                            value: item.upDownsScope + '%',
-                                            color: item.upDownsScope > 0 ? 'green' : 'red',
-                                        }}
-                                    />
-                                </TouchableOpacity>
-                            </View>
+                            <ContractDialogContractListItem
+                                item={item}
+                                onPressFavorite={handleAddFavoriteOrCancel}
+                                onPressItem={(clickedItem) =>
+                                    handleSelectContract(String(clickedItem.symbol))
+                                }
+                            >
+                                <SettingRow
+                                    leftContent={{
+                                        value: item.symbol,
+                                        weight: 'bold',
+                                    }}
+                                    rightContent={{
+                                        value:
+                                            '$' +
+                                            truncateDecimalTrimZero(
+                                                item.price,
+                                                item.pricePrecision,
+                                            ),
+                                        weight: 'bold',
+                                    }}
+                                />
+                                <SettingRow
+                                    leftContent={{
+                                        value: item.name,
+                                        color: 'grey',
+                                        width: '80%',
+                                    }}
+                                    rightContent={{
+                                        value: item.upDownsScope + '%',
+                                        color: item.upDownsScope > 0 ? 'green' : 'red',
+                                    }}
+                                />
+                            </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">

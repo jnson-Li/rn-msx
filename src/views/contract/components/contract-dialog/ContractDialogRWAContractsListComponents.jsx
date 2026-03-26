@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import useDebounce from '@/hooks/useDebounce.js'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     favoriteAdd,
     favoriteDelete,
@@ -16,11 +17,11 @@ import {
     setContractSelected,
     setCurrentContract,
 } from '@/store/slices/contractslices.js'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import ContractDialogContractListItem from './ContractDialogContractListItem'
 
 const RWAContractsListComponents = React.memo(
     ({
@@ -39,6 +40,7 @@ const RWAContractsListComponents = React.memo(
         const dispatch = useDispatch()
         const { t } = useTranslation()
         const toast = useToast()
+        const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
         const canClickGuard = useRef(canClick()).current
@@ -171,56 +173,65 @@ const RWAContractsListComponents = React.memo(
         )
 
         const handleAddFavoriteOrCancel = (item) => {
-            // 防止短时间重复点击导致重复请求/重复乐观更新
-            if (!canClickGuard()) return null
+            return requireLogin(
+                () => {
+                    // 防止短时间重复点击导致重复请求/重复乐观更新
+                    if (!canClickGuard()) return null
 
-            const itemId = item.id
-            const symbol = item.symbol.replace('.M-USD', '')
-            const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+                    const itemId = item.id
+                    const symbol = item.symbol.replace('.M-USD', '')
+                    const newFavoriteStatus = !item.is_favorite // 切换收藏状态
 
-            setContractList((prevList) =>
-                prevList.map((contract) =>
-                    contract.id === itemId
-                        ? { ...contract, is_favorite: newFavoriteStatus }
-                        : contract,
-                ),
+                    setContractList((prevList) =>
+                        prevList.map((contract) =>
+                            contract.id === itemId
+                                ? { ...contract, is_favorite: newFavoriteStatus }
+                                : contract,
+                        ),
+                    )
+
+                    if (item.is_favorite) {
+                        favoriteDelete({
+                            symbol: symbol,
+                            type: 2,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_remove_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('取消收藏失败:', err)
+                            })
+                    } else {
+                        favoriteAdd({
+                            symbol: symbol,
+                            type: 2,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_add_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('添加收藏失败:', err)
+                            })
+                    }
+                },
+                { stack: 'ContractPage' },
+                () => {
+                    onCloseDialog?.()
+                    return new Promise((resolve) => setTimeout(resolve, 350))
+                },
             )
-
-            if (item.is_favorite) {
-                favoriteDelete({
-                    symbol: symbol,
-                    type: 2,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_remove_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('取消收藏失败:', err)
-                    })
-            } else {
-                favoriteAdd({
-                    symbol: symbol,
-                    type: 2,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_add_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('添加收藏失败:', err)
-                    })
-            }
         }
 
         return (
@@ -233,47 +244,34 @@ const RWAContractsListComponents = React.memo(
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={{ paddingBottom: 10 }}
                         renderItem={({ item }) => (
-                            <View className="flex-row items-center">
-                                <TouchableOpacity
-                                    hitSlop={20}
-                                    onPress={() => handleAddFavoriteOrCancel(item)}
-                                >
-                                    <FavoriteIcon
-                                        borderColor={
-                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
-                                        }
-                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                                        size={22}
-                                    />
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    onPress={() =>
-                                        handleSelectContract(
-                                            String(item.symbol).replace('.M-USD', ''),
-                                        )
-                                    }
-                                    className={`py-2.5 px-2 flex-1 flex-row items-center justify-between`}
-                                >
+                            <ContractDialogContractListItem
+                                item={item}
+                                onPressFavorite={handleAddFavoriteOrCancel}
+                                onPressItem={(clickedItem) =>
+                                    handleSelectContract(
+                                        String(clickedItem.symbol).replace('.M-USD', ''),
+                                    )
+                                }
+                                itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                            >
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {item.symbol}
+                                </Text>
+                                <View className="flex flex-col items-end">
                                     <Text className="text-[14px] font-[600] text-[--color-text]">
-                                        {item.symbol}
+                                        {'$' + truncateDecimalTrimZero(item.price, 2)}
                                     </Text>
-
-                                    <View className="flex flex-col items-end">
-                                        <Text className="text-[14px] font-[600] text-[--color-text]">
-                                            {'$' + truncateDecimalTrimZero(item.price, 2)}
-                                        </Text>
-                                        <Text
-                                            className={
-                                                item.upDownsScope > 0
-                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
-                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
-                                            }
-                                        >
-                                            {item.upDownsScope + '%'}
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
+                                    <Text
+                                        className={
+                                            item.upDownsScope > 0
+                                                ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                : 'text-[--color-text-down] text-[14px] font-[400]'
+                                        }
+                                    >
+                                        {item.upDownsScope + '%'}
+                                    </Text>
+                                </View>
+                            </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">

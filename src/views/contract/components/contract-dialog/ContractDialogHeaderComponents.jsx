@@ -14,7 +14,12 @@ const HeaderComponents = React.memo(
                       t('market_category_crypto_futures'),
                       t('market_category_rwa'),
                   ]
-            : [t('commonall_column_tab_all'), t('chart_tooltip_triggerprice_lastprice'), t('stonks_top_gainers'), t('stonks_top_losers')]
+            : [
+                  t('commonall_column_tab_all'),
+                  t('chart_tooltip_triggerprice_lastprice'),
+                  t('stonks_top_gainers'),
+                  t('stonks_top_losers'),
+              ]
 
         const getSortParams = (index) => {
             switch (index) {
@@ -62,7 +67,7 @@ const HeaderComponents = React.memo(
                             key={index}
                             style={{
                                 paddingHorizontal: 10,
-                                paddingVertical: 5,
+                                paddingVertical: 10,
                                 paddingLeft: index === 0 && 0,
                             }}
                             hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
@@ -94,4 +99,3 @@ const HeaderComponents = React.memo(
 )
 
 export default HeaderComponents
-
