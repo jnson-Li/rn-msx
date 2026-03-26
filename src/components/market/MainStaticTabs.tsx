@@ -11,11 +11,12 @@ import {
 import { scale, verticalScale } from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
 
-const TAB_SWIPE_ANIMATION_DURATION = 400
-const HORIZONTAL_CAPTURE_DISTANCE = scale(20)
-const VERTICAL_SCROLL_DISTANCE = verticalScale(100)
-const HORIZONTAL_CAPTURE_RATIO = 0.9
-const CLEAR_VERTICAL_INTENT_RATIO = 3.0
+const TAB_SWIPE_ANIMATION_DURATION = 440
+const DIRECTION_LOCK_DISTANCE = scale(6)
+const HORIZONTAL_CAPTURE_DISTANCE = scale(8)
+const VERTICAL_SCROLL_DISTANCE = verticalScale(12)
+const HORIZONTAL_CAPTURE_RATIO = 1.08
+const CLEAR_VERTICAL_INTENT_RATIO = 1.35
 
 interface Props {
     index: number
@@ -43,6 +44,7 @@ export default function MainStaticTabs({
         routes[index] ? [routes[index].key] : [],
     )
     const isHorizontalGestureRef = useRef(false)
+    const gestureIntentRef = useRef<'idle' | 'horizontal' | 'vertical'>('idle')
 
     const activeRoute = routes[index]
 
@@ -135,19 +137,46 @@ export default function MainStaticTabs({
         const absDx = Math.abs(gestureState.dx)
         const absDy = Math.abs(gestureState.dy)
 
-        if (absDx < HORIZONTAL_CAPTURE_DISTANCE) return false
+        if (gestureIntentRef.current === 'horizontal') {
+            return true
+        }
+
+        if (gestureIntentRef.current === 'vertical') {
+            return false
+        }
+
+        if (absDx < DIRECTION_LOCK_DISTANCE && absDy < DIRECTION_LOCK_DISTANCE) {
+            return false
+        }
 
         const hasClearVerticalIntent =
             absDy > VERTICAL_SCROLL_DISTANCE && absDy > absDx * CLEAR_VERTICAL_INTENT_RATIO
 
-        if (hasClearVerticalIntent) return false
+        if (hasClearVerticalIntent) {
+            gestureIntentRef.current = 'vertical'
+            return false
+        }
 
-        return absDx >= absDy * HORIZONTAL_CAPTURE_RATIO
+        const hasClearHorizontalIntent =
+            absDx > HORIZONTAL_CAPTURE_DISTANCE && absDx > absDy * HORIZONTAL_CAPTURE_RATIO
+
+        if (hasClearHorizontalIntent) {
+            gestureIntentRef.current = 'horizontal'
+            return true
+        }
+
+        return false
     }, [])
 
     const panResponder = useMemo(
         () =>
             PanResponder.create({
+                onStartShouldSetPanResponderCapture: () => {
+                    gestureIntentRef.current = 'idle'
+                    isHorizontalGestureRef.current = false
+                    return false
+                },
+                onStartShouldSetPanResponder: () => false,
                 onMoveShouldSetPanResponderCapture: (_, gestureState) => {
                     const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
 
@@ -167,6 +196,7 @@ export default function MainStaticTabs({
                     return shouldCapture
                 },
                 onPanResponderGrant: () => {
+                    gestureIntentRef.current = 'horizontal'
                     isHorizontalGestureRef.current = true
                 },
                 onPanResponderRelease: (_, gestureState) => {
@@ -175,6 +205,7 @@ export default function MainStaticTabs({
                     }
 
                     isHorizontalGestureRef.current = false
+                    gestureIntentRef.current = 'idle'
                 },
                 onPanResponderTerminate: (_, gestureState) => {
                     if (isHorizontalGestureRef.current) {
@@ -182,6 +213,7 @@ export default function MainStaticTabs({
                     }
 
                     isHorizontalGestureRef.current = false
+                    gestureIntentRef.current = 'idle'
                 },
                 onPanResponderTerminationRequest: () => false,
                 onShouldBlockNativeResponder: () => true,

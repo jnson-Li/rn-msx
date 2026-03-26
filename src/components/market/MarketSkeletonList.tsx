@@ -23,7 +23,8 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: verticalScale(20),
+        minHeight: verticalScale(50),
+        paddingVertical: verticalScale(6),
     },
     avatar: {
         width: scale(28),
@@ -31,23 +32,26 @@ const styles = StyleSheet.create({
         borderRadius: scale(14),
         marginRight: scale(12),
     },
-    title: {
+    symbolContainer: {
         flex: 1,
-        width: scale(90),
+        paddingRight: scale(12),
+    },
+    title: {
+        width: scale(84),
         height: verticalScale(18),
         borderRadius: scale(4),
-        marginRight: scale(20),
     },
     price: {
-        width: scale(90),
-        height: verticalScale(22),
+        width: scale(96),
+        height: verticalScale(18),
         borderRadius: scale(4),
-        marginRight: scale(12),
+        marginLeft: scale(12),
     },
     badge: {
-        width: scale(72),
-        height: verticalScale(28),
-        borderRadius: scale(8),
+        width: scale(80),
+        height: verticalScale(26),
+        borderRadius: scale(4),
+        marginLeft: scale(24),
     },
     hiddenMeasure: {
         opacity: 0,
@@ -113,7 +117,9 @@ export default function MarketSkeletonList({ rows = 7 }: Props) {
                 {Array.from({ length: rows }).map((_, idx) => (
                     <View key={idx} style={styles.row}>
                         <View style={[styles.avatar, { backgroundColor }]} />
-                        <View style={[styles.title, { backgroundColor }]} />
+                        <View style={styles.symbolContainer}>
+                            <View style={[styles.title, { backgroundColor }]} />
+                        </View>
                         <View style={[styles.price, { backgroundColor }]} />
                         <View style={[styles.badge, { backgroundColor }]} />
                     </View>
