@@ -60,7 +60,7 @@ const HistoryTradeItem = ({ item, t }) => {
                 </View>
 
                 <Text className="text-[--color-text] text-[14px] font-[500]">
-                    {item.coType == 1 ? item?.symbol + '.M-USD' : item?.symbol}
+                    {item.coType == 1 ? item?.symbol + '-USD' : item?.symbol}
                 </Text>
 
                 <Text className="text-[--color-text] text-[12px] font-[400]">

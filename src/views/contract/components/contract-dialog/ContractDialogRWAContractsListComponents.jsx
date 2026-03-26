@@ -79,7 +79,7 @@ const RWAContractsListComponents = React.memo(
                     const modifiedData = list.map((item) => {
                         return {
                             ...item,
-                            symbol: item.symbol + '.M-USD',
+                            symbol: item.symbol + '-USD',
                         }
                     })
 
@@ -179,7 +179,7 @@ const RWAContractsListComponents = React.memo(
                     if (!canClickGuard()) return null
 
                     const itemId = item.id
-                    const symbol = item.symbol.replace('.M-USD', '')
+                    const symbol = item.symbol.replace('-USD', '')
                     const newFavoriteStatus = !item.is_favorite // 切换收藏状态
 
                     setContractList((prevList) =>
@@ -249,7 +249,7 @@ const RWAContractsListComponents = React.memo(
                                 onPressFavorite={handleAddFavoriteOrCancel}
                                 onPressItem={(clickedItem) =>
                                     handleSelectContract(
-                                        String(clickedItem.symbol).replace('.M-USD', ''),
+                                        String(clickedItem.symbol).replace('-USD', ''),
                                     )
                                 }
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
@@ -282,9 +282,7 @@ const RWAContractsListComponents = React.memo(
                                         <View className="flex-col items-center justify-center flex-1">
                                             <Image
                                                 source={
-                                                    theme == 'light'
-                                                        ? frameLightPic
-                                                        : frameDarkPic
+                                                    theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
                                                 style={{
                                                     width: 200,
@@ -308,4 +306,3 @@ const RWAContractsListComponents = React.memo(
 )
 
 export default RWAContractsListComponents
-

@@ -66,7 +66,7 @@ const FavoritesListComponents = React.memo(
                             const modifiedData = list.map((item) => {
                                 return {
                                     ...item,
-                                    symbol: item.symbol + '.M-USD',
+                                    symbol: item.symbol + '-USD',
                                 }
                             })
                             setContractList(modifiedData)
@@ -149,8 +149,7 @@ const FavoritesListComponents = React.memo(
                 return requireLogin(
                     () => {
                         const itemId = item.id
-                        const symbol =
-                            coType === 1 ? item.symbol.replace('.M-USD', '') : item.symbol
+                        const symbol = coType === 1 ? item.symbol.replace('.-USD', '') : item.symbol
                         favoriteDelete({
                             symbol: symbol,
                             type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
@@ -185,7 +184,7 @@ const FavoritesListComponents = React.memo(
             async (symbol) => {
                 let filterSymbol = symbol
                 if (coType === 1) {
-                    filterSymbol = String(symbol).replace('.M-USD', '')
+                    filterSymbol = String(symbol).replace('.-USD', '')
                 }
                 dispatch(setContractSelected(filterSymbol))
                 try {

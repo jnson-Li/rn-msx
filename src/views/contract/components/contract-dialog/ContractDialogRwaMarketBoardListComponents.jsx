@@ -162,7 +162,7 @@ const RwaMarketBoardListComponents = React.memo(
             if (!canClickGuard()) return null
 
             const itemId = item.id
-            const symbol = String(item.symbol ?? '').replace('.M-USD', '')
+            const symbol = String(item.symbol ?? '').replace('-USD', '')
             const newFavoriteStatus = !item.is_favorite
 
             setContractList((prevList) =>
@@ -228,7 +228,7 @@ const RwaMarketBoardListComponents = React.memo(
                                 <TouchableOpacity
                                     // onPress={() =>
                                     //     handleSelectContract(
-                                    //         String(item.symbol ?? '').replace('.M-USD', ''),
+                                    //         String(item.symbol ?? '').replace('-USD', ''),
                                     //     )
                                     // }
                                     className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
