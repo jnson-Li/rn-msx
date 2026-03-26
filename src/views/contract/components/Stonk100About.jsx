@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text } from 'react-native'
 import Button from '@/components/Button'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 export default function Stonk100About({ handleTradePress, detailinfo = '5555555' }) {
     const { t } = useTranslation()
     return (
@@ -12,7 +13,10 @@ export default function Stonk100About({ handleTradePress, detailinfo = '5555555'
                 </Text>
             </View>
 
-            <View className="pt-4 border-t border-[--color-border-line] px-4">
+            <View
+                className="border-t border-[--color-border-line]"
+                style={{ paddingTop: verticalScale(16), paddingHorizontal: scale(16) }}
+            >
                 <Button
                     title={t('commonall_modal_btn_trade')}
                     type="black"

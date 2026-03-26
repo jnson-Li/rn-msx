@@ -18,6 +18,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const FavoritesListComponents = React.memo(
     ({
@@ -156,7 +157,7 @@ const FavoritesListComponents = React.memo(
                         })
                             .then((res) => {
                                 toast.show({
-                                    message: '取消收藏',
+                                    message: t('stonks_remove_favorite'),
                                     type: 'success',
                                     duration: 2000,
                                     position: 'top',
@@ -297,7 +298,7 @@ const FavoritesListComponents = React.memo(
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => item.id.toString()}
-                        contentContainerStyle={{ paddingBottom: 10 }}
+                        contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem
                                 item={item}
@@ -320,10 +321,7 @@ const FavoritesListComponents = React.memo(
                                                 source={
                                                     theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
-                                                style={{
-                                                    width: 200,
-                                                    height: 200,
-                                                }}
+                                                style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
                                             <Text className="text-[16px] font-medium text-center text-[--color-text]">
@@ -342,5 +340,15 @@ const FavoritesListComponents = React.memo(
         )
     },
 )
+
+const styles = {
+    listContent: {
+        paddingBottom: verticalScale(10),
+    },
+    emptyImage: {
+        width: scale(200),
+        height: scale(200),
+    },
+}
 
 export default FavoritesListComponents

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function SelectAssetScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
@@ -36,8 +37,8 @@ export default function SelectAssetScreen({ route, navigation }) {
                         }
                     }}
                     style={{
-                        paddingTop: 5,
-                        paddingLeft: 8,
+                        paddingTop: verticalScale(5),
+                        paddingLeft: scale(8),
                         justifyContent: 'center',
                         alignItems: 'center',
                         // backgroundColor: 'red'
@@ -116,7 +117,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                     key={`slect-asset-${index}`}
                     className="flex-row items-center gap-3 mb-6"
                 >
-                    <Image source={item.logo} className="w-[30px] h-[30px] rounded-full" />
+                    <Image source={item.logo} style={styles.assetIcon} />
                     <View className="flex-col gap-1">
                         <Text className="text-[--color-text] text-[16px] font-[500]">
                             {item.name}
@@ -144,11 +145,14 @@ export default function SelectAssetScreen({ route, navigation }) {
                     {item.name === 'USDT' ? (
                         <Image
                             source={require('@/assets/images/chain-logo/USDT.png')}
-                            className="w-[30px] h-[30px] rounded-full"
+                            style={styles.assetIcon}
                         />
                     ) : (
-                        <View className="w-[30px] h-[30px] rounded-full bg-[--color-text] justify-center items-center">
-                            <LogoIcon size={18} fill={fillColor} />
+                        <View
+                            className="bg-[--color-text] justify-center items-center"
+                            style={styles.assetIcon}
+                        >
+                            <LogoIcon size={scale(18)} fill={fillColor} />
                         </View>
                     )}
                     <View className="flex-row items-center justify-between flex-1">
@@ -185,4 +189,12 @@ export default function SelectAssetScreen({ route, navigation }) {
     }, [])
 
     return <ScrollView className="px-3">{renderItems(type, options)}</ScrollView>
+}
+
+const styles = {
+    assetIcon: {
+        width: scale(30),
+        height: scale(30),
+        borderRadius: scale(999),
+    },
 }

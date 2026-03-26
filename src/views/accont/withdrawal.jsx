@@ -43,6 +43,7 @@ import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useFocusEffect, useIsFocused } from '@react-navigation/core'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -97,8 +98,8 @@ export default function withdrawalScreen({ route, navigation }) {
                         navigation.navigate('WithdrawalRecord')
                     }}
                     style={{
-                        paddingTop: 5,
-                        paddingLeft: 8,
+                        paddingTop: verticalScale(5),
+                        paddingLeft: scale(8),
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -292,12 +293,12 @@ export default function withdrawalScreen({ route, navigation }) {
         return (
             <View
                 className="flex-col items-center justify-center flex-1 px-3"
-                style={{ paddingBottom: insets.bottom + 32 }}
+                style={{ paddingBottom: insets.bottom + verticalScale(32) }}
             >
                 {/* <Text className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</Text> */}
                 <View className="flex-col items-center justify-center flex-1 gap-6">
                     <View className="w-[100px] h-[100px] rounded-full bg-[--color-text-green] justify-center items-center mb-6">
-                        <SuccessIcon2 size={48} />
+                        <SuccessIcon2 size={scale(48)} />
                     </View>
                     <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
                         {t('account_asset_withdraw_submitted')}
@@ -314,7 +315,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             backgroundColor: jsTheme[theme].btnBgColor,
                         }}
                         fontColor="--bg-color"
-                        borderRadius={8}
+                        borderRadius={scale(8)}
                     />
                 </View>
             </View>
@@ -326,7 +327,7 @@ export default function withdrawalScreen({ route, navigation }) {
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View
                     className="flex-col justify-between flex-1 px-3"
-                    style={{ paddingBottom: insets.bottom + 32 }}
+                    style={{ paddingBottom: insets.bottom + verticalScale(32) }}
                 >
                     <View>
                         <FormField
@@ -376,7 +377,12 @@ export default function withdrawalScreen({ route, navigation }) {
                                         selectNetworkCardRef.current?.open()
                                     }}
                                 >
-                                    <View style={{ paddingTop: 15, marginRight: -3 }}>
+                                    <View
+                                        style={{
+                                            paddingTop: verticalScale(15),
+                                            marginRight: scale(-3),
+                                        }}
+                                    >
                                         <DownArrow />
                                     </View>
                                 </TouchableOpacity>
@@ -480,7 +486,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
                                 fontColor="--bg-color"
-                                borderRadius={8}
+                                    borderRadius={scale(8)}
                             />
                         </View>
                     </View>
@@ -494,7 +500,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         </Text>
                     </View>
                     <View className="flex-row gap-2 items-center bg-[--color-background-primary100] border border-[--color-border-line] rounded-[8px] px-4 py-3">
-                        <Tips size={14} />
+                        <Tips size={scale(14)} />
                         <Text className="text-[--color-text] font-[400] text-[12px] leading-5">
                             {t('account_asset_withdraw_network_warning')}
                         </Text>
@@ -530,10 +536,10 @@ export default function withdrawalScreen({ route, navigation }) {
             <ModalAlert
                 visible={visible}
                 onClose={handleNetworkFee}
-                containerStyle={{ borderRadius: 20 }}
+                containerStyle={styles.modalContainer}
             >
-                <View className="px-6" style={{ paddingTop: 32 }}>
-                    <View className="flex-col" style={{ gap: 24 }}>
+                <View className="px-6" style={styles.modalTopSpace}>
+                    <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
                             <Text className="text-[--color-text] text-[18px] font-[600] leading-[18px]">
                                 {t('account_asset_withdraw_fee_title')}
@@ -550,7 +556,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         >
                             <Text
                                 className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
-                                style={{ padding: 15 }}
+                                style={styles.modalButtonText}
                             >
                                 {t('account_asset_ok')}
                             </Text>
@@ -614,11 +620,24 @@ export default function withdrawalScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
     dotted: {
-        marginLeft: 3,
-        height: 0.5,
-        marginTop: 2,
+        marginLeft: scale(3),
+        height: StyleSheet.hairlineWidth,
+        marginTop: verticalScale(2),
         borderBottomWidth: 1,
         borderBottomColor: '#383838',
         borderStyle: 'dashed',
+    },
+    modalContainer: {
+        borderRadius: scale(20),
+    },
+    modalTopSpace: {
+        paddingTop: verticalScale(32),
+    },
+    modalGap: {
+        gap: verticalScale(24),
+    },
+    modalButtonText: {
+        paddingVertical: verticalScale(15),
+        paddingHorizontal: scale(15),
     },
 })

@@ -6,6 +6,7 @@ import { getTransferRecord } from '@/api/xcard.js'
 import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
+import { verticalScale } from '@/utils/size-matters'
 
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
@@ -126,7 +127,7 @@ export default function TransferRecord() {
                     style={{
                         height: 1,
                         backgroundColor: jsTheme[theme].colorBorderLine,
-                        marginTop: 12,
+                        marginTop: verticalScale(12),
                     }}
                 />
             </TouchableOpacity>

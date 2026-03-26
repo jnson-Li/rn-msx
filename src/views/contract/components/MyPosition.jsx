@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
+import { scale } from '@/utils/size-matters'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -219,7 +220,7 @@ const PositionListItem = React.memo(
                         weight: 'bold',
                         icon: item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
-                                <Icon size={24} color="--color-text" icon="&#xe602;" />
+                                    <Icon size={scale(24)} color="--color-text" icon="&#xe602;" />
                             </Pressable>
                         ),
                     }}
@@ -283,10 +284,15 @@ const PositionListItem = React.memo(
                         color: 'grey',
                         icon: (
                             <Pressable
-                                hitSlop={30}
+                                hitSlop={{
+                                    top: scale(30),
+                                    bottom: scale(30),
+                                    left: scale(30),
+                                    right: scale(30),
+                                }}
                                 onPress={() => handleClose(item, 'setStopProfit')}
                             >
-                                <Icon size={24} color="--color-text" icon="&#xe630;" />
+                                <Icon size={scale(24)} color="--color-text" icon="&#xe630;" />
                             </Pressable>
                         ),
                     }}

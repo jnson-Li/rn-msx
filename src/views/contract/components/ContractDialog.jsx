@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
+import { scale } from '@/utils/size-matters'
 import FavoritesListComponentsNew from './contract-dialog/ContractDialogFavoritesListComponents'
 import RWAContractsListComponentsNew from './contract-dialog/ContractDialogRWAContractsListComponents'
 import CryptoCurrencyListComponentsNew from './contract-dialog/ContractDialogCryptoCurrencyListComponents'
@@ -218,7 +219,7 @@ const ContractDialog = forwardRef((props, ref) => {
             enableDynamicSizing={false}
             backgroundStyle={{
                 backgroundColor: jsTheme[theme].bgColor,
-                borderRadius: 25,
+                borderRadius: scale(25),
             }}
         >
             <View className="flex-1" style={{ paddingBottom: insets.bottom }}>
@@ -232,7 +233,11 @@ const ContractDialog = forwardRef((props, ref) => {
                             isReadOnly={false}
                             className="w-full border-0"
                         >
-                            <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                            <Icon
+                                size={scale(20)}
+                                className="ml-4 text-[--color-text]"
+                                icon="&#xe620;"
+                            />
                             <InputField
                                 value={searchContract}
                                 onChangeText={handleSearchChange}

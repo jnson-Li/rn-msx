@@ -18,6 +18,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const HKStockContractsListComponents = React.memo(
     ({
@@ -222,21 +223,27 @@ const HKStockContractsListComponents = React.memo(
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => item.id.toString()}
-                        contentContainerStyle={{ paddingBottom: 10 }}
+                        contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
                             <View className="flex-row items-center">
                                 <TouchableOpacity
-                                    hitSlop={20}
+                                    hitSlop={styles.favoriteHitSlop}
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     {item.is_favorite ? (
                                         // 收藏图标
-                                        <Text className="iconfont text-[--color-text-warning] text-[22px]">
+                                        <Text
+                                            className="iconfont text-[--color-text-warning]"
+                                            style={styles.favoriteIcon}
+                                        >
                                             &#xe604;
                                         </Text>
                                     ) : (
                                         // 未收藏图标
-                                        <Text className="iconfont text-[--color-text] text-[22px]">
+                                        <Text
+                                            className="iconfont text-[--color-text]"
+                                            style={styles.favoriteIcon}
+                                        >
                                             &#xe603;
                                         </Text>
                                     )}
@@ -280,10 +287,7 @@ const HKStockContractsListComponents = React.memo(
                                                 source={
                                                     theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
-                                                style={{
-                                                    width: 200,
-                                                    height: 200,
-                                                }}
+                                                style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
                                             <Text className="text-[16px] font-medium text-center text-[--color-text]">
@@ -300,6 +304,25 @@ const HKStockContractsListComponents = React.memo(
         )
     },
 )
+
+const styles = {
+    listContent: {
+        paddingBottom: verticalScale(10),
+    },
+    favoriteHitSlop: {
+        top: verticalScale(20),
+        bottom: verticalScale(20),
+        left: scale(20),
+        right: scale(20),
+    },
+    favoriteIcon: {
+        fontSize: scale(22),
+    },
+    emptyImage: {
+        width: scale(200),
+        height: scale(200),
+    },
+}
 
 export default HKStockContractsListComponents
 

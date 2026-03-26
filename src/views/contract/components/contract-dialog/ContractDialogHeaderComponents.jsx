@@ -2,6 +2,7 @@ import React from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { t } from 'i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 // 头部排序组件
 const HeaderComponents = React.memo(
@@ -66,11 +67,11 @@ const HeaderComponents = React.memo(
                         <TouchableOpacity
                             key={index}
                             style={{
-                                paddingHorizontal: 10,
-                                paddingVertical: 10,
+                                paddingHorizontal: scale(10),
+                                paddingVertical: verticalScale(10),
                                 paddingLeft: index === 0 && 0,
                             }}
-                            hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
+                            hitSlop={styles.tabHitSlop}
                             onPress={() => handleSort(index)}
                         >
                             <Text
@@ -81,7 +82,7 @@ const HeaderComponents = React.memo(
                         </TouchableOpacity>
                     ))}
                 </View>
-                <View style={{ paddingBottom: 10 }}>
+                <View style={styles.rowBottomSpace}>
                     <SettingRow
                         leftContent={{
                             value: '#' + t('swaptrade_market_item_name'),
@@ -97,5 +98,17 @@ const HeaderComponents = React.memo(
         )
     },
 )
+
+const styles = {
+    tabHitSlop: {
+        top: verticalScale(20),
+        bottom: verticalScale(20),
+        left: scale(10),
+        right: scale(10),
+    },
+    rowBottomSpace: {
+        paddingBottom: verticalScale(10),
+    },
+}
 
 export default HeaderComponents

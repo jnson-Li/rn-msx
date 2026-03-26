@@ -1,16 +1,20 @@
 import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import { scale } from '@/utils/size-matters'
 
 const ContractDialogContractListItem = React.memo(
     ({ item, onPressFavorite, onPressItem, itemContainerClassName = 'py-2.5 px-2 flex-1', children }) => {
         return (
             <View className="flex-row items-center">
-                <TouchableOpacity hitSlop={20} onPress={() => onPressFavorite?.(item)}>
+                <TouchableOpacity
+                    hitSlop={styles.favoriteHitSlop}
+                    onPress={() => onPressFavorite?.(item)}
+                >
                     <FavoriteIcon
                         borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
                         fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                        size={22}
+                        size={scale(22)}
                     />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -23,5 +27,9 @@ const ContractDialogContractListItem = React.memo(
         )
     },
 )
+
+const styles = {
+    favoriteHitSlop: { top: scale(20), bottom: scale(20), left: scale(20), right: scale(20) },
+}
 
 export default ContractDialogContractListItem

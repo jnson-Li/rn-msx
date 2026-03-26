@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
+import { scale } from '@/utils/size-matters'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -141,7 +142,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}

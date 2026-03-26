@@ -11,6 +11,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserLeverage } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
+import { scale, verticalScale } from '@/utils/size-matters'
 function ContractLeverageDialog(props, ref) {
     const [leverage, setLeverage] = useState(1)
     const contractLeverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
@@ -156,7 +157,7 @@ function ContractLeverageDialog(props, ref) {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => ref.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}

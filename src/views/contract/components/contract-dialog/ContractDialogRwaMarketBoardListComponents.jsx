@@ -6,11 +6,7 @@ import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { getRwaData } from '@/api/us-trade.js'
-import {
-    favoriteAdd,
-    favoriteDelete,
-    getStockContractDetailBySymbol,
-} from '@/api/contract.js'
+import { favoriteAdd, favoriteDelete, getStockContractDetailBySymbol } from '@/api/contract.js'
 import {
     setContractListStore,
     setContractSelected,
@@ -20,6 +16,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 // --- REGION-RWA-FILTER: RWA 看板(Tab 使用 getRwaData)---
 const RwaMarketBoardListComponents = React.memo(
@@ -180,7 +177,9 @@ const RwaMarketBoardListComponents = React.memo(
             apiPromise
                 .then(() => {
                     toast.show({
-                        message: item.is_favorite ? t('stonks_remove_favorite') : t('stonks_add_favorite'),
+                        message: item.is_favorite
+                            ? t('stonks_remove_favorite')
+                            : t('stonks_add_favorite'),
                         type: 'success',
                         duration: 2000,
                         position: 'top',
@@ -216,11 +215,11 @@ const RwaMarketBoardListComponents = React.memo(
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => String(item.id ?? item.symbol)}
-                        contentContainerStyle={{ paddingBottom: 10 }}
+                        contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
                             <View className="flex-row items-center">
                                 <TouchableOpacity
-                                    hitSlop={20}
+                                    hitSlop={styles.favoriteHitSlop}
                                     // onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     {/* 收藏入口在此处（原代码已注释） */}
@@ -233,12 +232,22 @@ const RwaMarketBoardListComponents = React.memo(
                                     // }
                                     className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                                 >
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
-                                        {item.symbol}
-                                    </Text>
+                                    <View className="flex flex-row items-center">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {item.symbol}
+                                        </Text>
+                                        <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                            {' '}
+                                            /USDT
+                                        </Text>
+                                    </View>
                                     <View className="flex flex-col items-end">
                                         <Text className="text-[14px] font-[600] text-[--color-text]">
-                                            {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
+                                            {'$' +
+                                                truncateDecimalTrimZero(
+                                                    item.price,
+                                                    item.pricePrecision,
+                                                )}
                                         </Text>
                                         <Text
                                             className={
@@ -264,7 +273,7 @@ const RwaMarketBoardListComponents = React.memo(
                                                 source={
                                                     theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
-                                                style={{ width: 200, height: 200 }}
+                                                style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
                                             <Text className="text-[16px] font-medium text-center text-[--color-text]">
@@ -282,5 +291,20 @@ const RwaMarketBoardListComponents = React.memo(
     },
 )
 
-export default RwaMarketBoardListComponents
+const styles = {
+    listContent: {
+        paddingBottom: verticalScale(10),
+    },
+    favoriteHitSlop: {
+        top: verticalScale(20),
+        bottom: verticalScale(20),
+        left: scale(20),
+        right: scale(20),
+    },
+    emptyImage: {
+        width: scale(200),
+        height: scale(200),
+    },
+}
 
+export default RwaMarketBoardListComponents

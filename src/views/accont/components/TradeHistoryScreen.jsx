@@ -7,6 +7,7 @@ import ModalAlert from '@/components/ModalAlert'
 import { useTranslation } from 'react-i18next'
 import navigation from '@/navigation/navigation'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function TradeHistoryScreen() {
     const [visible, setVisible] = useState(false)
@@ -37,7 +38,7 @@ export default function TradeHistoryScreen() {
                         {t('account_asset_staking')}
                     </AlignAndroidText>
                     <TouchableOpacity hitSlop={10} onPress={handleBalanceTips}>
-                        <Tips size={14} />
+                        <Tips size={scale(14)} />
                     </TouchableOpacity>
                 </View>
                 <View className="bg-[--color-border-header] rounded-[12px] border border-[--color-border-line] px-[16px] py-[12px]">
@@ -57,7 +58,7 @@ export default function TradeHistoryScreen() {
                             <Button
                                 type="yellow"
                                 title={t('account_asset_claim')}
-                                height={32}
+                                height={verticalScale(32)}
                                 isRounded
                                 fontColor={'#000000'}
                                 onPress={handelClaim}
@@ -69,9 +70,15 @@ export default function TradeHistoryScreen() {
             <ModalAlert
                 visible={visible}
                 onClose={handleBalanceTips}
-                containerStyle={{ borderRadius: 20 }}
+                containerStyle={{ borderRadius: scale(20) }}
             >
-                <View className="px-6" style={{ padding: 32 }}>
+                <View
+                    className="px-6"
+                    style={{
+                        paddingVertical: verticalScale(32),
+                        paddingHorizontal: scale(32),
+                    }}
+                >
                     <View className="flex-col gap-3">
                         <View className="flex-row">
                             <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">

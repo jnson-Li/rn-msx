@@ -20,6 +20,7 @@ import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import { scale, verticalScale } from '@/utils/size-matters'
 const ContractHeader = ({
     onPressOpen,
     previewContractAssetsRef,
@@ -272,11 +273,11 @@ const ContractHeader = ({
                                         {t('trade_pricelist_subtab_perpetual')}
                                     </Text>
                                 </View>
-                                <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                             </View>
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
-                            <TouchableOpacity hitSlop={40} onPress={handleToggleFavorite}>
+                            <TouchableOpacity hitSlop={styles.favoriteHitSlop} onPress={handleToggleFavorite}>
                                 {/* {isCollection ? (
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
                                         &#xe604;
@@ -289,7 +290,7 @@ const ContractHeader = ({
                                 <FavoriteIcon
                                     borderColor={isCollection ? '#FEAE2B' : '#000000'}
                                     fillColor={isCollection ? '#FEAE2B' : '#fff'}
-                                    size={22}
+                                    size={scale(22)}
                                 />
                             </TouchableOpacity>
                             {isShow && (
@@ -297,7 +298,7 @@ const ContractHeader = ({
                                     <TouchableOpacity
                                         onPress={() => previewContractAssetsRef?.current?.open()}
                                     >
-                                        <Icon size={22} color="--color-text" icon="&#xe670;" />
+                                        <Icon size={scale(22)} color="--color-text" icon="&#xe670;" />
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {
@@ -341,7 +342,7 @@ const ContractHeader = ({
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                             </Text>
-                            <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -352,7 +353,7 @@ const ContractHeader = ({
                             <Text className="text-[14px] text-[--color-text] font-[500]">
                                 {userConfig?.leverage || 1}X
                             </Text>
-                            <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                         </TouchableOpacity>
                     </View>
 
@@ -374,3 +375,12 @@ const ContractHeader = ({
 }
 
 export default ContractHeader
+
+const styles = {
+    favoriteHitSlop: {
+        top: verticalScale(40),
+        bottom: verticalScale(40),
+        left: scale(40),
+        right: scale(40),
+    },
+}

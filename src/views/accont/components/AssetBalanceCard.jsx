@@ -8,14 +8,35 @@ import { assetSnapshot } from '@/api/accont'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import { scale, verticalScale, moderateScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     dotted: {
-        height: 1,
-        marginTop: 2,
+        height: StyleSheet.hairlineWidth,
+        marginTop: verticalScale(2),
         borderBottomWidth: 1,
         borderBottomColor: '#383838',
         borderStyle: 'dashed',
+    },
+    container: {
+        marginTop: verticalScale(24),
+        gap: scale(4),
+    },
+    leftColumn: {
+        gap: verticalScale(8),
+    },
+    titleRow: {
+        gap: scale(4),
+    },
+    balanceRow: {
+        height: verticalScale(32),
+    },
+    balanceText: {
+        fontSize: scale(32),
+        lineHeight: scale(32),
+    },
+    earningsRow: {
+        gap: verticalScale(4),
     },
 })
 
@@ -119,30 +140,29 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     }, [todayEarnings, todayEarningsPercent])
 
     return (
-        <View className="flex-row" style={{ marginTop: 24, gap: 4 }}>
-            <View className="flex-col justify-between flex-1" style={{ gap: 8 }}>
-                <View className="flex-row items-center  gap-[4px]">
+        <View className="flex-row" style={styles.container}>
+            <View className="flex-col justify-between flex-1" style={styles.leftColumn}>
+                <View className="flex-row items-center" style={styles.titleRow}>
                     <AlignAndroidText className="text-[--color-text-weak] font-[400] text-[14px]">
                         {t('stonks_stock_account_balance')}
                     </AlignAndroidText>
                     <TouchableOpacity onPress={onTipsPress} hitSlop={10}>
-                        <Tips />
+                        <Tips size={scale(14)} />
                     </TouchableOpacity>
                 </View>
 
-                <View className="flex-row items-center flex-1" style={{ height: 32 }}>
+                <View className="flex-row items-center flex-1" style={styles.balanceRow}>
                     <Text
                         className="text-[--color-text] font-[700] text-[32px]"
-                        style={{ lineHeight: 32 }}
+                        style={styles.balanceText}
                         numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.5}
+                        adjustsFontSizeToFit={false}
                     >
                         ${displayValue}
                     </Text>
                 </View>
 
-                <View className="flex-col items-start flex-1" style={{ gap: 4 }}>
+                <View className="flex-col items-start flex-1" style={styles.earningsRow}>
                     <TouchableOpacity onPress={onTodayEarningsPress}>
                         <Text className="text-[--color-text] font-[400] text-[14px]">
                             {t('stonks_assets_today_earnings')}
@@ -179,14 +199,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                 <Line
                                     points={points.amount}
                                     color="#EB4B6D"
-                                    strokeWidth={2}
+                                    strokeWidth={scale(2)}
                                     animate={{ type: 'timing', duration: 300 }}
                                 />
                                 {isActive && (
                                     <Circle
                                         cx={state.x.position}
                                         cy={state.y.amount.position}
-                                        r={3}
+                                        r={scale(3)}
                                         color="#EB4B6D"
                                         opacity={0.8}
                                     />

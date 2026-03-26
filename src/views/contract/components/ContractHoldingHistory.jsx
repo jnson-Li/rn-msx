@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { truncateDecimals, formatTimestamp } from '@/utils/utils.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const PositionHistoryItem = ({ item, t, onShare }) => {
     const isLong = item.longFlag === 1
@@ -44,7 +45,10 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
     }
 
     return (
-        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3">
+        <View
+            className="bg-[--color-background-primary50]"
+            style={styles.historyItemContainer}
+        >
             {/* 头部信息 */}
             <View className="flex-row items-center justify-between mb-[10px]">
                 <View className="flex-row items-center gap-[8px]">
@@ -231,6 +235,14 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
                 ))}
         </>
     )
+}
+
+const styles = {
+    historyItemContainer: {
+        padding: scale(12),
+        borderRadius: scale(16),
+        marginBottom: verticalScale(12),
+    },
 }
 
 export default forwardRef(ContractHoldingHistory)

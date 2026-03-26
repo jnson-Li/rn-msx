@@ -15,6 +15,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useTradingData } from '@/hooks/useTradingData'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { truncateDecimals } from '@/utils/utils.js'
+import { verticalScale } from '@/utils/size-matters'
 
 const MemoizedContractHeader = React.memo(ContractHeader)
 const MemoizedContractTrading = React.memo(ContractTrading)
@@ -182,7 +183,7 @@ export default function ContractTabsContent({
         <ScrollView
             contentContainerStyle={{
                 flexGrow: 1,
-                paddingBottom: 20,
+                paddingBottom: verticalScale(20),
             }}
             onScroll={handleScroll}
             scrollEventThrottle={16} // 控制滚动事件触发频率

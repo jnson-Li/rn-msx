@@ -28,9 +28,37 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
+import { scale, moderateScale, verticalScale } from '@/utils/size-matters'
 
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
+const styles = StyleSheet.create({
+    cardBox: {
+        paddingHorizontal: scale(14),
+    },
+    animatedPriceText: {
+        padding: 0,
+        fontSize: Math.max(12, moderateScale(14, 0.2)),
+        fontWeight: '500',
+    },
+    animatedPnlText: {
+        padding: 0,
+        fontSize: Math.max(12, moderateScale(14, 0.2)),
+        fontWeight: '500',
+        textAlign: 'right',
+    },
+    animatedRateText: {
+        padding: 0,
+        fontSize: Math.max(11, moderateScale(12, 0.2)),
+        fontWeight: '500',
+        textAlign: 'right',
+    },
+    tabChip: {
+        borderRadius: scale(100),
+        minHeight: verticalScale(30),
+        paddingHorizontal: scale(12),
+    },
+})
 
 const RWAStock = ({ item }) => {
     const { t } = useTranslation()
@@ -38,7 +66,7 @@ const RWAStock = ({ item }) => {
     return (
         <View
             className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
-            style={{ paddingHorizontal: 14 }}
+            style={styles.cardBox}
         >
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
@@ -250,7 +278,7 @@ const RWAContract = ({ item, handleShare }) => {
     return (
         <View
             className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
-            style={{ paddingHorizontal: 14 }}
+            style={styles.cardBox}
         >
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
@@ -320,12 +348,8 @@ const RWAContract = ({ item, handleShare }) => {
                         </Text>
                         <AnimatedTextInput
                             style={[
-                                {
-                                    padding: 0,
-                                    fontSize: 14,
-                                    fontWeight: '500',
-                                    color: jsTheme[theme].colorText,
-                                },
+                                styles.animatedPriceText,
+                                { color: jsTheme[theme].colorText },
                             ]}
                             editable={false}
                             animatedProps={markPriceAnimatedProps}
@@ -360,7 +384,7 @@ const RWAContract = ({ item, handleShare }) => {
                         <AnimatedTextInput
                             style={[
                                 pnlAnimatedStyle,
-                                { padding: 0, fontSize: 14, fontWeight: '500', textAlign: 'right' },
+                                styles.animatedPnlText,
                             ]}
                             animatedProps={pnlAnimatedProps}
                             editable={false}
@@ -369,7 +393,7 @@ const RWAContract = ({ item, handleShare }) => {
                         <AnimatedTextInput
                             style={[
                                 rateAnimatedStyle,
-                                { padding: 0, fontSize: 12, fontWeight: '500', textAlign: 'right' },
+                                styles.animatedRateText,
                             ]}
                             animatedProps={rateAnimatedProps}
                             editable={false}
@@ -427,7 +451,7 @@ export default function PortfolioScreen({
                     <TouchableOpacity
                         key={`header-${index}`}
                         onPress={() => setChangeListState(index)}
-                        style={{ borderRadius: 100 }}
+                        style={styles.tabChip}
                         className={`${changeListState === index ? 'bg-[--color-background-primary100]' : ''} px-[12px] h-[30px]  items-center justify-center`}
                     >
                         <Text className="text-[12px] font-[500] text-[--color-text] text-center">

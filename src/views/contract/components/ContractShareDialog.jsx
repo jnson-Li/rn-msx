@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { truncateDecimals } from '@/utils/utils.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import BigNumber from 'bignumber.js'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const ContractShareDialog = ({}, ref) => {
     const [currentPosition, setCurrentPosition] = useState({
@@ -140,7 +141,7 @@ const ContractShareDialog = ({}, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}
@@ -153,11 +154,7 @@ const ContractShareDialog = ({}, ref) => {
                             <View className="flex items-center gap-[8px]">
                                 <Image
                                     source={logo}
-                                    style={{
-                                        width: 130,
-                                        height: 36,
-                                        // backgroundColor: 'red',
-                                    }}
+                                    style={styles.logo}
                                     contentFit="contain"
                                 />
                             </View>
@@ -242,11 +239,7 @@ const ContractShareDialog = ({}, ref) => {
 
                             <Image
                                 source={ShareLogo2}
-                                style={{
-                                    width: '60%',
-                                    height: 330,
-                                    // backgroundColor: 'red',
-                                }}
+                                style={styles.shareImage}
                                 contentFit="contain"
                             />
                         </HStack>
@@ -254,8 +247,7 @@ const ContractShareDialog = ({}, ref) => {
                             <View className="absolute p-2 bg-white rounded-md right-4 bottom-4">
                                 <QRCode
                                     value={url}
-                                    size={80}
-                                    style={{ height: '88px', width: '88px' }}
+                                    size={scale(80)}
                                     level="M"
                                 />
                             </View>
@@ -275,7 +267,11 @@ const ContractShareDialog = ({}, ref) => {
                                     checkHandle()
                                 }}
                             >
-                                <Icon className=" text-[--color-text]" size={24} icon="&#xe64e;" />
+                                <Icon
+                                    className=" text-[--color-text]"
+                                    size={scale(24)}
+                                    icon="&#xe64e;"
+                                />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('swaptrade_share_text_save_image')}`}
@@ -286,7 +282,11 @@ const ContractShareDialog = ({}, ref) => {
                                 className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
                                 onPress={handleCopyLink}
                             >
-                                <Icon className=" text-[--color-text]" size={24} icon="&#xe64d;" />
+                                <Icon
+                                    className=" text-[--color-text]"
+                                    size={scale(24)}
+                                    icon="&#xe64d;"
+                                />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('commonall_enterfield_btn_copy_link')}`}
@@ -297,7 +297,7 @@ const ContractShareDialog = ({}, ref) => {
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
                                 onPress={() => handleNavigate('X')}
                             >
-                                <Icon className=" text-[--bg-color]" size={24} icon="&#xe64f;" />
+                                <Icon className=" text-[--bg-color]" size={scale(24)} icon="&#xe64f;" />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 X
@@ -308,7 +308,7 @@ const ContractShareDialog = ({}, ref) => {
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
                                 onPress={() => handleNavigate('Telegram')}
                             >
-                                <Icon className="text-[--bg-color]" size={20} icon="&#xe650;" />
+                                <Icon className="text-[--bg-color]" size={scale(20)} icon="&#xe650;" />
                             </TouchableOpacity>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 Telegram
@@ -319,6 +319,17 @@ const ContractShareDialog = ({}, ref) => {
             </View>
         </BottomCard>
     )
+}
+
+const styles = {
+    logo: {
+        width: scale(130),
+        height: verticalScale(36),
+    },
+    shareImage: {
+        width: '60%',
+        height: verticalScale(330),
+    },
 }
 
 export default forwardRef(ContractShareDialog)

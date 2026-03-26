@@ -19,6 +19,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const CryptoCurrencyListComponents = React.memo(
     ({
@@ -225,7 +226,7 @@ const CryptoCurrencyListComponents = React.memo(
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => item.id.toString()}
-                        contentContainerStyle={{ paddingBottom: 10 }}
+                        contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem
                                 item={item}
@@ -289,10 +290,7 @@ const CryptoCurrencyListComponents = React.memo(
                                                 source={
                                                     theme == 'light' ? frameLightPic : frameDarkPic
                                                 }
-                                                style={{
-                                                    width: 200,
-                                                    height: 200,
-                                                }}
+                                                style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
                                             <Text className="text-[16px] font-medium text-center text-[--color-text]">
@@ -309,5 +307,15 @@ const CryptoCurrencyListComponents = React.memo(
         )
     },
 )
+
+const styles = {
+    listContent: {
+        paddingBottom: verticalScale(10),
+    },
+    emptyImage: {
+        width: scale(200),
+        height: scale(200),
+    },
+}
 
 export default CryptoCurrencyListComponents
