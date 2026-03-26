@@ -1,0 +1,313 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import { useToast } from '@/hooks/useToast.jsx'
+import useDebounce from '@/hooks/useDebounce.js'
+import {
+    favoriteAdd,
+    favoriteDelete,
+    getStockContractDetailBySymbol,
+    getStockContractProducts,
+} from '@/api/contract.js'
+import {
+    setContractListStore,
+    setContractSelected,
+    setCurrentContract,
+} from '@/store/slices/contractslices.js'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
+import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
+import HeaderComponents from './ContractDialogHeaderComponents'
+
+const RWAContractsListComponents = React.memo(
+    ({
+        searchText,
+        isPollingEnabled,
+        sortParams,
+        activeIndex,
+        onSortChange,
+        onCloseDialog,
+        theme,
+    }) => {
+        const [contractList, setContractList] = useState(null)
+        const [isLoading, setIsLoading] = useState(false)
+        const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
+
+        const dispatch = useDispatch()
+        const { t } = useTranslation()
+        const toast = useToast()
+
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
+
+        const fetchData = async ({
+            searchText = '',
+            rank = '',
+            sortedBy = '',
+            isPolling = false,
+        } = {}) => {
+            if (!isPolling) {
+                setIsLoading(true)
+            }
+
+            if (isPolling && (!isInitialized || isLoading)) return // 轮询时，未初始化或正在加载则不执行
+            if (!isPolling && isLoading) return
+
+            try {
+                let params = {
+                    pageIndex: 1,
+                    pageSize: 200,
+                    favorite: 2,
+                    coType: 1, // RWA合约
+                }
+
+                if (searchText) params.search = searchText
+                if (rank) params.rank = rank
+                if (sortedBy) params.sorted_by = sortedBy
+
+                const res = await getStockContractProducts(params)
+                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                const count = res?.data?.count ?? 0
+
+                if (count !== 0) {
+                    const modifiedData = list.map((item) => {
+                        return {
+                            ...item,
+                            symbol: item.symbol + '.M-USD',
+                        }
+                    })
+
+                    if (!isPolling) {
+                        setContractList(modifiedData)
+                    } else {
+                        setContractList((prevList) => {
+                            const updateMap = new Map()
+                            modifiedData.forEach((item) => {
+                                updateMap.set(item.id, {
+                                    price: item.price,
+                                    upDownsScope: item.upDownsScope,
+                                })
+                            })
+                            // 只更新存在的项目，保持本地状态
+                            return prevList.map((item) => {
+                                const update = updateMap.get(item.id)
+                                if (update) {
+                                    return {
+                                        ...item,
+                                        price: update.price,
+                                        upDownsScope: update.upDownsScope,
+                                    }
+                                }
+                                return item
+                            })
+                        })
+                    }
+
+                    dispatch(setContractListStore(list))
+                } else if (!isPolling) {
+                    setContractList([])
+                }
+            } catch (e) {
+                console.warn('获取RWA合约数据失败:', e)
+            } finally {
+                setIsInitialized(true)
+                setIsLoading(false)
+            }
+        }
+
+        const debouncedFetchData = useDebounce(fetchData, 300)
+
+        useEffect(() => {
+            setIsInitialized(false) // 重置初始化状态
+            if (searchText) {
+                debouncedFetchData({ searchText, ...sortParams })
+            } else {
+                fetchData(sortParams)
+            }
+        }, [searchText, sortParams])
+
+        useEffect(() => {
+            let intervalId = null
+
+            if (isPollingEnabled && isInitialized) {
+                intervalId = setInterval(() => {
+                    if (searchText) {
+                        debouncedFetchData({
+                            searchText,
+                            ...sortParams,
+                            isPolling: true,
+                        })
+                    } else {
+                        fetchData({ ...sortParams, isPolling: true })
+                    }
+                }, 2000)
+            }
+
+            return () => {
+                if (intervalId) {
+                    console.log('RWA清除定时器')
+                    clearInterval(intervalId)
+                }
+            }
+        }, [searchText, sortParams, isPollingEnabled, isInitialized])
+
+        const handleSelectContract = useCallback(
+            async (symbol) => {
+                dispatch(setContractSelected(symbol))
+                try {
+                    const res = await getStockContractDetailBySymbol(symbol)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
+            },
+            [dispatch, onCloseDialog],
+        )
+
+        const handleAddFavoriteOrCancel = (item) => {
+            // 防止短时间重复点击导致重复请求/重复乐观更新
+            if (!canClickGuard()) return null
+
+            const itemId = item.id
+            const symbol = item.symbol.replace('.M-USD', '')
+            const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+
+            setContractList((prevList) =>
+                prevList.map((contract) =>
+                    contract.id === itemId
+                        ? { ...contract, is_favorite: newFavoriteStatus }
+                        : contract,
+                ),
+            )
+
+            if (item.is_favorite) {
+                favoriteDelete({
+                    symbol: symbol,
+                    type: 2,
+                })
+                    .then(() => {
+                        toast.show({
+                            message: t('stonks_remove_favorite'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    })
+                    .catch((err) => {
+                        console.warn('取消收藏失败:', err)
+                    })
+            } else {
+                favoriteAdd({
+                    symbol: symbol,
+                    type: 2,
+                })
+                    .then(() => {
+                        toast.show({
+                            message: t('stonks_add_favorite'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    })
+                    .catch((err) => {
+                        console.warn('添加收藏失败:', err)
+                    })
+            }
+        }
+
+        return (
+            <View className="flex-1">
+                <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
+                <View style={{ height: '88%' }}>
+                    <BottomSheetFlatList
+                        data={contractList}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={(item) => item.id.toString()}
+                        contentContainerStyle={{ paddingBottom: 10 }}
+                        renderItem={({ item }) => (
+                            <View className="flex-row items-center">
+                                <TouchableOpacity
+                                    hitSlop={20}
+                                    onPress={() => handleAddFavoriteOrCancel(item)}
+                                >
+                                    <FavoriteIcon
+                                        borderColor={
+                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
+                                        }
+                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
+                                        size={22}
+                                    />
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    onPress={() =>
+                                        handleSelectContract(
+                                            String(item.symbol).replace('.M-USD', ''),
+                                        )
+                                    }
+                                    className={`py-2.5 px-2 flex-1 flex-row items-center justify-between`}
+                                >
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {item.symbol}
+                                    </Text>
+
+                                    <View className="flex flex-col items-end">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {'$' + truncateDecimalTrimZero(item.price, 2)}
+                                        </Text>
+                                        <Text
+                                            className={
+                                                item.upDownsScope > 0
+                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
+                                            }
+                                        >
+                                            {item.upDownsScope + '%'}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                        ListEmptyComponent={
+                            <View className="items-center justify-center flex-1 py-10">
+                                <Text className="text-[--color-text-subtle]">
+                                    {isLoading || contractList == null ? (
+                                        <ActivityIndicator size="small" color="#999" />
+                                    ) : (
+                                        <View className="flex-col items-center justify-center flex-1">
+                                            <Image
+                                                source={
+                                                    theme == 'light'
+                                                        ? frameLightPic
+                                                        : frameDarkPic
+                                                }
+                                                style={{
+                                                    width: 200,
+                                                    height: 200,
+                                                }}
+                                                contentFit="contain"
+                                            />
+                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                                {t('colisting_list_text_nodata')}
+                                            </Text>
+                                        </View>
+                                    )}
+                                </Text>
+                            </View>
+                        }
+                    />
+                </View>
+            </View>
+        )
+    },
+)
+
+export default RWAContractsListComponents
+

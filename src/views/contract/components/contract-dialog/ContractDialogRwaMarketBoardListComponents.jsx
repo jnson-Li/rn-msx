@@ -1,0 +1,286 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import useDebounce from '@/hooks/useDebounce.js'
+import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import { useToast } from '@/hooks/useToast.jsx'
+import { getRwaData } from '@/api/us-trade.js'
+import {
+    favoriteAdd,
+    favoriteDelete,
+    getStockContractDetailBySymbol,
+} from '@/api/contract.js'
+import {
+    setContractListStore,
+    setContractSelected,
+    setCurrentContract,
+} from '@/store/slices/contractslices.js'
+import frameLightPic from '@/assets/images/frame-light.png'
+import frameDarkPic from '@/assets/images/frame-dark.png'
+import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
+import HeaderComponents from './ContractDialogHeaderComponents'
+
+// --- REGION-RWA-FILTER: RWA 看板(Tab 使用 getRwaData)---
+const RwaMarketBoardListComponents = React.memo(
+    ({
+        searchText,
+        isPollingEnabled,
+        sortParams,
+        activeIndex,
+        onSortChange,
+        onCloseDialog,
+        theme,
+        hideRwaForRegion = false,
+    }) => {
+        const [contractList, setContractList] = useState(null)
+        const [isLoading, setIsLoading] = useState(false)
+        const [isInitialized, setIsInitialized] = useState(false)
+
+        const dispatch = useDispatch()
+        const { t } = useTranslation()
+        const toast = useToast()
+
+        // 防重复点击：2s 内不允许再次触发收藏/取消收藏
+        const canClickGuard = useRef(canClick()).current
+
+        const normalizeNumber = (v, fallback = 0) => {
+            const n = Number(v)
+            return Number.isFinite(n) ? n : fallback
+        }
+
+        const fetchData = async ({
+            searchText = '',
+            rank = '',
+            sortedBy = '',
+            isPolling = false,
+        } = {}) => {
+            if (hideRwaForRegion) {
+                if (!isPolling) {
+                    setContractList([])
+                    setIsInitialized(true)
+                    setIsLoading(false)
+                }
+                return
+            }
+
+            if (!isPolling) setIsLoading(true)
+            if (isPolling && (!isInitialized || isLoading)) return
+            if (!isPolling && isLoading) return
+
+            try {
+                const rwaRes = await getRwaData({})
+                const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
+
+                // store raw list（用于“调保证金”通过 symbol 反查）
+                dispatch(setContractListStore(rawList))
+
+                const kw = searchText.trim().toLowerCase()
+                const filtered = kw
+                    ? rawList.filter((item) => {
+                          const symbol = String(item?.symbol ?? '').toLowerCase()
+                          const name = String(item?.name ?? '').toLowerCase()
+                          const nameZh = String(item?.nameZh ?? '').toLowerCase()
+                          return symbol.includes(kw) || name.includes(kw) || nameZh.includes(kw)
+                      })
+                    : rawList
+
+                let displayList = filtered.map((item) => {
+                    const baseSymbol = String(item?.symbol ?? '')
+                    const displaySymbol = baseSymbol.includes('.M')
+                        ? baseSymbol
+                        : baseSymbol
+                          ? `${baseSymbol}.M`
+                          : baseSymbol
+
+                    const scope =
+                        item?.upDownsScope ??
+                        item?.todaysChangePerc ??
+                        item?.change_prec ??
+                        item?.changePct ??
+                        0
+
+                    const price = item?.price ?? item?.lastPrice ?? item?.priceText ?? 0
+                    const pricePrecision = item?.pricePrecision ?? item?.price_prec ?? 2
+
+                    return {
+                        ...item,
+                        id: item?.id ?? baseSymbol,
+                        symbol: displaySymbol,
+                        upDownsScope: normalizeNumber(scope, 0),
+                        price: normalizeNumber(price, 0),
+                        pricePrecision: normalizeNumber(pricePrecision, 2),
+                        is_favorite: item?.is_favorite ?? 0,
+                    }
+                })
+
+                if (sortedBy === 'upDownsScope') {
+                    const order = rank === 'asc' ? 1 : -1
+                    displayList = [...displayList].sort((a, b) => {
+                        return (a.upDownsScope - b.upDownsScope) * order
+                    })
+                }
+
+                setContractList(displayList)
+            } catch (e) {
+                console.warn('获取 RWA 看板数据失败:', e)
+            } finally {
+                setIsInitialized(true)
+                setIsLoading(false)
+            }
+        }
+
+        const debouncedFetchData = useDebounce(fetchData, 300)
+
+        useEffect(() => {
+            setIsInitialized(false)
+            if (searchText) {
+                debouncedFetchData({ searchText, ...sortParams })
+            } else {
+                fetchData({ ...sortParams })
+            }
+        }, [searchText, sortParams])
+
+        useEffect(() => {
+            let intervalId = null
+            if (isPollingEnabled && isInitialized) {
+                intervalId = setInterval(() => {
+                    if (searchText) {
+                        debouncedFetchData({ searchText, ...sortParams, isPolling: true })
+                    } else {
+                        fetchData({ ...sortParams, isPolling: true })
+                    }
+                }, 2000)
+            }
+
+            return () => {
+                if (intervalId) clearInterval(intervalId)
+            }
+        }, [searchText, sortParams, isPollingEnabled, isInitialized])
+
+        const handleAddFavoriteOrCancel = (item) => {
+            if (!canClickGuard()) return null
+
+            const itemId = item.id
+            const symbol = String(item.symbol ?? '').replace('.M-USD', '')
+            const newFavoriteStatus = !item.is_favorite
+
+            setContractList((prevList) =>
+                (prevList ?? []).map((contract) =>
+                    contract.id === itemId
+                        ? { ...contract, is_favorite: newFavoriteStatus }
+                        : contract,
+                ),
+            )
+
+            const apiPromise = item.is_favorite
+                ? favoriteDelete({ symbol, type: 2 })
+                : favoriteAdd({ symbol, type: 2 })
+
+            apiPromise
+                .then(() => {
+                    toast.show({
+                        message: item.is_favorite ? t('stonks_remove_favorite') : t('stonks_add_favorite'),
+                        type: 'success',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                })
+                .catch((err) => {
+                    console.warn('RWA 看板收藏失败:', err)
+                })
+        }
+
+        const handleSelectContract = useCallback(
+            async (symbol) => {
+                const selected = String(symbol ?? '')
+                dispatch(setContractSelected(selected))
+                try {
+                    const res = await getStockContractDetailBySymbol(selected)
+                    dispatch(setCurrentContract({ ...res.data }))
+                } catch (error) {
+                    console.warn('获取合约详情失败:', error)
+                } finally {
+                    onCloseDialog?.()
+                }
+            },
+            [dispatch, onCloseDialog],
+        )
+
+        return (
+            <View className="flex-1">
+                <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
+                <View style={{ height: '88%' }}>
+                    <BottomSheetFlatList
+                        data={contractList}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={(item) => String(item.id ?? item.symbol)}
+                        contentContainerStyle={{ paddingBottom: 10 }}
+                        renderItem={({ item }) => (
+                            <View className="flex-row items-center">
+                                <TouchableOpacity
+                                    hitSlop={20}
+                                    // onPress={() => handleAddFavoriteOrCancel(item)}
+                                >
+                                    {/* 收藏入口在此处（原代码已注释） */}
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    // onPress={() =>
+                                    //     handleSelectContract(
+                                    //         String(item.symbol ?? '').replace('.M-USD', ''),
+                                    //     )
+                                    // }
+                                    className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                                >
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {item.symbol}
+                                    </Text>
+                                    <View className="flex flex-col items-end">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
+                                        </Text>
+                                        <Text
+                                            className={
+                                                item.upDownsScope > 0
+                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
+                                            }
+                                        >
+                                            {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                        ListEmptyComponent={
+                            <View className="items-center justify-center flex-1 py-10">
+                                <Text className="text-[--color-text-subtle]">
+                                    {isLoading || contractList == null ? (
+                                        <ActivityIndicator size="small" color="#999" />
+                                    ) : (
+                                        <View className="flex-col items-center justify-center flex-1">
+                                            <Image
+                                                source={
+                                                    theme == 'light' ? frameLightPic : frameDarkPic
+                                                }
+                                                style={{ width: 200, height: 200 }}
+                                                contentFit="contain"
+                                            />
+                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                                {t('colisting_list_text_nodata')}
+                                            </Text>
+                                        </View>
+                                    )}
+                                </Text>
+                            </View>
+                        }
+                    />
+                </View>
+            </View>
+        )
+    },
+)
+
+export default RwaMarketBoardListComponents
+
