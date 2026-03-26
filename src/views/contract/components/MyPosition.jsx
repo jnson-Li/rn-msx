@@ -130,7 +130,7 @@ const PositionListItem = React.memo(
             }
             runOnJS(handleShare)(shareData)
         }
-
+        // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
                 <View className="flex-row items-center justify-between">
@@ -145,7 +145,7 @@ const PositionListItem = React.memo(
                             </Text>
                         </View>
                         <Text className="text-[--color-text] text-[14px] font-[500]">
-                            {item.type === 1 ? item.symbol + '.M-USD' : item.symbol}
+                            {item.coType === 1 ? item.symbol + '-USD' : item.symbol}
                         </Text>
                         <Text className="text-[--color-text] text-[12px] font-[400]">
                             {t('commonall_filter_dropdown_perpetual')}

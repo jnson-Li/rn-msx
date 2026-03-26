@@ -274,8 +274,11 @@ const RWAContract = ({ item, handleShare }) => {
                     <Blurred3DBadge
                         src={item.icon}
                         symbol={item.symbol}
-                        containerSize={35}
+                        containerSize={28}
                         size={28}
+                        depth={0}
+                        rotateX={0}
+                        rotateY={0}
                     />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">

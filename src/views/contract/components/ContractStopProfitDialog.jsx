@@ -413,7 +413,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px]">
                         {currentPosition.coType == 1
-                            ? currentPosition?.symbol + '.M-USD'
+                            ? currentPosition?.symbol + '-USD'
                             : currentPosition?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px]">

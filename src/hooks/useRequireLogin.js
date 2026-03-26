@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
 import { Alert } from 'react-native'
-import { useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { addUserFavorites } from '@/api/favorite'
 import { setPendingAddFavoritesAction } from '@/store/slices/pending-action-slice'
 import { addFavoriteSymbols } from '@/store/slices/favorite-slice'
 import { syncFavoriteMarketList } from '@/utils/syncFavoriteMarketList'
+import { navigationRef } from '@/navigation/navigation'
 
 const LOGIN_I18N = {
     zh: {
@@ -96,7 +96,6 @@ const normalizeFavoriteItems = (items) => {
 
 export const useRequireLogin = () => {
     const dispatch = useDispatch()
-    const navigation = useNavigation()
     const [submittingFavorites, setSubmittingFavorites] = useState(false)
 
     const { isLoggedIn, language } = useSelector((state) => state.user)
@@ -114,16 +113,22 @@ export const useRequireLogin = () => {
                 { text: t.cancel, style: 'cancel' },
                 {
                     text: t.confirm,
-                    onPress: () => {
-                        onRequireAuth?.()
-                        navigation.navigate('Login', redirectTo || undefined)
+                    onPress: async () => {
+                        // 某些场景（如 BottomSheet/Modal）需要先关闭弹窗动画再跳登录，
+                        try {
+                            await Promise.resolve(onRequireAuth?.())
+                        } finally {
+                            if (navigationRef.isReady()) {
+                                navigationRef.navigate('Login', redirectTo || undefined)
+                            }
+                        }
                     },
                 },
             ])
 
             return false
         },
-        [isLoggedIn, language?.id, navigation],
+        [isLoggedIn, language?.id],
     )
 
     const submitFavoriteItems = useCallback(

@@ -1,21 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     favoriteDelete,
     getStockContractDetailBySymbol,
     getStockContractProducts,
 } from '@/api/contract.js'
 import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import ContractDialogContractListItem from './ContractDialogContractListItem'
+import { truncateDecimalTrimZero } from '@/utils/utils.js'
 
 const FavoritesListComponents = React.memo(
     ({
@@ -34,6 +36,7 @@ const FavoritesListComponents = React.memo(
         const { t } = useTranslation()
         const dispatch = useDispatch()
         const toast = useToast()
+        const { requireLogin } = useRequireLogin()
 
         const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
             if (!isPolling) {
@@ -63,7 +66,7 @@ const FavoritesListComponents = React.memo(
                             const modifiedData = list.map((item) => {
                                 return {
                                     ...item,
-                                    symbol: item.symbol + '.M-USD',
+                                    symbol: item.symbol + '-USD',
                                 }
                             })
                             setContractList(modifiedData)
@@ -139,38 +142,49 @@ const FavoritesListComponents = React.memo(
             }
         }, [searchText, coType])
 
+        // console.log('coType>>>>>>>>>>>>>>>>>', coType)
+
         const handleCanlcelFavorite = useCallback(
             (item) => {
-                const itemId = item.id
-                const symbol = coType === 1 ? item.symbol.replace('.M-USD', '') : item.symbol
-                favoriteDelete({
-                    symbol: symbol,
-                    type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
-                })
-                    .then((res) => {
-                        toast.show({
-                            message: '取消收藏',
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                return requireLogin(
+                    () => {
+                        const itemId = item.id
+                        const symbol = coType === 1 ? item.symbol.replace('.-USD', '') : item.symbol
+                        favoriteDelete({
+                            symbol: symbol,
+                            type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
                         })
-                        setContractList((prevList) =>
-                            prevList.filter((contract) => contract.id !== itemId),
-                        )
-                    })
-                    .catch((err) => {
-                        console.warn('取消收藏失败:', err)
-                    })
+                            .then((res) => {
+                                toast.show({
+                                    message: '取消收藏',
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                                setContractList((prevList) =>
+                                    prevList.filter((contract) => contract.id !== itemId),
+                                )
+                            })
+                            .catch((err) => {
+                                console.warn('取消收藏失败:', err)
+                            })
+                    },
+                    { stack: 'ContractPage' },
+                    () => {
+                        onCloseDialog?.()
+                        return new Promise((resolve) => setTimeout(resolve, 350))
+                    },
+                )
             },
-            [coType],
+            [coType, onCloseDialog, requireLogin],
         )
 
         const handleSelectContract = useCallback(
             async (symbol) => {
                 let filterSymbol = symbol
                 if (coType === 1) {
-                    filterSymbol = String(symbol).replace('.M-USD', '')
+                    filterSymbol = String(symbol).replace('.-USD', '')
                 }
                 dispatch(setContractSelected(filterSymbol))
                 try {
@@ -183,6 +197,91 @@ const FavoritesListComponents = React.memo(
                 }
             },
             [dispatch, coType, onCloseDialog],
+        )
+
+        const renderPageHeader = useCallback(
+            (item) => {
+                if (coType === 1) {
+                    return (
+                        <View className="flex-1 flex-row items-center justify-between">
+                            <View className="flex-row items-center gap-2">
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {item.symbol}
+                                </Text>
+                                <View
+                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                    style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                >
+                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                        {t('trade_pricelist_subtab_perpetual')}
+                                    </Text>
+                                </View>
+                            </View>
+                            <View className="flex flex-col items-end">
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {'$' + truncateDecimalTrimZero(item.price, 2)}
+                                </Text>
+                                <Text
+                                    className={
+                                        item.upDownsScope > 0
+                                            ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                            : 'text-[--color-text-down] text-[14px] font-[400]'
+                                    }
+                                >
+                                    {item.upDownsScope + '%'}
+                                </Text>
+                            </View>
+                        </View>
+                    )
+                } else if (coType === 3) {
+                    return (
+                        <>
+                            <SettingRow
+                                leftContent={{
+                                    value: (
+                                        <View className="flex-row items-center gap-2">
+                                            <Text className="text-[14px] font-[600] text-[--color-text]">
+                                                {item.symbol}
+                                            </Text>
+                                            <View
+                                                className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                                style={{
+                                                    backgroundColor: 'rgba(254, 174, 43, 0.20)',
+                                                }}
+                                            >
+                                                <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                                    {t('trade_pricelist_subtab_perpetual')}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    ),
+                                    weight: 'bold',
+                                }}
+                                rightContent={{
+                                    value:
+                                        '$' +
+                                        truncateDecimalTrimZero(item.price, item.pricePrecision),
+                                    weight: 'bold',
+                                }}
+                            />
+                            <SettingRow
+                                leftContent={{
+                                    value: item.name,
+                                    color: 'grey',
+                                    width: '80%',
+                                }}
+                                rightContent={{
+                                    value: item.upDownsScope + '%',
+                                    color: item.upDownsScope > 0 ? 'green' : 'red',
+                                }}
+                            />
+                        </>
+                    )
+                } else if (coType === 2) {
+                    return <Text>11111</Text>
+                }
+            },
+            [coType],
         )
 
         return (
@@ -200,45 +299,15 @@ const FavoritesListComponents = React.memo(
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={{ paddingBottom: 10 }}
                         renderItem={({ item }) => (
-                            <View className="flex-row items-center">
-                                <TouchableOpacity
-                                    hitSlop={20}
-                                    onPress={() => handleCanlcelFavorite(item)}
-                                >
-                                    {/* 收藏图标 */}
-                                    <FavoriteIcon
-                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
-                                        fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
-                                        size={22}
-                                    />
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    onPress={() => handleSelectContract(String(item.symbol))}
-                                    className={`py-2.5 px-2 flex-1`}
-                                >
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.symbol,
-                                            weight: 'bold',
-                                        }}
-                                        rightContent={{
-                                            value: '$' + item.price,
-                                            weight: 'bold',
-                                        }}
-                                    />
-                                    <SettingRow
-                                        leftContent={{
-                                            value: item.name,
-                                            color: 'grey',
-                                            width: '80%',
-                                        }}
-                                        rightContent={{
-                                            value: item.upDownsScope + '%',
-                                            color: item.upDownsScope > 0 ? 'green' : 'red',
-                                        }}
-                                    />
-                                </TouchableOpacity>
-                            </View>
+                            <ContractDialogContractListItem
+                                item={item}
+                                onPressFavorite={handleCanlcelFavorite}
+                                onPressItem={(clickedItem) =>
+                                    handleSelectContract(String(clickedItem.symbol))
+                                }
+                            >
+                                {renderPageHeader(item)}
+                            </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
@@ -275,4 +344,3 @@ const FavoritesListComponents = React.memo(
 )
 
 export default FavoritesListComponents
-

@@ -60,7 +60,7 @@ const HistoryTradeItem = ({ item, t }) => {
                 </View>
 
                 <Text className="text-[--color-text] text-[14px] font-[500]">
-                    {item.coType == 1 ? item?.symbol + '.M-USD' : item?.symbol}
+                    {item.coType == 1 ? item?.symbol + '-USD' : item?.symbol}
                 </Text>
 
                 <Text className="text-[--color-text] text-[12px] font-[400]">
@@ -182,7 +182,7 @@ function HistoryTrade({ loadingMoreState }, ref) {
     const [isFirstLoad, setIsFirstLoad] = useState(true)
 
     const {
-        data: orderList,
+        data: orderList = [],
         loadMore,
         refreshing,
         onRefresh,
@@ -214,13 +214,15 @@ function HistoryTrade({ loadingMoreState }, ref) {
 
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
-    if (orderList.length === 0) return <EmptyDataComponent showEmpty={true} />
+    if (!Array.isArray(orderList) || orderList.length === 0)
+        return <EmptyDataComponent showEmpty={true} />
 
     return (
         <>
-            {orderList.map((item) => (
-                <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
-            ))}
+            {Array.isArray(orderList) &&
+                orderList.map((item) => (
+                    <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
+                ))}
         </>
         // <FlatList
         //     data={orderList || []}

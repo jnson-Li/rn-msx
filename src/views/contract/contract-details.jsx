@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
-import { updateCurrentContractFields } from '@/store/slices/contractslices'
+import { setCurrentContract } from '@/store/slices/contractslices'
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -23,8 +23,29 @@ export default function ContractDetails({ route }) {
     const [contractSummary, setContractSummary] = useState({})
     const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
+    const dispatch = useDispatch()
 
+    // 注意：socketservice 是全局单例，不要在详情页 useEffect 里手动 disconnect/connect，
+    // 否则从合约页跳转过来时，前一个页面的 disconnect 可能会把这里刚建立的连接断掉（竞态）。
+    // 这里依赖 useTradingData 内部的 subscribe/unsubscribe 去触发连接与退订。
     useTradingData([])
+
+    useEffect(() => {
+        const symbolFromRoute = route?.params?.symbol
+        const typeFromRoute = route?.params?.type
+
+        // 从合约页跳详情时携带 symbol/type，用于确保 useTradingData 订阅条件满足（symbol + type + resolution + isFocused）。
+        // 如果只依赖 redux 的 currentContract，某些情况下 type 可能缺失，导致详情页不订阅。
+        if (symbolFromRoute || typeFromRoute) {
+            dispatch(
+                setCurrentContract((prev) => ({
+                    ...(prev || {}),
+                    ...(symbolFromRoute ? { symbol: symbolFromRoute } : {}),
+                    ...(typeFromRoute ? { type: typeFromRoute } : {}),
+                })),
+            )
+        }
+    }, [dispatch, route?.params?.symbol, route?.params?.type])
 
     const handleTradePress = () => {
         navigation.goBack()

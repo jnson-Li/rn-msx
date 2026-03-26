@@ -206,9 +206,7 @@ const ContractHeader = ({
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
         if (!currentContract?.symbol) return ''
-        return currentContract.type === 1
-            ? currentContract.symbol + '.M-USD'
-            : currentContract.symbol
+        return currentContract.type === 1 ? currentContract.symbol + '-USD' : currentContract.symbol
     }, [currentContract?.symbol, currentContract?.type])
 
     // 缓存价格
@@ -303,7 +301,11 @@ const ContractHeader = ({
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            navigation.navigate('ContractDetails')
+                                            // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
+                                            navigation.navigate('ContractDetails', {
+                                                symbol: currentContract?.symbol,
+                                                type: currentContract?.type,
+                                            })
                                         }}
                                     >
                                         <Text className="iconfont text-[--color-text] text-[22px]">

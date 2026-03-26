@@ -52,13 +52,14 @@ export function useLoadMore(fetchFunction, options = {}) {
                 }
 
                 const res = await fetchFunction(finalParams)
-                const formatted = formatter(res)
+                const rawFormatted = formatter(res)
+                const formatted = Array.isArray(rawFormatted) ? rawFormatted : []
 
                 // 简化逻辑：刷新时直接设置新数据，加载更多时追加
                 if (isRefresh) {
                     setData(formatted)
                 } else {
-                    setData((current) => [...current, ...formatted])
+                    setData((current) => [...(Array.isArray(current) ? current : []), ...formatted])
                 }
 
                 setHasMore(formatted.length >= paginationParams.PageSize)

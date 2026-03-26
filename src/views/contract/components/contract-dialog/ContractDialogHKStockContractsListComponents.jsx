@@ -6,6 +6,7 @@ import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     favoriteAdd,
     favoriteDelete,
@@ -35,6 +36,7 @@ const HKStockContractsListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
         const canClickGuard = useRef(canClick()).current
@@ -137,55 +139,64 @@ const HKStockContractsListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleAddFavoriteOrCancel = (item) => {
-            if (!canClickGuard()) return null
+            return requireLogin(
+                () => {
+                    if (!canClickGuard()) return null
 
-            const itemId = item.id
-            const symbol = item.symbol
-            const newFavoriteStatus = !item.is_favorite // 切换收藏状态
+                    const itemId = item.id
+                    const symbol = item.symbol
+                    const newFavoriteStatus = !item.is_favorite // 切换收藏状态
 
-            setContractList((prevList) =>
-                prevList.map((contract) =>
-                    contract.id === itemId
-                        ? { ...contract, is_favorite: newFavoriteStatus }
-                        : contract,
-                ),
+                    setContractList((prevList) =>
+                        prevList.map((contract) =>
+                            contract.id === itemId
+                                ? { ...contract, is_favorite: newFavoriteStatus }
+                                : contract,
+                        ),
+                    )
+
+                    if (item.is_favorite) {
+                        favoriteDelete({
+                            symbol: symbol,
+                            type: 2,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_remove_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('取消收藏失败:', err)
+                            })
+                    } else {
+                        favoriteAdd({
+                            symbol: symbol,
+                            type: 2,
+                        })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_add_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('添加收藏失败:', err)
+                            })
+                    }
+                },
+                { stack: 'ContractPage' },
+                () => {
+                    onCloseDialog?.()
+                    return new Promise((resolve) => setTimeout(resolve, 350))
+                },
             )
-
-            if (item.is_favorite) {
-                favoriteDelete({
-                    symbol: symbol,
-                    type: 2,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_remove_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('取消收藏失败:', err)
-                    })
-            } else {
-                favoriteAdd({
-                    symbol: symbol,
-                    type: 2,
-                })
-                    .then(() => {
-                        toast.show({
-                            message: t('stonks_add_favorite'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
-                    })
-                    .catch((err) => {
-                        console.warn('添加收藏失败:', err)
-                    })
-            }
         }
 
         const handleSelectContract = useCallback(
