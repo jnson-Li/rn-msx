@@ -122,9 +122,7 @@ export default function BottomTabs() {
                                                 ? focused
                                                     ? jsTheme[theme].colorTextGreen
                                                     : jsTheme[theme].colorText
-                                                : focused
-                                                  ? jsTheme[theme].colorText
-                                                  : jsTheme[theme].colorTextGreen,
+                                                : jsTheme[theme].colorText,
                                         justifyContent: 'center',
                                         alignItems: 'center',
                                     }}
