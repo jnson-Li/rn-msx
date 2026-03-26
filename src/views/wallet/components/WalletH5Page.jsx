@@ -13,6 +13,7 @@ export default function WalletH5Page() {
     // 进入页面显示 WebView，离开页面隐藏（WebView 常驻实现“预加载/秒开”）
     useFocusEffect(
         useCallback(() => {
+            webviewControl.setWebPath('xcard')
             webviewControl.show()
             syncReload()
             return () => {

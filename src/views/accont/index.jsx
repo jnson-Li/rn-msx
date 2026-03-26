@@ -337,12 +337,7 @@ export default function AccountPage({ route, navigation }) {
                         {/* 全球速汇暂时不加 */}
                         {/* <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('BottomTabs', {
-                                    screen: 'ContractPage',
-                                    params: {
-                                        symbol: 'SOLUSDT',
-                                    },
-                                })
+                                navigation.navigate('GlobalTransfer')
                             }}
                             className="flex-col items-center gap-[4px]"
                         >

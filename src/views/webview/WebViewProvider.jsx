@@ -17,12 +17,14 @@ export const webviewControl = {
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
+    setWebPath: (k) => {},
 }
 
 export default function WebViewProvider({ children }) {
     const { t } = useTranslation()
     const ref = useRef(null)
     const [token, setToken] = useState(null)
+    const [webKey, setWebKey] = useState('xcard') // 'xcard' | 'globalTransfer'
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
@@ -45,8 +47,9 @@ export default function WebViewProvider({ children }) {
                 token: token ?? '',
                 theme,
                 language,
+                url: webKey,
             }),
-        [token, theme, language],
+        [token, theme, language, webKey],
     )
 
     useEffect(() => {
@@ -104,12 +107,15 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    const webSource = useMemo(
+    const API = process.env.EXPO_PUBLIC_XCARD_API
+    const webSources = useMemo(
         () => ({
-            uri: `${process.env.EXPO_PUBLIC_XCARD_API}xcard`,
+            xcard: { uri: `${API}xcard` },
+            globalTransfer: { uri: `${API}global-transfer` },
         }),
-        [],
+        [API],
     )
+    const webSource = webSources[webKey] ?? webSources.xcard
 
     useEffect(() => {
         if (ref.current) {
@@ -123,6 +129,12 @@ export default function WebViewProvider({ children }) {
             setRetrying(false)
             setWebLoading(true)
             ref.current?.reload?.()
+        }
+        webviewControl.setWebPath = (key) => {
+            setLoadError(false)
+            setRetrying(false)
+            // setWebLoading(true)
+            setWebKey(key)
         }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
@@ -158,6 +170,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
+                            key={`webview-${webKey}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {
