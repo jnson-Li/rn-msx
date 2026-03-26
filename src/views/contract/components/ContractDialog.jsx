@@ -57,15 +57,20 @@ function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
 }
 // --- REGION-RWA-FILTER end ---
 
+/** 自选第三列「RWA」（对应主 Tab 的 RWA 看板）：不请求列表接口，仅空数据 */
+const FAVORITE_SUBTAB_RWA_BOARD = 0
+
 // 头部排序组件
 const HeaderComponents = React.memo(
     ({ onSortChange, activeIndex = 0, favorite = false, hideRwaForRegion = false }) => {
+        // 自选：[REGION-RWA-FILTER] 美国等地区隐藏 RWA 合约 + RWA 看板，只保留币币合约
         const header = favorite
             ? hideRwaForRegion
                 ? [t('market_category_crypto_futures')]
                 : [
                       'RWA ' + t('trade_chart_function_filter_options_futures'),
                       t('market_category_crypto_futures'),
+                      t('market_category_rwa'),
                   ]
             : [
                   t('commonall_column_tab_all'),
@@ -90,13 +95,14 @@ const HeaderComponents = React.memo(
         }
 
         const getFavoriteParams = (index) => {
-            if (hideRwaForRegion) return 3
-            // 1 美股 2 港股 3 加密货币
+            if (hideRwaForRegion) return 3 // 仅币币列，coType 固定 3
             switch (index) {
                 case 0:
-                    return 1
+                    return 1 // RWA 合约
                 case 1:
-                    return 3
+                    return 3 // 币币合约
+                case 2:
+                    return FAVORITE_SUBTAB_RWA_BOARD // RWA（自选内固定空列表）
                 default:
                     return 1
             }
@@ -168,6 +174,25 @@ const FavoritesListComponents = React.memo(
         const dispatch = useDispatch()
         const toast = useToast()
         const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
+            // [自选三列] 第三列 RWA：空数据，不调接口
+            if (coType === FAVORITE_SUBTAB_RWA_BOARD) {
+                if (!isPolling) {
+                    setContractList([])
+                    setIsInitialized(true)
+                    setIsLoading(false)
+                }
+                return
+            }
+            // 美国等地区：主 Tab 已隐藏 RWA 合约，自选第一列也不请求
+            if (hideRwaForRegion && coType === 1) {
+                if (!isPolling) {
+                    setContractList([])
+                    setIsInitialized(true)
+                    setIsLoading(false)
+                }
+                return
+            }
+
             if (!isPolling) {
                 setIsLoading(true)
             }
@@ -244,8 +269,14 @@ const FavoritesListComponents = React.memo(
         useEffect(() => {
             let intervalId = null
 
-            if (isPollingEnabled && isInitialized) {
-                // 设置定时器
+            // [自选三列] 第三列与美国区第一列不轮询
+            const shouldPollFavorites =
+                isPollingEnabled &&
+                isInitialized &&
+                coType !== FAVORITE_SUBTAB_RWA_BOARD &&
+                !(hideRwaForRegion && coType === 1)
+
+            if (shouldPollFavorites) {
                 intervalId = setInterval(() => {
                     if (searchText) {
                         debouncedFetchData({ searchText, coType, isPolling: true })
@@ -261,7 +292,7 @@ const FavoritesListComponents = React.memo(
                     clearInterval(intervalId)
                 }
             }
-        }, [isPollingEnabled, isInitialized])
+        }, [isPollingEnabled, isInitialized, coType, hideRwaForRegion, searchText])
 
         const handleInitAndReload = useCallback(() => {
             if (searchText) {
@@ -273,6 +304,10 @@ const FavoritesListComponents = React.memo(
 
         const handleCanlcelFavorite = useCallback(
             (item) => {
+                // [自选三列] cotype为RWA 或者 美国等地区 隐藏时 不展示
+                if (coType === FAVORITE_SUBTAB_RWA_BOARD || (hideRwaForRegion && coType === 1)) {
+                    return
+                }
                 const itemId = item.id
                 const symbol = coType === 1 ? item.symbol.replace('.M-USD', '') : item.symbol
                 favoriteDelete({
@@ -295,11 +330,14 @@ const FavoritesListComponents = React.memo(
                         console.warn('取消收藏失败:', err)
                     })
             },
-            [coType],
+            [coType, hideRwaForRegion],
         )
 
         const handleSelectContract = useCallback(
             async (symbol) => {
+                if (coType === FAVORITE_SUBTAB_RWA_BOARD || (hideRwaForRegion && coType === 1)) {
+                    return
+                }
                 let filterSymbol = symbol
                 if (coType === 1) {
                     filterSymbol = String(symbol).replace('.M-USD', '')
@@ -314,7 +352,7 @@ const FavoritesListComponents = React.memo(
                     onCloseDialog?.()
                 }
             },
-            [dispatch, coType, onCloseDialog],
+            [dispatch, coType, hideRwaForRegion, onCloseDialog],
         )
 
         return (
@@ -619,9 +657,7 @@ const RWAContractsListComponents = React.memo(
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     <FavoriteIcon
-                                        borderColor={
-                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
-                                        }
+                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
                                         fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
                                         size={22}
                                     />
@@ -1168,9 +1204,7 @@ const CryptoCurrencyListComponents = React.memo(
                                     onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     <FavoriteIcon
-                                        borderColor={
-                                            item.is_favorite ? '#FEAE2B' : '#afafaf'
-                                        }
+                                        borderColor={item.is_favorite ? '#FEAE2B' : '#afafaf'}
                                         fillColor={item.is_favorite ? '#FEAE2B' : '#fff'}
                                         size={22}
                                     />
@@ -1306,10 +1340,10 @@ const RwaMarketBoardListComponents = React.memo(
 
                 let displayList = filtered.map((item) => {
                     const baseSymbol = String(item?.symbol ?? '')
-                    const displaySymbol = baseSymbol.includes('.M-USD')
+                    const displaySymbol = baseSymbol.includes('.M')
                         ? baseSymbol
                         : baseSymbol
-                          ? `${baseSymbol}.M-USD`
+                          ? `${baseSymbol}.M`
                           : baseSymbol
 
                     const scope =
@@ -1325,7 +1359,7 @@ const RwaMarketBoardListComponents = React.memo(
                     return {
                         ...item,
                         id: item?.id ?? baseSymbol,
-                        // symbol: displaySymbol,
+                        symbol: displaySymbol,
                         upDownsScope: normalizeNumber(scope, 0),
                         price: normalizeNumber(price, 0),
                         pricePrecision: normalizeNumber(pricePrecision, 2),
@@ -1441,15 +1475,15 @@ const RwaMarketBoardListComponents = React.memo(
                             <View className="flex-row items-center">
                                 <TouchableOpacity
                                     hitSlop={20}
-                                    onPress={() => handleAddFavoriteOrCancel(item)}
+                                    // onPress={() => handleAddFavoriteOrCancel(item)}
                                 >
                                     {/* [REGION-RWA-FILTER] RWA 看板：收藏入口显示 Blurred3DBadge */}
-                                    <Blurred3DBadge
+                                    {/* <Blurred3DBadge
                                         src={item.icon}
                                         symbol={item.symbol}
                                         containerSize={28}
                                         size={20}
-                                    />
+                                    /> */}
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     // onPress={() =>
@@ -1527,7 +1561,8 @@ const ContractDialog = forwardRef((props, ref) => {
     const [isPollingEnabled, setIsPollingEnabled] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const [tabSortStates, setTabSortStates] = useState({
-        0: { coType: 1, activeIndex: 0 }, // 收藏 cotype 1 RWA合约  2 港股  3 加密货币
+        // [自选三列] 收藏：coType 1=RWA合约 3=币币 0=RWA看板占位（空列表）
+        0: { coType: 1, activeIndex: 0 },
         1: { sortParams: {}, activeIndex: 0 }, // RWA合约
         // 2: { sortParams: {}, activeIndex: 0 }, // 港股合约
         3: { sortParams: {}, activeIndex: 0 }, // 加密货币
@@ -1554,16 +1589,15 @@ const ContractDialog = forwardRef((props, ref) => {
         dispatch(setContractHeaderActiveTab(2))
     }, [hideRwaForRegion, activeTab, dispatch])
 
-    // [REGION-RWA-FILTER] 收藏子 Tab 仅保留币币时：RWA coType 改币币；双列时「币币」列 activeIndex 1 归一到 0
-    // 根据是否隐藏 RWA 合约 Tab，更新收藏子 Tab
+    // [REGION-RWA-FILTER] 自选：隐藏 RWA 时仅币币一列，收藏子状态归一（含曾选第三列 RWA 占位 coType 0）
     useEffect(() => {
         if (!hideRwaForRegion) return
         setTabSortStates((prev) => {
             const row = prev[0]
-            if (row.coType === 1) {
-                return { ...prev, 0: { ...row, coType: 3, activeIndex: 0 } }
+            if (row.coType === 1 || row.coType === FAVORITE_SUBTAB_RWA_BOARD) {
+                return { ...prev, 0: { coType: 3, activeIndex: 0 } }
             }
-            if (row.coType === 3 && row.activeIndex === 1) {
+            if (row.coType === 3 && row.activeIndex !== 0) {
                 return { ...prev, 0: { ...row, activeIndex: 0 } }
             }
             return prev
@@ -1714,7 +1748,8 @@ const ContractDialog = forwardRef((props, ref) => {
             }}
         >
             <View className="flex-1 " style={{ paddingBottom: insets.bottom }}>
-                <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
+                {/* 不要头部 */}
+                {/* <View className="px-3 pb-3 border-b border-[--color-background-primary100]">
                     <SettingRow
                         leftContent={{
                             // [REGION-RWA-FILTER] 美国等地区不展示 RWA 文案
@@ -1732,7 +1767,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             ),
                         }}
                     />
-                </View>
+                </View> */}
                 <View className="px-3 mt-[20px] ">
                     <View className="py-2 bg-[--color-background-primary50] rounded-[8px]">
                         <Input

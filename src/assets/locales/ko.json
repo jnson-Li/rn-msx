@@ -656,7 +656,7 @@
     "xcard_funds": "자금",
     "xcard_recharge_fee_description": "충전 시 **${fee}%** 수수료가 부과되며, 채널 처리 및 거래 보안 보장에 사용됩니다.",
     "xcard_recharge_fee_exemption": "거래 계정으로 충전하고 단일 충전 금액이 5000USDT를 초과하는 경우, 해당 충전에 대해 수수료가 부과되지 않습니다.",
-    "xcard_calculation_example": "계산 예시：\n 100 충전：수수료 ${num}, 입금액 ${100 - num}.\n 1000 충전：수수료 ${num2}, 입금액 ${1000 - num2}.\n 거래 계정에 5000USDT 충전：수수료 0, 입금액 5000USD.",
+    "xcard_calculation_example": "계산 예시：\n 100USDT 충전：수수료 ${num}USDT, 입금액 ${100 - num}USDT.\n 1000USDT 충전：수수료 ${num2}USDT, 입금액 ${1000 - num2}USDT.\n 거래 계정에 5000USDT 충전：수수료 0, 입금액 5000USDT.",
     "xcard_fee_notice": "수수료는 자동으로 차감되며, 순액이 입금됩니다. 자세한 내용은 계정 명세서를 확인하세요. 문의사항이 있으시면 고객센터에 연락하세요.",
     "xcard_actual_fee": "실제 수수료",
     "xcard_recharge_not_received": "충전이 아직 입금되지 않았나요? 여기를 클릭하여 피드백 제공",

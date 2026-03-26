@@ -663,7 +663,7 @@
     "xcard_funds": "Funds",
     "xcard_recharge_fee_description": "A **${fee}%** fee is charged upon recharge for payment channel processing and transaction security.",
     "xcard_recharge_fee_exemption": "If recharging to a trading account and the single recharge amount exceeds 5000USDT, no fee will be charged for this recharge.",
-    "xcard_calculation_example": "Calculation example:\n Recharge 100: fee ${num}, credited ${100 - num}.\n Recharge 1000: fee ${num2}, credited ${1000 - num2}.\n Recharge 5000USDT to trading account: fee 0, credited 5000USD.",
+    "xcard_calculation_example": "Calculation example:\n Recharge 100USDT: fee ${num}USDT, credited ${100 - num}USDT.\n Recharge 1000USDT: fee ${num2}USDT, credited ${1000 - num2}USDT.\n Recharge 5000USDT to trading account: fee 0, credited 5000USDT.",
     "xcard_fee_notice": "Fees are automatically deducted, and the net amount is credited. View account details for more information. Contact customer service if you have questions.",
     "xcard_actual_fee": "Actual Fee",
     "xcard_recharge_not_received": "Recharge not received yet? Click here to provide feedback",

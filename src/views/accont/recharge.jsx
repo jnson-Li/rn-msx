@@ -426,9 +426,7 @@ export default function rechargeScreen({ route, navigation }) {
                                         receiveFreeInfo?.fixFee,
                                         1000,
                                     ).received,
-                                )
-                                .replace(/元/g, 'USDT')
-                                .replace(/USD(?!.*USD)/g, 'USDT')}
+                                )}
                         </Text>
                         <Text className="text-[14px] font-[400] text-[--color-text-subtle] leading-[20px]">
                             {t('xcard_fee_notice')}

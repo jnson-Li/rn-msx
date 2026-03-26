@@ -118,8 +118,8 @@ export default function BottomTabs() {
                                         height: 48,
                                         borderRadius: 30,
                                         backgroundColor: focused
-                                            ? jsTheme[theme].colorTextGreen
-                                            : jsTheme[theme].colorText,
+                                            ? jsTheme[theme].colorText
+                                            : jsTheme[theme].colorTextGreen,
                                         justifyContent: 'center',
                                         alignItems: 'center',
                                     }}

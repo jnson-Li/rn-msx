@@ -182,7 +182,7 @@
     "xcard_funds": "Fundos",
     "xcard_recharge_fee_description": "Uma taxa de **${fee}%** é cobrada ao recarregar para processamento do canal de pagamento e garantia de segurança da transação.",
     "xcard_recharge_fee_exemption": "Se a recarga for para uma conta de negociação e o valor de recarga única exceder 5000USDT, nenhuma taxa será cobrada para esta recarga.",
-    "xcard_calculation_example": "Exemplo de cálculo:\n Recarga de 100: taxa ${num}, creditado ${100 - num}.\n Recarga de 1000: taxa ${num2}, creditado ${1000 - num2}.\n Recarga de 5000USDT para conta de negociação: taxa 0, creditado 5000USD.",
+    "xcard_calculation_example": "Exemplo de cálculo:\n Recarga de 100USDT: taxa ${num}USDT, creditado ${100 - num}USDT.\n Recarga de 1000USDT: taxa ${num2}USDT, creditado ${1000 - num2}USDT.\n Recarga de 5000USDT para conta de negociação: taxa 0, creditado 5000USDT.",
     "xcard_fee_notice": "As taxas são deduzidas automaticamente e o valor líquido é creditado. Veja os detalhes da conta para mais informações. Entre em contato com o atendimento ao cliente se tiver dúvidas.",
     "xcard_actual_fee": "Taxa Real",
     "xcard_recharge_not_received": "Recarga ainda não recebida? Clique aqui para fornecer feedback",

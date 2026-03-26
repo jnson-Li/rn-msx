@@ -27,12 +27,14 @@ import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import USDTICON from '@/assets/images/chain-logo/USDT.png'
 
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
 const RWAStock = ({ item }) => {
     const { t } = useTranslation()
+    console.log('item', item)
     return (
         <View
             className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
@@ -57,7 +59,7 @@ const RWAStock = ({ item }) => {
                         </Text>                 
                     </View> */}
                     <Blurred3DBadge
-                        src={item.icon}
+                        src={item.symbol == 'USDT' ? USDTICON : item.icon}
                         symbol={item.symbol}
                         containerSize={35}
                         size={28}
@@ -229,7 +231,7 @@ const RWAContract = ({ item, handleShare }) => {
     const markPriceAnimatedProps = useAnimatedProps(() => ({
         text: formatPrice(markPriceValue.value),
     }))
-
+    // console.log('item', item)
     const handleSharePress = () => {
         'worklet'
         const shareData = {
@@ -255,7 +257,7 @@ const RWAContract = ({ item, handleShare }) => {
                 {/* left */}
                 <View className="flex-row items-center flex-1 gap-3">
                     {/* <View style={{ width: 30, height: 30, borderRadius: '50%', backgroundColor: item.longFlag === 1 ? jsTheme[theme].colorTextUp : jsTheme[theme].colorTextDown }} ></View> */}
-                    <View
+                    {/* <View
                         className="bg-[--color-text]"
                         style={{
                             width: 30,
@@ -268,7 +270,13 @@ const RWAContract = ({ item, handleShare }) => {
                         <Text className="text-[14px] font-[500] text-[--bg-color] text-center">
                             {String(item.symbol).slice(0, 1)}
                         </Text>
-                    </View>
+                    </View> */}
+                    <Blurred3DBadge
+                        src={item.icon}
+                        symbol={item.symbol}
+                        containerSize={35}
+                        size={28}
+                    />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">
                             {item.type === 1 ? item.symbol + '.M-USD' : item.symbol}

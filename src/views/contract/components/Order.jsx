@@ -675,7 +675,7 @@ const Order = ({
                     style={{ backgroundColor: theme === 'dark' ? '#00C805' : '#00C805' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text"
+                    fontColor="--bg-color"
                     onPress={handleBuyClick}
                 />
 
@@ -697,7 +697,7 @@ const Order = ({
                     style={{ backgroundColor: theme === 'dark' ? '#FF5000' : '#FF5000' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text"
+                    fontColor="--bg-color"
                     onPress={handleSellClick}
                 />
 

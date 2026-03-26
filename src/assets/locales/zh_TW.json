@@ -655,7 +655,7 @@
     "xcard_funds": "資金",
     "xcard_recharge_fee_description": "充值時收取**${fee}%**手續費，用於支付渠道處理及交易安全保障。",
     "xcard_recharge_fee_exemption": "如果充值到交易賬戶並且單筆充值金額大於5000USDT，則這筆充值不收取手續費。",
-    "xcard_calculation_example": "計算示例：\n 充值100元：手續費${num}元，到賬${100 - num}元。\n 充值1000元：手續費${num2}元，到賬${1000 - num2}元。\n 充值5000USDT到交易賬戶：手續費0，到賬5000USD。",
+    "xcard_calculation_example": "計算示例：\n 充值100USDT：手續費${num}USDT，到賬${100 - num}USDT。\n 充值1000USDT：手續費${num2}USDT，到賬${1000 - num2}USDT。\n 充值5000USDT到交易賬戶：手續費0，到賬5000USDT。",
     "xcard_fee_notice": "手續費自動扣除，到賬為淨額。詳情查看賬戶明細。如有疑問，聯繫客服。",
     "xcard_actual_fee": "實際手續費",
     "xcard_recharge_not_received": "充值還未到賬？點擊此處進行反饋",

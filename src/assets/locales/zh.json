@@ -664,7 +664,7 @@
     "xcard_funds": "资金",
     "xcard_recharge_fee_description": "充值时收取**${fee}%**手续费，用于支付渠道处理及交易安全保障。",
     "xcard_recharge_fee_exemption": "如果充值到交易账户并且单笔充值金额大于5000USDT，则这笔充值不收取手续费。",
-    "xcard_calculation_example": "计算示例：\n 充值100元：手续费${num}元，到账${100 - num}元。\n 充值1000元：手续费${num2}元，到账${1000 - num2}元。\n 充值5000USDT到交易账户：手续费0，到账5000USD。",
+    "xcard_calculation_example": "计算示例：\n 充值100USDT：手续费${num}USDT，到账${100 - num}USDT。\n 充值1000USDT：手续费${num2}USDT，到账${1000 - num2}USDT。\n 充值5000USDT到交易账户：手续费0，到账5000USDT。",
     "xcard_fee_notice": "手续费自动扣除，到账为净额。详情查看账户明细。如有疑问，联系客服。",
     "xcard_actual_fee": "实际手续费",
     "xcard_recharge_not_received": "充值还未到账？点击此处进行反馈",

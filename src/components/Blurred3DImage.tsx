@@ -1,12 +1,13 @@
 import React, { memo, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import type { TextStyle, ViewStyle } from 'react-native'
+import type { ImageSourcePropType, TextStyle, ViewStyle } from 'react-native'
 import { Image } from 'expo-image'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 
 type Blurred3DBadgeProps = {
-    src?: string | null
+    /** 远程图用 http(s) URL 字符串；本地打包图用 `import x from '...png'`（Metro 为 number） */
+    src?: string | number | null
     symbol?: string
     product?: number | string | null
     containerSize?: number
@@ -73,7 +74,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     }, [src])
 
     useEffect(() => {
-        if (!src) return
+        if (typeof src !== 'string' || !src) return
 
         Image.prefetch(src, 'memory-disk').catch(() => {})
     }, [src])
@@ -81,9 +82,14 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
-    const imageSrc = imageError ? null : src ?? null
+    const imageSrc = imageError ? null : (src ?? null)
     const isCryptoProduct = Number(product) === 3
-    const shouldRenderFallbackText = !imageSrc
+    const shouldRenderFallbackText = imageSrc == null || imageSrc === ''
+
+    const expoImageSource = useMemo((): ImageSourcePropType | null => {
+        if (imageSrc == null || imageSrc === '') return null
+        return typeof imageSrc === 'number' ? imageSrc : { uri: imageSrc }
+    }, [imageSrc])
 
     const containerStyle = useMemo(
         (): ViewStyle => ({
@@ -162,7 +168,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
         return (
             <View style={containerStyle}>
                 <Image
-                    source={{ uri: imageSrc }}
+                    source={expoImageSource!}
                     style={styles.frontImage}
                     contentFit="cover"
                     cachePolicy="memory-disk"
@@ -175,7 +181,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     return (
         <View style={containerStyle}>
             <Image
-                source={{ uri: imageSrc }}
+                source={expoImageSource!}
                 style={[
                     styles.blurBackground,
                     {
@@ -190,7 +196,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             <View style={mainContainerStyle}>
                 <View style={frontLayerStyle}>
                     <Image
-                        source={{ uri: imageSrc }}
+                        source={expoImageSource!}
                         style={styles.frontImage}
                         contentFit="cover"
                         cachePolicy="memory-disk"
