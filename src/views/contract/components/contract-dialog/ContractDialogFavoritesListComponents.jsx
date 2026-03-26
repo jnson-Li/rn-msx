@@ -143,7 +143,7 @@ const FavoritesListComponents = React.memo(
             }
         }, [searchText, coType])
 
-        // console.log('coType>>>>>>>>>>>>>>>>>', coType)
+        console.log('coType>>>>>>>>>>>>>>>>>', coType)
 
         const handleCanlcelFavorite = useCallback(
             (item) => {
@@ -184,8 +184,9 @@ const FavoritesListComponents = React.memo(
         const handleSelectContract = useCallback(
             async (symbol) => {
                 let filterSymbol = symbol
+                // console.log("symbol", symbol)
                 if (coType === 1) {
-                    filterSymbol = String(symbol).replace('.-USD', '')
+                    filterSymbol = String(symbol).replace('-USD', '')
                 }
                 dispatch(setContractSelected(filterSymbol))
                 try {
