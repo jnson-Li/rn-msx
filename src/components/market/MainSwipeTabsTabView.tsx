@@ -16,6 +16,7 @@ import {
     type TabDescriptor,
 } from 'react-native-tab-view'
 import { useSelector } from 'react-redux'
+import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
 
 export interface MainSwipeTabsRoute extends Route {
     title: string
@@ -52,14 +53,14 @@ export default function MainSwipeTabs({
     renderScene,
     swipeEnabled = true,
     lazy = true,
-    minHeight = 400,
+    minHeight = verticalScale(400),
     fillHeight = false,
     scrollEnabled = true,
     showIndicator = true,
-    tabTextSize = 16,
+    tabTextSize = Math.max(16, moderateScale(16, 0.2)),
     activeColor,
     inactiveColor,
-    gap = 28,
+    gap = scale(28),
     tabPaddingHorizontal = 0,
     tabPaddingVertical = 0,
     tabBarStyle,
@@ -198,11 +199,12 @@ const styles = StyleSheet.create({
     },
     label: {
         margin: 0,
+        lineHeight: Math.max(22, moderateScale(22, 0.15)),
         fontWeight: '500',
     },
     indicator: {
         backgroundColor: '#B7F51D',
-        height: 2,
-        borderRadius: 999,
+        height: verticalScale(2),
+        borderRadius: scale(999),
     },
 })

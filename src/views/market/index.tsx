@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
@@ -15,6 +15,7 @@ import { markFavoritesLoaded, setRecommendList } from '@/store/slices/favorite-s
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 interface Props {
     route?: {
@@ -23,6 +24,20 @@ interface Props {
         }
     }
 }
+
+const styles = StyleSheet.create({
+    screenContainer: {
+        flex: 1,
+        paddingHorizontal: scale(16),
+        paddingTop: verticalScale(16),
+    },
+    sceneContainer: {
+        height: '100%',
+    },
+    favoritesContentContainer: {
+        paddingBottom: verticalScale(140),
+    },
+})
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
@@ -67,10 +82,12 @@ export default function MarketScreen({ route }: Props) {
                 dispatch(
                     setRecommendList(
                         (recommendRes.data.list ?? []).map((item, index) => ({
+                            icon: item.icon ?? '',
                             symbol: item.symbol,
                             name: item.name ?? item.symbol,
-                            quoteSymbol: item.quoteSymbol,
-                            type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
+                            quoteSymbol: '/USDT',
+                            product: item.product,
+                            type: Number(item.product ?? item.favoriteType ?? 1),
                             selected: index < 8,
                         })),
                     ),
@@ -90,7 +107,7 @@ export default function MarketScreen({ route }: Props) {
 
     const activeTabState = useMemo(() => getTabState(activeTab), [activeTab, getTabState])
     const defaultFavoriteCategoryKey =
-        activeTab === 'favorites' ? activeTabState.categoryConfig[0]?.key ?? 'all' : 'all'
+        activeTab === 'favorites' ? (activeTabState.categoryConfig[0]?.key ?? 'all') : 'all'
     const shouldPausePollingForRecommendGrid =
         activeTab === 'favorites' &&
         activeTabState.category === defaultFavoriteCategoryKey &&
@@ -125,13 +142,13 @@ export default function MarketScreen({ route }: Props) {
                     onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
-                    contentContainerStyle={{ paddingBottom: 140 }}
+                    contentContainerStyle={styles.favoritesContentContainer}
                 />
             )
         }
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -139,6 +156,7 @@ export default function MarketScreen({ route }: Props) {
                 />
 
                 <MarketList
+                    limit={10}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
@@ -153,14 +171,14 @@ export default function MarketScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-4 ">
+        <View style={styles.screenContainer}>
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={400}
+                    minHeight={verticalScale(400)}
                     fillHeight
                     showIndicator={false}
                 />

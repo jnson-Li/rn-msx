@@ -53,7 +53,7 @@ export default function HomeScreenMarketBlock() {
         const bootstrapFavorites = async () => {
             try {
                 const recommendRes = await getFavoriteRecommendList()
-                console.log('[ recommendRes ] >', recommendRes.data)
+                console.log('[ recommendRes ] >', recommendRes.data.list.length)
                 dispatch(
                     setRecommendList(
                         (recommendRes.data.list ?? []).map((item, index) => ({

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
@@ -12,6 +12,7 @@ import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/ma
 import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 interface Props {
     route?: {
@@ -21,6 +22,17 @@ interface Props {
         }
     }
 }
+
+const styles = StyleSheet.create({
+    screenContainer: {
+        flex: 1,
+        paddingHorizontal: scale(16),
+        paddingTop: verticalScale(8),
+    },
+    sceneContainer: {
+        height: '100%',
+    },
+})
 
 export default function RankingScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
@@ -88,7 +100,7 @@ export default function RankingScreen({ route }: Props) {
         const tabState = getTabState(sceneTab)
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -100,7 +112,7 @@ export default function RankingScreen({ route }: Props) {
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
-                    limit={50}
+                    limit={10}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
@@ -111,14 +123,14 @@ export default function RankingScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-2" style={{ paddingBottom: insets.bottom }}>
+        <View style={[styles.screenContainer, { paddingBottom: insets.bottom }]}>
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={400}
+                    minHeight={verticalScale(400)}
                     fillHeight
                 />
             ) : null}

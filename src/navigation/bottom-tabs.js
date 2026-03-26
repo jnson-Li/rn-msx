@@ -15,6 +15,7 @@ import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
+import { moderateScale, scale } from '@/utils/size-matters'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -114,9 +115,9 @@ export default function BottomTabs() {
                                     style={{
                                         position: 'absolute',
                                         top: -TAB_BAR_PROTRUSION_HEIGHT,
-                                        width: 48,
-                                        height: 48,
-                                        borderRadius: 30,
+                                        width: scale(48),
+                                        height: scale(48),
+                                        borderRadius: scale(30),
                                         backgroundColor:
                                             theme === 'dark'
                                                 ? focused
@@ -181,7 +182,8 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
-                                    fontSize: 10,
+                                    fontSize: Math.max(10, moderateScale(10, 0.2)),
+                                    lineHeight: Math.max(12, moderateScale(12, 0.15)),
                                     fontWeight: focused ? '500' : '400',
                                 }}
                             >

@@ -1,5 +1,5 @@
 import React from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@/store'
 import type { FavoriteBatchItem } from '@/types/favorite'
@@ -9,6 +9,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
+import { verticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -28,6 +29,15 @@ interface Props {
     onPressViewMore?: () => void
 }
 
+const styles = StyleSheet.create({
+    fullHeight: {
+        height: '100%',
+    },
+    homeRecommendContainer: {
+        height: verticalScale(420),
+    },
+})
+
 export default function FavoritesContent({
     scrollEnabled = true,
     scene,
@@ -42,6 +52,7 @@ export default function FavoritesContent({
     onChangeCategory,
     onPressSortPrice,
     onPressSortChange,
+    contentContainerStyle,
 }: Props) {
     const favoriteState = useSelector((state: RootState) => state.favorite)
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
@@ -63,7 +74,7 @@ export default function FavoritesContent({
 
     if (shouldShowRecommendGrid) {
         return (
-            <View style={{ height: scene === 'market' ? '100%' : 420 }}>
+            <View style={scene === 'market' ? styles.fullHeight : styles.homeRecommendContainer}>
                 <FavoriteRecommendGrid
                     title={scene === 'market' ? t('stonks_select_coin') : ''}
                     items={favoriteState.recommendList}
@@ -82,7 +93,7 @@ export default function FavoritesContent({
     }
 
     return (
-        <View style={{ height: '100%' }}>
+        <View style={styles.fullHeight}>
             <MarketCategoryTabs
                 value={activeCategory}
                 options={activeCategoryConfig}
@@ -101,6 +112,7 @@ export default function FavoritesContent({
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}
                 onPressSortChange={onPressSortChange}
+                contentContainerStyle={contentContainerStyle}
             />
         </View>
     )
