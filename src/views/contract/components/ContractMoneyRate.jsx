@@ -77,7 +77,7 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
     const {
-        data: moneyRate,
+        data: moneyRate = [],
         loadMore,
         refreshing,
         onRefresh,
@@ -107,15 +107,16 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     //   useEffect(() => {
     //     handleDataEmpty(isEmpty(moneyRate))
     //   }, [moneyRate, handleDataEmpty])
-    console.log('[ moneyRate ] >', moneyRate)
     // const keyExtractor = (item, index) => `key-${index}`
 
-    if (moneyRate.length === 0) return <EmptyDataComponent showEmpty={true} />
+    if (!Array.isArray(moneyRate) || moneyRate.length === 0)
+        return <EmptyDataComponent showEmpty={true} />
 
     return (
         <>
-            {moneyRate.length > 0 &&
-                moneyRate.map((item, index) => (
+            {Array.isArray(moneyRate) &&
+                moneyRate.length > 0 &&
+                moneyRate.map((item) => (
                     <MoneyRateItem key={String(item.settleTime)} item={item} t={t} />
                 ))}
         </>
