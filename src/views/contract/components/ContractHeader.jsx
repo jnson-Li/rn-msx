@@ -303,7 +303,11 @@ const ContractHeader = ({
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            navigation.navigate('ContractDetails')
+                                            // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
+                                            navigation.navigate('ContractDetails', {
+                                                symbol: currentContract?.symbol,
+                                                type: currentContract?.type,
+                                            })
                                         }}
                                     >
                                         <Text className="iconfont text-[--color-text] text-[22px]">

@@ -38,6 +38,9 @@ export default function ContractPage({ route }) {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
+    // 注意：不要在页面级手动 connect/disconnect 单例 websocket。
+    // 页面切换（合约页 -> 详情页）时，前一个页面的 disconnect 可能会把后一个页面刚建立的连接断掉，导致“详情页订阅不上”。
+    // 这里改为完全交给 useTradingData 的 subscribe/unsubscribe 去驱动连接生命周期（需要时才连接，不需要时自动退订）。
     // 数据来源
     // useTradingData()
 
@@ -62,6 +65,7 @@ export default function ContractPage({ route }) {
             fetchContractDetail(symbol)
         }
     }, [fetchContractDetail, route.params?.symbol])
+
     // 实时获取合约持仓信息
     // useEffect(() => {
     //     if (!isFocused) return
