@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 import MainStaticTabs from './MainStaticTabs'
@@ -12,11 +12,28 @@ import type { RootState } from '@/store'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
+import { moderateScale, verticalScale } from '@/utils/size-matters'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
     onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>, category: string) => void
 }
+
+const styles = StyleSheet.create({
+    sceneContainer: {
+        height: '100%',
+    },
+    favoritesContentContainer: {
+        paddingBottom: verticalScale(24),
+    },
+    footerButton: {
+        marginTop: verticalScale(16),
+    },
+    footerButtonText: {
+        fontSize: Math.max(14, moderateScale(14, 0.25)),
+        lineHeight: Math.max(20, moderateScale(20, 0.2)),
+    },
+})
 
 export default function HomeMarketSection({
     onPressViewMoreFavorites,
@@ -96,7 +113,7 @@ export default function HomeMarketSection({
 
         if (sceneTab === 'favorites') {
             return (
-                <View style={{ height: '100%' }}>
+                <View style={styles.sceneContainer}>
                     <FavoritesContent
                         scrollEnabled={false}
                         scene="home"
@@ -111,14 +128,14 @@ export default function HomeMarketSection({
                         onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                         onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
-                        contentContainerStyle={{ paddingBottom: 24 }}
+                        contentContainerStyle={styles.favoritesContentContainer}
                     />
                 </View>
             )
         }
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -152,14 +169,15 @@ export default function HomeMarketSection({
                     tabBarTheme={{
                         showIndicator: false,
                     }}
-                    minHeight={430}
+                    minHeight={verticalScale(430)}
                 />
             ) : null}
 
             {shouldShowFooterButton ? (
                 <AppButton
-                    className="mt-4 rounded-full"
-                    textClassName="text-[14px]"
+                    className="rounded-full"
+                    style={styles.footerButton}
+                    textStyle={styles.footerButtonText}
                     onPress={handlePressFooter}
                     type="gray"
                 >

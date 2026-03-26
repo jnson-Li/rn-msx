@@ -9,7 +9,6 @@ import { scale, verticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     page: {
-        paddingTop: verticalScale(16),
         paddingHorizontal: scale(16),
     },
     header: {
