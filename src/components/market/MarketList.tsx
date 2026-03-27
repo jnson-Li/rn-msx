@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     iconWrapper: {
         width: scaleUp(32),
         height: scaleUp(32),
-        marginRight: scaleUp(14),
+        marginRight: scaleUp(8),
         borderRadius: scaleUp(999),
     },
     symbolContainer: {
@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
     },
     changeBadge: {
         minWidth: scaleUp(80),
-        marginLeft: scaleUp(28),
+        marginLeft: scaleUp(20),
         borderRadius: scaleUp(5),
-        paddingVertical: scaleUpVertical(5),
+        paddingVertical: scaleUpVertical(4),
     },
     changeText: {
-        fontSize: scaleUpFont(15),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
     headerContainer: {
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scaleUp(104),
+        width: scaleUp(96),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -181,7 +181,7 @@ const MarketRow = memo(function MarketRow({
         <Pressable
             style={styles.row}
             onPress={() => {
-                if (!hideContractTag) return
+                if (item.product === 1 || activeCategoryKey === 'crypto') return
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: { symbol: item.symbol },
@@ -193,7 +193,7 @@ const MarketRow = memo(function MarketRow({
                     src={item.icon}
                     symbol={item.symbol}
                     product={item.product}
-                    containerSize={scaleUp(32)}
+                    containerSize={scaleUp(30)}
                     size={scaleUp(22)}
                 />
             </View>
@@ -226,6 +226,21 @@ const MarketRow = memo(function MarketRow({
                         >
                             /USDT
                         </Text>
+                    )}
+                    {item.product === 3 && activeCategoryKey === 'all' && (
+                        <View
+                            style={[
+                                styles.contractTag,
+                                { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                            ]}
+                        >
+                            <Text
+                                style={styles.contractTagText}
+                                className="text-center font-[400] text-[#FEAE2B]"
+                            >
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </Text>
+                        </View>
                     )}
                     {item.product === 2 && (
                         <View className="flex flex-row items-center justify-center">
