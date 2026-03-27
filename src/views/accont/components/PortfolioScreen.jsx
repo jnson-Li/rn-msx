@@ -94,10 +94,15 @@ const RWAStock = ({ item }) => {
                     />
 
                     <View className="flex-col gap-1">
-                        <Text className="text-[14px] font-[500] text-[--color-text]">
-                            {/* {item.symbol + '.M'} */}
-                            {item.symbol}
-                        </Text>
+                        <View className="flex flex-row items-center">
+                            <Text className="text-[14px] font-[600] text-[--color-text]">
+                                {item.symbol + '.M'}
+                            </Text>
+                            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                {' '}
+                                /USDT
+                            </Text>
+                        </View>
                         {/* <View className="flex-row gap-1">
                             <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
                                 买入/做多{' '}
@@ -129,7 +134,11 @@ const RWAStock = ({ item }) => {
                             {t('stonks_unrealized_profit_loss')}
                         </Text>
                         <Text className="text-[14px] font-[500] text-[--color-text]">
-                            {item.pnlAmt}
+                            {item?.pnlAmt > 0
+                                ? item?.pnlAmt
+                                : item?.pnlAmt < 0
+                                  ? `${item?.pnlAmt}`
+                                  : '0.00'}
                         </Text>
                         <Text
                             className={`text-[12px] font-[500] ${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
@@ -167,7 +176,7 @@ const RWAStock = ({ item }) => {
                             {t('stonks_cost_price')}
                         </Text>
                         <Text className="text-[14px] font-[500] text-[--color-text]">
-                            ${item.costPrice}
+                            {item?.costPrice == 0 || item?.costPrice ? `$${item?.costPrice}` : '--'}
                         </Text>
                     </View>
                 </View>
@@ -319,21 +328,30 @@ const RWAContract = ({ item, handleShare }) => {
                         rotateX={0}
                         rotateY={0}
                     />
-                    <View className="flex-col gap-1">
-                        <Text className="text-[14px] font-[500] text-[--color-text]">
-                            {item.type === 1 ? item.symbol + 'USDT' : item.symbol}
-                        </Text>
+                    <View className="flex-col gap-1 items-start">
+                        <View className="flex-row gap-2 items-center">
+                            <Text className="text-[14px] font-[500] text-[--color-text]">
+                                {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
+                            </Text>
+                            <Text className="text-[--color-text] text-[12px] font-[400]">
+                                {t('commonall_filter_dropdown_perpetual')}
+                            </Text>
+                        </View>
+
                         <View className="flex-row gap-1">
                             <Text
                                 className={`text-[12px] font-[500] text-[${item.longFlag == 1 ? '--color-text-up' : '--color-text-down'}]`}
                             >
-                                {' '}
-                                {item.longFlag == 1
-                                    ? t('stonks_buy_long')
-                                    : t('stonks_sell_short')}{' '}
+                                {item.longFlag == 1 ? t('stonks_buy_long') : t('stonks_sell_short')}
                             </Text>
-                            <Text className="text-[12px] font-[500] text-[--color-text]">
-                                {item.leverage}X
+
+                            <Text
+                                className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[12px] font-[500]`}
+                            >
+                                {item.marginMode === 1
+                                    ? t('trade_charts_subtitle_riskreward_crossposition')
+                                    : t('trade_charts_subtitle_riskreward_isoposition')}
+                                {item.leverage + 'X'}
                             </Text>
                         </View>
                     </View>
@@ -387,7 +405,7 @@ const RWAContract = ({ item, handleShare }) => {
                     </View>
                     <View className="flex-col items-end gap-1">
                         <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
-                            实现盈亏
+                            {t('stonks_realized_pnls')}
                         </Text>
                         <AnimatedTextInput
                             style={[pnlAnimatedStyle, styles.animatedPnlText]}
@@ -412,7 +430,7 @@ const RWAContract = ({ item, handleShare }) => {
                             ${item.posMargin}
                         </Text>
                     </View>
-                    <View className="flex-col gap-1">
+                    <View className="flex-col gap-1 items-end">
                         <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
                             {t('trade_stop_order_chart_tp_sl_quick_add_tp')}/
                             {t('trade_stop_order_chart_tp_sl_quick_add_sl')}

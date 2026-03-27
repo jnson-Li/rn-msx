@@ -827,5 +827,6 @@
     "stonks_service_not_activated": "You have not activated this service yet",
     "stonks_welcome": "Welcome",
     "stonks_add_favorite": "Add to Favorites",
-    "stonks_remove_favorite": "Remove from Favorites"
+    "stonks_remove_favorite": "Remove from Favorites",
+    "stonks_realized_pnls": "Realized P&L"
 }

@@ -390,5 +390,6 @@
     "stonks_service_not_activated": "Aún no ha activado este servicio",
     "stonks_welcome": "Bienvenido",
     "stonks_add_favorite": "Agregar a Favoritos",
-    "stonks_remove_favorite": "Eliminar de Favoritos"
+    "stonks_remove_favorite": "Eliminar de Favoritos",
+    "stonks_realized_pnls": "Ganancia/Pérdida Realizada"
 }

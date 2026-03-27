@@ -34,7 +34,7 @@ import { truncateDecimalTrimZero } from '@/utils/utils'
 import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
-import { stockMyAcctPos } from '@/api/us-trade'
+import { stockMyAcctPos, stockMySpotPos } from '@/api/us-trade'
 import { getStockContractPositions } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
@@ -194,8 +194,11 @@ export default function AccountPage({ route, navigation }) {
     }, [visible])
 
     const myStockList = useCallback(() => {
-        return stockMyAcctPos({ page: 1, pageSize: 100 }).then((res) => {
-            setCurrentMystockPosition(res.data.items)
+        return stockMySpotPos({ page: 1, pageSize: 100 }).then((res) => {
+            const filtered = (Array.isArray(res?.data?.items) ? res.data.items : []).filter(
+                (item) => item?.symbol?.toUpperCase() !== 'USDT',
+            )
+            setCurrentMystockPosition(filtered)
             return res
         })
     }, [])

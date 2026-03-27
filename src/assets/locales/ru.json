@@ -812,5 +812,6 @@
     "stonks_service_not_activated": "Вы еще не активировали эту услугу",
     "stonks_welcome": "Добро пожаловать",
     "stonks_add_favorite": "Добавить в избранное",
-    "stonks_remove_favorite": "Удалить из избранного"
+    "stonks_remove_favorite": "Удалить из избранного",
+    "stonks_realized_pnls": "Реализованная прибыль/убыток"
 }

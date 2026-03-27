@@ -820,5 +820,6 @@
     "stonks_service_not_activated": "이 서비스를 아직 활성화하지 않았습니다",
     "stonks_welcome": "환영합니다",
     "stonks_add_favorite": "즐겨찾기 추가",
-    "stonks_remove_favorite": "즐겨찾기 취소"
+    "stonks_remove_favorite": "즐겨찾기 취소",
+    "stonks_realized_pnls": "실현 손익"
 }

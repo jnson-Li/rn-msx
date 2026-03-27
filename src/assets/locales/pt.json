@@ -347,5 +347,6 @@
     "stonks_service_not_activated": "Você ainda não ativou este serviço",
     "stonks_welcome": "Bem-vindo",
     "stonks_add_favorite": "Adicionar aos Favoritos",
-    "stonks_remove_favorite": "Remover dos Favoritos"
+    "stonks_remove_favorite": "Remover dos Favoritos",
+    "stonks_realized_pnls": "Lucro/Prejuízo Realizado"
 }

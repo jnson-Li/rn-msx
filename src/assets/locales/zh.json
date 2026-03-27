@@ -828,5 +828,6 @@
     "stonks_service_not_activated": "您尚未开通此项服务",
     "stonks_welcome": "欢迎使用",
     "stonks_add_favorite": "添加收藏",
-    "stonks_remove_favorite": "取消收藏"
+    "stonks_remove_favorite": "取消收藏",
+    "stonks_realized_pnls": "实现盈亏"
 }
