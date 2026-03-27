@@ -1,10 +1,32 @@
 // app.config.js
 import pkg from './package.json'
+
+const CONFIG_PROFILE = process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE ?? 'store'
 const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT ?? 'development'
 const IS_DEV = VARIANT === 'development'
 const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
 const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
 const IS_PROD = VARIANT === 'production'
+
+const CONFIG_BY_PROFILE = {
+    local: {
+        slug: 'mystksreactnative',
+        scheme: 'mystonks',
+        owner: 'mystonks',
+        projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
+        updatesUrl: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
+    },
+    store: {
+        slug: 'msx-exchange',
+        scheme: 'msxexapp',
+        owner: 'msx-exchange',
+        projectId: 'ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+        updatesUrl: 'https://u.expo.dev/ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+    },
+}
+
+const resolvedConfigProfile = CONFIG_PROFILE in CONFIG_BY_PROFILE ? CONFIG_PROFILE : 'store'
+const appProfile = CONFIG_BY_PROFILE[resolvedConfigProfile]
 
 const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.mystks.mystksdev'
@@ -33,12 +55,12 @@ export default ({ config }) => {
 
         name: getAppName(),
         version: pkg.version,
-        slug: 'msx-exchange',
+        slug: appProfile.slug,
         orientation: 'portrait',
         userInterfaceStyle: 'automatic',
         newArchEnabled: true,
         icon: './assets/iconbg.png',
-        scheme: 'msxexapp',
+        scheme: appProfile.scheme,
         installer: 'yarn',
 
         ios: {
@@ -180,19 +202,20 @@ export default ({ config }) => {
         extra: {
             ...config?.extra,
             eas: {
-                projectId: 'ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+                projectId: appProfile.projectId,
             },
+            EXPO_PUBLIC_APP_CONFIG_PROFILE: resolvedConfigProfile,
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
         },
 
         updates: {
             enabled: true,
-            url: 'https://u.expo.dev/ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+            url: appProfile.updatesUrl,
             fallbackToCacheTimeout: 0,
         },
 
         runtimeVersion: `${pkg.version}-${pkg.buildNumber}-${VARIANT}`,
 
-        owner: 'msx-exchange',
+        owner: appProfile.owner,
     }
 }

@@ -7,37 +7,45 @@ import homeAD1 from '@/assets/images/homeImgs/home_maidian.png'
 import homeAD2 from '@/assets/images/homeImgs/home_v2_04.png'
 import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
-import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
-        height: verticalScale(120),
-        marginTop: verticalScale(24),
+        height: proportionalVerticalScale(132),
+        marginTop: proportionalVerticalScale(28),
     },
     card: {
-        paddingHorizontal: scale(16),
-        borderRadius: scale(16),
+        paddingHorizontal: proportionalScale(18),
+        borderRadius: proportionalScale(18),
     },
     cardTitle: {
-        fontSize: Math.max(13, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.2)),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
     },
     cardDesc: {
-        marginTop: verticalScale(8),
-        fontSize: Math.max(12, moderateScale(12, 0.15)),
-        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
     },
     cardMedia: {
-        width: scale(80),
-        height: verticalScale(80),
+        width: proportionalScale(90),
+        height: proportionalVerticalScale(90),
     },
     pageIndex: {
         position: 'absolute',
-        top: -verticalScale(8),
-        right: -scale(2),
-        fontSize: Math.max(12, moderateScale(12, 0.15)),
-        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+        top: -proportionalVerticalScale(8),
+        right: -proportionalScale(2),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+    },
+    cardTextGroup: {
+        flex: 1,
+        gap: proportionalVerticalScale(4),
     },
 })
 
@@ -255,7 +263,7 @@ const HomeSwiper = ({ navigation }) => {
                 className="w-full flex-row border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50]"
                 style={styles.card}
             >
-                <VStack className="flex-1 gap-1">
+                <VStack style={styles.cardTextGroup}>
                     <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
                         {t('stonks_invest_simple')}
                     </Text>
@@ -268,12 +276,12 @@ const HomeSwiper = ({ navigation }) => {
                 </VStack>
                 <VStack>
                     <Image source={homeAD1} style={styles.cardMedia} contentFit="contain" />
-                    <Text className="text-[--color-text]" style={styles.pageIndex}>
+                    {/* <Text className="text-[--color-text]" style={styles.pageIndex}>
                         1<Text className="text-[--color-text-subtle-weak]">/2</Text>
-                    </Text>
+                    </Text> */}
                 </VStack>
             </TouchableOpacity>
-            <TouchableOpacity
+            {/* <TouchableOpacity
                 onPress={() => {
                     navigation.navigate('ContractPage')
                 }}
@@ -294,7 +302,7 @@ const HomeSwiper = ({ navigation }) => {
                         2<Text className="text-[--color-text-subtle-weak]">/2</Text>
                     </Text>
                 </VStack>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </PagerView>
     )
 }

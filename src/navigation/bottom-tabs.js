@@ -15,7 +15,11 @@ import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
-import { moderateScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import {
     HomeIconActive,
     HomeInActiveIcon,
@@ -42,11 +46,12 @@ export default function BottomTabs() {
     const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
 
-    const tabLabelFontSize = Math.max(11, moderateScale(11, 0.55))
-    const tabLabelLineHeight = Math.max(14, moderateScale(14, 0.45))
-    const tabIconSize = Math.max(20, moderateScale(20, 0.7))
-    const contractIconSize = Math.max(20, moderateScale(20, 0.75))
-    const contractBubbleSize = Math.max(52, moderateScale(52, 0.6))
+    const tabLabelFontSize = proportionalFontScale(11)
+    const tabLabelLineHeight = proportionalFontScale(15)
+    const tabIconSize = proportionalScale(22)
+    const contractIconSize = proportionalScale(22)
+    const contractBubbleSize = proportionalScale(56)
+    const tabBarHeight = proportionalVerticalScale(56)
 
     const getTabs = (t) => [
         {
@@ -152,6 +157,7 @@ export default function BottomTabs() {
                         }
                     },
                     tabBarStyle: {
+                        height: tabBarHeight + insets.bottom,
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
                     },

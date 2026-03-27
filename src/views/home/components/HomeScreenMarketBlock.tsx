@@ -12,17 +12,17 @@ import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
-import { verticalScale } from '@/utils/size-matters'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
 
 const styles = StyleSheet.create({
     container: {
-        paddingBottom: verticalScale(40),
-        marginTop: verticalScale(24),
+        paddingBottom: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(28),
     },
     announcement: {
-        marginTop: verticalScale(40),
+        marginTop: proportionalVerticalScale(44),
     },
 })
 

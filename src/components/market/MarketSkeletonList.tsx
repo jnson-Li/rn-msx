@@ -10,7 +10,7 @@ import {
 import MaskedView from '@react-native-masked-view/masked-view'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSelector } from 'react-redux'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     rows?: number
@@ -18,40 +18,40 @@ interface Props {
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: scale(4),
+        paddingHorizontal: proportionalScale(4),
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: verticalScale(50),
-        paddingVertical: verticalScale(6),
+        minHeight: proportionalVerticalScale(56),
+        paddingVertical: proportionalVerticalScale(7),
     },
     avatar: {
-        width: scale(28),
-        height: scale(28),
-        borderRadius: scale(14),
-        marginRight: scale(12),
+        width: proportionalScale(32),
+        height: proportionalScale(32),
+        borderRadius: proportionalScale(16),
+        marginRight: proportionalScale(14),
     },
     symbolContainer: {
         flex: 1,
-        paddingRight: scale(12),
+        paddingRight: proportionalScale(14),
     },
     title: {
-        width: scale(84),
-        height: verticalScale(18),
-        borderRadius: scale(4),
+        width: proportionalScale(92),
+        height: proportionalVerticalScale(20),
+        borderRadius: proportionalScale(5),
     },
     price: {
-        width: scale(96),
-        height: verticalScale(18),
-        borderRadius: scale(4),
-        marginLeft: scale(12),
+        width: proportionalScale(108),
+        height: proportionalVerticalScale(20),
+        borderRadius: proportionalScale(5),
+        marginLeft: proportionalScale(14),
     },
     badge: {
-        width: scale(80),
-        height: verticalScale(26),
-        borderRadius: scale(4),
-        marginLeft: scale(24),
+        width: proportionalScale(88),
+        height: proportionalVerticalScale(30),
+        borderRadius: proportionalScale(5),
+        marginLeft: proportionalScale(28),
     },
     hiddenMeasure: {
         opacity: 0,

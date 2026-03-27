@@ -7,7 +7,11 @@ import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
-import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -25,82 +29,86 @@ interface Props {
     activeCategoryKey?: string
 }
 
+const scaleUp = (size: number) => proportionalScale(size)
+const scaleUpVertical = (size: number) => proportionalVerticalScale(size)
+const scaleUpFont = (size: number) => proportionalFontScale(size)
+
 const styles = StyleSheet.create({
     sortArrowContainer: {
-        marginLeft: scale(4),
+        marginLeft: scaleUp(4),
     },
     sortArrowText: {
-        fontSize: Math.max(10, moderateScale(10, 0.2)),
-        lineHeight: Math.max(10, moderateScale(10, 0.15)),
+        fontSize: scaleUpFont(11),
+        lineHeight: scaleUpFont(11),
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: verticalScale(50),
-        paddingVertical: verticalScale(6),
+        minHeight: scaleUpVertical(56),
+        paddingVertical: scaleUpVertical(7),
     },
     iconWrapper: {
-        width: scale(28),
-        height: scale(28),
-        marginRight: scale(12),
-        borderRadius: scale(999),
+        width: scaleUp(32),
+        height: scaleUp(32),
+        marginRight: scaleUp(14),
+        borderRadius: scaleUp(999),
     },
     symbolContainer: {
         flex: 1,
-        paddingRight: scale(12),
+        paddingRight: scaleUp(14),
     },
     symbolRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
     symbolText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
     },
     contractTag: {
-        marginLeft: scale(4),
-        paddingHorizontal: scale(4),
-        borderRadius: scale(4),
+        marginLeft: scaleUp(5),
+        paddingHorizontal: scaleUp(5),
+        borderRadius: scaleUp(5),
     },
     contractTagText: {
-        fontSize: Math.max(12, moderateScale(12, 0.2)),
-        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(17),
     },
     priceText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
     },
     changeBadge: {
-        minWidth: scale(72),
-        marginLeft: scale(24),
-        borderRadius: scale(4),
-        paddingVertical: verticalScale(4),
+        minWidth: scaleUp(80),
+        marginLeft: scaleUp(28),
+        borderRadius: scaleUp(5),
+        paddingVertical: scaleUpVertical(5),
     },
     changeText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
     },
     headerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: scale(4),
-        marginBottom: verticalScale(8),
+        paddingHorizontal: scaleUp(4),
+        marginBottom: scaleUpVertical(10),
     },
     headerText: {
-        fontSize: Math.max(12, moderateScale(12, 0.2)),
-        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(17),
     },
     headerName: {
         flex: 1,
     },
     headerPrice: {
-        width: scale(96),
+        width: scaleUp(108),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scale(92),
+        width: scaleUp(104),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -109,23 +117,23 @@ const styles = StyleSheet.create({
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: verticalScale(8),
-        paddingVertical: verticalScale(32),
+        gap: scaleUpVertical(10),
+        paddingVertical: scaleUpVertical(36),
     },
     errorTitle: {
-        fontSize: Math.max(16, moderateScale(16, 0.2)),
-        lineHeight: Math.max(22, moderateScale(22, 0.15)),
+        fontSize: scaleUpFont(17),
+        lineHeight: scaleUpFont(24),
     },
     errorDesc: {
-        fontSize: Math.max(12, moderateScale(12, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
     },
     emptyContainer: {
-        paddingVertical: verticalScale(32),
+        paddingVertical: scaleUpVertical(36),
     },
     emptyText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(20, moderateScale(20, 0.15)),
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(22),
     },
 })
 
@@ -185,8 +193,8 @@ const MarketRow = memo(function MarketRow({
                     src={item.icon}
                     symbol={item.symbol}
                     product={item.product}
-                    containerSize={scale(28)}
-                    size={scale(20)}
+                    containerSize={scaleUp(32)}
+                    size={scaleUp(22)}
                 />
             </View>
 
@@ -195,7 +203,7 @@ const MarketRow = memo(function MarketRow({
                     <Text style={styles.symbolText} className="font-medium text-[--color-text]">
                         {displaySymbol}
                     </Text>
-                    {activeCategoryKey === 'rwa' && (
+                    {item.product === 1 && (
                         <View className="flex flex-row items-center justify-center">
                             <Text
                                 style={styles.symbolText}
@@ -211,7 +219,7 @@ const MarketRow = memo(function MarketRow({
                             </Text>
                         </View>
                     )}
-                    {activeCategoryKey === 'crypto' && (
+                    {item.product === 3 && activeCategoryKey === 'crypto' && (
                         <Text
                             style={styles.contractTagText}
                             className="text-center font-[500] ml-1 text-[--color-text-subtle]"
@@ -219,13 +227,13 @@ const MarketRow = memo(function MarketRow({
                             /USDT
                         </Text>
                     )}
-                    {activeCategoryKey === 'rwa_futures' && (
+                    {item.product === 2 && (
                         <View className="flex flex-row items-center justify-center">
                             <Text
                                 style={styles.symbolText}
                                 className="font-medium text-[--color-text]"
                             >
-                                -USD
+                                USDT
                             </Text>
                             <View
                                 style={[
@@ -242,7 +250,7 @@ const MarketRow = memo(function MarketRow({
                             </View>
                         </View>
                     )}
-                    {activeCategoryKey === 'crypto_futures' && (
+                    {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
                         <View
                             style={[
                                 styles.contractTag,
@@ -372,7 +380,7 @@ export default function MarketList({
             <View className="flex-1">
                 {header}
                 <View style={styles.statusContainer}>
-                    <NetworkError size={scale(100)} />
+                    <NetworkError size={scaleUp(112)} />
                     <Text style={styles.errorTitle} className="text-center text-[--color-text]">
                         {t('market_list_error_title')}
                     </Text>
