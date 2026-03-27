@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import { Text, TouchableOpacity, View, useColorScheme } from 'react-native'
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,10 @@ import { jsTheme } from '@/theme/jstheme'
 import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import {
+    moderateScale,
+    moderateVerticalScale,
+} from '@/utils/size-matters'
 
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
@@ -31,6 +35,58 @@ import systemColorWhiteSelectNo from '@/assets/images/theme/system_color/system_
 import systemColorWhiteSelectYes from '@/assets/images/theme/system_color/system_color_white_select_yes.png'
 
 const wait = (timeout) => new Promise((resolve) => setTimeout(resolve, timeout))
+const { width } = Dimensions.get('window')
+const adaptiveFont = (size) => {
+    const scaled = moderateScale(size, 1.0)
+    // 小屏限制放大幅度，大屏保留可读性提升
+    if (width <= 360) return Math.min(size + 0.5, scaled)
+    if (width <= 390) return Math.min(size + 1.0, scaled)
+    return Math.max(size + 1.2, moderateScale(size, 1.2))
+}
+
+const styles = StyleSheet.create({
+    content: {
+        paddingHorizontal: moderateScale(20, 0.9),
+        paddingTop: moderateVerticalScale(8, 0.9),
+    },
+    settingRow: {
+        height: moderateVerticalScale(48, 1.0),
+    },
+    settingLabel: {
+        fontSize: adaptiveFont(15),
+    },
+    settingValue: {
+        fontSize: adaptiveFont(15),
+    },
+    rowRight: {
+        gap: moderateScale(4, 0.9),
+    },
+    bottomCardContent: {
+        paddingHorizontal: moderateScale(20, 0.9),
+        paddingTop: moderateVerticalScale(8, 0.9),
+    },
+    bottomCardTitle: {
+        fontSize: adaptiveFont(18),
+        marginBottom: moderateVerticalScale(32, 0.9),
+    },
+    languageRow: {
+        height: moderateVerticalScale(48, 1.0),
+    },
+    languageText: {
+        fontSize: adaptiveFont(15),
+    },
+    themeOption: {
+        gap: moderateVerticalScale(20, 0.9),
+    },
+    themePreview: {
+        width: moderateScale(84, 0.9),
+        height: moderateVerticalScale(148, 0.9),
+        borderRadius: moderateScale(10, 0.9),
+    },
+    themeText: {
+        fontSize: adaptiveFont(15),
+    },
+})
 
 export default function PreferenceSettings() {
     const insets = useSafeAreaInsets()
@@ -168,56 +224,66 @@ export default function PreferenceSettings() {
 
     return (
         <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
-            <VStack className="flex-1 px-5 pt-2">
+            <VStack className="flex-1" style={styles.content}>
                 {settingsRows.map((item) => (
                     <TouchableOpacity
                         key={item.key}
                         activeOpacity={0.8}
-                        className="flex h-[44px] flex-row items-center justify-between"
+                        className="flex flex-row items-center justify-between"
+                        style={styles.settingRow}
                         onPress={item.onPress}
                     >
                         <Text
-                            className="text-[14px] font-[500] leading-normal"
-                            style={{ color: colors.colorText }}
+                            className="font-[500] leading-normal"
+                            style={[styles.settingLabel, { color: colors.colorText }]}
                         >
                             {item.label}
                         </Text>
-                        <View className="flex flex-row items-center gap-[3px]">
+                        <View className="flex flex-row items-center" style={styles.rowRight}>
                             <Text
-                                className="text-[14px] font-[500] leading-normal"
-                                style={{ color: colors.colorTextWeak }}
+                                className="font-[500] leading-normal"
+                                style={[styles.settingValue, { color: colors.colorTextWeak }]}
                                 numberOfLines={1}
                             >
                                 {item.value}
                             </Text>
-                            <Icon size={16} className="text-[--color-text-weak]" icon="&#xe657;" />
+                            <Icon
+                                size={moderateScale(20, 1.1)}
+                                className="text-[--color-text-weak]"
+                                icon="&#xe657;"
+                            />
                         </View>
                     </TouchableOpacity>
                 ))}
             </VStack>
 
             <BottomCard ref={langCardRef} snapPoints={['50%']}>
-                <View className="px-5 pt-2">
-                    <Text className="text-[16px] font-[500] leading-normal text-center text-[--color-text] mb-[32px]">
+                <View style={styles.bottomCardContent}>
+                    <Text
+                        className="font-[500] leading-normal text-center text-[--color-text]"
+                        style={styles.bottomCardTitle}
+                    >
                         {t('account_asset_select_language')}
                     </Text>
                     <VStack className="gap-[0]">
                         {languageList.map((item) => (
                             <TouchableOpacity
                                 key={item.id}
-                                className="flex flex-row items-center justify-between h-[44px]"
+                                className="flex flex-row items-center justify-between"
+                                style={styles.languageRow}
                                 onPress={() => changeLanguageHandler(item)}
                                 disabled={loading}
                             >
                                 <Text
-                                    className={`text-[14px] font-[400] leading-normal ${language?.id === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
+                                    className={`font-[400] leading-normal ${language?.id === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
+                                    style={styles.languageText}
                                 >
                                     {item.title}
                                 </Text>
 
                                 {language?.id === item.id && (
                                     <Icon
-                                        size={18}
+                                        size={moderateScale(22, 1.1)}
                                         className="text-[--color-icon]"
                                         icon="&#xe65c;"
                                     />
@@ -229,15 +295,19 @@ export default function PreferenceSettings() {
             </BottomCard>
 
             <BottomCard ref={themeCardRef} snapPoints={['40%']}>
-                <View className="px-5 pt-2">
-                    <Text className="text-[16px] font-[500] leading-normal text-center text-[--color-text] mb-[32px]">
+                <View style={styles.bottomCardContent}>
+                    <Text
+                        className="font-[500] leading-normal text-center text-[--color-text]"
+                        style={styles.bottomCardTitle}
+                    >
                         {t('account_asset_select_theme')}
                     </Text>
                     <VStack className="flex flex-row items-center justify-between">
                         {themeOptions.map((item) => (
                             <TouchableOpacity
                                 key={item.id}
-                                className="flex flex-col w-1/3 items-center gap-[20px]"
+                                className="flex flex-col w-1/3 items-center"
+                                style={styles.themeOption}
                                 onPress={() => changeThemeHandler(item)}
                                 disabled={loading}
                             >
@@ -251,11 +321,11 @@ export default function PreferenceSettings() {
                                               ? item.image.lightNo
                                               : item.image.darkNo
                                     }
-                                    style={{ width: 80, height: 140 }}
-                                    className="rounded-[8px]"
+                                    style={styles.themePreview}
                                 />
                                 <Text
-                                    className={`text-[14px] font-[500] ${followTheSystem === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
+                                    className={`font-[500] ${followTheSystem === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
+                                    style={styles.themeText}
                                 >
                                     {item.title}
                                 </Text>
