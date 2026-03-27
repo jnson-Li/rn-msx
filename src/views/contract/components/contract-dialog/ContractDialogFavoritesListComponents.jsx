@@ -266,10 +266,11 @@ const FavoritesListComponents = React.memo(
             [coType, onCloseDialog, requireLogin],
         )
 
-        console.log('coType>>>>>>>>>>>>', coType)
+        // console.log('coType>>>>>>>>>>>>', coType)
 
         const handleSelectContract = useCallback(
             async (symbol) => {
+                if (coType === 2) return
                 let filterSymbol = symbol
                 // console.log("symbol", symbol)
                 if (coType === 1) {
