@@ -13,8 +13,11 @@ import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import Animated, {
     useSharedValue,
-    useAnimatedReaction,
+    useAnimatedStyle,
+    withSpring,
+    useDerivedValue,
     useAnimatedProps,
+    withTiming,
     runOnJS,
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
@@ -30,51 +33,23 @@ const PositionListItem = React.memo(
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
         const theme = useSelector((state) => state.user.theme)
 
-        const formatPnlJs = (value) => {
+        const formatPnl = (value) => {
+            'worklet'
             const absValue = Math.abs(value)
             if (value === 0) return '$0'
             return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
         }
 
-        const formatRateJs = (value) => {
+        const formatRate = (value) => {
+            'worklet'
             const absValue = Math.abs(value)
             if (value === 0) return '0%'
             return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
         }
 
-        const getColorJs = (value) => {
-            if (value > 0) return jsTheme[theme].colorTextUp
-            if (value < 0) return jsTheme[theme].colorTextDown
-            return jsTheme[theme].colorText
-        }
-
-        const initialPnl = parseFloat(item.pnl || 0)
-        const initialRate = parseFloat(item.rateReturn || 0)
-        const pnlLatestRef = useRef(initialPnl)
-        const rateLatestRef = useRef(initialRate)
-        const [pnlDisplay, setPnlDisplay] = useState(() => ({
-            text: formatPnlJs(initialPnl),
-            color: getColorJs(initialPnl),
-        }))
-        const [rateDisplay, setRateDisplay] = useState(() => ({
-            text: formatRateJs(initialRate),
-            color: getColorJs(initialRate),
-        }))
-
         const formatPrice = (value) => {
             'worklet'
-            const num = Number(value)
-            if (!Number.isFinite(num)) return '--'
-
-            const precisionRaw = Number(item?.pricePrecision)
-            const precision = Number.isFinite(precisionRaw) ? Math.max(0, precisionRaw) : 2
-
-            let text = num.toFixed(precision)
-            if (text.indexOf('.') === -1) return text
-
-            // worklet 内手动去掉小数末尾 0，并移除末尾小数点
-            text = text.replace(/\.?0+$/, '')
-            return text
+            return value.toFixed(2)
         }
 
         // 监听实时数据更新
@@ -109,40 +84,34 @@ const PositionListItem = React.memo(
             return () => unsubscribe()
         }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
-        const updatePnlDisplay = (v) => {
-            pnlLatestRef.current = v
-            setPnlDisplay({
-                text: formatPnlJs(v),
-                color: getColorJs(v),
-            })
-        }
+        const upColor = jsTheme[theme].colorTextUp
+        const downColor = jsTheme[theme].colorTextDown
+        const neutralColor = jsTheme[theme].colorBackgroundPrimary300
 
-        const updateRateDisplay = (v) => {
-            rateLatestRef.current = v
-            setRateDisplay({
-                text: formatRateJs(v),
-                color: getColorJs(v),
-            })
-        }
+        // 动画样式
+        const pnlAnimatedStyle = useAnimatedStyle(() => ({
+            color: pnlValue.value > 0 ? upColor : pnlValue.value < 0 ? downColor : neutralColor,
+            fontSize: 18,
+            fontWeight: 'bold',
+        }))
 
-        useAnimatedReaction(
-            () => pnlValue.value,
-            (value) => {
-                runOnJS(updatePnlDisplay)(value)
-            },
-        )
+        const rateAnimatedStyle = useAnimatedStyle(() => ({
+            color: rateValue.value > 0 ? upColor : rateValue.value < 0 ? downColor : neutralColor,
+            fontSize: 18,
+            fontWeight: 'bold',
+        }))
 
-        useAnimatedReaction(
-            () => rateValue.value,
-            (value) => {
-                runOnJS(updateRateDisplay)(value)
-            },
-        )
+        // 格式化文本
+        const pnlText = useDerivedValue(() => formatPnl(pnlValue.value))
+        const rateText = useDerivedValue(() => formatRate(rateValue.value))
 
-        useEffect(() => {
-            setPnlDisplay((d) => ({ ...d, color: getColorJs(pnlLatestRef.current) }))
-            setRateDisplay((d) => ({ ...d, color: getColorJs(rateLatestRef.current) }))
-        }, [theme])
+        const pnlAnimatedProps = useAnimatedProps(() => ({
+            text: pnlText.value,
+        }))
+
+        const rateAnimatedProps = useAnimatedProps(() => ({
+            text: rateText.value,
+        }))
 
         const markPriceAnimatedProps = useAnimatedProps(() => ({
             text: formatPrice(markPriceValue.value),
@@ -173,7 +142,7 @@ const PositionListItem = React.memo(
                             </Text>
                         </View>
                         <Text className="text-[--color-text] text-[14px] font-[500]">
-                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
+                            {item.coType === 1 ? item.symbol + '-USD' : item.symbol}
                         </Text>
                         <Text className="text-[--color-text] text-[12px] font-[400]">
                             {t('commonall_filter_dropdown_perpetual')}
@@ -187,9 +156,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                 </View>
 
                 <SettingRow
@@ -207,29 +176,18 @@ const PositionListItem = React.memo(
                 />
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Text
-                        style={{
-                            color: pnlDisplay.color,
-                            fontSize: 18,
-                            fontWeight: 'bold',
-                            padding: 0,
-                            width: 120,
-                        }}
-                    >
-                        {pnlDisplay.text}
-                    </Text>
-                    <Text
-                        style={{
-                            color: rateDisplay.color,
-                            fontSize: 18,
-                            fontWeight: 'bold',
-                            padding: 0,
-                            width: 120,
-                            textAlign: 'right',
-                        }}
-                    >
-                        {rateDisplay.text}
-                    </Text>
+                    <AnimatedTextInput
+                        style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
+                        animatedProps={pnlAnimatedProps}
+                        editable={false}
+                        defaultValue={formatPnl(parseFloat(item.pnl || 0))}
+                    ></AnimatedTextInput>
+                    <AnimatedTextInput
+                        style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
+                        animatedProps={rateAnimatedProps}
+                        editable={false}
+                        defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
+                    ></AnimatedTextInput>
                 </View>
 
                 <SettingRow
