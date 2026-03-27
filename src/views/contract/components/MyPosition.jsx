@@ -13,11 +13,7 @@ import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import Animated, {
     useSharedValue,
-    useAnimatedStyle,
-    withSpring,
-    useDerivedValue,
     useAnimatedProps,
-    withTiming,
     runOnJS,
 } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
@@ -31,6 +27,8 @@ const PositionListItem = React.memo(
         const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
         const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
+        const [pnlDisplayValue, setPnlDisplayValue] = useState(parseFloat(item.pnl || 0))
+        const [rateDisplayValue, setRateDisplayValue] = useState(parseFloat(item.rateReturn || 0))
         const theme = useSelector((state) => state.user.theme)
 
         const formatPnl = (value) => {
@@ -79,39 +77,23 @@ const PositionListItem = React.memo(
                 markPriceValue.value = newMarkPrice
                 pnlValue.value = unrealizedPnL
                 rateValue.value = returnRate
+                setPnlDisplayValue(unrealizedPnL)
+                setRateDisplayValue(returnRate)
             })
 
             return () => unsubscribe()
         }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
+        useEffect(() => {
+            setPnlDisplayValue(parseFloat(item.pnl || 0))
+            setRateDisplayValue(parseFloat(item.rateReturn || 0))
+            pnlValue.value = parseFloat(item.pnl || 0)
+            rateValue.value = parseFloat(item.rateReturn || 0)
+        }, [item.pnl, item.rateReturn, pnlValue, rateValue])
+
         const upColor = jsTheme[theme].colorTextUp
         const downColor = jsTheme[theme].colorTextDown
-        const neutralColor = jsTheme[theme].colorBackgroundPrimary300
-
-        // 动画样式
-        const pnlAnimatedStyle = useAnimatedStyle(() => ({
-            color: pnlValue.value > 0 ? upColor : pnlValue.value < 0 ? downColor : neutralColor,
-            fontSize: 18,
-            fontWeight: 'bold',
-        }))
-
-        const rateAnimatedStyle = useAnimatedStyle(() => ({
-            color: rateValue.value > 0 ? upColor : rateValue.value < 0 ? downColor : neutralColor,
-            fontSize: 18,
-            fontWeight: 'bold',
-        }))
-
-        // 格式化文本
-        const pnlText = useDerivedValue(() => formatPnl(pnlValue.value))
-        const rateText = useDerivedValue(() => formatRate(rateValue.value))
-
-        const pnlAnimatedProps = useAnimatedProps(() => ({
-            text: pnlText.value,
-        }))
-
-        const rateAnimatedProps = useAnimatedProps(() => ({
-            text: rateText.value,
-        }))
+        const neutralColor = jsTheme[theme].colorText
 
         const markPriceAnimatedProps = useAnimatedProps(() => ({
             text: formatPrice(markPriceValue.value),
@@ -176,18 +158,39 @@ const PositionListItem = React.memo(
                 />
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AnimatedTextInput
-                        style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
-                        animatedProps={pnlAnimatedProps}
-                        editable={false}
-                        defaultValue={formatPnl(parseFloat(item.pnl || 0))}
-                    ></AnimatedTextInput>
-                    <AnimatedTextInput
-                        style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
-                        animatedProps={rateAnimatedProps}
-                        editable={false}
-                        defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
-                    ></AnimatedTextInput>
+                    <Text
+                        style={{
+                            padding: 0,
+                            width: 120,
+                            fontSize: scale(18),
+                            fontWeight: '700',
+                            color:
+                                pnlDisplayValue > 0
+                                    ? upColor
+                                    : pnlDisplayValue < 0
+                                      ? downColor
+                                      : neutralColor,
+                        }}
+                    >
+                        {formatPnl(pnlDisplayValue)}
+                    </Text>
+                    <Text
+                        style={{
+                            padding: 0,
+                            width: 120,
+                            textAlign: 'right',
+                            fontSize: scale(18),
+                            fontWeight: '700',
+                            color:
+                                rateDisplayValue > 0
+                                    ? upColor
+                                    : rateDisplayValue < 0
+                                      ? downColor
+                                      : neutralColor,
+                        }}
+                    >
+                        {formatRate(rateDisplayValue)}
+                    </Text>
                 </View>
 
                 <SettingRow
