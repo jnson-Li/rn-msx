@@ -66,6 +66,15 @@ export const stockMyAcctPos = (data) => {
     })
 }
 
+// 现货持仓
+export const stockMySpotPos = (data) => {
+    return service({
+        url: `/api/v1/stock/myAcctPos`,
+        method: 'post',
+        data,
+    })
+}
+
 // 获取用户的充币地址
 export const getDepositAddress = () => {
     return service({
