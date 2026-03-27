@@ -31,7 +31,7 @@
                 "EXPO_PUBLIC_URL": "https://msx.com",
                 "EXPO_PUBLIC_VITE_API_PATH": "https://test.test9527.xyz",
                 "EXPO_PUBLIC_XCARD_API": "https://xcard-test-frontend.pages.dev/",
-                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://test.test9527.xyz"
             },
             "channel": "preview-dev"
         },
@@ -47,7 +47,7 @@
                 "EXPO_PUBLIC_URL": "https://msx.com",
                 "EXPO_PUBLIC_VITE_API_PATH": "https://test.test9527.xyz",
                 "EXPO_PUBLIC_XCARD_API": "https://xcard-frontend.pages.dev/",
-                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://api9528mystks.mystonks.org"
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://test.test9527.xyz"
             },
             "channel": "preview-pro"
         },

@@ -23,3 +23,22 @@ export type IPeriod =
     | '1W'
     | '1mo'
     | '1y'
+
+export interface KLinePeriodOption {
+    period: IPeriod
+    labelKey: string
+}
+
+export const KLINE_PERIOD_OPTIONS: KLinePeriodOption[] = [
+    { period: 'time', labelKey: 'kline_period_time' },
+    { period: '1m', labelKey: 'kline_period_1min' },
+    { period: '5m', labelKey: 'kline_period_5min' },
+    { period: '15m', labelKey: 'kline_period_15min' },
+    { period: '30m', labelKey: 'kline_period_30min' },
+    { period: '1h', labelKey: 'kline_period_1h' },
+    { period: '2h', labelKey: 'kline_period_2h' },
+    { period: '1d', labelKey: 'kline_period_1day' },
+    { period: '1W', labelKey: 'kline_period_1week' },
+    { period: '1mo', labelKey: 'kline_period_1mon' },
+    { period: '1y', labelKey: 'kline_period_1year' },
+]

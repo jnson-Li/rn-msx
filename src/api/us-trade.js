@@ -189,13 +189,13 @@ export const getStockhomeAssets = (data) => {
 }
 
 export const getKLineData = (data) => {
-    // return service({
-    //     url: `/api/v1/stockhome/newKline`,
-    //     method: 'post',
-    //     data,
-    // })
+    return service({
+        url: `/api/v1/stockhome/newKline`,
+        method: 'post',
+        data,
+    })
 
-    return service.post('https://api9528mystks.mystonks.org/api/v1/stockhome/newKline', data)
+    // return service.post('https://api9528mystks.mystonks.org/api/v1/stockhome/newKline', data)
 }
 
 // RWA 数据
