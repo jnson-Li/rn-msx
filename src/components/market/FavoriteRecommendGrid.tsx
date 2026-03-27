@@ -6,7 +6,11 @@ import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
 import type { FavoriteRecommendItem } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import { toggleRecommendSymbol } from '@/store/slices/favorite-slice'
-import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import Blurred3DBadge from '../Blurred3DImage'
 
 interface Props {
@@ -18,26 +22,30 @@ interface Props {
 }
 
 function CheckCircle({ checked }: { checked: boolean }) {
-    return checked ? <FavoriteCheck size={scale(16)} /> : <FavoriteUnCheck size={scale(16)} />
+    return checked ? (
+        <FavoriteCheck size={proportionalScale(18)} />
+    ) : (
+        <FavoriteUnCheck size={proportionalScale(18)} />
+    )
 }
 
 const styles = StyleSheet.create({
     title: {
-        marginTop: verticalScale(24),
-        marginBottom: verticalScale(16),
-        fontSize: Math.max(16, moderateScale(16, 0.2)),
-        lineHeight: Math.max(22, moderateScale(22, 0.15)),
+        marginTop: proportionalVerticalScale(24),
+        marginBottom: proportionalVerticalScale(18),
+        fontSize: proportionalFontScale(17),
+        lineHeight: proportionalFontScale(24),
     },
     grid: {
-        marginTop: verticalScale(16),
+        marginTop: proportionalVerticalScale(18),
     },
     card: {
         width: '48%',
-        height: verticalScale(68),
-        marginBottom: verticalScale(16),
-        borderRadius: scale(20),
-        paddingHorizontal: scale(12),
-        paddingVertical: verticalScale(24),
+        height: proportionalVerticalScale(76),
+        marginBottom: proportionalVerticalScale(18),
+        borderRadius: proportionalScale(20),
+        paddingHorizontal: proportionalScale(14),
+        paddingVertical: proportionalVerticalScale(24),
     },
     cardContent: {
         flex: 1,
@@ -49,19 +57,19 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: scale(8),
+        gap: proportionalScale(10),
     },
     symbolText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
     },
     submitButton: {
-        height: verticalScale(48),
-        marginTop: verticalScale(16),
+        height: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(18),
     },
     submitText: {
-        fontSize: Math.max(14, moderateScale(14, 0.2)),
-        lineHeight: Math.max(18, moderateScale(18, 0.15)),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
     },
 })
 
@@ -108,8 +116,8 @@ export default function FavoriteRecommendGrid({
                                         src={item.icon}
                                         symbol={item.symbol}
                                         product={item.product}
-                                        containerSize={scale(24)}
-                                        size={scale(20)}
+                                        containerSize={proportionalScale(26)}
+                                        size={proportionalScale(22)}
                                     />
                                     <Text
                                         style={styles.symbolText}

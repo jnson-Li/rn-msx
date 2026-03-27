@@ -9,7 +9,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
-import { verticalScale } from '@/utils/size-matters'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
         height: '100%',
     },
     homeRecommendContainer: {
-        height: verticalScale(420),
+        height: proportionalVerticalScale(440),
     },
 })
 

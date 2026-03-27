@@ -15,7 +15,8 @@
                 "buildType": "apk"
             },
             "env": {
-                "EXPO_PUBLIC_APP_VARIANT": "development"
+                "EXPO_PUBLIC_APP_VARIANT": "development",
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local"
             },
             "channel": "development"
         },
@@ -26,6 +27,7 @@
                 "buildType": "apk"
             },
             "env": {
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local",
                 "EXPO_PUBLIC_APP_VARIANT": "preview-dev",
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
@@ -42,6 +44,7 @@
                 "buildType": "apk"
             },
             "env": {
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local",
                 "EXPO_PUBLIC_APP_VARIANT": "preview-pro",
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
@@ -58,6 +61,7 @@
                 "buildType": "apk"
             },
             "env": {
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "store",
                 "EXPO_PUBLIC_APP_VARIANT": "production-android",
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
@@ -71,6 +75,7 @@
         "production": {
             "node": "22.16.0",
             "env": {
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "store",
                 "EXPO_PUBLIC_APP_VARIANT": "production",
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",

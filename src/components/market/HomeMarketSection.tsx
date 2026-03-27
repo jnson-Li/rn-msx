@@ -10,7 +10,7 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
-import { moderateScale, verticalScale } from '@/utils/size-matters'
+import { proportionalFontScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
@@ -22,14 +22,15 @@ const styles = StyleSheet.create({
         height: '100%',
     },
     favoritesContentContainer: {
-        paddingBottom: verticalScale(24),
+        paddingBottom: proportionalVerticalScale(24),
     },
     footerButton: {
-        marginTop: verticalScale(16),
+        height: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(18),
     },
     footerButtonText: {
-        fontSize: Math.max(14, moderateScale(14, 0.25)),
-        lineHeight: Math.max(20, moderateScale(20, 0.2)),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
     },
 })
 
@@ -71,7 +72,7 @@ export default function HomeMarketSection({
     }, [activeTab, homeRoutes])
 
     const defaultFavoriteCategoryKey =
-        activeTab === 'favorites' ? activeCategoryConfig[0]?.key ?? 'all' : 'all'
+        activeTab === 'favorites' ? (activeCategoryConfig[0]?.key ?? 'all') : 'all'
     const shouldPausePollingForRecommendGrid =
         activeTab === 'favorites' &&
         activeCategory === defaultFavoriteCategoryKey &&
@@ -168,7 +169,7 @@ export default function HomeMarketSection({
                     tabBarTheme={{
                         showIndicator: false,
                     }}
-                    minHeight={verticalScale(430)}
+                    minHeight={proportionalVerticalScale(500)}
                 />
             ) : null}
 

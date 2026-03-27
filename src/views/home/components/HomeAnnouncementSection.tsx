@@ -1,7 +1,12 @@
 import React from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import AppButton from '@/components/AppButton'
 import { useTranslation } from 'react-i18next'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 export interface AnnouncementItem {
     id: string | number
@@ -18,6 +23,47 @@ interface Props {
     loading?: boolean
 }
 
+const styles = StyleSheet.create({
+    title: {
+        marginBottom: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(17),
+        lineHeight: proportionalFontScale(24),
+    },
+    skeletonItem: {
+        marginBottom: proportionalVerticalScale(28),
+    },
+    skeletonTitle: {
+        height: proportionalVerticalScale(20),
+        borderRadius: proportionalScale(4),
+    },
+    skeletonTime: {
+        width: '33%',
+        height: proportionalVerticalScale(16),
+        marginTop: proportionalVerticalScale(12),
+        borderRadius: proportionalScale(4),
+    },
+    listItem: {
+        marginBottom: proportionalVerticalScale(28),
+    },
+    itemTitle: {
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
+    },
+    itemTime: {
+        marginTop: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+    },
+    moreButton: {
+        marginTop: proportionalVerticalScale(24),
+        height: proportionalVerticalScale(44),
+    },
+    moreButtonText: {
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
+    },
+})
+
 export default function HomeAnnouncementSection({
     title,
     list,
@@ -32,31 +78,45 @@ export default function HomeAnnouncementSection({
 
     return (
         <View>
-            <Text className="mb-6 text-[16px] font-medium text-[--color-text]">
+            <Text style={styles.title} className="font-medium text-[--color-text]">
                 {resolvedTitle}
             </Text>
 
             {loading
                 ? [0, 1, 2].map((item) => (
-                      <View key={item} className="mb-7">
-                          <View className="h-5 rounded bg-[--color-background-primary100]" />
-                          <View className="w-1/3 h-4 mt-3 rounded bg-[--color-background-primary100]" />
+                      <View key={item} style={styles.skeletonItem}>
+                          <View
+                              style={styles.skeletonTitle}
+                              className="bg-[--color-background-primary100]"
+                          />
+                          <View
+                              style={styles.skeletonTime}
+                              className="bg-[--color-background-primary100]"
+                          />
                       </View>
                   ))
                 : list.map((item) => (
-                      <Pressable key={item.id} onPress={() => onPressItem?.(item)} className="mb-7">
-                          <Text className="text-[14px] font-medium text-[--color-text]">
+                      <Pressable
+                          key={item.id}
+                          onPress={() => onPressItem?.(item)}
+                          style={styles.listItem}
+                      >
+                          <Text
+                              style={styles.itemTitle}
+                              className="font-medium text-[--color-text]"
+                          >
                               {item.title}
                           </Text>
-                          <Text className="mt-3 text-[12px] text-[--color-text-weak]">
+                          <Text style={styles.itemTime} className="text-[--color-text-weak]">
                               {item.time}
                           </Text>
                       </Pressable>
                   ))}
 
             <AppButton
-                className="mt-6 rounded-full"
-                textClassName="text-[14px]"
+                className="rounded-full"
+                style={styles.moreButton}
+                textStyle={styles.moreButtonText}
                 onPress={onPressMore}
                 type="gray"
             >

@@ -13,7 +13,15 @@ export const moderateScale = (size: number, factor = 0.5) =>
 export const moderateVerticalScale = (size: number, factor = 0.5) =>
     size + (verticalScale(size) - size) * factor
 
+// Use proportional sizing when UI should scale directly from the iPhone 12 Pro baseline.
+export const proportionalScale = scale
+export const proportionalVerticalScale = verticalScale
+export const proportionalFontScale = scale
+
 export const s = scale
 export const vs = verticalScale
 export const ms = moderateScale
 export const mvs = moderateVerticalScale
+export const ps = proportionalScale
+export const pvs = proportionalVerticalScale
+export const pfs = proportionalFontScale

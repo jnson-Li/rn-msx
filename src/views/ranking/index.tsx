@@ -9,13 +9,16 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
-        paddingHorizontal: scale(16),
-        paddingTop: verticalScale(8),
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(10),
     },
     sceneContainer: {
         height: '100%',
@@ -96,7 +99,7 @@ export default function RankingScreen() {
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={verticalScale(400)}
+                    minHeight={proportionalVerticalScale(420)}
                     fillHeight
                 />
             ) : null}

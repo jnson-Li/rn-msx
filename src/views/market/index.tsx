@@ -15,7 +15,10 @@ import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
-import { scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     route?: {
@@ -28,14 +31,14 @@ interface Props {
 const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
-        paddingHorizontal: scale(16),
-        paddingTop: verticalScale(16),
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(16),
     },
     sceneContainer: {
         height: '100%',
     },
     favoritesContentContainer: {
-        paddingBottom: verticalScale(140),
+        paddingBottom: proportionalVerticalScale(140),
     },
 })
 
@@ -178,7 +181,7 @@ export default function MarketScreen({ route }: Props) {
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={verticalScale(400)}
+                    minHeight={proportionalVerticalScale(420)}
                     fillHeight
                     showIndicator={false}
                 />

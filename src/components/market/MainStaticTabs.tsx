@@ -8,13 +8,16 @@ import {
     type LayoutChangeEvent,
     type PanResponderGestureState,
 } from 'react-native'
-import { scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
 
 const TAB_SWIPE_ANIMATION_DURATION = 440
-const DIRECTION_LOCK_DISTANCE = scale(6)
-const HORIZONTAL_CAPTURE_DISTANCE = scale(8)
-const VERTICAL_SCROLL_DISTANCE = verticalScale(12)
+const DIRECTION_LOCK_DISTANCE = proportionalScale(6)
+const HORIZONTAL_CAPTURE_DISTANCE = proportionalScale(8)
+const VERTICAL_SCROLL_DISTANCE = proportionalVerticalScale(12)
 const HORIZONTAL_CAPTURE_RATIO = 1.08
 const CLEAR_VERTICAL_INTENT_RATIO = 1.35
 
@@ -33,7 +36,7 @@ export default function MainStaticTabs({
     onIndexChange,
     renderScene,
     tabBarTheme,
-    minHeight = verticalScale(400),
+    minHeight = proportionalVerticalScale(400),
 }: Props) {
     const position = useRef(new Animated.Value(index)).current
     const scenesTranslateX = useRef(new Animated.Value(0)).current
@@ -97,7 +100,7 @@ export default function MainStaticTabs({
 
     const handleSwipeTab = useCallback(
         (dx: number, vx: number) => {
-            const hasEnoughDistance = Math.abs(dx) > scale(48)
+            const hasEnoughDistance = Math.abs(dx) > proportionalScale(48)
             const hasEnoughVelocity = Math.abs(vx) > 0.35
 
             if (!hasEnoughDistance && !hasEnoughVelocity) return

@@ -1,7 +1,11 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { LocalizedMarketCategoryItem } from '@/types/market'
-import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     value: string
@@ -11,17 +15,17 @@ interface Props {
 
 const styles = StyleSheet.create({
     container: {
-        marginVertical: verticalScale(16),
+        marginVertical: proportionalVerticalScale(18),
     },
     tab: {
-        marginRight: scale(4),
-        borderRadius: scale(999),
-        paddingHorizontal: scale(12),
-        paddingVertical: verticalScale(8),
+        marginRight: proportionalScale(6),
+        borderRadius: proportionalScale(999),
+        paddingHorizontal: proportionalScale(14),
+        paddingVertical: proportionalVerticalScale(9),
     },
     label: {
-        fontSize: Math.max(12, moderateScale(12, 0.25)),
-        lineHeight: Math.max(16, moderateScale(16, 0.2)),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
     },
 })
 
