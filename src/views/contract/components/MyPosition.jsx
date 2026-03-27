@@ -26,12 +26,37 @@ import { scale } from '@/utils/size-matters'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
+/** 仅用于 TextInput defaultValue（勿在 JS 里直接调 worklet 的 formatPnl/formatRate） */
+const formatPnlDefault = (raw) => {
+    const n = Number(raw)
+    if (!Number.isFinite(n)) return '--'
+    const absValue = Math.abs(n)
+    if (n === 0) return '$0'
+    return n > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
+}
+
+const formatRateDefault = (raw) => {
+    const n = Number(raw)
+    if (!Number.isFinite(n)) return '--'
+    const absValue = Math.abs(n)
+    if (n === 0) return '0%'
+    return n > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
+}
+
+const signOf = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0)
+
 const PositionListItem = React.memo(
     ({ item, t, handleClose, handleClosePosition, handleShare, onPnLUpdate }) => {
         const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
         const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
         const theme = useSelector((state) => state.user.theme)
+
+        /** 符号变化时强制重挂 TextInput，缓解 iOS 上涨跌色不刷新 */
+        const prevPnlSignRef = useRef(signOf(parseFloat(item.pnl || 0)))
+        const prevRateSignRef = useRef(signOf(parseFloat(item.rateReturn || 0)))
+        const [pnlInputKey, setPnlInputKey] = useState(0)
+        const [rateInputKey, setRateInputKey] = useState(0)
 
         const formatPnl = (value) => {
             'worklet'
@@ -90,10 +115,40 @@ const PositionListItem = React.memo(
                 markPriceValue.value = newMarkPrice
                 pnlValue.value = unrealizedPnL
                 rateValue.value = returnRate
+
+                const nextPnlSign = signOf(unrealizedPnL)
+                if (nextPnlSign !== prevPnlSignRef.current) {
+                    prevPnlSignRef.current = nextPnlSign
+                    setPnlInputKey((k) => k + 1)
+                }
+                const nextRateSign = signOf(returnRate)
+                if (nextRateSign !== prevRateSignRef.current) {
+                    prevRateSignRef.current = nextRateSign
+                    setRateInputKey((k) => k + 1)
+                }
             })
 
             return () => unsubscribe()
         }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
+
+        useEffect(() => {
+            const p = Number(item.pnl || 0)
+            const r = Number(item.rateReturn || 0)
+            const m = Number(item.markPrice || 0)
+            if (Number.isFinite(p)) {
+                pnlValue.value = p
+                const sp = signOf(p)
+                if (sp !== prevPnlSignRef.current) setPnlInputKey((k) => k + 1)
+                prevPnlSignRef.current = sp
+            }
+            if (Number.isFinite(r)) {
+                rateValue.value = r
+                const sr = signOf(r)
+                if (sr !== prevRateSignRef.current) setRateInputKey((k) => k + 1)
+                prevRateSignRef.current = sr
+            }
+            if (Number.isFinite(m)) markPriceValue.value = m
+        }, [item.id, item.pnl, item.rateReturn, item.markPrice])
 
         // 获取颜色
         const getColor = (value) => {
@@ -192,17 +247,19 @@ const PositionListItem = React.memo(
 
                 <View className="flex-row items-center justify-between py-1">
                     <AnimatedTextInput
+                        key={`pnl-${pnlInputKey}`}
                         style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
                         animatedProps={pnlAnimatedProps}
                         editable={false}
-                        defaultValue={formatPnl(parseFloat(item.pnl || 0))}
-                    ></AnimatedTextInput>
+                        defaultValue={formatPnlDefault(item.pnl)}
+                    />
                     <AnimatedTextInput
+                        key={`rate-${rateInputKey}`}
                         style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
                         animatedProps={rateAnimatedProps}
                         editable={false}
-                        defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
-                    ></AnimatedTextInput>
+                        defaultValue={formatRateDefault(item.rateReturn)}
+                    />
                 </View>
 
                 <SettingRow
