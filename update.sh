@@ -26,20 +26,26 @@ if [ -z "$MESSAGE" ]; then
 fi
 
 # 分支与通道映射
-if [ "$ENV" = "preview-dev" ]; then
+if [ "$ENV" = "development" ]; then
+  BRANCH="development"
+  CONFIG_PROFILE="local"
+elif [ "$ENV" = "preview-dev" ]; then
   BRANCH="preview-dev"
+  CONFIG_PROFILE="local"
 elif [ "$ENV" = "preview-pro" ]; then
   BRANCH="preview-pro"
+  CONFIG_PROFILE="local"
 elif [ "$ENV" = "production" ]; then
   BRANCH="main"
+  CONFIG_PROFILE="store"
 else
   echo "❌ 无效的环境参数: $ENV"
-  echo "只支持: preview 或 production"
+  echo "只支持: development / preview-dev / preview-pro / production"
   exit 1
 fi
 
 # 执行热更新发布
-echo "🚀 正在向 [$ENV] 环境发布热更新（分支: $BRANCH）"
-eas update --branch $BRANCH --message "$MESSAGE"
+echo "🚀 正在向 [$ENV] 环境发布热更新（分支: $BRANCH, 配置: $CONFIG_PROFILE）"
+EXPO_PUBLIC_APP_VARIANT="$ENV" EXPO_PUBLIC_APP_CONFIG_PROFILE="$CONFIG_PROFILE" eas update --branch $BRANCH --message "$MESSAGE"
 
 echo "✅ 热更新完成: $ENV -> $BRANCH"

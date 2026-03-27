@@ -260,7 +260,7 @@ const HomeSwiper = ({ navigation }) => {
                 onPress={() => {
                     navigation.navigate('News')
                 }}
-                className="w-full flex-row border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50]"
+                className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
                 style={styles.card}
             >
                 <VStack style={styles.cardTextGroup}>
@@ -285,7 +285,7 @@ const HomeSwiper = ({ navigation }) => {
                 onPress={() => {
                     navigation.navigate('ContractPage')
                 }}
-                className="w-full flex-row border justify-center items-center border-[--color-border-line] bg-[--color-background-primary50]"
+                className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
                 style={styles.card}
             >
                 <VStack className="flex-1 gap-2">

@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.5",
-    "buildNumber": "100124",
+    "buildNumber": "100125",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -26,10 +26,10 @@
         "build:predev": "eas build --platform all --profile preview-dev --non-interactive",
         "build:prepro": "eas build --platform all --profile preview-pro --non-interactive",
         "build:prod": "eas build --platform all --profile production --non-interactive",
-        "update:dev": "eas update --branch development --message \"update dev\" --non-interactive",
-        "update:predev": "eas update --branch preview-dev --message \"update preview-dev\" --non-interactive",
-        "update:prepro": "eas update --branch preview-pro --message \"update preview-pro\" --non-interactive",
-        "update:prod": "eas update --branch production --message \"update prod\" --non-interactive"
+        "update:dev": "bash ./update.sh development",
+        "update:predev": "bash ./update.sh preview-dev",
+        "update:prepro": "bash ./update.sh preview-pro",
+        "update:prod": "bash ./update.sh production"
     },
     "dependencies": {
         "@expo/html-elements": "0.4.2",

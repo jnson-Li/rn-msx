@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     },
     changeBadge: {
         minWidth: scaleUp(80),
-        marginLeft: scaleUp(28),
+        marginLeft: scaleUp(20),
         borderRadius: scaleUp(5),
         paddingVertical: scaleUpVertical(4),
     },
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scaleUp(104),
+        width: scaleUp(96),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',

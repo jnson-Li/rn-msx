@@ -22,3 +22,7 @@
    ```
     eas submit --platform ios
    ```
+
+
+yarn update:predev "说明"
+
