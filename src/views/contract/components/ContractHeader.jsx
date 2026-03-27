@@ -281,7 +281,10 @@ const ContractHeader = ({
                             </View>
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
-                            <TouchableOpacity hitSlop={styles.favoriteHitSlop} onPress={handleToggleFavorite}>
+                            <TouchableOpacity
+                                hitSlop={styles.favoriteHitSlop}
+                                onPress={handleToggleFavorite}
+                            >
                                 {/* {isCollection ? (
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
                                         &#xe604;
@@ -302,7 +305,11 @@ const ContractHeader = ({
                                     <TouchableOpacity
                                         onPress={() => previewContractAssetsRef?.current?.open()}
                                     >
-                                        <Icon size={scale(22)} color="--color-text" icon="&#xe670;" />
+                                        <Icon
+                                            size={scale(22)}
+                                            color="--color-text"
+                                            icon="&#xe670;"
+                                        />
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {

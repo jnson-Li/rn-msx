@@ -310,7 +310,7 @@ const RWAContract = ({ item, handleShare }) => {
                     />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">
-                            {item.type === 1 ? item.symbol + '.M-USD' : item.symbol}
+                            {item.type === 1 ? item.symbol + '-USD' : item.symbol}
                         </Text>
                         <View className="flex-row gap-1">
                             <Text
@@ -347,10 +347,7 @@ const RWAContract = ({ item, handleShare }) => {
                             {t('stonks_mark_price')}
                         </Text>
                         <AnimatedTextInput
-                            style={[
-                                styles.animatedPriceText,
-                                { color: jsTheme[theme].colorText },
-                            ]}
+                            style={[styles.animatedPriceText, { color: jsTheme[theme].colorText }]}
                             editable={false}
                             animatedProps={markPriceAnimatedProps}
                             defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
@@ -382,19 +379,13 @@ const RWAContract = ({ item, handleShare }) => {
                             实现盈亏
                         </Text>
                         <AnimatedTextInput
-                            style={[
-                                pnlAnimatedStyle,
-                                styles.animatedPnlText,
-                            ]}
+                            style={[pnlAnimatedStyle, styles.animatedPnlText]}
                             animatedProps={pnlAnimatedProps}
                             editable={false}
                             defaultValue={formatPnl(parseFloat(item.pnl || 0))}
                         />
                         <AnimatedTextInput
-                            style={[
-                                rateAnimatedStyle,
-                                styles.animatedRateText,
-                            ]}
+                            style={[rateAnimatedStyle, styles.animatedRateText]}
                             animatedProps={rateAnimatedProps}
                             editable={false}
                             defaultValue={formatRate(parseFloat(item.rateReturn || 0))}

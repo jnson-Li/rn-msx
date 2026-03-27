@@ -64,7 +64,7 @@ export default function ContractPage({ route }) {
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol])
+    }, [fetchContractDetail, route.params?.symbol, isFocused])
 
     // 实时获取合约持仓信息
     // useEffect(() => {
