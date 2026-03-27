@@ -267,7 +267,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
 
     return (
         <View style={styles.page}>
-            <KLinePeriod period={period} loading={loading} setKLineState={setKLineState} />
+            <KLinePeriod period={period} loading={loading} />
 
             {!isContract && (
                 <View
