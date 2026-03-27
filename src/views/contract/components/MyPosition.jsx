@@ -11,11 +11,7 @@ import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import Animated, {
-    useSharedValue,
-    useAnimatedProps,
-    runOnJS,
-} from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedProps, runOnJS } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
 import { scale } from '@/utils/size-matters'
@@ -138,9 +134,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <SettingRow
@@ -377,7 +373,7 @@ export default function MyPosition({
                 myPositionList() // 更新持仓
                 // dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
-                    message: '平仓成功',
+                    message: t('stonks_closing_successful'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',
