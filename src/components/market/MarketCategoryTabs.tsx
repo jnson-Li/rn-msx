@@ -16,12 +16,12 @@ interface Props {
 const styles = StyleSheet.create({
     container: {
         marginVertical: proportionalVerticalScale(18),
+        overflow: 'hidden',
     },
     tab: {
-        marginRight: proportionalScale(6),
         borderRadius: proportionalScale(999),
-        paddingHorizontal: proportionalScale(14),
-        paddingVertical: proportionalVerticalScale(9),
+        paddingHorizontal: proportionalScale(10),
+        paddingVertical: proportionalVerticalScale(6),
     },
     label: {
         fontSize: proportionalFontScale(13),
@@ -39,9 +39,7 @@ export default function MarketCategoryTabs({ value, options, onChange }: Props) 
                         key={item.key}
                         onPress={() => onChange(item.key)}
                         style={styles.tab}
-                        className={`${
-                            active ? 'bg-[--color-border-line]' : 'bg-transparent'
-                        }`}
+                        className={`${active ? 'bg-[--color-border-line]' : 'bg-transparent'}`}
                     >
                         <Text
                             style={styles.label}
