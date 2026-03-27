@@ -9,7 +9,7 @@ const HomeInActiveIcon = ({ borderColor, fill, size = 18 }) => {
         <Svg
             width={size}
             height={size}
-            viewBox="0 0 24 24"
+            viewBox="2.7 2.4 18.6 19.7"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >

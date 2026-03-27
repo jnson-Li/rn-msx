@@ -520,7 +520,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                 <ActivityIndicator size="small" />
                                             ) : (
                                                 <Pressable
-                                                    className={`rounded-lg px-2 py-1 ${countdown > 0 ? 'bg-[--color-text-placeholder]' : 'bg-[--color-text-green]'}`}
+                                                    className={`rounded-lg px-2 py-2 ${countdown > 0 ? 'bg-[--color-text-placeholder]' : 'bg-[--color-text-green]'}`}
                                                     onPress={() => {
                                                         if (countdown === 0) {
                                                             // 【待标注】此处原 Web 版调用了 showCaptcha()，RN 需确认验证码方案

@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react'
-import { View, Text, Image, TouchableOpacity, SafeAreaView } from 'react-native'
+import { View, Text, Image, TouchableOpacity } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import LoginBack from '@/assets/icon/LoginBack'
 import { HStack, VStack } from '@/components/ui'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import successImg from '@/assets/images/us-trade/success-status.png'
 
 // 业务与组件引用
 import translations from './code-info'
@@ -13,7 +14,6 @@ import AppButton from '@/components/AppButton' // 参照 LoginComponents 使用�
 const LoginSuccess = () => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
 
     // 获取当前语言的翻译
     const currentLang = i18n.language || 'en'
@@ -29,20 +29,19 @@ const LoginSuccess = () => {
 
     return (
         <SafeAreaView
-            className="flex-1 p-4  bg-[--bg-color]"
-            style={{ paddingBottom: insets.bottom, paddingTop: insets.top + 20 }}
+            edges={['top', 'bottom']}
+            className="flex-1 bg-[--bg-color] px-4"
+            style={{ paddingTop: 20 }}
         >
             <HStack className="items-center justify-start w-full">
-                <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
+                <TouchableOpacity onPress={() => loginHandler()}>
                     <LoginBack />
                 </TouchableOpacity>
             </HStack>
             {/* 主内容区：居中展示成功状态 */}
             <View className="items-center justify-center flex-1">
                 <Image
-                    source={{
-                        uri: 'https://mystonks.org/files/uploads/activity/20260212/2fc92be0637d4ea6a0fad6381c3561a6.png',
-                    }}
+                    source={successImg}
                     style={{ width: 180, height: 180 }}
                     resizeMode="contain"
                 />
