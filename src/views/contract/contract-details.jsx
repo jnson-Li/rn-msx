@@ -14,6 +14,8 @@ import { useIsFocused } from '@react-navigation/native'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
+import { scale, verticalScale } from '@/utils/size-matters'
+import BackIcon from '@/assets/icon/BackIcon'
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -53,7 +55,7 @@ export default function ContractDetails({ route }) {
     }
 
     useEffect(() => {
-        queryContractDetail(String(currentContract?.symbol).replace('.M-USD', ''), {
+        queryContractDetail(String(currentContract?.symbol).replace('-USD', ''), {
             lang: language,
         }).then((res) => {
             setContractSummary(res.data)
@@ -65,13 +67,8 @@ export default function ContractDetails({ route }) {
         () => [
             {
                 title: t('commonall_resultpage_title_details'),
-                component: () => (
-                    <Stonk100Details
-                        onChangeTradePress={handleTradePress}
-                    />
-                ),
-
-            }
+                component: () => <Stonk100Details onChangeTradePress={handleTradePress} />,
+            },
 
             // t('stonks_summary'),
             // t('stonks_about')
@@ -81,20 +78,15 @@ export default function ContractDetails({ route }) {
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
-                <HStack className="items-center w-full px-4 ">
+                <HStack className="items-center w-full px-4 gap-1">
                     <Pressable className="font-bold" onPress={handleTradePress}>
-                        <Text
-                            style={{ fontFamily: 'iconfont' }}
-                            className="iconfont text-[--color-text] text-[24px]"
-                        >
-                            &#xe672;
-                        </Text>
+                        <BackIcon />
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             symbol={currentContract?.symbol}
                             onPressOpen={() => {
-                                console.log("打印哈哈哈");
+                                console.log('打印哈哈哈')
 
                                 bottomCardRef.current?.present()
                             }}

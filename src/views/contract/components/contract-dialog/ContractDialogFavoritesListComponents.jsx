@@ -12,6 +12,8 @@ import {
     getStockContractDetailBySymbol,
     getStockContractProducts,
 } from '@/api/contract.js'
+import { getRwaData } from '@/api/us-trade.js'
+
 import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -39,7 +41,51 @@ const FavoritesListComponents = React.memo(
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
 
+        const normalizeNumber = (v, fallback = 0) => {
+            const n = Number(v)
+            return Number.isFinite(n) ? n : fallback
+        }
+
+        const mapRwaFavoriteRows = (rawList) => {
+            return rawList.map((item) => {
+                const baseSymbol = String(item?.symbol ?? '')
+                const displaySymbol = baseSymbol.includes('.M')
+                    ? baseSymbol
+                    : baseSymbol
+                      ? `${baseSymbol}.M`
+                      : baseSymbol
+
+                const scope =
+                    item?.upDownsScope ??
+                    item?.todaysChangePerc ??
+                    item?.change_prec ??
+                    item?.changePct ??
+                    0
+
+                const price = item?.price ?? item?.lastPrice ?? item?.priceText ?? 0
+                const pricePrecision = item?.pricePrecision ?? item?.price_prec ?? 2
+
+                return {
+                    ...item,
+                    id: item?.id ?? baseSymbol,
+                    symbol: displaySymbol,
+                    upDownsScope: normalizeNumber(scope, 0),
+                    price: normalizeNumber(price, 0),
+                    pricePrecision: normalizeNumber(pricePrecision, 2),
+                }
+            })
+        }
+
         const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
+            if (coType === 2 && hideRwaForRegion) {
+                if (!isPolling) {
+                    setContractList([])
+                    setIsInitialized(true)
+                    setIsLoading(false)
+                }
+                return
+            }
+
             if (!isPolling) {
                 setIsLoading(true)
             }
@@ -47,52 +93,91 @@ const FavoritesListComponents = React.memo(
             if (!isPolling && isLoading) return
 
             try {
-                let params = {
-                    pageIndex: 1,
-                    pageSize: 200,
-                    favorite: 1, // 收藏列表
-                    coType: coType, // 合约类型
-                }
-                if (searchText) params.search = searchText
-
-                const res = await getStockContractProducts(params)
-                // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
-                const list = Array.isArray(res?.data?.list) ? res.data.list : []
-                const count = res?.data?.count ?? 0
-                if (count !== 0) {
-                    if (!isPolling) {
-                        // 处理非轮询情况下的数据
-                        if (coType === 1) {
-                            // 美股合约需要加上后缀
-                            const modifiedData = list.map((item) => {
-                                return {
-                                    ...item,
-                                    symbol: item.symbol + '-USD',
-                                }
-                            })
-                            setContractList(modifiedData)
-                        } else {
-                            setContractList(list)
-                        }
-                    } else {
-                        // TODO: 轮询时
-                        setContractList((prevList) => {
-                            const updateMap = new Map()
-                            list.forEach((item) => {
-                                updateMap.set(item.id, {
-                                    price: item.price,
-                                    upDownsScope: item.upDownsScope,
-                                })
-                            })
-
-                            return prevList.map((item) => {
-                                const updateItem = updateMap.get(item.id)
-                                return updateItem ? { ...item, ...updateItem } : item
-                            })
+                if (coType === 2) {
+                    const rwaRes = await getRwaData({ tab: 'favorite' })
+                    const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
+                    let list = mapRwaFavoriteRows(rawList)
+                    const kw = String(searchText ?? '')
+                        .trim()
+                        .toLowerCase()
+                    if (kw) {
+                        list = list.filter((item) => {
+                            const symbol = String(item?.symbol ?? '').toLowerCase()
+                            const name = String(item?.name ?? '').toLowerCase()
+                            const nameZh = String(item?.nameZh ?? '').toLowerCase()
+                            return symbol.includes(kw) || name.includes(kw) || nameZh.includes(kw)
                         })
                     }
-                } else if (!isPolling) {
-                    setContractList([])
+
+                    if (list.length !== 0) {
+                        if (!isPolling) {
+                            setContractList(list)
+                        } else {
+                            setContractList((prevList) => {
+                                const updateMap = new Map()
+                                list.forEach((item) => {
+                                    updateMap.set(item.id, {
+                                        price: item.price,
+                                        upDownsScope: item.upDownsScope,
+                                    })
+                                })
+                                return (prevList ?? []).map((item) => {
+                                    const updateItem = updateMap.get(item.id)
+                                    return updateItem ? { ...item, ...updateItem } : item
+                                })
+                            })
+                        }
+                    } else if (!isPolling) {
+                        setContractList([])
+                    }
+                } else {
+                    let params = {
+                        pageIndex: 1,
+                        pageSize: 200,
+                        favorite: 1, // 收藏列表
+                        coType: coType, // 合约类型
+                    }
+                    if (searchText) params.search = searchText
+
+                    const res = await getStockContractProducts(params)
+                    // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
+                    const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                    const count = res?.data?.count ?? 0
+                    if (count !== 0) {
+                        if (!isPolling) {
+                            // 处理非轮询情况下的数据
+                            if (coType === 1) {
+                                // 美股合约需要加上后缀
+                                const modifiedData = list.map((item) => {
+                                    return {
+                                        ...item,
+                                        symbol: item.symbol + '-USD',
+                                    }
+                                })
+                                setContractList(modifiedData)
+                            } else {
+                                setContractList(list)
+                            }
+                        } else {
+                            // TODO: 轮询时
+                            setContractList((prevList) => {
+                                const updateMap = new Map()
+                                list.forEach((item) => {
+                                    updateMap.set(item.id, {
+                                        price: item.price,
+                                        upDownsScope: item.upDownsScope,
+                                    })
+                                })
+
+                                return prevList.map((item) => {
+                                    const updateItem = updateMap.get(item.id)
+                                    return updateItem ? { ...item, ...updateItem } : item
+                                })
+                            })
+                        }
+                    } else if (!isPolling) {
+                        setContractList([])
+                    }
                 }
             } catch (e) {
                 console.warn('获取收藏数据失败:', e)
@@ -111,7 +196,7 @@ const FavoritesListComponents = React.memo(
             } else {
                 fetchData({ coType })
             }
-        }, [searchText, coType])
+        }, [searchText, coType, hideRwaForRegion])
 
         useEffect(() => {
             let intervalId = null
@@ -129,11 +214,10 @@ const FavoritesListComponents = React.memo(
 
             return () => {
                 if (intervalId) {
-                    console.log('收藏清除定时器')
                     clearInterval(intervalId)
                 }
             }
-        }, [isPollingEnabled, isInitialized])
+        }, [isPollingEnabled, isInitialized, searchText, coType, hideRwaForRegion])
 
         const handleInitAndReload = useCallback(() => {
             if (searchText) {
@@ -143,14 +227,15 @@ const FavoritesListComponents = React.memo(
             }
         }, [searchText, coType])
 
-        console.log('coType>>>>>>>>>>>>>>>>>', coType)
-
         const handleCanlcelFavorite = useCallback(
             (item) => {
                 return requireLogin(
                     () => {
+                        if (coType === 2) {
+                            return
+                        }
                         const itemId = item.id
-                        const symbol = coType === 1 ? item.symbol.replace('.-USD', '') : item.symbol
+                        const symbol = coType === 1 ? item.symbol.replace('-USD', '') : item.symbol
                         favoriteDelete({
                             symbol: symbol,
                             type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
@@ -180,6 +265,8 @@ const FavoritesListComponents = React.memo(
             },
             [coType, onCloseDialog, requireLogin],
         )
+
+        console.log('coType>>>>>>>>>>>>', coType)
 
         const handleSelectContract = useCallback(
             async (symbol) => {
@@ -280,10 +367,36 @@ const FavoritesListComponents = React.memo(
                         </>
                     )
                 } else if (coType === 2) {
-                    return <Text>11111</Text>
+                    return (
+                        <View className="flex-1 flex-row items-center justify-between">
+                            <View className="flex flex-row items-center">
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {item.symbol}
+                                </Text>
+                                <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                    {' '}
+                                    /USDT
+                                </Text>
+                            </View>
+                            <View className="flex flex-col items-end">
+                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
+                                </Text>
+                                <Text
+                                    className={
+                                        item.upDownsScope > 0
+                                            ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                            : 'text-[--color-text-down] text-[14px] font-[400]'
+                                    }
+                                >
+                                    {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
+                                </Text>
+                            </View>
+                        </View>
+                    )
                 }
             },
-            [coType],
+            [coType, t],
         )
 
         return (
@@ -298,7 +411,7 @@ const FavoritesListComponents = React.memo(
                     <BottomSheetFlatList
                         data={contractList}
                         showsVerticalScrollIndicator={false}
-                        keyExtractor={(item) => item.id.toString()}
+                        keyExtractor={(item) => String(item.id ?? item.symbol)}
                         contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem

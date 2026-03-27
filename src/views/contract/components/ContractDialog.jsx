@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useRef, forwardRef, useCallback, useMemo } from 'react'
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
 import { View } from 'react-native'
 import { Input, InputField } from '@/components/ui'
@@ -6,6 +6,8 @@ import Icon from '@/components/Icon'
 import TabView from '@/components/TabView'
 import { useDispatch, useSelector } from 'react-redux'
 import { setContractHeaderActiveTab } from '@/store/slices/userslices.js'
+import { setCurrentContract } from '@/store/slices/contractslices.js'
+import { getStockContractDetailBySymbol } from '@/api/contract.js'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
@@ -38,6 +40,8 @@ const ContractDialog = forwardRef((props, ref) => {
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
     const theme = useSelector((state) => state.user.theme)
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const symbol = currentContract?.symbol
 
     const dispatch = useDispatch()
     const { t } = useTranslation()
@@ -53,13 +57,35 @@ const ContractDialog = forwardRef((props, ref) => {
         4: { sortParams: {}, activeIndex: 0 },
     })
 
+    const prevIsShowRef = useRef(isShow)
+
     const handleSearchChange = useCallback((text) => {
         setSearchContract(text)
     }, [])
 
     useEffect(() => {
         setIsPollingEnabled(isShow === 0)
-    }, [isShow])
+
+        const closedFromOpen = prevIsShowRef.current === 0 && isShow === -1
+        prevIsShowRef.current = isShow
+
+        if (!closedFromOpen || !symbol) return
+
+        let cancelled = false
+        ;(async () => {
+            try {
+                const res = await getStockContractDetailBySymbol(symbol)
+                if (cancelled) return
+                dispatch(setCurrentContract({ ...res.data }))
+            } catch (error) {
+                console.warn('获取合约详情失败:', error)
+            }
+        })()
+
+        return () => {
+            cancelled = true
+        }
+    }, [isShow, symbol, dispatch])
 
     useEffect(() => {
         if (!hideRwaForRegion || activeTab !== 1) return
