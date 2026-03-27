@@ -49,18 +49,7 @@ const PositionListItem = React.memo(
 
         const formatPrice = (value) => {
             'worklet'
-            const num = Number(value)
-            if (!Number.isFinite(num)) return '--'
-
-            const precisionRaw = Number(item?.pricePrecision)
-            const precision = Number.isFinite(precisionRaw) ? Math.max(0, precisionRaw) : 2
-
-            let text = num.toFixed(precision)
-            if (text.indexOf('.') === -1) return text
-
-            // worklet 内手动去掉小数末尾 0，并移除末尾小数点
-            text = text.replace(/\.?0+$/, '')
-            return text
+            return value.toFixed(2)
         }
 
         // 监听实时数据更新
@@ -95,23 +84,19 @@ const PositionListItem = React.memo(
             return () => unsubscribe()
         }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
-        // 获取颜色
-        const getColor = (value) => {
-            'worklet'
-            if (value > 0) return jsTheme[theme].colorTextUp
-            if (value < 0) return jsTheme[theme].colorTextDown
-            return jsTheme[theme].colorText
-        }
+        const upColor = jsTheme[theme].colorTextUp
+        const downColor = jsTheme[theme].colorTextDown
+        const neutralColor = jsTheme[theme].colorBackgroundPrimary300
 
         // 动画样式
         const pnlAnimatedStyle = useAnimatedStyle(() => ({
-            color: getColor(pnlValue.value),
+            color: pnlValue.value > 0 ? upColor : pnlValue.value < 0 ? downColor : neutralColor,
             fontSize: 18,
             fontWeight: 'bold',
         }))
 
         const rateAnimatedStyle = useAnimatedStyle(() => ({
-            color: getColor(rateValue.value),
+            color: rateValue.value > 0 ? upColor : rateValue.value < 0 ? downColor : neutralColor,
             fontSize: 18,
             fontWeight: 'bold',
         }))
@@ -171,9 +156,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                 </View>
 
                 <SettingRow

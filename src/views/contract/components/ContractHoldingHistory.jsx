@@ -62,7 +62,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
 
                     {/* 交易对 */}
                     <Text className="text-[--color-text] text-[14px] font-[500]">
-                        {item.coType == 1 ? item?.symbol + '-USD' : item?.symbol}
+                        {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                     </Text>
 
                     {/* 永续标签 */}

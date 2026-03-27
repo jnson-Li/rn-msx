@@ -91,7 +91,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                 <View className="flex-row items-center gap-[4px] mb-3">
                     <Text className="text-[14px] font-[600] text-[--color-text]">
                         {currentContract?.type === 1
-                            ? currentContract?.symbol + '-USD'
+                            ? currentContract?.symbol + 'USDT'
                             : currentContract?.symbol}
                     </Text>
                     <View
