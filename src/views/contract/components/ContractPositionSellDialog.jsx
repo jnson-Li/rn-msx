@@ -27,7 +27,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     })
     const createSellOrder = (currentmode) => {
         let params = {
-            symbol: contract.currentContract?.symbol.replace('-USD', '') || '',
+            symbol: contract.currentContract?.symbol.replace('USDT', '') || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2, // 1 限价单 2 市价单
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
@@ -85,7 +85,6 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         position: 'top',
                         offset: -80,
                     })
-
                 } else {
                     toast.show({
                         message: res.extra.msg,
@@ -123,7 +122,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
-                posListChange
+                posListChange,
             })
             // console.log('showdata', mode, totalAmount)
 

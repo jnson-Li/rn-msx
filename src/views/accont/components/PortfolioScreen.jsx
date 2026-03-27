@@ -321,7 +321,7 @@ const RWAContract = ({ item, handleShare }) => {
                     />
                     <View className="flex-col gap-1">
                         <Text className="text-[14px] font-[500] text-[--color-text]">
-                            {item.type === 1 ? item.symbol + '-USD' : item.symbol}
+                            {item.type === 1 ? item.symbol + 'USDT' : item.symbol}
                         </Text>
                         <View className="flex-row gap-1">
                             <Text

@@ -211,7 +211,7 @@ const ContractHeader = ({
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
         if (!currentContract?.symbol) return ''
-        return currentContract.type === 1 ? currentContract.symbol + '-USD' : currentContract.symbol
+        return currentContract.type === 1 ? currentContract.symbol + 'USDT' : currentContract.symbol
     }, [currentContract?.symbol, currentContract?.type])
 
     // 缓存价格

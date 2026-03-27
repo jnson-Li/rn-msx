@@ -79,7 +79,7 @@ const RWAContractsListComponents = React.memo(
                     const modifiedData = list.map((item) => {
                         return {
                             ...item,
-                            symbol: item.symbol + '-USD',
+                            symbol: item.symbol + 'USDT',
                         }
                     })
 
@@ -179,7 +179,7 @@ const RWAContractsListComponents = React.memo(
                     if (!canClickGuard()) return null
 
                     const itemId = item.id
-                    const symbol = item.symbol.replace('-USD', '')
+                    const symbol = item.symbol.replace('USDT', '')
                     const newFavoriteStatus = !item.is_favorite // 切换收藏状态
 
                     setContractList((prevList) =>
@@ -249,7 +249,7 @@ const RWAContractsListComponents = React.memo(
                                 onPressFavorite={handleAddFavoriteOrCancel}
                                 onPressItem={(clickedItem) =>
                                     handleSelectContract(
-                                        String(clickedItem.symbol).replace('-USD', ''),
+                                        String(clickedItem.symbol).replace('USDT', ''),
                                     )
                                 }
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"

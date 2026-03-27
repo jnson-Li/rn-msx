@@ -50,10 +50,7 @@ const HistoryTradeItem = ({ item, t }) => {
     }
 
     return (
-        <View
-            className="bg-[--color-background-primary50]"
-            style={styles.tradeItemContainer}
-        >
+        <View className="bg-[--color-background-primary50]" style={styles.tradeItemContainer}>
             <View className="flex-row items-center gap-[8px] mb-[10px]">
                 <View
                     className={`pb-[2px] pt-[1px] px-[4px] bg-[${getTagBackgroundColor()}] rounded-[4px]`}
@@ -64,7 +61,7 @@ const HistoryTradeItem = ({ item, t }) => {
                 </View>
 
                 <Text className="text-[--color-text] text-[14px] font-[500]">
-                    {item.coType == 1 ? item?.symbol + '-USD' : item?.symbol}
+                    {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                 </Text>
 
                 <Text className="text-[--color-text] text-[12px] font-[400]">
