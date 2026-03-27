@@ -203,7 +203,7 @@ const MarketRow = memo(function MarketRow({
                     <Text style={styles.symbolText} className="font-medium text-[--color-text]">
                         {displaySymbol}
                     </Text>
-                    {activeCategoryKey === 'rwa' && (
+                    {item.product === 1 && (
                         <View className="flex flex-row items-center justify-center">
                             <Text
                                 style={styles.symbolText}
@@ -219,7 +219,7 @@ const MarketRow = memo(function MarketRow({
                             </Text>
                         </View>
                     )}
-                    {activeCategoryKey === 'crypto' && (
+                    {item.product === 3 && activeCategoryKey === 'crypto' && (
                         <Text
                             style={styles.contractTagText}
                             className="text-center font-[500] ml-1 text-[--color-text-subtle]"
@@ -227,13 +227,13 @@ const MarketRow = memo(function MarketRow({
                             /USDT
                         </Text>
                     )}
-                    {activeCategoryKey === 'rwa_futures' && (
+                    {item.product === 2 && (
                         <View className="flex flex-row items-center justify-center">
                             <Text
                                 style={styles.symbolText}
                                 className="font-medium text-[--color-text]"
                             >
-                                -USD
+                                USDT
                             </Text>
                             <View
                                 style={[
@@ -250,7 +250,7 @@ const MarketRow = memo(function MarketRow({
                             </View>
                         </View>
                     )}
-                    {activeCategoryKey === 'crypto_futures' && (
+                    {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
                         <View
                             style={[
                                 styles.contractTag,
