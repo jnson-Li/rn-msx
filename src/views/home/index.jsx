@@ -36,7 +36,7 @@ export default function HomePage() {
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <TouchableOpacity
-                    className="bg-[#393939]"
+                    className="bg-[--background-color-avatar]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >

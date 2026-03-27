@@ -79,6 +79,7 @@ export const themes = {
         '--toast-error-bg-color': jsTheme.light.toastErrorBgColor,
         '--toast-success-bg-color': jsTheme.light.toastSuccessBgColor,
         '--background-color-bg-rh': '#F8F8F8',
+        '--background-color-avatar': '#F6F6F6',
     }),
     dark: vars({
         '--bg-color': jsTheme.dark.bgColor,
@@ -157,5 +158,6 @@ export const themes = {
         '--toast-error-bg-color': jsTheme.dark.toastErrorBgColor,
         '--toast-success-bg-color': jsTheme.dark.toastSuccessBgColor,
         '--background-color-bg-rh': 'rgba(255, 255, 255, 0.08)',
+        '--background-color-avatar': 'rgba(255, 255, 255, 0.08)',
     }),
 }
