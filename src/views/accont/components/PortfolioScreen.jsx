@@ -202,7 +202,18 @@ const RWAContract = ({ item, handleShare }) => {
 
     const formatPrice = (value) => {
         'worklet'
-        return value.toFixed(2)
+        const num = Number(value)
+        if (!Number.isFinite(num)) return '--'
+
+        const precisionRaw = Number(item?.pricePrecision)
+        const precision = Number.isFinite(precisionRaw) ? Math.max(0, precisionRaw) : 2
+
+        let text = num.toFixed(precision)
+        if (text.indexOf('.') === -1) return text
+
+        // worklet 内手动去掉小数末尾 0，并移除末尾小数点
+        text = text.replace(/\.?0+$/, '')
+        return text
     }
 
     // 获取颜色
