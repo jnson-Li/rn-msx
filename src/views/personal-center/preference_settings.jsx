@@ -14,10 +14,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import {
-    moderateScale,
-    moderateVerticalScale,
-} from '@/utils/size-matters'
+import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
 
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
@@ -79,8 +76,8 @@ const styles = StyleSheet.create({
         gap: moderateVerticalScale(20, 0.9),
     },
     themePreview: {
-        width: moderateScale(84, 0.9),
-        height: moderateVerticalScale(148, 0.9),
+        width: moderateScale(80, 0.6),
+        height: moderateVerticalScale(140, 0.6),
         borderRadius: moderateScale(10, 0.9),
     },
     themeText: {
@@ -321,7 +318,7 @@ export default function PreferenceSettings() {
                                               ? item.image.lightNo
                                               : item.image.darkNo
                                     }
-                                    style={styles.themePreview}
+                                    style={{ width: 80, height: 140 }}
                                 />
                                 <Text
                                     className={`font-[500] ${followTheSystem === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
