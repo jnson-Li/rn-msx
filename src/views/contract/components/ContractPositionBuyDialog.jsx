@@ -36,7 +36,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
 
     const createBuyOrder = (currentmode) => {
         let params = {
-            symbol: (contract.currentContract?.symbol || '').replace('USDT', ''),
+            symbol:
+                contract.currentContract?.coType === 1
+                    ? (contract.currentContract?.symbol || '').replace(/USDT$/, '')
+                    : contract.currentContract?.symbol || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
@@ -234,7 +237,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     type="green"
                     style={{ backgroundColor: '#00C805' }}
                     isRounded
-                    fontColor={'--color-text-white'}
+                    fontColor="--bg-color"
                     onPress={() => createBuyOrder(showdata.mode)}
                 ></Button>
             </View>
