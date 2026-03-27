@@ -86,6 +86,23 @@ export default function ContractTabsContent({
                 // console.log('positionData', positionData);
 
                 currentMyPositionRef.current = positionData // 更新当前持仓
+
+                // 首次进入页面时，订阅方可能还没收到实时盈亏回调；接口返回后先推送一次基线余额
+                const accountBalanceNum = Number(positionData?.AcctBalance)
+                const safeAccountBalance = Number.isFinite(accountBalanceNum) ? accountBalanceNum : 0
+                const pnlTotalNum = Number(positionData?.pnlTotal)
+                const safePnlTotal = Number.isFinite(pnlTotalNum) ? pnlTotalNum : 0
+                const hasPosition = (positionData?.posList?.length || 0) > 0
+
+                pubSub.publish('balanceData', {
+                    accountBalance: truncateDecimals(safeAccountBalance, 2),
+                    availableBalance: truncateDecimals(
+                        Math.max(0, safeAccountBalance + Math.min(safePnlTotal, 0)),
+                        2,
+                    ),
+                    unrealizedPnL: hasPosition ? truncateDecimals(safePnlTotal, 2) : 0,
+                })
+
                 return res
             })
     }, [])
@@ -144,11 +161,19 @@ export default function ContractTabsContent({
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
         const position = currentMyPositionRef.current
+        const accountBalanceNum = Number(position?.AcctBalance)
+        const safeAccountBalance = Number.isFinite(accountBalanceNum) ? accountBalanceNum : 0
+        const pnlNum = Number(pnl)
+        const safePnl = Number.isFinite(pnlNum) ? pnlNum : 0
+        const hasPosition = (position?.posList?.length || 0) > 0
 
         pnlTotalRef.current = {
-            accountBalance: truncateDecimals(position?.AcctBalance, 2),
-            availableBalance: truncateDecimals(Math.max(0, Number(position?.AcctBalance) + Math.min(Number(pnl), 0)), 2),
-            unrealizedPnL: position?.posList?.length > 0 ? truncateDecimals(pnl, 2) : 0,
+            accountBalance: truncateDecimals(safeAccountBalance, 2),
+            availableBalance: truncateDecimals(
+                Math.max(0, safeAccountBalance + Math.min(safePnl, 0)),
+                2,
+            ),
+            unrealizedPnL: hasPosition ? truncateDecimals(safePnl, 2) : 0,
         }
         pubSub.publish('balanceData', pnlTotalRef.current)
 
