@@ -133,15 +133,7 @@ export default ({ config }) => {
                     imageWidth: 150,
                 },
             ],
-            [
-                'expo-media-library',
-                {
-                    photosPermission:
-                        'MSX accesses your photo library so you can select existing images or save generated share images when you choose to.',
-                    savePhotosPermission:
-                        'MSX uses your photo library permission to save generated share images when you choose to.',
-                },
-            ],
+
             [
                 'expo-image-picker',
                 {
