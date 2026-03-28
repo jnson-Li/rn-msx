@@ -295,7 +295,7 @@ const PositionListItem = React.memo(
                         onPress={() => handleClosePosition(item)}
                         className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                     >
-                        <Text className="text-[--color-text] text-center text-[14px]">
+                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
                             {t('stonks_oneClick_close')}
                         </Text>
                     </Pressable>
@@ -303,7 +303,7 @@ const PositionListItem = React.memo(
                         onPress={() => handleClose(item, 'stopLoss')}
                         className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                     >
-                        <Text className="text-[--color-text] text-center text-[14px]">
+                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
                         </Text>
                     </Pressable>
