@@ -10,6 +10,7 @@ import { syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 
 export const webviewControl = {
     show: () => {},
@@ -144,8 +145,9 @@ export default function WebViewProvider({ children }) {
     }, [])
 
     const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
-    /** 仅 WebView 展示时抬高底部，避免 H5 弹窗内输入框被系统键盘挡住 */
-    const keyboardBottomPad = visible ? keyboardHeight : 0
+    /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
+    const keyboardBottomPad =
+        visible && isAndroidXiaomiOrOnePlusWebViewKeyboardPad() ? keyboardHeight : 0
     // const webviewLayoutBottom = webviewBottomOffset + insetsBottom
     const webviewLayoutBottom = webviewBottomOffset
 

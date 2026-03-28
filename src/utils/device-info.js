@@ -20,3 +20,11 @@ export const getDeviceInfo = (platform) => {
         'my-stonks-device-id': getDeviceId(), // 设备ID
     }
 }
+
+/** Android：小米系（含 Redmi/POCO）与一加，部分机型 WebView 弹窗输入易被键盘遮挡，需 RN 侧顶起底部 */
+const WEBVIEW_KEYBOARD_PAD_BRAND = /xiaomi|redmi|poco|oneplus/i
+
+export function isAndroidXiaomiOrOnePlusWebViewKeyboardPad() {
+    if (Platform.OS !== 'android') return false
+    return WEBVIEW_KEYBOARD_PAD_BRAND.test(Device.brand ?? '')
+}
