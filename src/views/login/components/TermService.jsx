@@ -7,16 +7,12 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import { Text, View, StyleSheet, ScrollView } from 'react-native'
 import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    ScrollView,
-} from 'react-native'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 // 多语言数据
 const content = {
@@ -709,8 +705,41 @@ const content = {
         },
     ],
 }
+
+const styles = StyleSheet.create({
+    dragIndicator: {
+        width: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: proportionalVerticalScale(120),
+    },
+    mainTitle: {
+        fontSize: proportionalFontScale(28),
+        lineHeight: proportionalVerticalScale(36),
+    },
+    updateTime: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    sectionTitle: {
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyParagraph: {
+        marginBottom: proportionalVerticalScale(20),
+    },
+})
+
 const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
-    const { t, i18n } = useTranslation()
+    const { i18n } = useTranslation()
     const data = content[i18n.language || 'en']
 
     return (
@@ -718,30 +747,39 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
             <ActionsheetBackdrop className="bg-[#444]" />
             <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
                 <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    <ActionsheetDragIndicator
+                        className="bg-[--color-text] w-10 mb-4"
+                        style={styles.dragIndicator}
+                    />
                 </ActionsheetDragIndicatorWrapper>
                 <ScrollView
                     style={{ flex: 1 }}
-                    contentContainerStyle={{
-                        paddingBottom: 120, // 防止最后一行被遮
-                        flexGrow: 1,
-                    }}
+                    contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator
                 >
                     {data.map((section, index) => (
                         <View key={index}>
                             {section.isMainTitle ? (
                                 <View>
-                                    <Text className="text-[28px] font-bold text-[--color-text]">
+                                    <Text
+                                        className="text-[28px] font-bold text-[--color-text]"
+                                        style={styles.mainTitle}
+                                    >
                                         {section.mainTitle}
                                     </Text>
-                                    <Text className="text-[--color-text-subtle]">
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.updateTime}
+                                    >
                                         {section.updateTime}
                                     </Text>
                                 </View>
                             ) : (
                                 <View>
-                                    <Text className="mb-[12px] mt-[20px] text-[16px] font-bold text-[--color-text]">
+                                    <Text
+                                        className="mb-[12px] mt-[20px] text-[16px] font-bold text-[--color-text]"
+                                        style={styles.sectionTitle}
+                                    >
                                         {section.title}
                                     </Text>
                                     {section.content.map((text, idx) => (
@@ -750,6 +788,10 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                             className={`text-[--color-text-weak] ${
                                                 text.includes('•') ? '' : 'mb-[20px]'
                                             }`}
+                                            style={[
+                                                styles.bodyText,
+                                                !text.includes('•') && styles.bodyParagraph,
+                                            ]}
                                         >
                                             {text}
                                         </Text>

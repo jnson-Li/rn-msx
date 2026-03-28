@@ -1,53 +1,86 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
-import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalCloseButton,
-    ModalHeader,
-    ModalBody,
-    ModalFooter,
-} from '@/components/ui/modal'
-import { Heading } from '@/components/ui/heading'
-import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
+import { Button, ButtonText } from '@/components/ui/button'
+import { HStack } from '@/components/ui'
+import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
+import { useSelector } from 'react-redux'
 import {
     View,
     Text,
     TouchableOpacity,
-    Keyboard,
     Platform,
     ScrollView,
     KeyboardAvoidingView,
+    StyleSheet,
 } from 'react-native'
-import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 
 import 'react-native-get-random-values'
-import { v4 } from 'uuid'
-import * as Device from 'expo-device'
-import { useNavigation } from '@react-navigation/core'
 import { persistor } from '@/store'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 const env = process.env.EXPO_PUBLIC_APP_VARIANT
 import TermService from './components/TermService'
 import PrivacyProtection from './components/PrivacyProtection'
 import LoginComponents from './components/LoginComponents'
 import RegisterComponents from './components/RegisterComponents'
 
+const styles = StyleSheet.create({
+    safeArea: {
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(16),
+    },
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: proportionalVerticalScale(120),
+    },
+    debugButton: {
+        padding: proportionalScale(16),
+        marginTop: proportionalVerticalScale(48),
+    },
+    debugText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    footer: {
+        position: 'absolute',
+        left: proportionalScale(16),
+        right: proportionalScale(16),
+    },
+    footerText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    modalTitle: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    modalParagraph: {
+        marginTop: proportionalVerticalScale(16),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    modalButton: {
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
+    },
+    modalButtonText: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+})
+
 const Login = ({ route }) => {
     const [MACCodeModal, setMACCodeModal] = useState(false)
-    const { theme, loginOrRegister } = useSelector((state) => state.user)
+    const { loginOrRegister } = useSelector((state) => state.user)
     const insets = useSafeAreaInsets()
 
-    const toast = useToast()
-    const { t, i18n } = useTranslation()
-    const dispatch = useDispatch()
-
-    const navigation = useNavigation()
+    const { t } = useTranslation()
     const redirectTo = route?.params?.stack || null
     const [confirmSendModule, setConfirmSendModule] = useState(false)
     const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
@@ -59,23 +92,19 @@ const Login = ({ route }) => {
         setPrivacyProtectionModule(false)
     }
 
-    const getDeviceId = () => {
-        if (Platform.OS === 'android') {
-            return `${Device.brand}_${Device.deviceName}:${v4()}`
-        } else {
-            return `${Device.brand}_${Device.modelName}:${v4()}`
-        }
-    }
-
     return (
-        <SafeAreaView edges={['top', 'bottom']} className="flex-1 p-4 bg-[--bg-color]">
+        <SafeAreaView
+            edges={['top', 'bottom']}
+            className="flex-1 bg-[--bg-color]"
+            style={styles.safeArea}
+        >
             <KeyboardAvoidingView
                 className="flex-1"
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
                 <ScrollView
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+                    contentContainerStyle={styles.scrollContent}
                 >
                     {loginOrRegister === 'login' ? (
                         <LoginComponents
@@ -89,9 +118,13 @@ const Login = ({ route }) => {
                     {env == 'development' && (
                         <TouchableOpacity
                             className="p-4 mt-12 border border-[--color-text-error]"
+                            style={styles.debugButton}
                             onPress={() => persistor.purge()}
                         >
-                            <Text className="text-[--color-text] text-center text-[12px]">
+                            <Text
+                                className="text-[--color-text] text-center text-[12px]"
+                                style={styles.debugText}
+                            >
                                 测试环境清除缓存
                             </Text>
                         </TouchableOpacity>
@@ -100,20 +133,23 @@ const Login = ({ route }) => {
             </KeyboardAvoidingView>
             <HStack
                 className="flex-wrap items-center justify-center w-full"
-                style={{
-                    position: 'absolute',
-                    left: 16,
-                    right: 16,
-                    bottom: 44 + insets.bottom,
-                }}
+                style={[styles.footer, { bottom: proportionalVerticalScale(44) + insets.bottom }]}
             >
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
+                <Text className="text-[--color-text-weak] text-[12px]" style={styles.footerText}>
+                    {t('login_foot_tip1')}
+                </Text>
                 <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
+                    <Text className="text-[--color-text] text-[12px]" style={styles.footerText}>
+                        {t('login_foot_tip2')}
+                    </Text>
                 </TouchableOpacity>
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
+                <Text className="text-[--color-text-weak] text-[12px]" style={styles.footerText}>
+                    {t('login_foot_tip3')}
+                </Text>
                 <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
+                    <Text className="text-[--color-text] text-[12px]" style={styles.footerText}>
+                        {t('login_foot_tip4')}
+                    </Text>
                 </TouchableOpacity>
             </HStack>
             <Modal
@@ -126,26 +162,41 @@ const Login = ({ route }) => {
                 <ModalBackdrop className="bg-[#222]" />
                 <ModalContent className="bg-[--modal-bg-color] border-0">
                     <ModalBody>
-                        <Text className="text-[--color-text] text-center text-[18px] font-medium ">
+                        <Text
+                            className="text-[--color-text] text-center text-[18px] font-medium "
+                            style={styles.modalTitle}
+                        >
                             {t('login_not_code_title')}
                         </Text>
-                        <Text className="text-[--color-text] mt-4">
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
                             {' '}
                             {t('login_not_code_title2')}
                         </Text>
-                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip1')}</Text>
-                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip2')}</Text>
-                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip3')}</Text>
-                        <Text className="text-[--color-text] mt-4">{t('login_not_code_tip4')}</Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            {t('login_not_code_tip1')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            {t('login_not_code_tip2')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            {t('login_not_code_tip3')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            {t('login_not_code_tip4')}
+                        </Text>
                     </ModalBody>
                     <ModalFooter>
                         <Button
                             className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            style={styles.modalButton}
                             onPress={() => {
                                 setMACCodeModal(false)
                             }}
                         >
-                            <ButtonText className="text-[--color-text-high] text-lg">
+                            <ButtonText
+                                className="text-[--color-text-high] text-lg"
+                                style={styles.modalButtonText}
+                            >
                                 {t('login_not_code_affirm')}
                             </ButtonText>
                         </Button>

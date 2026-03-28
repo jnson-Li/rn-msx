@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     View,
     Text,
-    TextInput,
     TouchableOpacity,
     Pressable,
     ActivityIndicator,
     Keyboard,
+    StyleSheet,
 } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
-import { useSelector, useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -28,11 +28,15 @@ import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/u
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import LoginBack from '@/assets/icon/LoginBack'
-import { HStack, VStack } from '@/components/ui'
-import AppText from '@/components/AppText'
+import { HStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 const DOMAINS = [
     '@gmail.com',
@@ -43,6 +47,96 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
+
+const styles = StyleSheet.create({
+    switchText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    title: {
+        paddingTop: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalVerticalScale(32),
+        marginTop: proportionalVerticalScale(10),
+    },
+    formSection: {
+        width: '100%',
+        marginTop: proportionalVerticalScale(24),
+    },
+    label: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    inputWrapper: {
+        minHeight: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    inputText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    errorText: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    inputTopSpacing: {
+        marginTop: proportionalVerticalScale(32),
+    },
+    suggestionList: {
+        marginVertical: proportionalVerticalScale(16),
+        borderRadius: proportionalScale(12),
+    },
+    suggestionItem: {
+        paddingVertical: proportionalVerticalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    suggestionText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    descriptionText: {
+        paddingBottom: proportionalVerticalScale(32),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    rightSlotSmall: {
+        minWidth: proportionalScale(20),
+    },
+    rightSlotMedium: {
+        minWidth: proportionalScale(24),
+    },
+    sendCodeButton: {
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(8),
+        paddingVertical: proportionalVerticalScale(8),
+    },
+    sendCodeText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(16),
+    },
+    actionButton: {
+        marginTop: proportionalVerticalScale(32),
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(12),
+    },
+    actionButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    helperRow: {
+        marginTop: proportionalVerticalScale(16),
+        columnGap: proportionalScale(4),
+    },
+    helperIcon: {
+        marginLeft: proportionalScale(8),
+    },
+    helperText: {
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalVerticalScale(18),
+    },
+})
 
 const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const navigation = useNavigation()
@@ -444,22 +538,28 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         <View className="flex-1">
             <HStack className="items-center justify-between w-full">
                 <TouchableOpacity onPress={stepBack}>
-                    <LoginBack />
+                    <LoginBack size={proportionalScale(26)} />
                 </TouchableOpacity>
                 {step === 1 && (
                     <TouchableOpacity onPress={() => dispatch(setLoginOrRegister('register'))}>
-                        <Text className="text-[16px] font-medium text-[--color-text-green-deep]">
+                        <Text
+                            className="text-[16px] font-medium text-[--color-text-green-deep]"
+                            style={styles.switchText}
+                        >
                             {t_local.register}
                         </Text>
                     </TouchableOpacity>
                 )}
             </HStack>
             <View className="flex-1">
-                <Text className="pt-6 text-[24px] font-semibold text-[--color-text]">
+                <Text
+                    className="pt-6 text-[24px] font-semibold text-[--color-text]"
+                    style={styles.title}
+                >
                     {titleText}
                 </Text>
 
-                <View className="w-full mt-8">
+                <View className="w-full" style={styles.formSection}>
                     {step === 1 && (
                         <>
                             <Controller
@@ -489,23 +589,38 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         autoCapitalize="none"
                                         keyboardType="email-address"
                                         error={getFieldError('email', value)}
-                                        rightIcon={email ? <CloseIcon size={16} /> : null}
+                                        rightIcon={
+                                            email ? (
+                                                <CloseIcon size={proportionalScale(16)} />
+                                            ) : null
+                                        }
                                         onPressRightIcon={email ? handleClearEmail : undefined}
-                                        containerClassName="mt-8"
-                                        rightSlotClassName="min-w-[20px]"
+                                        containerStyle={styles.inputTopSpacing}
+                                        labelStyle={styles.label}
+                                        inputWrapperStyle={styles.inputWrapper}
+                                        inputStyle={styles.inputText}
+                                        errorStyle={styles.errorText}
+                                        rightSlotStyle={styles.rightSlotSmall}
                                     />
                                 )}
                             />
 
                             {isFocused && showSuggestions && suggestions.length > 0 && (
-                                <View className="my-4 w-full rounded-xl bg-[--color-background-primary50]">
+                                <View
+                                    className="my-4 w-full rounded-xl bg-[--color-background-primary50]"
+                                    style={styles.suggestionList}
+                                >
                                     {suggestions.map((item) => (
                                         <Pressable
                                             key={item}
                                             className="w-full p-3"
+                                            style={styles.suggestionItem}
                                             onPress={() => handleSuggestionPress(item)}
                                         >
-                                            <Text className="text-[14px] text-[--color-text]">
+                                            <Text
+                                                className="text-[14px] text-[--color-text]"
+                                                style={styles.suggestionText}
+                                            >
                                                 {item}
                                             </Text>
                                         </Pressable>
@@ -517,7 +632,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 2 && (
                         <>
-                            <Text className="pb-8 text-[14px] text-[--color-text-weak]">
+                            <Text
+                                className="pb-8 text-[14px] text-[--color-text-weak]"
+                                style={styles.descriptionText}
+                            >
                                 {maskEmail(formData.email || getValues('email'))}
                             </Text>
 
@@ -548,13 +666,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         rightIcon={
                                             passwordVisible ? (
                                                 <Icon
-                                                    size={16}
+                                                    size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
                                                     icon="&#xe6b6;"
                                                 />
                                             ) : (
                                                 <Icon
-                                                    size={16}
+                                                    size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
                                                     icon="&#xe6b7;"
                                                 />
@@ -563,7 +681,11 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         onPressRightIcon={() =>
                                             setPasswordVisible(!passwordVisible)
                                         }
-                                        rightSlotClassName="min-w-[24px]"
+                                        labelStyle={styles.label}
+                                        inputWrapperStyle={styles.inputWrapper}
+                                        inputStyle={styles.inputText}
+                                        errorStyle={styles.errorText}
+                                        rightSlotStyle={styles.rightSlotMedium}
                                     />
                                 )}
                             />
@@ -572,7 +694,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 3 && (
                         <>
-                            <Text className="pb-8 text-[14px] text-[--color-text-weak]">
+                            <Text
+                                className="pb-8 text-[14px] text-[--color-text-weak]"
+                                style={styles.descriptionText}
+                            >
                                 {t_local.stonks_input_email_2 +
                                     ' ' +
                                     maskEmail(formData.email || getValues('email')) +
@@ -610,6 +735,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                             ? 'bg-[--color-text-placeholder]'
                                                             : 'bg-[--color-text-green]'
                                                     }`}
+                                                    style={styles.sendCodeButton}
                                                     onPress={() => {
                                                         if (countdown > 0) return
                                                         handleSendCode()
@@ -621,6 +747,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
+                                                        style={styles.sendCodeText}
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time + countdown}S`
@@ -631,7 +758,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                 </Pressable>
                                             )
                                         }
-                                        // rightSlotClassName="min-w-[88px]"
+                                        labelStyle={styles.label}
+                                        inputWrapperStyle={styles.inputWrapper}
+                                        inputStyle={styles.inputText}
+                                        errorStyle={styles.errorText}
                                     />
                                 )}
                             />
@@ -643,6 +773,8 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         onPress={handleMainButtonPress}
                         loading={loginLoading}
                         type="primary"
+                        style={styles.actionButton}
+                        textStyle={styles.actionButtonText}
                     >
                         {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
@@ -666,14 +798,19 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     {step == 3 && (
                         <Pressable
                             className="flex-row items-center justify-start gap-1 mt-4"
+                            style={styles.helperRow}
                             onPress={() => setMACCodeModal(true)}
                         >
                             <Icon
-                                size={13}
+                                size={proportionalScale(13)}
                                 className="ml-2 text-[--color-text-green-deep]"
+                                style={styles.helperIcon}
                                 icon="&#xe6b9;"
                             />
-                            <AlignAndroidText className="text-[13px] font-medium text-[--color-text-green-deep]">
+                            <AlignAndroidText
+                                className="text-[13px] font-medium text-[--color-text-green-deep]"
+                                style={styles.helperText}
+                            >
                                 {t_local.stonks_code_not_received}
                             </AlignAndroidText>
                         </Pressable>

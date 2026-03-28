@@ -1,5 +1,14 @@
 import React, { ReactNode, useMemo, useState } from 'react'
-import { Text, TextInput, TextInputProps, View, Pressable } from 'react-native'
+import {
+    Text,
+    TextInput,
+    TextInputProps,
+    View,
+    Pressable,
+    StyleProp,
+    ViewStyle,
+    TextStyle,
+} from 'react-native'
 
 type FormInputProps = TextInputProps & {
     label?: string
@@ -16,6 +25,13 @@ type FormInputProps = TextInputProps & {
     errorClassName?: string
     leftSlotClassName?: string
     rightSlotClassName?: string
+    containerStyle?: StyleProp<ViewStyle>
+    inputWrapperStyle?: StyleProp<ViewStyle>
+    inputStyle?: StyleProp<TextStyle>
+    labelStyle?: StyleProp<TextStyle>
+    errorStyle?: StyleProp<TextStyle>
+    leftSlotStyle?: StyleProp<ViewStyle>
+    rightSlotStyle?: StyleProp<ViewStyle>
 }
 
 const FormInput = ({
@@ -33,6 +49,13 @@ const FormInput = ({
     errorClassName = '',
     leftSlotClassName = '',
     rightSlotClassName = '',
+    containerStyle,
+    inputWrapperStyle,
+    inputStyle,
+    labelStyle,
+    errorStyle,
+    leftSlotStyle,
+    rightSlotStyle,
     onFocus,
     onBlur,
     ...inputProps
@@ -46,11 +69,14 @@ const FormInput = ({
     }, [focused, error])
 
     return (
-        <View className={containerClassName}>
+        <View className={containerClassName} style={containerStyle}>
             {label ? (
                 <View className="flex-row items-center mb-2">
                     <Text
-                        style={{ fontFamily: 'androidFontMedium', includeFontPadding: false }}
+                        style={[
+                            { fontFamily: 'androidFontMedium', includeFontPadding: false },
+                            labelStyle,
+                        ]}
                         className={`text-[14px] font-medium text-[--color-text] ${labelClassName}`}
                     >
                         {label}
@@ -60,9 +86,13 @@ const FormInput = ({
             ) : null}
 
             <View
+                style={inputWrapperStyle}
                 className={`min-h-12 w-full flex-row items-center rounded-xl border bg-[--bg-color] px-3 ${borderClassName} ${inputWrapperClassName}`}
             >
-                <View className={` items-center justify-center ${leftSlotClassName}`}>
+                <View
+                    className={` items-center justify-center ${leftSlotClassName}`}
+                    style={leftSlotStyle}
+                >
                     {leftIcon ? (
                         onPressLeftIcon ? (
                             <Pressable onPress={onPressLeftIcon}>{leftIcon}</Pressable>
@@ -82,11 +112,15 @@ const FormInput = ({
                         setFocused(false)
                         onBlur?.(e)
                     }}
+                    style={inputStyle}
                     placeholderTextColor="#999999"
                     className={`flex-1 py-0 text-[16px] text-[--color-text] ${inputClassName}`}
                 />
 
-                <View className={`ml-2 items-center justify-end ${rightSlotClassName}`}>
+                <View
+                    className={`ml-2 items-center justify-end ${rightSlotClassName}`}
+                    style={rightSlotStyle}
+                >
                     {rightIcon ? (
                         onPressRightIcon ? (
                             <Pressable onPress={onPressRightIcon}>{rightIcon}</Pressable>
@@ -98,7 +132,12 @@ const FormInput = ({
             </View>
 
             {error ? (
-                <Text className={`mt-2 text-[12px] text-red-500 ${errorClassName}`}>{error}</Text>
+                <Text
+                    className={`mt-2 text-[12px] text-red-500 ${errorClassName}`}
+                    style={errorStyle}
+                >
+                    {error}
+                </Text>
             ) : null}
         </View>
     )
