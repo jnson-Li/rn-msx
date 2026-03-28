@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 
 export const webviewControl = {
     show: () => {},
@@ -31,6 +32,7 @@ export default function WebViewProvider({ children }) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
+    const keyboardHeight = useKeyboardHeight()
 
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
@@ -142,7 +144,10 @@ export default function WebViewProvider({ children }) {
     }, [])
 
     const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
-    const webviewLayoutBottom = webviewBottomOffset + insetsBottom
+    /** 仅 WebView 展示时抬高底部，避免 H5 弹窗内输入框被系统键盘挡住 */
+    const keyboardBottomPad = visible ? keyboardHeight : 0
+    // const webviewLayoutBottom = webviewBottomOffset + insetsBottom
+    const webviewLayoutBottom = webviewBottomOffset
 
     useEffect(() => {
         syncWebViewInsets({
@@ -163,7 +168,10 @@ export default function WebViewProvider({ children }) {
                 style={[
                     styles.webviewContainer,
                     Platform.OS === 'android' && styles.webviewClip,
-                    { top: insetsTop, bottom: webviewBottomOffset },
+                    {
+                        top: insetsTop,
+                        bottom: webviewBottomOffset + keyboardBottomPad,
+                    },
                     visible ? styles.show : styles.hide,
                 ]}
             >
