@@ -173,6 +173,14 @@ export default ({ config }) => {
                     enableCodeScanner: true,
                 },
             ],
+            [
+                '@intercom/intercom-react-native',
+                {
+                    appId: 'xyihzksz',
+                    androidApiKey: 'android_sdk-e8f8a621f9651e477ecc9845e5bfcf40bb9de944',
+                    iosApiKey: 'ios_sdk-de227013c2120caa4f3bfaf0bb858dc00504611a',
+                },
+            ],
             ['expo-localization'],
             './plugins/withArm64Only',
         ],

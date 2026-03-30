@@ -53,6 +53,8 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { showCustomerService,clearServiceToken } from '@/utils/intercom'
+
 
 const QUICK_ACCESS_ITEMS = [
     {
@@ -157,13 +159,13 @@ const HELP_ITEMS = [
     //     icon: <SecurityCenterIcon size={22} />,
     //     needLogin: true,
     // },
-    // {
-    //     key: 'online',
-    //     label: '在线客服',
-    //     labelKey: 'account_asset_online_support',
-    //     icon: <OnlineServiceIcon size={22} />,
-    //     needLogin: false,
-    // },
+    {
+        key: 'online',
+        label: '在线客服',
+        labelKey: 'account_asset_online_support',
+        icon: <OnlineServiceIcon size={22} />,
+        needLogin: false,
+    },
     {
         key: 'preference',
         label: '偏好设置',
@@ -280,8 +282,7 @@ export default function PersonalCenter({ navigation }) {
                 navigation.navigate('AccountSecurity')
                 break
             case 'online':
-                // 这里可以根据实际业务跳转到在线客服页面
-                console.log('Online support pressed')
+                showCustomerService()
                 break
             case 'preference':
                 navigation.navigate('PreferenceSettings')
@@ -296,6 +297,7 @@ export default function PersonalCenter({ navigation }) {
 
     const logOut = async () => {
         setLogOutModal(false)
+        await clearServiceToken()
         await clearSessionAndLogout()
         navigation.reset({
             index: 0,

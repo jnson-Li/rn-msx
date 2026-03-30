@@ -249,3 +249,10 @@ export const getUserType = (data) => {
         data,
     })
 }
+// 获取客服 Token（Intercom JWT）
+export const getServiceToken = () => {
+    return service({
+        url: `/api/v1/auth/service/token`,
+        method: 'post',
+    })
+}

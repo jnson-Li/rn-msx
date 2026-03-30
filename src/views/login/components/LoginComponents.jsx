@@ -33,6 +33,7 @@ import AppText from '@/components/AppText'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import { setupIntercomOnLogin } from '@/utils/intercom'
 
 const DOMAINS = [
     '@gmail.com',
@@ -117,6 +118,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             dispatch(setLoginOrRegister('login'))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            setupIntercomOnLogin()
             await replayPendingAction()
             if (redirectTo) {
                 navigation.reset({
