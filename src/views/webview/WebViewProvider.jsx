@@ -11,6 +11,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
+import { emitter } from '@/utils/bus'
 
 export const webviewControl = {
     show: () => {},
@@ -172,7 +173,10 @@ export default function WebViewProvider({ children }) {
                     Platform.OS === 'android' && styles.webviewClip,
                     {
                         top: insetsTop,
-                        bottom: webviewBottomOffset + keyboardBottomPad,
+                        bottom:
+                            webKey === 'xcard'
+                                ? webviewBottomOffset + keyboardBottomPad
+                                : insetsBottom + keyboardBottomPad,
                     },
                     visible ? styles.show : styles.hide,
                 ]}
@@ -222,6 +226,10 @@ export default function WebViewProvider({ children }) {
                                 } catch (e) {
                                     console.warn('H5 message parse failed:', e, raw)
                                     return
+                                }
+
+                                if (data.type === 'NAVIGATE') {
+                                    emitter.emit('NAVIGATE', data.payload)
                                 }
 
                                 if (data.type === 'INJECTION_COMPLETE') {
