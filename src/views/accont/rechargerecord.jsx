@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator, StyleSheet } from 'react-native'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { copyText } from '@/utils/utils.js'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import { useToast } from '@/hooks/useToast.jsx'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
@@ -225,11 +226,10 @@ export default function RechargeRecord() {
                 </View> */}
 
                 <View
-                    style={{
-                        height: 1,
-                        backgroundColor: jsTheme[theme].colorBorderLine,
-                        marginTop: 20,
-                    }}
+                    style={[
+                        styles.divider,
+                        { backgroundColor: jsTheme[theme].colorBorderLine },
+                    ]}
                 />
             </TouchableOpacity>
         )
@@ -267,13 +267,13 @@ export default function RechargeRecord() {
                     })
                 }}
             >
-                <View className="flex-row items-center" style={{ gap: 5 }}>
-                    <Tips size={13} />
+                <View className="flex-row items-center" style={styles.noticeRow}>
+                    <Tips size={scale(13)} />
                     <Text className="text-[12px] font-[500] leading-normal text-[--color-text]">
                         {t('xcard_recharge_not_received')}
                     </Text>
                 </View>
-                <RightArrow size={22} />
+                <RightArrow size={scale(22)} />
             </TouchableOpacity>
 
             <FlatList
@@ -294,4 +294,14 @@ export default function RechargeRecord() {
             />
         </View>
     )
+}
+
+const styles = {
+    divider: {
+        height: StyleSheet.hairlineWidth,
+        marginTop: verticalScale(20),
+    },
+    noticeRow: {
+        gap: scale(5),
+    },
 }

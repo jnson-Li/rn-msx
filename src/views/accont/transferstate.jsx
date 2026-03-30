@@ -10,6 +10,7 @@ import other from '@/assets/images/assetselector/other.png'
 import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function TransferState({ route, navigation }) {
     const { t } = useTranslation()
@@ -50,12 +51,12 @@ export default function TransferState({ route, navigation }) {
     return (
         <View className="flex-1 px-[20px] flex-col justify-between">
             <View
-                style={{ height: '60%', gap: 32 }}
+                style={{ height: '60%', gap: verticalScale(32) }}
                 className="flex w-full flex-col items-center justify-center"
             >
                 <View className="flex flex-col items-center">
                     <View
-                        style={{ width: 70, height: 70 }}
+                        style={{ width: scale(70), height: scale(70) }}
                         className="mb-5 flex  items-center justify-center rounded-full bg-[--color-text-green-deep]"
                     >
                         <Image
@@ -105,13 +106,16 @@ export default function TransferState({ route, navigation }) {
                     </View>
                 </View>
             </View>
-            <View style={{ paddingBottom: 30 + insets.bottom }} className="flex justify-center">
+            <View
+                style={{ paddingBottom: verticalScale(30) + insets.bottom }}
+                className="flex justify-center"
+            >
                 <Button
                     onPress={() => {
                         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
                     }}
                     title={t('stonks_asset')}
-                    borderRadius={8}
+                    borderRadius={scale(8)}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                 ></Button>

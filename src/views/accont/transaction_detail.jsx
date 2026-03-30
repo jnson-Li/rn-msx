@@ -9,6 +9,7 @@ import { jsTheme } from '@/theme/jstheme'
 import BottomCard from '@/components/BottomCard.jsx'
 import { useToast } from '@/hooks/useToast.jsx'
 import Blurred3DBadge from '@/components/Blurred3DImage'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 
@@ -69,7 +70,7 @@ export default function TransactionDetail({ route, navigation }) {
 
     const Row = ({ label, value, onPressValue, valueStyle }) => {
         return (
-            <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+            <View className="flex-row items-center justify-between" style={styles.row}>
                 <Text
                     style={{ width: '35%' }}
                     className="text-[14px] font-[400] text-[--color-text-subtle]"
@@ -201,21 +202,13 @@ export default function TransactionDetail({ route, navigation }) {
     const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
     return (
         <View className="flex-1 bg-[--color-background] px-[20px] pb-4">
-            <View className="mt-8 w-full" style={{ gap: 28 }}>
-                <View className="items-center" style={{ gap: 12 }}>
+            <View className="mt-8 w-full" style={styles.pageGap}>
+                <View className="items-center" style={styles.headerGap}>
                     <View
-                        style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 24,
-                            overflow: 'hidden',
-                            backgroundColor: jsTheme[theme].colorBorderHeader,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
+                        style={[styles.coinIconWrap, { backgroundColor: jsTheme[theme].colorBorderHeader }]}
                     >
                         {record.coin === 'USDT' ? (
-                            <Image source={usdtLogo} style={{ width: 48, height: 48 }} />
+                            <Image source={usdtLogo} style={styles.coinIcon} />
                         ) : (
                             // <Text className="text-[14px] font-[600] text-[--color-text]">
                             //     {record.coin || '--'}
@@ -224,7 +217,7 @@ export default function TransactionDetail({ route, navigation }) {
                         )}
                     </View>
 
-                    <View className="items-center" style={{ gap: 6 }}>
+                    <View className="items-center" style={styles.amountBlockGap}>
                         <Text
                             className="text-[24px] font-[600] text-[--color-text]"
                             style={{ color: amountColor }}
@@ -265,7 +258,7 @@ export default function TransactionDetail({ route, navigation }) {
                         activeOpacity={0.9}
                         className="mt-6 rounded-lg items-center justify-center"
                         style={{
-                            height: 48,
+                            height: verticalScale(48),
                             backgroundColor: jsTheme[theme].colorTextGreen,
                         }}
                         onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })}
@@ -287,7 +280,7 @@ export default function TransactionDetail({ route, navigation }) {
                     setOpenDialog(opened)
                 }}
             >
-                <View className="px-5" style={{ gap: 16, paddingTop: 10 }}>
+                <View className="px-5" style={styles.bottomCardContent}>
                     <Text className="text-[18px] font-[600] text-[--color-text]">
                         {t('stonks_withdraw_not_arrived_title')}
                     </Text>
@@ -298,6 +291,23 @@ export default function TransactionDetail({ route, navigation }) {
             </BottomCard>
         </View>
     )
+}
+
+const styles = {
+    row: { gap: scale(12) },
+    pageGap: { gap: verticalScale(28) },
+    headerGap: { gap: verticalScale(12) },
+    coinIconWrap: {
+        width: scale(48),
+        height: scale(48),
+        borderRadius: scale(24),
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    coinIcon: { width: scale(48), height: scale(48) },
+    amountBlockGap: { gap: verticalScale(6) },
+    bottomCardContent: { gap: verticalScale(16), paddingTop: verticalScale(10) },
 }
 
 // eth : https://etherscan.io/

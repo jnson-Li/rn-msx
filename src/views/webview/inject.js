@@ -1,10 +1,18 @@
 const defaultLanguage = { id: 'en', title: 'English' }
 
-export function getInjectScript({ token = '', theme = 'light', language = defaultLanguage } = {}) {
+export function getInjectScript({
+    token = '',
+    theme = 'light',
+    language = defaultLanguage,
+    url = 'xcard',
+} = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
     const safeLanguage = JSON.stringify(
         language && typeof language === 'object' ? language : defaultLanguage,
+    )
+    const safeUrl = JSON.stringify(
+        url === 'xcard' ? 'xcard' : '/global-transfer',
     )
     return `
     (function () {
@@ -23,6 +31,9 @@ export function getInjectScript({ token = '', theme = 'light', language = defaul
             localStorage.setItem('theme', ${safeTheme});
 
             var __appLang = ${safeLanguage};
+
+            window.APP_EMBED_ENTRY = ${safeUrl};
+
             localStorage.setItem('language', __appLang.id);
 
             window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {

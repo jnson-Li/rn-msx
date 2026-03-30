@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
@@ -10,11 +10,15 @@ import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
-import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
-import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
+import { getFavoriteRecommendList } from '@/api/favorite'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     route?: {
@@ -23,6 +27,20 @@ interface Props {
         }
     }
 }
+
+const styles = StyleSheet.create({
+    screenContainer: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(16),
+    },
+    sceneContainer: {
+        height: '100%',
+    },
+    favoritesContentContainer: {
+        paddingBottom: proportionalVerticalScale(140),
+    },
+})
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
@@ -60,42 +78,54 @@ export default function MarketScreen({ route }: Props) {
 
     useEffect(() => {
         const loadFavoriteData = async () => {
-            const [recommendRes, favoritesRes] = await Promise.all([
-                getFavoriteRecommendList(),
-                getUserFavorites(),
-            ])
+            try {
+                const recommendRes = await getFavoriteRecommendList()
 
-            dispatch(
-                setRecommendList(
-                    (recommendRes.data.list ?? []).map((item, index) => ({
-                        symbol: item.symbol,
-                        name: item.name ?? item.symbol,
-                        quoteSymbol: item.quoteSymbol,
-                        type: Number(item.type ?? item.favoriteType ?? item.product ?? 1),
-                        selected: index < 8,
-                    })),
-                ),
-            )
-
-            dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
+                dispatch(
+                    setRecommendList(
+                        (recommendRes.data.list ?? []).map((item, index) => ({
+                            icon: item.icon ?? '',
+                            symbol: item.symbol,
+                            name: item.name ?? item.symbol,
+                            quoteSymbol: '/USDT',
+                            product: item.product,
+                            type: Number(item.product ?? item.favoriteType ?? 1),
+                            selected: index < 8,
+                        })),
+                    ),
+                )
+            } catch (error) {
+                console.error('Failed to load favorite data:', error)
+            }
         }
 
         loadFavoriteData()
     }, [dispatch])
+
+    const activeIndex = useMemo(() => {
+        const idx = routes.findIndex((item) => item.key === activeTab)
+        return idx < 0 ? 0 : idx
+    }, [activeTab, routes])
+
+    const activeTabState = useMemo(() => getTabState(activeTab), [activeTab, getTabState])
+    const defaultFavoriteCategoryKey =
+        activeTab === 'favorites' ? (activeTabState.categoryConfig[0]?.key ?? 'all') : 'all'
+    const shouldPausePollingForRecommendGrid =
+        activeTab === 'favorites' &&
+        activeTabState.category === defaultFavoriteCategoryKey &&
+        activeTabState.hasRequested &&
+        !activeTabState.cache.loading &&
+        !activeTabState.cache.error &&
+        activeTabState.cache.list.length === 0
 
     useMarketPolling({
         scene: 'market',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: isFocused,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
     })
-
-    const activeIndex = useMemo(() => {
-        const idx = routes.findIndex((item) => item.key === activeTab)
-        return idx < 0 ? 0 : idx
-    }, [activeTab, routes])
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
@@ -115,13 +145,13 @@ export default function MarketScreen({ route }: Props) {
                     onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
-                    contentContainerStyle={{ paddingBottom: 140 }}
+                    contentContainerStyle={styles.favoritesContentContainer}
                 />
             )
         }
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -129,6 +159,7 @@ export default function MarketScreen({ route }: Props) {
                 />
 
                 <MarketList
+                    limit={10}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
@@ -143,14 +174,14 @@ export default function MarketScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-4 ">
+        <View style={styles.screenContainer}>
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={400}
+                    minHeight={proportionalVerticalScale(420)}
                     fillHeight
                     showIndicator={false}
                 />

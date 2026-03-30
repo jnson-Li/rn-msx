@@ -3,11 +3,23 @@ import {
     Animated,
     Easing,
     PanResponder,
+    StyleSheet,
     View,
     type LayoutChangeEvent,
     type PanResponderGestureState,
 } from 'react-native'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
+
+const TAB_SWIPE_ANIMATION_DURATION = 440
+const DIRECTION_LOCK_DISTANCE = proportionalScale(6)
+const HORIZONTAL_CAPTURE_DISTANCE = proportionalScale(8)
+const VERTICAL_SCROLL_DISTANCE = proportionalVerticalScale(12)
+const HORIZONTAL_CAPTURE_RATIO = 1.08
+const CLEAR_VERTICAL_INTENT_RATIO = 1.35
 
 interface Props {
     index: number
@@ -24,16 +36,18 @@ export default function MainStaticTabs({
     onIndexChange,
     renderScene,
     tabBarTheme,
-    minHeight = 400,
+    minHeight = proportionalVerticalScale(400),
 }: Props) {
     const position = useRef(new Animated.Value(index)).current
-    const transitionTranslateX = useRef(new Animated.Value(0)).current
+    const scenesTranslateX = useRef(new Animated.Value(0)).current
     const previousIndexRef = useRef(index)
-    const animationIdRef = useRef(0)
+    const hasInitializedTranslateRef = useRef(false)
     const [containerWidth, setContainerWidth] = useState(0)
-    const [transitionRoute, setTransitionRoute] = useState<CustomTabBarRoute | null>(null)
-    const [transitionDirection, setTransitionDirection] = useState<1 | -1>(1)
+    const [renderedRouteKeys, setRenderedRouteKeys] = useState<string[]>(
+        routes[index] ? [routes[index].key] : [],
+    )
     const isHorizontalGestureRef = useRef(false)
+    const gestureIntentRef = useRef<'idle' | 'horizontal' | 'vertical'>('idle')
 
     const activeRoute = routes[index]
 
@@ -42,40 +56,51 @@ export default function MainStaticTabs({
     }, [index, position])
 
     useEffect(() => {
-        const previousIndex = previousIndexRef.current
-        const previousRoute = routes[previousIndex]
+        const availableRouteKeys = new Set(routes.map((route) => route.key))
 
-        if (!activeRoute || !previousRoute || previousIndex === index || !containerWidth) {
+        setRenderedRouteKeys((prev) => {
+            const nextKeys = prev.filter((key) => availableRouteKeys.has(key))
+
+            if (activeRoute && !nextKeys.includes(activeRoute.key)) {
+                nextKeys.push(activeRoute.key)
+            }
+
+            return nextKeys
+        })
+    }, [activeRoute, routes])
+
+    useEffect(() => {
+        if (!containerWidth) return
+
+        const nextTranslateX = -index * containerWidth
+
+        if (!hasInitializedTranslateRef.current) {
+            scenesTranslateX.setValue(nextTranslateX)
+            hasInitializedTranslateRef.current = true
             previousIndexRef.current = index
             return
         }
 
-        const nextDirection: 1 | -1 = index > previousIndex ? 1 : -1
-        const animationId = animationIdRef.current + 1
+        if (previousIndexRef.current === index) {
+            scenesTranslateX.setValue(nextTranslateX)
+            return
+        }
 
-        animationIdRef.current = animationId
-        setTransitionRoute(previousRoute)
-        setTransitionDirection(nextDirection)
-        transitionTranslateX.stopAnimation()
-        transitionTranslateX.setValue(nextDirection === 1 ? 0 : -containerWidth)
+        scenesTranslateX.stopAnimation()
 
-        Animated.timing(transitionTranslateX, {
-            toValue: nextDirection === 1 ? -containerWidth : 0,
-            duration: 260,
+        Animated.timing(scenesTranslateX, {
+            toValue: nextTranslateX,
+            duration: TAB_SWIPE_ANIMATION_DURATION,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
-        }).start(({ finished }) => {
-            if (!finished || animationIdRef.current !== animationId) return
-
-            setTransitionRoute(null)
-        })
+        }).start()
 
         previousIndexRef.current = index
-    }, [activeRoute, containerWidth, index, routes, transitionTranslateX])
+    }, [containerWidth, index, scenesTranslateX])
 
     const handleSwipeTab = useCallback(
         (dx: number, vx: number) => {
-            const hasEnoughDistance = Math.abs(dx) > 48
+            const hasEnoughDistance = Math.abs(dx) > proportionalScale(48)
             const hasEnoughVelocity = Math.abs(vx) > 0.35
 
             if (!hasEnoughDistance && !hasEnoughVelocity) return
@@ -115,14 +140,46 @@ export default function MainStaticTabs({
         const absDx = Math.abs(gestureState.dx)
         const absDy = Math.abs(gestureState.dy)
 
-        if (absDx < 10) return false
+        if (gestureIntentRef.current === 'horizontal') {
+            return true
+        }
 
-        return absDx > absDy * 1.8
+        if (gestureIntentRef.current === 'vertical') {
+            return false
+        }
+
+        if (absDx < DIRECTION_LOCK_DISTANCE && absDy < DIRECTION_LOCK_DISTANCE) {
+            return false
+        }
+
+        const hasClearVerticalIntent =
+            absDy > VERTICAL_SCROLL_DISTANCE && absDy > absDx * CLEAR_VERTICAL_INTENT_RATIO
+
+        if (hasClearVerticalIntent) {
+            gestureIntentRef.current = 'vertical'
+            return false
+        }
+
+        const hasClearHorizontalIntent =
+            absDx > HORIZONTAL_CAPTURE_DISTANCE && absDx > absDy * HORIZONTAL_CAPTURE_RATIO
+
+        if (hasClearHorizontalIntent) {
+            gestureIntentRef.current = 'horizontal'
+            return true
+        }
+
+        return false
     }, [])
 
     const panResponder = useMemo(
         () =>
             PanResponder.create({
+                onStartShouldSetPanResponderCapture: () => {
+                    gestureIntentRef.current = 'idle'
+                    isHorizontalGestureRef.current = false
+                    return false
+                },
+                onStartShouldSetPanResponder: () => false,
                 onMoveShouldSetPanResponderCapture: (_, gestureState) => {
                     const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
 
@@ -142,6 +199,7 @@ export default function MainStaticTabs({
                     return shouldCapture
                 },
                 onPanResponderGrant: () => {
+                    gestureIntentRef.current = 'horizontal'
                     isHorizontalGestureRef.current = true
                 },
                 onPanResponderRelease: (_, gestureState) => {
@@ -150,6 +208,7 @@ export default function MainStaticTabs({
                     }
 
                     isHorizontalGestureRef.current = false
+                    gestureIntentRef.current = 'idle'
                 },
                 onPanResponderTerminate: (_, gestureState) => {
                     if (isHorizontalGestureRef.current) {
@@ -157,6 +216,7 @@ export default function MainStaticTabs({
                     }
 
                     isHorizontalGestureRef.current = false
+                    gestureIntentRef.current = 'idle'
                 },
                 onPanResponderTerminationRequest: () => false,
                 onShouldBlockNativeResponder: () => true,
@@ -165,6 +225,8 @@ export default function MainStaticTabs({
     )
 
     if (!activeRoute) return null
+
+    const renderedRoutes = routes.filter((route) => renderedRouteKeys.includes(route.key))
 
     return (
         <View>
@@ -181,33 +243,33 @@ export default function MainStaticTabs({
                 style={{ height: minHeight, overflow: 'hidden' }}
                 {...panResponder.panHandlers}
             >
-                {transitionRoute && containerWidth > 0 ? (
+                {containerWidth > 0 ? (
                     <Animated.View
-                        style={{
-                            width: containerWidth * 2,
-                            flexDirection: 'row',
-                            transform: [{ translateX: transitionTranslateX }],
-                        }}
+                        style={[
+                            styles.scenesTrack,
+                            { transform: [{ translateX: scenesTranslateX }] },
+                        ]}
                     >
-                        {transitionDirection === 1 ? (
-                            <>
-                                <View style={{ width: containerWidth }}>
-                                    {renderScene({ route: transitionRoute })}
+                        {renderedRoutes.map((route) => {
+                            const routeIndex = routes.findIndex(
+                                (candidateRoute) => candidateRoute.key === route.key,
+                            )
+
+                            return (
+                                <View
+                                    key={route.key}
+                                    style={[
+                                        styles.scene,
+                                        {
+                                            width: containerWidth,
+                                            left: routeIndex * containerWidth,
+                                        },
+                                    ]}
+                                >
+                                    {renderScene({ route })}
                                 </View>
-                                <View style={{ width: containerWidth }}>
-                                    {renderScene({ route: activeRoute })}
-                                </View>
-                            </>
-                        ) : (
-                            <>
-                                <View style={{ width: containerWidth }}>
-                                    {renderScene({ route: activeRoute })}
-                                </View>
-                                <View style={{ width: containerWidth }}>
-                                    {renderScene({ route: transitionRoute })}
-                                </View>
-                            </>
-                        )}
+                            )
+                        })}
                     </Animated.View>
                 ) : (
                     <View>{renderScene({ route: activeRoute })}</View>
@@ -216,3 +278,14 @@ export default function MainStaticTabs({
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    scenesTrack: {
+        flex: 1,
+    },
+    scene: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+    },
+})

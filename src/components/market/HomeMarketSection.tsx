@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import React, { useMemo } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import MainStaticTabs from './MainStaticTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
@@ -10,11 +10,29 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
+import { proportionalFontScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
     onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>, category: string) => void
 }
+
+const styles = StyleSheet.create({
+    sceneContainer: {
+        height: '100%',
+    },
+    favoritesContentContainer: {
+        paddingBottom: proportionalVerticalScale(24),
+    },
+    footerButton: {
+        height: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(18),
+    },
+    footerButtonText: {
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
+    },
+})
 
 export default function HomeMarketSection({
     onPressViewMoreFavorites,
@@ -23,8 +41,10 @@ export default function HomeMarketSection({
     const {
         activeTab,
         activeCategory,
+        activeCategoryConfig,
         activeSort,
         activeCache,
+        activeHasRequested,
         visibleMainTabs,
         getTabState,
         setActiveTab,
@@ -51,12 +71,22 @@ export default function HomeMarketSection({
         return idx < 0 ? 0 : idx
     }, [activeTab, homeRoutes])
 
+    const defaultFavoriteCategoryKey =
+        activeTab === 'favorites' ? (activeCategoryConfig[0]?.key ?? 'all') : 'all'
+    const shouldPausePollingForRecommendGrid =
+        activeTab === 'favorites' &&
+        activeCategory === defaultFavoriteCategoryKey &&
+        activeHasRequested &&
+        !activeCache.loading &&
+        !activeCache.error &&
+        activeCache.list.length === 0
+
     useMarketPolling({
         scene: 'home',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: isFocused,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
     })
 
@@ -83,7 +113,7 @@ export default function HomeMarketSection({
 
         if (sceneTab === 'favorites') {
             return (
-                <View style={{ height: '100%' }}>
+                <View style={styles.sceneContainer}>
                     <FavoritesContent
                         scrollEnabled={false}
                         scene="home"
@@ -98,14 +128,14 @@ export default function HomeMarketSection({
                         onChangeCategory={(category) => setActiveCategory(sceneTab, category)}
                         onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
-                        contentContainerStyle={{ paddingBottom: 24 }}
+                        contentContainerStyle={styles.favoritesContentContainer}
                     />
                 </View>
             )
         }
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -139,14 +169,15 @@ export default function HomeMarketSection({
                     tabBarTheme={{
                         showIndicator: false,
                     }}
-                    minHeight={430}
+                    minHeight={proportionalVerticalScale(500)}
                 />
             ) : null}
 
             {shouldShowFooterButton ? (
                 <AppButton
-                    className="mt-4 rounded-full"
-                    textClassName="text-[14px]"
+                    className="rounded-full"
+                    style={styles.footerButton}
+                    textStyle={styles.footerButtonText}
                     onPress={handlePressFooter}
                     type="gray"
                 >

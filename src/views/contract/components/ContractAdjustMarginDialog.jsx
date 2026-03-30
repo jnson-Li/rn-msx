@@ -19,6 +19,7 @@ import { useSelector } from 'react-redux'
 import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
@@ -230,7 +231,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}
@@ -259,11 +260,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                                 </Text>
                             </View>
                         )}
-                        dropdownStyle={{
-                            top: 25,
-                            left: -5,
-                            minWidth: 100,
-                        }}
+                        dropdownStyle={styles.dropdown}
                         options={adjustOpctions}
                         disabledKeys={[
                             subtractAbsInOrder(
@@ -377,5 +374,13 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         </BottomCard>
     )
 })
+
+const styles = {
+    dropdown: {
+        top: verticalScale(25),
+        left: scale(-5),
+        minWidth: scale(100),
+    },
+}
 
 export default ContractAdjustMarginDialog

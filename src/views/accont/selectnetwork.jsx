@@ -4,6 +4,7 @@ import { Tips, RightArrow, HistoryIcon } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
 import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 export default function selectNetworkScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
     const selectNetWorkExplain = useRef(null)
@@ -59,8 +60,8 @@ export default function selectNetworkScreen({ route, navigation }) {
                         navigation.navigate('RechargeRecord')
                     }}
                     style={{
-                        paddingTop: 5,
-                        paddingLeft: 8,
+                        paddingTop: verticalScale(5),
+                        paddingLeft: scale(8),
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -90,10 +91,10 @@ export default function selectNetworkScreen({ route, navigation }) {
                 >
                     <View className="px-5 py-3 rounded-[12px] border border-[--color-border-line] bg-[--color-border-header]">
                         <View className="flex-row items-center gap-1 mb-2">
-                            <Tips size={14} fill={fillColor} />
+                            <Tips size={scale(14)} fill={fillColor} />
                             <Text
                                 className="text-[--color-text] font-[600] text-[14px]"
-                                style={{ lineHeight: 14 }}
+                                style={{ lineHeight: verticalScale(14) }}
                             >
                                 {t('account_asset_how_to_select_network')}
                             </Text>
@@ -105,7 +106,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                             >
                                 {t('account_asset_select_matching_network')}
                             </Text>
-                            <RightArrow size={22} />
+                            <RightArrow size={scale(22)} />
                         </View>
                     </View>
                 </TouchableOpacity>
@@ -126,7 +127,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                                 handleSelectNetWork(item)
                             }}
                         >
-                            <Image source={item.img} className="w-[30px] h-[30px] rounded-full" />
+                            <Image source={item.img} style={styles.networkIcon} />
                             <View className="flex-row items-center justify-between flex-1">
                                 <View className="flex-col gap-1">
                                     <Text className="text-[--color-text] text-[16px] font-[500]">
@@ -161,4 +162,12 @@ export default function selectNetworkScreen({ route, navigation }) {
             </BottomCard>
         </>
     )
+}
+
+const styles = {
+    networkIcon: {
+        width: scale(30),
+        height: scale(30),
+        borderRadius: scale(999),
+    },
 }

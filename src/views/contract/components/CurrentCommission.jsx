@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 // 当前委托
 function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
@@ -142,7 +143,8 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
             return (
                 <View
                     key={`${item.orderId}-${item.ctime}-${index}`}
-                    className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]"
+                    className="bg-[--color-background-primary50]"
+                    style={styles.commissionItemContainer}
                 >
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center flex-1 flex-wrap gap-[8px] mb-[10px]">
@@ -155,7 +157,7 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                             </View>
 
                             <Text className="text-[--color-text] text-[14px] font-[500]">
-                                {item.coType == 1 ? item?.symbol + '.M-USD' : item?.symbol}
+                                {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                             </Text>
 
                             <Text className="text-[--color-text] text-[12px] font-[400]">
@@ -289,6 +291,14 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
             ))}
         </>
     )
+}
+
+const styles = {
+    commissionItemContainer: {
+        padding: scale(12),
+        borderRadius: scale(16),
+        marginTop: verticalScale(12),
+    },
 }
 
 export default forwardRef(CurrentCommission)

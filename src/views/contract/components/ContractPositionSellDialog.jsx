@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
+import { scale } from '@/utils/size-matters'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -26,7 +27,10 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     })
     const createSellOrder = (currentmode) => {
         let params = {
-            symbol: contract.currentContract?.symbol.replace('.M-USD', '') || '',
+            symbol:
+                contract.currentContract?.coType === 1
+                    ? (contract.currentContract?.symbol || '').replace(/USDT$/, '')
+                    : contract.currentContract?.symbol || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2, // 1 限价单 2 市价单
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
@@ -84,8 +88,8 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         position: 'top',
                         offset: -80,
                     })
-
                 } else {
+                    console.log('合约交易失败', res)
                     toast.show({
                         message: res.extra.msg,
                         type: 'error',
@@ -122,7 +126,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
-                posListChange
+                posListChange,
             })
             // console.log('showdata', mode, totalAmount)
 
@@ -141,7 +145,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}
@@ -219,7 +223,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     type="red"
                     style={{ backgroundColor: '#FF5000' }}
                     isRounded
-                    fontColor={'--color-text-white'}
+                    fontColor="--bg-color"
                     onPress={() => createSellOrder(showdata.mode)}
                 ></Button>
             </View>

@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
+import { scale } from '@/utils/size-matters'
 
 // 常量定义
 const POSITION_TYPE = {
@@ -390,7 +391,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         rightContent={{
                             icon: (
                                 <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                    <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                    <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                                 </Pressable>
                             ),
                         }}
@@ -413,7 +414,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px]">
                         {currentPosition.coType == 1
-                            ? currentPosition?.symbol + '.M-USD'
+                            ? currentPosition?.symbol + 'USDT'
                             : currentPosition?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px]">

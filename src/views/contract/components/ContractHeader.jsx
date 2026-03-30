@@ -20,6 +20,8 @@ import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import { scale, verticalScale } from '@/utils/size-matters'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 const ContractHeader = ({
     onPressOpen,
     previewContractAssetsRef,
@@ -46,6 +48,7 @@ const ContractHeader = ({
     const isFocused = useIsFocused()
     const { t } = useTranslation()
     const toast = useToast()
+    const { requireLogin } = useRequireLogin()
 
     const countdownTimeoutRef = useRef(null)
     const RealTimeDataRef = useRef(null)
@@ -115,41 +118,43 @@ const ContractHeader = ({
     }, [currentContract?.symbol, currentContract?.type, isFocused])
 
     // 处理收藏/取消收藏
-    const handleToggleFavorite = useCallback(async () => {
-        if (!currentContract?.symbol || !currentContract?.type) return
-        const now = Date.now()
-        if (now - favoriteClickAtRef.current < 2000) return
-        favoriteClickAtRef.current = now
+    const handleToggleFavorite = useCallback(() => {
+        requireLogin(async () => {
+            if (!currentContract?.symbol || !currentContract?.type) return
+            const now = Date.now()
+            if (now - favoriteClickAtRef.current < 2000) return
+            favoriteClickAtRef.current = now
 
-        const apiCall = isCollection ? favoriteDelete : favoriteAdd
-        const message = isCollection ? t('stonks_remove_favorite') : t('stonks_add_favorite')
+            const apiCall = isCollection ? favoriteDelete : favoriteAdd
+            const message = isCollection ? t('stonks_remove_favorite') : t('stonks_add_favorite')
 
-        try {
-            await apiCall({
-                symbol: String(currentContract.symbol),
-                type: currentContract.type === 3 ? 3 : 2,
-            })
+            try {
+                await apiCall({
+                    symbol: String(currentContract.symbol),
+                    type: currentContract.type === 3 ? 3 : 2,
+                })
 
-            toast.show({
-                message,
-                type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
+                toast.show({
+                    message,
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
 
-            setIsCollection(!isCollection)
-        } catch (error) {
-            console.error('Toggle favorite error:', error)
-            toast.show({
-                message: t('未能添加收藏'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
-            })
-        }
-    }, [currentContract, isCollection, toast, t])
+                setIsCollection(!isCollection)
+            } catch (error) {
+                console.error('Toggle favorite error:', error)
+                toast.show({
+                    message: t('未能添加收藏'),
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
+            }
+        })
+    }, [requireLogin, currentContract, isCollection, toast, t])
 
     useEffect(() => {
         if (currentContract?.symbol) {
@@ -206,9 +211,7 @@ const ContractHeader = ({
     // 缓存合约符号
     const displaySymbol = useMemo(() => {
         if (!currentContract?.symbol) return ''
-        return currentContract.type === 1
-            ? currentContract.symbol + '.M-USD'
-            : currentContract.symbol
+        return currentContract.type === 1 ? currentContract.symbol + 'USDT' : currentContract.symbol
     }, [currentContract?.symbol, currentContract?.type])
 
     // 缓存价格
@@ -274,11 +277,14 @@ const ContractHeader = ({
                                         {t('trade_pricelist_subtab_perpetual')}
                                     </Text>
                                 </View>
-                                <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                             </View>
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
-                            <TouchableOpacity hitSlop={40} onPress={handleToggleFavorite}>
+                            <TouchableOpacity
+                                hitSlop={styles.favoriteHitSlop}
+                                onPress={handleToggleFavorite}
+                            >
                                 {/* {isCollection ? (
                                     <Text className="iconfont text-[--color-text-warning] text-[22px]">
                                         &#xe604;
@@ -291,7 +297,7 @@ const ContractHeader = ({
                                 <FavoriteIcon
                                     borderColor={isCollection ? '#FEAE2B' : '#000000'}
                                     fillColor={isCollection ? '#FEAE2B' : '#fff'}
-                                    size={22}
+                                    size={scale(22)}
                                 />
                             </TouchableOpacity>
                             {isShow && (
@@ -299,11 +305,19 @@ const ContractHeader = ({
                                     <TouchableOpacity
                                         onPress={() => previewContractAssetsRef?.current?.open()}
                                     >
-                                        <Icon size={22} color="--color-text" icon="&#xe670;" />
+                                        <Icon
+                                            size={scale(22)}
+                                            color="--color-text"
+                                            icon="&#xe670;"
+                                        />
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         onPress={() => {
-                                            navigation.navigate('ContractDetails')
+                                            // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
+                                            navigation.navigate('ContractDetails', {
+                                                symbol: currentContract?.symbol,
+                                                type: currentContract?.type,
+                                            })
                                         }}
                                     >
                                         <Text className="iconfont text-[--color-text] text-[22px]">
@@ -339,7 +353,7 @@ const ContractHeader = ({
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                             </Text>
-                            <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -350,7 +364,7 @@ const ContractHeader = ({
                             <Text className="text-[14px] text-[--color-text] font-[500]">
                                 {userConfig?.leverage || 1}X
                             </Text>
-                            <Icon size={16} color="--color-text" icon="&#xe638;" />
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                         </TouchableOpacity>
                     </View>
 
@@ -372,3 +386,12 @@ const ContractHeader = ({
 }
 
 export default ContractHeader
+
+const styles = {
+    favoriteHitSlop: {
+        top: verticalScale(40),
+        bottom: verticalScale(40),
+        left: scale(40),
+        right: scale(40),
+    },
+}

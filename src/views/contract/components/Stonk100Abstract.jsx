@@ -4,6 +4,7 @@ import SettingRow from '@/components/SettingRow'
 import Button from '@/components/Button'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/utils/utils'
+import { scale, verticalScale } from '@/utils/size-matters'
 export default function Stonk100Abstract({ handleTradePress, summary = {} }) {
     const { t } = useTranslation()
     return (
@@ -111,7 +112,10 @@ export default function Stonk100Abstract({ handleTradePress, summary = {} }) {
                 </View>
             </View>
 
-            <View className="pt-4 border-t border-[--color-border-line] px-4">
+            <View
+                className="border-t border-[--color-border-line]"
+                style={{ paddingTop: verticalScale(16), paddingHorizontal: scale(16) }}
+            >
                 <Button
                     title={t('commonall_modal_btn_trade')}
                     type="black"

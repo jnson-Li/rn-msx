@@ -12,6 +12,7 @@ import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero, countdownTimer } from '@/utils/utils'
+import { scale, verticalScale, moderateScale } from '@/utils/size-matters'
 
 export default function rechargeScreen({ route, navigation }) {
     const [address, setAddress] = useState('') //设置选择的链
@@ -38,8 +39,8 @@ export default function rechargeScreen({ route, navigation }) {
                         navigation.navigate('RechargeRecord')
                     }}
                     style={{
-                        paddingTop: 5,
-                        paddingLeft: 8,
+                        paddingTop: verticalScale(5),
+                        paddingLeft: scale(8),
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -176,11 +177,11 @@ export default function rechargeScreen({ route, navigation }) {
                             <View className="p-1 bg-white">
                                 <QRCode
                                     value={address}
-                                    size={170}
-                                    style={{ flex: 1, padding: 10 }}
+                                    size={scale(170)}
+                                    style={styles.qrCode}
                                     logo={netWorkChain[rechargeInfo.netWork]}
-                                    logoSize={25}
-                                    logoBorderRadius={25}
+                                    logoSize={scale(25)}
+                                    logoBorderRadius={scale(25)}
                                     level="M"
                                 />
                             </View>
@@ -192,11 +193,11 @@ export default function rechargeScreen({ route, navigation }) {
                 <TouchableOpacity className="flex-row items-center gap-1 mb-3">
                     <Text
                         className="text-[14px] font-[400] text-[--color-text]"
-                        style={{ lineHeight: 14, paddingBottom: 2 }}
+                        style={styles.addressLabel}
                     >
                         {t('account_asset_address')}
                     </Text>
-                    <RightArrow2 size={14} />
+                    <RightArrow2 size={scale(14)} />
                 </TouchableOpacity>
                 <View className="flex-row items-center justify-between pb-3 border-b border-[--color-border-line]">
                     <Text className="text-[16px] flex-1 font-[600] text-[--color-text]">
@@ -216,7 +217,7 @@ export default function rechargeScreen({ route, navigation }) {
                             onPress={() => handleCopy(address)}
                         >
                             <Icon
-                                size={22}
+                                size={scale(22)}
                                 icon="&#xe624;"
                                 className="text-[--color-text-subtle]"
                             />
@@ -238,12 +239,12 @@ export default function rechargeScreen({ route, navigation }) {
                         >
                             <Image
                                 source={netWorkChain[rechargeInfo.netWork]}
-                                style={{ width: 14, height: 14 }}
+                                style={styles.chainIcon}
                             />
                             <Text className="text-[14px] font-[500] text-[--color-text]">
                                 {rechargeInfo.netWork}
                             </Text>
-                            <RightArrow2 size={14} />
+                            <RightArrow2 size={scale(14)} />
                         </TouchableOpacity>
                     </View>
                     {/* 最小充值金额 */}
@@ -256,7 +257,7 @@ export default function rechargeScreen({ route, navigation }) {
                             <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">
                                 {t('stonks_minimum_receiving_amount')}
                             </Text>
-                            <Tips size={14} />
+                            <Tips size={scale(14)} />
                         </TouchableOpacity>
                         <View className="flex-row items-center gap-1">
                             <Text className="text-[14px] font-[500] text-[--color-text]">
@@ -275,7 +276,7 @@ export default function rechargeScreen({ route, navigation }) {
                                 <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">
                                     {t('xcard_recharge_rate')}
                                 </Text>
-                                <Tips size={14} />
+                                <Tips size={scale(14)} />
                             </TouchableOpacity>
                             <View className="flex-row items-center gap-1">
                                 <Text className="text-[14px] font-[500] text-[--color-text]">
@@ -294,7 +295,7 @@ export default function rechargeScreen({ route, navigation }) {
                             <Text className="text-[14px] font-[500] text-[--color-text] mb-1 leading-4">
                                 {t('account_asset_estimated_arrival_time')}
                             </Text>
-                            <Tips size={14} />
+                            <Tips size={scale(14)} />
                         </TouchableOpacity>
                         <View className="flex-row items-center gap-1">
                             {/* 根据选择的链不同  到账时间不同 */}
@@ -303,14 +304,14 @@ export default function rechargeScreen({ route, navigation }) {
                                       <Image
                                           key={'SOL' + index}
                                           source={Lightning}
-                                          style={{ width: 20, height: 20 }}
+                                          style={styles.lightningIcon}
                                       />
                                   ))
                                 : Array.from({ length: 2 }).map((_, index) => (
                                       <Image
                                           key={'Other' + index}
                                           source={Lightning}
-                                          style={{ width: 20, height: 20 }}
+                                          style={styles.lightningIcon}
                                       />
                                   ))}
                         </View>
@@ -324,10 +325,10 @@ export default function rechargeScreen({ route, navigation }) {
             <ModalAlert
                 visible={minReciveMount}
                 onClose={handChangeVisibleMount}
-                containerStyle={{ borderRadius: 20 }}
+                containerStyle={styles.modalContainer}
             >
-                <View className="px-6" style={{ paddingTop: 32 }}>
-                    <View className="flex-col" style={{ gap: 24 }}>
+                <View className="px-6" style={styles.modalTopSpace}>
+                    <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
                             <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">
                                 {t('account_asset_minimum_deposit')}
@@ -344,7 +345,7 @@ export default function rechargeScreen({ route, navigation }) {
                         >
                             <Text
                                 className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
-                                style={{ padding: 15 }}
+                                style={styles.modalButtonText}
                             >
                                 {t('account_asset_ok')}
                             </Text>
@@ -426,9 +427,7 @@ export default function rechargeScreen({ route, navigation }) {
                                         receiveFreeInfo?.fixFee,
                                         1000,
                                     ).received,
-                                )
-                                .replace(/元/g, 'USDT')
-                                .replace(/USD(?!.*USD)/g, 'USDT')}
+                                )}
                         </Text>
                         <Text className="text-[14px] font-[400] text-[--color-text-subtle] leading-[20px]">
                             {t('xcard_fee_notice')}
@@ -442,15 +441,44 @@ export default function rechargeScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
     Qrcodes: {
-        width: 200,
-        height: 200,
-        borderRadius: 20,
+        width: scale(200),
+        height: scale(200),
+        borderRadius: scale(20),
         // padding: 10
         justifyContent: 'center',
         alignItems: 'center',
     },
+    qrCode: {
+        flex: 1,
+        padding: scale(10),
+    },
+    addressLabel: {
+        lineHeight: Math.max(14, moderateScale(14, 0.2)),
+        paddingBottom: verticalScale(2),
+    },
+    chainIcon: {
+        width: scale(14),
+        height: scale(14),
+    },
+    lightningIcon: {
+        width: scale(20),
+        height: scale(20),
+    },
+    modalContainer: {
+        borderRadius: scale(20),
+    },
+    modalTopSpace: {
+        paddingTop: verticalScale(32),
+    },
+    modalGap: {
+        gap: verticalScale(24),
+    },
+    modalButtonText: {
+        paddingVertical: verticalScale(15),
+        paddingHorizontal: scale(15),
+    },
     iconcontainer: {
-        width: 40,
-        height: 40,
+        width: scale(40),
+        height: scale(40),
     },
 })

@@ -1,19 +1,57 @@
-import React, { useEffect } from 'react'
-import { View, Text, Image, TouchableOpacity, SafeAreaView } from 'react-native'
+import React from 'react'
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import LoginBack from '@/assets/icon/LoginBack'
-import { HStack, VStack } from '@/components/ui'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { HStack } from '@/components/ui'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import successImg from '@/assets/images/us-trade/success-status.png'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 // 业务与组件引用
 import translations from './code-info'
 import AppButton from '@/components/AppButton' // 参照 LoginComponents 使用的按钮组件
 
+const styles = StyleSheet.create({
+    safeArea: {
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(20),
+    },
+    successImage: {
+        width: proportionalScale(180),
+        height: proportionalScale(180),
+    },
+    title: {
+        marginTop: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    description: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    actionArea: {
+        width: '100%',
+        paddingBottom: proportionalVerticalScale(80),
+    },
+    actionButton: {
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(12),
+    },
+    actionButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+})
+
 const LoginSuccess = () => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    const insets = useSafeAreaInsets()
 
     // 获取当前语言的翻译
     const currentLang = i18n.language || 'en'
@@ -29,36 +67,42 @@ const LoginSuccess = () => {
 
     return (
         <SafeAreaView
-            className="flex-1 p-4  bg-[--bg-color]"
-            style={{ paddingBottom: insets.bottom, paddingTop: insets.top + 20 }}
+            edges={['top', 'bottom']}
+            className="flex-1 bg-[--bg-color] px-4"
+            style={styles.safeArea}
         >
             <HStack className="items-center justify-start w-full">
-                <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
-                    <LoginBack />
+                <TouchableOpacity onPress={() => loginHandler()}>
+                    <LoginBack size={proportionalScale(26)} />
                 </TouchableOpacity>
             </HStack>
             {/* 主内容区：居中展示成功状态 */}
             <View className="items-center justify-center flex-1">
-                <Image
-                    source={{
-                        uri: 'https://mystonks.org/files/uploads/activity/20260212/2fc92be0637d4ea6a0fad6381c3561a6.png',
-                    }}
-                    style={{ width: 180, height: 180 }}
-                    resizeMode="contain"
-                />
+                <Image source={successImg} style={styles.successImage} resizeMode="contain" />
 
-                <Text className="mt-6 text-center text-[18px] font-medium text-[--color-text]">
+                <Text
+                    className="mt-6 text-center text-[18px] font-medium text-[--color-text]"
+                    style={styles.title}
+                >
                     {t_local.stonks_welcome_join}
                 </Text>
 
-                <Text className="mt-2 text-center text-[14px] text-[--color-text-weak]">
+                <Text
+                    className="mt-2 text-center text-[14px] text-[--color-text-weak]"
+                    style={styles.description}
+                >
                     {t_local.stonks_account_created_success}
                 </Text>
             </View>
 
             {/* 底部按钮区 */}
-            <View className="w-full pb-20">
-                <AppButton type="primary" onPress={loginHandler}>
+            <View className="w-full pb-20" style={styles.actionArea}>
+                <AppButton
+                    type="primary"
+                    onPress={loginHandler}
+                    style={styles.actionButton}
+                    textStyle={styles.actionButtonText}
+                >
                     {t('stonks_next_step')}
                 </AppButton>
             </View>

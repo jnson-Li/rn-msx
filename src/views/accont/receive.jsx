@@ -6,6 +6,7 @@ import { HStack, VStack, Input, InputField, Button } from '@/components/ui';
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon';
 import { t } from 'i18next';
+import { scale, moderateScale, verticalScale } from '@/utils/size-matters'
 
 
 
@@ -59,11 +60,16 @@ export default function ReceivePage() {
                         <View className="flex-row items-center">
                             <Image
                                 source={tokenOptions.find((t) => t.name === selectedToken)?.logo}
-                                className="w-10 h-10"
+                                style={styles.tokenIcon}
                             />
-                            <Text className="text-[--color-text] font-bold text-[20px] ml-4">{selectedToken}</Text>
+                            <Text
+                                className="text-[--color-text] font-bold ml-4"
+                                style={styles.primarySelectText}
+                            >
+                                {selectedToken}
+                            </Text>
                         </View>
-                        <Ionicons name="chevron-down" size={24} color="gray" />
+                        <Ionicons name="chevron-down" size={scale(24)} color="gray" />
                     </View>
                 </Pressable>
                 {tokendropdownOpen && (
@@ -78,8 +84,11 @@ export default function ReceivePage() {
                                 className="px-4 py-8"
                             >
                                 <View className="flex-row items-center">
-                                    <Image source={token.logo} className="w-10 h-10" />
-                                    <Text className="text-[--color-text] text-[20px] font-bold ml-4">
+                                    <Image source={token.logo} style={styles.tokenIcon} />
+                                    <Text
+                                        className="text-[--color-text] font-bold ml-4"
+                                        style={styles.primarySelectText}
+                                    >
                                         {token.name}
                                     </Text>
                                 </View>
@@ -99,11 +108,16 @@ export default function ReceivePage() {
                         <View className="flex-row items-center">
                             <Image
                                 source={chainOptions.find((t) => t.name === selectedChain)?.logo}
-                                className="w-10 h-10"
+                                style={styles.tokenIcon}
                             />
-                            <Text className="text-[--color-text] font-bold text-[20px] ml-4">{selectedChain}</Text>
+                            <Text
+                                className="text-[--color-text] font-bold ml-4"
+                                style={styles.primarySelectText}
+                            >
+                                {selectedChain}
+                            </Text>
                         </View>
-                        <Ionicons name="chevron-down" size={24} color="gray" />
+                        <Ionicons name="chevron-down" size={scale(24)} color="gray" />
                     </View>
                 </Pressable>
                 {chaindropdownOpen && (
@@ -118,8 +132,11 @@ export default function ReceivePage() {
                                 className="px-4 py-8"
                             >
                                 <View className="flex-row items-center">
-                                    <Image source={chain.logo} className="w-10 h-10" />
-                                    <Text className="text-[--color-text] text-[20px] font-bold ml-4">
+                                    <Image source={chain.logo} style={styles.tokenIcon} />
+                                    <Text
+                                        className="text-[--color-text] font-bold ml-4"
+                                        style={styles.primarySelectText}
+                                    >
                                         {chain.name}
                                     </Text>
                                 </View>
@@ -146,7 +163,7 @@ export default function ReceivePage() {
                             <Text className="text-[--color-text] text-sm break-all flex-shrink">
                                 CcSDDk9cfCbE7qmmpdtN4vfhqgWDvfhSUhyxF4enG6w
                             </Text>
-                            <Icon size={18} className="text-[--color-text] ml-2" icon="&#xe624;" />
+                            <Icon size={scale(18)} className="text-[--color-text] ml-2" icon="&#xe624;" />
                         </View>
                     </View>
                 </HStack>
@@ -159,4 +176,15 @@ export default function ReceivePage() {
 
         </View>
     )
+}
+
+const styles = {
+    tokenIcon: {
+        width: scale(40),
+        height: scale(40),
+    },
+    primarySelectText: {
+        fontSize: Math.max(16, moderateScale(20, 0.2)),
+        lineHeight: Math.max(18, verticalScale(24)),
+    },
 }

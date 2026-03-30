@@ -26,6 +26,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useFocusEffect } from '@react-navigation/core'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -83,8 +84,8 @@ export default function Transfer({ route, navigation }) {
                         navigation.navigate('TransferRecord')
                     }}
                     style={{
-                        paddingTop: 5,
-                        paddingLeft: 8,
+                        paddingTop: verticalScale(5),
+                        paddingLeft: scale(8),
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -320,8 +321,8 @@ export default function Transfer({ route, navigation }) {
                             setToAccount(fromAccount)
                         }}
                         style={{
-                            width: 36,
-                            height: 36,
+                            width: scale(36),
+                            height: scale(36),
                         }}
                         className="absolute left-1/2 top-[50%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[--color-text]"
                     >
@@ -331,7 +332,7 @@ export default function Transfer({ route, navigation }) {
                                 transform: [{ rotate: '90deg' }],
                                 color: jsTheme[theme].bgColor,
                             }}
-                            size={24}
+                            size={scale(24)}
                             // className="text-[--bg-color]"
                         ></Icon>
                     </Pressable>
@@ -428,12 +429,12 @@ export default function Transfer({ route, navigation }) {
                     </View>
                 </View>
             </View>
-            <View style={{ paddingBottom: 30 + insets.bottom }}>
+            <View style={{ paddingBottom: verticalScale(30) + insets.bottom }}>
                 <Button
                     // onClick={() => setIsPayPassword(true)}
                     onPress={onSubmit}
                     isDisabled={!transferAmount || watchState().show}
-                    borderRadius={8}
+                    borderRadius={scale(8)}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                     title={t('ok_component_okline_common_confirm') + t('account_asset_transfer')}

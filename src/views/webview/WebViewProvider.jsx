@@ -9,6 +9,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 
 export const webviewControl = {
     show: () => {},
@@ -17,18 +19,21 @@ export const webviewControl = {
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
+    setWebPath: (k) => {},
 }
 
 export default function WebViewProvider({ children }) {
     const { t } = useTranslation()
     const ref = useRef(null)
     const [token, setToken] = useState(null)
+    const [webKey, setWebKey] = useState('xcard') // 'xcard' | 'globalTransfer'
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
+    const keyboardHeight = useKeyboardHeight()
 
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
@@ -45,8 +50,9 @@ export default function WebViewProvider({ children }) {
                 token: token ?? '',
                 theme,
                 language,
+                url: webKey,
             }),
-        [token, theme, language],
+        [token, theme, language, webKey],
     )
 
     useEffect(() => {
@@ -104,12 +110,15 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    const webSource = useMemo(
+    const API = process.env.EXPO_PUBLIC_XCARD_API
+    const webSources = useMemo(
         () => ({
-            uri: `${process.env.EXPO_PUBLIC_XCARD_API}xcard`,
+            xcard: { uri: `${API}xcard` },
+            globalTransfer: { uri: `${API}global-transfer` },
         }),
-        [],
+        [API],
     )
+    const webSource = webSources[webKey] ?? webSources.xcard
 
     useEffect(() => {
         if (ref.current) {
@@ -124,13 +133,23 @@ export default function WebViewProvider({ children }) {
             setWebLoading(true)
             ref.current?.reload?.()
         }
+        webviewControl.setWebPath = (key) => {
+            setLoadError(false)
+            setRetrying(false)
+            // setWebLoading(true)
+            setWebKey(key)
+        }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
     }, [])
 
     const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
-    const webviewLayoutBottom = webviewBottomOffset + insetsBottom
+    /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
+    const keyboardBottomPad =
+        visible && isAndroidXiaomiOrOnePlusWebViewKeyboardPad() ? keyboardHeight : 0
+    // const webviewLayoutBottom = webviewBottomOffset + insetsBottom
+    const webviewLayoutBottom = webviewBottomOffset
 
     useEffect(() => {
         syncWebViewInsets({
@@ -151,13 +170,17 @@ export default function WebViewProvider({ children }) {
                 style={[
                     styles.webviewContainer,
                     Platform.OS === 'android' && styles.webviewClip,
-                    { top: insetsTop, bottom: webviewBottomOffset },
+                    {
+                        top: insetsTop,
+                        bottom: webviewBottomOffset + keyboardBottomPad,
+                    },
                     visible ? styles.show : styles.hide,
                 ]}
             >
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
+                            key={`webview-${webKey}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {

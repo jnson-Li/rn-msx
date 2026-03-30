@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function Stonk100Details({ onChangeTradePress }) {
     const dispatch = useDispatch()
@@ -34,7 +35,10 @@ export default function Stonk100Details({ onChangeTradePress }) {
                 type={currentContract.type}
                 isContract={true}
             />
-            <View className="pt-4 border-t border-[--color-border-line] px-4">
+            <View
+                className="border-t border-[--color-border-line]"
+                style={{ paddingTop: verticalScale(16), paddingHorizontal: scale(16) }}
+            >
                 <Button
                     title={t('commonall_modal_btn_trade')}
                     // type="black"

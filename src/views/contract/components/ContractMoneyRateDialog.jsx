@@ -4,6 +4,7 @@ import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
+import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +26,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
             // 关闭
             if (unsubscribeRef.current) {
                 unsubscribeRef.current()
-                console.log("打印", unsubscribeRef.current);
+                console.log('打印', unsubscribeRef.current)
                 unsubscribeRef.current = null
             }
         }
@@ -38,7 +39,10 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
     }))
     return (
         <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
-            <View className="flex-col gap-[12px] px-3 mb-[12px]">
+            <View
+                className="flex-col px-3"
+                style={{ gap: scale(12), marginBottom: verticalScale(12) }}
+            >
                 <SettingRow
                     leftContent={{
                         value: t('stonks_funding_rate'),
@@ -48,13 +52,17 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon
+                                    size={moderateScale(22, 0.2)}
+                                    color="--color-text"
+                                    icon="&#xe63e;"
+                                />
                             </Pressable>
                         ),
                     }}
                 />
 
-                <View className="flex-col gap-[8px]">
+                <View className="flex-col" style={{ gap: scale(8) }}>
                     <SettingRow
                         leftContent={{
                             value: t('stonks_funding_rate_cap_and_floor'),
@@ -65,9 +73,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     <SettingRow
                         leftContent={{ value: t('stonks_funding_rate'), color: 'grey' }}
                         rightContent={{
-                            value: fundingRate
-                                ? fundingRate + '%'
-                                : '--%',
+                            value: fundingRate ? fundingRate + '%' : '--%',
                             weight: 'bold',
                         }}
                     />
@@ -81,12 +87,18 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                             color: unrealizedPnl > 0 ? 'green' : unrealizedPnl < 0 ? 'red' : 'grey',
                         }}
                     />
-                    <Text className="text-[--color-text] text-[14px] font-[400]">
+                    <Text
+                        className="text-[--color-text] font-[400]"
+                        style={{ fontSize: moderateScale(14, 0.2) }}
+                    >
                         {t('stonks_desc_text')}
                     </Text>
                 </View>
             </View>
-            <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+            <View
+                className="px-3 border-t border-[--color-background-primary100]"
+                style={{ paddingTop: verticalScale(20) }}
+            >
                 <Button
                     title={t('commonall_filter_btn_apply')}
                     type="black"

@@ -341,8 +341,4 @@ class SocketService {
 
 const tradingSocketService = new SocketService()
 
-tradingSocketService.connect().catch((error) => {
-    console.error('[TradingWebSocket] initial connect failed', error)
-})
-
 export default tradingSocketService

@@ -14,6 +14,7 @@ import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const HistoryTradeItem = ({ item, t }) => {
     const isOpenPosition = item.openFlag === 1
@@ -49,7 +50,7 @@ const HistoryTradeItem = ({ item, t }) => {
     }
 
     return (
-        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-[12px]">
+        <View className="bg-[--color-background-primary50]" style={styles.tradeItemContainer}>
             <View className="flex-row items-center gap-[8px] mb-[10px]">
                 <View
                     className={`pb-[2px] pt-[1px] px-[4px] bg-[${getTagBackgroundColor()}] rounded-[4px]`}
@@ -60,7 +61,7 @@ const HistoryTradeItem = ({ item, t }) => {
                 </View>
 
                 <Text className="text-[--color-text] text-[14px] font-[500]">
-                    {item.coType == 1 ? item?.symbol + '.M-USD' : item?.symbol}
+                    {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                 </Text>
 
                 <Text className="text-[--color-text] text-[12px] font-[400]">
@@ -182,7 +183,7 @@ function HistoryTrade({ loadingMoreState }, ref) {
     const [isFirstLoad, setIsFirstLoad] = useState(true)
 
     const {
-        data: orderList,
+        data: orderList = [],
         loadMore,
         refreshing,
         onRefresh,
@@ -214,13 +215,15 @@ function HistoryTrade({ loadingMoreState }, ref) {
 
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
-    if (orderList.length === 0) return <EmptyDataComponent showEmpty={true} />
+    if (!Array.isArray(orderList) || orderList.length === 0)
+        return <EmptyDataComponent showEmpty={true} />
 
     return (
         <>
-            {orderList.map((item) => (
-                <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
-            ))}
+            {Array.isArray(orderList) &&
+                orderList.map((item) => (
+                    <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
+                ))}
         </>
         // <FlatList
         //     data={orderList || []}
@@ -236,6 +239,14 @@ function HistoryTrade({ loadingMoreState }, ref) {
         //     nestedScrollEnabled={true}
         // />
     )
+}
+
+const styles = {
+    tradeItemContainer: {
+        padding: scale(12),
+        borderRadius: scale(16),
+        marginBottom: verticalScale(12),
+    },
 }
 
 export default forwardRef(HistoryTrade)

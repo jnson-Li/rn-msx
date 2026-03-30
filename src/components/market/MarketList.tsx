@@ -1,5 +1,5 @@
 import React, { memo } from 'react'
-import { FlatList, ListRenderItem, Text, Pressable, View } from 'react-native'
+import { FlatList, ListRenderItem, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
@@ -7,6 +7,12 @@ import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -23,20 +29,126 @@ interface Props {
     activeCategoryKey?: string
 }
 
+const scaleUp = (size: number) => proportionalScale(size)
+const scaleUpVertical = (size: number) => proportionalVerticalScale(size)
+const scaleUpFont = (size: number) => proportionalFontScale(size)
+
+const styles = StyleSheet.create({
+    sortArrowContainer: {
+        marginLeft: scaleUp(4),
+    },
+    sortArrowText: {
+        fontSize: scaleUpFont(11),
+        lineHeight: scaleUpFont(11),
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: scaleUpVertical(56),
+        paddingVertical: scaleUpVertical(7),
+    },
+    iconWrapper: {
+        width: scaleUp(32),
+        height: scaleUp(32),
+        marginRight: scaleUp(8),
+        borderRadius: scaleUp(999),
+    },
+    symbolContainer: {
+        flex: 1,
+        paddingRight: scaleUp(14),
+    },
+    symbolRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    symbolText: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
+    },
+    contractTag: {
+        marginLeft: scaleUp(5),
+        paddingHorizontal: scaleUp(5),
+        borderRadius: scaleUp(5),
+    },
+    contractTagText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(17),
+    },
+    priceText: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
+    },
+    changeBadge: {
+        minWidth: scaleUp(80),
+        marginLeft: scaleUp(20),
+        borderRadius: scaleUp(5),
+        paddingVertical: scaleUpVertical(4),
+    },
+    changeText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    headerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: scaleUp(4),
+        marginBottom: scaleUpVertical(10),
+    },
+    headerText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(17),
+    },
+    headerName: {
+        flex: 1,
+    },
+    headerPrice: {
+        width: scaleUp(108),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+    },
+    headerChange: {
+        width: scaleUp(96),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+    },
+    statusContainer: {
+        width: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: scaleUpVertical(10),
+        paddingVertical: scaleUpVertical(36),
+    },
+    errorTitle: {
+        fontSize: scaleUpFont(17),
+        lineHeight: scaleUpFont(24),
+    },
+    errorDesc: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
+    },
+    emptyContainer: {
+        paddingVertical: scaleUpVertical(36),
+    },
+    emptyText: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(22),
+    },
+})
+
 function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' | null }) {
     return (
-        <View className="ml-1">
+        <View style={styles.sortArrowContainer}>
             <Text
-                className={`text-[10px] leading-[10px] ${
-                    active && order === 'desc' ? 'text-white' : 'text-[#555]'
-                }`}
+                style={styles.sortArrowText}
+                className={active && order === 'desc' ? 'text-white' : 'text-[#555]'}
             >
                 ▲
             </Text>
             <Text
-                className={`text-[10px] leading-[10px] ${
-                    active && order === 'asc' ? 'text-white' : 'text-[#555]'
-                }`}
+                style={styles.sortArrowText}
+                className={active && order === 'asc' ? 'text-white' : 'text-[#555]'}
             >
                 ▼
             </Text>
@@ -55,8 +167,10 @@ const MarketRow = memo(function MarketRow({
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const showSpotQuote = activeCategoryKey === 'rwa'
-    const hideContractTag = activeCategoryKey === 'rwa' || activeCategoryKey === 'crypto'
+    const hideContractTag =
+        activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
+    const displaySymbol =
+        activeCategoryKey === 'crypto' ? item.symbol.replace(/USDT$/i, '') : item.symbol
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
@@ -65,38 +179,103 @@ const MarketRow = memo(function MarketRow({
 
     return (
         <Pressable
-            className="flex-row items-center h-[50px]"
+            style={styles.row}
             onPress={() => {
-                if (showSpotQuote) return
+                if (item.product === 1 || activeCategoryKey === 'crypto') return
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: { symbol: item.symbol },
                 })
             }}
         >
-            <View className="mr-3 h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1C1C1E]">
+            <View className="items-center justify-center bg-[#1C1C1E]" style={styles.iconWrapper}>
                 <Blurred3DBadge
                     src={item.icon}
                     symbol={item.symbol}
                     product={item.product}
-                    containerSize={28}
-                    size={20}
+                    containerSize={scaleUp(30)}
+                    size={scaleUp(22)}
                 />
             </View>
 
-            <View className="flex-1 pr-3">
-                <View className="flex-row items-center gap-1">
-                    <Text className="text-[14px] font-medium text-[--color-text]">
-                        {item.symbol}.M
+            <View style={styles.symbolContainer}>
+                <View style={styles.symbolRow}>
+                    <Text style={styles.symbolText} className="font-medium text-[--color-text]">
+                        {displaySymbol}
                     </Text>
-                    {showSpotQuote ? (
-                        <Text className=" text-[12px] text-[--color-text-subtle]">/USDT</Text>
-                    ) : hideContractTag ? null : (
-                        <View
-                            className="px-[4px]  rounded-[4px]"
-                            style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                    {item.product === 1 && (
+                        <View className="flex flex-row items-center justify-center">
+                            <Text
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                            >
+                                .M
+                            </Text>
+                            <Text
+                                style={styles.contractTagText}
+                                className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                            >
+                                /USDT
+                            </Text>
+                        </View>
+                    )}
+                    {item.product === 3 && activeCategoryKey === 'crypto' && (
+                        <Text
+                            style={styles.contractTagText}
+                            className="text-center font-[500] ml-1 text-[--color-text-subtle]"
                         >
-                            <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                            /USDT
+                        </Text>
+                    )}
+                    {item.product === 3 && activeCategoryKey === 'all' && (
+                        <View
+                            style={[
+                                styles.contractTag,
+                                { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                            ]}
+                        >
+                            <Text
+                                style={styles.contractTagText}
+                                className="text-center font-[400] text-[#FEAE2B]"
+                            >
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </Text>
+                        </View>
+                    )}
+                    {item.product === 2 && (
+                        <View className="flex flex-row items-center justify-center">
+                            <Text
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                            >
+                                USDT
+                            </Text>
+                            <View
+                                style={[
+                                    styles.contractTag,
+                                    { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                ]}
+                            >
+                                <Text
+                                    style={styles.contractTagText}
+                                    className="text-center font-[400] text-[#FEAE2B]"
+                                >
+                                    {t('trade_pricelist_subtab_perpetual')}
+                                </Text>
+                            </View>
+                        </View>
+                    )}
+                    {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
+                        <View
+                            style={[
+                                styles.contractTag,
+                                { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                            ]}
+                        >
+                            <Text
+                                style={styles.contractTagText}
+                                className="text-center font-[400] text-[#FEAE2B]"
+                            >
                                 {t('trade_pricelist_subtab_perpetual')}
                             </Text>
                         </View>
@@ -104,15 +283,14 @@ const MarketRow = memo(function MarketRow({
                 </View>
             </View>
 
-            <Text className="text-right text-[14px] font-medium text-[--color-text]">
+            <Text style={styles.priceText} className="text-right font-medium text-[--color-text]">
                 {priceText}
             </Text>
 
-            <View
-                className={` min-w-[72px] items-center rounded-[4px] py-1  ${badgeClass}`}
-                style={{ marginLeft: 24 }}
-            >
-                <Text className="text-[14px] font-[500] text-[--bg-color]">{changeText}</Text>
+            <View className={`items-center ${badgeClass}`} style={styles.changeBadge}>
+                <Text style={styles.changeText} className="font-[500] text-[--bg-color]">
+                    {changeText}
+                </Text>
             </View>
         </Pressable>
     )
@@ -132,16 +310,19 @@ function MarketListHeader({
     if (!showHeader) return null
 
     return (
-        <View className="flex-row items-center px-1 mb-2">
-            <Text className={`text-[12px] flex-1 text-[--color-text-subtle]`}>
+        <View style={styles.headerContainer}>
+            <Text
+                style={[styles.headerText, styles.headerName]}
+                className="text-[--color-text-subtle]"
+            >
                 {t('swaptrade_market_item_name')}
             </Text>
 
             <Pressable
                 // onPress={onPressSortPrice}
-                className="w-[96px] flex-row items-center justify-end"
+                style={styles.headerPrice}
             >
-                <Text className={`text-[12px] text-[--color-text-subtle]`}>
+                <Text style={styles.headerText} className="text-[--color-text-subtle]">
                     {t('stonks_latest_price')}
                 </Text>
                 {/* <SortArrow
@@ -152,10 +333,9 @@ function MarketListHeader({
 
             <Pressable
                 // onPress={onPressSortChange}
-                className="flex-row items-center justify-end "
-                style={{ width: 92 }}
+                style={styles.headerChange}
             >
-                <Text className={`text-[12px] text-[--color-text-subtle]`}>
+                <Text style={styles.headerText} className="text-[--color-text-subtle]">
                     {t('market_today_change')}
                 </Text>
                 {/* <SortArrow
@@ -214,12 +394,15 @@ export default function MarketList({
         return (
             <View className="flex-1">
                 {header}
-                <View className="flex-col items-center justify-center w-full gap-2 py-8">
-                    <NetworkError size={100} />
-                    <Text className="text-center text-[16px] text-[--color-text]">
+                <View style={styles.statusContainer}>
+                    <NetworkError size={scaleUp(112)} />
+                    <Text style={styles.errorTitle} className="text-center text-[--color-text]">
                         {t('market_list_error_title')}
                     </Text>
-                    <Text className="text-center text-[12px] text-[--color-text-subtle]">
+                    <Text
+                        style={styles.errorDesc}
+                        className="text-center text-[--color-text-subtle]"
+                    >
                         {t('market_list_error_network_retry')}
                     </Text>
                 </View>
@@ -231,8 +414,10 @@ export default function MarketList({
         return (
             <View className="flex-1">
                 {header}
-                <View className="py-8">
-                    <Text className="text-center text-[14px] text-[#7C7C80]">{emptyText}</Text>
+                <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText} className="text-center text-[#7C7C80]">
+                        {emptyText}
+                    </Text>
                 </View>
             </View>
         )

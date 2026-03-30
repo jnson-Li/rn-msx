@@ -7,16 +7,12 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import { Text, View, StyleSheet, ScrollView } from 'react-native'
 import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    ScrollView,
-} from 'react-native'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 // 多语言数据
 const content = {
@@ -32,7 +28,7 @@ const content = {
             title: '1. 接受条款与主体说明',
             content: [
                 '1.1 协议达成： 通过访问或使用 MSX 协议（以下简称“本平台”），您确认已阅读、理解并同意受本隐私协议及其关联的服务条款约束。 ',
-                '1.2 本平台 Mystonks Holding LTD.(MSX) 作为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
+                '1.2 本平台 Mystonks Holding LTD.(MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
             ],
         },
         {
@@ -300,7 +296,7 @@ const content = {
             title: '1. Acceptance of Terms and Entity Disclosure',
             content: [
                 '1.1 Acceptance of Terms: By accessing or using the MSX Protocol (hereinafter referred to as "the Platform"), you acknowledge that you have read, understood, and agreed to be bound by this Privacy Policy and its associated Terms of Service.',
-                '1.2 This Platform is operated by Mystonks Holding LTD. Registration Number: 1540081 (MSX) as the actual service provider, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
+                '1.2 Entity Disclosure: Mystonks Holding LTD. (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
             ],
         },
         {
@@ -434,7 +430,7 @@ const content = {
             title: '1. 規約への同意と主体の開示',
             content: [
                 '1.1 規約への同意：MSXプロトコル（以下、「本プラットフォーム」といいます）にアクセスまたは使用することにより、利用者は本プライバシーポリシーおよび関連する利用規約を読み、理解し、拘束されることに同意したものとみなされます。',
-                '1.2 本プラットフォームは、実際のサービス提供者である Mystonks Holding LTD.（MSX）によって提供され、本プラットフォームの開発、運営、保守、ユーザーサポートおよび関連するすべてのサービスを担当します。',
+                '1.2 主体の開示：本プラットフォームの実際のサービス提供者は Mystonks Holding LTD.(MSX) であり、本プラットフォームの開発、運営、メンテナンス、ユーザーサポート、およびすべての関連サービスを担当します。',
             ],
         },
         {
@@ -568,7 +564,7 @@ const content = {
             title: '1. 약관 동의 및 주체 공개',
             content: [
                 '1.1 약관 동의: MSX 프로토콜(이하 "플랫폼")에 접속하거나 이를 이용함으로써 귀하는 본 개인정보 처리방침 및 관련 서비스 약관을 읽고 이해했으며 이에 구속되는 데 동의함을 인정합니다.',
-                '1.2 본 플랫폼은 실제 서비스 제공자인 Mystonks Holding LTD.(MSX)가 제공하며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
+                '1.2 주체 공개: 본 플랫폼의 실제 서비스 제공자는 Mystonks Holding LTD.(MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
             ],
         },
         {
@@ -702,7 +698,7 @@ const content = {
             title: '1. Принятие условий и раскрытие информации о юридическом лице',
             content: [
                 '1.1 Принятие условий: Получая доступ к Протоколу MSX (далее именуемому «Платформа») или используя его, вы подтверждаете, что прочитали, поняли и соглашаетесь соблюдать настоящую Политику конфиденциальности и связанные с ней Условия обслуживания.',
-                '1.2 Фактическим поставщиком услуг Платформы является Mystonks Holding LTD. (MSX), которая отвечает за разработку, эксплуатацию, обслуживание, поддержку пользователей и все сопутствующие услуги Платформы.',
+                '1.2 Раскрытие информации о юридическом лице: Фактическим поставщиком услуг Платформы является Mystonks Holding LTD. (MSX), которая отвечает за разработку, эксплуатацию, обслуживание, поддержку пользователей и все связанные услуги Платформы.',
             ],
         },
         {
@@ -836,7 +832,7 @@ const content = {
             title: '1. Aceptación de los Términos y Divulgación de la Entidad',
             content: [
                 '1.1 Aceptación de los Términos: Al acceder o utilizar el Protocolo MSX (en adelante, la "Plataforma"), usted reconoce que ha leído, comprendido y aceptado estar sujeto a esta Política de Privacidad y sus Términos de Servicio asociados.',
-                '1.2 Esta Plataforma tiene como proveedor real de servicios a Mystonks Holding LTD. (MSX), responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados de la Plataforma.',
+                '1.2 Divulgación de la Entidad: Mystonks Holding LTD. (MSX) es el proveedor de servicios real de la Plataforma y es responsable del desarrollo, operación, mantenimiento, soporte al usuario y todos los servicios relacionados de la Plataforma.',
             ],
         },
         {
@@ -970,7 +966,7 @@ const content = {
             title: '1. Aceitação dos Termos e Divulgação da Entidade',
             content: [
                 '1.1 Aceitação dos Termos: Ao acessar ou usar o Protocolo MSX (doravante referido como "a Plataforma"), você reconhece que leu, entendeu e concordou em estar vinculado por esta Política de Privacidade e seus Termos de Serviço associados.',
-                '1.2 Esta Plataforma tem a Mystonks Holding LTD. (MSX) como prestadora real de serviços, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados da Plataforma.',
+                '1.2 Divulgação da Entidade: A Mystonks Holding LTD. (MSX) é a prestadora de serviços real da Plataforma, responsável pelo desenvolvimento, operação, manutenção, suporte ao usuário e todos os serviços relacionados da Plataforma.',
             ],
         },
         {
@@ -1093,8 +1089,46 @@ const content = {
         },
     ],
 }
+
+const styles = StyleSheet.create({
+    dragIndicator: {
+        width: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: proportionalVerticalScale(150),
+    },
+    mainTitle: {
+        fontSize: proportionalFontScale(28),
+        lineHeight: proportionalVerticalScale(36),
+    },
+    updateTime: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    subTitle: {
+        marginTop: proportionalVerticalScale(40),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    sectionTitle: {
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyParagraph: {
+        marginBottom: proportionalVerticalScale(20),
+    },
+})
+
 const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) => {
-    const { t, i18n } = useTranslation()
+    const { i18n } = useTranslation()
     const data = content[i18n.language || 'en']
 
     return (
@@ -1106,33 +1140,45 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
             <ActionsheetBackdrop className="bg-[#444]" />
             <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
                 <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    <ActionsheetDragIndicator
+                        className="bg-[--color-text] w-10 mb-4"
+                        style={styles.dragIndicator}
+                    />
                 </ActionsheetDragIndicatorWrapper>
                 <ScrollView
                     style={{ flex: 1 }}
-                    contentContainerStyle={{
-                        paddingBottom: 150, // 防止最后一行被遮
-                        flexGrow: 1,
-                    }}
+                    contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator
                 >
                     {data.map((section, index) => (
                         <View key={index}>
                             {section.isMainTitle ? (
                                 <View>
-                                    <Text className="text-[28px] font-bold text-[--color-text] leading-normal">
+                                    <Text
+                                        className="text-[28px] font-bold text-[--color-text] leading-normal"
+                                        style={styles.mainTitle}
+                                    >
                                         {section.mainTitle}
                                     </Text>
-                                    <Text className="text-[--color-text-subtle] leading-normal">
+                                    <Text
+                                        className="text-[--color-text-subtle] leading-normal"
+                                        style={styles.updateTime}
+                                    >
                                         {section.updateTime}
                                     </Text>
-                                    <Text className="mt-[40px] text-[--color-text-subtle] leading-normal">
+                                    <Text
+                                        className="mt-[40px] text-[--color-text-subtle] leading-normal"
+                                        style={styles.subTitle}
+                                    >
                                         {section.subTitle}
                                     </Text>
                                 </View>
                             ) : (
                                 <View>
-                                    <Text className="mb-[12px] mt-[20px] leading-normal text-[16px] font-bold text-[--color-text]">
+                                    <Text
+                                        className="mb-[12px] mt-[20px] leading-normal text-[16px] font-bold text-[--color-text]"
+                                        style={styles.sectionTitle}
+                                    >
                                         {section.title}
                                     </Text>
                                     {section.content.map((text, idx) => (
@@ -1141,6 +1187,10 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                             className={`text-[--color-text-weak] leading-normal ${
                                                 text.includes('•') ? '' : 'mb-[20px]'
                                             }`}
+                                            style={[
+                                                styles.bodyText,
+                                                !text.includes('•') && styles.bodyParagraph,
+                                            ]}
                                         >
                                             {text}
                                         </Text>

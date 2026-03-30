@@ -5,6 +5,7 @@ import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const { t } = useTranslation()
@@ -37,7 +38,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
 
     return (
         <BottomCard ref={cardRef} snapPoints={['25%']} handleChanges={handleSheetChanges}>
-            <View className="flex-col gap-8 px-5" style={{ paddingTop: 8 }}>
+            <View className="flex-col gap-8 px-5" style={{ paddingTop: verticalScale(8) }}>
                 <Text className="mt-2 text-center text-[16px] font-[500] text-[--color-text]">
                     {content || t('xcard_bind_card_before_recharge')}
                 </Text>
@@ -47,7 +48,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
                             title={t('colisting_general_btn_cancel')}
                             type="black"
                             isOutline
-                            borderRadius={10}
+                            borderRadius={scale(10)}
                             onPress={handleClose}
                         />
                     </View>
@@ -58,12 +59,16 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
                             className="h-[44px] w-full items-center justify-center"
                             style={{
                                 backgroundColor: jsTheme[theme].btnBgColor,
-                                borderRadius: 10,
+                                borderRadius: scale(10),
+                                minHeight: verticalScale(44),
                             }}
                         >
                             <Text
                                 className="text-[14px] font-[500]"
-                                style={{ color: jsTheme[theme].bgColor, lineHeight: 44 }}
+                                style={{
+                                    color: jsTheme[theme].bgColor,
+                                    lineHeight: verticalScale(44),
+                                }}
                             >
                                 {t('xcard_bind_card')}
                             </Text>

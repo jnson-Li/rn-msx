@@ -17,54 +17,64 @@ import AppButton from '@/components/AppButton'
 import { formatNumberMany } from '@/utils/utils'
 import translations from '@/views/login/components/code-info'
 import DailyProfitSheet from './DailyProfitSheet'
-import { moderateScale, scale, verticalScale } from 'react-native-size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     guestImage: {
         width: '100%',
-        height: verticalScale(212),
+        height: proportionalVerticalScale(228),
     },
     guestTitle: {
-        fontSize: Math.max(22, moderateScale(24, 0.2)),
-        lineHeight: Math.max(28, moderateScale(30, 0.2)),
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalFontScale(30),
     },
     authActions: {
-        marginTop: verticalScale(20),
-        gap: scale(24),
+        marginTop: proportionalVerticalScale(22),
+        gap: proportionalScale(24),
     },
     authButton: {
-        height: verticalScale(40),
+        height: proportionalVerticalScale(44),
     },
     authButtonText: {
-        fontSize: Math.max(13, moderateScale(14, 0.2)),
+        fontSize: proportionalFontScale(14),
     },
     accountWrapper: {
         width: '100%',
     },
     balanceLabel: {
-        fontSize: Math.max(13, moderateScale(14, 0.2)),
+        fontSize: proportionalFontScale(14),
+    },
+    balanceHeaderRow: {
+        marginTop: proportionalVerticalScale(16),
     },
     eyeIcon: {
-        marginLeft: scale(8),
+        marginLeft: proportionalScale(8),
     },
     balanceValue: {
-        fontSize: Math.max(28, moderateScale(32, 0.18)),
-        lineHeight: Math.max(34, moderateScale(38, 0.18)),
+        fontSize: proportionalFontScale(32),
+        lineHeight: proportionalFontScale(38),
     },
     balanceRow: {
-        gap: scale(8),
+        gap: proportionalScale(8),
+    },
+    todayProfitRow: {
+        gap: proportionalScale(8),
     },
     profitRightSpace: {
-        marginRight: scale(8),
+        marginRight: proportionalScale(8),
     },
     receiveButton: {
-        paddingHorizontal: scale(16),
-        paddingVertical: verticalScale(8),
-        borderRadius: scale(8),
+        paddingHorizontal: proportionalScale(18),
+        paddingVertical: proportionalVerticalScale(9),
+        borderRadius: proportionalScale(8),
     },
     receiveButtonText: {
-        fontSize: Math.max(12, moderateScale(12, 0.15)),
-        lineHeight: Math.max(16, moderateScale(16, 0.15)),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
     },
 })
 
@@ -192,7 +202,7 @@ const HomeHead = ({ navigation }) => {
                 </VStack>
             ) : (
                 <View style={styles.accountWrapper}>
-                    <HStack className="items-center w-full mt-4">
+                    <HStack className="items-center w-full" style={styles.balanceHeaderRow}>
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={styles.balanceLabel}
@@ -207,14 +217,14 @@ const HomeHead = ({ navigation }) => {
                         >
                             {showBalance ? (
                                 <Icon
-                                    size={scale(16)}
+                                    size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
                                     style={styles.eyeIcon}
                                     icon="&#xe6b6;"
                                 />
                             ) : (
                                 <Icon
-                                    size={scale(16)}
+                                    size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
                                     style={styles.eyeIcon}
                                     icon="&#xe6b7;"
@@ -243,7 +253,8 @@ const HomeHead = ({ navigation }) => {
                                 </Text>
 
                                 <TouchableOpacity
-                                    className="flex-row items-center w-full gap-2 "
+                                    className="flex-row items-center w-full"
+                                    style={styles.todayProfitRow}
                                     // onPress={() => setVisible(true)}
                                 >
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>

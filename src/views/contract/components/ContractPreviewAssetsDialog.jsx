@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { pubSub } from '@/views/contract/utils/pubsub'
+import { scale } from '@/utils/size-matters'
 
 const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
     const { t } = useTranslation()
@@ -43,7 +44,7 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => ref.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}

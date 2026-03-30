@@ -15,6 +15,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useTradingData } from '@/hooks/useTradingData'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { truncateDecimals } from '@/utils/utils.js'
+import { verticalScale } from '@/utils/size-matters'
 
 const MemoizedContractHeader = React.memo(ContractHeader)
 const MemoizedContractTrading = React.memo(ContractTrading)
@@ -53,7 +54,6 @@ export default function ContractTabsContent({
     const currentMyPositionRef = useRef({})
     const pnlTotalRef = useRef(null)
 
-
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
@@ -71,24 +71,39 @@ export default function ContractTabsContent({
         [t, badge0Count, badge1Count],
     )
 
-    const myPositionList = useCallback(() => {
-        return getStockContractPositions({ page: 1, pageSize: 100 })
-            .then((res) => {
-                setBadge0Count(res.data?.posList.length || 0)
-                const positionData = {
-                    AcctBalance: res?.data.AcctBalance,
-                    balance: res?.data.balance,
-                    pnlTotal: res?.data.pnlTotal,
-                    posList: res?.data.posList || [],
-                }
-                setCurrentMyPosition(positionData)
-                // console.log('positionData', positionData);
+    const myPositionList = useCallback(async () => {
+        return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
+            setBadge0Count(res.data?.posList.length || 0)
+            const positionData = {
+                AcctBalance: res?.data.AcctBalance,
+                balance: res?.data.balance,
+                pnlTotal: res?.data.pnlTotal,
+                posList: res?.data.posList || [],
+            }
+            setCurrentMyPosition(positionData)
+            // console.log('positionData', positionData);
 
-                currentMyPositionRef.current = positionData // 更新当前持仓
-                return res
+            currentMyPositionRef.current = positionData // 更新当前持仓
+
+            // 首次进入页面时，订阅方可能还没收到实时盈亏回调；接口返回后先推送一次基线余额
+            const accountBalanceNum = Number(positionData?.AcctBalance)
+            const safeAccountBalance = Number.isFinite(accountBalanceNum) ? accountBalanceNum : 0
+            const pnlTotalNum = Number(positionData?.pnlTotal)
+            const safePnlTotal = Number.isFinite(pnlTotalNum) ? pnlTotalNum : 0
+            const hasPosition = (positionData?.posList?.length || 0) > 0
+
+            pubSub.publish('balanceData', {
+                accountBalance: truncateDecimals(safeAccountBalance, 2),
+                availableBalance: truncateDecimals(
+                    Math.max(0, safeAccountBalance + Math.min(safePnlTotal, 0)),
+                    2,
+                ),
+                unrealizedPnL: hasPosition ? truncateDecimals(safePnlTotal, 2) : 0,
             })
-    }, [])
 
+            return res
+        })
+    }, [])
 
     // 触底检测函数
     const handleScroll = useCallback((event) => {
@@ -97,62 +112,65 @@ export default function ContractTabsContent({
         // 计算距离底部的距离
         const paddingToBottom = 20 // 触发加载的阈值
         const isCloseToBottom =
-            layoutMeasurement.height + contentOffset.y >=
-            contentSize.height - paddingToBottom
+            layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
 
         setIsNearBottom(isCloseToBottom)
     }, [])
 
     const currentPositionList = useCallback(() => {
-
-        return getStockContractLimitOrders({ page: 1, pageSize: 100 })
-            .then((res) => {
-                setBadge1Count(res.data?.length || 0)
-                setCurrentCommissionList(res.data || [])
-                return res
-            })
+        return getStockContractLimitOrders({ page: 1, pageSize: 100 }).then((res) => {
+            setBadge1Count(res.data?.length || 0)
+            setCurrentCommissionList(res.data || [])
+            return res
+        })
     }, [])
 
     useEffect(() => {
-        let pollFunction;
+        let pollFunction
 
         if (currentTab == 0) {
-            pollFunction = myPositionList;
+            pollFunction = myPositionList
             // pollFunction = () => { }
         } else if (currentTab == 1) {
-            pollFunction = currentPositionList;
+            pollFunction = currentPositionList
         } else {
-            return; // 其他 tab 不轮询
+            return // 其他 tab 不轮询
         }
 
         // 立即执行一次
-        pollFunction();
+        pollFunction()
 
-        const interval = setInterval(pollFunction, 4000);
+        const interval = setInterval(pollFunction, 4000)
 
-        return () => clearInterval(interval);
-    }, [currentTab]);
+        return () => clearInterval(interval)
+    }, [currentTab])
 
     useEffect(() => {
         if (isFocused) {
             // 进来时获取下数据获取数据 不用刷新我的持仓  因为默认当前就处于我的持仓
-            // myPositionList() 
+            // myPositionList()
             currentPositionList()
         }
     }, [isFocused])
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
         const position = currentMyPositionRef.current
+        const accountBalanceNum = Number(position?.AcctBalance)
+        const safeAccountBalance = Number.isFinite(accountBalanceNum) ? accountBalanceNum : 0
+        const pnlNum = Number(pnl)
+        const safePnl = Number.isFinite(pnlNum) ? pnlNum : 0
+        const hasPosition = (position?.posList?.length || 0) > 0
 
         pnlTotalRef.current = {
-            accountBalance: truncateDecimals(position?.AcctBalance, 2),
-            availableBalance: truncateDecimals(Math.max(0, Number(position?.AcctBalance) + Math.min(Number(pnl), 0)), 2),
-            unrealizedPnL: position?.posList?.length > 0 ? truncateDecimals(pnl, 2) : 0,
+            accountBalance: truncateDecimals(safeAccountBalance, 2),
+            availableBalance: truncateDecimals(
+                Math.max(0, safeAccountBalance + Math.min(safePnl, 0)),
+                2,
+            ),
+            unrealizedPnL: hasPosition ? truncateDecimals(safePnl, 2) : 0,
         }
         pubSub.publish('balanceData', pnlTotalRef.current)
-
     }, [])
-
 
     const handleLoadMore = useCallback(() => {
         switch (currentTab) {
@@ -160,16 +178,16 @@ export default function ContractTabsContent({
             //     CurrentCommissionLoadmore.current?.loadMore?.();
             //     break;
             case 2:
-                ContractHoldingHistoryLoadmore.current?.loadMore?.();
-                break;
+                ContractHoldingHistoryLoadmore.current?.loadMore?.()
+                break
             case 3:
-                HistoryTradeLoadmore.current?.loadMore?.();
-                break;
+                HistoryTradeLoadmore.current?.loadMore?.()
+                break
             case 4:
-                ContractMoneyRateLoadmore.current?.loadMore?.();
-                break;
+                ContractMoneyRateLoadmore.current?.loadMore?.()
+                break
         }
-    }, [currentTab, loadingMore]);
+    }, [currentTab, loadingMore])
 
     // 触底时触发加载更多
     useEffect(() => {
@@ -182,7 +200,7 @@ export default function ContractTabsContent({
         <ScrollView
             contentContainerStyle={{
                 flexGrow: 1,
-                paddingBottom: 20,
+                paddingBottom: verticalScale(20),
             }}
             onScroll={handleScroll}
             scrollEventThrottle={16} // 控制滚动事件触发频率
@@ -240,7 +258,10 @@ export default function ContractTabsContent({
                         shareDialogRef={shareDialogRef}
                     />
                     <HistoryTrade ref={HistoryTradeLoadmore} loadingMoreState={setLoadingMore} />
-                    <ContractMoneyRate ref={ContractMoneyRateLoadmore} loadingMoreState={setLoadingMore} />
+                    <ContractMoneyRate
+                        ref={ContractMoneyRateLoadmore}
+                        loadingMoreState={setLoadingMore}
+                    />
                 </TopTabs>
             </View>
             {loadingMore && currentTab !== 0 && currentTab !== 1 && (

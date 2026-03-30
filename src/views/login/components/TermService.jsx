@@ -7,16 +7,12 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import { Text, View, StyleSheet, ScrollView } from 'react-native'
 import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    ScrollView,
-} from 'react-native'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 // 多语言数据
 const content = {
@@ -30,7 +26,7 @@ const content = {
             title: '1. 接受条款与主体说明',
             content: [
                 '1.1 协议达成： 通过访问或使用 MSX 协议（以下简称“本平台”），您确认已阅读、理解并同意受本服务条款（以下简称“条款”）约束。 ',
-                '1.2 本平台 Mystonks Holding LTD. (MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
+                '1.2 本平台 Mystonks Holding LTD.(MSX) 为实际服务提供者，负责本平台的开发、运营、维护、用户支持及所有相关服务。',
             ],
         },
         {
@@ -116,7 +112,7 @@ const content = {
             title: '1. 條款接受與主體揭露',
             content: [
                 '1.1 條款接受：當您存取或使用 MSX 協議（以下稱「平台」）時，即表示您已閱讀、理解並同意受本服務條款（以下稱「條款」）之約束。',
-                '1.2 本平台 Mystonks Holding LTD. (MSX) 為實際服務提供者，負責本平台之開發、營運、維護、用戶支援及所有相關服務。',
+                '1.2 本平台 Mystonks Holding LTD.(MSX) 為實際服務提供者，負責本平台之開發、營運、維護、用戶支援及所有相關服務。',
             ],
         },
         {
@@ -202,7 +198,7 @@ const content = {
             title: '1. Terms Acceptance and Entity Disclosure',
             content: [
                 '1.1 Acceptance of Terms: By accessing or using the MSX Protocol (hereinafter referred to as "the Platform"), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service (hereinafter referred to as "the Terms").',
-                '1.2 Entity Disclosure: Mystonks Holding LTD. Registration Number: 1540081 (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
+                '1.2 Entity Disclosure: Mystonks Holding LTD. (MSX) is the actual service provider of the Platform, responsible for the development, operation, maintenance, user support, and all related services of the Platform.',
             ],
         },
         {
@@ -288,7 +284,7 @@ const content = {
             title: '1. 規約への同意および事業体の開示',
             content: [
                 '1.1 規約への同意：MSX プロトコル（以下「本プラットフォーム」）にアクセスまたは利用することにより、利用者は本利用規約（以下「本規約」）を読み、理解し、これに拘束されることに同意したものとみなされます。',
-                '1.2 事業体の開示：本プラットフォームの実際のサービス提供者は Mystonks Holding LTD. (MSX) であり、本プラットフォームの開発、運営、保守、ユーザーサポートおよび関連するすべてのサービスを担当します。',
+                '1.2 事業体の開示：本プラットフォームの実際のサービス提供者は Mystonks Holding LTD.(MSX) であり、本プラットフォームの開発、運営、保守、ユーザーサポートおよび関連するすべてのサービスを担当します。',
             ],
         },
         {
@@ -374,7 +370,7 @@ const content = {
             title: '1. 약관 동의 및 법인 정보 공개',
             content: [
                 '1.1 약관 동의: MSX 프로토콜(이하 “플랫폼”)에 접근하거나 이를 이용함으로써, 귀하는 본 서비스 이용약관(이하 “약관”)을 읽고 이해하였으며 이에 구속되는 것에 동의함을 인정합니다.',
-                '1.2 법인 정보 공개: 본 플랫폼의 실제 서비스 제공자는 Mystonks Holding LTD. (MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
+                '1.2 법인 정보 공개: 본 플랫폼의 실제 서비스 제공자는 Mystonks Holding LTD.(MSX)이며, 플랫폼의 개발, 운영, 유지보수, 사용자 지원 및 모든 관련 서비스를 담당합니다.',
             ],
         },
         {
@@ -709,8 +705,41 @@ const content = {
         },
     ],
 }
+
+const styles = StyleSheet.create({
+    dragIndicator: {
+        width: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    scrollContent: {
+        flexGrow: 1,
+        paddingBottom: proportionalVerticalScale(120),
+    },
+    mainTitle: {
+        fontSize: proportionalFontScale(28),
+        lineHeight: proportionalVerticalScale(36),
+    },
+    updateTime: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    sectionTitle: {
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    bodyParagraph: {
+        marginBottom: proportionalVerticalScale(20),
+    },
+})
+
 const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
-    const { t, i18n } = useTranslation()
+    const { i18n } = useTranslation()
     const data = content[i18n.language || 'en']
 
     return (
@@ -718,30 +747,39 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
             <ActionsheetBackdrop className="bg-[#444]" />
             <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
                 <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
+                    <ActionsheetDragIndicator
+                        className="bg-[--color-text] w-10 mb-4"
+                        style={styles.dragIndicator}
+                    />
                 </ActionsheetDragIndicatorWrapper>
                 <ScrollView
                     style={{ flex: 1 }}
-                    contentContainerStyle={{
-                        paddingBottom: 120, // 防止最后一行被遮
-                        flexGrow: 1,
-                    }}
+                    contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator
                 >
                     {data.map((section, index) => (
                         <View key={index}>
                             {section.isMainTitle ? (
                                 <View>
-                                    <Text className="text-[28px] font-bold text-[--color-text]">
+                                    <Text
+                                        className="text-[28px] font-bold text-[--color-text]"
+                                        style={styles.mainTitle}
+                                    >
                                         {section.mainTitle}
                                     </Text>
-                                    <Text className="text-[--color-text-subtle]">
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.updateTime}
+                                    >
                                         {section.updateTime}
                                     </Text>
                                 </View>
                             ) : (
                                 <View>
-                                    <Text className="mb-[12px] mt-[20px] text-[16px] font-bold text-[--color-text]">
+                                    <Text
+                                        className="mb-[12px] mt-[20px] text-[16px] font-bold text-[--color-text]"
+                                        style={styles.sectionTitle}
+                                    >
                                         {section.title}
                                     </Text>
                                     {section.content.map((text, idx) => (
@@ -750,6 +788,10 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                             className={`text-[--color-text-weak] ${
                                                 text.includes('•') ? '' : 'mb-[20px]'
                                             }`}
+                                            style={[
+                                                styles.bodyText,
+                                                !text.includes('•') && styles.bodyParagraph,
+                                            ]}
                                         >
                                             {text}
                                         </Text>

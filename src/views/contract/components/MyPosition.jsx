@@ -11,17 +11,10 @@ import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withSpring,
-    useDerivedValue,
-    useAnimatedProps,
-    withTiming,
-    runOnJS,
-} from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedProps, runOnJS } from 'react-native-reanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
+import { scale } from '@/utils/size-matters'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -30,6 +23,8 @@ const PositionListItem = React.memo(
         const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
         const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
         const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
+        const [pnlDisplayValue, setPnlDisplayValue] = useState(parseFloat(item.pnl || 0))
+        const [rateDisplayValue, setRateDisplayValue] = useState(parseFloat(item.rateReturn || 0))
         const theme = useSelector((state) => state.user.theme)
 
         const formatPnl = (value) => {
@@ -78,43 +73,23 @@ const PositionListItem = React.memo(
                 markPriceValue.value = newMarkPrice
                 pnlValue.value = unrealizedPnL
                 rateValue.value = returnRate
+                setPnlDisplayValue(unrealizedPnL)
+                setRateDisplayValue(returnRate)
             })
 
             return () => unsubscribe()
         }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
 
-        // 获取颜色
-        const getColor = (value) => {
-            'worklet'
-            if (value > 0) return jsTheme[theme].colorTextUp
-            if (value < 0) return jsTheme[theme].colorTextDown
-            return jsTheme[theme].colorText
-        }
+        useEffect(() => {
+            setPnlDisplayValue(parseFloat(item.pnl || 0))
+            setRateDisplayValue(parseFloat(item.rateReturn || 0))
+            pnlValue.value = parseFloat(item.pnl || 0)
+            rateValue.value = parseFloat(item.rateReturn || 0)
+        }, [item.pnl, item.rateReturn, pnlValue, rateValue])
 
-        // 动画样式
-        const pnlAnimatedStyle = useAnimatedStyle(() => ({
-            color: getColor(pnlValue.value),
-            fontSize: 18,
-            fontWeight: 'bold',
-        }))
-
-        const rateAnimatedStyle = useAnimatedStyle(() => ({
-            color: getColor(rateValue.value),
-            fontSize: 18,
-            fontWeight: 'bold',
-        }))
-
-        // 格式化文本
-        const pnlText = useDerivedValue(() => formatPnl(pnlValue.value))
-        const rateText = useDerivedValue(() => formatRate(rateValue.value))
-
-        const pnlAnimatedProps = useAnimatedProps(() => ({
-            text: pnlText.value,
-        }))
-
-        const rateAnimatedProps = useAnimatedProps(() => ({
-            text: rateText.value,
-        }))
+        const upColor = jsTheme[theme].colorTextUp
+        const downColor = jsTheme[theme].colorTextDown
+        const neutralColor = jsTheme[theme].colorText
 
         const markPriceAnimatedProps = useAnimatedProps(() => ({
             text: formatPrice(markPriceValue.value),
@@ -124,13 +99,13 @@ const PositionListItem = React.memo(
             'worklet'
             const shareData = {
                 ...item,
-                avgPrice: formatPrice(markPriceValue.value, 2),
-                pnl: formatPrice(pnlValue.value, 2),
-                rateReturn: formatPrice(rateValue.value, 2),
+                // avgPrice: formatPrice(markPriceValue.value, 2),
+                // pnl: formatPrice(pnlValue.value, 2),
+                // rateReturn: formatPrice(rateValue.value, 2),
             }
             runOnJS(handleShare)(shareData)
         }
-
+        // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
                 <View className="flex-row items-center justify-between">
@@ -145,7 +120,7 @@ const PositionListItem = React.memo(
                             </Text>
                         </View>
                         <Text className="text-[--color-text] text-[14px] font-[500]">
-                            {item.type === 1 ? item.symbol + '.M-USD' : item.symbol}
+                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                         </Text>
                         <Text className="text-[--color-text] text-[12px] font-[400]">
                             {t('commonall_filter_dropdown_perpetual')}
@@ -159,10 +134,7 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </View>
-                    {/* <TouchableOpacity
-                        hitSlop={50}
-                        onPress={handleSharePress}
-                    >
+                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
                     </TouchableOpacity> */}
                 </View>
@@ -182,18 +154,39 @@ const PositionListItem = React.memo(
                 />
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AnimatedTextInput
-                        style={[pnlAnimatedStyle, { padding: 0, width: 120 }]}
-                        animatedProps={pnlAnimatedProps}
-                        editable={false}
-                        defaultValue={formatPnl(parseFloat(item.pnl || 0))}
-                    ></AnimatedTextInput>
-                    <AnimatedTextInput
-                        style={[rateAnimatedStyle, { padding: 0, width: 120, textAlign: 'right' }]}
-                        animatedProps={rateAnimatedProps}
-                        editable={false}
-                        defaultValue={formatRate(parseFloat(item.rateReturn || 0))}
-                    ></AnimatedTextInput>
+                    <Text
+                        style={{
+                            padding: 0,
+                            width: 120,
+                            fontSize: scale(18),
+                            fontWeight: '700',
+                            color:
+                                pnlDisplayValue > 0
+                                    ? upColor
+                                    : pnlDisplayValue < 0
+                                      ? downColor
+                                      : neutralColor,
+                        }}
+                    >
+                        {formatPnl(pnlDisplayValue)}
+                    </Text>
+                    <Text
+                        style={{
+                            padding: 0,
+                            width: 120,
+                            textAlign: 'right',
+                            fontSize: scale(18),
+                            fontWeight: '700',
+                            color:
+                                rateDisplayValue > 0
+                                    ? upColor
+                                    : rateDisplayValue < 0
+                                      ? downColor
+                                      : neutralColor,
+                        }}
+                    >
+                        {formatRate(rateDisplayValue)}
+                    </Text>
                 </View>
 
                 <SettingRow
@@ -219,7 +212,7 @@ const PositionListItem = React.memo(
                         weight: 'bold',
                         icon: item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
-                                <Icon size={24} color="--color-text" icon="&#xe602;" />
+                                <Icon size={scale(24)} color="--color-text" icon="&#xe602;" />
                             </Pressable>
                         ),
                     }}
@@ -283,10 +276,15 @@ const PositionListItem = React.memo(
                         color: 'grey',
                         icon: (
                             <Pressable
-                                hitSlop={30}
+                                hitSlop={{
+                                    top: scale(30),
+                                    bottom: scale(30),
+                                    left: scale(30),
+                                    right: scale(30),
+                                }}
                                 onPress={() => handleClose(item, 'setStopProfit')}
                             >
-                                <Icon size={24} color="--color-text" icon="&#xe630;" />
+                                <Icon size={scale(24)} color="--color-text" icon="&#xe630;" />
                             </Pressable>
                         ),
                     }}
@@ -297,7 +295,7 @@ const PositionListItem = React.memo(
                         onPress={() => handleClosePosition(item)}
                         className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                     >
-                        <Text className="text-[--color-text] text-center text-[14px]">
+                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
                             {t('stonks_oneClick_close')}
                         </Text>
                     </Pressable>
@@ -305,7 +303,7 @@ const PositionListItem = React.memo(
                         onPress={() => handleClose(item, 'stopLoss')}
                         className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
                     >
-                        <Text className="text-[--color-text] text-center text-[14px]">
+                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
                         </Text>
                     </Pressable>
@@ -375,7 +373,7 @@ export default function MyPosition({
                 myPositionList() // 更新持仓
                 // dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 toast.show({
-                    message: '平仓成功',
+                    message: t('stonks_closing_successful'),
                     type: 'success',
                     duration: 2000,
                     position: 'top',

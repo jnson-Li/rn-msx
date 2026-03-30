@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState, useRef, useEffect } from 'react'
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native'
+import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Dimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +55,79 @@ import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { showCustomerService,clearServiceToken } from '@/utils/intercom'
 
+import { resetMarketUiState } from '@/store/slices/market-slice'
+import { clearAllMarketData } from '@/store/slices/market-data-slice'
+import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
+
+const { width } = Dimensions.get('window')
+const adaptiveFont = (size) => {
+    const scaled = moderateScale(size, 1.0)
+    if (width <= 360) return Math.min(size + 0.5, scaled)
+    if (width <= 390) return Math.min(size + 1.0, scaled)
+    return Math.max(size + 1.2, moderateScale(size, 1.2))
+}
+
+const styles = StyleSheet.create({
+    contentContainer: {
+        paddingBottom: moderateVerticalScale(40, 0.9),
+    },
+    profileCard: {
+        paddingVertical: moderateVerticalScale(14, 0.9),
+        borderRadius: moderateScale(16, 0.9),
+        marginBottom: moderateVerticalScale(24, 0.9),
+    },
+    avatar: {
+        width: moderateScale(60, 0.9),
+        height: moderateScale(60, 0.9),
+        borderRadius: moderateScale(30, 0.9),
+        marginRight: moderateScale(16, 0.9),
+    },
+    userName: {
+        fontSize: adaptiveFont(18),
+        marginBottom: moderateVerticalScale(2, 0.9),
+    },
+    uidText: {
+        fontSize: adaptiveFont(12),
+        marginBottom: moderateVerticalScale(6, 0.9),
+    },
+    guestTitle: {
+        fontSize: adaptiveFont(18),
+    },
+    guestSlogan: {
+        fontSize: adaptiveFont(12),
+    },
+    guestSection: {
+        gap: moderateVerticalScale(8, 0.9),
+    },
+    authActions: {
+        marginBottom: moderateVerticalScale(32, 0.9),
+    },
+    authButton: {
+        height: moderateVerticalScale(44, 0.9),
+    },
+    authButtonText: {
+        fontSize: adaptiveFont(14),
+    },
+    section: {
+        marginBottom: moderateVerticalScale(40, 0.9),
+    },
+    sectionTitle: {
+        fontSize: adaptiveFont(16),
+        marginBottom: moderateVerticalScale(25, 0.9),
+    },
+    gridItem: {
+        marginBottom: moderateVerticalScale(24, 0.9),
+    },
+    gridIconWrap: {
+        marginBottom: moderateVerticalScale(8, 0.9),
+    },
+    gridText: {
+        fontSize: adaptiveFont(12),
+    },
+    logoutTip: {
+        fontSize: adaptiveFont(18),
+    },
+})
 
 const QUICK_ACCESS_ITEMS = [
     {
@@ -298,6 +371,8 @@ export default function PersonalCenter({ navigation }) {
     const logOut = async () => {
         setLogOutModal(false)
         await clearServiceToken()
+        dispatch(resetMarketUiState())
+        dispatch(clearAllMarketData())
         await clearSessionAndLogout()
         navigation.reset({
             index: 0,
@@ -310,22 +385,17 @@ export default function PersonalCenter({ navigation }) {
             <TouchableOpacity
                 key={item.key}
                 activeOpacity={0.8}
-                style={{ marginBottom: 24 }}
+                style={styles.gridItem}
                 className="items-center w-1/4"
                 onPress={onPress ? () => onPress(item) : undefined}
             >
-                <View
-                    className="items-center justify-center "
-                    style={{
-                        marginBottom: 8,
-                    }}
-                >
+                <View className="items-center justify-center " style={styles.gridIconWrap}>
                     {item.icon}
                 </View>
                 <Text
                     numberOfLines={1}
-                    className="text-[12px] font-[400] leading-normal text-center text-[--color-text]"
-                    style={{ color: colors.colorText }}
+                    className="font-[400] leading-normal text-center text-[--color-text]"
+                    style={[styles.gridText, { color: colors.colorText }]}
                 >
                     {item.labelKey ? t(item.labelKey) : item.label}
                 </Text>
@@ -345,10 +415,10 @@ export default function PersonalCenter({ navigation }) {
         if (NEED_RENDER.length === 0) return null
 
         return (
-            <View style={{ marginBottom: 40 }}>
+            <View style={styles.section}>
                 <Text
-                    className="text-[16px] font-[400] leading-normal"
-                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                    className="font-[400] leading-normal"
+                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_common_functions')}
                 </Text>
@@ -371,10 +441,10 @@ export default function PersonalCenter({ navigation }) {
         if (NEED_RENDER.length === 0) return null
 
         return (
-            <View style={{ marginBottom: 40 }}>
+            <View style={styles.section}>
                 <Text
-                    className="text-[16px] font-[400] leading-normal"
-                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                    className="font-[400] leading-normal"
+                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_trading')}
                 </Text>
@@ -397,10 +467,10 @@ export default function PersonalCenter({ navigation }) {
         if (NEED_RENDER.length === 0) return null
 
         return (
-            <View style={{ marginBottom: 40 }}>
+            <View style={styles.section}>
                 <Text
-                    className="text-[16px] font-[400] leading-normal"
-                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                    className="font-[400] leading-normal"
+                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_more')}
                 </Text>
@@ -423,10 +493,10 @@ export default function PersonalCenter({ navigation }) {
         if (NEED_RENDER.length === 0) return null
 
         return (
-            <View style={{ marginBottom: 40 }}>
+            <View style={styles.section}>
                 <Text
-                    className="text-[16px] font-[400] leading-normal"
-                    style={{ color: colors.colorTextPrimary, marginBottom: 25 }}
+                    className="font-[400] leading-normal"
+                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_help')}
                 </Text>
@@ -443,26 +513,16 @@ export default function PersonalCenter({ navigation }) {
                 bounces={false}
                 className="flex-1 px-5"
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 40 }}
+                contentContainerStyle={styles.contentContainer}
             >
                 {/* 用户信息卡片 */}
                 <TouchableOpacity
                     activeOpacity={0.8}
-                    className="flex-row items-center py-[14px] rounded-2xl mb-6"
-                    style={
-                        {
-                            // borderColor: colors.colorBorderLine,
-                            // backgroundColor: colors.colorBackgroundPrimary50,
-                        }
-                    }
+                    className="flex-row items-center"
+                    style={styles.profileCard}
                 >
                     <Image
-                        style={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: 30,
-                            marginRight: 16,
-                        }}
+                        style={styles.avatar}
                         source={{
                             uri:
                                 'https://api.dicebear.com/9.x/identicon/png?seed=' +
@@ -474,15 +534,15 @@ export default function PersonalCenter({ navigation }) {
                     {isLogin ? (
                         <View className="flex-col flex-1">
                             <Text
-                                className="text-[18px] font-[600] leading-normal"
-                                style={{ color: colors.colorTextPrimary, marginBottom: 2 }}
+                                className="font-[600] leading-normal"
+                                style={[styles.userName, { color: colors.colorTextPrimary }]}
                                 numberOfLines={1}
                             >
                                 {obfuscateEmail(userInfo.email)}
                             </Text>
                             <Text
-                                className="text-[12px] font-[400] leading-normal"
-                                style={{ color: colors.colorTextWeak, marginBottom: 6 }}
+                                className="font-[400] leading-normal"
+                                style={[styles.uidText, { color: colors.colorTextWeak }]}
                             >
                                 UID: {userInfo.id}
                             </Text>
@@ -507,16 +567,23 @@ export default function PersonalCenter({ navigation }) {
                         </View>
                     ) : (
                         <View
-                            className="flex-1 flex flex-col gap-[8px] justify-between"
+                            className="flex flex-col justify-between flex-1"
+                            style={styles.guestSection}
                             // style={{ backgroundColor: 'green', width: 30 }}
                         >
                             <View style={{ width: '65%' }}>
-                                <Text className="text-[18px] text-[--color-text] font-[600] leading-normal">
+                                <Text
+                                    className="text-[--color-text] font-[600] leading-normal"
+                                    style={styles.guestTitle}
+                                >
                                     {t('stonks_welcome')} MSX
                                 </Text>
                             </View>
                             <View style={{ width: '65%' }}>
-                                <Text className="text-[12px] text-wrap font-[400] text-[--color-text-weak] leading-normal">
+                                <Text
+                                    className="text-wrap font-[400] text-[--color-text-weak] leading-normal"
+                                    style={styles.guestSlogan}
+                                >
                                     {t('stonks_brand_slogan')}
                                 </Text>
                             </View>
@@ -527,10 +594,14 @@ export default function PersonalCenter({ navigation }) {
                 </TouchableOpacity>
 
                 {!isLogin && (
-                    <View className="mb-[32px] flex-row justify-between flex-nowrap flex-shrink-0">
+                    <View
+                        className="flex-row justify-between flex-shrink-0 flex-nowrap"
+                        style={styles.authActions}
+                    >
                         <View style={{ width: '46%' }}>
                             <AppButton
-                                className="h-[44px] flex-1 rounded-full"
+                                className="flex-1 rounded-full"
+                                style={styles.authButton}
                                 textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('register'))
@@ -543,7 +614,8 @@ export default function PersonalCenter({ navigation }) {
                         </View>
                         <View style={{ width: '46%' }}>
                             <AppButton
-                                className="h-[44px] flex-1 rounded-full"
+                                className="flex-1 rounded-full"
+                                style={styles.authButton}
                                 textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('login'))
@@ -608,7 +680,10 @@ export default function PersonalCenter({ navigation }) {
                             </ModalCloseButton>
                         </ModalHeader>
                         <ModalBody className="py-6">
-                            <Text className="text-[--color-text] font-bold text-[18px] ">
+                            <Text
+                                className="text-[--color-text] font-bold"
+                                style={styles.logoutTip}
+                            >
                                 {t('log_out_tip')}
                             </Text>
                         </ModalBody>

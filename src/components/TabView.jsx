@@ -34,6 +34,7 @@ export default function TabView({
     initialTab = 0,
     disabledScroll = true,
     independent = false,
+    ...props
 }) {
     const { theme } = useSelector((state) => state.user)
     const [swipeEnabledState, setSwipeEnabledState] = useState(disabledScroll ?? true)
@@ -76,6 +77,7 @@ export default function TabView({
                 borderRadius: 10,
                 overflow: 'hidden',
             }}
+            {...props}
         >
             <Tab.Navigator
                 sceneContainerStyle={{ flex: 1 }}

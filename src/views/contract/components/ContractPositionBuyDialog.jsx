@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
+import { scale } from '@/utils/size-matters'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -35,7 +36,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
 
     const createBuyOrder = (currentmode) => {
         let params = {
-            symbol: (contract.currentContract?.symbol || '').replace('.M-USD', ''),
+            symbol:
+                contract.currentContract?.coType === 1
+                    ? (contract.currentContract?.symbol || '').replace(/USDT$/, '')
+                    : contract.currentContract?.symbol || '',
             orderType: contract.contractOrderType === 'limit' ? 1 : 2,
             openType: 1, // 1 开仓 2 平仓
             marginMode: contract.contractUserConfig?.marginMode, // 保证金模式 1 全仓 2 逐仓
@@ -68,8 +72,8 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             }
         }
 
-        // 无论现价单还是市价单都需要判断最小交易量 
-        // 不需要了 根据后端返回的msg直接展示 
+        // 无论现价单还是市价单都需要判断最小交易量
+        // 不需要了 根据后端返回的msg直接展示
         // if (
         //     showdata.totalAmount < 10
         // ) {
@@ -86,7 +90,6 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
 
         createStockContractOrder(params)
             .then((res) => {
-
                 if (res.extra.code === 0) {
                     toast.show({
                         message: t('stonks_contract_trade_successful'),
@@ -95,7 +98,6 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         position: 'top',
                         offset: -80,
                     })
-
                 } else {
                     toast.show({
                         message: res.extra.msg,
@@ -135,7 +137,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                 totalAmount,
                 setScroolValue,
                 limitOrderChange,
-                posListChange
+                posListChange,
             })
             bottomSheetRef.current?.open()
         },
@@ -152,7 +154,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}
@@ -165,7 +167,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     </View>
                     <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
                         {currentContract?.type === 1
-                            ? currentContract?.symbol + '.M-USD'
+                            ? currentContract?.symbol + 'USDT'
                             : currentContract?.symbol}
                     </Text>
                     <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
@@ -235,7 +237,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     type="green"
                     style={{ backgroundColor: '#00C805' }}
                     isRounded
-                    fontColor={'--color-text-white'}
+                    fontColor="--bg-color"
                     onPress={() => createBuyOrder(showdata.mode)}
                 ></Button>
             </View>

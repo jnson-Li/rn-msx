@@ -1,11 +1,16 @@
 import React from 'react'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useDispatch } from 'react-redux'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
 import type { FavoriteRecommendItem } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import { toggleRecommendSymbol } from '@/store/slices/favorite-slice'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import Blurred3DBadge from '../Blurred3DImage'
 
 interface Props {
@@ -17,8 +22,56 @@ interface Props {
 }
 
 function CheckCircle({ checked }: { checked: boolean }) {
-    return checked ? <FavoriteCheck size={16} /> : <FavoriteUnCheck size={16} />
+    return checked ? (
+        <FavoriteCheck size={proportionalScale(18)} />
+    ) : (
+        <FavoriteUnCheck size={proportionalScale(18)} />
+    )
 }
+
+const styles = StyleSheet.create({
+    title: {
+        marginTop: proportionalVerticalScale(24),
+        marginBottom: proportionalVerticalScale(18),
+        fontSize: proportionalFontScale(17),
+        lineHeight: proportionalFontScale(24),
+    },
+    grid: {
+        marginTop: proportionalVerticalScale(18),
+    },
+    card: {
+        width: '48%',
+        height: proportionalVerticalScale(76),
+        marginBottom: proportionalVerticalScale(18),
+        borderRadius: proportionalScale(20),
+        paddingHorizontal: proportionalScale(14),
+        paddingVertical: proportionalVerticalScale(24),
+    },
+    cardContent: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    symbolRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: proportionalScale(10),
+    },
+    symbolText: {
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
+    },
+    submitButton: {
+        height: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(18),
+    },
+    submitText: {
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(20),
+    },
+})
 
 export default function FavoriteRecommendGrid({
     title = 'Select currency',
@@ -43,29 +96,33 @@ export default function FavoriteRecommendGrid({
     return (
         <View className="flex-1">
             {title && (
-                <Text className="mb-4 mt-6 text-[16px] font-semibold text-[--color-text]">
+                <Text style={styles.title} className="font-semibold text-[--color-text]">
                     {title}
                 </Text>
             )}
-            <View className="flex-row flex-wrap justify-between mt-4">
+            <View style={styles.grid} className="flex-row flex-wrap justify-between">
                 {displayItems.map((item) => (
                     <Pressable
                         key={item.symbol}
                         disabled={submitting}
                         onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                        className="mb-4 h-[68px] w-[48%] rounded-[20px] bg-[--background-color-bg-rh] px-3 py-6"
+                        style={styles.card}
+                        className="bg-[--background-color-bg-rh]"
                     >
-                        <View className="flex-row items-center justify-between flex-1">
+                        <View style={styles.cardContent}>
                             <View className="flex-1">
-                                <View className="flex-row flex-wrap items-center gap-2">
+                                <View style={styles.symbolRow}>
                                     <Blurred3DBadge
                                         src={item.icon}
                                         symbol={item.symbol}
                                         product={item.product}
-                                        containerSize={24}
-                                        size={20}
+                                        containerSize={proportionalScale(26)}
+                                        size={proportionalScale(22)}
                                     />
-                                    <Text className="text-[14px] font-medium text-[--color-text]">
+                                    <Text
+                                        style={styles.symbolText}
+                                        className="font-medium text-[--color-text]"
+                                    >
                                         {item.symbol}
                                     </Text>
                                 </View>
@@ -80,14 +137,17 @@ export default function FavoriteRecommendGrid({
             <Pressable
                 disabled={submitting}
                 onPress={handleSubmit}
-                className={`mt-4 items-center justify-center rounded-full h-12 ${
+                style={styles.submitButton}
+                className={`items-center justify-center rounded-full ${
                     submitting ? 'bg-[#8BAE2D]' : 'bg-[#BCFF2F]'
                 }`}
             >
                 {submitting ? (
                     <ActivityIndicator color="#000" />
                 ) : (
-                    <Text className="text-[14px] font-medium text-black">{submitText}</Text>
+                    <Text style={styles.submitText} className="font-medium text-black">
+                        {submitText}
+                    </Text>
                 )}
             </Pressable>
         </View>

@@ -7,30 +7,37 @@ import { useTranslation } from 'react-i18next'
 import type { AppDispatch } from '@/store'
 import HomeMarketSection from '@/components/market/HomeMarketSection'
 import HomeAnnouncementSection, { type AnnouncementItem } from './HomeAnnouncementSection'
-import { getFavoriteRecommendList, getUserFavorites } from '@/api/favorite'
+import { getFavoriteRecommendList } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
-import { setRecommendList, replaceFavoriteSymbols } from '@/store/slices/favorite-slice'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
-import { verticalScale } from 'react-native-size-matters'
+import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
 
 const styles = StyleSheet.create({
     container: {
-        paddingBottom: verticalScale(40),
-        marginTop: verticalScale(24),
+        paddingBottom: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(28),
     },
     announcement: {
-        marginTop: verticalScale(40),
+        marginTop: proportionalVerticalScale(44),
     },
 })
 
-export default function HomeScreenMarketBlock() {
+interface Props {
+    refreshKey?: number
+}
+
+export default function HomeScreenMarketBlock({ refreshKey }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const { t, i18n } = useTranslation()
     const [announcementList, setAnnouncementList] = useState<AnnouncementItem[]>([])
     const [announcementLoading, setAnnouncementLoading] = useState(true)
+
+    useFavoriteMarketCacheRefresh({ scenes: ['home'], refreshKey, watchAuthChange: false })
 
     const formatAnnouncementTime = (timestamp?: number) => {
         if (!timestamp) return ''
@@ -52,11 +59,8 @@ export default function HomeScreenMarketBlock() {
     useEffect(() => {
         const bootstrapFavorites = async () => {
             try {
-                const [recommendRes, favoritesRes] = await Promise.all([
-                    getFavoriteRecommendList(),
-                    getUserFavorites(),
-                ])
-                console.log('[ recommendRes ] >', recommendRes.data)
+                const recommendRes = await getFavoriteRecommendList()
+                console.log('[ recommendRes ] >', recommendRes.data.list.length)
                 dispatch(
                     setRecommendList(
                         (recommendRes.data.list ?? []).map((item, index) => ({
@@ -70,8 +74,6 @@ export default function HomeScreenMarketBlock() {
                         })),
                     ),
                 )
-                console.log('[ favoritesRes ] >', recommendRes.data.list[0])
-                dispatch(replaceFavoriteSymbols(favoritesRes.data.symbols ?? []))
             } catch (error) {
                 console.error('Failed to bootstrap favorites:', error)
             }

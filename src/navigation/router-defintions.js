@@ -34,6 +34,7 @@ import TransactionDetail from '@/views/accont/transaction_detail'
 import TransferRecord from '@/views/accont/transferrecord'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
+import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
 
 function withSafeArea(Component) {
@@ -303,5 +304,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'News',
+    },
+    {
+        routeName: 'GlobalTransfer',
+        component: GlobalTransfer,
+        headerShown: true,
+        presentation: 'card',
+        title: '全球速汇',
     },
 ]

@@ -1,29 +1,31 @@
-import React, { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import React, { useMemo } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
-import { useDispatch } from 'react-redux'
-import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
-import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
-interface Props {
-    route?: {
-        params?: {
-            initialTab?: 'hot' | 'gainers' | 'losers' | 'new'
-            initialCategory?: string
-        }
-    }
-}
+const styles = StyleSheet.create({
+    screenContainer: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(10),
+    },
+    sceneContainer: {
+        height: '100%',
+    },
+})
 
-export default function RankingScreen({ route }: Props) {
-    const dispatch = useDispatch<AppDispatch>()
+export default function RankingScreen() {
     const {
         activeTab,
         activeCategory,
@@ -47,27 +49,6 @@ export default function RankingScreen({ route }: Props) {
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
     )
-    useEffect(() => {
-        const initialTab = route?.params?.initialTab
-        if (initialTab) {
-            dispatch(setSceneActiveMainTab({ scene: 'ranking', tab: initialTab }))
-        }
-    }, [dispatch, route?.params?.initialTab])
-
-    useEffect(() => {
-        const initialTab = route?.params?.initialTab
-        const initialCategory = route?.params?.initialCategory
-
-        if (initialTab && initialCategory) {
-            dispatch(
-                setSceneActiveCategory({
-                    scene: 'ranking',
-                    tab: initialTab,
-                    category: initialCategory,
-                }),
-            )
-        }
-    }, [dispatch, route?.params?.initialCategory, route?.params?.initialTab])
 
     useMarketPolling({
         scene: 'ranking',
@@ -88,7 +69,7 @@ export default function RankingScreen({ route }: Props) {
         const tabState = getTabState(sceneTab)
 
         return (
-            <View style={{ height: '100%' }}>
+            <View style={styles.sceneContainer}>
                 <MarketCategoryTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
@@ -100,7 +81,7 @@ export default function RankingScreen({ route }: Props) {
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
-                    limit={50}
+                    limit={10}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
@@ -111,14 +92,14 @@ export default function RankingScreen({ route }: Props) {
     }
 
     return (
-        <View className="flex-1 px-4 pt-2" style={{ paddingBottom: insets.bottom }}>
+        <View style={[styles.screenContainer, { paddingBottom: insets.bottom }]}>
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}
                     renderScene={renderScene}
-                    minHeight={400}
+                    minHeight={proportionalVerticalScale(420)}
                     fillHeight
                 />
             ) : null}

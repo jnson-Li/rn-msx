@@ -11,6 +11,11 @@ import {
     type ViewStyle,
 } from 'react-native'
 import { type NavigationState, type Route, type SceneRendererProps } from 'react-native-tab-view'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 export interface CustomTabBarRoute extends Route {
     title: string
@@ -61,7 +66,7 @@ const DEFAULT_THEME: Required<CustomTabBarTheme> = {
     containerStyle: {},
     contentContainerStyle: {},
     tabWidth: 0,
-    tabHorizontalGap: 16,
+    tabHorizontalGap: proportionalScale(18),
     tabPaddingHorizontal: 0,
     tabPaddingVertical: 0,
     tabStyle: {},
@@ -70,9 +75,9 @@ const DEFAULT_THEME: Required<CustomTabBarTheme> = {
     activeTextStyle: {},
     inactiveTextStyle: {},
     indicatorColor: '#B7F51D',
-    indicatorWidth: 20,
-    indicatorHeight: 2,
-    indicatorRadius: 999,
+    indicatorWidth: proportionalScale(22),
+    indicatorHeight: proportionalVerticalScale(2),
+    indicatorRadius: proportionalScale(999),
     indicatorBottomOffset: 0,
     showIndicator: true,
     scrollEnabled: true,
@@ -225,7 +230,7 @@ export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) 
                                     paddingBottom:
                                         mergedTheme.tabPaddingVertical +
                                         mergedTheme.indicatorHeight +
-                                        4,
+                                        proportionalVerticalScale(4),
                                     marginRight: isLast ? 0 : mergedTheme.tabHorizontalGap,
                                 },
                                 mergedTheme.tabStyle,
@@ -285,8 +290,8 @@ const styles = StyleSheet.create({
     },
     label: {
         flexShrink: 0,
-        fontSize: 16,
-        lineHeight: 22,
+        fontSize: proportionalFontScale(17),
+        lineHeight: proportionalFontScale(24),
         fontWeight: '500',
     },
     indicator: {

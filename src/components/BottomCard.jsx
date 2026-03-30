@@ -13,11 +13,21 @@ import {
     BottomSheetScrollView,
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { Dimensions } from 'react-native'
+import { Dimensions, View } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 const BottomCard = forwardRef(
-    ({ snapPoints, clickisable = true, children, handleChanges }, ref) => {
+    (
+        {
+            snapPoints,
+            clickisable = true,
+            children,
+            handleChanges,
+            scrollEnabled = true,
+            enableContentPanningGesture = true,
+        },
+        ref,
+    ) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
         const [isAnimating, setIsAnimating] = useState(false)
@@ -83,7 +93,7 @@ const BottomCard = forwardRef(
                 onChange={handleSheetChanges}
                 snapPoints={finalSnapPoints}
                 enablePanDownToClose={true}
-                enableContentPanningGesture={true}
+                enableContentPanningGesture={enableContentPanningGesture}
                 enableDynamicSizing={false}
                 keyboardBehavior="interactive"
                 handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
@@ -93,14 +103,20 @@ const BottomCard = forwardRef(
                 }}
                 backdropComponent={renderBackdrop}
             >
-                <BottomSheetScrollView
-                    contentContainerStyle={{
-                        paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
-                    }}
-                    className="flex-1"
-                >
-                    {children}
-                </BottomSheetScrollView>
+                {scrollEnabled ? (
+                    <BottomSheetScrollView
+                        contentContainerStyle={{
+                            paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
+                        }}
+                        className="flex-1"
+                    >
+                        {children}
+                    </BottomSheetScrollView>
+                ) : (
+                    <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20 }}>
+                        {children}
+                    </View>
+                )}
             </BottomSheetModal>
         )
     },

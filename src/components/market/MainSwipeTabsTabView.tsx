@@ -16,6 +16,11 @@ import {
     type TabDescriptor,
 } from 'react-native-tab-view'
 import { useSelector } from 'react-redux'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 export interface MainSwipeTabsRoute extends Route {
     title: string
@@ -52,14 +57,14 @@ export default function MainSwipeTabs({
     renderScene,
     swipeEnabled = true,
     lazy = true,
-    minHeight = 400,
+    minHeight = proportionalVerticalScale(400),
     fillHeight = false,
     scrollEnabled = true,
     showIndicator = true,
-    tabTextSize = 16,
+    tabTextSize = proportionalFontScale(17),
     activeColor,
     inactiveColor,
-    gap = 28,
+    gap = proportionalScale(30),
     tabPaddingHorizontal = 0,
     tabPaddingVertical = 0,
     tabBarStyle,
@@ -71,6 +76,7 @@ export default function MainSwipeTabs({
     const { width } = useWindowDimensions()
     const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
     const [containerHeight, setContainerHeight] = useState(0)
+    const [containerWidth, setContainerWidth] = useState(0)
     const { theme } = useSelector((state: any) => state.user)
     const resolvedActiveColor = activeColor ?? (theme === 'dark' ? '#ffffff' : '#000000')
     const resolvedInactiveColor =
@@ -109,8 +115,10 @@ export default function MainSwipeTabs({
     )
 
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+        const nextWidth = Math.ceil(event.nativeEvent.layout.width)
         const nextHeight = Math.ceil(event.nativeEvent.layout.height)
 
+        setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth))
         setContainerHeight((prev) => (prev === nextHeight ? prev : nextHeight))
     }, [])
 
@@ -167,13 +175,25 @@ export default function MainSwipeTabs({
         ],
     )
 
+    if (!containerWidth) {
+        return (
+            <View
+                style={[
+                    fillHeight ? styles.fill : undefined,
+                    !fillHeight ? { minHeight } : undefined,
+                ]}
+                onLayout={handleContainerLayout}
+            />
+        )
+    }
+
     return (
         <View style={fillHeight ? styles.fill : undefined} onLayout={handleContainerLayout}>
             <TabView
                 navigationState={{ index, routes }}
                 renderScene={wrappedRenderScene}
                 onIndexChange={onIndexChange}
-                initialLayout={{ width }}
+                initialLayout={{ width: containerWidth || width }}
                 swipeEnabled={swipeEnabled}
                 lazy={lazy}
                 renderTabBar={renderTabBar}
@@ -198,11 +218,12 @@ const styles = StyleSheet.create({
     },
     label: {
         margin: 0,
+        lineHeight: proportionalFontScale(24),
         fontWeight: '500',
     },
     indicator: {
         backgroundColor: '#B7F51D',
-        height: 2,
-        borderRadius: 999,
+        height: proportionalVerticalScale(2),
+        borderRadius: proportionalScale(999),
     },
 })

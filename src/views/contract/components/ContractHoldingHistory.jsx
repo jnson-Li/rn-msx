@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { truncateDecimals, formatTimestamp } from '@/utils/utils.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const PositionHistoryItem = ({ item, t, onShare }) => {
     const isLong = item.longFlag === 1
@@ -44,7 +45,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
     }
 
     return (
-        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mb-3">
+        <View className="bg-[--color-background-primary50]" style={styles.historyItemContainer}>
             {/* 头部信息 */}
             <View className="flex-row items-center justify-between mb-[10px]">
                 <View className="flex-row items-center gap-[8px]">
@@ -61,7 +62,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
 
                     {/* 交易对 */}
                     <Text className="text-[--color-text] text-[14px] font-[500]">
-                        {item.coType == 1 ? item?.symbol + '.M-USD' : item?.symbol}
+                        {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                     </Text>
 
                     {/* 永续标签 */}
@@ -180,7 +181,7 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
     const {
-        data: positionHistory,
+        data: positionHistory = [],
         loadMore,
         refreshing,
         onRefresh,
@@ -213,13 +214,14 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
     // 列表空状态组件
-    if (positionHistory.length === 0) {
+    if (!Array.isArray(positionHistory) || positionHistory.length === 0) {
         return <EmptyDataComponent showEmpty={true} />
     }
 
     return (
         <>
-            {positionHistory.length > 0 &&
+            {Array.isArray(positionHistory) &&
+                positionHistory.length > 0 &&
                 positionHistory.map((item) => (
                     <PositionHistoryItem
                         key={keyExtractor(item)}
@@ -230,6 +232,14 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
                 ))}
         </>
     )
+}
+
+const styles = {
+    historyItemContainer: {
+        padding: scale(12),
+        borderRadius: scale(16),
+        marginBottom: verticalScale(12),
+    },
 }
 
 export default forwardRef(ContractHoldingHistory)

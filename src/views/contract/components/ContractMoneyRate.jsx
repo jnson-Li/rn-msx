@@ -13,6 +13,7 @@ import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const MoneyRateItem = ({ item, t }) => {
     const formatAmount = (amount) => {
@@ -27,7 +28,10 @@ const MoneyRateItem = ({ item, t }) => {
     }
 
     return (
-        <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+        <View
+            className="bg-[--color-background-primary50]"
+            style={styles.moneyRateItemContainer}
+        >
             <SettingRow
                 leftContent={{
                     value: 'USD',
@@ -77,7 +81,7 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
     const {
-        data: moneyRate,
+        data: moneyRate = [],
         loadMore,
         refreshing,
         onRefresh,
@@ -107,19 +111,28 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     //   useEffect(() => {
     //     handleDataEmpty(isEmpty(moneyRate))
     //   }, [moneyRate, handleDataEmpty])
-    console.log('[ moneyRate ] >', moneyRate)
     // const keyExtractor = (item, index) => `key-${index}`
 
-    if (moneyRate.length === 0) return <EmptyDataComponent showEmpty={true} />
+    if (!Array.isArray(moneyRate) || moneyRate.length === 0)
+        return <EmptyDataComponent showEmpty={true} />
 
     return (
         <>
-            {moneyRate.length > 0 &&
-                moneyRate.map((item, index) => (
+            {Array.isArray(moneyRate) &&
+                moneyRate.length > 0 &&
+                moneyRate.map((item) => (
                     <MoneyRateItem key={String(item.settleTime)} item={item} t={t} />
                 ))}
         </>
     )
+}
+
+const styles = {
+    moneyRateItemContainer: {
+        padding: scale(12),
+        borderRadius: scale(16),
+        marginTop: verticalScale(12),
+    },
 }
 
 export default forwardRef(ContractMoneyRate)

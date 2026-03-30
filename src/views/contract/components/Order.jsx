@@ -19,6 +19,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 import { queryKycStatus } from '@/api/us-trade'
 import Separator from '@/components/Separator'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
+import { scale, verticalScale } from '@/utils/size-matters'
 import {
     Actionsheet,
     ActionsheetContent,
@@ -127,7 +128,7 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
     }, [isFocused])
     return (
         <VStack className="flex-row items-center">
-            <Icon size={12} color="--color-text" icon="&#xe653;" />
+            <Icon size={scale(12)} color="--color-text" icon="&#xe653;" />
             <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
                 {availableBalance} USD
             </Text>
@@ -624,7 +625,7 @@ const Order = ({
                                     <Text className="text-[--color-text]  text-[14px] font-[500]">
                                         {currencyTypeSelect?.label}
                                     </Text>
-                                    <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                    <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                                 </View>
                             )}
                             renderItem={(item) => (
@@ -635,10 +636,10 @@ const Order = ({
                                 </View>
                             )}
                             dropdownStyle={{
-                                top: 30,
+                                top: verticalScale(30),
                                 right: 0,
-                                minWidth: 120,
-                                maxHeight: 350,
+                                minWidth: scale(120),
+                                maxHeight: verticalScale(350),
                             }}
                             options={options}
                             defaultSelectedKey={currencyTypeSelect?.key}
@@ -675,7 +676,7 @@ const Order = ({
                     style={{ backgroundColor: theme === 'dark' ? '#00C805' : '#00C805' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text"
+                    fontColor="--bg-color"
                     onPress={handleBuyClick}
                 />
 
@@ -697,7 +698,7 @@ const Order = ({
                     style={{ backgroundColor: theme === 'dark' ? '#FF5000' : '#FF5000' }}
                     isRounded
                     isDisabled={validatePayment(currencyTypeSelect.key)}
-                    fontColor="--color-text"
+                    fontColor="--bg-color"
                     onPress={handleSellClick}
                 />
 
@@ -732,7 +733,7 @@ const Order = ({
                                 statusKYC !== 'pending' && (
                                     <TouchableOpacity onPress={() => setStatusKYC('home')}>
                                         <Icon
-                                            size={24}
+                                            size={scale(24)}
                                             className=" text-[--color-text]"
                                             icon="&#xe623;"
                                         />
@@ -740,7 +741,11 @@ const Order = ({
                                 )
                             )}
                             <TouchableOpacity onPress={() => setShowIdVerification(false)}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
+                                <Icon
+                                    size={scale(20)}
+                                    className=" text-[--color-text]"
+                                    icon="&#xe63e;"
+                                />
                             </TouchableOpacity>
                         </HStack>
                         <Separator />

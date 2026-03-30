@@ -1,6 +1,11 @@
 import React from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { LocalizedMarketCategoryItem } from '@/types/market'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     value: string
@@ -8,21 +13,37 @@ interface Props {
     onChange: (value: string) => void
 }
 
+const styles = StyleSheet.create({
+    container: {
+        marginVertical: proportionalVerticalScale(18),
+        overflow: 'hidden',
+    },
+    tab: {
+        borderRadius: proportionalScale(999),
+        paddingHorizontal: proportionalScale(10),
+        paddingVertical: proportionalVerticalScale(6),
+    },
+    label: {
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+    },
+})
+
 export default function MarketCategoryTabs({ value, options, onChange }: Props) {
     return (
-        <View className="flex-row items-center my-4">
+        <View className="flex-row items-center" style={styles.container}>
             {options.map((item) => {
                 const active = item.key === value
                 return (
                     <Pressable
                         key={item.key}
                         onPress={() => onChange(item.key)}
-                        className={`mr-1 rounded-full px-3 py-2 ${
-                            active ? 'bg-[--color-border-line]' : 'bg-transparent'
-                        }`}
+                        style={styles.tab}
+                        className={`${active ? 'bg-[--color-border-line]' : 'bg-transparent'}`}
                     >
                         <Text
-                            className={`text-[12px] ${
+                            style={styles.label}
+                            className={`${
                                 active
                                     ? 'font-medium text-[--color-text]'
                                     : 'text-[--color-text-subtle-weak]'

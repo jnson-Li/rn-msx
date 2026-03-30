@@ -16,6 +16,11 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+import {
     HomeIconActive,
     HomeInActiveIcon,
     AssetActiveIcon,
@@ -41,14 +46,22 @@ export default function BottomTabs() {
     const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
 
+    const tabLabelFontSize = proportionalFontScale(11)
+    const tabLabelLineHeight = proportionalFontScale(15)
+    const tabIconSize = proportionalScale(22)
+    const contractIconSize = proportionalScale(22)
+    const contractBubbleSize = proportionalScale(52)
+    const contractProtrusionHeight = proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT)
+    const tabBarHeight = proportionalVerticalScale(56)
+
     const getTabs = (t) => [
         {
             routename: 'HomePage',
             component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
-            activeIcon: <HomeIconActive />,
-            inactiveIcon: <HomeInActiveIcon />,
+            activeIcon: HomeIconActive,
+            inactiveIcon: HomeInActiveIcon,
             needLogin: false,
         },
         {
@@ -56,8 +69,8 @@ export default function BottomTabs() {
             component: MarketPage,
             title: t('tab_bar_text_market'),
             headerShown: false,
-            activeIcon: <MarketActiveIcon />,
-            inactiveIcon: <MarketInActiveIcon />,
+            activeIcon: MarketActiveIcon,
+            inactiveIcon: MarketInActiveIcon,
             needLogin: false,
         },
         // {
@@ -74,8 +87,8 @@ export default function BottomTabs() {
             component: ContractPage,
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
-            activeIcon: <DealActiveIcon />,
-            inactiveIcon: <DealInActiveIcon />,
+            activeIcon: DealActiveIcon,
+            inactiveIcon: DealInActiveIcon,
             needLogin: false,
         },
         {
@@ -83,8 +96,8 @@ export default function BottomTabs() {
             component: Wallet,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
-            activeIcon: <IntegralActiveIcon />,
-            inactiveIcon: <IntegralInActiveIcon />,
+            activeIcon: IntegralActiveIcon,
+            inactiveIcon: IntegralInActiveIcon,
             needLogin: true,
         },
         {
@@ -92,8 +105,8 @@ export default function BottomTabs() {
             component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
-            activeIcon: <AssetActiveIcon />,
-            inactiveIcon: <AssetInActiveIcon />,
+            activeIcon: AssetActiveIcon,
+            inactiveIcon: AssetInActiveIcon,
             needLogin: true,
         },
     ]
@@ -106,6 +119,8 @@ export default function BottomTabs() {
             lazyPreloadDistance={1} // 预加载距离
             screenOptions={({ route }) => {
                 const currentTab = tabs.find((tab) => tab.routename === route.name)
+                const ActiveIcon = currentTab?.activeIcon
+                const InactiveIcon = currentTab?.inactiveIcon
                 return {
                     tabBarIcon: ({ focused, color, size }) => {
                         if (route.name === 'ContractPage') {
@@ -113,25 +128,37 @@ export default function BottomTabs() {
                                 <View
                                     style={{
                                         position: 'absolute',
-                                        top: -TAB_BAR_PROTRUSION_HEIGHT,
-                                        width: 48,
-                                        height: 48,
-                                        borderRadius: 30,
-                                        backgroundColor: focused
-                                            ? jsTheme[theme].colorTextGreen
-                                            : jsTheme[theme].colorText,
+                                        top: -contractProtrusionHeight,
+                                        width: contractBubbleSize,
+                                        height: contractBubbleSize,
+                                        borderRadius: contractBubbleSize / 2,
+                                        backgroundColor:
+                                            theme === 'dark'
+                                                ? focused
+                                                    ? jsTheme[theme].colorTextGreen
+                                                    : jsTheme[theme].colorText
+                                                : jsTheme[theme].colorText,
                                         justifyContent: 'center',
                                         alignItems: 'center',
                                     }}
                                 >
-                                    {focused ? currentTab.activeIcon : currentTab.inactiveIcon}
+                                    {focused ? (
+                                        <ActiveIcon size={contractIconSize} />
+                                    ) : (
+                                        <InactiveIcon size={contractIconSize} />
+                                    )}
                                 </View>
                             )
                         } else {
-                            return focused ? currentTab.activeIcon : currentTab.inactiveIcon
+                            return focused ? (
+                                <ActiveIcon size={tabIconSize} />
+                            ) : (
+                                <InactiveIcon size={tabIconSize} />
+                            )
                         }
                     },
                     tabBarStyle: {
+                        height: tabBarHeight + insets.bottom,
                         paddingBottom: insets.bottom,
                         backgroundColor: jsTheme[theme].bgColor,
                     },
@@ -178,7 +205,8 @@ export default function BottomTabs() {
                                     textAlign: 'center',
                                     flexWrap: 'wrap',
                                     width: 'auto',
-                                    fontSize: 10,
+                                    fontSize: tabLabelFontSize,
+                                    lineHeight: tabLabelLineHeight,
                                     fontWeight: focused ? '500' : '400',
                                 }}
                             >

@@ -9,6 +9,7 @@ import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserMargin } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
+import { scale } from '@/utils/size-matters'
 const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
@@ -82,7 +83,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     rightContent={{
                         icon: (
                             <Pressable onPress={() => ref.current?.close()}>
-                                <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                             </Pressable>
                         ),
                     }}
@@ -90,7 +91,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                 <View className="flex-row items-center gap-[4px] mb-3">
                     <Text className="text-[14px] font-[600] text-[--color-text]">
                         {currentContract?.type === 1
-                            ? currentContract?.symbol + '.M-USD'
+                            ? currentContract?.symbol + 'USDT'
                             : currentContract?.symbol}
                     </Text>
                     <View

@@ -5,27 +5,26 @@ import HomeHead from './components/HomeHead'
 import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
-import { scale, verticalScale } from 'react-native-size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     page: {
-        paddingTop: verticalScale(16),
-        paddingHorizontal: scale(16),
+        paddingHorizontal: proportionalScale(16),
     },
     header: {
-        height: verticalScale(48),
-        gap: scale(12),
+        height: proportionalVerticalScale(52),
+        gap: proportionalScale(12),
     },
     avatarButton: {
-        borderRadius: scale(999),
-        minWidth: scale(36),
-        minHeight: scale(36),
+        borderRadius: proportionalScale(999),
+        minWidth: proportionalScale(32),
+        minHeight: proportionalScale(32),
         alignItems: 'center',
         justifyContent: 'center',
     },
     avatar: {
-        width: scale(28),
-        height: scale(28),
+        width: proportionalScale(32),
+        height: proportionalScale(32),
     },
 })
 
@@ -37,7 +36,7 @@ export default function HomePage() {
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <TouchableOpacity
-                    className="bg-[#393939]"
+                    className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
@@ -77,7 +76,7 @@ export default function HomePage() {
                 <HomeHead navigation={navigation} />
                 <HomeSwiper navigation={navigation} />
 
-                <HomeScreenMarketBlock navigation={navigation} />
+                <HomeScreenMarketBlock refreshKey={refreshKey} />
             </ScrollView>
         </View>
     )

@@ -23,6 +23,7 @@ import { truncateDecimals } from '@/utils/utils.js'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import StepSelector from '@/components/StepSelector'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 const ContractPositionDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
@@ -361,7 +362,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         rightContent={{
                             icon: (
                                 <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                    <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                                    <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
                                 </Pressable>
                             ),
                         }}
@@ -382,7 +383,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             </View>
                             <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
                                 {currentPosition.coType === 1
-                                    ? currentPosition.symbol + '.M-USD'
+                                    ? currentPosition.symbol + 'USDT'
                                     : currentPosition.symbol}
                             </Text>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
@@ -459,7 +460,11 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                         <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
                                             {entrustType.label}
                                         </Text>
-                                        <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                        <Icon
+                                            size={scale(16)}
+                                            color="--color-text"
+                                            icon="&#xe638;"
+                                        />
                                     </View>
                                 )}
                                 renderItem={(item) => (
@@ -492,7 +497,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             {t('swaptrade_input_placeholder_label_amount')} (USD)
                         </Text>
                         <VStack className="flex-row items-center">
-                            <Icon size={14} color="--color-text" icon="&#xe653;" />
+                            <Icon size={scale(14)} color="--color-text" icon="&#xe653;" />
                             <Text className="text-[--color-text] ml-1 font-[500] text-[12px] leading-[14px]">
                                 {truncateDecimals(currentPosition.nowAmtTotal, 4)}{' '}
                                 {t('commonall_enterfield_btn_max')}
