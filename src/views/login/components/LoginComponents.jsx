@@ -32,6 +32,7 @@ import { HStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import { setupIntercomOnLogin } from '@/utils/intercom'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -211,6 +212,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             dispatch(setLoginOrRegister('login'))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            setupIntercomOnLogin()
             await replayPendingAction()
             if (redirectTo) {
                 navigation.reset({

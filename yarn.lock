@@ -1546,6 +1546,11 @@
   resolved "https://registry.yarnpkg.com/@ide/backoff/-/backoff-1.0.0.tgz#466842c25bd4a4833e0642fab41ccff064010176"
   integrity sha512-F0YfUDjvT+Mtt/R4xdl2X0EYCHMMiJqNLdxHD++jDT5ydEFIyqbCHh51Qx2E211dgZprPKhV7sHmnXKpLuvc5g==
 
+"@intercom/intercom-react-native@^9.8.0":
+  version "9.8.0"
+  resolved "https://registry.npmmirror.com/@intercom/intercom-react-native/-/intercom-react-native-9.8.0.tgz#745f7e983323b4d30af371062a62e6294c2e7311"
+  integrity sha512-JryqKMcJyVCiHEqvETd9wRG9UwwRRD3VdXCATtL+a7bsCjpquBlqsEQFs6pcMX9f3U9OM8VHeEIx2b+Hq2/0+Q==
+
 "@internationalized/date@^3.8.2":
   version "3.8.2"
   resolved "https://registry.npmjs.org/@internationalized/date/-/date-3.8.2.tgz"

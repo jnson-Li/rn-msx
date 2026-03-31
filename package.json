@@ -64,6 +64,7 @@
         "@gluestack-ui/toast": "^1.0.9",
         "@gluestack-ui/tooltip": "^0.1.44",
         "@gorhom/bottom-sheet": "^5",
+        "@intercom/intercom-react-native": "^9.8.0",
         "@invertase/react-native-apple-authentication": "^2.4.1",
         "@legendapp/motion": "^2.4.0",
         "@react-native-async-storage/async-storage": "2.1.2",
