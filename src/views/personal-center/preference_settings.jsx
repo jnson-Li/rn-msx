@@ -1,5 +1,14 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from 'react-native'
+import {
+    Dimensions,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+    useColorScheme,
+} from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +24,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
-
+import { RightArrow3 } from '@/assets/icon'
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
 import darkNightWhiteSelectNo from '@/assets/images/theme/dark_night/dark_night_white_select_no.png'
@@ -41,6 +50,8 @@ const adaptiveFont = (size) => {
     return Math.max(size + 1.2, moderateScale(size, 1.2))
 }
 
+const SETTING_VALUE_FONT_SIZE = adaptiveFont(15)
+
 const styles = StyleSheet.create({
     content: {
         paddingHorizontal: moderateScale(20, 0.9),
@@ -53,10 +64,17 @@ const styles = StyleSheet.create({
         fontSize: adaptiveFont(15),
     },
     settingValue: {
-        fontSize: adaptiveFont(15),
+        fontSize: SETTING_VALUE_FONT_SIZE,
+        lineHeight: Math.round(SETTING_VALUE_FONT_SIZE * 1.25),
+        ...(Platform.OS === 'android' && {
+            includeFontPadding: false,
+            textAlignVertical: 'center',
+        }),
     },
     rowRight: {
-        gap: moderateScale(4, 0.9),
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: moderateScale(8, 0.9),
     },
     bottomCardContent: {
         paddingHorizontal: moderateScale(20, 0.9),
@@ -236,19 +254,16 @@ export default function PreferenceSettings() {
                         >
                             {item.label}
                         </Text>
-                        <View className="flex flex-row items-center" style={styles.rowRight}>
+
+                        <View style={styles.rowRight}>
                             <Text
-                                className="font-[500] leading-normal"
-                                style={[styles.settingValue, { color: colors.colorTextWeak }]}
+                                className={`${i18n.language === 'en' ? 'font-[500]' : 'font-[400]'} leading-normal`}
+                                style={[styles.settingValue, { color: colors.colorTextPrimary }]}
                                 numberOfLines={1}
                             >
                                 {item.value}
                             </Text>
-                            <Icon
-                                size={moderateScale(20, 1.1)}
-                                className="text-[--color-text-weak]"
-                                icon="&#xe657;"
-                            />
+                            <RightArrow3 size={16} fill={colors.colorTextSubtleWeak} />
                         </View>
                     </TouchableOpacity>
                 ))}
@@ -264,7 +279,7 @@ export default function PreferenceSettings() {
                     </Text>
                     <VStack className="gap-[0]">
                         {languageList.map((item) => (
-                            <TouchableOpacity
+                            <Pressable
                                 key={item.id}
                                 className="flex flex-row items-center justify-between"
                                 style={styles.languageRow}
@@ -285,7 +300,7 @@ export default function PreferenceSettings() {
                                         icon="&#xe65c;"
                                     />
                                 )}
-                            </TouchableOpacity>
+                            </Pressable>
                         ))}
                     </VStack>
                 </View>
@@ -301,7 +316,7 @@ export default function PreferenceSettings() {
                     </Text>
                     <VStack className="flex flex-row items-center justify-between">
                         {themeOptions.map((item) => (
-                            <TouchableOpacity
+                            <Pressable
                                 key={item.id}
                                 className="flex flex-col w-1/3 items-center"
                                 style={styles.themeOption}
@@ -326,7 +341,7 @@ export default function PreferenceSettings() {
                                 >
                                     {item.title}
                                 </Text>
-                            </TouchableOpacity>
+                            </Pressable>
                         ))}
                     </VStack>
                 </View>

@@ -7,11 +7,7 @@ import React, {
     useImperativeHandle,
     useEffect,
 } from 'react'
-import {
-    BottomSheetModal,
-    BottomSheetBackdrop,
-    BottomSheetScrollView,
-} from '@gorhom/bottom-sheet'
+import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
 import { Dimensions, View } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
@@ -77,11 +73,13 @@ const BottomCard = forwardRef(
             (props) => (
                 <BottomSheetBackdrop
                     {...props}
-                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
+                    style={{
+                        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                    }}
                     disappearsOnIndex={-1}
                     appearsOnIndex={0}
                     pressBehavior={clickisable ? 'close' : 'none'}
-                    opacity={0.3}
+                    opacity={theme === 'dark' ? 1 : 0.3}
                 />
             ),
             [clickisable],
@@ -96,9 +94,11 @@ const BottomCard = forwardRef(
                 enableContentPanningGesture={enableContentPanningGesture}
                 enableDynamicSizing={false}
                 keyboardBehavior="interactive"
-                handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
+                handleIndicatorStyle={{
+                    backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
+                }}
                 backgroundStyle={{
-                    backgroundColor: jsTheme[theme].bgColor,
+                    backgroundColor: theme === 'dark' ? '#141415' : '#ffffff',
                     borderRadius: 25,
                 }}
                 backdropComponent={renderBackdrop}

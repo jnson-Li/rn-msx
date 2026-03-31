@@ -12,7 +12,7 @@ import UnrealizedPnL from './UnrealizedPnL'
 import WalletBalance from './WalletBalance'
 import Share from './Share'
 import BackIcon from './BackIcon'
-import { RightArrow, RightArrow2 } from './RightArrow'
+import { RightArrow, RightArrow2, RightArrow3 } from './RightArrow'
 import HistoryIcon from './HistoryIcon'
 import CloseIcon from './CloseIcon'
 import LogoIcon from './LogoIcon'
@@ -55,6 +55,7 @@ export {
     BackIcon,
     RightArrow,
     RightArrow2,
+    RightArrow3,
     HistoryIcon,
     CloseIcon,
     LogoIcon,
