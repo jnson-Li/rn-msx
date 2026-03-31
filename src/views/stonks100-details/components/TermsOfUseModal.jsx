@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, TouchableOpacity, StyleSheet, FlatList, ScrollView } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
 const TermsOfUseModal = (props) => {
     const { openTermsOfUseModal, setOpenTermsOfUseModal } = props
     const content = {
@@ -663,7 +665,7 @@ const TermsOfUseModal = (props) => {
     const data = content[i18n.language || 'en']
 
     return (
-        <View className="pt-4 ">
+        <SafeAreaView edges={['bottom']}>
             <ScrollView nestedScrollEnabled>
                 {data.map((section, index) => (
                     <View key={index}>
@@ -697,7 +699,7 @@ const TermsOfUseModal = (props) => {
                 ))}
                 <View className="flex items-center justify-center w-full h-32"></View>
             </ScrollView>
-        </View>
+        </SafeAreaView>
     )
 }
 export default TermsOfUseModal

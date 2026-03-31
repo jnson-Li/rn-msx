@@ -109,7 +109,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
                 return
             }
             const newData = klineDataFormatter(res)
-            console.log('[ newData[0] ] >', newData[0], period)
+            // console.log('[ newData[0] ] >', newData[0], period)
             kLineRef.current?.resetData(newData, true, true)
         } catch (err) {
             console.error('[ K线数据加载失败 ] >', err)
@@ -286,13 +286,13 @@ export function KLinePage({ symbol, type, isContract = false }) {
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#F0616D' }}>
+                        <AlignAndroidText style={{ fontSize: 12, color: '#FF5000' }}>
                             {goodsRWA?.ask}
                         </AlignAndroidText>
                         <AlignAndroidText
                             style={{
                                 fontSize: 12,
-                                color: '#F0616D',
+                                color: '#FF5000',
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
@@ -307,13 +307,13 @@ export function KLinePage({ symbol, type, isContract = false }) {
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#26AD75' }}>
+                        <AlignAndroidText style={{ fontSize: 12, color: '#00C805' }}>
                             {goodsRWA?.bid}
                         </AlignAndroidText>
                         <AlignAndroidText
                             style={{
                                 fontSize: 12,
-                                color: '#26AD75',
+                                color: '#00C805',
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}

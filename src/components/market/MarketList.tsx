@@ -181,11 +181,18 @@ const MarketRow = memo(function MarketRow({
         <Pressable
             style={styles.row}
             onPress={() => {
-                if (item.product === 1 || activeCategoryKey === 'crypto') return
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: { symbol: item.symbol },
-                })
+                if (activeCategoryKey === 'crypto') return
+                if (item.product === 1) {
+                    navigation.navigate('Stonks100Details', {
+                        screen: 'Stonks100Details',
+                        params: { symbol: item.symbol },
+                    })
+                } else {
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: { symbol: item.symbol },
+                    })
+                }
             }}
         >
             <View className="items-center justify-center bg-[#1C1C1E]" style={styles.iconWrapper}>

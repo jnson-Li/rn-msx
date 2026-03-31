@@ -19,7 +19,7 @@ const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const ITEM_HEIGHT = 60
 import { getTokenList, authAttentionList } from '@/api/market'
 import { useSelector, useDispatch } from 'react-redux'
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
+import { setTokenListStore } from '@/store/slices/homeslices'
 import { setChainId } from '@/store/slices/userslices'
 import DropdownSelector from '@/components/DropdownSelector'
 import frameLightPic from '@/assets/images/frame-light.png'

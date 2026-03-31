@@ -76,15 +76,15 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        console.log(
-            [
-                '[HTTP Response]',
-                `status: ${status}`,
-                `method: ${(response.config.method || 'get').toUpperCase()}`,
-                `url: ${buildFullUrl(response.config)}`,
-                `data: ${safeStringify(data?.data ?? null)}`,
-            ].join('\n'),
-        )
+        // console.log(
+        //     [
+        //         '[HTTP Response]',
+        //         `status: ${status}`,
+        //         `method: ${(response.config.method || 'get').toUpperCase()}`,
+        //         `url: ${buildFullUrl(response.config)}`,
+        //         `data: ${safeStringify(data?.data ?? null)}`,
+        //     ].join('\n'),
+        // )
         // httpMetric.setHttpResponseCode(response.status)
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()

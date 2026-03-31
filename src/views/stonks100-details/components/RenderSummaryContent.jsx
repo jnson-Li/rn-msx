@@ -1,19 +1,27 @@
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, memo } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native'
+import { useState, useEffect, memo } from 'react'
+import { HStack, VStack } from '@/components/ui'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
+import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
 import { queryUsStocksDetail } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { ethers } from 'ethers'
 import * as Linking from 'expo-linking'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
-// ERC20代币的ABI，只包含我们需要的totalSupply函数
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
 const ERC20_ABI = ['function totalSupply() view returns (uint256)']
+
 const RenderSummaryContent = memo(({ symbol }) => {
     const { t, i18n } = useTranslation()
     const [baseTotalSupply, setBaseTotalSupply] = useState(0)
-
     const [detailInfo, setDetailInfo] = useState({})
 
     useEffect(() => {
@@ -22,7 +30,6 @@ const RenderSummaryContent = memo(({ symbol }) => {
         }
     }, [symbol, i18n.language])
 
-    // console.log('[ USdetailInfo ] >', detailInfo, i18n.language)
     const getStockDetail = async () => {
         try {
             const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -32,21 +39,16 @@ const RenderSummaryContent = memo(({ symbol }) => {
             // setBaseTotalSupply(await getBaseTotalSupply(res.data.contract))
         } catch (error) {
             console.error('Error fetching stock details:', error)
-        } finally {
         }
     }
 
     const getBaseTotalSupply = async (contractAddress) => {
         try {
-            // 连接到Base网络
             const provider = new ethers.JsonRpcProvider(
                 'https://rpc.ankr.com/base/1fbb9e81a2809eaef0bf9b28d9293ee7e73e7bbfba18146d92a77963d39773b5',
             )
-            // 创建合约实例
             const contract = new ethers.Contract(contractAddress, ERC20_ABI, provider)
-            // 调用totalSupply函数
             const totalSupply = await contract.totalSupply()
-            // 将BigNumber转换为字符串
             return ethers.formatUnits(totalSupply, 9)
         } catch (error) {
             console.error('获取totalSupply失败:', error)
@@ -61,101 +63,146 @@ const RenderSummaryContent = memo(({ symbol }) => {
             console.error('跳转失败:', error)
         }
     }
+
+    const renderValueOrSkeleton = (condition, value, skeletonWidth = scaleUp(80)) => {
+        if (condition) {
+            return (
+                <Text className="text-[--color-text]" style={styles.valueText}>
+                    {value}
+                </Text>
+            )
+        }
+
+        return (
+            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+                <View
+                    className="bg-[--color-background-primary100]"
+                    style={[styles.valueSkeleton, { width: skeletonWidth }]}
+                />
+            </SkeletonLoading>
+        )
+    }
+
     return (
         <ScrollView automaticallyAdjustKeyboardInsets={true} showsVerticalScrollIndicator={false}>
-            <VStack className="w-full p-4 ">
-                <VStack className={'w-full mt-4'}>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0 rounded-t-[16px]">
-                        <Text className="text-[--color-text]">{`${t('stonks_opening_price')}`}</Text>
-                        {detailInfo.open !== undefined ? (
-                            <Text className="text-[--color-text]">{`$${detailInfo.open || 0}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+            <VStack className="w-full" style={styles.root}>
+                <VStack className="w-full" style={styles.section}>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0 rounded-t-[16px]"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('stonks_opening_price')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.open !== undefined,
+                            `$${detailInfo.open || 0}`,
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0">
-                        <Text className="text-[--color-text]">{`${t('stonks_previous_closing_price')}`}</Text>
-                        {detailInfo.preclose !== undefined ? (
-                            <Text className="text-[--color-text]">{`$${detailInfo.preclose || 0}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('stonks_previous_closing_price')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.preclose !== undefined,
+                            `$${detailInfo.preclose || 0}`,
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0">
-                        <Text className="text-[--color-text] w-1/2">{`${t('stonks_daily_price_range')}`}</Text>
-                        {detailInfo.open !== undefined && detailInfo.preclose !== undefined ? (
-                            <Text className="text-[--color-text]">{`$${detailInfo.open || 0} - $${detailInfo.preclose || 0}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text] w-1/2" style={styles.labelText}>
+                            {`${t('stonks_daily_price_range')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.open !== undefined && detailInfo.preclose !== undefined,
+                            `$${detailInfo.open || 0} - $${detailInfo.preclose || 0}`,
+                            scaleUp(120),
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] rounded-b-[16px]">
-                        <Text className="text-[--color-text]">{`${t('commonall_text_contract_address')}`}</Text>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('commonall_text_contract_address')}`}
+                        </Text>
                         {detailInfo.open !== undefined && detailInfo.preclose !== undefined ? (
                             <TouchableOpacity onPress={() => jumpToEtherscan(detailInfo.contract)}>
-                                <Text className="text-[14px] text-[--color-text]">
+                                <Text className="text-[--color-text]" style={styles.contractText}>
                                     {addressAbbreviationOther(detailInfo.contract)}
                                 </Text>
                             </TouchableOpacity>
                         ) : (
                             <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
+                                <View
+                                    className="bg-[--color-background-primary100]"
+                                    style={styles.valueSkeleton}
+                                />
                             </SkeletonLoading>
                         )}
                     </HStack>
                 </VStack>
-                <VStack className={'w-full mt-6'}>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0 rounded-t-[16px]">
-                        <Text className="text-[--color-text]">{`${t('commonall_filter_title_market_cap')}`}</Text>
-                        {detailInfo.marketcap !== undefined ? (
-                            <Text className="text-[--color-text]">{`$${formatNumber(detailInfo.marketcap)}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                <VStack className="w-full" style={styles.marketSection}>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0 rounded-t-[16px]"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('commonall_filter_title_market_cap')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.marketcap !== undefined,
+                            `$${formatNumber(detailInfo.marketcap)}`,
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0 ">
-                        <Text className="text-[--color-text]">{`${t('stonks_shares')}`}</Text>
-                        {detailInfo.share !== undefined ? (
-                            <Text className="text-[--color-text]">{`${formatNumber(detailInfo.share)}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('stonks_shares')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.share !== undefined,
+                            `${formatNumber(detailInfo.share)}`,
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] border-b-0">
-                        <Text className="text-[--color-text]">{`${t('commonall_filter_title_volume')}`}</Text>
-                        {detailInfo.volume !== undefined ? (
-                            <Text className="text-[--color-text]">{`$${formatNumber(detailInfo.volume)}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] border-b-0"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('commonall_filter_title_volume')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.volume !== undefined,
+                            `$${formatNumber(detailInfo.volume)}`,
                         )}
                     </HStack>
-                    <HStack className="flex justify-between px-[16px] py-[16px] border border-[--color-border-line] rounded-b-[16px]">
-                        <Text className="text-[--color-text]">{`${t('stonks_token_circulating_supply')}`}</Text>
-                        {detailInfo.volume !== undefined ? (
-                            <Text className="text-[--color-text]">{`${formatNumber(baseTotalSupply)}`}</Text>
-                        ) : (
-                            <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
-                                <View className="w-20 h-4 bg-[--color-background-primary100] rounded"></View>
-                            </SkeletonLoading>
+                    <HStack
+                        className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
+                        style={styles.row}
+                    >
+                        <Text className="text-[--color-text]" style={styles.labelText}>
+                            {`${t('stonks_token_circulating_supply')}`}
+                        </Text>
+                        {renderValueOrSkeleton(
+                            detailInfo.volume !== undefined,
+                            `${formatNumber(baseTotalSupply)}`,
                         )}
                     </HStack>
                 </VStack>
                 {detailInfo?.intro && (
-                    <VStack className="gap-[16px] mt-[32px]">
-                        <Text className="text-[18px] text-[--color-text] font-[500]">{`${t('stonks_about')}`}</Text>
-                        <Text className="text-[16px] text-[--color-text] font-[400]">
+                    <VStack style={styles.aboutSection}>
+                        <Text className="text-[--color-text] font-[500]" style={styles.aboutTitle}>
+                            {`${t('stonks_about')}`}
+                        </Text>
+                        <Text className="text-[--color-text] font-[400]" style={styles.aboutBody}>
                             {detailInfo?.intro}
                         </Text>
                     </VStack>
@@ -164,4 +211,50 @@ const RenderSummaryContent = memo(({ symbol }) => {
         </ScrollView>
     )
 })
+
+const styles = StyleSheet.create({
+    root: {
+        padding: scaleUp(16),
+    },
+    section: {
+        marginTop: scaleUpVertical(16),
+    },
+    marketSection: {
+        marginTop: scaleUpVertical(24),
+    },
+    row: {
+        paddingHorizontal: scaleUp(16),
+        paddingVertical: scaleUpVertical(16),
+    },
+    labelText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    valueText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    contractText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    valueSkeleton: {
+        width: scaleUp(80),
+        height: scaleUpVertical(16),
+        borderRadius: scaleUp(4),
+    },
+    aboutSection: {
+        gap: scaleUpVertical(16),
+        marginTop: scaleUpVertical(32),
+    },
+    aboutTitle: {
+        fontSize: scaleUpFont(18),
+        lineHeight: scaleUpFont(24),
+    },
+    aboutBody: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(24),
+    },
+})
+
 export default RenderSummaryContent

@@ -1,54 +1,40 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, RefreshControl, Platform } from 'react-native'
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+import { View, Text, Pressable, FlatList, RefreshControl, Platform, StyleSheet } from 'react-native'
+import { useState, useEffect, useRef } from 'react'
+import { HStack, VStack } from '@/components/ui'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import { useNavigation } from '@react-navigation/core'
-import { queryUsStocksList, stockMyAcctPos } from '@/api/us-trade'
+import { stockMyAcctPos } from '@/api/us-trade'
 import AlignAndroidText from '@/components/AlignAndroidText'
-
 import SortIcon from '@/assets/icon/SortIcon'
-import Icon from '@/components/Icon'
-// import {
-//     Actionsheet,
-//     ActionsheetContent,
-//     ActionsheetItem,
-//     ActionsheetItemText,
-//     ActionsheetDragIndicator,
-//     ActionsheetDragIndicatorWrapper,
-//     ActionsheetBackdrop,
-// } from '@/components/ui/actionsheet'
-// import ShareModal from './ShareModal'
 import { emitter } from '@/utils/bus.js'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+import { formatNumberMany } from '@/utils/utils'
 
-const CurrentHoldings = ({ route }) => {
-    const { t, i18n } = useTranslation()
-    const navigation = useNavigation()
-    // const [shareModuleShow, setShareModuleShow] = useState(false)
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
+const CurrentHoldings = () => {
+    const { t } = useTranslation()
     const [loading, setLoading] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
-    const [shareInfo, setShareInfo] = useState({})
     const { myAcctPosList } = useSelector((state) => state.deal)
     const [dataList, setDataList] = useState(myAcctPosList)
     const [orderType, setOrderType] = useState('')
     const countRef = useRef(0)
-
     const [orderList, setOrderList] = useState([0, 0, 0, 0])
-    // const shareModuleClose = useCallback(() => {
-    //     setShareModuleShow(false)
-    // }, [])
-    // const shareModuleOpen = useCallback(() => {
-    //     setShareModuleShow(true)
-    // }, [])
 
     const getSortType = () => {
-        console.log('getSortType >', countRef.current, orderType)
         let sorted = [...myAcctPosList]
         switch (countRef.current) {
             case 1:
@@ -73,7 +59,6 @@ const CurrentHoldings = ({ route }) => {
     }
 
     const orderBtn = (key) => {
-        console.log('[ orderBtn ] >', key)
         if (key != orderType) {
             countRef.current = 1
         } else {
@@ -90,7 +75,6 @@ const CurrentHoldings = ({ route }) => {
             case 'pAndl':
                 setOrderList([0, countRef.current])
                 break
-
             default:
                 setOrderList([0, 0])
                 break
@@ -98,17 +82,21 @@ const CurrentHoldings = ({ route }) => {
     }
 
     const getStockMyAcctPos = async () => {
-        const res = await stockMyAcctPos({
-            symbol: '',
-            userId: 1,
-        })
-        // console.log('[ 我的持仓详情aaaaa >', res.data)
-        if (res.extra.code == 0) {
-            if (res.data.items == null) {
-                dispatch(setMyAcctPosList([]))
-            } else {
-                dispatch(setMyAcctPosList(res.data.items))
+        setLoading(true)
+        try {
+            const res = await stockMyAcctPos({
+                symbol: '',
+                userId: 1,
+            })
+            if (res.extra.code == 0) {
+                if (res.data.items == null) {
+                    dispatch(setMyAcctPosList([]))
+                } else {
+                    dispatch(setMyAcctPosList(res.data.items))
+                }
             }
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -125,108 +113,118 @@ const CurrentHoldings = ({ route }) => {
         emitter.on('DEALS_DONE', getStockMyAcctPos)
         return () => emitter.off('DEALS_DONE', getStockMyAcctPos)
     }, [])
+
     return (
-        <View className="flex-1 px-4">
-            <HStack className="items-center justify-between mt-4">
+        <View className="flex-1" style={styles.root}>
+            <HStack className="items-center justify-between" style={styles.headerRow}>
                 <AlignAndroidText
-                    className="text-[12px] text-[--color-text-weak]"
-                    style={{
-                        width: '20%',
-                    }}
+                    className="text-[--color-text-weak]"
+                    style={[styles.headerText, styles.tokenHeader]}
                 >
                     {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
                 </AlignAndroidText>
-                <TouchableOpacity
+                <Pressable
                     onPress={() => {
                         orderBtn('balance')
                     }}
-                    className="items-start w-1/5"
+                    className="items-start"
+                    style={styles.headerColumn}
                 >
-                    <HStack className="">
+                    <HStack>
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
-                            style={{
-                                fontSize: 12,
-                                marginTop: Platform.OS == 'android' ? -1 : 0,
-                            }}
+                            style={styles.sortHeaderText}
                         >
                             {t('commonall_enterfield_title_balance')}
                         </AlignAndroidText>
                         <SortIcon themeType={orderList[0]} />
                     </HStack>
-                </TouchableOpacity>
-                <TouchableOpacity
+                </Pressable>
+                <Pressable
                     onPress={() => {
                         orderBtn('pAndl')
                     }}
-                    className="items-center w-1/5"
+                    className="items-center"
+                    style={styles.headerColumn}
                 >
                     <HStack>
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
-                            style={{
-                                fontSize: 12,
-                                marginTop: Platform.OS == 'android' ? -1 : 0,
-                            }}
+                            style={styles.sortHeaderText}
                         >
                             {t('stonks_unrealized_profit_loss')}
                         </AlignAndroidText>
                         <SortIcon themeType={orderList[1]} />
                     </HStack>
-                </TouchableOpacity>
+                </Pressable>
 
-                <AlignAndroidText className="text-[--color-text-weak] w-1/5 text-[12px] text-center">
-                    {t('stonks_cost_price')}
-                </AlignAndroidText>
                 <AlignAndroidText
-                    className="text-[--color-text-weak] text-[12px] text-center"
-                    style={{
-                        width: '20%',
-                    }}
+                    className="text-[--color-text-weak] text-center"
+                    style={[styles.headerText, styles.headerColumn]}
                 >
-                    {t('swaptrade_share_header_share')}
+                    {t('stonks_cost_price')}
                 </AlignAndroidText>
             </HStack>
             <FlatList
                 data={dataList}
                 renderItem={({ item, index }) => (
-                    <HStack key={index} className="items-center justify-between mt-3">
-                        <VStack className="items-start w-1/5 h-14 justify-evenly ">
-                            <Text className="font-[500] text-[--color-text]">
+                    <HStack
+                        key={index}
+                        className="items-center justify-between"
+                        style={styles.listRow}
+                    >
+                        <VStack className="items-start justify-evenly" style={styles.valueColumn}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.primaryText}
+                            >
                                 {item?.symbol === 'USDT' ? item?.symbol : item?.symbol + '.M'}
                             </Text>
-                            <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
+                            <Text
+                                className="font-[500] text-[--color-text-subtle]"
+                                style={styles.secondaryText}
+                            >
                                 {'$' + item?.price}
                             </Text>
                         </VStack>
-                        <VStack className="w-1/5 h-14 justify-evenly">
-                            <Text className="font-[500] text-[--color-text]">{item?.balance}</Text>
-                            <Text className="font-[500] text-[--color-text-subtle] text-[12px]">
+                        <VStack className="justify-evenly" style={styles.valueColumn}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.primaryText}
+                            >
+                                {item?.balance}
+                            </Text>
+                            <Text
+                                className="font-[500] text-[--color-text-subtle]"
+                                style={styles.secondaryText}
+                            >
                                 {'$' + item.amtTotal}
                             </Text>
                         </VStack>
-                        <VStack className="items-center w-1/5 h-14 justify-evenly">
+                        <VStack className="items-center justify-evenly" style={styles.valueColumn}>
                             <Text
-                                className={`font-[500]  text-left ${
+                                className={`font-[500] text-left ${
                                     Number(item?.pnlRatio) > 0
-                                        ? 'text-[--color-text-up]'
+                                        ? 'text-[--color-text-up-rn]'
                                         : Number(item?.pnlRatio) < 0
-                                          ? 'text-[--color-text-down]'
+                                          ? 'text-[--color-text-down-rn]'
                                           : 'text-[--color-text-weak]'
                                 }`}
+                                style={styles.primaryText}
                             >
                                 {Number(item?.pnlRatio) > 0
                                     ? '+' + Number(item?.pnlRatio) + '%'
                                     : Number(item?.pnlRatio) + '%'}
                             </Text>
                             <Text
-                                className={`font-[500]  text-left text-[12px] ${
+                                className={`font-[500] text-left ${
                                     Number(item?.pnlAmt) > 0
-                                        ? 'text-[--color-text-up]'
+                                        ? 'text-[--color-text-up-rn]'
                                         : Number(item?.pnlAmt) < 0
-                                          ? 'text-[--color-text-down]'
+                                          ? 'text-[--color-text-down-rn]'
                                           : 'text-[--color-text-weak]'
                                 }`}
+                                style={styles.secondaryText}
                             >
                                 {Number(item?.pnlAmt) > 0
                                     ? '+$' + Number(item?.pnlAmt).toFixed(2)
@@ -236,34 +234,30 @@ const CurrentHoldings = ({ route }) => {
                             </Text>
                         </VStack>
 
-                        <VStack className="items-center justify-center w-1/5 h-14">
-                            <Text className="font-[500] text-[--color-text-weak]">
+                        <VStack className="items-center justify-center" style={styles.valueColumn}>
+                            <Text
+                                className="font-[500] text-[--color-text-weak]"
+                                style={styles.primaryText}
+                            >
                                 ${item?.costPrice}
                             </Text>
                         </VStack>
-
-                        {/* <TouchableOpacity
-                            className="items-center justify-center w-1/5 h-14"
-                            onPress={() => {
-                                setShareInfo(item)
-                                navigation.navigate('ShareModal', item)
-                            }}
-                        >
-                            <Icon size={20} className=" text-[--color-text-weak]" icon="&#xe606;" />
-                        </TouchableOpacity> */}
                     </HStack>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center">
+                    <View
+                        className="flex-col items-center justify-center"
+                        style={styles.emptyState}
+                    >
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={{
-                                width: 150,
-                                height: 150,
-                            }}
+                            style={styles.emptyImage}
                             contentFit="contain"
                         />
-                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                        <Text
+                            className="font-medium text-center text-[--color-text]"
+                            style={styles.emptyText}
+                        >
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
@@ -280,33 +274,58 @@ const CurrentHoldings = ({ route }) => {
                     />
                 }
             />
-            {/* <Actionsheet
-                isOpen={shareModuleShow}
-                snapPoints={[100]}
-                onClose={() => shareModuleClose()}
-            >
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator className="bg-[--color-text] w-10 mb-4" />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="w-full">
-                        <HStack className="items-center justify-between w-full px-4">
-                            <Text className="text-[16px] font-[500]">
-                                {t('swaptrade_share_header_share')}
-                            </Text>
-
-                            <TouchableOpacity onPress={() => shareModuleClose()}>
-                                <Icon size={20} className=" text-[--color-text]" icon="&#xe63e;" />
-                            </TouchableOpacity>
-                        </HStack>
-                        <Separator />
-                        <ShareModal shareInfo={shareInfo} close={shareModuleClose} />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet> */}
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    root: {
+        paddingHorizontal: scaleUp(16),
+    },
+    headerRow: {
+        marginTop: scaleUpVertical(16),
+    },
+    headerText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+    },
+    sortHeaderText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+        marginTop: Platform.OS == 'android' ? -1 : 0,
+    },
+    tokenHeader: {
+        width: '20%',
+    },
+    headerColumn: {
+        width: '20%',
+    },
+    listRow: {
+        marginTop: scaleUpVertical(12),
+    },
+    valueColumn: {
+        width: '20%',
+        height: scaleUpVertical(56),
+    },
+    primaryText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    secondaryText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+    },
+    emptyState: {
+        paddingTop: scaleUpVertical(32),
+    },
+    emptyImage: {
+        width: scaleUp(150),
+        height: scaleUp(150),
+    },
+    emptyText: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+})
 
 export default CurrentHoldings

@@ -3,14 +3,9 @@ import { createSlice } from '@reduxjs/toolkit'
 const homeSlice = createSlice({
     name: 'home',
     initialState: {
-        stonkList: [],
         myAcctPosList: [],
     },
     reducers: {
-        setStonk100ListStore(state, action) {
-            state.stonkList = action.payload
-        },
-
         setMyAcctPosList: (state, action) => {
             state.myAcctPosList = action.payload
         },
@@ -21,5 +16,5 @@ const homeSlice = createSlice({
     },
 })
 
-export const { setStonk100ListStore, setMyAcctPosList } = homeSlice.actions
+export const { setMyAcctPosList } = homeSlice.actions
 export default homeSlice.reducer
