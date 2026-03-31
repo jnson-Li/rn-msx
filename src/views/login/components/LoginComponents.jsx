@@ -779,21 +779,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
 
-                    {/* {step == 2 && (
+                    {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">
                             <Pressable
-                            onPress={() =>
-                                navigation.navigate('VerificationCode', {
-                                    type: 'forget',
-                                })
-                            }
+                                onPress={() =>
+                                    navigation.push('VerificationCode', {
+                                        type: 'forget',
+                                    })
+                                }
                             >
                                 <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
                                     {t_local.login_forgot_password}
                                 </Text>
                             </Pressable>
                         </View>
-                    )} */}
+                    )}
 
                     {step == 3 && (
                         <Pressable
