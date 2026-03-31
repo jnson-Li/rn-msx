@@ -58,9 +58,7 @@ const styles = StyleSheet.create({
         paddingBottom: proportionalVerticalScale(24),
     },
     title: {
-        paddingTop: proportionalVerticalScale(24),
-        marginTop: proportionalVerticalScale(10),
-        fontSize: proportionalFontScale(24),
+        fontSize: proportionalFontScale(22),
         lineHeight: proportionalVerticalScale(32),
     },
     formSection: {
@@ -171,6 +169,9 @@ const styles = StyleSheet.create({
     modalButtonText: {
         fontSize: proportionalFontScale(18),
         lineHeight: proportionalVerticalScale(24),
+    },
+    helperIcon: {
+        marginLeft: proportionalScale(8),
     },
 })
 
@@ -402,10 +403,7 @@ const VerificationCode = () => {
     }, [step, t_local, type])
 
     const bannerText = useMemo(() => {
-        if (type !== 'change') return ''
-        return step === 1
-            ? t_local.security_withdraw_limit_tip
-            : t_local.security_withdraw_limit_after_reset
+        return step === 1 ? null : t_local.security_withdraw_limit_after_reset
     }, [step, t_local, type])
 
     const actionText = step === 1 ? t_local.stonks_continue : t_local.stonks_submit
@@ -735,13 +733,6 @@ const VerificationCode = () => {
 
     const renderForgetStepTwo = () => (
         <>
-            <Text
-                className="pb-6 text-[14px] text-[--color-text-weak]"
-                style={styles.descriptionText}
-            >
-                {maskEmail(formData.email || getValues('email'))}
-            </Text>
-
             <Controller
                 control={control}
                 name="password"
@@ -1135,17 +1126,16 @@ const VerificationCode = () => {
                             <TouchableOpacity onPress={stepBack}>
                                 <LoginBack size={proportionalScale(26)} />
                             </TouchableOpacity>
-                            <View style={styles.rightSlotSmall} />
-                        </HStack>
-
-                        <View className="flex-1">
                             <Text
-                                className="pt-6 text-[24px] font-semibold text-[--color-text]"
+                                className=" text-[20px] font-medium text-[--color-text]"
                                 style={styles.title}
                             >
                                 {titleText}
                             </Text>
+                            <View style={styles.rightSlotSmall} />
+                        </HStack>
 
+                        <View className="flex-1">
                             <View className="w-full" style={styles.formSection}>
                                 {bannerText ? (
                                     <View
@@ -1153,12 +1143,13 @@ const VerificationCode = () => {
                                         style={styles.infoCard}
                                     >
                                         <Icon
-                                            size={proportionalScale(14)}
-                                            className="text-[--color-text]"
-                                            icon="&#xe6bb;"
+                                            size={proportionalScale(13)}
+                                            className="ml-2 text-[--color-text-green-deep]"
+                                            style={styles.helperIcon}
+                                            icon="&#xe6b9;"
                                         />
                                         <Text
-                                            className="flex-1 text-[12px] font-medium text-[--color-text]"
+                                            className="text-[13px] font-medium text-[--color-text-green-deep]"
                                             style={styles.infoText}
                                         >
                                             {bannerText}
