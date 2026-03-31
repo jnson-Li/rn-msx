@@ -1,5 +1,14 @@
-import React, { useCallback, useMemo, useState, useRef, useEffect } from 'react'
-import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Dimensions } from 'react-native'
+import React, { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react'
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    ScrollView,
+    Image,
+    StyleSheet,
+    Dimensions,
+    Platform,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +28,10 @@ import {
     ButtonIcon,
     ButtonGroup,
 } from '@/components/ui/button'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
 import Button from '@/components/Button'
+import { useToast } from '@/hooks/useToast.jsx'
 import {
     PersonalTransferIcon,
     CardManageIcon,
@@ -38,6 +50,7 @@ import {
     TransferRecordIcon,
     GlobalRemitIcon,
     WalletIcon,
+    CopyIcon,
 } from '@/assets/icon'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
@@ -55,7 +68,7 @@ import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
-import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
+import { moderateScale, moderateVerticalScale, proportionalScale } from '@/utils/size-matters'
 
 const { width } = Dimensions.get('window')
 const adaptiveFont = (size) => {
@@ -86,6 +99,13 @@ const styles = StyleSheet.create({
     },
     uidText: {
         fontSize: adaptiveFont(12),
+        lineHeight: adaptiveFont(12) + 2,
+        ...Platform.select({
+            android: { includeFontPadding: false },
+            default: {},
+        }),
+    },
+    uidRow: {
         marginBottom: moderateVerticalScale(6, 0.9),
     },
     guestTitle: {
@@ -247,7 +267,7 @@ const HELP_ITEMS = [
     {
         key: 'check',
         label: '检查更新',
-        labelKey: 'account_asset_version_history',
+        labelKey: 'stonks_check_update',
         icon: <CheckVersionIcon size={22} />,
         needLogin: false,
     },
@@ -261,6 +281,8 @@ export default function PersonalCenter({ navigation }) {
     const colors = jsTheme[theme]
     const isFocused = useIsFocused()
     const isUserRechageRef = useRef(null)
+    /** UID 复制：2s 内忽略重复点击 */
+    const uidCopyCooldownUntilRef = useRef(0)
     // 当前用户来源
     const [userType, setUserType] = useState(null)
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
@@ -268,8 +290,21 @@ export default function PersonalCenter({ navigation }) {
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     // const { navigateToWalletH5 } = useWalletH5Access()
 
+    const toast = useToast()
     const { t } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
+
+    useLayoutEffect(() => {
+        navigation.setOptions({
+            headerLeft: () => {
+                return (
+                    <TouchableOpacity onPress={() => navigation.goBack()}>
+                        <BackuconV2 size={proportionalScale(24)} />
+                    </TouchableOpacity>
+                )
+            },
+        })
+    }, [navigation])
 
     useEffect(() => {
         if (!userInfo?.email) return
@@ -378,6 +413,28 @@ export default function PersonalCenter({ navigation }) {
         })
     }
 
+    const handleCopyUid = useCallback(() => {
+        const now = Date.now()
+        if (now < uidCopyCooldownUntilRef.current) return
+        uidCopyCooldownUntilRef.current = now + 2000
+
+        useCopyToClipboard(String(userInfo.id))
+            .then(() => {
+                toast.show({
+                    message: t('commonall_toast_text_copied'),
+                    type: 'success',
+                })
+            })
+            .catch((e) => {
+                console.error(e)
+                toast.show({
+                    message:
+                        t('colisting_share_btn_copy_link') + t('commonall_resultpage_tag_failed'),
+                    type: 'error',
+                })
+            })
+    }, [userInfo.id, t, toast])
+
     const renderGridItem = (item, onPress) => {
         return (
             <TouchableOpacity
@@ -415,7 +472,7 @@ export default function PersonalCenter({ navigation }) {
         return (
             <View style={styles.section}>
                 <Text
-                    className="font-[400] leading-normal"
+                    className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_common_functions')}
@@ -441,7 +498,7 @@ export default function PersonalCenter({ navigation }) {
         return (
             <View style={styles.section}>
                 <Text
-                    className="font-[400] leading-normal"
+                    className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_trading')}
@@ -467,7 +524,7 @@ export default function PersonalCenter({ navigation }) {
         return (
             <View style={styles.section}>
                 <Text
-                    className="font-[400] leading-normal"
+                    className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_more')}
@@ -493,7 +550,7 @@ export default function PersonalCenter({ navigation }) {
         return (
             <View style={styles.section}>
                 <Text
-                    className="font-[400] leading-normal"
+                    className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
                 >
                     {t('personal_center_help')}
@@ -506,10 +563,10 @@ export default function PersonalCenter({ navigation }) {
     }, [isLogin, theme, t])
 
     return (
-        <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
+        <View className="flex-1 bg-[--color-bg] px-5" style={{ paddingBottom: insets.bottom }}>
             <ScrollView
                 bounces={false}
-                className="flex-1 px-5"
+                className="flex-1 "
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.contentContainer}
             >
@@ -521,16 +578,13 @@ export default function PersonalCenter({ navigation }) {
                 >
                     <Image
                         style={styles.avatar}
-                        source={{
-                            uri:
-                                'https://api.dicebear.com/9.x/identicon/png?seed=' +
-                                userInfo?.email,
-                        }}
+                        className="bg-[--background-color-bg-rh]"
+                        source={require('@/assets/images/homeImgs/avatar.png')}
                         contentFit="contain"
                     />
 
                     {isLogin ? (
-                        <View className="flex-col flex-1">
+                        <View className="flex-col flex-1 gap-[12px]">
                             <Text
                                 className="font-[600] leading-normal"
                                 style={[styles.userName, { color: colors.colorTextPrimary }]}
@@ -538,12 +592,21 @@ export default function PersonalCenter({ navigation }) {
                             >
                                 {obfuscateEmail(userInfo.email)}
                             </Text>
-                            <Text
-                                className="font-[400] leading-normal"
-                                style={[styles.uidText, { color: colors.colorTextWeak }]}
+                            {/* <CopyIcon size={16}  /> */}
+                            <TouchableOpacity
+                                activeOpacity={0.8}
+                                className="flex-row items-center gap-[4px]"
+                                style={styles.uidRow}
+                                onPress={() => handleCopyUid(userInfo.id)}
                             >
-                                UID: {userInfo.id}
-                            </Text>
+                                <Text
+                                    className="font-[400] leading-normal"
+                                    style={[styles.uidText, { color: colors.colorTextWeak }]}
+                                >
+                                    UID: {userInfo.id}
+                                </Text>
+                                <CopyIcon size={16} />
+                            </TouchableOpacity>
 
                             {/* <View
                                 className="flex-row items-center justify-center border"
@@ -603,7 +666,7 @@ export default function PersonalCenter({ navigation }) {
                                 textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('register'))
-                                    navigation.navigate('Login')
+                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
                                 }}
                                 type="green"
                             >
@@ -617,7 +680,7 @@ export default function PersonalCenter({ navigation }) {
                                 textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('login'))
-                                    navigation.navigate('Login')
+                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
                                 }}
                                 type="darkgray"
                             >
@@ -633,99 +696,97 @@ export default function PersonalCenter({ navigation }) {
 
                 {/* Popular 区域 */}
 
-                {/* {getAvailablePopularEntries()} */}
+                {getAvailablePopularEntries()}
 
                 {/* 更多 */}
 
-                {/* {getAvailableMoreEntries()} */}
+                {getAvailableMoreEntries()}
 
                 {/* 帮助 */}
 
                 {getAvailableHelpEntries()}
-
-                {isLogin && (
-                    <Button
-                        // onClick={() => setIsPayPassword(true)}
-                        onPress={() => setLogOutModal(true)}
-                        isRounded
-                        style={{
-                            backgroundColor:
-                                theme == 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(248,248,248,1)',
-                        }}
-                        title={t('log_out')}
-                    ></Button>
-                )}
-
-                <Modal
-                    isOpen={logOutModal}
-                    onClose={() => {
-                        setLogOutModal(false)
-                    }}
-                    size="md"
-                >
-                    <ModalBackdrop className="bg-[#222]" />
-                    <ModalContent className="bg-[--bg-color] border-0">
-                        <ModalHeader>
-                            <Heading size="md" className="text-[--color-text]">
-                                {t('log_out')}
-                            </Heading>
-                            <ModalCloseButton>
-                                <GUIcon
-                                    as={CloseIcon}
-                                    size="md"
-                                    className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                                />
-                            </ModalCloseButton>
-                        </ModalHeader>
-                        <ModalBody className="py-6">
-                            <Text
-                                className="text-[--color-text] font-bold"
-                                style={styles.logoutTip}
-                            >
-                                {t('log_out_tip')}
-                            </Text>
-                        </ModalBody>
-                        <ModalFooter>
-                            <UIButton
-                                onPress={() => {
-                                    setLogOutModal(false)
-                                }}
-                            >
-                                <ButtonText className="text-[--color-text]">
-                                    {t('colisting_general_btn_cancel')}
-                                </ButtonText>
-                            </UIButton>
-                            <UIButton
-                                className="ml-2 border rounded-full"
-                                onPress={() => {
-                                    logOut()
-                                }}
-                            >
-                                <ButtonText className="text-[--color-text-error]">
-                                    {t('ok_component_okline_common_confirm')}
-                                </ButtonText>
-                            </UIButton>
-                        </ModalFooter>
-                    </ModalContent>
-                </Modal>
-                {/*  */}
-                <CardBindingPop
-                    open={bindCardPopVisible}
-                    presentKey={bindCardPresentKey}
-                    onClose={() => setBindCardPopVisible(false)}
-                    onConfirm={() => {
-                        setBindCardPopVisible(false)
-                        navigation.navigate('BottomTabs', { screen: 'Wallet' })
-                        // navigateToWalletH5()
-                    }}
-                    content={t('xcard_bind_card_before_recharge')}
-                />
-                <NotYetOpen
-                    open={notYetOpenSheet.visible}
-                    presentKey={notYetOpenSheet.presentKey}
-                    onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
-                />
             </ScrollView>
+
+            {isLogin && (
+                <Button
+                    // onClick={() => setIsPayPassword(true)}
+                    onPress={() => setLogOutModal(true)}
+                    isRounded
+                    style={{
+                        backgroundColor:
+                            theme == 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(248,248,248,1)',
+                        marginBottom: 24,
+                    }}
+                    title={t('log_out')}
+                ></Button>
+            )}
+
+            <Modal
+                isOpen={logOutModal}
+                onClose={() => {
+                    setLogOutModal(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('log_out')}
+                        </Heading>
+                        <ModalCloseButton>
+                            <GUIcon
+                                as={CloseIcon}
+                                size="md"
+                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                            />
+                        </ModalCloseButton>
+                    </ModalHeader>
+                    <ModalBody className="py-6">
+                        <Text className="text-[--color-text] font-bold" style={styles.logoutTip}>
+                            {t('log_out_tip')}
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <UIButton
+                            onPress={() => {
+                                setLogOutModal(false)
+                            }}
+                        >
+                            <ButtonText className="text-[--color-text]">
+                                {t('colisting_general_btn_cancel')}
+                            </ButtonText>
+                        </UIButton>
+                        <UIButton
+                            className="ml-2 border rounded-full"
+                            onPress={() => {
+                                logOut()
+                            }}
+                        >
+                            <ButtonText className="text-[--color-text-error]">
+                                {t('ok_component_okline_common_confirm')}
+                            </ButtonText>
+                        </UIButton>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+            {/*  */}
+            <CardBindingPop
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
+                onConfirm={() => {
+                    setBindCardPopVisible(false)
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                    // navigateToWalletH5()
+                }}
+                content={t('xcard_bind_card_before_recharge')}
+            />
+            <NotYetOpen
+                open={notYetOpenSheet.visible}
+                presentKey={notYetOpenSheet.presentKey}
+                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
+            />
         </View>
     )
 }

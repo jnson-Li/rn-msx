@@ -338,7 +338,7 @@ export default function AccountPage({ route, navigation }) {
                             </Text>
                         </TouchableOpacity>
                         {/* 全球速汇暂时不加 */}
-                        {/* <TouchableOpacity
+                        <TouchableOpacity
                             onPress={() => {
                                 navigation.navigate('GlobalTransfer')
                             }}
@@ -350,7 +350,7 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}
                             </Text>
-                        </TouchableOpacity> */}
+                        </TouchableOpacity>
                     </View>
 
                     {/* 保证金 */}

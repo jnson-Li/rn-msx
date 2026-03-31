@@ -36,6 +36,7 @@ import OnlineServiceIcon from './personal-center/OnlineServiceIcon'
 import PreferenceSettingIcon from './personal-center/PreferenceSettingIcon'
 import CheckVersionIcon from './personal-center/CheckVersionIcon'
 import WalletIcon from './personal-center/WalletIcon'
+import CopyIcon from './CopyIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -77,4 +78,5 @@ export {
     PreferenceSettingIcon,
     CheckVersionIcon,
     WalletIcon,
+    CopyIcon,
 }
