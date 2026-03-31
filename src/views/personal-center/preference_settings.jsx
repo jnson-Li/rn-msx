@@ -24,7 +24,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
-import { RightArrow3 } from '@/assets/icon'
+import { RightArrow3, SelectIcon } from '@/assets/icon'
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
 import darkNightWhiteSelectNo from '@/assets/images/theme/dark_night/dark_night_white_select_no.png'
@@ -293,13 +293,7 @@ export default function PreferenceSettings() {
                                     {item.title}
                                 </Text>
 
-                                {language?.id === item.id && (
-                                    <Icon
-                                        size={moderateScale(22, 1.1)}
-                                        className="text-[--color-icon]"
-                                        icon="&#xe65c;"
-                                    />
-                                )}
+                                {language?.id === item.id && <SelectIcon size={14} />}
                             </Pressable>
                         ))}
                     </VStack>

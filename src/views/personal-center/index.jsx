@@ -66,11 +66,16 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
-import { showCustomerService,clearServiceToken } from '@/utils/intercom'
+import { showCustomerService, clearServiceToken } from '@/utils/intercom'
 
 import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
-import { moderateScale, moderateVerticalScale, proportionalScale } from '@/utils/size-matters'
+import {
+    moderateScale,
+    moderateVerticalScale,
+    proportionalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 
 const { width } = Dimensions.get('window')
 const adaptiveFont = (size) => {
@@ -123,11 +128,14 @@ const styles = StyleSheet.create({
         marginBottom: moderateVerticalScale(32, 0.9),
     },
     authButton: {
-        height: moderateVerticalScale(44, 0.9),
+        height: moderateVerticalScale(40, 0.9),
     },
     authButtonText: {
-        fontSize: adaptiveFont(14),
+        fontSize: proportionalFontScale(14),
     },
+    // authButtonText: {
+    //     fontSize: adaptiveFont(14),
+    // },
     section: {
         marginBottom: moderateVerticalScale(40, 0.9),
     },
@@ -665,11 +673,12 @@ export default function PersonalCenter({ navigation }) {
                             <AppButton
                                 className="flex-1 rounded-full"
                                 style={styles.authButton}
-                                textClassName="text-[14px]"
+                                // textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('register'))
                                     navigation.navigate('Login', { stack: 'PersonalCenter' })
                                 }}
+                                textStyle={styles.authButtonText}
                                 type="green"
                             >
                                 {t('commonall_modal_btn_sign_in')}
@@ -679,11 +688,12 @@ export default function PersonalCenter({ navigation }) {
                             <AppButton
                                 className="flex-1 rounded-full"
                                 style={styles.authButton}
-                                textClassName="text-[14px]"
+                                // textClassName="text-[14px]"
                                 onPress={() => {
                                     dispatch(setLoginOrRegister('login'))
                                     navigation.navigate('Login', { stack: 'PersonalCenter' })
                                 }}
+                                textStyle={styles.authButtonText}
                                 type="darkgray"
                             >
                                 {t('commonall_modal_btn_log_in')}

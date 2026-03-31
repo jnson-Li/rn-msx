@@ -37,6 +37,8 @@ import PreferenceSettingIcon from './personal-center/PreferenceSettingIcon'
 import CheckVersionIcon from './personal-center/CheckVersionIcon'
 import WalletIcon from './personal-center/WalletIcon'
 import CopyIcon from './CopyIcon'
+import SelectIcon from './SelectIcon'
+import NoDataIcon from './NoDataIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -80,4 +82,6 @@ export {
     CheckVersionIcon,
     WalletIcon,
     CopyIcon,
+    SelectIcon,
+    NoDataIcon,
 }
