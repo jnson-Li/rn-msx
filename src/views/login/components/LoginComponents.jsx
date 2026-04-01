@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    Pressable,
-    ActivityIndicator,
-    Keyboard,
-    StyleSheet,
-} from 'react-native'
+import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -119,7 +111,7 @@ const styles = StyleSheet.create({
     },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(12),
     },
     actionButtonText: {
@@ -494,10 +486,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     }, [])
 
     const goToLogin = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'BottomTabs' }],
-        })
+        navigation.goBack()
     }
     const handleMainButtonPress = async () => {
         if (step === 1) {
@@ -539,18 +528,18 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     return (
         <View className="flex-1">
             <HStack className="items-center justify-between w-full">
-                <TouchableOpacity onPress={stepBack}>
+                <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
-                </TouchableOpacity>
+                </Pressable>
                 {step === 1 && (
-                    <TouchableOpacity onPress={() => dispatch(setLoginOrRegister('register'))}>
+                    <Pressable onPress={() => dispatch(setLoginOrRegister('register'))}>
                         <Text
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
                         >
                             {t_local.register}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
             </HStack>
             <View className="flex-1">
@@ -781,21 +770,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
 
-                    {/* {step == 2 && (
+                    {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">
                             <Pressable
-                            onPress={() =>
-                                navigation.navigate('VerificationCode', {
-                                    type: 'forget',
-                                })
-                            }
+                                onPress={() =>
+                                    navigation.push('VerificationCode', {
+                                        type: 'forget',
+                                    })
+                                }
                             >
                                 <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
                                     {t_local.login_forgot_password}
                                 </Text>
                             </Pressable>
                         </View>
-                    )} */}
+                    )}
 
                     {step == 3 && (
                         <Pressable

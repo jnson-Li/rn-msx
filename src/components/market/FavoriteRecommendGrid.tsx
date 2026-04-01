@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
     card: {
         width: '48%',
         height: proportionalVerticalScale(76),
-        marginBottom: proportionalVerticalScale(18),
-        borderRadius: proportionalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(14),
         paddingVertical: proportionalVerticalScale(24),
     },

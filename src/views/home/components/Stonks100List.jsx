@@ -26,8 +26,7 @@ import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { queryUsStocksList } from '@/api/us-trade'
 import SortIcon from '@/assets/icon/SortIcon'
-import { useSelector, useDispatch } from 'react-redux'
-import { setStonk100ListStore } from '@/store/slices/homeslices'
+import { useSelector } from 'react-redux'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import AlignAndroidText from '@/components/AlignAndroidText'
@@ -38,7 +37,6 @@ const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrollEnabled }) => {
     const isFocused = useIsFocused()
 
-    const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
     const [stonkList, setStonkList] = useState([])
     const [orderList, setOrderList] = useState([0, 0, 0, 0])

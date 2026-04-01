@@ -1,10 +1,10 @@
 import { useEffect, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { Text, Pressable, StyleSheet } from 'react-native'
 import { VStack } from '@/components/ui'
-import homeAD1 from '@/assets/images/homeImgs/home_maidian.png'
-import homeAD2 from '@/assets/images/homeImgs/home_v2_04.png'
+import IpoIcon from '@/assets/icon/home/IpoIcon'
+import MpointIcon from '@/assets/icon/home/MpointIcon'
 import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
 import {
@@ -16,12 +16,13 @@ import {
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
-        height: proportionalVerticalScale(132),
+        height: proportionalVerticalScale(110),
         marginTop: proportionalVerticalScale(28),
     },
     card: {
         paddingHorizontal: proportionalScale(18),
-        borderRadius: proportionalScale(18),
+        borderRadius: proportionalScale(12),
+        gap: proportionalScale(24),
     },
     cardTitle: {
         fontSize: proportionalFontScale(15),
@@ -29,18 +30,20 @@ const styles = StyleSheet.create({
     },
     cardDesc: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(18),
     },
     cardMedia: {
-        width: proportionalScale(90),
-        height: proportionalVerticalScale(90),
+        width: proportionalScale(80),
+        height: proportionalVerticalScale(80),
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     pageIndex: {
         position: 'absolute',
-        top: -proportionalVerticalScale(8),
+        top: -proportionalVerticalScale(12),
         right: -proportionalScale(2),
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(10),
         lineHeight: proportionalFontScale(18),
     },
     cardTextGroup: {
@@ -64,80 +67,80 @@ const HomeSwiper = ({ navigation }) => {
     const currentIndexRef = useRef(0) // 保存当前索引，避免闭包问题
     const cardTranslations = {
         zh: {
-            title1: 'MSX 已全面升级域名至<b style="text-decoration: underline;">msx.com</b>',
-            desc1: '更少的输入，更多的交易！',
-            title2: 'Trade or Treat！万圣猎糖季赢取$50,000奖池',
-            desc2: '交易&打卡参与抽奖！',
+            title1: 'MSX 投研板块·麦点',
+            desc1: '追踪全球热点、拆解异动信号，用更快的视角理解股市动态',
+            title2: '独角兽 Pre-IPO',
+            desc2: '提前锁定 SpaceX、OpenAI 等未上市核心资产股权，欢迎大家抢先体验！',
             title3: '创新合约，您的未来胜利',
             desc3: '高达100倍杠杆，掌控高能交易体验！',
             title4: `圣诞拉力赛 <br />刮卡加速，瓜分 <span class="text-[#B9F736]">$80,000</span>豪礼！`,
             desc4: '上车开刮 →',
         },
         en: {
-            title1: 'MSX has fully upgraded its domain to <b style="text-decoration: underline;">msx.com</b>',
-            desc1: 'less typing , more trading!',
-            title2: 'Trade or Treat！Halloween Candy HuntShare of $50,000',
-            desc2: 'Trade & Get Lucky Draw Chance',
+            title1: 'MSX Investment Research Section - Mpoint',
+            desc1: 'Track global hot topics and analyze unusual signals to understand stock...',
+            title2: 'Unicorn Pre-IPO Zone',
+            desc2: 'Secure early equity in top unlisted core assets like SpaceX and OpenAI',
             title3: 'Innovative ContractsYour Future Wins',
             desc3: 'Up to 100x leverage, control the high-energy trading experience!',
             title4: 'Santa Rally Sprint<br /> Scratch & Collect to Win <span class="text-[#B9F736]">$80,000</span>',
             desc4: 'Join the Rally →',
         },
         ja: {
-            title1: 'MSX はドメインを<b style="text-decoration: underline;">msx.com</b>に完全アップグレードしました',
-            desc1: 'タイピングを減らし、取引を増やそう！',
-            title2: 'Trade or Treat！ハロウィンキャンディハント、総額 $50,000 をシェア',
-            desc2: '取引して抽選チャンスを獲得',
+            title1: 'MSX投資リサーチセクション・Mpoint',
+            desc1: '世界の注目テーマと異常シグナルを追跡し、株式市場の動きをより素早く捉えます',
+            title2: 'ユニコーン Pre-IPO ゾーン',
+            desc2: 'SpaceX や OpenAI など、未上場の中核資産の株式をいち早く確保できます',
             title3: '革新的なコントラクト、あなたの未来の勝利',
             desc3: '最大100倍レバレッジで、高エネルギー取引体験をコントロール！',
             title4: 'サンタラリースプリント<br /> スクラッチして集めて <span class="text-[#B9F736]">$80,000</span> を獲得',
             desc4: 'ラリーに参加 →',
         },
         ko: {
-            title1: 'MSX 가 도메인을 <b style="text-decoration: underline;">msx.com</b>으로 완전 업그레이드했습니다',
-            desc1: '적은 타이핑, 더 많은 거래!',
-            title2: 'Trade or Treat! 할로윈 캔디 헌트 — $50,000 공유',
-            desc2: '거래하고 럭키 드로우 기회 얻기',
+            title1: 'MSX 투자 리서치 섹션 - Mpoint',
+            desc1: '글로벌 핫이슈와 이상 신호를 추적해 주식 시장의 흐름을 더 빠르게 파악하세요',
+            title2: '유니콘 Pre-IPO 존',
+            desc2: 'SpaceX, OpenAI 등 비상장 핵심 자산의 지분을 미리 확보하세요',
             title3: '혁신적인 계약, 당신의 미래 승리',
             desc3: '최대 100배 레버리지로 고에너지 거래 경험을 제어하세요!',
             title4: '산타 랠리 스프린트<br /> 스크래치하고 모아 <span class="text-[#B9F736]">$80,000</span> 획득',
             desc4: '랠리에 참여하기 →',
         },
         es: {
-            title1: 'MSX ha actualizado completamente su dominio a <b style="text-decoration: underline;">msx.com</b>',
-            desc1: '¡menos escritura, más trading!',
-            title2: '¡Trade or Treat! Búsqueda de Dulces de Halloween — Participa por $50,000',
-            desc2: 'Opera y obtén la oportunidad de un sorteo',
+            title1: 'Sección de Investigación de Inversión MSX - Mpoint',
+            desc1: 'Sigue los temas globales más candentes y analiza señales inusuales para entender antes el mercado bursátil',
+            title2: 'Zona Unicornio Pre-IPO',
+            desc2: 'Asegura con antelación participaciones en activos clave no cotizados como SpaceX y OpenAI',
             title3: 'Contratos Innovadores, Tus Futuras Victorias',
             desc3: '¡Hasta 100x apalancamiento, controla la experiencia de trading de alta energía!',
             title4: 'Esprint de Rally Navideño<br /> Rasca y colecciona para ganar <span class="text-[#B9F736]">$80,000</span>',
             desc4: 'Únete al rally →',
         },
         pt: {
-            title1: 'MSX atualizou completamente seu domínio para <b style="text-decoration: underline;">msx.com</b>',
-            desc1: 'menos digitação, mais negociação!',
-            title2: 'Trade or Treat! Caça aos Doces de Halloween — Participe por $50,000',
-            desc2: 'Negocie e ganhe a chance de sorteio',
+            title1: 'Seção de Pesquisa de Investimentos MSX - Mpoint',
+            desc1: 'Acompanhe os temas globais em alta e analise sinais incomuns para entender mais rápido o mercado de ações',
+            title2: 'Zona Unicórnio Pre-IPO',
+            desc2: 'Garanta antecipadamente participação em ativos-chave não listados como SpaceX e OpenAI',
             title3: 'Contratos Inovadores, Suas Vitórias Futuras',
             desc3: 'Até 100x alavancagem, controle a experiência de trading de alta energia!',
             title4: 'Corrida de Rally de Natal<br /> Raspe e colecione para ganhar <span class="text-[#B9F736]">$80,000</span>',
             desc4: 'Junte-se ao rally →',
         },
         ru: {
-            title1: 'MSX полностью обновил свой домен до <b style="text-decoration: underline;">msx.com</b>',
-            desc1: 'меньше печати, больше торговли!',
-            title2: 'Trade or Treat! Охота за хэллоуинскими конфетами — Доля $50,000',
-            desc2: 'Торгуйте и получите шанс участвовать в розыгрыше',
+            title1: 'Раздел инвестиционной аналитики MSX - Mpoint',
+            desc1: 'Следите за глобальными трендами и необычными сигналами, чтобы быстрее понимать динамику фондового рынка',
+            title2: 'Зона единорогов Pre-IPO',
+            desc2: 'Заранее получайте доступ к долям в ключевых непубличных активах, таких как SpaceX и OpenAI',
             title3: 'Инновационные Контракты, Ваши Будущие Победы',
             desc3: 'Санта ралли спринт',
             title4: 'Черная Пятница M-кредиты Буст<br /> Стирайте и собирайте, чтобы выиграть <span class="text-[#B9F736]">$80,000</span>',
             desc4: 'Повысьте свой рейтинг и заработайте больше очков!',
         },
         zh_TW: {
-            title1: 'MSX 已全面升級域名至<b style="text-decoration: underline;">msx.com</b>',
-            desc1: '更少的輸入，更多的交易！',
-            title2: 'Trade or Treat！萬聖節糖果狩獵，分享 $50,000',
-            desc2: '交易並獲得抽獎機會',
+            title1: 'MSX 投研板塊·麥點',
+            desc1: '追蹤全球熱點、拆解異動訊號，用更快的視角理解股市動態',
+            title2: '獨角獸 Pre-IPO',
+            desc2: '提前鎖定 SpaceX、OpenAI 等未上市核心資產股權，歡迎大家搶先體驗！',
             title3: '創新合約，您的未來勝利',
             desc3: '高達100倍槓桿，掌控高能交易體驗！',
             title4: '聖誕拉力賽<br /> 刮卡加速，瓜分<span class="text-[#B9F736]">$80,000</span>豪禮！',
@@ -256,7 +259,7 @@ const HomeSwiper = ({ navigation }) => {
             onTouchStart={onPageTouchStart}
             onTouchEnd={onPageTouchEnd}
         >
-            <TouchableOpacity
+            <Pressable
                 onPress={() => {
                     navigation.navigate('News')
                 }}
@@ -265,44 +268,42 @@ const HomeSwiper = ({ navigation }) => {
             >
                 <VStack style={styles.cardTextGroup}>
                     <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
-                        {t('stonks_invest_simple')}
+                        {currentCopy.title1}
                     </Text>
-                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
-                        {t('stonks_msx_research_section')}
-                    </Text>
+
                     <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
-                        {t('stonks_capture_opportunity')}
+                        {currentCopy.desc1}
                     </Text>
                 </VStack>
-                <VStack>
-                    <Image source={homeAD1} style={styles.cardMedia} contentFit="contain" />
-                    {/* <Text className="text-[--color-text]" style={styles.pageIndex}>
+                <VStack style={styles.cardMedia}>
+                    <MpointIcon size={proportionalScale(66)} />
+                    <Text className="text-[--color-text]" style={styles.pageIndex}>
                         1<Text className="text-[--color-text-subtle-weak]">/2</Text>
-                    </Text> */}
+                    </Text>
                 </VStack>
-            </TouchableOpacity>
-            {/* <TouchableOpacity
+            </Pressable>
+            <Pressable
                 onPress={() => {
-                    navigation.navigate('ContractPage')
+                    // navigation.navigate('ContractPage')
                 }}
                 className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
                 style={styles.card}
             >
                 <VStack className="flex-1 gap-2">
                     <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
-                        {currentCopy.title3}
+                        {currentCopy.title2}
                     </Text>
                     <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
-                        {currentCopy.desc3}
+                        {currentCopy.desc2}
                     </Text>
                 </VStack>
-                <VStack>
-                    <Image source={homeAD2} style={styles.cardMedia} contentFit="contain" />
+                <VStack style={styles.cardMedia}>
+                    <IpoIcon width={proportionalScale(58)} height={proportionalVerticalScale(70)} />
                     <Text className="text-[--color-text]" style={styles.pageIndex}>
                         2<Text className="text-[--color-text-subtle-weak]">/2</Text>
                     </Text>
                 </VStack>
-            </TouchableOpacity> */}
+            </Pressable>
         </PagerView>
     )
 }

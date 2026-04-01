@@ -79,10 +79,10 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(20),
     },
     changeBadge: {
-        minWidth: scaleUp(80),
+        minWidth: scaleUp(74),
         marginLeft: scaleUp(20),
         borderRadius: scaleUp(5),
-        paddingVertical: scaleUpVertical(4),
+        paddingVertical: scaleUpVertical(5),
     },
     changeText: {
         fontSize: scaleUpFont(14),
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scaleUp(96),
+        width: scaleUp(90),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -181,14 +181,24 @@ const MarketRow = memo(function MarketRow({
         <Pressable
             style={styles.row}
             onPress={() => {
-                if (item.product === 1 || activeCategoryKey === 'crypto') return
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: { symbol: item.symbol },
-                })
+                if (activeCategoryKey === 'crypto') return
+                if (item.product === 1) {
+                    navigation.navigate('Stonks100Details', {
+                        screen: 'Stonks100Details',
+                        params: { symbol: item.symbol },
+                    })
+                } else {
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: { symbol: item.symbol },
+                    })
+                }
             }}
         >
-            <View className="items-center justify-center bg-[#1C1C1E]" style={styles.iconWrapper}>
+            <View
+                className="items-center justify-center bg-[--color-background-primary100]"
+                style={styles.iconWrapper}
+            >
                 <Blurred3DBadge
                     src={item.icon}
                     symbol={item.symbol}
@@ -335,7 +345,7 @@ function MarketListHeader({
                 // onPress={onPressSortChange}
                 style={styles.headerChange}
             >
-                <Text style={styles.headerText} className="text-[--color-text-subtle]">
+                <Text style={styles.headerText} className="text-[--color-text-subtle] text-end">
                     {t('market_today_change')}
                 </Text>
                 {/* <SortArrow

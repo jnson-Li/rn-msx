@@ -25,6 +25,7 @@ import NewsDetails from '@/views/news/details'
 import Announcement from '@/views/announcement'
 import AnnouncementDetails from '@/views/announcement/details'
 import LoginSuccess from '@/views/login/components/LoginSuccess'
+import VerificationCode from '@/views/login/components/VerificationCode'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
 import RankingScreen from '@/views/ranking'
@@ -36,6 +37,8 @@ import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
+import Stonks100Details from '@/views/stonks100-details'
+import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -81,6 +84,13 @@ export const publicRoutes = [
         title: 'Login',
     },
     {
+        routeName: 'VerificationCode',
+        component: VerificationCode,
+        headerShown: false,
+        presentation: 'card',
+        title: 'VerificationCode',
+    },
+    {
         routeName: 'Advertisement',
         component: Advertisement,
         headerShown: false,
@@ -92,6 +102,20 @@ export const publicRoutes = [
         routeName: 'NewsDetails',
         component: NewsDetails,
         headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100Details',
+        component: Stonks100Details,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100ChartDetails',
+        component: Stonks100ChartDetails,
+        headerShown: false,
         presentation: 'card',
         title: '',
     },

@@ -6,33 +6,40 @@ import {
     FlatList,
     Platform,
     RefreshControl,
-    NativeEventEmitter,
+    StyleSheet,
 } from 'react-native'
-import { useState, useRef, useEffect, useCallback } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+import { useState, useEffect, useCallback } from 'react'
+import { HStack } from '@/components/ui'
 import { Image } from 'expo-image'
-import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
+import { stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { emitter } from '@/utils/bus'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
-const CurrentEntrustment = ({ times }) => {
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
+const CurrentEntrustment = () => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
-    const dispatch = useDispatch()
     const toast = useToast()
 
     const getStockLimitOrders = useCallback(async () => {
         setLoading(true)
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
-            console.log('[ 当前委托 ] >', res.data)
             if (res && res.extra.code === 0) {
                 setCurrentOrderList(res.data)
             }
@@ -41,7 +48,7 @@ const CurrentEntrustment = ({ times }) => {
         } finally {
             setLoading(false)
         }
-    }, []) // 根据需要把依赖放入数组
+    }, [])
 
     const handleCancelOrder = async (item) => {
         const res = await stockCancel({
@@ -61,139 +68,129 @@ const CurrentEntrustment = ({ times }) => {
             })
         }
     }
+
     useEffect(() => {
         if (currentOrderList.length == 0 && isLoggedIn) {
             getStockLimitOrders()
         }
-    }, [isLoggedIn])
+    }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
 
-    // 在组件内
     useEffect(() => {
         emitter.on('DEALS_DONE', getStockLimitOrders)
         return () => emitter.off('DEALS_DONE', getStockLimitOrders)
-    }, [])
+    }, [getStockLimitOrders])
+
     return (
-        <View className="flex-1 px-4">
+        <View className="flex-1" style={styles.root}>
             <FlatList
                 data={currentOrderList}
                 renderItem={({ item, index }) => (
-                    <View
-                        key={index}
-                        className="flex flex-col gap-[8px] py-[16px] border-b border-[--color-border-line]"
-                    >
-                        <HStack className="items-center justify-between ">
-                            <HStack className="items-center gap-2">
+                    <View key={index} className="border-b border-[--color-border-line]" style={styles.card}>
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center" style={styles.topRow}>
                                 <View
-                                    style={{
-                                        paddingBottom:
-                                            i18n.language !== 'en' && Platform.OS == 'android'
-                                                ? 2
-                                                : 3,
-                                        paddingTop:
-                                            i18n.language !== 'en' && Platform.OS == 'android'
-                                                ? 4
-                                                : 2,
-                                    }}
-                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className={`flex-row items-center justify-center rounded-md ${
+                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
+                                    }`}
+                                    style={[
+                                        styles.sideBadge,
+                                        i18n.language !== 'en' && Platform.OS == 'android'
+                                            ? styles.sideBadgeAndroid
+                                            : styles.sideBadgeDefault,
+                                    ]}
                                 >
-                                    <Text
-                                        className={`text-[#fff]`}
-                                        style={{
-                                            includeFontPadding: false,
-                                            textAlignVertical: 'bottom',
-                                            fontSize: 12,
-                                        }}
-                                    >
+                                    <Text className="text-[#fff]" style={styles.sideBadgeText}>
                                         {item.side === 'BUY'
                                             ? `${t('swaptrade_home_txs_buy')}`
                                             : `${t('swaptrade_home_txs_sell')}`}
                                     </Text>
                                 </View>
-                                <Text className="font-[500] text-[--color-text]">
+                                <Text className="font-[500] text-[--color-text]" style={styles.symbolText}>
                                     {item.symbol}.M
                                 </Text>
                             </HStack>
                             <TouchableOpacity
-                                className="bg-[--color-background-primary100] px-2  rounded-md flex-row items-center justify-center "
+                                className="bg-[--color-background-primary100] flex-row items-center justify-center"
                                 onPress={() => handleCancelOrder(item)}
-                                style={{
-                                    paddingBottom:
-                                        i18n.language !== 'en' && Platform.OS == 'android' ? 5 : 3,
-                                    paddingTop: 2,
-                                }}
+                                style={[
+                                    styles.cancelButton,
+                                    i18n.language !== 'en' && Platform.OS == 'android'
+                                        ? styles.cancelButtonAndroid
+                                        : styles.cancelButtonDefault,
+                                ]}
                             >
-                                <Text
-                                    className="text-[--color-text]"
-                                    style={{
-                                        textAlign: 'center',
-                                        includeFontPadding: false,
-                                        fontSize: 12,
-                                    }}
-                                >
-                                    {/* 撤单 */}
+                                <Text className="text-[--color-text]" style={styles.cancelButtonText}>
                                     {t('stonks_cancelled_order')}
                                 </Text>
                             </TouchableOpacity>
                         </HStack>
-                        <HStack className=" items-center justify-between text-[12px]">
+                        <HStack className="items-center justify-between">
                             <HStack>
-                                <Text className="text-[--color-text-weak]">{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
-                                <Text className="text-[--color-text-weak]">(USD)</Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    {`${t('ok_component_okline_depth_entrust_price')}`}
+                                </Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    (USD)
+                                </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]">{item.price}</Text>
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                                {item.price}
+                            </Text>
                         </HStack>
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <HStack className="text-[--color-text-weak]">
-                                <Text className="text-[--color-text-weak]">
+                        <HStack className="items-center justify-between">
+                            <HStack>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                     {t('ok_component_okline_onchart_tooltip_order_quantity')}
                                 </Text>
-                                <Text className="text-[--color-text-weak]">({item.symbol}.M)</Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    ({item.symbol}.M)
+                                </Text>
                             </HStack>
-                            <Text className="text-[--color-text]">{item.volume}</Text>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
+                                {item.volume}
+                            </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <HStack className="text-[--color-text-weak]">
-                                <Text className="text-[--color-text-weak]">{`${t('stonks_average_fill_price')}`}</Text>
-                                <Text className="text-[--color-text-weak]">(USD)</Text>
+                        <HStack className="items-center justify-between">
+                            <HStack>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    {`${t('stonks_average_fill_price')}`}
+                                </Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    (USD)
+                                </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]">
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
                                 {item.avgPrice || '--'}
                             </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <Text className="text-[--color-text-weak]">
+                        <HStack className="items-center justify-between">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('commonall_enterfield_text_amount_ccy')}`}
                             </Text>
-                            <Text className="font-[500] text-[--color-text]">
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
                                 {item.avgPrice && item.volume
                                     ? `$${(item.avgPrice * item.volume).toFixed(2)}`
                                     : '--'}
                             </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <Text className="text-[--color-text-weak]">{`${t(
-                                'swaptrade_home_txs_time',
-                            )}`}</Text>
-                            <Text className="text-[--color-text]">
+                        <HStack className="items-center justify-between">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                {`${t('swaptrade_home_txs_time')}`}
+                            </Text>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
                                 {getFormatTimeStr(item.createTime)}
                             </Text>
                         </HStack>
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center">
+                    <View className="flex-col items-center justify-center" style={styles.emptyState}>
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={{
-                                width: 150,
-                                height: 150,
-                            }}
+                            style={styles.emptyImage}
                             contentFit="contain"
                         />
-                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                        <Text className="font-medium text-center text-[--color-text]" style={styles.emptyText}>
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
@@ -216,5 +213,76 @@ const CurrentEntrustment = ({ times }) => {
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    root: {
+        paddingHorizontal: scaleUp(16),
+    },
+    card: {
+        gap: scaleUpVertical(8),
+        paddingVertical: scaleUpVertical(16),
+    },
+    topRow: {
+        gap: scaleUp(8),
+    },
+    sideBadge: {
+        borderRadius: scaleUp(6),
+        paddingHorizontal: scaleUp(8),
+    },
+    sideBadgeDefault: {
+        paddingTop: scaleUpVertical(2),
+        paddingBottom: scaleUpVertical(3),
+    },
+    sideBadgeAndroid: {
+        paddingTop: scaleUpVertical(4),
+        paddingBottom: scaleUpVertical(2),
+    },
+    sideBadgeText: {
+        color: '#fff',
+        fontSize: scaleUpFont(12),
+        includeFontPadding: false,
+        textAlignVertical: 'bottom',
+    },
+    symbolText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    cancelButton: {
+        borderRadius: scaleUp(6),
+        paddingHorizontal: scaleUp(8),
+    },
+    cancelButtonDefault: {
+        paddingTop: scaleUpVertical(2),
+        paddingBottom: scaleUpVertical(3),
+    },
+    cancelButtonAndroid: {
+        paddingTop: scaleUpVertical(2),
+        paddingBottom: scaleUpVertical(5),
+    },
+    cancelButtonText: {
+        fontSize: scaleUpFont(12),
+        textAlign: 'center',
+        includeFontPadding: false,
+    },
+    metaText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+    },
+    valueText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+    },
+    emptyState: {
+        paddingTop: scaleUpVertical(32),
+    },
+    emptyImage: {
+        width: scaleUp(150),
+        height: scaleUp(150),
+    },
+    emptyText: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+})
 
 export default CurrentEntrustment

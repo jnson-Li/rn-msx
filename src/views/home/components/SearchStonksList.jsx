@@ -1,105 +1,95 @@
 import React from 'react'
-import {
-    Text,
-    View,
-    TouchableWithoutFeedback,
-    TouchableOpacity,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-} from 'react-native'
+import { Text, View, TouchableOpacity, FlatList } from 'react-native'
 import { Image } from 'expo-image'
-import { useEffect, useState, useMemo, useRef } from 'react'
-import { HStack, VStack, Spinner } from '@/components/ui'
+import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
+import { VStack } from '@/components/ui'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
+import { formatNumber } from '@/utils/utils.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
-const ITEM_HEIGHT = 80
-const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
 import { queryUsStocksList } from '@/api/us-trade'
 import { debounce } from 'lodash-es'
 import Blurred3DBadge from '@/components/Blurred3DImage'
+import { setStonk100ListStore } from '@/store/slices/dealslices'
+
+const ITEM_HEIGHT = 80
 
 const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
-    const [searchText, setSearchText] = useState('') // 存储搜索框输入的内容
-    const { stonkList } = useSelector((state) => state.home)
+    const dispatch = useDispatch()
+    const [searchText, setSearchText] = useState('')
+    const { stonkList } = useSelector((state) => state.deal)
     const [refreshing, setRefreshing] = useState(false)
     const [data, setData] = useState(stonkList)
     const theme = useSelector((state) => state.user.theme)
     const [isFocus, setIsFocus] = useState(false)
     const isFirstRun = useRef(true)
+
+    const fetchResults = useCallback(
+        (keyword = '', shouldRefresh = true) => {
+            if (shouldRefresh) {
+                setRefreshing(true)
+            }
+
+            queryUsStocksList({
+                page: 1,
+                pageSize: 260,
+                search: keyword,
+            })
+                .then((res) => {
+                    const items = res?.data?.data ?? []
+
+                    if (!keyword) {
+                        dispatch(setStonk100ListStore(items))
+                    }
+
+                    setData(items)
+                })
+                .catch((err) => {
+                    console.error('SearchStonksList request failed:', err)
+                })
+                .finally(() => {
+                    setRefreshing(false)
+                })
+        },
+        [dispatch],
+    )
+
     const debouncedSearch = useMemo(
         () =>
             debounce((text) => {
-                console.log('实际搜索:', searchText)
-                setRefreshing(true)
-
-                fetchResults()
+                fetchResults(text)
             }, 1000),
-        [searchText],
+        [fetchResults],
     )
 
-    // const loadMoreThrottled = useMemo(
-    //     () =>
-    //         throttle(
-    //             () => {
-    //                 if (loadMoreLoading || page <= 1 || data.length < 20) return
-    //                 setLoadMoreLoading(true)
-    //                 fetchResults(true)
-    //             },
-    //             3000,
-    //             { leading: true },
-    //         ),
-    //     [loadMoreLoading, page],
-    // )
-
-    const fetchResults = (isMore) => {
-        queryUsStocksList({
-            page: 1,
-            pageSize: 260,
-            search: searchText || '',
-        })
-            .then((res) => {
-                console.log('[ Stonks100搜索List数据 ] >', res.data.total)
-                if (res.data.data.length && res.data.data.length > 0) {
-                    setData(res.data.data)
-
-                    // console.log('[ newDatasetStonk100ListStore ] >', newData)
-                } else {
-                    setData([])
-                }
-            })
-            .catch((err) => {
-                console.error('Stonks100搜索List', err)
-            })
-            .finally(() => {
-                setRefreshing(false)
-            })
-    }
-
     useEffect(() => {
-        if (stonkList && stonkList.length > 0) {
-            setData(stonkList)
-        } else {
-            fetchResults()
-        }
-    }, [])
+        if (searchText.trim()) return
+        setData(stonkList)
+    }, [searchText, stonkList])
+
     useEffect(() => {
         if (isFirstRun.current) {
             isFirstRun.current = false
             return
         }
-        debouncedSearch()
+
+        const keyword = searchText.trim()
+        if (!keyword) {
+            debouncedSearch.cancel()
+            setData(stonkList)
+            return
+        }
+
+        debouncedSearch(keyword)
         return () => {
             debouncedSearch.cancel()
         }
-    }, [searchText])
+    }, [debouncedSearch, searchText, stonkList])
 
     return (
         <View className="h-full">
@@ -129,7 +119,7 @@ const SearchStonksList = ({ navigation, close }) => {
 
             <FlatList
                 data={data}
-                renderItem={({ item, index }) => (
+                renderItem={({ item }) => (
                     <TouchableOpacity
                         className="flex flex-row items-center justify-between"
                         style={{ height: ITEM_HEIGHT }}
@@ -193,16 +183,15 @@ const SearchStonksList = ({ navigation, close }) => {
                         </Text>
                     </View>
                 }
-                keyExtractor={(item, index) => item?.symbol}
+                keyExtractor={(item) => item?.symbol}
                 showsVerticalScrollIndicator={false}
                 initialNumToRender={15}
                 refreshing={refreshing}
                 onRefresh={() => {
-                    debouncedSearch()
+                    fetchResults(searchText.trim())
                 }}
-                // onEndReached={() => loadMoreThrottled()}
                 onEndReachedThreshold={0.1}
-                getItemLayout={(data, index) => ({
+                getItemLayout={(listData, index) => ({
                     length: ITEM_HEIGHT,
                     offset: ITEM_HEIGHT * index,
                     index,

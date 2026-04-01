@@ -48,7 +48,7 @@ export const SCENE_PAGE_LIMIT: Record<MarketScene, number | 'all'> = {
 }
 
 export const SCENE_MAIN_TAB_KEYS: Record<MarketScene, string[]> = {
-    home: ['favorites', 'hot', 'gainers', 'losers', 'new'],
+    home: ['hot', 'favorites', 'gainers', 'losers', 'new'],
     market: ['favorites', 'spot', 'futures'],
     ranking: ['hot', 'gainers', 'losers', 'new'],
 }
@@ -58,6 +58,12 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
     Record<string, MarketCategoryItem[]>
 > = {
     home: {
+        hot: [
+            { key: 'rwa', labelKey: 'market_category_rwa' },
+            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
+            { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
+            { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
+        ],
         favorites: [
             { key: 'all', labelKey: 'commonall_column_tab_all' },
             { key: 'rwa', labelKey: 'market_category_rwa' },
@@ -65,12 +71,7 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
-        hot: [
-            { key: 'rwa', labelKey: 'market_category_rwa' },
-            { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
-            { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
-            { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
-        ],
+
         gainers: [
             { key: 'rwa', labelKey: 'market_category_rwa' },
             { key: 'crypto', labelKey: 'stonks_cryptocurrency' },

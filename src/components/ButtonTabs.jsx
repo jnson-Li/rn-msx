@@ -1,9 +1,14 @@
-import React, { useState } from 'react'
-import { View, Pressable, Text, LayoutChangeEvent, StyleSheet } from 'react-native'
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated'
-import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const clampIndex = (index, count) => Math.max(0, Math.min(index, Math.max(0, count - 1)))
 
 export default function ButtonTabs({
     options = [],
@@ -13,60 +18,60 @@ export default function ButtonTabs({
     className = '',
 }) {
     const tabCount = Math.max(1, options.length)
-    const [selected, setSelected] = useState(Math.max(0, Math.min(initial, tabCount - 1)))
-    const { theme } = useSelector((state) => state.user)
+    const normalizedInitial = useMemo(() => clampIndex(initial, tabCount), [initial, tabCount])
+    const [selected, setSelected] = useState(normalizedInitial)
+    const sliderIndex = useSharedValue(normalizedInitial)
+    const containerWidth = useSharedValue(0)
 
-    // 共享值：存储索引（0..n-1）与容器宽（px）
-    const sliderIndex = useSharedValue(selected) // 用于动画（UI 线程）
-    const containerWidth = useSharedValue(0) // 容器宽度（px）
+    useEffect(() => {
+        setSelected(normalizedInitial)
+        sliderIndex.value = normalizedInitial
+    }, [normalizedInitial, sliderIndex])
 
-    // 设置容器宽（在 onLayout 中写入 shared value）
     const onContainerLayout = (e) => {
-        const w = e.nativeEvent.layout.width || 0
-        containerWidth.value = w
+        const width = e.nativeEvent.layout.width || 0
+        containerWidth.value = width
     }
 
-    const handlePress = (i) => {
-        if (i === selected) return
-        setSelected(i)
-        sliderIndex.value = withSpring(i, { damping: 18, stiffness: 150 })
-        onChange?.(i)
+    const handlePress = (index) => {
+        if (index === selected) return
+        setSelected(index)
+        sliderIndex.value = withSpring(index, { damping: 18, stiffness: 150 })
+        onChange?.(index)
     }
 
-    // Animated style for slider: compute width and translateX on UI thread only
     const sliderStyle = useAnimatedStyle(() => {
-        const w = containerWidth.value && tabCount > 0 ? containerWidth.value / tabCount : 0
+        const tabWidth = containerWidth.value && tabCount > 0 ? containerWidth.value / tabCount : 0
         return {
-            width: w,
-            transform: [{ translateX: sliderIndex.value * w }],
+            width: tabWidth,
+            transform: [{ translateX: sliderIndex.value * tabWidth }],
         }
     })
 
-    // Thumb border color depend on selected tab? If you need different color,
-    // you can compute in React render (no SharedValue access), here we pick color based on selected.
-    const sliderColor = selected === 0 ? '#3B8356' : '#BE3437' // 仅示例，按需替换
+    const sliderColor = selected === 0 ? '#00C805' : ''
 
     return (
         <>
             <View
                 onLayout={onContainerLayout}
-                style={[
-                    styles.container,
-                    { backgroundColor: jsTheme[theme].colorBackgroundPrimary100 },
-                ]}
+                style={styles.container}
+                className={`bg-[--background-color-bg-rh] ${className}`}
             >
                 <View style={styles.row}>
                     <Animated.View
+                        pointerEvents="none"
                         style={[styles.slider, sliderStyle, { backgroundColor: sliderColor }]}
                     />
-                    {options.map((text, i) => (
+
+                    {options.map((text, index) => (
                         <Pressable
-                            key={i}
-                            onPress={() => handlePress(i)}
-                            style={[styles.tab, { flex: 1 }]}
+                            key={`${text}-${index}`}
+                            onPress={() => handlePress(index)}
+                            style={[styles.tab, styles.flexTab]}
                         >
                             <AlignAndroidText
-                                className={`${selected === i ? 'text-[#fff]' : 'text-[--color-text-subtle]'} font-medium text-[14px]`}
+                                className={`${selected === index ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} font-medium`}
+                                style={styles.tabText}
                                 fontWeight="medium"
                             >
                                 {text}
@@ -76,7 +81,7 @@ export default function ButtonTabs({
                 </View>
             </View>
 
-            <View style={{ marginTop: 6 }}>
+            <View style={styles.content}>
                 {Array.isArray(children) ? children[selected] : children}
             </View>
         </>
@@ -85,29 +90,41 @@ export default function ButtonTabs({
 
 const styles = StyleSheet.create({
     container: {
-        padding: 4,
-        marginTop: 12,
-        marginBottom: 8,
-        borderRadius: 999,
+        padding: proportionalScale(4),
+        marginTop: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(8),
+        borderRadius: proportionalScale(8),
     },
     row: {
         position: 'relative',
         flexDirection: 'row',
         overflow: 'hidden',
-        borderRadius: 999,
         alignItems: 'center',
+        borderRadius: proportionalScale(8),
+        minHeight: proportionalVerticalScale(40),
     },
     slider: {
         position: 'absolute',
         top: 0,
         bottom: 0,
-        borderRadius: 999,
+        borderRadius: proportionalScale(8),
     },
     tab: {
+        zIndex: 1,
+        minHeight: proportionalVerticalScale(40),
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 8,
-        paddingHorizontal: 6,
-        zIndex: 1, // 保证文字在滑块之上
+        paddingVertical: proportionalVerticalScale(8),
+        paddingHorizontal: proportionalScale(6),
+    },
+    flexTab: {
+        flex: 1,
+    },
+    tabText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    content: {
+        marginTop: proportionalVerticalScale(6),
     },
 })

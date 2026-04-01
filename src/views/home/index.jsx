@@ -6,6 +6,9 @@ import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import avatarLight from '@/assets/images/homeImgs/avatar.png'
+import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
+import { useSelector, useDispatch } from 'react-redux'
 
 const styles = StyleSheet.create({
     page: {
@@ -23,25 +26,25 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     avatar: {
-        width: proportionalScale(32),
-        height: proportionalScale(32),
+        width: proportionalScale(30),
+        height: proportionalScale(30),
     },
 })
 
 export default function HomePage() {
     const navigation = useNavigation()
     const { refreshKey, refreshControlProps } = useRemountRefresh()
+    const { theme } = useSelector((state) => state.user)
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <TouchableOpacity
-                    className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
                     <Image
-                        source={require('@/assets/images/homeImgs/avatar.png')}
+                        source={theme === 'light' ? avatarLight : avatarDark}
                         style={styles.avatar}
                     />
                 </TouchableOpacity>

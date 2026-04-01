@@ -16,12 +16,13 @@ interface Props {
 const styles = StyleSheet.create({
     container: {
         marginVertical: proportionalVerticalScale(18),
+        gap: proportionalScale(8),
         overflow: 'hidden',
     },
     tab: {
         borderRadius: proportionalScale(999),
         paddingHorizontal: proportionalScale(10),
-        paddingVertical: proportionalVerticalScale(6),
+        paddingVertical: proportionalVerticalScale(8),
     },
     label: {
         fontSize: proportionalFontScale(13),

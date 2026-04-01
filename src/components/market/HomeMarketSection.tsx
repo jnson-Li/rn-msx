@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     },
     footerButton: {
         height: proportionalVerticalScale(44),
-        marginTop: proportionalVerticalScale(18),
+        marginTop: proportionalVerticalScale(20),
     },
     footerButtonText: {
         fontSize: proportionalFontScale(15),
@@ -169,7 +169,11 @@ export default function HomeMarketSection({
                     tabBarTheme={{
                         showIndicator: false,
                     }}
-                    minHeight={proportionalVerticalScale(500)}
+                    minHeight={
+                        activeTab === 'favorites'
+                            ? proportionalVerticalScale(436)
+                            : proportionalVerticalScale(490)
+                    }
                 />
             ) : null}
 

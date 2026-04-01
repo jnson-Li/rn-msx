@@ -21,12 +21,10 @@ import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useContext } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
-import { useSelector, useDispatch } from 'react-redux'
 import Icon from '@/components/Icon'
 import { AlertContext } from '@/layout/AlertContext'
 import { getDepositAddress } from '@/api/us-trade.js'
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
-import { setTokenListStore, setStonk100ListStore } from '@/store/slices/homeslices'
 import DropdownMenu from '@/components/DropdownMenu'
 
 import Base from '@/assets/images/chain-logo/Base.png'
@@ -45,7 +43,6 @@ const coinList = [
 ]
 
 export default function ReceiveQuick() {
-    const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
 
     const { t, i18n } = useTranslation()

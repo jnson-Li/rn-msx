@@ -1,24 +1,30 @@
 import React from 'react'
-import { View, Text, DeviceEventEmitter, FlatList, Platform, RefreshControl } from 'react-native'
-import { useState, useRef, useEffect, useContext } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+import { View, Text, FlatList, Platform, RefreshControl, StyleSheet } from 'react-native'
+import { useState, useEffect } from 'react'
+import { HStack } from '@/components/ui'
 import { Image } from 'expo-image'
-import { stockHisOrders, stockLimitOrders, stockCancel } from '@/api/us-trade.js'
+import { stockHisOrders } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
-// import { AlertContext } from '@/layout/AlertContext'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus.js'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
-const OrderHistory = ({ times }) => {
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
+const OrderHistory = () => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
-    // const { showAlert } = useContext(AlertContext)
     const [loading, setLoading] = useState(false)
     const { theme } = useSelector((state) => state.user)
-    // const isFocused = useIsFocused()
 
     const getStockHisOrders = async () => {
         setLoading(true)
@@ -42,127 +48,119 @@ const OrderHistory = ({ times }) => {
             setLoading(false)
         }
     }
+
     useEffect(() => {
         getStockHisOrders()
         emitter.on('DEALS_DONE', getStockHisOrders)
         return () => emitter.off('DEALS_DONE', getStockHisOrders)
     }, [])
+
     return (
-        <View className="flex-1 px-4 pt-4 bg-[--bg-color]">
+        <View className="flex-1 bg-[--bg-color]" style={styles.root}>
             <FlatList
                 data={orderHistoryList}
                 renderItem={({ item, index }) => (
-                    <View
-                        key={index}
-                        className="flex flex-col gap-[8px] py-[16px] border-b border-[--color-border-line]"
-                    >
-                        <HStack className="items-center justify-between ">
-                            <HStack className="items-center gap-2">
+                    <View key={index} className="border-b border-[--color-border-line]" style={styles.card}>
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center" style={styles.topRow}>
                                 <View
-                                    style={{
-                                        paddingBottom:
-                                            i18n.language !== 'en' && Platform.OS == 'android'
-                                                ? 2
-                                                : 3,
-                                        paddingTop:
-                                            i18n.language !== 'en' && Platform.OS == 'android'
-                                                ? 4
-                                                : 2,
-                                    }}
-                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className={`flex-row items-center justify-center rounded-md ${
+                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
+                                    }`}
+                                    style={[
+                                        styles.sideBadge,
+                                        i18n.language !== 'en' && Platform.OS == 'android'
+                                            ? styles.sideBadgeAndroid
+                                            : styles.sideBadgeDefault,
+                                    ]}
                                 >
-                                    <Text
-                                        className={`text-[#fff]`}
-                                        style={{
-                                            includeFontPadding: false,
-                                            textAlignVertical: 'bottom',
-                                            fontSize: 12,
-                                        }}
-                                    >
+                                    <Text className="text-[#fff]" style={styles.sideBadgeText}>
                                         {item.side === 'BUY'
                                             ? `${t('swaptrade_home_txs_buy')}`
                                             : `${t('swaptrade_home_txs_sell')}`}
                                     </Text>
                                 </View>
-
-                                <Text className="font-[500] text-[--color-text]">
+                                <Text className="font-[500] text-[--color-text]" style={styles.symbolText}>
                                     {item.symbol}.M
                                 </Text>
                             </HStack>
-
                             {item.status == 4 ? (
-                                <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
-                                    'swaptrade_list_colored_canceled',
-                                )}`}</Text>
+                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                    {`${t('swaptrade_list_colored_canceled')}`}
+                                </Text>
                             ) : item.status == 2 ? (
-                                <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
-                                    'stonks_filled',
-                                )}`}</Text>
+                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                    {`${t('stonks_filled')}`}
+                                </Text>
                             ) : (
-                                <Text className="text-[13px] text-[--color-text] font-[500]">{`${t(
-                                    'commonall_resultpage_tag_failed',
-                                )}`}</Text>
+                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                    {`${t('commonall_resultpage_tag_failed')}`}
+                                </Text>
                             )}
                         </HStack>
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <Text className="text-[--color-text-weak]">
+                        <HStack className="items-center justify-between">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 <Text>{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
                                 <Text>(USD)</Text>
                             </Text>
-                            <Text className="font-[500] text-[--color-text]">{item.price}</Text>
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                                {item.price}
+                            </Text>
                         </HStack>
-                        <HStack className=" items-center justify-between text-[12px]">
+                        <HStack className="items-center justify-between">
                             <HStack>
-                                <Text className="text-[--color-text-weak]">
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                     {t('stonks_filled_quantity')}
                                 </Text>
-                                <Text className="text-[--color-text-weak]">({item.symbol}.M)</Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    ({item.symbol}.M)
+                                </Text>
                             </HStack>
-                            <Text className="text-[--color-text]">{item.volume}</Text>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
+                                {item.volume}
+                            </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
+                        <HStack className="items-center justify-between">
                             <HStack>
-                                <Text className="text-[--color-text-weak]">{`${t('stonks_average_fill_price')}`}</Text>
-                                <Text className="text-[--color-text-weak]">(USD)</Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    {`${t('stonks_average_fill_price')}`}
+                                </Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    (USD)
+                                </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]">
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
                                 {item.avgPrice || '--'}
                             </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <Text className="text-[--color-text-weak]">
+                        <HStack className="items-center justify-between">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('commonall_enterfield_text_amount_ccy')}`}
                             </Text>
-                            <Text className="font-[500] text-[--color-text]">
+                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
                                 {item.avgPrice && item.volume
                                     ? `$${(item.avgPrice * item.volume).toFixed(2)}`
                                     : '--'}
                             </Text>
                         </HStack>
-
-                        <HStack className=" items-center justify-between text-[12px]">
-                            <Text className="text-[--color-text-weak]">{`${t(
-                                'swaptrade_home_txs_time',
-                            )}`}</Text>
-                            <Text className="text-[--color-text]">
+                        <HStack className="items-center justify-between">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                {`${t('swaptrade_home_txs_time')}`}
+                            </Text>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
                                 {getFormatTimeStr(item.createTime)}
                             </Text>
                         </HStack>
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center">
+                    <View className="flex-col items-center justify-center" style={styles.emptyState}>
                         <Image
                             source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={{
-                                width: 150,
-                                height: 150,
-                            }}
+                            style={styles.emptyImage}
                             contentFit="contain"
                         />
-                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                        <Text className="font-medium text-center text-[--color-text]" style={styles.emptyText}>
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
@@ -185,5 +183,64 @@ const OrderHistory = ({ times }) => {
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    root: {
+        paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUpVertical(16),
+    },
+    card: {
+        gap: scaleUpVertical(8),
+        paddingVertical: scaleUpVertical(16),
+    },
+    topRow: {
+        gap: scaleUp(8),
+    },
+    sideBadge: {
+        borderRadius: scaleUp(6),
+        paddingHorizontal: scaleUp(8),
+    },
+    sideBadgeDefault: {
+        paddingTop: scaleUpVertical(2),
+        paddingBottom: scaleUpVertical(3),
+    },
+    sideBadgeAndroid: {
+        paddingTop: scaleUpVertical(4),
+        paddingBottom: scaleUpVertical(2),
+    },
+    sideBadgeText: {
+        color: '#fff',
+        fontSize: scaleUpFont(12),
+        includeFontPadding: false,
+        textAlignVertical: 'bottom',
+    },
+    symbolText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    statusText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(18),
+    },
+    metaText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+    },
+    valueText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+    },
+    emptyState: {
+        paddingTop: scaleUpVertical(32),
+    },
+    emptyImage: {
+        width: scaleUp(150),
+        height: scaleUp(150),
+    },
+    emptyText: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+})
 
 export default OrderHistory

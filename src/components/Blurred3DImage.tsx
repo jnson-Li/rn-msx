@@ -18,17 +18,13 @@ type Blurred3DBadgeProps = {
 }
 
 const styles = StyleSheet.create({
-    blurBackground: {
-        position: 'absolute',
-        top: -10,
-        left: -10,
-        right: -10,
-        bottom: -10,
-        opacity: 0.5,
-    },
     mainContainer: {
+        position: 'relative',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    backLayer: {
+        position: 'absolute',
     },
     frontLayer: {
         shadowOffset: { width: 2, height: 5 },
@@ -36,6 +32,10 @@ const styles = StyleSheet.create({
         shadowRadius: 5,
         elevation: 5,
         overflow: 'hidden',
+    },
+    bottomShadow: {
+        position: 'absolute',
+        alignSelf: 'center',
     },
     frontImage: {
         width: '100%',
@@ -47,10 +47,9 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(255,255,255,0.15)',
     },
     fallbackContainer: {
-        borderWidth: 1,
+        // borderWidth: 1,
     },
     fallbackText: {
         fontWeight: '700',
@@ -64,7 +63,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     containerSize = 46,
     size = 30,
     depth = 4,
-    rotateX = 40,
+    rotateX = 20,
     rotateY = -20,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
@@ -96,14 +95,12 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             width: containerSize,
             height: containerSize,
             borderRadius: containerSize,
-            overflow: 'hidden',
+            overflow: 'visible',
             alignItems: 'center',
             justifyContent: 'center',
-            borderWidth: 1,
-            borderColor: palette.colorBorderHeader2,
-            backgroundColor: theme === 'dark' ? '#1C1C1E' : palette.colorBackgroundPrimary50,
+            backgroundColor: 'transparent',
         }),
-        [containerSize, palette.colorBackgroundPrimary50, palette.colorBorderHeader2, theme],
+        [containerSize],
     )
 
     const fallbackTextStyle = useMemo(
@@ -118,16 +115,37 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     const mainContainerStyle = useMemo(
         () => [
             styles.mainContainer,
+            !shouldRenderFallbackText
+                ? {
+                      transform: [
+                          { perspective: 1000 },
+                          { translateY: -depth / 2 },
+                          { rotateX: `${rotateX}deg` },
+                          { rotateY: `${rotateY}deg` },
+                          { rotateZ: '0deg' },
+                      ],
+                  }
+                : null,
+        ],
+        [depth, rotateX, rotateY, shouldRenderFallbackText],
+    )
+
+    const backLayerStyle = useMemo(
+        () => [
+            styles.backLayer,
             {
-                transform: [
-                    { perspective: 1000 },
-                    { translateY: -depth / 2 },
-                    { rotateX: `${rotateX}deg` },
-                    { rotateY: `${rotateY}deg` },
-                ],
+                width: size,
+                height: size,
+                borderRadius: 8,
+                backgroundColor:
+                    theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(18, 18, 18, 0.08)',
+                borderWidth: 1,
+                borderColor:
+                    theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(18, 18, 18, 0.1)',
+                transform: [{ translateX: depth * 0.35 }, { translateY: depth }],
             },
         ],
-        [depth, rotateX, rotateY],
+        [depth, size, theme],
     )
 
     const frontLayerStyle = useMemo(
@@ -137,11 +155,38 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 width: size,
                 height: size,
                 borderRadius: 8,
-                shadowColor: palette.colorIconWeak,
                 backgroundColor: palette.colorBackgroundPrimary50,
+                // borderWidth: 1,
+                // borderColor:
+                //     theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.75)',
+                // shadowColor: '#000000',
+                // shadowOffset: { width: 0, height: 10 },
+                // shadowOpacity: theme === 'dark' ? 0.35 : 0.18,
+                // shadowRadius: 12,
+                // elevation: 10,
             },
         ],
-        [palette.colorBackgroundPrimary50, palette.colorIconWeak, size],
+        [palette.colorBackgroundPrimary50, size, theme],
+    )
+
+    const bottomShadowStyle = useMemo(
+        () => [
+            styles.bottomShadow,
+            {
+                bottom: Math.max(0, Math.round((containerSize - size) / 2) - depth),
+                width: Math.max(size * 0.9, size + depth * 1.6),
+                height: Math.max(8, Math.round(size * 0.28)),
+                borderRadius: 999,
+                backgroundColor: theme === 'dark' ? 'rgba(0, 0, 0, 0.42)' : 'rgba(0, 0, 0, 0.16)',
+                transform: [{ scaleX: 0.82 }, { translateY: depth + 2 }],
+                shadowColor: '#000000',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: theme === 'dark' ? 0.22 : 0.1,
+                shadowRadius: 12,
+                elevation: 6,
+            },
+        ],
+        [containerSize, depth, size, theme],
     )
 
     const glossOverlayStyle = useMemo(
@@ -150,7 +195,10 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             {
                 borderRadius: 8,
                 backgroundColor:
-                    theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)',
+                    theme === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.08)',
+                borderTopWidth: 1,
+                borderTopColor:
+                    theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.55)',
             },
         ],
         [theme],
@@ -158,7 +206,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 
     if (shouldRenderFallbackText) {
         return (
-            <View style={[styles.fallbackContainer, containerStyle]}>
+            <View style={[containerStyle, styles.fallbackContainer]}>
                 <Text style={fallbackTextStyle}>{fallbackText}</Text>
             </View>
         )
@@ -166,10 +214,10 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 
     if (isCryptoProduct) {
         return (
-            <View style={containerStyle}>
+            <View style={[containerStyle]}>
                 <Image
                     source={expoImageSource!}
-                    style={styles.frontImage}
+                    style={[styles.frontImage, { borderRadius: containerSize / 2 }]}
                     contentFit="cover"
                     cachePolicy="memory-disk"
                     onError={() => setImageError(true)}
@@ -180,20 +228,9 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 
     return (
         <View style={containerStyle}>
-            <Image
-                source={expoImageSource!}
-                style={[
-                    styles.blurBackground,
-                    {
-                        opacity: theme === 'dark' ? 0.42 : 0.28,
-                    },
-                ]}
-                blurRadius={8}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-            />
-
+            {/* <View pointerEvents="none" style={bottomShadowStyle} /> */}
             <View style={mainContainerStyle}>
+                <View pointerEvents="none" style={backLayerStyle} />
                 <View style={frontLayerStyle}>
                     <Image
                         source={expoImageSource!}
