@@ -814,5 +814,5 @@
     "stonks_add_favorite": "Добавить в избранное",
     "stonks_remove_favorite": "Удалить из избранного",
     "stonks_realized_pnls": "Реализованная прибыль/убыток",
-    "stonks_check_update": "Проверить обновления"
+    "stonks_check_update": "Проверить версию"
 }

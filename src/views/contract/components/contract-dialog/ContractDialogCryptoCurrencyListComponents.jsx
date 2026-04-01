@@ -235,48 +235,39 @@ const CryptoCurrencyListComponents = React.memo(
                                     handleSelectContract(String(clickedItem.symbol))
                                 }
                             >
-                                <SettingRow
-                                    leftContent={{
-                                        value: (
-                                            <View className="flex-row items-center gap-2">
-                                                <Text className="text-[14px] font-[600] text-[--color-text]">
-                                                    {item.symbol}
-                                                </Text>
-                                                <View
-                                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                                                    style={{
-                                                        backgroundColor: 'rgba(254, 174, 43, 0.20)',
-                                                    }}
-                                                >
-                                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
-                                                        {t('trade_pricelist_subtab_perpetual')}
-                                                    </Text>
-                                                </View>
-                                            </View>
-                                        ),
-                                        weight: 'bold',
-                                    }}
-                                    rightContent={{
-                                        value:
-                                            '$' +
-                                            truncateDecimalTrimZero(
-                                                item.price,
-                                                item.pricePrecision,
-                                            ),
-                                        weight: 'bold',
-                                    }}
-                                />
-                                <SettingRow
-                                    leftContent={{
-                                        value: item.name,
-                                        color: 'grey',
-                                        width: '80%',
-                                    }}
-                                    rightContent={{
-                                        value: item.upDownsScope + '%',
-                                        color: item.upDownsScope > 0 ? 'green' : 'red',
-                                    }}
-                                />
+                                <View className=" flex-1 flex-row items-center justify-between">
+                                    <View className="flex-row items-center gap-2">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {item.symbol}
+                                        </Text>
+                                        <View
+                                            className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
+                                            style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                        >
+                                            <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                                {t('trade_pricelist_subtab_perpetual')}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                    <View className="flex flex-col items-end">
+                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                            {'$' +
+                                                truncateDecimalTrimZero(
+                                                    item.price,
+                                                    item.pricePrecision,
+                                                )}
+                                        </Text>
+                                        <Text
+                                            className={
+                                                item.upDownsScope > 0
+                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
+                                            }
+                                        >
+                                            {item.upDownsScope + '%'}
+                                        </Text>
+                                    </View>
+                                </View>
                             </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
