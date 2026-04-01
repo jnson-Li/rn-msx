@@ -4,7 +4,6 @@ import { appStore as store } from '@/store'
 import { getServiceToken as fetchServiceToken } from '@/api/auth'
 
 const TOKEN_STORAGE_KEY = 'intercom_service_token'
-const TOKEN_TTL_MS = 20 * 60 * 60 * 1000 // 20 小时
 
 let isIntercomBooted = false
 let isIntercomAutoConfigDone = false
@@ -35,32 +34,18 @@ export const clearServiceToken = async () => {
 const readCachedToken = async () => {
     try {
         const raw = await AsyncStorage.getItem(TOKEN_STORAGE_KEY)
-        if (!raw) return null
-        const { token, expiresAt } = JSON.parse(raw)
-        if (token && expiresAt && Date.now() < expiresAt) return token
+        if (raw) return raw
     } catch {}
     return null
 }
 
 const writeCachedToken = async (token) => {
     try {
-        await AsyncStorage.setItem(
-            TOKEN_STORAGE_KEY,
-            JSON.stringify({ token, expiresAt: Date.now() + TOKEN_TTL_MS }),
-        )
+        await AsyncStorage.setItem(TOKEN_STORAGE_KEY, token)
     } catch {}
 }
 
-const getServiceToken = async () => {
-    const cached = await readCachedToken()
-    if (cached) return cached
-
-    // 缓存过期或不存在，重置 Intercom 会话
-    if (isIntercomBooted) {
-        isIntercomBooted = false
-        try { await Intercom.logout() } catch {}
-    }
-
+const fetchAndCacheToken = async () => {
     try {
         const res = await fetchServiceToken()
         const token = typeof res?.data === 'string' ? res.data : res?.data?.token
@@ -69,9 +54,22 @@ const getServiceToken = async () => {
             return token
         }
     } catch (e) {
-        console.warn('[intercom] getServiceToken failed:', e)
+        console.warn('[intercom] fetchServiceToken failed:', e)
     }
     return null
+}
+
+/**
+ * 进项目时调用：已登录则预请求 token 并缓存，不影响 UI
+ */
+export const preloadServiceToken = async () => {
+    const state = store.getState()
+    if (!state?.user?.isLoggedIn) return
+
+    const cached = await readCachedToken()
+    if (cached) return
+
+    await fetchAndCacheToken()
 }
 
 const bootIntercom = async (token) => {
@@ -102,28 +100,36 @@ const bootIntercom = async (token) => {
     }
 }
 
-const ensureIntercomSession = async () => {
-    if (isIntercomBooted) return
-
-    const token = await getServiceToken()
-    if (token) {
-        await bootIntercom(token)
-        if (isIntercomBooted) return
-    }
-
-    await Intercom.loginUnidentifiedUser()
-    isIntercomBooted = true
-}
-
+/**
+ * 点击客服时调用：每次都从后端请求最新 token，然后打开面板
+ */
 export const showCustomerService = async () => {
     if (presentingPromise) return presentingPromise
 
     presentingPromise = (async () => {
         await ensureIntercomAutoConfigured()
+
         try {
-            await ensureIntercomSession()
+            // 每次都请求最新 token
+            const token = await fetchAndCacheToken()
+
+            // token 更新后需要重新登录 Intercom 会话
+            if (isIntercomBooted) {
+                isIntercomBooted = false
+                try { await Intercom.logout() } catch {}
+            }
+
+            if (token) {
+                await bootIntercom(token)
+            }
+
+            // 兜底匿名
+            if (!isIntercomBooted) {
+                await Intercom.loginUnidentifiedUser()
+                isIntercomBooted = true
+            }
         } catch (error) {
-            console.warn('[intercom] ensure session failed, fallback to present only:', error)
+            console.warn('[intercom] ensure session failed:', error)
         }
 
         try {

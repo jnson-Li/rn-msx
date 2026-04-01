@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { clearSessionAndLogout } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
+import { preloadServiceToken } from '@/utils/intercom'
 
 import BackIcon from '@/assets/icon/BackIcon'
 
@@ -68,6 +69,10 @@ export default function RootRouter() {
     useEffect(() => {
         emitter.on('logOut', logOut)
         return () => emitter.off('logOut', logOut)
+    }, [])
+
+    useEffect(() => {
+        preloadServiceToken()
     }, [])
 
     useEffect(() => {
