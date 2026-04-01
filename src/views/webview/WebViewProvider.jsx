@@ -114,8 +114,8 @@ export default function WebViewProvider({ children }) {
     const API = process.env.EXPO_PUBLIC_XCARD_API
     const webSources = useMemo(
         () => ({
-            xcard: { uri: `${API}xcard` },
-            globalTransfer: { uri: `${API}global-transfer` },
+            xcard: { uri: `${API}#xcard` },
+            globalTransfer: { uri: `${API}#global-transfer` },
         }),
         [API],
     )
