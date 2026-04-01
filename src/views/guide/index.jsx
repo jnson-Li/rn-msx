@@ -205,12 +205,14 @@ export default function Guide({ navigation }) {
                         }}
                     >
                         <Button
-                            className={`w-full h-14 mt-10 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
+                            className={`w-full h-11 mt-10 rounded-lg bg-[--btn-bg-color] px-4  items-center justify-center`}
                             onPress={() => {
                                 handleSkip()
                             }}
                         >
-                            <ButtonText className={`text-[--color-text-high]`}>
+                            <ButtonText
+                                className={`text-[--color-text-high] text-[14px] font-medium`}
+                            >
                                 {t('guide_return')}
                             </ButtonText>
                         </Button>

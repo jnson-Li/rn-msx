@@ -1,4 +1,11 @@
-import React, { useCallback, useMemo, useState, useRef, useEffect } from 'react'
+import React, {
+    useCallback,
+    useMemo,
+    useState,
+    useRef,
+    useEffect,
+    useLayoutEffect,
+} from 'react'
 import {
     View,
     Text,
@@ -71,38 +78,44 @@ import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
-import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    moderateScale,
+    moderateVerticalScale,
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const { width } = Dimensions.get('window')
 const adaptiveFont = (size) => {
-    const scaled = proportionalScale(size, 1.0)
+    const scaled = moderateScale(size, 1.0)
     if (width <= 360) return Math.min(size + 0.5, scaled)
     if (width <= 390) return Math.min(size + 1.0, scaled)
-    return Math.max(size + 1.2, proportionalScale(size, 1.2))
+    return Math.max(size + 1.2, moderateScale(size, 1.2))
 }
 
 const styles = StyleSheet.create({
     contentContainer: {
-        paddingBottom: proportionalVerticalScale(40, 0.9),
+        paddingBottom: moderateVerticalScale(40, 0.9),
     },
     profileCard: {
-        paddingVertical: proportionalVerticalScale(14, 0.9),
-        borderRadius: proportionalScale(16, 0.9),
-        marginBottom: proportionalVerticalScale(24, 0.9),
+        paddingVertical: moderateVerticalScale(14, 0.9),
+        borderRadius: moderateScale(16, 0.9),
+        marginBottom: moderateVerticalScale(24, 0.9),
     },
     avatar: {
-        width: proportionalScale(60, 0.9),
-        height: proportionalScale(60, 0.9),
-        borderRadius: proportionalScale(30, 0.9),
-        marginRight: proportionalScale(16, 0.9),
+        width: moderateScale(60, 0.9),
+        height: moderateScale(60, 0.9),
+        borderRadius: moderateScale(30, 0.9),
+        marginRight: moderateScale(16, 0.9),
     },
     userName: {
         fontSize: adaptiveFont(18),
-        marginBottom: proportionalVerticalScale(2, 0.9),
+        marginBottom: moderateVerticalScale(2, 0.9),
     },
     uidText: {
         fontSize: adaptiveFont(12),
-        marginBottom: proportionalVerticalScale(6, 0.9),
+        marginBottom: moderateVerticalScale(6, 0.9),
     },
     guestTitle: {
         fontSize: adaptiveFont(18),
@@ -111,10 +124,10 @@ const styles = StyleSheet.create({
         fontSize: adaptiveFont(12),
     },
     guestSection: {
-        gap: proportionalVerticalScale(8, 0.9),
+        gap: moderateVerticalScale(8, 0.9),
     },
     authActions: {
-        marginBottom: proportionalVerticalScale(32, 0.9),
+        marginBottom: moderateVerticalScale(32, 0.9),
     },
     authButton: {
         height: proportionalVerticalScale(40),
@@ -126,17 +139,17 @@ const styles = StyleSheet.create({
     //     fontSize: adaptiveFont(14),
     // },
     section: {
-        marginBottom: proportionalVerticalScale(40, 0.9),
+        marginBottom: moderateVerticalScale(40, 0.9),
     },
     sectionTitle: {
         fontSize: adaptiveFont(16),
-        marginBottom: proportionalVerticalScale(25, 0.9),
+        marginBottom: moderateVerticalScale(25, 0.9),
     },
     gridItem: {
-        marginBottom: proportionalVerticalScale(24, 0.9),
+        marginBottom: moderateVerticalScale(24, 0.9),
     },
     gridIconWrap: {
-        marginBottom: proportionalVerticalScale(8, 0.9),
+        marginBottom: moderateVerticalScale(8, 0.9),
     },
     gridText: {
         fontSize: adaptiveFont(12),

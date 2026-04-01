@@ -25,6 +25,10 @@ if [ -z "$MESSAGE" ]; then
   MESSAGE="Update from update.sh on $(date)"
 fi
 
+# Ensure Expo/EAS reads app.config.js with a stable environment.
+export NODE_ENV="${NODE_ENV:-development}"
+export BABEL_ENV="${BABEL_ENV:-$NODE_ENV}"
+
 # 分支与通道映射
 if [ "$ENV" = "development" ]; then
   BRANCH="development"
