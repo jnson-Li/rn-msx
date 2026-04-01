@@ -1,12 +1,5 @@
 import React, { ReactNode, useMemo } from 'react'
-import {
-    TouchableOpacity,
-    ActivityIndicator,
-    ViewStyle,
-    StyleProp,
-    Text,
-    TextStyle,
-} from 'react-native'
+import { Pressable, ActivityIndicator, ViewStyle, StyleProp, Text, TextStyle } from 'react-native'
 import { useSelector } from 'react-redux'
 
 type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'deal' | 'text'
@@ -133,11 +126,10 @@ const AppButton = ({
     const textColorClass = isDisabled ? colorConfig.disabledText : colorConfig.text
 
     return (
-        <TouchableOpacity
+        <Pressable
             className={wrapperClassName}
             onPress={onPress}
             disabled={isDisabled}
-            activeOpacity={activeOpacity}
             style={style}
         >
             {loading ? (
@@ -155,7 +147,7 @@ const AppButton = ({
             ) : (
                 children
             )}
-        </TouchableOpacity>
+        </Pressable>
     )
 }
 

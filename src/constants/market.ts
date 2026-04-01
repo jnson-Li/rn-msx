@@ -36,7 +36,7 @@ export const MARKET_REFRESH_INTERVAL = 5000
 export const MARKET_STALE_TIME = 4000
 
 export const SCENE_DEFAULT_MAIN_TAB: Record<MarketScene, MainTabKey> = {
-    home: 'hot',
+    home: 'favorites',
     market: 'favorites',
     ranking: 'hot',
 }
@@ -48,7 +48,7 @@ export const SCENE_PAGE_LIMIT: Record<MarketScene, number | 'all'> = {
 }
 
 export const SCENE_MAIN_TAB_KEYS: Record<MarketScene, string[]> = {
-    home: ['hot', 'favorites', 'gainers', 'losers', 'new'],
+    home: ['favorites', 'hot', 'gainers', 'losers', 'new'],
     market: ['favorites', 'spot', 'futures'],
     ranking: ['hot', 'gainers', 'losers', 'new'],
 }
@@ -58,14 +58,15 @@ export const LOCAL_CATEGORY_CONFIG_BY_SCENE: Record<
     Record<string, MarketCategoryItem[]>
 > = {
     home: {
-        hot: [
+        favorites: [
+            { key: 'all', labelKey: 'commonall_column_tab_all' },
             { key: 'rwa', labelKey: 'market_category_rwa' },
             { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },
             { key: 'crypto_futures', labelKey: 'market_category_crypto_futures' },
         ],
-        favorites: [
-            { key: 'all', labelKey: 'commonall_column_tab_all' },
+
+        hot: [
             { key: 'rwa', labelKey: 'market_category_rwa' },
             { key: 'crypto', labelKey: 'stonks_cryptocurrency' },
             { key: 'rwa_futures', labelKey: 'market_category_rwa_futures' },

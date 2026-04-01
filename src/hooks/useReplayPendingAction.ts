@@ -18,7 +18,14 @@ export default function useReplayPendingAction() {
             if (items.length) {
                 await addUserFavorites({ items })
                 if (favoriteListParams) {
-                    await syncFavoriteMarketList(dispatch, favoriteListParams)
+                    await Promise.all(
+                        ['home', 'market'].map((scene) =>
+                            syncFavoriteMarketList(dispatch, {
+                                ...favoriteListParams,
+                                scene,
+                            }),
+                        ),
+                    )
                 } else {
                     dispatch(addFavoriteSymbols(items.map((item: any) => item.symbol)))
                 }

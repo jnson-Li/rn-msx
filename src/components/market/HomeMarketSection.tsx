@@ -57,8 +57,8 @@ export default function HomeMarketSection({
     const homeRoutes = useMemo<{ key: string; title: string }[]>(
         () =>
             [
-                { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
                 { key: 'favorites', title: t('swaptrade_market_item_favorites') },
+                { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
                 { key: 'gainers', title: t('stonks_top_gainers') },
                 { key: 'losers', title: t('stonks_top_losers') },
                 { key: 'new', title: t('stonks_new_coin_ranking') },

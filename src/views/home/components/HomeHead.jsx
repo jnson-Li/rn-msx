@@ -5,7 +5,7 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import DottedUnderlineText from './DottedUnderlineTextNew'
@@ -28,9 +28,13 @@ const styles = StyleSheet.create({
         width: '100%',
         height: proportionalVerticalScale(228),
     },
-    guestTitle: {
+    guestTitle1: {
         fontSize: proportionalFontScale(24),
         lineHeight: proportionalFontScale(30),
+    },
+    guestTitle2: {
+        fontSize: proportionalFontScale(20),
+        lineHeight: proportionalFontScale(26),
     },
     authActions: {
         marginTop: proportionalVerticalScale(22),
@@ -156,7 +160,7 @@ const HomeHead = ({ navigation }) => {
                     {i18n.language == 'en' && (
                         <Text
                             className="text-[--color-text] text-center font-[600] text-[26px]"
-                            style={{ fontFamily: 'TestMartinaPlantijn' }}
+                            style={[{ fontFamily: 'TestMartinaPlantijn' }, styles.guestTitle1]}
                         >
                             {t_local.stonks_decentralized_rwa_trading}
                         </Text>
@@ -164,7 +168,7 @@ const HomeHead = ({ navigation }) => {
                     <Text
                         className="text-[--color-text] text-center font-[600]"
                         style={[
-                            styles.guestTitle,
+                            styles.guestTitle2,
                             { fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' },
                         ]}
                     >
@@ -213,7 +217,7 @@ const HomeHead = ({ navigation }) => {
                         >
                             {t('stonks_stock_account_balance')}
                         </AlignAndroidText>
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => {
                                 dispatch(setShowBalance(!showBalance))
                             }}
@@ -228,7 +232,7 @@ const HomeHead = ({ navigation }) => {
                             ) : (
                                 <EyeIcon size={proportionalScale(16)} />
                             )}
-                        </TouchableOpacity>
+                        </Pressable>
                     </HStack>
                     {showBalance ? (
                         <Text
@@ -250,7 +254,7 @@ const HomeHead = ({ navigation }) => {
                                     {'$' + formatNumberMany(displayValue)}
                                 </Text>
 
-                                <TouchableOpacity
+                                <Pressable
                                     className="flex-row items-center w-full"
                                     style={styles.todayProfitRow}
                                     // onPress={() => setVisible(true)}
@@ -289,10 +293,10 @@ const HomeHead = ({ navigation }) => {
                                     >
                                         ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
                                     </Text>
-                                </TouchableOpacity>
+                                </Pressable>
                             </VStack>
                             <HStack className="items-center">
-                                <TouchableOpacity
+                                <Pressable
                                     className="flex-row items-center bg-[#BCFF2F]"
                                     style={styles.receiveButton}
                                     onPress={() =>
@@ -307,7 +311,7 @@ const HomeHead = ({ navigation }) => {
                                     >
                                         {t('commonall_column_tab_receive')}
                                     </AlignAndroidText>
-                                </TouchableOpacity>
+                                </Pressable>
                             </HStack>
                         </View>
                     )}

@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, Pressable, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import HomeHead from './components/HomeHead'
@@ -41,7 +41,7 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
-                <TouchableOpacity
+                <Pressable
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
@@ -49,7 +49,7 @@ export default function HomePage() {
                         source={theme === 'light' ? avatarLight : avatarDark}
                         style={styles.avatar}
                     />
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* <HStack
                     className="flex h-[36px] flex-1  items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
@@ -61,14 +61,14 @@ export default function HomePage() {
                         {t('toptabs_search')}
                     </AlignAndroidText>
                 </HStack> */}
-                <TouchableOpacity onPress={() => showCustomerService()}>
+                <Pressable onPress={() => showCustomerService()}>
                     <HomeService />
-                </TouchableOpacity>
-                {/* <TouchableOpacity
+                </Pressable>
+                {/* <Pressable
                 onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeMessage />
-                </TouchableOpacity> */}
+                </Pressable> */}
             </View>
 
             <ScrollView

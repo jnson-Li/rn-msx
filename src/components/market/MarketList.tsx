@@ -12,7 +12,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
         height: scaleUp(32),
         marginRight: scaleUp(8),
         borderRadius: scaleUp(999),
+        overflow: 'visible',
     },
     symbolContainer: {
         flex: 1,
@@ -134,6 +135,10 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: scaleUpFont(15),
         lineHeight: scaleUpFont(22),
+    },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
     },
 })
 
@@ -422,13 +427,14 @@ export default function MarketList({
 
     if (!items.length) {
         return (
-            <View className="flex-1">
-                {header}
-                <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText} className="text-center text-[#7C7C80]">
-                        {emptyText}
-                    </Text>
-                </View>
+            <View className="flex-col items-center justify-center flex-1 py-6">
+                <NoDataIcon size={108} fill={''} />
+                <Text
+                    className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                    style={styles.noDataText}
+                >
+                    {emptyText || t('colisting_list_text_nodata')}
+                </Text>
             </View>
         )
     }

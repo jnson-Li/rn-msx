@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useEffect } from 'react'
-import { Text, View, TouchableOpacity, StyleSheet, Alert } from 'react-native'
+import { Text, View, Pressable, StyleSheet, Alert } from 'react-native'
 import { setTheme, setLanguage } from '@/store/slices/userslices'
 import { languageList } from '@/assets/locales/language'
 import { useSelector, useDispatch } from 'react-redux'
@@ -62,7 +62,7 @@ const ChangeLanguage = ({ navigation }) => {
     return (
         <VStack className="w-full h-full p-4 ">
             {languageList.map((item) => (
-                <TouchableOpacity
+                <Pressable
                     className="w-full h-14 flex-row justify-between items-center bg-[--bg-color] "
                     onPress={() => {
                         changeLanguageHandler(item)
@@ -78,7 +78,7 @@ const ChangeLanguage = ({ navigation }) => {
                     {currentLanguage.id == item.id && (
                         <Icon size={20} className=" text-[--color-text]" icon="&#xe65c;" />
                     )}
-                </TouchableOpacity>
+                </Pressable>
             ))}
             {loading && <Spinner size="large" color="grey" className="absolute top-1/3 left-1/2" />}
         </VStack>

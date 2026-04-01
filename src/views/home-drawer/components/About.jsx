@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Input, InputField, HStack, VStack } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, Pressable, View } from 'react-native'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import Icon from '@/components/Icon'
@@ -50,13 +50,13 @@ const About = () => {
                 }}
             >
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
-                <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
+                <Pressable onPress={() => setConfirmSendModule(true)}>
                     <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
-                </TouchableOpacity>
+                </Pressable>
                 <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
-                <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
+                <Pressable onPress={() => setPrivacyProtectionModule(true)}>
                     <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
-                </TouchableOpacity>
+                </Pressable>
             </HStack>
             <TermService
                 confirmSendModule={confirmSendModule}

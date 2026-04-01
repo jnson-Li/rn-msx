@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import type { ImageSourcePropType, TextStyle, ViewStyle } from 'react-native'
 import { Image } from 'expo-image'
 import { useSelector } from 'react-redux'
@@ -78,6 +78,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
         Image.prefetch(src, 'memory-disk').catch(() => {})
     }, [src])
     const { theme } = useSelector((state: any) => state.user)
+    const isIos = Platform.OS === 'ios'
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
@@ -115,19 +116,27 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     const mainContainerStyle = useMemo(
         () => [
             styles.mainContainer,
+            {
+                width: size + depth * 2,
+                height: size + depth * 2,
+            },
             !shouldRenderFallbackText
-                ? {
-                      transform: [
-                          { perspective: 1000 },
-                          { translateY: -depth / 2 },
-                          { rotateX: `${rotateX}deg` },
-                          { rotateY: `${rotateY}deg` },
-                          { rotateZ: '0deg' },
-                      ],
-                  }
+                ? isIos
+                    ? {
+                          transform: [{ translateY: -depth / 3 }],
+                      }
+                    : {
+                          transform: [
+                              { perspective: 1000 },
+                              { translateY: -depth / 2 },
+                              { rotateX: `${rotateX}deg` },
+                              { rotateY: `${rotateY}deg` },
+                              { rotateZ: '0deg' },
+                          ],
+                      }
                 : null,
         ],
-        [depth, rotateX, rotateY, shouldRenderFallbackText],
+        [depth, isIos, rotateX, rotateY, shouldRenderFallbackText, size],
     )
 
     const backLayerStyle = useMemo(
@@ -141,8 +150,9 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                     theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(18, 18, 18, 0.08)',
                 borderWidth: 1,
                 borderColor:
-                    theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(18, 18, 18, 0.1)',
-                transform: [{ translateX: depth * 0.35 }, { translateY: depth }],
+                    theme === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(18, 18, 18, 0.04)',
+                zIndex: 1,
+                transform: [{ translateX: depth * 0.6 }, { translateY: depth }],
             },
         ],
         [depth, size, theme],
@@ -156,6 +166,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 height: size,
                 borderRadius: 8,
                 backgroundColor: palette.colorBackgroundPrimary50,
+                zIndex: 2,
                 // borderWidth: 1,
                 // borderColor:
                 //     theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.75)',

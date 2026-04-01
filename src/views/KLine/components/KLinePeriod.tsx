@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native'
+import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { KLINE_PERIOD_OPTIONS, type IPeriod } from '../config'
 import { useDispatch } from 'react-redux'
@@ -39,7 +39,7 @@ export function KLinePeriod(props: Props) {
                 contentContainerStyle={styles.btns}
             >
                 {periodList.map((item) => (
-                    <TouchableOpacity
+                    <Pressable
                         key={item.period}
                         disabled={loading}
                         style={styles.btnPeriod}
@@ -54,7 +54,7 @@ export function KLinePeriod(props: Props) {
                         >
                             {item.title}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 ))}
             </ScrollView>
         </View>

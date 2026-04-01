@@ -27,18 +27,17 @@ const dedupeAnnouncementsById = (list) => {
 const Announcement = () => {
     const { t, i18n } = useTranslation()
     const [announcementList, setAnnouncementList] = useState([])
-    const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)
     const [loading, setLoading] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
     const [loadMoreLoading, setLoadMoreLoading] = useState(false)
+    const [loadMoreError, setLoadMoreError] = useState(false)
     const navigation = useNavigation()
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const pageRef = useRef(1)
     const hasMoreRef = useRef(true)
     const loadMoreLockRef = useRef(false)
-    const onEndReachedDuringMomentumRef = useRef(true)
     const insets = useSafeAreaInsets()
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
@@ -63,6 +62,7 @@ const Announcement = () => {
         }
         if (pageNo > 1) {
             setLoadMoreLoading(true)
+            setLoadMoreError(false)
         }
 
         try {
@@ -72,7 +72,7 @@ const Announcement = () => {
                 pageSize: PAGE_SIZE,
                 classKey: 'system_msg',
             })
-
+            console.log('[ 下拉加载更多res ] >', res)
             if (res?.extra?.code === 0) {
                 const nextList = res.data?.list ?? []
                 const total = Number(res.data?.count ?? 0)
@@ -82,8 +82,8 @@ const Announcement = () => {
 
                 pageRef.current = currentPage
                 hasMoreRef.current = nextHasMore
-                setPage(currentPage)
                 setHasMore(nextHasMore)
+                setLoadMoreError(false)
                 setAnnouncementList((prev) =>
                     append
                         ? dedupeAnnouncementsById([...prev, ...nextList])
@@ -94,9 +94,12 @@ const Announcement = () => {
             console.error('Error fetching announcements:', error)
             if (!append) {
                 setAnnouncementList([])
+                hasMoreRef.current = false
+                setHasMore(false)
+                setLoadMoreError(false)
+            } else {
+                setLoadMoreError(true)
             }
-            hasMoreRef.current = false
-            setHasMore(false)
         } finally {
             loadMoreLockRef.current = false
             setLoading(false)
@@ -114,33 +117,68 @@ const Announcement = () => {
         pageRef.current = 1
         hasMoreRef.current = true
         loadMoreLockRef.current = false
-        onEndReachedDuringMomentumRef.current = true
         setHasMore(true)
+        setLoadMoreError(false)
         getAnnouncements({ pageNo: 1, isRefresh: true })
     }
 
     const handleLoadMore = () => {
-        if (onEndReachedDuringMomentumRef.current) {
-            return
-        }
-
         if (
             loading ||
             refreshing ||
             loadMoreLoading ||
+            loadMoreLockRef.current ||
             !hasMoreRef.current ||
-            loadMoreLockRef.current
+            announcementList.length < PAGE_SIZE
         ) {
             return
         }
 
-        onEndReachedDuringMomentumRef.current = true
         loadMoreLockRef.current = true
         getAnnouncements({ pageNo: pageRef.current + 1, append: true })
     }
 
     const handleDetails = (id) => {
         navigation.navigate('AnnouncementDetails', { id })
+    }
+
+    const renderFooter = () => {
+        if (loadMoreLoading) {
+            return (
+                <View className="items-center justify-center py-4">
+                    <ActivityIndicator size="small" color={colors.colorTextWeak} />
+                </View>
+            )
+        }
+
+        if (loadMoreError && announcementList.length > 0) {
+            return (
+                <TouchableOpacity
+                    className="items-center justify-center py-4"
+                    onPress={handleLoadMore}
+                    activeOpacity={0.8}
+                >
+                    <Text className="text-[12px]" style={{ color: colors.colorTextWeak }}>
+                        {t('market_list_error_network_retry')}
+                    </Text>
+                    <Text className="text-[13px] mt-1" style={{ color: colors.colorText }}>
+                        {t('camera_permission_retry')}
+                    </Text>
+                </TouchableOpacity>
+            )
+        }
+
+        if (!hasMore && announcementList.length > 0) {
+            return (
+                <View className="items-center justify-center py-4">
+                    <Text className="text-[12px]" style={{ color: colors.colorTextWeak }}>
+                        {t('no_more_data')}
+                    </Text>
+                </View>
+            )
+        }
+
+        return <View className="h-6" />
     }
 
     if (loading) {
@@ -209,19 +247,8 @@ const Announcement = () => {
                 refreshing={refreshing}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
-                onMomentumScrollBegin={() => {
-                    onEndReachedDuringMomentumRef.current = false
-                }}
                 showsVerticalScrollIndicator={false}
-                ListFooterComponent={
-                    loadMoreLoading ? (
-                        <View className="items-center justify-center py-4">
-                            <ActivityIndicator size="small" color={colors.colorTextWeak} />
-                        </View>
-                    ) : (
-                        <View className="h-6" />
-                    )
-                }
+                ListFooterComponent={renderFooter}
             />
         </View>
     )

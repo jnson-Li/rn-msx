@@ -144,7 +144,14 @@ export const useRequireLogin = () => {
                     await addUserFavorites({ items: normalizedItems })
 
                     if (favoriteListParams) {
-                        await syncFavoriteMarketList(dispatch, favoriteListParams)
+                        await Promise.all(
+                            ['home', 'market'].map((scene) =>
+                                syncFavoriteMarketList(dispatch, {
+                                    ...favoriteListParams,
+                                    scene,
+                                }),
+                            ),
+                        )
                     } else {
                         dispatch(addFavoriteSymbols(normalizedItems.map((item) => item.symbol)))
                     }

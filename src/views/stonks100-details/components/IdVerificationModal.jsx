@@ -2,7 +2,7 @@ import {
     Text,
     View,
     TouchableWithoutFeedback,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     Modal as RNModal,
 } from 'react-native'
@@ -199,7 +199,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                     </View>
                     <Text className="mt-[32px] mb-[16px]">{`${t('stonks_choose_following_options')}`}</Text>
                     <VStack>
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => setType('driving_license')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
@@ -214,8 +214,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 <Text className="text-[--color-text]">{`${t('stonks_upload_your_license')}`}</Text>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
+                        </Pressable>
+                        <Pressable
                             onPress={() => setType('identity_card')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
@@ -230,8 +230,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 <Text className="text-[--color-text]">{`${t('stonks_id_card')}`}</Text>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
+                        </Pressable>
+                        <Pressable
                             onPress={() => setType('permanent_card')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
@@ -246,8 +246,8 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 <Text className="text-[--color-text]">{`${t('stonks_permanent_residence_card')}`}</Text>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
+                        </Pressable>
+                        <Pressable
                             onPress={() => setType('passport')}
                             className="flex-row items-center justify-between px-4 border-t border-[--color-border-line] py-4"
                         >
@@ -262,7 +262,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                 <Text className="text-[--color-text]">{`${t('stonks_upload_your_passport')}`}</Text>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
-                        </TouchableOpacity>
+                        </Pressable>
                     </VStack>
                 </View>
             )}
@@ -279,14 +279,14 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                         {images.length > 0 ? (
                             <View className="flex-row items-center justify-evenly">
                                 {images.map((item, index) => (
-                                    <TouchableOpacity
+                                    <Pressable
                                         onPress={() => {
                                             setPreviewIndex(index)
                                         }}
                                         key={index}
                                         className="rounded-xl h-40 w-40 items-center justify-center  bg-[--color-background-primary100]"
                                     >
-                                        <TouchableOpacity
+                                        <Pressable
                                             style={{
                                                 position: 'absolute',
                                                 top: -10,
@@ -301,7 +301,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                                 className=" text-[#ea5c5b]"
                                                 icon="&#xe66e;"
                                             />
-                                        </TouchableOpacity>
+                                        </Pressable>
                                         <Image
                                             source={item.uri}
                                             style={{
@@ -310,10 +310,10 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                             }}
                                             contentFit="contain"
                                         />
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 ))}
                                 {images.length == 1 && (
-                                    <TouchableOpacity
+                                    <Pressable
                                         onPress={() => {
                                             handelSend()
                                         }}
@@ -324,7 +324,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                             className=" text-[--color-text]"
                                             icon="&#xe660;"
                                         />
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 )}
                             </View>
                         ) : (
@@ -499,12 +499,12 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             </Modal>
             {/* 全屏预览模态框 */}
             <RNModal visible={previewIndex !== null} transparent={false}>
-                <TouchableOpacity
+                <Pressable
                     className="w-16 h-16 rounded-full z-10 absolute right-4 top-32 items-center justify-center  bg-[--color-background-primary300]"
                     onPress={() => setPreviewIndex(null)}
                 >
                     <Icon size={24} className=" text-[#fff]" icon="&#xe66e;" />
-                </TouchableOpacity>
+                </Pressable>
                 <Image
                     source={images[previewIndex]}
                     style={{

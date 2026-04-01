@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { Text, Pressable, StyleSheet } from 'react-native'
+import { Text, Pressable, StyleSheet, View } from 'react-native'
 import { VStack } from '@/components/ui'
 import IpoIcon from '@/assets/icon/home/IpoIcon'
 import MpointIcon from '@/assets/icon/home/MpointIcon'
@@ -18,6 +18,8 @@ const styles = StyleSheet.create({
         width: '100%',
         height: proportionalVerticalScale(110),
         marginTop: proportionalVerticalScale(28),
+        borderRadius: proportionalScale(12),
+        overflow: 'hidden',
     },
     card: {
         paddingHorizontal: proportionalScale(18),
@@ -251,60 +253,65 @@ const HomeSwiper = ({ navigation }) => {
     }
 
     return (
-        <PagerView
-            ref={pagerRef}
-            style={styles.pager}
-            initialPage={0}
-            onPageSelected={onPageSelected}
-            onTouchStart={onPageTouchStart}
-            onTouchEnd={onPageTouchEnd}
-        >
-            <Pressable
-                onPress={() => {
-                    navigation.navigate('News')
-                }}
-                className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
-                style={styles.card}
+        <View style={styles.pager}>
+            <PagerView
+                ref={pagerRef}
+                initialPage={0}
+                style={{ flex: 1 }}
+                onPageSelected={onPageSelected}
+                onTouchStart={onPageTouchStart}
+                onTouchEnd={onPageTouchEnd}
             >
-                <VStack style={styles.cardTextGroup}>
-                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
-                        {currentCopy.title1}
-                    </Text>
+                <Pressable
+                    onPress={() => {
+                        navigation.navigate('News')
+                    }}
+                    className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
+                    style={styles.card}
+                >
+                    <VStack style={styles.cardTextGroup}>
+                        <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
+                            {currentCopy.title1}
+                        </Text>
 
-                    <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
-                        {currentCopy.desc1}
-                    </Text>
-                </VStack>
-                <VStack style={styles.cardMedia}>
-                    <MpointIcon size={proportionalScale(66)} />
-                    <Text className="text-[--color-text]" style={styles.pageIndex}>
-                        1<Text className="text-[--color-text-subtle-weak]">/2</Text>
-                    </Text>
-                </VStack>
-            </Pressable>
-            <Pressable
-                onPress={() => {
-                    // navigation.navigate('ContractPage')
-                }}
-                className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
-                style={styles.card}
-            >
-                <VStack className="flex-1 gap-2">
-                    <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
-                        {currentCopy.title2}
-                    </Text>
-                    <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
-                        {currentCopy.desc2}
-                    </Text>
-                </VStack>
-                <VStack style={styles.cardMedia}>
-                    <IpoIcon width={proportionalScale(58)} height={proportionalVerticalScale(70)} />
-                    <Text className="text-[--color-text]" style={styles.pageIndex}>
-                        2<Text className="text-[--color-text-subtle-weak]">/2</Text>
-                    </Text>
-                </VStack>
-            </Pressable>
-        </PagerView>
+                        <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
+                            {currentCopy.desc1}
+                        </Text>
+                    </VStack>
+                    <VStack style={styles.cardMedia}>
+                        <MpointIcon size={proportionalScale(66)} />
+                        <Text className="text-[--color-text]" style={styles.pageIndex}>
+                            1<Text className="text-[--color-text-subtle-weak]">/2</Text>
+                        </Text>
+                    </VStack>
+                </Pressable>
+                <Pressable
+                    onPress={() => {
+                        // navigation.navigate('ContractPage')
+                    }}
+                    className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
+                    style={styles.card}
+                >
+                    <VStack className="flex-1 gap-2">
+                        <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
+                            {currentCopy.title2}
+                        </Text>
+                        <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
+                            {currentCopy.desc2}
+                        </Text>
+                    </VStack>
+                    <VStack style={styles.cardMedia}>
+                        <IpoIcon
+                            width={proportionalScale(58)}
+                            height={proportionalVerticalScale(70)}
+                        />
+                        <Text className="text-[--color-text]" style={styles.pageIndex}>
+                            2<Text className="text-[--color-text-subtle-weak]">/2</Text>
+                        </Text>
+                    </VStack>
+                </Pressable>
+            </PagerView>
+        </View>
     )
 }
 export default HomeSwiper
