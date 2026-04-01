@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, Linking } from 'react-native'
+import { View, Text, Image, TouchableOpacity, Linking, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimalTrimZero, copyText } from '@/utils/utils'
 import dayjs from 'dayjs'
@@ -10,6 +10,8 @@ import BottomCard from '@/components/BottomCard.jsx'
 import { useToast } from '@/hooks/useToast.jsx'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { OnlineServiceIcon } from '@/assets/icon'
+import { showCustomerService } from '@/utils/intercom'
 
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 
@@ -28,6 +30,15 @@ export default function TransactionDetail({ route, navigation }) {
                 (record.type === 2
                     ? t('commonall_column_tab_receive')
                     : t('account_asset_withdraw')) + t('commonall_resultpage_title_details'),
+            headerRight: () => (
+                <Pressable
+                    onPress={() => {
+                        showCustomerService && showCustomerService()
+                    }}
+                >
+                    <OnlineServiceIcon size={22} />
+                </Pressable>
+            ),
         })
     }, [navigation, record.type, t])
 
@@ -205,7 +216,10 @@ export default function TransactionDetail({ route, navigation }) {
             <View className="mt-8 w-full" style={styles.pageGap}>
                 <View className="items-center" style={styles.headerGap}>
                     <View
-                        style={[styles.coinIconWrap, { backgroundColor: jsTheme[theme].colorBorderHeader }]}
+                        style={[
+                            styles.coinIconWrap,
+                            { backgroundColor: jsTheme[theme].colorBorderHeader },
+                        ]}
                     >
                         {record.coin === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
