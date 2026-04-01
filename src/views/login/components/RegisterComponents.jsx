@@ -429,10 +429,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         }
     }
     const goToLogin = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'BottomTabs' }],
-        })
+        navigation.goBack()
     }
     const titleText = useMemo(() => {
         if (step === 1) return t_local.stonks_welcome_to_msx

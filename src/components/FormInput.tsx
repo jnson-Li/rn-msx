@@ -1,5 +1,7 @@
 import React, { ReactNode, useMemo, useState } from 'react'
 import {
+    Platform,
+    StyleSheet,
     Text,
     TextInput,
     TextInputProps,
@@ -9,6 +11,7 @@ import {
     ViewStyle,
     TextStyle,
 } from 'react-native'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 type FormInputProps = TextInputProps & {
     label?: string
@@ -33,6 +36,59 @@ type FormInputProps = TextInputProps & {
     leftSlotStyle?: StyleProp<ViewStyle>
     rightSlotStyle?: StyleProp<ViewStyle>
 }
+
+const styles = StyleSheet.create({
+    labelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: proportionalVerticalScale(8),
+    },
+    labelText: {
+        fontSize: proportionalScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    inputWrapper: {
+        width: '100%',
+        height: proportionalVerticalScale(48),
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    leftSlot: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    input: {
+        flex: 1,
+        minWidth: 0,
+        fontSize: proportionalScale(16),
+    },
+    inputSingleLine: {
+        height: '100%',
+        paddingTop: 0,
+        paddingBottom: 0,
+        paddingVertical: 0,
+        textAlignVertical: 'center',
+        includeFontPadding: false,
+    },
+    inputMultiline: {
+        minHeight: proportionalVerticalScale(96),
+        paddingTop: proportionalVerticalScale(12),
+        paddingBottom: proportionalVerticalScale(12),
+        textAlignVertical: 'top',
+    },
+    rightSlot: {
+        marginLeft: proportionalScale(8),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    errorText: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+})
 
 const FormInput = ({
     label,
@@ -61,6 +117,7 @@ const FormInput = ({
     ...inputProps
 }: FormInputProps) => {
     const [focused, setFocused] = useState(false)
+    const isMultiline = !!inputProps.multiline
 
     const borderClassName = useMemo(() => {
         if (error) return 'border-red-500'
@@ -68,16 +125,58 @@ const FormInput = ({
         return 'border-[--color-border-line]'
     }, [focused, error])
 
+    const flattenedInputStyle = useMemo(
+        () => (StyleSheet.flatten(inputStyle) as TextStyle | undefined) ?? {},
+        [inputStyle],
+    )
+
+    const resolvedInputStyle = useMemo(() => {
+        const {
+            lineHeight,
+            paddingTop,
+            paddingBottom,
+            paddingVertical,
+            includeFontPadding,
+            textAlignVertical,
+            height,
+            minHeight,
+            ...restInputStyle
+        } = flattenedInputStyle
+
+        if (isMultiline) {
+            return [
+                styles.input,
+                styles.inputMultiline,
+                restInputStyle,
+                lineHeight != null ? { lineHeight } : null,
+                paddingTop != null ? { paddingTop } : null,
+                paddingBottom != null ? { paddingBottom } : null,
+                paddingVertical != null ? { paddingVertical } : null,
+                textAlignVertical != null ? { textAlignVertical } : null,
+                minHeight != null ? { minHeight } : null,
+                height != null ? { height } : null,
+            ]
+        }
+
+        return [
+            styles.input,
+            styles.inputSingleLine,
+            restInputStyle,
+            Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
+        ]
+    }, [flattenedInputStyle, isMultiline])
+
     return (
         <View className={containerClassName} style={containerStyle}>
             {label ? (
-                <View className="flex-row items-center mb-2">
+                <View style={styles.labelRow}>
                     <Text
                         style={[
+                            styles.labelText,
                             { fontFamily: 'androidFontMedium', includeFontPadding: false },
                             labelStyle,
                         ]}
-                        className={`text-[14px] font-medium text-[--color-text] ${labelClassName}`}
+                        className={`font-medium text-[--color-text] ${labelClassName}`}
                     >
                         {label}
                     </Text>
@@ -86,12 +185,12 @@ const FormInput = ({
             ) : null}
 
             <View
-                style={inputWrapperStyle}
-                className={`min-h-12 w-full flex-row items-center rounded-xl border bg-[--bg-color] px-3 ${borderClassName} ${inputWrapperClassName}`}
+                style={[styles.inputWrapper, inputWrapperStyle]}
+                className={`border bg-[--bg-color] ${borderClassName} ${inputWrapperClassName}`}
             >
                 <View
-                    className={` items-center justify-center ${leftSlotClassName}`}
-                    style={leftSlotStyle}
+                    className={leftSlotClassName}
+                    style={[styles.leftSlot, leftSlotStyle]}
                 >
                     {leftIcon ? (
                         onPressLeftIcon ? (
@@ -112,14 +211,14 @@ const FormInput = ({
                         setFocused(false)
                         onBlur?.(e)
                     }}
-                    style={inputStyle}
+                    style={resolvedInputStyle}
                     placeholderTextColor="#999999"
-                    className={`flex-1 py-0 text-[16px] text-[--color-text] ${inputClassName}`}
+                    className={`text-[--color-text] ${inputClassName}`}
                 />
 
                 <View
-                    className={`ml-2 items-center justify-end ${rightSlotClassName}`}
-                    style={rightSlotStyle}
+                    className={rightSlotClassName}
+                    style={[styles.rightSlot, rightSlotStyle]}
                 >
                     {rightIcon ? (
                         onPressRightIcon ? (
@@ -133,8 +232,8 @@ const FormInput = ({
 
             {error ? (
                 <Text
-                    className={`mt-2 text-[12px] text-red-500 ${errorClassName}`}
-                    style={errorStyle}
+                    className={`text-red-500 ${errorClassName}`}
+                    style={[styles.errorText, errorStyle]}
                 >
                     {error}
                 </Text>

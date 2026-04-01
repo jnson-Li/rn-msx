@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(12),
     },
     actionButtonText: {
@@ -484,10 +484,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     }, [])
 
     const goToLogin = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'BottomTabs' }],
-        })
+        navigation.goBack()
     }
     const handleMainButtonPress = async () => {
         if (step === 1) {
