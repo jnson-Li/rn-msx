@@ -366,6 +366,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             markPrice: realTimeData.mark_prices[data.symbol],
                             profitPrice: data.profitPrice,
                             lossPrice: data.lossPrice,
+                            ...data,
                         }))
                     }
                 })
