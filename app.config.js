@@ -179,6 +179,16 @@ export default ({ config }) => {
                 },
             ],
             [
+                'expo-media-library',
+                {
+                    photosPermission:
+                        'MSX accesses your photo library so you can select existing images or save generated share images when you choose to.',
+                    savePhotosPermission:
+                        'MSX uses your photo library permission to save generated share images when you choose to.',
+                    granularPermissions: [], // 不添加任何 READ_MEDIA_* 权限
+                },
+            ],
+            [
                 'react-native-vision-camera',
                 {
                     cameraPermissionText:

@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.5",
-    "buildNumber": "100126",
+    "buildNumber": "100127",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -104,6 +104,7 @@
         "expo-linking": "~7.1.7",
         "expo-local-authentication": "~16.0.5",
         "expo-localization": "~16.1.6",
+        "expo-media-library": "~17.1.7",
         "expo-navigation-bar": "~4.2.8",
         "expo-notifications": "~0.31.4",
         "expo-random": "^14.0.1",
