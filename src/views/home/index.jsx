@@ -6,6 +6,8 @@ import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { showCustomerService } from '@/utils/intercom'
+import HomeService from '@/assets/icon/HomeService'
 
 const styles = StyleSheet.create({
     page: {
@@ -34,7 +36,7 @@ export default function HomePage() {
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
-            <View className="flex-row items-center justify-between" style={styles.header}>
+            <View className="flex-row justify-between items-center" style={styles.header}>
                 <TouchableOpacity
                     className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
@@ -55,13 +57,11 @@ export default function HomePage() {
                     <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]">
                         {t('toptabs_search')}
                     </AlignAndroidText>
-                </HStack>
-                <TouchableOpacity
-                onPress={() => navigation.push('HomeDrawer')}
-                >
+                </HStack> */}
+                <TouchableOpacity onPress={() => showCustomerService()}>
                     <HomeService />
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                 onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeMessage />
