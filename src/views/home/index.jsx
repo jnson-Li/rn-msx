@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -6,6 +7,11 @@ import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { HStack } from '@/components/ui'
+import Icon from '@/components/Icon'
+import { useTranslation } from 'react-i18next'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import SearchPanel from '@/components/search/SearchPanel'
 
 const styles = StyleSheet.create({
     page: {
@@ -31,7 +37,8 @@ const styles = StyleSheet.create({
 export default function HomePage() {
     const navigation = useNavigation()
     const { refreshKey, refreshControlProps } = useRemountRefresh()
-
+    const { t } = useTranslation()
+    const [searchVisible, setSearchVisible] = useState(false)
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
@@ -46,17 +53,17 @@ export default function HomePage() {
                     />
                 </TouchableOpacity>
 
-                {/* <HStack
-                    className="flex h-[36px] flex-1  items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
-                    onClick={() => navigate('/market')}
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => setSearchVisible(true)}
+                    className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
                 >
                     <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
-
                     <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]">
                         {t('toptabs_search')}
                     </AlignAndroidText>
-                </HStack>
-                <TouchableOpacity
+                </TouchableOpacity>
+              {/*  <TouchableOpacity
                 onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeService />
@@ -78,6 +85,14 @@ export default function HomePage() {
 
                 <HomeScreenMarketBlock refreshKey={refreshKey} />
             </ScrollView>
+            <SearchPanel
+                visible={searchVisible}
+                onClose={() => setSearchVisible(false)}
+                onItemPress={(item) => {
+                    setSearchVisible(false)
+                    // TODO: 根据 item 类型跳转对应详情页
+                }}
+            />
         </View>
     )
 }

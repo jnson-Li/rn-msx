@@ -827,5 +827,6 @@
     "stonks_welcome": "ようこそ",
     "stonks_add_favorite": "お気に入りに追加",
     "stonks_remove_favorite": "お気に入りを解除",
-    "stonks_realized_pnls": "実現損益"
+    "stonks_realized_pnls": "実現損益",
+    "search_hot_search": "人気検索"
 }

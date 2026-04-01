@@ -813,5 +813,6 @@
     "stonks_welcome": "Добро пожаловать",
     "stonks_add_favorite": "Добавить в избранное",
     "stonks_remove_favorite": "Удалить из избранного",
-    "stonks_realized_pnls": "Реализованная прибыль/убыток"
+    "stonks_realized_pnls": "Реализованная прибыль/убыток",
+    "search_hot_search": "Популярный поиск"
 }

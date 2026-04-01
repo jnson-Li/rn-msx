@@ -828,5 +828,6 @@
     "stonks_welcome": "Welcome",
     "stonks_add_favorite": "Add to Favorites",
     "stonks_remove_favorite": "Remove from Favorites",
-    "stonks_realized_pnls": "Realized P&L"
+    "stonks_realized_pnls": "Realized P&L",
+    "search_hot_search": "Hot search"
 }

@@ -821,5 +821,6 @@
     "stonks_welcome": "환영합니다",
     "stonks_add_favorite": "즐겨찾기 추가",
     "stonks_remove_favorite": "즐겨찾기 취소",
-    "stonks_realized_pnls": "실현 손익"
+    "stonks_realized_pnls": "실현 손익",
+    "search_hot_search": "인기 검색"
 }

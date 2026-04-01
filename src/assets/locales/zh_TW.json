@@ -821,5 +821,6 @@
     "stonks_welcome": "歡迎使用",
     "stonks_add_favorite": "添加收藏",
     "stonks_remove_favorite": "取消收藏",
-    "stonks_realized_pnls": "實現盈虧"
+    "stonks_realized_pnls": "實現盈虧",
+    "search_hot_search": "熱搜"
 }
