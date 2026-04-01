@@ -327,13 +327,17 @@ export const obfuscateEmail = (email) => {
     // 分割本地部分和域名部分
     const [localPart, domain] = email.split('@')
 
-    // 处理本地部分
-    if (localPart.length <= 2) {
-        return `${localPart}****@${domain}`
-    } else if (localPart.length <= 5) {
-        return `${localPart.substring(0, 2)}****@${domain}`
+    // 处理本地部分：前三位 + *** + 后三位
+    if (localPart.length <= 3) {
+        // 如果本地部分长度 <= 3，只显示原内容 + ***
+        return `${localPart}***@${domain}`
+    } else if (localPart.length <= 6) {
+        // 如果本地部分长度在 4-6 之间，只显示前两位 + *** + 后一位
+        // 因为总长度不够，无法展示前三位后三位
+        return `${localPart.substring(0, 2)}***${localPart.substring(localPart.length - 1)}@${domain}`
     } else {
-        return `${localPart.substring(0, 3)}****@${domain}`
+        // 正常情况：前三位 + *** + 后三位
+        return `${localPart.substring(0, 3)}***${localPart.substring(localPart.length - 3)}@${domain}`
     }
 }
 

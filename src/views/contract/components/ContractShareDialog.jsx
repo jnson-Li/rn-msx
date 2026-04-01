@@ -43,6 +43,7 @@ const ContractShareDialog = ({}, ref) => {
     const imageRefList = useRef({})
     const pagerRef = useRef(null)
     const sharePageHeightsRef = useRef({})
+    const lastDotPressTimeRef = useRef(0)
     const { t, i18n } = useTranslation()
     const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
     const cardWidth = Dimensions.get('window').width - scale(24)
@@ -439,9 +440,21 @@ const ContractShareDialog = ({}, ref) => {
     }
 
     const handleDotPress = (index) => {
+        // 防止快速连续点击导致 iOS 上 PagerView 崩溃
+        const now = Date.now()
+        if (now - lastDotPressTimeRef.current < 500 || index === currentIndex) {
+            return
+        }
+        lastDotPressTimeRef.current = now
+
         setCurrentIndex(index)
         if (pagerRef.current) {
-            if (typeof pagerRef.current.setPage === 'function') {
+            if (
+                Platform.OS === 'ios' &&
+                typeof pagerRef.current.setPageWithoutAnimation === 'function'
+            ) {
+                pagerRef.current.setPageWithoutAnimation(index)
+            } else if (typeof pagerRef.current.setPage === 'function') {
                 pagerRef.current.setPage(index)
             } else if (typeof pagerRef.current.setPageWithoutAnimation === 'function') {
                 pagerRef.current.setPageWithoutAnimation(index)
@@ -460,9 +473,12 @@ const ContractShareDialog = ({}, ref) => {
                 options={{ format: 'jpg', quality: 0.95 }}
             >
                 <View
-                    className="relative rounded-[12px] bg-black pb-4"
+                    className="relative rounded-[12px] bg-black pb-4 "
                     style={{ width: cardWidth, overflow: 'hidden' }}
                     onLayout={(e) => {
+                        // iOS 上保持固定高度，避免频繁更新影响滑动 & 稳定性
+                        if (Platform.OS === 'ios') return
+
                         const h = Math.ceil(e.nativeEvent.layout.height)
                         if (h <= 0) return
                         sharePageHeightsRef.current[index] = h
@@ -470,7 +486,8 @@ const ContractShareDialog = ({}, ref) => {
                             ...Object.values(sharePageHeightsRef.current),
                             verticalScale(200),
                         )
-                        setPagerHeight(maxH)
+                        // 只在高度变大时更新，避免频繁 setState 影响滑动手势
+                        setPagerHeight((prev) => (maxH > prev ? maxH : prev))
                     }}
                 >
                     <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
@@ -567,7 +584,7 @@ const ContractShareDialog = ({}, ref) => {
     return (
         <BottomCard
             ref={bottomSheetRef}
-            snapPoints={['85%']}
+            snapPoints={[Platform.OS === 'ios' ? '75%' : '85%']}
             scrollEnabled={false}
             enableContentPanningGesture={false}
         >
@@ -591,7 +608,12 @@ const ContractShareDialog = ({}, ref) => {
                 <PagerView
                     ref={pagerRef}
                     initialPage={0}
-                    style={{ width: cardWidth, height: pagerHeight }}
+                    style={{
+                        width: cardWidth,
+                        height: Platform.OS === 'ios' ? verticalScale(320) : pagerHeight,
+                        // backgroundColor: 'red',
+                    }}
+                    scrollEnabled={Platform.OS !== 'ios'}
                     onPageSelected={onPageSelected}
                 >
                     {imgList.map((item, index) => (
@@ -601,7 +623,7 @@ const ContractShareDialog = ({}, ref) => {
                     ))}
                 </PagerView>
 
-                <HStack className="mt-5 items-center justify-center gap-[8px]">
+                <HStack className="items-center justify-center gap-[8px]">
                     {imgList.map((_, index) => (
                         <Pressable
                             key={index}

@@ -1,11 +1,4 @@
-import React, {
-    useCallback,
-    useMemo,
-    useState,
-    useRef,
-    useEffect,
-    useLayoutEffect,
-} from 'react'
+import React, { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react'
 import {
     View,
     Text,
@@ -115,6 +108,7 @@ const styles = StyleSheet.create({
     },
     uidText: {
         fontSize: adaptiveFont(12),
+        lineHeight: adaptiveFont(12),
         marginBottom: moderateVerticalScale(6, 0.9),
     },
     guestTitle: {
@@ -188,13 +182,13 @@ const QUICK_ACCESS_ITEMS = [
         icon: <WalletIcon size={22} />,
         needLogin: true,
     },
-    // {
-    //     key: 'TransferRecord',
-    //     label: '全球速汇',
-    //     labelKey: 'xcard_transfer',
-    //     icon: <GlobalRemitIcon size={22} />,
-    //     needLogin: true,
-    // },
+    {
+        key: 'TransferRecord',
+        label: '全球速汇',
+        labelKey: 'xcard_transfer',
+        icon: <GlobalRemitIcon size={22} />,
+        needLogin: true,
+    },
     // {
     //     key: 'CardManage',
     //     label: '卡片管理',
@@ -376,6 +370,9 @@ export default function PersonalCenter({ navigation }) {
                     break
                 case 'wallet':
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                    break
+                case 'TransferRecord':
+                    navigation.navigate('GlobalTransfer')
                     break
                 default:
                     console.log('Quick item pressed:', item.key)
@@ -637,17 +634,18 @@ export default function PersonalCenter({ navigation }) {
                             {/* <CopyIcon size={16}  /> */}
                             <TouchableOpacity
                                 activeOpacity={0.8}
-                                className="flex-row items-center gap-[4px]"
-                                style={styles.uidRow}
+                                className="flex-row items-start gap-[4px]"
                                 onPress={() => handleCopyUid(userInfo.id)}
                             >
                                 <Text
-                                    className="font-[400] leading-normal"
-                                    style={[styles.uidText, { color: colors.colorTextWeak }]}
+                                    className="font-[400] leading-normal text-[--color-text-weak]"
+                                    style={[styles.uidText, { includeFontPadding: false }]}
                                 >
                                     UID: {userInfo.id}
                                 </Text>
-                                <CopyIcon size={16} />
+                                <View style={{ marginTop: -2 }}>
+                                    <CopyIcon size={16} />
+                                </View>
                             </TouchableOpacity>
 
                             {/* <View
@@ -684,10 +682,10 @@ export default function PersonalCenter({ navigation }) {
                             </View>
                             <View style={{ width: '65%' }}>
                                 <Text
-                                    className="text-wrap font-[400] text-[--color-text-weak] leading-normal"
-                                    style={styles.guestSlogan}
+                                    className="text-wrap  font-[400] text-[--color-text-weak] leading-normal"
+                                    style={[styles.guestSlogan]}
                                 >
-                                    {t('stonks_brand_slogan')}
+                                    {t('stonks_brand_slogan').replace(/\n/g, '\n')}
                                 </Text>
                             </View>
                         </View>
