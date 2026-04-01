@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import MainStaticTabs from './MainStaticTabs'
@@ -38,6 +38,7 @@ export default function HomeMarketSection({
     onPressViewMoreFavorites,
     onPressViewMoreRanking,
 }: Props) {
+    const isInteractingWithCategoryTabsRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -107,6 +108,10 @@ export default function HomeMarketSection({
         onPressViewMoreRanking?.(activeTab as Exclude<HomeMainTabKey, 'favorites'>, activeCategory)
     }
 
+    const handleCategoryTabsInteractionChange = useCallback((interacting: boolean) => {
+        isInteractingWithCategoryTabsRef.current = interacting
+    }, [])
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key as HomeMainTabKey
         const tabState = getTabState(sceneTab)
@@ -129,6 +134,7 @@ export default function HomeMarketSection({
                         onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                         contentContainerStyle={styles.favoritesContentContainer}
+                        onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                     />
                 </View>
             )
@@ -140,6 +146,7 @@ export default function HomeMarketSection({
                     value={tabState.category}
                     options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
+                    onInteractionChange={handleCategoryTabsInteractionChange}
                 />
 
                 <MarketList
@@ -174,6 +181,7 @@ export default function HomeMarketSection({
                             ? proportionalVerticalScale(436)
                             : proportionalVerticalScale(490)
                     }
+                    shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
                 />
             ) : null}
 

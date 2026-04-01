@@ -27,6 +27,7 @@ interface Props {
     onPressSortChange: () => void
     contentContainerStyle?: any
     onPressViewMore?: () => void
+    onCategoryTabsInteractionChange?: (interacting: boolean) => void
 }
 
 const styles = StyleSheet.create({
@@ -53,6 +54,7 @@ export default function FavoritesContent({
     onPressSortPrice,
     onPressSortChange,
     contentContainerStyle,
+    onCategoryTabsInteractionChange,
 }: Props) {
     const favoriteState = useSelector((state: RootState) => state.favorite)
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
@@ -99,6 +101,7 @@ export default function FavoritesContent({
                 value={activeCategory}
                 options={activeCategoryConfig}
                 onChange={onChangeCategory}
+                onInteractionChange={onCategoryTabsInteractionChange}
             />
 
             <MarketList

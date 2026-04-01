@@ -25,6 +25,7 @@ interface Props {
     renderScene: (props: { route: CustomTabBarRoute }) => React.ReactNode
     tabBarTheme?: CustomTabBarTheme
     minHeight?: number
+    shouldBlockSwipe?: () => boolean
 }
 
 export default function MainStaticTabs({
@@ -34,6 +35,7 @@ export default function MainStaticTabs({
     renderScene,
     tabBarTheme,
     minHeight = proportionalVerticalScale(400),
+    shouldBlockSwipe,
 }: Props) {
     const position = useRef(new Animated.Value(index)).current
     const scenesTranslateX = useRef(new Animated.Value(0)).current
@@ -133,40 +135,48 @@ export default function MainStaticTabs({
         })
     }, [])
 
-    const shouldCaptureHorizontalSwipe = useCallback((gestureState: PanResponderGestureState) => {
-        const absDx = Math.abs(gestureState.dx)
-        const absDy = Math.abs(gestureState.dy)
+    const shouldCaptureHorizontalSwipe = useCallback(
+        (gestureState: PanResponderGestureState) => {
+            if (shouldBlockSwipe?.()) {
+                gestureIntentRef.current = 'idle'
+                return false
+            }
 
-        if (gestureIntentRef.current === 'horizontal') {
-            return true
-        }
+            const absDx = Math.abs(gestureState.dx)
+            const absDy = Math.abs(gestureState.dy)
 
-        if (gestureIntentRef.current === 'vertical') {
+            if (gestureIntentRef.current === 'horizontal') {
+                return true
+            }
+
+            if (gestureIntentRef.current === 'vertical') {
+                return false
+            }
+
+            if (absDx < DIRECTION_LOCK_DISTANCE && absDy < DIRECTION_LOCK_DISTANCE) {
+                return false
+            }
+
+            const hasClearVerticalIntent =
+                absDy > VERTICAL_SCROLL_DISTANCE && absDy > absDx * CLEAR_VERTICAL_INTENT_RATIO
+
+            if (hasClearVerticalIntent) {
+                gestureIntentRef.current = 'vertical'
+                return false
+            }
+
+            const hasClearHorizontalIntent =
+                absDx > HORIZONTAL_CAPTURE_DISTANCE && absDx > absDy * HORIZONTAL_CAPTURE_RATIO
+
+            if (hasClearHorizontalIntent) {
+                gestureIntentRef.current = 'horizontal'
+                return true
+            }
+
             return false
-        }
-
-        if (absDx < DIRECTION_LOCK_DISTANCE && absDy < DIRECTION_LOCK_DISTANCE) {
-            return false
-        }
-
-        const hasClearVerticalIntent =
-            absDy > VERTICAL_SCROLL_DISTANCE && absDy > absDx * CLEAR_VERTICAL_INTENT_RATIO
-
-        if (hasClearVerticalIntent) {
-            gestureIntentRef.current = 'vertical'
-            return false
-        }
-
-        const hasClearHorizontalIntent =
-            absDx > HORIZONTAL_CAPTURE_DISTANCE && absDx > absDy * HORIZONTAL_CAPTURE_RATIO
-
-        if (hasClearHorizontalIntent) {
-            gestureIntentRef.current = 'horizontal'
-            return true
-        }
-
-        return false
-    }, [])
+        },
+        [shouldBlockSwipe],
+    )
 
     const panResponder = useMemo(
         () =>
@@ -184,7 +194,8 @@ export default function MainStaticTabs({
                         isHorizontalGestureRef.current = true
                     }
 
-                    return shouldCapture
+                    // Let nested horizontal scroll views (like MarketCategoryTabs) win first.
+                    return false
                 },
                 onMoveShouldSetPanResponder: (_, gestureState) => {
                     const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
@@ -215,7 +226,7 @@ export default function MainStaticTabs({
                     isHorizontalGestureRef.current = false
                     gestureIntentRef.current = 'idle'
                 },
-                onPanResponderTerminationRequest: () => false,
+                onPanResponderTerminationRequest: () => true,
                 onShouldBlockNativeResponder: () => true,
             }),
         [handleSwipeTab, shouldCaptureHorizontalSwipe],

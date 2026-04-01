@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 import type { LocalizedMarketCategoryItem } from '@/types/market'
 import {
     proportionalFontScale,
@@ -11,18 +11,24 @@ interface Props {
     value: string
     options: LocalizedMarketCategoryItem[]
     onChange: (value: string) => void
+    onInteractionChange?: (interacting: boolean) => void
 }
 
 const styles = StyleSheet.create({
     container: {
+        flexGrow: 0,
+        flexShrink: 0,
         marginVertical: proportionalVerticalScale(18),
+    },
+    contentContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: proportionalScale(8),
-        overflow: 'hidden',
     },
     tab: {
         borderRadius: proportionalScale(999),
         paddingHorizontal: proportionalScale(10),
-        paddingVertical: proportionalVerticalScale(8),
+        paddingVertical: proportionalVerticalScale(6),
     },
     label: {
         fontSize: proportionalFontScale(13),
@@ -30,9 +36,24 @@ const styles = StyleSheet.create({
     },
 })
 
-export default function MarketCategoryTabs({ value, options, onChange }: Props) {
+export default function MarketCategoryTabs({
+    value,
+    options,
+    onChange,
+    onInteractionChange,
+}: Props) {
     return (
-        <View className="flex-row items-center" style={styles.container}>
+        <ScrollView
+            horizontal
+            bounces={false}
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+            style={styles.container}
+            contentContainerStyle={styles.contentContainer}
+            onTouchStart={() => onInteractionChange?.(true)}
+            onTouchEnd={() => onInteractionChange?.(false)}
+            onTouchCancel={() => onInteractionChange?.(false)}
+        >
             {options.map((item) => {
                 const active = item.key === value
                 return (
@@ -55,6 +76,6 @@ export default function MarketCategoryTabs({ value, options, onChange }: Props) 
                     </Pressable>
                 )
             })}
-        </View>
+        </ScrollView>
     )
 }
