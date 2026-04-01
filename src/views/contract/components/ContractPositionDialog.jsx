@@ -67,8 +67,14 @@ const ContractPositionDialog = forwardRef((props, ref) => {
 
         // 2. 获取平仓数量
         const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
-        // 计算平仓比例
-        const closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
+        let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // 如果非常接近 1，当成 1 处理
+        if (closeRatio > 0.999999) {
+            closeRatio = 1
+        } else if (closeRatio < 0) {
+            closeRatio = 0
+        }
         // 基于比例计算实际平仓数量
         const closeQuantity = totalVolume * closeRatio
 
@@ -266,11 +272,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
         const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
 
-        // 计算平仓比例
-        const closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
+        let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        if (closeRatio > 0.999999) {
+            closeRatio = 1
+        } else if (closeRatio < 0) {
+            closeRatio = 0
+        }
 
         //  实际平仓数量 = 总持仓数量 × 平仓比例
         const closeQuantity = totalVolume * closeRatio
+
         let params = {
             symbol: currentPosition?.symbol,
             posId: currentPosition?.id,
