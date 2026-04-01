@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(28),
     },
     announcement: {
-        marginTop: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(24),
     },
 })
 

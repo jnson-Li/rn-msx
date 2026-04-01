@@ -22,7 +22,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-
+import EyeIcon from '@/assets/icon/home/EyeIcon'
 const styles = StyleSheet.create({
     guestImage: {
         width: '100%',
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
         gap: proportionalScale(24),
     },
     authButton: {
-        height: proportionalVerticalScale(44),
+        height: proportionalVerticalScale(40),
     },
     authButtonText: {
         fontSize: proportionalFontScale(14),
@@ -46,13 +46,14 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     balanceLabel: {
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(13),
     },
     balanceHeaderRow: {
         marginTop: proportionalVerticalScale(16),
+        marginBottom: proportionalVerticalScale(4),
     },
     eyeIcon: {
-        marginLeft: proportionalScale(8),
+        marginLeft: proportionalScale(4),
     },
     balanceValue: {
         fontSize: proportionalFontScale(32),
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
         gap: proportionalScale(8),
     },
     todayProfitRow: {
-        gap: proportionalScale(8),
+        marginTop: proportionalScale(8),
     },
     profitRightSpace: {
         marginRight: proportionalScale(8),
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     receiveButton: {
         paddingHorizontal: proportionalScale(18),
         paddingVertical: proportionalVerticalScale(9),
-        borderRadius: proportionalScale(8),
+        borderRadius: proportionalScale(4),
     },
     receiveButtonText: {
         fontSize: proportionalFontScale(13),
@@ -152,14 +153,16 @@ const HomeHead = ({ navigation }) => {
                         style={styles.guestImage}
                         contentFit="contain"
                     />
-                    {/* <Text
-                        className="text-[--color-text] text-center  text-[26px]"
-                        style={{ fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' }}
-                    >
-                        {t_local.stonks_decentralized_rwa_trading}
-                    </Text> */}
+                    {i18n.language == 'en' && (
+                        <Text
+                            className="text-[--color-text] text-center font-[600] text-[26px]"
+                            style={{ fontFamily: 'TestMartinaPlantijn' }}
+                        >
+                            {t_local.stonks_decentralized_rwa_trading}
+                        </Text>
+                    )}
                     <Text
-                        className="text-[--color-text] text-center font-medium"
+                        className="text-[--color-text] text-center font-[600]"
                         style={[
                             styles.guestTitle,
                             { fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' },
@@ -214,21 +217,16 @@ const HomeHead = ({ navigation }) => {
                             onPress={() => {
                                 dispatch(setShowBalance(!showBalance))
                             }}
+                            style={styles.eyeIcon}
                         >
                             {showBalance ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
-                                    style={styles.eyeIcon}
                                     icon="&#xe6b6;"
                                 />
                             ) : (
-                                <Icon
-                                    size={proportionalScale(16)}
-                                    className="text-[--color-icon-subtle]"
-                                    style={styles.eyeIcon}
-                                    icon="&#xe6b7;"
-                                />
+                                <EyeIcon size={proportionalScale(16)} />
                             )}
                         </TouchableOpacity>
                     </HStack>
@@ -261,7 +259,7 @@ const HomeHead = ({ navigation }) => {
                                         {t('today_earnings')}
                                     </DottedUnderlineText>
                                     <Text
-                                        className={`${
+                                        className={`ml-2 ${
                                             Number(currentAmount?.daily_change_amount) < 0
                                                 ? 'text-[#FF5000]'
                                                 : Number(currentAmount?.daily_change_amount) > 0
@@ -280,7 +278,7 @@ const HomeHead = ({ navigation }) => {
                                               : '$' + Number(currentAmount?.daily_change_amount)}
                                     </Text>
                                     <Text
-                                        className={`${
+                                        className={`ml-1 ${
                                             Number(currentAmount?.daily_change_percent) < 0
                                                 ? 'text-[#FF5000]'
                                                 : Number(currentAmount?.daily_change_percent) > 0

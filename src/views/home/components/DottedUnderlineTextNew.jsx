@@ -7,7 +7,7 @@ const DottedUnderlineText = ({
     style,
     dotColor = '#000',
     dotSize = 2,
-    dotSpacing = 1,
+    dotSpacing = 2,
     dotOffset = 0, // 点距离文字的间距
 }) => {
     const [textWidth, setTextWidth] = useState(0)

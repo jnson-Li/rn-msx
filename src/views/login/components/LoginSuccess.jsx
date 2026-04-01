@@ -40,11 +40,11 @@ const styles = StyleSheet.create({
         paddingBottom: proportionalVerticalScale(80),
     },
     actionButton: {
-        height: proportionalVerticalScale(48),
-        borderRadius: proportionalScale(12),
+        height: proportionalVerticalScale(44),
+        borderRadius: proportionalScale(22),
     },
     actionButtonText: {
-        fontSize: proportionalFontScale(16),
+        fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
 })
@@ -98,7 +98,7 @@ const LoginSuccess = () => {
             {/* 底部按钮区 */}
             <View className="w-full pb-20" style={styles.actionArea}>
                 <AppButton
-                    type="primary"
+                    type="green"
                     onPress={loginHandler}
                     style={styles.actionButton}
                     textStyle={styles.actionButtonText}

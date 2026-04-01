@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    Pressable,
-    ActivityIndicator,
-    Keyboard,
-    StyleSheet,
-} from 'react-native'
+import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -459,18 +451,18 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     return (
         <View className="flex-1">
             <HStack className="items-center justify-between w-full">
-                <TouchableOpacity onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
+                <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
-                </TouchableOpacity>
+                </Pressable>
                 {step === 1 && (
-                    <TouchableOpacity onPress={() => dispatch(setLoginOrRegister('login'))}>
+                    <Pressable onPress={() => dispatch(setLoginOrRegister('login'))}>
                         <Text
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
                         >
                             {t_local.login}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
             </HStack>
 
@@ -531,7 +523,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     style={styles.suggestionList}
                                 >
                                     {suggestions.map((item) => (
-                                        <TouchableOpacity
+                                        <Pressable
                                             key={item}
                                             className="p-3 border-b border-[--color-border-weak] last:border-b-0"
                                             style={styles.suggestionItem}
@@ -546,7 +538,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                             >
                                                 {item}
                                             </Text>
-                                        </TouchableOpacity>
+                                        </Pressable>
                                     ))}
                                 </View>
                             )}
@@ -594,7 +586,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     />
                                 )}
                             />
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex-row items-center mt-4"
                                 style={styles.toggleRow}
                                 onPress={() => setShowInvitationCode(!showInvitationCode)}
@@ -621,7 +613,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         },
                                     ]}
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             {showInvitationCode && (
                                 <Controller
                                     control={control}
@@ -714,7 +706,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     />
                                 )}
                             />
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex-row items-center mt-4"
                                 style={styles.helperRow}
                                 onPress={() => setMACCodeModal(true)}
@@ -730,7 +722,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 >
                                     {t_local.stonks_code_not_received}
                                 </AlignAndroidText>
-                            </TouchableOpacity>
+                            </Pressable>
                         </>
                     )}
 

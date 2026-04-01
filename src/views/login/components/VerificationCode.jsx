@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     View,
     Text,
-    TouchableOpacity,
     Pressable,
     ActivityIndicator,
     Keyboard,
@@ -1123,9 +1122,9 @@ const VerificationCode = () => {
                 >
                     <View style={styles.safeArea}>
                         <HStack className="items-center justify-between w-full">
-                            <TouchableOpacity onPress={stepBack}>
+                            <Pressable onPress={stepBack}>
                                 <LoginBack size={proportionalScale(26)} />
-                            </TouchableOpacity>
+                            </Pressable>
                             <Text
                                 className=" text-[20px] font-medium text-[--color-text]"
                                 style={styles.title}

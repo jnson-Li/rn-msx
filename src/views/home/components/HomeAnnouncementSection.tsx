@@ -55,7 +55,6 @@ const styles = StyleSheet.create({
         lineHeight: proportionalFontScale(18),
     },
     moreButton: {
-        marginTop: proportionalVerticalScale(24),
         height: proportionalVerticalScale(44),
     },
     moreButtonText: {

@@ -79,10 +79,10 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(20),
     },
     changeBadge: {
-        minWidth: scaleUp(80),
+        minWidth: scaleUp(74),
         marginLeft: scaleUp(20),
         borderRadius: scaleUp(5),
-        paddingVertical: scaleUpVertical(4),
+        paddingVertical: scaleUpVertical(5),
     },
     changeText: {
         fontSize: scaleUpFont(14),
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     headerChange: {
-        width: scaleUp(96),
+        width: scaleUp(90),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -342,7 +342,7 @@ function MarketListHeader({
                 // onPress={onPressSortChange}
                 style={styles.headerChange}
             >
-                <Text style={styles.headerText} className="text-[--color-text-subtle]">
+                <Text style={styles.headerText} className="text-[--color-text-subtle] text-end">
                     {t('market_today_change')}
                 </Text>
                 {/* <SortArrow

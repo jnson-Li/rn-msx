@@ -8,10 +8,7 @@ import {
     type LayoutChangeEvent,
     type PanResponderGestureState,
 } from 'react-native'
-import {
-    proportionalScale,
-    proportionalVerticalScale,
-} from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
 
 const TAB_SWIPE_ANIMATION_DURATION = 440

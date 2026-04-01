@@ -66,7 +66,7 @@ const DEFAULT_THEME: Required<CustomTabBarTheme> = {
     containerStyle: {},
     contentContainerStyle: {},
     tabWidth: 0,
-    tabHorizontalGap: proportionalScale(18),
+    tabHorizontalGap: proportionalScale(28),
     tabPaddingHorizontal: 0,
     tabPaddingVertical: 0,
     tabStyle: {},
@@ -227,10 +227,7 @@ export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) 
                                     width: mergedTheme.tabWidth || undefined,
                                     paddingHorizontal: mergedTheme.tabPaddingHorizontal,
                                     paddingVertical: mergedTheme.tabPaddingVertical,
-                                    paddingBottom:
-                                        mergedTheme.tabPaddingVertical +
-                                        mergedTheme.indicatorHeight +
-                                        proportionalVerticalScale(4),
+
                                     marginRight: isLast ? 0 : mergedTheme.tabHorizontalGap,
                                 },
                                 mergedTheme.tabStyle,
@@ -290,7 +287,7 @@ const styles = StyleSheet.create({
     },
     label: {
         flexShrink: 0,
-        fontSize: proportionalFontScale(17),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(24),
         fontWeight: '500',
     },
