@@ -32,8 +32,8 @@ const styles = StyleSheet.create({
         height: verticalScale(32),
     },
     balanceText: {
-        fontSize: scale(32),
-        lineHeight: scale(32),
+        fontSize: scale(30),
+        lineHeight: scale(30),
     },
     earningsRow: {
         gap: verticalScale(4),
@@ -157,6 +157,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         style={styles.balanceText}
                         numberOfLines={1}
                         adjustsFontSizeToFit={false}
+                        // minimumFontScale={0.5}
                     >
                         ${displayValue}
                     </Text>
