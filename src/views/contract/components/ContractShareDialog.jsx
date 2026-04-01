@@ -1,5 +1,5 @@
 import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
-import { View, Text, Pressable, TouchableOpacity, Dimensions } from 'react-native'
+import { View, Text, Pressable, Dimensions, Platform } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
@@ -43,7 +43,7 @@ const ContractShareDialog = ({}, ref) => {
     const imageRefList = useRef({})
     const pagerRef = useRef(null)
     const sharePageHeightsRef = useRef({})
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
     const cardWidth = Dimensions.get('window').width - scale(24)
     const items = [
@@ -56,15 +56,24 @@ const ContractShareDialog = ({}, ref) => {
     ]
 
     const getUsTradeCode = async () => {
-        try {
-            const usTradeCode = await getInviteCode()
-            if (usTradeCode?.extra?.code == 0 && usTradeCode?.data) {
-                const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
-                setUrl(currentUrl)
-                return
-            }
-            setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
-        } catch (error) {
+        // try {
+        //     const usTradeCode = await getInviteCode()
+        //     if (usTradeCode?.extra?.code == 0 && usTradeCode?.data) {
+        //         const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
+        //         console.log('currentUrl', currentUrl)
+        //         setUrl(currentUrl)
+        //         return
+        //     }
+        //     setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
+        // } catch (error) {
+        //     setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
+        // }
+
+        if (Platform.OS === 'android') {
+            setUrl('https://play.google.com/store/apps/details?id=com.msx.exapp')
+        } else if (Platform.OS === 'ios') {
+            setUrl('https://apps.apple.com/us/app/msx-buy-bitcoin-crypto/id6759999989')
+        } else {
             setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
         }
     }
@@ -125,7 +134,15 @@ const ContractShareDialog = ({}, ref) => {
     const handleCopyLink = () => {
         if (!url) return
 
-        useCopyToClipboard(url)
+        useCopyToClipboard(url).then(() => {
+            toast.show({
+                message: t('commonall_toast_text_copied'),
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+        })
     }
 
     const handleNavigate = async (to) => {
@@ -423,7 +440,13 @@ const ContractShareDialog = ({}, ref) => {
 
     const handleDotPress = (index) => {
         setCurrentIndex(index)
-        pagerRef.current?.setPage(index)
+        if (pagerRef.current) {
+            if (typeof pagerRef.current.setPage === 'function') {
+                pagerRef.current.setPage(index)
+            } else if (typeof pagerRef.current.setPageWithoutAnimation === 'function') {
+                pagerRef.current.setPageWithoutAnimation(index)
+            }
+        }
     }
 
     const renderH5InfoContent = (bgImage, index) => {
@@ -544,7 +567,7 @@ const ContractShareDialog = ({}, ref) => {
     return (
         <BottomCard
             ref={bottomSheetRef}
-            snapPoints={['92%']}
+            snapPoints={['85%']}
             scrollEnabled={false}
             enableContentPanningGesture={false}
         >
@@ -582,13 +605,18 @@ const ContractShareDialog = ({}, ref) => {
                     {imgList.map((_, index) => (
                         <Pressable
                             key={index}
-                            className={`h-[3px] w-[12px] rounded-[2px] ${
-                                currentIndex === index
-                                    ? 'bg-[--color-text]'
-                                    : 'bg-[--color-text-disabled]'
-                            }`}
+                            hitSlop={8}
+                            className="h-[16px]  items-center justify-center"
                             onPress={() => handleDotPress(index)}
-                        />
+                        >
+                            <View
+                                className={`h-[3px] w-[12px] rounded-[2px] ${
+                                    currentIndex === index
+                                        ? 'bg-[--color-text]'
+                                        : 'bg-[--color-text-disabled]'
+                                }`}
+                            />
+                        </Pressable>
                     ))}
                 </HStack>
 
@@ -623,7 +651,7 @@ const ContractShareDialog = ({}, ref) => {
 
                     <HStack className="items-start gap-[16px] pb-[28px]">
                         <View className="flex flex-col gap-[4px] items-center">
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
                                 onPress={() => {
                                     checkHandle()
@@ -634,13 +662,13 @@ const ContractShareDialog = ({}, ref) => {
                                     size={scale(24)}
                                     icon="&#xe64e;"
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('swaptrade_share_text_save_image')}`}
                             </Text>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
                                 onPress={handleCopyLink}
                             >
@@ -649,13 +677,13 @@ const ContractShareDialog = ({}, ref) => {
                                     size={scale(24)}
                                     icon="&#xe64d;"
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('commonall_enterfield_btn_copy_link')}`}
                             </Text>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
                                 onPress={() => handleNavigate('X')}
                             >
@@ -664,13 +692,13 @@ const ContractShareDialog = ({}, ref) => {
                                     size={scale(24)}
                                     icon="&#xe64f;"
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 X
                             </Text>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
-                            <TouchableOpacity
+                            <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
                                 onPress={() => handleNavigate('Telegram')}
                             >
@@ -679,7 +707,7 @@ const ContractShareDialog = ({}, ref) => {
                                     size={scale(20)}
                                     icon="&#xe650;"
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 Telegram
                             </Text>
