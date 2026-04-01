@@ -204,21 +204,21 @@ const QUICK_ACCESS_ITEMS = [
 
 const POPULAR_ITEMS = [
     {
-        key: 'deposit',
+        key: 'rwa',
         label: 'RWA',
         labelKey: 'personal_center_rwa',
         icon: <RwaIcon size={22} />,
         needLogin: false,
     },
     {
-        key: 'withdraw',
+        key: 'rwacontract',
         label: 'RWA合约',
         labelKey: 'personal_center_rwa_contract',
         icon: <RwaContractIcon size={22} />,
         needLogin: false,
     },
     {
-        key: 'transfer',
+        key: 'bbcontract',
         label: '币币合约',
         labelKey: 'personal_center_spot_contract',
         icon: <SpotContractIcon size={22} />,
@@ -235,13 +235,13 @@ const MORE_ITEMS = [
         icon: <AnnouncementCenterIcon size={22} />,
         needLogin: false,
     },
-    {
-        key: 'welfare',
-        label: '福利中心',
-        labelKey: 'personal_center_welfare_center',
-        icon: <WelfareCenterIcon size={22} />,
-        needLogin: false,
-    },
+    // {
+    //     key: 'welfare',
+    //     label: '福利中心',
+    //     labelKey: 'personal_center_welfare_center',
+    //     icon: <WelfareCenterIcon size={22} />,
+    //     needLogin: false,
+    // },
     {
         key: 'maipoint',
         label: '麦点',
@@ -383,13 +383,46 @@ export default function PersonalCenter({ navigation }) {
     )
 
     const handlePopularItemPress = (item) => {
-        console.log('Popular item pressed:', item.key)
-        // TODO: 根据实际业务路由补充 navigation.navigate
+        switch (item.key) {
+            case 'rwa':
+                // TODO: 你要去的 RWA 页面
+                break
+            case 'rwacontract':
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        symbol: 'AAPL',
+                    },
+                })
+                break
+            case 'bbcontract':
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        symbol: 'BTCUSDT',
+                    },
+                })
+                break
+            default:
+                console.log('Popular item pressed:', item.key)
+        }
     }
 
     const handleMoreItemPress = (item) => {
-        console.log('More item pressed:', item.key)
         // TODO: 根据实际业务路由补充 navigation.navigate
+        // console.log('More item pressed:', item.key)
+        switch (item.key) {
+            case 'announcement':
+                navigation.navigate('Announcement')
+                break
+            case 'welfare':
+                break
+            case 'maipoint':
+                navigation.navigate('News')
+                break
+            default:
+                console.log('More item pressed:', item.key)
+        }
     }
 
     const handleHelpItemPress = (item) => {
