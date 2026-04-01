@@ -42,9 +42,11 @@ export default function GlobalTransferPage() {
             if (!url || typeof url !== 'string') return
 
             if (BOTTOM_TAB_SCREENS.has(url)) {
-                navigation.navigate('BottomTabs', { screen: url })
+                // navigation.replace('BottomTabs', { screen: url })
+                navigation.goBack()
             } else {
-                navigation.navigate(url)
+                // navigation.replace(url)
+                navigation.goBack()
             }
         }
         emitter.on('NAVIGATE', onNavigate)
