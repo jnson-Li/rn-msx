@@ -3,8 +3,7 @@ import Intercom from '@intercom/intercom-react-native'
 import { appStore as store } from '@/store'
 import { getServiceToken as fetchServiceToken } from '@/api/auth'
 
-const SERVICE_TOKEN_STORAGE_KEY = 'intercom_service_token'
-const EXPIRY_MS = 20 * 60 * 60 * 1000 // 20 小时
+const TOKEN_STORAGE_KEY = 'intercom_service_token'
 
 let isIntercomBooted = false
 let isIntercomAutoConfigDone = false
@@ -21,20 +20,10 @@ const ensureIntercomAutoConfigured = async () => {
     }
 }
 
-const getStoredServiceToken = async () => {
-    try {
-        const raw = await AsyncStorage.getItem(SERVICE_TOKEN_STORAGE_KEY)
-        if (!raw) return null
-        return JSON.parse(raw)
-    } catch {
-        return null
-    }
-}
-
 export const clearServiceToken = async () => {
     try {
         await ensureIntercomAutoConfigured()
-        await AsyncStorage.removeItem(SERVICE_TOKEN_STORAGE_KEY)
+        await AsyncStorage.removeItem(TOKEN_STORAGE_KEY)
         isIntercomBooted = false
         await Intercom.logout()
     } catch (e) {
@@ -42,77 +31,56 @@ export const clearServiceToken = async () => {
     }
 }
 
-export const setupIntercomOnLogin = async () => {
+const readCachedToken = async () => {
     try {
-        await ensureIntercomAutoConfigured()
-        await AsyncStorage.removeItem(SERVICE_TOKEN_STORAGE_KEY)
-        isIntercomBooted = false
-        await Intercom.logout()
-    } catch (error) {
-        console.warn('[intercom] reset session on login failed:', error)
-    }
-
-    try {
-        const token = await getOrRefreshServiceToken()
-        if (token) {
-            await bootOrUpdateIntercom(token)
-            return
-        }
-
-        await Intercom.loginUnidentifiedUser()
-        isIntercomBooted = true
-    } catch (error) {
-        console.warn('[intercom] setup on login failed:', error)
-    }
+        const raw = await AsyncStorage.getItem(TOKEN_STORAGE_KEY)
+        if (raw) return raw
+    } catch {}
+    return null
 }
 
-const storeServiceToken = async (token) => {
-    if (!token) return
+const writeCachedToken = async (token) => {
     try {
-        const data = {
-            token,
-            expiresAt: Date.now() + EXPIRY_MS,
-        }
-        await AsyncStorage.setItem(SERVICE_TOKEN_STORAGE_KEY, JSON.stringify(data))
-    } catch (e) {
-        console.warn('[intercom] storeServiceToken failed:', e)
-    }
+        await AsyncStorage.setItem(TOKEN_STORAGE_KEY, token)
+    } catch {}
 }
 
-export const isServiceTokenExpired = async () => {
-    const stored = await getStoredServiceToken()
-    if (!stored?.token || !stored?.expiresAt) return true
-    return Date.now() >= stored.expiresAt
-}
-
-export const getOrRefreshServiceToken = async () => {
-    const stored = await getStoredServiceToken()
-    if (stored?.token && stored?.expiresAt && Date.now() < stored.expiresAt) {
-        return stored.token
-    }
-
+const fetchAndCacheToken = async () => {
     try {
         const res = await fetchServiceToken()
         const token = typeof res?.data === 'string' ? res.data : res?.data?.token
         if (token) {
-            await storeServiceToken(token)
+            await writeCachedToken(token)
             return token
         }
     } catch (e) {
-        console.warn('[intercom] getServiceToken failed:', e)
+        console.warn('[intercom] fetchServiceToken failed:', e)
     }
     return null
 }
 
-const bootOrUpdateIntercom = async (intercomJwt) => {
-    if (!intercomJwt) return
+/**
+ * 进项目时调用：已登录则预请求 token 并缓存，不影响 UI
+ */
+export const preloadServiceToken = async () => {
+    const state = store.getState()
+    if (!state?.user?.isLoggedIn) return
+
+    const cached = await readCachedToken()
+    if (cached) return
+
+    await fetchAndCacheToken()
+}
+
+const bootIntercom = async (token) => {
+    if (!token) return
 
     try {
-        const isJwtLike = intercomJwt.split('.').length === 3
+        const isJwtLike = token.split('.').length === 3
         if (isJwtLike) {
-            await Intercom.setUserJwt(intercomJwt)
+            await Intercom.setUserJwt(token)
         } else {
-            await Intercom.setUserHash(intercomJwt)
+            await Intercom.setUserHash(token)
         }
 
         const state = store.getState()
@@ -122,7 +90,6 @@ const bootOrUpdateIntercom = async (intercomJwt) => {
             await Intercom.loginUserWithUserAttributes({ userId: String(userId) })
             isIntercomBooted = true
         } else {
-            console.warn('[intercom] 获取到了 Token，但缺失 userId，只能作为匿名访客启动')
             if (!isIntercomBooted) {
                 await Intercom.loginUnidentifiedUser()
                 isIntercomBooted = true
@@ -133,28 +100,36 @@ const bootOrUpdateIntercom = async (intercomJwt) => {
     }
 }
 
-const ensureIntercomSession = async () => {
-    if (isIntercomBooted) return
-
-    const token = await getOrRefreshServiceToken()
-    if (token) {
-        await bootOrUpdateIntercom(token)
-        if (isIntercomBooted) return
-    }
-
-    await Intercom.loginUnidentifiedUser()
-    isIntercomBooted = true
-}
-
+/**
+ * 点击客服时调用：每次都从后端请求最新 token，然后打开面板
+ */
 export const showCustomerService = async () => {
     if (presentingPromise) return presentingPromise
 
     presentingPromise = (async () => {
         await ensureIntercomAutoConfigured()
+
         try {
-            await ensureIntercomSession()
+            // 每次都请求最新 token
+            const token = await fetchAndCacheToken()
+
+            // token 更新后需要重新登录 Intercom 会话
+            if (isIntercomBooted) {
+                isIntercomBooted = false
+                try { await Intercom.logout() } catch {}
+            }
+
+            if (token) {
+                await bootIntercom(token)
+            }
+
+            // 兜底匿名
+            if (!isIntercomBooted) {
+                await Intercom.loginUnidentifiedUser()
+                isIntercomBooted = true
+            }
         } catch (error) {
-            console.warn('[intercom] ensure session failed, fallback to present only:', error)
+            console.warn('[intercom] ensure session failed:', error)
         }
 
         try {

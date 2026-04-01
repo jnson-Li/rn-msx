@@ -9,6 +9,8 @@ import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matte
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import { useSelector, useDispatch } from 'react-redux'
+import { showCustomerService } from '@/utils/intercom'
+import HomeService from '@/assets/icon/HomeService'
 
 const styles = StyleSheet.create({
     page: {
@@ -58,13 +60,11 @@ export default function HomePage() {
                     <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]">
                         {t('toptabs_search')}
                     </AlignAndroidText>
-                </HStack>
-                <TouchableOpacity
-                onPress={() => navigation.push('HomeDrawer')}
-                >
+                </HStack> */}
+                <TouchableOpacity onPress={() => showCustomerService()}>
                     <HomeService />
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                 onPress={() => navigation.push('HomeDrawer')}
                 >
                     <HomeMessage />
