@@ -819,8 +819,8 @@
     "market_category_crypto_futures": "암호화폐 선물",
     "stonks_service_not_activated": "이 서비스를 아직 활성화하지 않았습니다",
     "stonks_welcome": "환영합니다",
-    "stonks_add_favorite": "즐겨찾기 추가",
-    "stonks_remove_favorite": "즐겨찾기 취소",
+    "stonks_add_favorite": "관심종목에 추가됨",
+    "stonks_remove_favorite": "관심종목에서 해제됨",
     "stonks_realized_pnls": "실현 손익",
     "stonks_check_update": "버전 확인"
 }

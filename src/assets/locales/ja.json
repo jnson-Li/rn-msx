@@ -825,8 +825,8 @@
     "market_category_crypto_futures": "暗号資産先物",
     "stonks_service_not_activated": "このサービスをまだ有効にしていません",
     "stonks_welcome": "ようこそ",
-    "stonks_add_favorite": "お気に入りに追加",
-    "stonks_remove_favorite": "お気に入りを解除",
+    "stonks_add_favorite": "ウォッチリストに追加しました",
+    "stonks_remove_favorite": "ウォッチリストから削除しました",
     "stonks_realized_pnls": "実現損益",
     "stonks_check_update": "バージョンを確認"
 }

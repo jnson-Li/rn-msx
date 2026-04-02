@@ -826,8 +826,8 @@
     "market_category_crypto_futures": "Crypto Futures",
     "stonks_service_not_activated": "You have not activated this service yet",
     "stonks_welcome": "Welcome to",
-    "stonks_add_favorite": "Add to Favorites",
-    "stonks_remove_favorite": "Remove from Favorites",
+    "stonks_add_favorite": "Added to watchlist",
+    "stonks_remove_favorite": "Removed from watchlist",
     "stonks_realized_pnls": "Realized P&L",
     "stonks_check_update": "Version"
 }

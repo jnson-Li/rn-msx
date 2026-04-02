@@ -811,8 +811,8 @@
     "market_category_crypto_futures": "Крипто-фьючерсы",
     "stonks_service_not_activated": "Вы еще не активировали эту услугу",
     "stonks_welcome": "Добро пожаловать",
-    "stonks_add_favorite": "Добавить в избранное",
-    "stonks_remove_favorite": "Удалить из избранного",
+    "stonks_add_favorite": "Добавлено в список наблюдения",
+    "stonks_remove_favorite": "Удалено из списка наблюдения",
     "stonks_realized_pnls": "Реализованная прибыль/убыток",
     "stonks_check_update": "Проверить версию"
 }
