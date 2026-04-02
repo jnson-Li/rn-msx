@@ -828,5 +828,15 @@
     "stonks_add_favorite": "お気に入りに追加",
     "stonks_remove_favorite": "お気に入りを解除",
     "stonks_realized_pnls": "実現損益",
-    "stonks_check_update": "バージョンを確認"
+    "stonks_check_update": "バージョンを確認",
+    "search_hot_search": "人気検索",
+    "search_history": "履歴",
+    "search_tab_all": "すべて",
+    "search_tab_rwa": "米国株",
+    "search_tab_crypto": "暗号通貨",
+    "search_tab_contract": "先物",
+    "search_tab_m_point": "Mポイント",
+    "search_tab_notice": "お知らせ",
+    "search_no_results": "該当する結果がありません",
+    "search_contract_perp": "永久"
 }

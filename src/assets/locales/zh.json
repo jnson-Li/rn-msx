@@ -830,5 +830,15 @@
     "stonks_add_favorite": "添加收藏",
     "stonks_remove_favorite": "取消收藏",
     "stonks_realized_pnls": "实现盈亏",
-    "stonks_check_update": "检查版本"
+    "stonks_check_update": "检查版本",
+    "search_hot_search": "热搜",
+    "search_history": "历史",
+    "search_tab_all": "全部",
+    "search_tab_rwa": "RWA",
+    "search_tab_crypto": "数字货币",
+    "search_tab_contract": "合约",
+    "search_tab_m_point": "麦点",
+    "search_tab_notice": "公告",
+    "search_no_results": "未找到相关结果",
+    "search_contract_perp": "永续"
 }

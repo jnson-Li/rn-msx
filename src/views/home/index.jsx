@@ -1,4 +1,5 @@
 import { RefreshControl, ScrollView, StyleSheet, Pressable, View } from 'react-native'
+import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import HomeHead from './components/HomeHead'
@@ -11,6 +12,11 @@ import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { showCustomerService } from '@/utils/intercom'
 import HomeService from '@/assets/icon/HomeService'
+import Icon from '@/components/Icon'
+import { useTranslation } from 'react-i18next'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import SearchPanel from '@/components/search/SearchPanel'
+import { getSearchHint } from '@/api/search'
 
 const styles = StyleSheet.create({
     page: {
@@ -37,6 +43,21 @@ export default function HomePage() {
     const navigation = useNavigation()
     const { refreshKey, refreshControlProps } = useRemountRefresh()
     const { theme } = useSelector((state) => state.user)
+    const { t, i18n } = useTranslation()
+    const [searchVisible, setSearchVisible] = useState(false)
+    const [hintText, setHintText] = useState('')
+
+    useEffect(() => {
+        getSearchHint()
+            .then((res) => {
+                const item = res?.data
+                if (item?.content) {
+                    const prefix = item.is_hot === 1 ? '🔥 ' : ''
+                    setHintText(`${prefix}${item.content}`)
+                }
+            })
+            .catch(() => {})
+    }, [i18n.language])
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
@@ -51,16 +72,19 @@ export default function HomePage() {
                     />
                 </Pressable>
 
-                {/* <HStack
-                    className="flex h-[36px] flex-1  items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
-                    onClick={() => navigate('/market')}
+                <Pressable
+                    activeOpacity={0.7}
+                    onPress={() => setSearchVisible(true)}
+                    className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
                 >
                     <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
-
-                    <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]">
-                        {t('toptabs_search')}
+                    <AlignAndroidText
+                        className="text-[14px] text-[--color-text-subtle-weak]"
+                        numberOfLines={1}
+                    >
+                        {hintText || t('toptabs_search')}
                     </AlignAndroidText>
-                </HStack> */}
+                </Pressable>
                 <Pressable onPress={() => showCustomerService()}>
                     <HomeService />
                 </Pressable>
@@ -81,6 +105,29 @@ export default function HomePage() {
 
                 <HomeScreenMarketBlock refreshKey={refreshKey} />
             </ScrollView>
+            <SearchPanel
+                visible={searchVisible}
+                onClose={() => setSearchVisible(false)}
+                hintText={hintText}
+                onItemPress={(item, category) => {
+                    setSearchVisible(false)
+                    if (category === 'rwa') {
+                        navigation.navigate('Stonks100Details', { symbol: item.symbol })
+                    } else if (category === 'crypto') {
+                        navigation.navigate('StocksDetails', { symbol: item.symbol })
+                    } else if (category === 'contract') {
+                        navigation.navigate('ContractDetails', { symbol: item.symbol })
+                    }
+                }}
+                onInfoPress={(item, category) => {
+                    setSearchVisible(false)
+                    if (category === 'notice') {
+                        navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
+                    } else if (category === 'm_point') {
+                        navigation.navigate('NewsDetails', { id: item.id })
+                    }
+                }}
+            />
         </View>
     )
 }

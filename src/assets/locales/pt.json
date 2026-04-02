@@ -825,5 +825,16 @@
     "stonks_invest_simple": "Investing Made Simple: Buy & Sell Points",
     "stonks_capture_opportunity": "Helping You Precisely Capture Market Opportunities!",
     "stonks_msx_research_section": "MSX Research Section · MaiPoint",
-    "commonall_enterfield_title_wallet": "Wallet"
+    "commonall_enterfield_title_wallet": "Wallet",
+
+    "search_hot_search": "Pesquisa popular",
+    "search_history": "Histórico",
+    "search_tab_all": "Todos",
+    "search_tab_rwa": "Ações EUA",
+    "search_tab_crypto": "Criptomoeda",
+    "search_tab_contract": "Futuros",
+    "search_tab_m_point": "MPoint",
+    "search_tab_notice": "Avisos",
+    "search_no_results": "Nenhum resultado encontrado",
+    "search_contract_perp": "Perp"
 }
