@@ -51,11 +51,11 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
     const { t } = useTranslation()
 
     return (
-        <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12 }}>
+        <View>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
+                contentContainerStyle={{ flexDirection: 'row', paddingHorizontal: 16 }}
                 style={{ flexGrow: 0 }}
             >
                 {TABS.map((tab) => {
@@ -66,29 +66,39 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                             activeOpacity={0.7}
                             onPress={() => onTabChange(tab.key)}
                             style={{
-                                paddingHorizontal: 16,
-                                height: 32,
-                                justifyContent: 'center',
+                                paddingHorizontal: 12,
+                                paddingTop: 12,
+                                paddingBottom: 12,
                                 alignItems: 'center',
-                                borderRadius: 16,
-                                backgroundColor: isActive
-                                    ? colors.btnBgColor
-                                    : colors.colorBackgroundPrimary50,
+                                position: 'relative',
                             }}
                         >
                             <Text
                                 style={{
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: isActive ? '600' : '400',
-                                    color: isActive ? colors.colorTextHigh : colors.colorTextSubtle,
+                                    color: isActive ? colors.colorText : colors.colorTextSubtle,
                                 }}
                             >
                                 {t(tab.labelKey)}
                             </Text>
+                            {isActive && (
+                                <View
+                                    style={{
+                                        position: 'absolute',
+                                        bottom: 0,
+                                        width: 20,
+                                        height: 3,
+                                        borderRadius: 1.5,
+                                        backgroundColor: colors.colorText,
+                                    }}
+                                />
+                            )}
                         </TouchableOpacity>
                     )
                 })}
             </ScrollView>
+            <View style={{ height: 1, backgroundColor: colors.colorBorderLine }} />
         </View>
     )
 }
