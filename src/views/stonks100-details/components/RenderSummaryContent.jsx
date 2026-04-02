@@ -173,7 +173,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         )}
                     </HStack>
                     <HStack
-                        className="flex justify-between border border-[--color-border-line] border-b-0"
+                        className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
                         style={styles.row}
                     >
                         <Text className="text-[--color-text]" style={styles.labelText}>

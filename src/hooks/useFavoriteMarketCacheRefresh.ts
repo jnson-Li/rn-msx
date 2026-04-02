@@ -19,7 +19,9 @@ export default function useFavoriteMarketCacheRefresh({
 }: Params = {}) {
     const dispatch = useDispatch<AppDispatch>()
     const isLoggedIn = useSelector((state: RootState) => state.user.isLoggedIn)
+    const favoritesVersion = useSelector((state: RootState) => state.favorite.favoritesVersion)
     const prevIsLoggedInRef = useRef(isLoggedIn)
+    const prevFavoritesVersionRef = useRef(favoritesVersion)
 
     const invalidateFavoriteCaches = useCallback(() => {
         scenes.forEach((scene) => {
@@ -48,4 +50,13 @@ export default function useFavoriteMarketCacheRefresh({
 
         invalidateFavoriteCaches()
     }, [invalidateFavoriteCaches, refreshKey])
+
+    useEffect(() => {
+        const prevFavoritesVersion = prevFavoritesVersionRef.current
+
+        if (prevFavoritesVersion !== favoritesVersion) {
+            invalidateFavoriteCaches()
+            prevFavoritesVersionRef.current = favoritesVersion
+        }
+    }, [favoritesVersion, invalidateFavoriteCaches])
 }

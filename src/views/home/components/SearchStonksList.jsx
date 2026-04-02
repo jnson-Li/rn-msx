@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(5),
     },
     contractTagText: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(17),
     },
 })

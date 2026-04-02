@@ -17,6 +17,7 @@ interface UseMarketPollingParams {
     sort: SortState
     enabled: boolean
     refreshInterval?: number
+    refreshKey?: number
 }
 
 export default function useMarketPolling({
@@ -26,6 +27,7 @@ export default function useMarketPolling({
     sort,
     enabled,
     refreshInterval = 5000,
+    refreshKey,
 }: UseMarketPollingParams) {
     const dispatch = useDispatch<AppDispatch>()
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -102,7 +104,7 @@ export default function useMarketPolling({
         fetchList(false)
 
         return clearTimer
-    }, [enabled, scene, tab, category, sort.field, sort.order, fetchList, clearTimer])
+    }, [enabled, scene, tab, category, sort.field, sort.order, fetchList, clearTimer, refreshKey])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {

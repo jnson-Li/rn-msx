@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
+import { useSelector } from 'react-redux'
 import MainStaticTabs from './MainStaticTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
@@ -54,6 +55,7 @@ export default function HomeMarketSection({
     } = useMarketSceneState('home')
     const { t } = useTranslation()
     const isFocused = useIsFocused()
+    const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
 
     const homeRoutes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -89,6 +91,7 @@ export default function HomeMarketSection({
         sort: activeSort,
         enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
+        refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
     })
 
     // useEffect(() => {

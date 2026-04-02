@@ -15,7 +15,7 @@ import { stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { getFormatTimeStr } from '@/utils/data.js'
 import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { emitter } from '@/utils/bus'
@@ -85,9 +85,13 @@ const CurrentEntrustment = () => {
             <FlatList
                 data={currentOrderList}
                 renderItem={({ item, index }) => (
-                    <View key={index} className="border-b border-[--color-border-line]" style={styles.card}>
+                    <View
+                        key={index}
+                        className="border-b border-[--color-border-line]"
+                        style={styles.card}
+                    >
                         <HStack className="items-center justify-between">
-                            <HStack className="items-center" style={styles.topRow}>
+                            <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
                                         item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
@@ -105,8 +109,17 @@ const CurrentEntrustment = () => {
                                             : `${t('swaptrade_home_txs_sell')}`}
                                     </Text>
                                 </View>
-                                <Text className="font-[500] text-[--color-text]" style={styles.symbolText}>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
+                                >
                                     {item.symbol}.M
+                                </Text>
+                                <Text
+                                    className="text-[--color-text-weak]"
+                                    style={styles.symbolTextWeak}
+                                >
+                                    /USDT
                                 </Text>
                             </HStack>
                             <TouchableOpacity
@@ -119,7 +132,10 @@ const CurrentEntrustment = () => {
                                         : styles.cancelButtonDefault,
                                 ]}
                             >
-                                <Text className="text-[--color-text]" style={styles.cancelButtonText}>
+                                <Text
+                                    className="text-[--color-text]"
+                                    style={styles.cancelButtonText}
+                                >
                                     {t('stonks_cancelled_order')}
                                 </Text>
                             </TouchableOpacity>
@@ -133,7 +149,10 @@ const CurrentEntrustment = () => {
                                     (USD)
                                 </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.price}
                             </Text>
                         </HStack>
@@ -159,7 +178,10 @@ const CurrentEntrustment = () => {
                                     (USD)
                                 </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.avgPrice || '--'}
                             </Text>
                         </HStack>
@@ -167,7 +189,10 @@ const CurrentEntrustment = () => {
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('commonall_enterfield_text_amount_ccy')}`}
                             </Text>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.avgPrice && item.volume
                                     ? `$${(item.avgPrice * item.volume).toFixed(2)}`
                                     : '--'}
@@ -184,13 +209,12 @@ const CurrentEntrustment = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center" style={styles.emptyState}>
-                        <Image
-                            source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={styles.emptyImage}
-                            contentFit="contain"
-                        />
-                        <Text className="font-medium text-center text-[--color-text]" style={styles.emptyText}>
+                    <View className="flex-col items-center justify-center flex-1 pt-20">
+                        <NoDataIcon size={108} fill={''} />
+                        <Text
+                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            style={styles.noDataText}
+                        >
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
@@ -228,6 +252,7 @@ const styles = StyleSheet.create({
     sideBadge: {
         borderRadius: scaleUp(6),
         paddingHorizontal: scaleUp(8),
+        marginRight: scaleUp(8),
     },
     sideBadgeDefault: {
         paddingTop: scaleUpVertical(2),
@@ -282,6 +307,14 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(22),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(14),
+    },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
     },
 })
 

@@ -1,4 +1,5 @@
 import service from '@/api/request.js'
+import { notifyFavoriteAdded, notifyFavoriteRemoved } from '@/utils/notifyFavoriteChanged'
 import { objToUrl } from '@/utils/utils.js'
 // 获取美国股票列表数据
 export const queryUsStocksList = (data) => {
@@ -150,6 +151,12 @@ export const favoriteAdd = (params) => {
     return service({
         url: `/api/v1/favorite/${params.symbol}/${params.type}`,
         method: 'post',
+    }).then((res) => {
+        if (res?.extra?.code === 0) {
+            notifyFavoriteAdded(params?.symbol)
+        }
+
+        return res
     })
 }
 // 删除收藏
@@ -157,6 +164,12 @@ export const favoriteDelete = (params) => {
     return service({
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
+    }).then((res) => {
+        if (res?.extra?.code === 0) {
+            notifyFavoriteRemoved(params?.symbol)
+        }
+
+        return res
     })
 }
 // 获取收藏列表

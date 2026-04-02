@@ -292,7 +292,7 @@
     "daytime_mode": "Light",
     "night_mode": "Dark",
     "stonks_assets_view_assets": "View Assets",
-    "stonks_assets_today_earnings": "Today's Earnings",
+    "stonks_assets_today_earnings": "Today's Profit",
     "stonks_assets_monthly_earnings": "Monthly Earnings",
     "stonks_assets_total_earnings": "Total Earnings",
     "stonks_assets_daily_earnings": "Daily Earnings",
@@ -421,7 +421,7 @@
     "login_not_code_tip3": "3.Please check your spam folder. You may find the email information you are looking for there.",
     "login_not_code_tip4": "4.The validity period of the verification code is 10 minutes. Due to network issues, there might be a delay in sending the code. Please wait for a moment.",
     "login_not_code_affirm": "Got it.",
-    "today_earnings": "Today's earnings",
+    "today_earnings": "Today's Profit",
     "sign_in_title": "Register and you can start RWA transactions.",
 
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",

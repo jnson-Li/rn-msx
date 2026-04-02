@@ -260,7 +260,7 @@ const HomeHead = ({ navigation }) => {
                                     // onPress={() => setVisible(true)}
                                 >
                                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
-                                        {t('today_earnings')}
+                                        {t('stonks_assets_today_earnings')}
                                     </DottedUnderlineText>
                                     <Text
                                         className={`ml-2 ${

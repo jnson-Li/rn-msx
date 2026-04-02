@@ -15,6 +15,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -60,9 +61,13 @@ const OrderHistory = () => {
             <FlatList
                 data={orderHistoryList}
                 renderItem={({ item, index }) => (
-                    <View key={index} className="border-b border-[--color-border-line]" style={styles.card}>
+                    <View
+                        key={index}
+                        className="border-b border-[--color-border-line]"
+                        style={styles.card}
+                    >
                         <HStack className="items-center justify-between">
-                            <HStack className="items-center" style={styles.topRow}>
+                            <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
                                         item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
@@ -80,20 +85,38 @@ const OrderHistory = () => {
                                             : `${t('swaptrade_home_txs_sell')}`}
                                     </Text>
                                 </View>
-                                <Text className="font-[500] text-[--color-text]" style={styles.symbolText}>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
+                                >
                                     {item.symbol}.M
+                                </Text>
+                                <Text
+                                    className="text-[--color-text-weak]"
+                                    style={styles.symbolTextWeak}
+                                >
+                                    /USDT
                                 </Text>
                             </HStack>
                             {item.status == 4 ? (
-                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={styles.statusText}
+                                >
                                     {`${t('swaptrade_list_colored_canceled')}`}
                                 </Text>
                             ) : item.status == 2 ? (
-                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={styles.statusText}
+                                >
                                     {`${t('stonks_filled')}`}
                                 </Text>
                             ) : (
-                                <Text className="text-[--color-text] font-[500]" style={styles.statusText}>
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={styles.statusText}
+                                >
                                     {`${t('commonall_resultpage_tag_failed')}`}
                                 </Text>
                             )}
@@ -103,7 +126,10 @@ const OrderHistory = () => {
                                 <Text>{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
                                 <Text>(USD)</Text>
                             </Text>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.price}
                             </Text>
                         </HStack>
@@ -129,7 +155,10 @@ const OrderHistory = () => {
                                     (USD)
                                 </Text>
                             </HStack>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.avgPrice || '--'}
                             </Text>
                         </HStack>
@@ -137,7 +166,10 @@ const OrderHistory = () => {
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('commonall_enterfield_text_amount_ccy')}`}
                             </Text>
-                            <Text className="font-[500] text-[--color-text]" style={styles.valueText}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
                                 {item.avgPrice && item.volume
                                     ? `$${(item.avgPrice * item.volume).toFixed(2)}`
                                     : '--'}
@@ -154,13 +186,12 @@ const OrderHistory = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center" style={styles.emptyState}>
-                        <Image
-                            source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={styles.emptyImage}
-                            contentFit="contain"
-                        />
-                        <Text className="font-medium text-center text-[--color-text]" style={styles.emptyText}>
+                    <View className="flex-col items-center justify-center flex-1 pt-20">
+                        <NoDataIcon size={108} fill={''} />
+                        <Text
+                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            style={styles.noDataText}
+                        >
                             {t('colisting_list_text_nodata')}
                         </Text>
                     </View>
@@ -199,6 +230,7 @@ const styles = StyleSheet.create({
     sideBadge: {
         borderRadius: scaleUp(6),
         paddingHorizontal: scaleUp(8),
+        marginRight: scaleUp(8),
     },
     sideBadgeDefault: {
         paddingTop: scaleUpVertical(2),
@@ -240,6 +272,14 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(22),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(14),
+    },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
     },
 })
 

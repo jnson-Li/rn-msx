@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useIsFocused } from '@react-navigation/native'
-import { useDispatch } from 'react-redux'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
+import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
@@ -10,6 +10,7 @@ import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
+import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { getFavoriteRecommendList } from '@/api/favorite'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
@@ -44,6 +45,8 @@ const styles = StyleSheet.create({
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
+    const navigation = useNavigation<any>()
+    const hasConsumedInitialTabRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -56,6 +59,7 @@ export default function MarketScreen({ route }: Props) {
     } = useMarketSceneState('market')
     const { t } = useTranslation()
     const isFocused = useIsFocused()
+    const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
 
     const routes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -68,13 +72,26 @@ export default function MarketScreen({ route }: Props) {
     )
 
     useFirstInstallFlag()
+    useFavoriteMarketCacheRefresh({ scenes: ['market'], watchAuthChange: false })
 
     useEffect(() => {
         const initialTab = route?.params?.initialTab
-        if (initialTab) {
+        if (!initialTab) {
+            hasConsumedInitialTabRef.current = false
+            return
+        }
+
+        if (hasConsumedInitialTabRef.current) {
+            return
+        }
+
+        if (visibleMainTabs.includes(initialTab)) {
             dispatch(setSceneActiveMainTab({ scene: 'market', tab: initialTab }))
         }
-    }, [dispatch, route?.params?.initialTab])
+
+        hasConsumedInitialTabRef.current = true
+        navigation.setParams({ initialTab: undefined })
+    }, [dispatch, navigation, route?.params?.initialTab, visibleMainTabs])
 
     useEffect(() => {
         const loadFavoriteData = async () => {
@@ -125,6 +142,7 @@ export default function MarketScreen({ route }: Props) {
         sort: activeSort,
         enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
+        refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
     })
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
@@ -179,7 +197,11 @@ export default function MarketScreen({ route }: Props) {
                 <MainSwipeTabsTabView
                     index={activeIndex}
                     routes={routes}
-                    onIndexChange={(index) => setActiveTab(routes[index].key)}
+                    onIndexChange={(index) => {
+                        const nextRoute = routes[index]
+                        if (!nextRoute) return
+                        setActiveTab(nextRoute.key)
+                    }}
                     renderScene={renderScene}
                     minHeight={proportionalVerticalScale(420)}
                     fillHeight

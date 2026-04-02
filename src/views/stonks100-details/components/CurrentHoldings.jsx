@@ -17,7 +17,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { formatNumberMany } from '@/utils/utils'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -176,12 +176,22 @@ const CurrentHoldings = () => {
                             className="justify-evenly"
                             style={[styles.valueColumn, styles.tokenColumn, styles.columnStart]}
                         >
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.primaryText}
-                            >
-                                {item?.symbol === 'USDT' ? item?.symbol : item?.symbol + '.M'}
-                            </Text>
+                            <HStack className="items-center">
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.primaryText}
+                                >
+                                    {item?.symbol === 'USDT' ? item?.symbol : item?.symbol + '.M'}
+                                </Text>
+                                {item?.symbol === 'USDT' ? null : (
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.symbolTextWeak}
+                                    >
+                                        /USDT
+                                    </Text>
+                                )}
+                            </HStack>
                             <Text
                                 className="font-[500] text-[--color-text-subtle]"
                                 style={styles.secondaryText}
@@ -256,18 +266,11 @@ const CurrentHoldings = () => {
                     </HStack>
                 )}
                 ListEmptyComponent={
-                    <View
-                        className="flex-col items-center justify-center"
-                        style={styles.emptyState}
-                    >
-                        <Image
-                            source={theme == 'light' ? frameLightPic : frameDarkPic}
-                            style={styles.emptyImage}
-                            contentFit="contain"
-                        />
+                    <View className="flex-col items-center justify-center flex-1 pt-20">
+                        <NoDataIcon size={108} fill={''} />
                         <Text
-                            className="font-medium text-center text-[--color-text]"
-                            style={styles.emptyText}
+                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            style={styles.noDataText}
                         >
                             {t('colisting_list_text_nodata')}
                         </Text>
@@ -353,6 +356,14 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(22),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(10),
+        lineHeight: scaleUpFont(14),
+    },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
     },
 })
 

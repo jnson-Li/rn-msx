@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
         height: proportionalVerticalScale(44),
         marginHorizontal: proportionalVerticalScale(16),
         marginVertical: proportionalVerticalScale(16),
-        borderRadius: proportionalVerticalScale(8),
+        borderRadius: proportionalVerticalScale(22),
     },
     authButtonText: {
         fontSize: proportionalFontScale(14),

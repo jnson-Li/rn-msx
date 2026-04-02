@@ -446,7 +446,7 @@ export default function MarketList({
             {scrollEnabled ? (
                 <FlatList
                     data={items}
-                    keyExtractor={(item) => item.symbol}
+                    keyExtractor={(item) => item.symbol + item.product}
                     renderItem={renderItem}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={contentContainerStyle}
@@ -461,7 +461,7 @@ export default function MarketList({
                 <View style={contentContainerStyle}>
                     {items.map((item) => (
                         <MarketRow
-                            key={item.symbol}
+                            key={item.symbol + item.product}
                             item={item}
                             activeCategoryKey={activeCategoryKey}
                         />

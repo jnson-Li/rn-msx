@@ -231,9 +231,20 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
             <HStack className="items-center justify-between flex-1 " style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
-                        <Text className="font-bold text-[--color-text]" style={styles.symbolText}>
-                            {`${currentUS.symbol + '.M/USDT'}`}
-                        </Text>
+                        <HStack className="items-center">
+                            <Text
+                                className="font-bold text-[--color-text]"
+                                style={styles.symbolText}
+                            >
+                                {`${currentUS.symbol + '.M'}`}
+                            </Text>
+                            <Text
+                                className="font-medium text-[--color-text-weak]"
+                                style={styles.symbolTextWeak}
+                            >
+                                /USDT
+                            </Text>
+                        </HStack>
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
                     )}
@@ -307,6 +318,10 @@ const styles = StyleSheet.create({
     symbolText: {
         fontSize: scaleUpFont(20),
         lineHeight: scaleUpFont(26),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(17),
+        lineHeight: scaleUpFont(24),
     },
     headerTitleSkeleton: {
         width: scaleUp(116),

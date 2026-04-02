@@ -16,6 +16,7 @@ import {
     type TabDescriptor,
 } from 'react-native-tab-view'
 import { useSelector } from 'react-redux'
+import CustomTabBar from './CustomTabBar'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -136,32 +137,74 @@ export default function MainSwipeTabs({
     )
 
     const renderTabBar = useCallback(
-        (props: TabBarProps<MainSwipeTabsRoute>) => (
-            <TabBar
-                {...props}
-                options={tabBarOptions}
-                scrollEnabled={scrollEnabled}
-                activeColor={resolvedActiveColor}
-                inactiveColor={resolvedInactiveColor}
-                gap={gap}
-                bounces={false}
-                style={[styles.tabBar, tabBarStyle]}
-                contentContainerStyle={tabBarContentContainerStyle}
-                tabStyle={[
-                    styles.tab,
-                    {
-                        paddingHorizontal: tabPaddingHorizontal,
-                        paddingVertical: tabPaddingVertical,
-                    },
-                    tabStyle,
-                ]}
-                indicatorStyle={[styles.indicator, indicatorStyle]}
-                renderIndicator={showIndicator ? undefined : () => null}
-            />
-        ),
+        (props: TabBarProps<MainSwipeTabsRoute>) => {
+            if (!showIndicator) {
+                return (
+                    <CustomTabBar
+                        {...props}
+                        theme={{
+                            showIndicator: false,
+                            scrollEnabled,
+                            tabHorizontalGap: gap,
+                            tabPaddingHorizontal,
+                            tabPaddingVertical,
+                            containerStyle:
+                                StyleSheet.flatten([styles.tabBar, tabBarStyle]) ?? {},
+                            contentContainerStyle:
+                                StyleSheet.flatten(tabBarContentContainerStyle) ?? {},
+                            tabStyle:
+                                StyleSheet.flatten([
+                                    styles.tab,
+                                    {
+                                        paddingHorizontal: tabPaddingHorizontal,
+                                        paddingVertical: tabPaddingVertical,
+                                    },
+                                    tabStyle,
+                                ]) ?? {},
+                            activeTextStyle:
+                                StyleSheet.flatten([
+                                    styles.label,
+                                    { fontSize: tabTextSize, color: resolvedActiveColor },
+                                    labelStyle,
+                                ]) ?? {},
+                            inactiveTextStyle:
+                                StyleSheet.flatten([
+                                    styles.label,
+                                    { fontSize: tabTextSize, color: resolvedInactiveColor },
+                                    labelStyle,
+                                ]) ?? {},
+                        }}
+                    />
+                )
+            }
+
+            return (
+                <TabBar
+                    {...props}
+                    options={tabBarOptions}
+                    scrollEnabled={scrollEnabled}
+                    activeColor={resolvedActiveColor}
+                    inactiveColor={resolvedInactiveColor}
+                    gap={gap}
+                    bounces={false}
+                    style={[styles.tabBar, tabBarStyle]}
+                    contentContainerStyle={tabBarContentContainerStyle}
+                    tabStyle={[
+                        styles.tab,
+                        {
+                            paddingHorizontal: tabPaddingHorizontal,
+                            paddingVertical: tabPaddingVertical,
+                        },
+                        tabStyle,
+                    ]}
+                    indicatorStyle={[styles.indicator, indicatorStyle]}
+                />
+            )
+        },
         [
             gap,
             indicatorStyle,
+            labelStyle,
             resolvedActiveColor,
             resolvedInactiveColor,
             scrollEnabled,
@@ -169,6 +212,7 @@ export default function MainSwipeTabs({
             tabBarContentContainerStyle,
             tabBarOptions,
             tabBarStyle,
+            tabTextSize,
             tabPaddingHorizontal,
             tabPaddingVertical,
             tabStyle,

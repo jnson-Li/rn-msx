@@ -1,4 +1,5 @@
 import service from '@/api/request.js'
+import { notifyFavoriteAdded, notifyFavoriteRemoved } from '@/utils/notifyFavoriteChanged'
 
 // 合约-股票-获取合约产品列表信息(分页)
 export const getStockContractProducts = (data) => {
@@ -122,6 +123,12 @@ export const favoriteAdd = (params) => {
     return service({
         url: `/api/v1/favorite/${params.symbol}/${params.type}`,
         method: 'post',
+    }).then((res) => {
+        if (res?.extra?.code === 0) {
+            notifyFavoriteAdded(params?.symbol)
+        }
+
+        return res
     })
 }
 // 删除收藏
@@ -129,6 +136,12 @@ export const favoriteDelete = (params) => {
     return service({
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
+    }).then((res) => {
+        if (res?.extra?.code === 0) {
+            notifyFavoriteRemoved(params?.symbol)
+        }
+
+        return res
     })
 }
 // 获取合约详情
