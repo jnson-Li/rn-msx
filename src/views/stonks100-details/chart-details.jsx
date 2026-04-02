@@ -88,8 +88,8 @@ const Stonks100ChartDetails = ({ route }) => {
             className="flex-1 bg-[--bg-color]"
             style={styles.safeArea}
         >
-            <DetailTopBar currentUS={currentUS} detailInfo={detailInfo} showChartButton={false} />
-            <DetailHeader currentUS={currentUS} />
+            {/* <DetailTopBar currentUS={currentUS} detailInfo={detailInfo} showChartButton={false} /> */}
+            <DetailHeader currentUS={currentUS} showChartButton={false} />
             <View style={styles.chartContainer}>
                 <KLinePage symbol={currentUS?.symbol} type={1} />
             </View>

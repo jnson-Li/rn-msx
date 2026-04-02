@@ -80,7 +80,6 @@ const News = () => {
             style={{
                 flex: 1,
                 paddingHorizontal: 16,
-                paddingTop: 16,
                 paddingBottom: insets.bottom + 16,
             }}
         >

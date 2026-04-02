@@ -184,7 +184,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
                             `$${formatNumber(detailInfo.volume)}`,
                         )}
                     </HStack>
-                    <HStack
+                    {/* <HStack
                         className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
                         style={styles.row}
                     >
@@ -195,7 +195,7 @@ const RenderSummaryContent = memo(({ symbol }) => {
                             detailInfo.volume !== undefined,
                             `${formatNumber(baseTotalSupply)}`,
                         )}
-                    </HStack>
+                    </HStack> */}
                 </VStack>
                 {detailInfo?.intro && (
                     <VStack style={styles.aboutSection}>

@@ -47,7 +47,7 @@ const BUTTON_THEME_MAP = {
         },
         deal: {
             bg: 'bg-[#00C805]',
-            text: 'text-[#000000]',
+            text: 'text-[#FFFFFF]',
             disabledBg: 'bg-[#F8F8F8]',
             disabledText: 'text-[#999999]',
         },
@@ -85,7 +85,7 @@ const BUTTON_THEME_MAP = {
         },
         deal: {
             bg: 'bg-[#00C805]',
-            text: 'text-[#FFFFFF]',
+            text: 'text-[#000000]',
             disabledBg: 'bg-[#ffffff14]',
             disabledText: 'text-[#999999]',
         },

@@ -8,7 +8,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import { stockMyAcctPos } from '@/api/us-trade'
+import { stockMyAcctPos, stockMySpotPos } from '@/api/us-trade'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SortIcon from '@/assets/icon/SortIcon'
 import { emitter } from '@/utils/bus.js'
@@ -33,7 +33,6 @@ const CurrentHoldings = () => {
     const [orderType, setOrderType] = useState('')
     const countRef = useRef(0)
     const [orderList, setOrderList] = useState([0, 0, 0, 0])
-
     const getSortType = () => {
         let sorted = [...myAcctPosList]
         switch (countRef.current) {
@@ -84,10 +83,11 @@ const CurrentHoldings = () => {
     const getStockMyAcctPos = async () => {
         setLoading(true)
         try {
-            const res = await stockMyAcctPos({
+            const res = await stockMySpotPos({
                 symbol: '',
                 userId: 1,
             })
+
             if (res.extra.code == 0) {
                 if (res.data.items == null) {
                     dispatch(setMyAcctPosList([]))
@@ -116,21 +116,23 @@ const CurrentHoldings = () => {
 
     return (
         <View className="flex-1" style={styles.root}>
-            <HStack className="items-center justify-between" style={styles.headerRow}>
-                <AlignAndroidText
-                    className="text-[--color-text-weak]"
-                    style={[styles.headerText, styles.tokenHeader]}
-                >
-                    {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
-                </AlignAndroidText>
+            <HStack className="items-center" style={styles.headerRow}>
+                <View style={[{ flex: 1.1 }, styles.columnStart]}>
+                    <AlignAndroidText
+                        className="text-[--color-text-weak]"
+                        style={styles.sortHeaderText}
+                    >
+                        {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
+                    </AlignAndroidText>
+                </View>
                 <Pressable
                     onPress={() => {
                         orderBtn('balance')
                     }}
                     className="items-start"
-                    style={styles.headerColumn}
+                    style={[styles.headerColumnPressable, { flex: 0.8 }, , styles.columnStart]}
                 >
-                    <HStack>
+                    <HStack className="items-center">
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={styles.sortHeaderText}
@@ -145,9 +147,9 @@ const CurrentHoldings = () => {
                         orderBtn('pAndl')
                     }}
                     className="items-center"
-                    style={styles.headerColumn}
+                    style={[styles.headerColumnPressable, styles.pnlColumn, styles.columnCenter]}
                 >
-                    <HStack>
+                    <HStack className="items-center">
                         <AlignAndroidText
                             className="text-[--color-text-weak]"
                             style={styles.sortHeaderText}
@@ -157,23 +159,23 @@ const CurrentHoldings = () => {
                         <SortIcon themeType={orderList[1]} />
                     </HStack>
                 </Pressable>
-
-                <AlignAndroidText
-                    className="text-[--color-text-weak] text-center"
-                    style={[styles.headerText, styles.headerColumn]}
-                >
-                    {t('stonks_cost_price')}
-                </AlignAndroidText>
+                <View style={[{ flex: 0.5 }, styles.columnEnd]}>
+                    <AlignAndroidText
+                        className="text-[--color-text-weak]"
+                        style={styles.sortHeaderText}
+                    >
+                        {t('stonks_cost_price')}
+                    </AlignAndroidText>
+                </View>
             </HStack>
             <FlatList
                 data={dataList}
                 renderItem={({ item, index }) => (
-                    <HStack
-                        key={index}
-                        className="items-center justify-between"
-                        style={styles.listRow}
-                    >
-                        <VStack className="items-start justify-evenly" style={styles.valueColumn}>
+                    <HStack key={index} className="items-center" style={styles.listRow}>
+                        <VStack
+                            className="justify-evenly"
+                            style={[styles.valueColumn, styles.tokenColumn, styles.columnStart]}
+                        >
                             <Text
                                 className="font-[500] text-[--color-text]"
                                 style={styles.primaryText}
@@ -187,7 +189,10 @@ const CurrentHoldings = () => {
                                 {'$' + item?.price}
                             </Text>
                         </VStack>
-                        <VStack className="justify-evenly" style={styles.valueColumn}>
+                        <VStack
+                            className="justify-evenly"
+                            style={[styles.valueColumn, styles.balanceColumn, styles.columnStart]}
+                        >
                             <Text
                                 className="font-[500] text-[--color-text]"
                                 style={styles.primaryText}
@@ -201,13 +206,16 @@ const CurrentHoldings = () => {
                                 {'$' + item.amtTotal}
                             </Text>
                         </VStack>
-                        <VStack className="items-center justify-evenly" style={styles.valueColumn}>
+                        <VStack
+                            className="justify-evenly"
+                            style={[styles.valueColumn, styles.pnlColumn, styles.columnCenter]}
+                        >
                             <Text
                                 className={`font-[500] text-left ${
                                     Number(item?.pnlRatio) > 0
-                                        ? 'text-[--color-text-up-rn]'
+                                        ? 'text-[#00C805]'
                                         : Number(item?.pnlRatio) < 0
-                                          ? 'text-[--color-text-down-rn]'
+                                          ? 'text-[#FF5000]'
                                           : 'text-[--color-text-weak]'
                                 }`}
                                 style={styles.primaryText}
@@ -219,9 +227,9 @@ const CurrentHoldings = () => {
                             <Text
                                 className={`font-[500] text-left ${
                                     Number(item?.pnlAmt) > 0
-                                        ? 'text-[--color-text-up-rn]'
+                                        ? 'text-[#00C805]'
                                         : Number(item?.pnlAmt) < 0
-                                          ? 'text-[--color-text-down-rn]'
+                                          ? 'text-[#FF5000]'
                                           : 'text-[--color-text-weak]'
                                 }`}
                                 style={styles.secondaryText}
@@ -234,7 +242,10 @@ const CurrentHoldings = () => {
                             </Text>
                         </VStack>
 
-                        <VStack className="items-center justify-center" style={styles.valueColumn}>
+                        <VStack
+                            className="justify-center"
+                            style={[styles.valueColumn, styles.costColumn, styles.columnEnd]}
+                        >
                             <Text
                                 className="font-[500] text-[--color-text-weak]"
                                 style={styles.primaryText}
@@ -286,26 +297,43 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(16),
     },
     headerText: {
-        fontSize: scaleUpFont(12),
+        fontSize: scaleUpFont(10),
         lineHeight: scaleUpFont(16),
+    },
+    headerColumnPressable: {
+        justifyContent: 'center',
     },
     sortHeaderText: {
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
         marginTop: Platform.OS == 'android' ? -1 : 0,
     },
-    tokenHeader: {
-        width: '20%',
-    },
-    headerColumn: {
-        width: '20%',
-    },
     listRow: {
         marginTop: scaleUpVertical(12),
     },
     valueColumn: {
-        width: '20%',
         height: scaleUpVertical(56),
+    },
+    tokenColumn: {
+        flex: 1.35,
+    },
+    balanceColumn: {
+        flex: 1,
+    },
+    pnlColumn: {
+        flex: 1.2,
+    },
+    costColumn: {
+        flex: 0.8,
+    },
+    columnStart: {
+        alignItems: 'flex-start',
+    },
+    columnCenter: {
+        alignItems: 'center',
+    },
+    columnEnd: {
+        alignItems: 'flex-end',
     },
     primaryText: {
         fontSize: scaleUpFont(14),

@@ -264,6 +264,26 @@ export const truncateDecimals = (value, decimals) => {
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
 
+export const truncateDecimals3 = (value, decimals = 2) => {
+    // 如果值为空或无效，返回 '0'
+    if (!value || value === '') return '0'
+
+    try {
+        // 使用 BigNumber 处理数值，确保精度
+        const bn = new BigNumber(value)
+
+        // 如果 BigNumber 无效，返回 '0'
+        if (!bn.isFinite()) return '0'
+
+        // 使用 BigNumber 的 decimalPlaces 方法截断小数位
+        return bn.decimalPlaces(decimals, BigNumber.ROUND_DOWN).toString()
+    } catch (error) {
+        // 如果转换失败，返回 '0'
+        console.warn('truncateDecimals error:', error)
+        return '0'
+    }
+}
+
 /**
  * 用 BigNumber 计算：num1 的绝对值 - num2 的绝对值（保留顺序）
  * @param {string} num1

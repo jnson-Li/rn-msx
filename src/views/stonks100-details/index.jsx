@@ -183,7 +183,7 @@ const Stonks100Details = ({ route }) => {
             className="flex-1 bg-[--bg-color]"
             style={styles.safeArea}
         >
-            <DetailTopBar currentUS={currentUS} detailInfo={detailInfo} />
+            {/* <DetailTopBar currentUS={currentUS} detailInfo={detailInfo} /> */}
             <DetailHeader currentUS={currentUS} />
             <View style={styles.tabViewContainer}>
                 {isFocused && routes.length > 0 ? (

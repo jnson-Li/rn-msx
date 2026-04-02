@@ -22,7 +22,14 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { stockTrade, stockMyAcctPos, queryKycStatus, isTrade } from '@/api/us-trade.js'
+import {
+    stockTrade,
+    stockMyAcctPos,
+    stockMySpotPos,
+    queryKycStatus,
+    isTrade,
+    coAcctUsdBalance,
+} from '@/api/us-trade.js'
 import USDT from '@/assets/images/chain-logo/USDT.png'
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
@@ -45,6 +52,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatNumberMany } from '@/utils/utils.js'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -82,6 +90,9 @@ const Transaction = memo(({ currentUS }) => {
     const [countdown, setCountdown] = useState() // 添加倒计时状态
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
     const [hasSymbol, setHasSymbol] = useState(false)
+    const [coAcctBalance, setCoAcctBalance] = useState('0') // 买入余额(USD)
+
+    const coAcctBalanceTimerRef = useRef(null)
 
     const timerAccectRef = useRef(null) // 定时器引用
 
@@ -135,7 +146,7 @@ const Transaction = memo(({ currentUS }) => {
 
     const getIsTrade = async () => {
         const res = await isTrade()
-        if (res.extra.code == 0) {
+        if (res?.extra?.code === 0) {
             setNotUsTradeTime(!res.data.isTrade)
             if (res.data.startTradeTime && !res?.data?.isTrade) {
                 setCountdown(res.data.startTradeTime)
@@ -143,6 +154,28 @@ const Transaction = memo(({ currentUS }) => {
         }
     }
 
+    const getCoAcctUsdBalance = async () => {
+        const res = await coAcctUsdBalance()
+        if (res?.extra?.code === 0) {
+            setCoAcctBalance(res.data)
+        }
+    }
+
+    useEffect(() => {
+        if (isLoggedIn) {
+            getCoAcctUsdBalance()
+
+            coAcctBalanceTimerRef.current = setInterval(() => {
+                getCoAcctUsdBalance()
+            }, 5000)
+        }
+        return () => {
+            if (coAcctBalanceTimerRef.current) {
+                clearInterval(coAcctBalanceTimerRef.current)
+                coAcctBalanceTimerRef.current = null
+            }
+        }
+    }, [isLoggedIn])
     const getQueryUsStocksList = () => {
         setUsSharesInput('')
         setLegalTenderInput('')
@@ -169,14 +202,14 @@ const Transaction = memo(({ currentUS }) => {
                 if (usSharesInput <= 0) return
                 let bigNumberLegalTender = BigNumber(usSharesInput)
                     .times(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
-                    .toFixed(9)
+                    .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setLegalTenderInput(bigNumberLegalTender)
             } else {
                 if (legalTenderInput <= 0) return
                 let bigNumberSharesInput = BigNumber(legalTenderInput)
                     .div(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
-                    .toFixed(9)
+                    .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setUsSharesInput(bigNumberSharesInput)
             }
@@ -191,7 +224,7 @@ const Transaction = memo(({ currentUS }) => {
             if (value) {
                 let bigNumberSharesInput = BigNumber(value)
                     .div(priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price)
-                    .toFixed(9)
+                    .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setUsSharesInput(bigNumberSharesInput || '')
             } else {
@@ -209,7 +242,7 @@ const Transaction = memo(({ currentUS }) => {
                     .times(
                         priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price,
                     )
-                    .toFixed(9)
+                    .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setLegalTenderInput(bigNumberLegalTender)
             } else {
@@ -222,11 +255,11 @@ const Transaction = memo(({ currentUS }) => {
         if (!usSharesObj.price) {
             return
         }
-        setLegalTenderInput(legalTenderObj.useBalance)
-        if (legalTenderObj.useBalance > 0) {
-            let bigNumberSharesInput = BigNumber(legalTenderObj.useBalance)
+        setLegalTenderInput(formatNumberMany(coAcctBalance))
+        if (coAcctBalance > 0) {
+            let bigNumberSharesInput = BigNumber(coAcctBalance)
                 .div(priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price)
-                .toFixed(9)
+                .toFixed(5)
                 .replace(/\.?0+$/, '')
             setUsSharesInput(bigNumberSharesInput || '')
         } else {
@@ -245,7 +278,7 @@ const Transaction = memo(({ currentUS }) => {
                 .multipliedBy(
                     priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price,
                 )
-                .toFixed(9)
+                .toFixed(5)
                 .replace(/\.?0+$/, '')
             setLegalTenderInput(bigNumberSharesInput)
         } else {
@@ -360,7 +393,7 @@ const Transaction = memo(({ currentUS }) => {
 
     const getStockMyAcctPos = async () => {
         try {
-            const res = await stockMyAcctPos({ symbol: '', userId: 1 })
+            const res = await stockMySpotPos({ symbol: '', userId: 1 })
             console.log('[ getStockMyAcctPosres ] >', res.data)
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
@@ -481,9 +514,9 @@ const Transaction = memo(({ currentUS }) => {
                                         className="text-[--color-text-subtle]"
                                         style={styles.sectionLabelText}
                                     >
-                                        {(isSwapped
-                                            ? usSharesObj?.balance
-                                            : legalTenderObj?.useBalance) || 0.0}
+                                        {formatNumberMany(
+                                            isSwapped ? usSharesObj?.balance : coAcctBalance,
+                                        ) || 0.0}
                                     </Text>
                                     <Pressable
                                         onPress={() =>
@@ -508,7 +541,7 @@ const Transaction = memo(({ currentUS }) => {
                                             className="text-[--color-text] font-semibold"
                                             style={styles.assetCodeText}
                                         >
-                                            USD
+                                            USDT
                                         </Text>
                                     </HStack>
                                     <Input

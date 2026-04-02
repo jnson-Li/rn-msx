@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, View, TouchableOpacity, FlatList } from 'react-native'
+import { Text, View, Pressable, FlatList, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { VStack } from '@/components/ui'
@@ -15,8 +15,30 @@ import { queryUsStocksList } from '@/api/us-trade'
 import { debounce } from 'lodash-es'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
-
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 const ITEM_HEIGHT = 80
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+const styles = StyleSheet.create({
+    symbolText: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(20),
+    },
+    contractTag: {
+        marginLeft: scaleUp(5),
+        paddingHorizontal: scaleUp(5),
+        borderRadius: scaleUp(5),
+    },
+    contractTagText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(17),
+    },
+})
 
 const SearchStonksList = ({ navigation, close }) => {
     const { t, i18n } = useTranslation()
@@ -120,7 +142,7 @@ const SearchStonksList = ({ navigation, close }) => {
             <FlatList
                 data={data}
                 renderItem={({ item }) => (
-                    <TouchableOpacity
+                    <Pressable
                         className="flex flex-row items-center justify-between"
                         style={{ height: ITEM_HEIGHT }}
                         onPress={() => {
@@ -130,15 +152,19 @@ const SearchStonksList = ({ navigation, close }) => {
                     >
                         <View className="flex-row items-center w-1/2 gap-3">
                             <Blurred3DBadge src={item.icon} symbol={item.symbol} />
-                            <View className="flex-col gap-2 ">
-                                <Text className="text-[14px] font-medium  text-[--color-text]">
-                                    {(i18n.language == 'zh' ? item.name_zh : item.name) + ' - MSX'}
+                            <View className="flex flex-row items-center justify-center">
+                                <Text
+                                    style={styles.symbolT}
+                                    className="font-medium text-[--color-text]"
+                                >
+                                    {item.symbol}.M
                                 </Text>
-                                <View className="flex flex-row items-center">
-                                    <Text className="text-[--color-text-subtle] text-[12px]">
-                                        {item.symbol + '.M'}
-                                    </Text>
-                                </View>
+                                <Text
+                                    style={styles.contractTagText}
+                                    className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                                >
+                                    /USDT
+                                </Text>
                             </View>
                         </View>
                         <VStack className="items-end justify-center gap-2 ">
@@ -159,7 +185,7 @@ const SearchStonksList = ({ navigation, close }) => {
                                 } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
                             </Text>
                         </VStack>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
                 ListFooterComponent={
                     <View className="items-center justify-center w-full h-24">

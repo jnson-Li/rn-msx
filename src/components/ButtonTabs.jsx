@@ -48,8 +48,6 @@ export default function ButtonTabs({
         }
     })
 
-    const sliderColor = selected === 0 ? '#00C805' : ''
-
     return (
         <>
             <View
@@ -60,7 +58,7 @@ export default function ButtonTabs({
                 <View style={styles.row}>
                     <Animated.View
                         pointerEvents="none"
-                        style={[styles.slider, sliderStyle, { backgroundColor: sliderColor }]}
+                        style={[styles.slider, sliderStyle, { backgroundColor: '#00C805' }]}
                     />
 
                     {options.map((text, index) => (
@@ -70,7 +68,7 @@ export default function ButtonTabs({
                             style={[styles.tab, styles.flexTab]}
                         >
                             <AlignAndroidText
-                                className={`${selected === index ? 'text-[--color-text]' : 'text-[--color-text-subtle]'} font-medium`}
+                                className={`${selected === index ? 'text-[#000]' : 'text-[--color-text-subtle]'} font-medium`}
                                 style={styles.tabText}
                                 fontWeight="medium"
                             >

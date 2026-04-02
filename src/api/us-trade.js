@@ -57,6 +57,15 @@ export const stockCancel = (data) => {
     })
 }
 
+// 用户-可提现金额查询
+export const coAcctUsdBalance = (data) => {
+    return service({
+        url: `/api/v1/co/acct/usdBalance`,
+        method: 'post',
+        data,
+    })
+}
+
 // 我的持仓
 export const stockMyAcctPos = (data) => {
     return service({

@@ -2,9 +2,9 @@ import React from 'react'
 import { Path, Svg } from 'react-native-svg'
 import { useSelector, useDispatch } from 'react-redux'
 
-const FavoriteIcon = ({ borderColor, fillColor, size = 18 }) => {
+const FavoriteIcon = ({ borderColor, fill, size = 18 }) => {
     const theme = useSelector((state) => state.user.theme)
-
+    const fillColor = fill || (theme === 'dark' ? '#000' : '#fff')
     return (
         <Svg
             xmlns="http://www.w3.org/2000/svg"
@@ -19,7 +19,7 @@ const FavoriteIcon = ({ borderColor, fillColor, size = 18 }) => {
             />
             <Path
                 d="M7.9998 3.46855L6.5623 6.40605C6.47897 6.55189 6.35397 6.64564 6.1873 6.6873L2.9373 7.15605L5.28105 9.4373C5.40605 9.5623 5.45814 9.70814 5.4373 9.8748L4.8748 13.0936L7.78105 11.5623C7.92689 11.479 8.07272 11.479 8.21855 11.5623L11.1248 13.0936L10.5623 9.8748C10.5415 9.70814 10.5936 9.5623 10.7186 9.4373L13.0623 7.15605L9.8123 6.6873C9.64564 6.64564 9.52064 6.55189 9.4373 6.40605L7.9998 3.46855Z"
-                fill={fillColor}
+                fill={fill}
             />
         </Svg>
     )
