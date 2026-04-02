@@ -26,7 +26,7 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
     symbolText: {
-        fontSize: scaleUpFont(15),
+        fontSize: scaleUpFont(17),
         lineHeight: scaleUpFont(20),
     },
     contractTag: {
@@ -154,7 +154,7 @@ const SearchStonksList = ({ navigation, close }) => {
                             <Blurred3DBadge src={item.icon} symbol={item.symbol} />
                             <View className="flex flex-row items-center justify-center">
                                 <Text
-                                    style={styles.symbolT}
+                                    style={styles.symbolText}
                                     className="font-medium text-[--color-text]"
                                 >
                                     {item.symbol}.M

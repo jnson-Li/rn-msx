@@ -84,6 +84,9 @@ const CurrentEntrustment = () => {
         <View className="flex-1" style={styles.root}>
             <FlatList
                 data={currentOrderList}
+                contentContainerStyle={
+                    currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                }
                 renderItem={({ item, index }) => (
                     <View
                         key={index}
@@ -209,7 +212,7 @@ const CurrentEntrustment = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center flex-1 pt-20">
+                    <View className="flex-1 flex-col items-center justify-center">
                         <NoDataIcon size={108} fill={''} />
                         <Text
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -315,6 +318,9 @@ const styles = StyleSheet.create({
     noDataText: {
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
+    },
+    emptyListContent: {
+        flexGrow: 1,
     },
 })
 

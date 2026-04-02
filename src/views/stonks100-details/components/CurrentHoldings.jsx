@@ -170,6 +170,7 @@ const CurrentHoldings = () => {
             </HStack>
             <FlatList
                 data={dataList}
+                contentContainerStyle={dataList.length === 0 ? styles.emptyListContent : undefined}
                 renderItem={({ item, index }) => (
                     <HStack key={index} className="items-center" style={styles.listRow}>
                         <VStack
@@ -266,7 +267,7 @@ const CurrentHoldings = () => {
                     </HStack>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col items-center justify-center flex-1 pt-20">
+                    <View className="flex-1 flex-col items-center justify-center">
                         <NoDataIcon size={108} fill={''} />
                         <Text
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -364,6 +365,9 @@ const styles = StyleSheet.create({
     noDataText: {
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
+    },
+    emptyListContent: {
+        flexGrow: 1,
     },
 })
 
