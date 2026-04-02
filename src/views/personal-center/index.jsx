@@ -157,7 +157,7 @@ const QUICK_ACCESS_ITEMS = [
     {
         key: 'recharge',
         label: '充值',
-        labelKey: 'commonall_column_tab_receive',
+        labelKey: 'ipo_subscribe_deposit',
         icon: <RechargeRecordIcon size={22} />,
         needLogin: true,
     },

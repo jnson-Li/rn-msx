@@ -512,7 +512,7 @@
     "account_asset_invite_friends": "Invite Friends to MSX",
     "account_asset_bank_card_management": "Bank Card Management",
     "account_asset_security_center": "Security Center",
-    "account_asset_preference_settings": "Preference",
+    "account_asset_preference_settings": "Preferences",
     "account_asset_announcement": "Announcement",
     "account_asset_announcement_center": "Announcement",
     "account_asset_announcement_details": "Announcement Details",
@@ -811,7 +811,7 @@
     "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!",
 
     "personal_center_common_functions": "Common Functions",
-    "personal_center_trading": "Trading",
+    "personal_center_trading": "Trade",
     "personal_center_rwa": "RWA",
     "personal_center_rwa_contract": "RWA Futures",
     "personal_center_spot_contract": "Crypto Futures",
