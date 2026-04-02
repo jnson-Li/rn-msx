@@ -1,5 +1,7 @@
 module.exports = function (api) {
     api.cache(true)
+    const isDevelopment = process.env.EXPO_PUBLIC_APP_VARIANT == 'development'
+
     return {
         presets: [
             [
@@ -18,11 +20,8 @@ module.exports = function (api) {
                     extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
                 },
             ],
-            'react-native-reanimated/plugin',
-        ].concat(
-            process.env.EXPO_PUBLIC_APP_VARIANT == 'development'
-                ? []
-                : ['transform-remove-console'],
-        ),
+            ...(!isDevelopment ? ['transform-remove-console'] : []),
+            'react-native-worklets/plugin',
+        ],
     }
 }
