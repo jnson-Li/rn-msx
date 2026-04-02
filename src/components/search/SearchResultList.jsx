@@ -1,18 +1,35 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
 import { Image } from 'expo-image'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { SEARCH_CATEGORIES } from './mockData'
+import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import dayjs from 'dayjs'
+
+const TABS = [
+    { key: 'all', labelKey: 'search_tab_all' },
+    { key: 'rwa', labelKey: 'search_tab_rwa' },
+    { key: 'crypto', labelKey: 'search_tab_crypto' },
+    { key: 'contract', labelKey: 'search_tab_contract' },
+    { key: 'm_point', labelKey: 'search_tab_m_point' },
+    { key: 'notice', labelKey: 'search_tab_notice' },
+]
+
+const SECTION_TITLE_KEY = {
+    rwa: 'search_tab_rwa',
+    crypto: 'search_tab_crypto',
+    contract: 'search_tab_contract',
+    m_point: 'search_tab_m_point',
+    notice: 'search_tab_notice',
+}
 
 const HighlightText = ({ text, keyword, style, highlightColor }) => {
     if (!keyword || !text) return <Text style={style}>{text}</Text>
-
-    const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
-    const parts = text.split(regex)
-
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const regex = new RegExp(`(${escaped})`, 'gi')
+    const parts = String(text).split(regex)
     return (
         <Text style={style}>
             {parts.map((part, i) =>
@@ -28,19 +45,20 @@ const HighlightText = ({ text, keyword, style, highlightColor }) => {
     )
 }
 
-const CategoryTab = ({ tabs, activeKey, onTabChange }) => {
+const CategoryTab = ({ activeKey, onTabChange }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
+    const { t } = useTranslation()
 
     return (
-        <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}>
+        <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12 }}>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
                 style={{ flexGrow: 0 }}
             >
-                {tabs.map((tab) => {
+                {TABS.map((tab) => {
                     const isActive = tab.key === activeKey
                     return (
                         <TouchableOpacity
@@ -53,7 +71,9 @@ const CategoryTab = ({ tabs, activeKey, onTabChange }) => {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 borderRadius: 16,
-                                backgroundColor: isActive ? colors.btnBgColor : colors.colorBackgroundPrimary50,
+                                backgroundColor: isActive
+                                    ? colors.btnBgColor
+                                    : colors.colorBackgroundPrimary50,
                             }}
                         >
                             <Text
@@ -63,7 +83,7 @@ const CategoryTab = ({ tabs, activeKey, onTabChange }) => {
                                     color: isActive ? colors.colorTextHigh : colors.colorTextSubtle,
                                 }}
                             >
-                                {tab.label}
+                                {t(tab.labelKey)}
                             </Text>
                         </TouchableOpacity>
                     )
@@ -73,13 +93,38 @@ const CategoryTab = ({ tabs, activeKey, onTabChange }) => {
     )
 }
 
-const TradingItem = ({ item, keyword, onPress, onToggleFavorite }) => {
+const ContractTag = () => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
+    const { t } = useTranslation()
+    return (
+        <View
+            style={{
+                marginLeft: 6,
+                paddingHorizontal: 6,
+                paddingVertical: 2,
+                borderRadius: 4,
+                backgroundColor: theme === 'dark' ? 'rgba(255,165,0,0.15)' : 'rgba(255,165,0,0.12)',
+            }}
+        >
+            <Text style={{ fontSize: 10, fontWeight: '500', color: '#FF8C00' }}>
+                {t('search_contract_perp')}
+            </Text>
+        </View>
+    )
+}
+
+const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => {
+    const theme = useSelector((state) => state.user.theme)
+    const colors = jsTheme[theme]
+    const change = item.chg_pct ?? 0
     const changeColor =
-        item.change > 0 ? colors.colorTextUp : item.change < 0 ? colors.colorTextDown : colors.colorTextSubtle
+        change > 0 ? colors.colorTextUp : change < 0 ? colors.colorTextDown : colors.colorTextSubtle
     const changeText =
-        item.change > 0 ? `+${item.change.toFixed(2)}%` : item.change < 0 ? `${item.change.toFixed(2)}%` : '0.00%'
+        change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
+    const quote = item.sub_symbol || 'USDT'
+    const showFavorite = category !== 'crypto'
+    const isContract = category === 'contract'
 
     return (
         <TouchableOpacity
@@ -92,45 +137,82 @@ const TradingItem = ({ item, keyword, onPress, onToggleFavorite }) => {
                 paddingHorizontal: 16,
             }}
         >
-            <Image
-                source={{ uri: item.icon }}
-                style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 16,
-                    backgroundColor: colors.colorBackgroundPrimary50,
-                }}
-            />
-            <View style={{ flex: 1, marginLeft: 10 }}>
-                <HighlightText
-                    text={item.symbol}
-                    keyword={keyword}
-                    style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
-                    highlightColor={colors.colorTextGreenDeep}
+            {item.icon ? (
+                <Image
+                    source={{ uri: item.icon }}
+                    style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: colors.colorBackgroundPrimary50,
+                    }}
                 />
+            ) : (
+                <View
+                    style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: colors.colorBackgroundPrimary50,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.colorTextSubtle }}>
+                        {item.symbol?.charAt(0)}
+                    </Text>
+                </View>
+            )}
+            <View style={{ flex: 1, marginLeft: 10, flexDirection: 'row', alignItems: 'center' }}>
+                {isContract ? (
+                    <>
+                        <HighlightText
+                            text={item.type == 1 || item.coType == 1
+                                ? `${item.symbol.replace(/\.M$/i, '')}-USD`
+                                : `${item.symbol.replace(/\.M$/i, '')}${item.sub_symbol || ''}`}
+                            keyword={keyword}
+                            style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
+                            highlightColor={colors.colorTextGreenDeep}
+                        />
+                        <ContractTag />
+                    </>
+                ) : (
+                    <>
+                        <HighlightText
+                            text={item.symbol}
+                            keyword={keyword}
+                            style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
+                            highlightColor={colors.colorTextGreenDeep}
+                        />
+                        <Text style={{ fontSize: 12, fontWeight: '400', color: colors.colorTextSubtle, marginLeft: 2 }}>
+                            /{quote}
+                        </Text>
+                    </>
+                )}
             </View>
-            <View style={{ alignItems: 'flex-end', marginRight: 12 }}>
+            <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
                 <Text style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}>
                     ${item.price}
                 </Text>
-                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>
-                    {changeText}
-                </Text>
+                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
             </View>
-            <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
-                <FavoriteIcon
-                    size={18}
-                    borderColor={item.isFavorite ? colors.colorTextWarning : colors.colorIconSubtleWeak}
-                    fillColor={item.isFavorite ? colors.colorTextWarning : 'transparent'}
-                />
-            </TouchableOpacity>
+            {showFavorite && (
+                <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
+                    <FavoriteIcon
+                        size={18}
+                        borderColor={item.is_collect === 1 ? colors.colorTextWarning : colors.colorIconSubtleWeak}
+                        fillColor={item.is_collect === 1 ? colors.colorTextWarning : 'transparent'}
+                    />
+                </TouchableOpacity>
+            )}
         </TouchableOpacity>
     )
 }
 
-const ActivityItem = ({ item, keyword, onPress }) => {
+const InfoItem = ({ item, keyword, onPress }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
+    const timeStr = item.ctime ? dayjs(item.ctime).format('YYYY-MM-DD HH:mm') : ''
 
     return (
         <TouchableOpacity
@@ -139,27 +221,21 @@ const ActivityItem = ({ item, keyword, onPress }) => {
             style={{ paddingHorizontal: 16, paddingVertical: 10 }}
         >
             <HighlightText
-                text={item.title}
+                text={item.content}
                 keyword={keyword}
-                style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
+                style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
                 highlightColor={colors.colorTextGreenDeep}
             />
-            <Text style={{ fontSize: 12, color: colors.colorTextSubtle, marginTop: 4 }}>
-                {item.time}
-            </Text>
-            {item.description ? (
-                <Text
-                    style={{ fontSize: 12, color: colors.colorTextWeak, marginTop: 6 }}
-                    numberOfLines={2}
-                >
-                    {item.description}
+            {timeStr ? (
+                <Text style={{ fontSize: 12, color: colors.colorTextSubtle, marginTop: 4 }}>
+                    {timeStr}
                 </Text>
             ) : null}
         </TouchableOpacity>
     )
 }
 
-const CategorySection = ({ title, children, onViewMore }) => {
+const CategorySection = ({ title, children, onViewMore, showViewMore }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const { t } = useTranslation()
@@ -179,81 +255,165 @@ const CategorySection = ({ title, children, onViewMore }) => {
                 {title}
             </Text>
             {children}
-            <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onViewMore}
-                style={{
-                    marginHorizontal: 16,
-                    marginTop: 8,
-                    marginBottom: 4,
-                    paddingVertical: 10,
-                    borderRadius: 8,
-                    backgroundColor: colors.colorBackgroundPrimary50,
-                    alignItems: 'center',
-                }}
-            >
-                <Text style={{ fontSize: 13, color: colors.colorTextSubtle }}>{t('commonall_text_btn_view_more')}</Text>
-            </TouchableOpacity>
+            {showViewMore && (
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={onViewMore}
+                    style={{
+                        marginHorizontal: 16,
+                        marginTop: 8,
+                        marginBottom: 4,
+                        paddingVertical: 10,
+                        paddingHorizontal: 6,
+                        borderRadius: 8,
+                        backgroundColor: colors.colorBgRh,
+                        alignItems: 'center',
+                    }}
+                >
+                    <Text style={{ fontSize: 14, color: colors.colorText }}>
+                        {t('commonall_text_btn_view_more')}
+                    </Text>
+                </TouchableOpacity>
+            )}
         </View>
     )
 }
+
+const TRADING_KEYS = new Set(['rwa', 'crypto', 'contract'])
+const INFO_KEYS = new Set(['m_point', 'notice'])
+const ALL_SECTION_KEYS = ['rwa', 'crypto', 'contract', 'm_point', 'notice']
+const ALL_TAB_LIMIT = 3
+
+const FAVORITE_TYPE_MAP = { rwa: 1, contract: 2 }
+const favoritePendingSet = new Set()
 
 const SearchResultList = ({
     searchText = '',
     searchResults,
     onItemPress,
-    onToggleFavorite,
+    onInfoPress,
     onViewMore,
-    onActivityPress,
+    onSearchResultsChange,
 }) => {
     const [activeTab, setActiveTab] = useState('all')
+    const { t } = useTranslation()
+    const theme = useSelector((state) => state.user.theme)
+    const colors = jsTheme[theme]
 
-    const visibleSections = useMemo(() => {
+    const isAllTab = activeTab === 'all'
+
+    const updateCollectState = useCallback((category, symbol, isCollect) => {
+        if (!onSearchResultsChange) return
+        onSearchResultsChange((prev) => {
+            if (!prev?.[category]) return prev
+            return {
+                ...prev,
+                [category]: prev[category].map((it) =>
+                    it.symbol === symbol ? { ...it, is_collect: isCollect } : it,
+                ),
+            }
+        })
+    }, [onSearchResultsChange])
+
+    const handleToggleFavorite = useCallback(async (item, category) => {
+        const type = FAVORITE_TYPE_MAP[category]
+        if (!type) return
+
+        const lockKey = `${category}_${item.symbol}`
+        if (favoritePendingSet.has(lockKey)) return
+        favoritePendingSet.add(lockKey)
+
+        const wasCollected = item.is_collect === 1
+        const newState = wasCollected ? 2 : 1
+
+        updateCollectState(category, item.symbol, newState)
+
+        try {
+            if (wasCollected) {
+                await favoriteDelete({ symbol: item.symbol, type })
+            } else {
+                await favoriteAdd({ symbol: item.symbol, type })
+            }
+        } catch (e) {
+            updateCollectState(category, item.symbol, wasCollected ? 1 : 2)
+            console.warn('[search] toggle favorite failed:', e)
+        } finally {
+            favoritePendingSet.delete(lockKey)
+        }
+    }, [updateCollectState])
+
+    const sections = useMemo(() => {
         if (!searchResults) return []
-        const allKeys = Object.keys(searchResults)
-        if (activeTab === 'all') return allKeys
-        return allKeys.filter((k) => k === activeTab)
-    }, [activeTab, searchResults])
+        const keys = isAllTab ? ALL_SECTION_KEYS : [activeTab]
+        return keys
+            .filter((k) => searchResults[k]?.length > 0)
+            .map((k) => {
+                const items = searchResults[k]
+                const displayItems = isAllTab ? items.slice(0, ALL_TAB_LIMIT) : items
+                const hasMore = isAllTab && items.length > ALL_TAB_LIMIT
+                return { key: k, items: displayItems, hasMore, total: items.length }
+            })
+    }, [searchResults, activeTab, isAllTab])
 
     if (!searchResults) return null
 
+    const isEmpty = sections.length === 0
+
     return (
         <View style={{ flex: 1 }}>
-            <CategoryTab tabs={SEARCH_CATEGORIES} activeKey={activeTab} onTabChange={setActiveTab} />
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-                {visibleSections.map((key) => {
-                    const section = searchResults[key]
-                    if (!section) return null
-                    const isActivity = key === 'activity'
+            <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
+            {isEmpty ? (
+                <View style={{ flex: 1, alignItems: 'center', paddingTop: 80 }}>
+                    <Text style={{ fontSize: 14, color: colors.colorTextSubtle }}>
+                        {t('search_no_results')}
+                    </Text>
+                </View>
+            ) : (
+                <ScrollView
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{ paddingBottom: 20 }}
+                >
+                    {sections.map(({ key, items, hasMore }) => {
+                        const titleKey = SECTION_TITLE_KEY[key]
+                        const isTrading = TRADING_KEYS.has(key)
 
-                    return (
-                        <CategorySection
-                            key={key}
-                            title={section.title}
-                            onViewMore={() => onViewMore?.(key)}
-                        >
-                            {section.items.map((item) =>
-                                isActivity ? (
-                                    <ActivityItem
-                                        key={item.id}
-                                        item={item}
-                                        keyword={searchText}
-                                        onPress={onActivityPress}
-                                    />
-                                ) : (
-                                    <TradingItem
-                                        key={item.id}
-                                        item={item}
-                                        keyword={searchText}
-                                        onPress={onItemPress}
-                                        onToggleFavorite={onToggleFavorite}
-                                    />
-                                ),
-                            )}
-                        </CategorySection>
-                    )
-                })}
-            </ScrollView>
+                        return (
+                            <CategorySection
+                                key={key}
+                                title={t(titleKey)}
+                                showViewMore={hasMore}
+                                onViewMore={() => {
+                                    if (onViewMore) {
+                                        onViewMore(key)
+                                    } else {
+                                        setActiveTab(key)
+                                    }
+                                }}
+                            >
+                                {items.map((item, idx) =>
+                                    isTrading ? (
+                                        <TradingItem
+                                            key={`${key}-${item.symbol}-${idx}`}
+                                            item={item}
+                                            keyword={searchText}
+                                            category={key}
+                                            onPress={() => onItemPress?.(item, key)}
+                                            onToggleFavorite={handleToggleFavorite}
+                                        />
+                                    ) : (
+                                        <InfoItem
+                                            key={`${key}-${item.id}`}
+                                            item={item}
+                                            keyword={searchText}
+                                            onPress={() => onInfoPress?.(item, key)}
+                                        />
+                                    ),
+                                )}
+                            </CategorySection>
+                        )
+                    })}
+                </ScrollView>
+            )}
         </View>
     )
 }

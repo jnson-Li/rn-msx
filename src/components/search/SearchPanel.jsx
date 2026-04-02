@@ -3,21 +3,27 @@ import { View, TextInput, Text, TouchableOpacity, Keyboard, Modal } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { jsTheme } from '@/theme/jstheme'
 import Icon from '@/components/Icon'
+import SearchHistory from './SearchHistory'
 import HotSearchList from './HotSearchList'
 import SearchResultList from './SearchResultList'
 import SearchSkeleton from './SearchSkeleton'
-import { HOT_SEARCH_LIST, SEARCH_RESULTS } from './mockData'
+import { searchAll, getSearchHotList } from '@/api/search'
+import { queryUsStocksList, favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
 
 const SEARCH_DELAY = 400
+const HISTORY_STORAGE_KEY = 'search_history'
+const MAX_HISTORY = 20
 
 const SearchPanel = ({
     visible,
     onClose,
-    placeholder = '🔥 SOL new listing',
+    hintText = '',
     onItemPress,
-    onActivityPress,
+    onInfoPress,
     onViewMore,
 }) => {
     const insets = useSafeAreaInsets()
@@ -27,42 +33,147 @@ const SearchPanel = ({
     const inputRef = useRef(null)
 
     const [searchText, setSearchText] = useState('')
-    const [loading, setLoading] = useState(true)
-    const [hotList, setHotList] = useState([])
+    const [loading, setLoading] = useState(false)
     const [searchResults, setSearchResults] = useState(null)
+    const [history, setHistory] = useState([])
+    const [hotList, setHotList] = useState([])
+    const [hotLoading, setHotLoading] = useState(false)
+
+    const loadHistory = useCallback(async () => {
+        try {
+            const raw = await AsyncStorage.getItem(HISTORY_STORAGE_KEY)
+            if (raw) setHistory(JSON.parse(raw))
+        } catch {}
+    }, [])
+
+    const saveHistory = useCallback(async (list) => {
+        try {
+            await AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list))
+        } catch {}
+    }, [])
+
+    const addToHistory = useCallback(
+        (keyword) => {
+            const trimmed = keyword.trim()
+            if (!trimmed) return
+            setHistory((prev) => {
+                const filtered = prev.filter((k) => k !== trimmed)
+                const next = [trimmed, ...filtered].slice(0, MAX_HISTORY)
+                saveHistory(next)
+                return next
+            })
+        },
+        [saveHistory],
+    )
+
+    const clearHistory = useCallback(() => {
+        setHistory([])
+        AsyncStorage.removeItem(HISTORY_STORAGE_KEY)
+    }, [])
+
+    const loadHotList = useCallback(async () => {
+        setHotLoading(true)
+        try {
+            const res = await getSearchHotList()
+            if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+                setHotList(res.data)
+                return
+            }
+        } catch (e) {
+            console.warn('[search] hot list api failed, fallback to rwa list:', e)
+        }
+
+        // 热搜接口暂未实现，用 RWA 列表兜底
+        try {
+            const fallback = await queryUsStocksList({ page: 1, pageSize: 10 })
+            const list = fallback?.data?.data
+            if (Array.isArray(list) && list.length > 0) {
+                setHotList(
+                    list.map((it) => ({
+                        symbol: it.symbol,
+                        sub_symbol: 'USDT',
+                        price: it.price ?? it.lastPrice ?? 0,
+                        chg_pct: it.chgPct ?? it.chg_pct ?? 0,
+                        icon: it.icon ?? it.logoUrl ?? '',
+                        is_collect: it.is_collect ?? 2,
+                    })),
+                )
+            }
+        } catch (e2) {
+            console.warn('[search] fallback hot list failed:', e2)
+        } finally {
+            setHotLoading(false)
+        }
+    }, [])
 
     useEffect(() => {
         if (visible) {
-            setLoading(true)
-            const timer = setTimeout(() => {
-                setHotList(HOT_SEARCH_LIST)
-                setLoading(false)
-            }, 600)
-            return () => clearTimeout(timer)
+            loadHistory()
+            loadHotList()
         } else {
             setSearchText('')
             setSearchResults(null)
-            setHotList([])
         }
-    }, [visible])
+    }, [visible, loadHistory, loadHotList])
 
     useEffect(() => {
-        if (!searchText.trim()) {
+        const keyword = searchText.trim()
+        if (!keyword) {
             setSearchResults(null)
             return
         }
-        setLoading(true)
-        const timer = setTimeout(() => {
-            setSearchResults(SEARCH_RESULTS)
-            setLoading(false)
-        }, SEARCH_DELAY)
-        return () => clearTimeout(timer)
-    }, [searchText])
 
-    const handleToggleFavorite = useCallback((item) => {
+        setLoading(true)
+        const timer = setTimeout(async () => {
+            try {
+                addToHistory(keyword)
+                const res = await searchAll({ keyword })
+                if (res?.data) {
+                    setSearchResults(res.data)
+                }
+            } catch (e) {
+                console.warn('[search] request failed:', e)
+            } finally {
+                setLoading(false)
+            }
+        }, SEARCH_DELAY)
+
+        return () => clearTimeout(timer)
+    }, [searchText, addToHistory])
+
+    const handleSelectHistory = useCallback((keyword) => {
+        setSearchText(keyword)
+    }, [])
+
+    const hotFavPendingRef = useRef(new Set())
+    const handleHotToggleFavorite = useCallback(async (item) => {
+        const lockKey = item.symbol
+        if (hotFavPendingRef.current.has(lockKey)) return
+        hotFavPendingRef.current.add(lockKey)
+
+        const wasCollected = item.is_collect === 1
+        const newState = wasCollected ? 2 : 1
+
         setHotList((prev) =>
-            prev.map((it) => (it.id === item.id ? { ...it, isFavorite: !it.isFavorite } : it)),
+            prev.map((it) => (it.symbol === item.symbol ? { ...it, is_collect: newState } : it)),
         )
+
+        try {
+            if (wasCollected) {
+                await favoriteDelete({ symbol: item.symbol, type: 1 })
+            } else {
+                await favoriteAdd({ symbol: item.symbol, type: 1 })
+            }
+        } catch (e) {
+            setHotList((prev) =>
+                prev.map((it) =>
+                    it.symbol === item.symbol ? { ...it, is_collect: wasCollected ? 1 : 2 } : it,
+                ),
+            )
+            console.warn('[search] hot favorite toggle failed:', e)
+        } finally {
+            hotFavPendingRef.current.delete(lockKey)
+        }
     }, [])
 
     const handleCancel = useCallback(() => {
@@ -102,7 +213,7 @@ const SearchPanel = ({
                             ref={inputRef}
                             value={searchText}
                             onChangeText={setSearchText}
-                            placeholder={placeholder}
+                            placeholder={hintText || t('toptabs_search')}
                             placeholderTextColor={colors.colorTextSubtleWeak}
                             autoFocus
                             style={{
@@ -116,31 +227,42 @@ const SearchPanel = ({
                         />
                         {hasInput && (
                             <TouchableOpacity hitSlop={8} onPress={() => setSearchText('')}>
-                                <Icon size={14} className="text-[--color-text-subtle]" icon="&#xe66a;" />
+                                <SearchInputCancel />
                             </TouchableOpacity>
                         )}
                     </View>
                     <TouchableOpacity onPress={handleCancel} style={{ marginLeft: 12 }}>
-                        <Text style={{ fontSize: 15, color: colors.colorText }}>{t('colisting_general_btn_cancel')}</Text>
+                        <Text style={{ fontSize: 15, color: colors.colorText }}>
+                            {t('colisting_general_btn_cancel')}
+                        </Text>
                     </TouchableOpacity>
                 </View>
 
                 {loading ? (
                     <SearchSkeleton />
-                ) : hasInput ? (
+                ) : hasInput && searchResults ? (
                     <SearchResultList
                         searchText={searchText}
                         searchResults={searchResults}
                         onItemPress={onItemPress}
-                        onToggleFavorite={handleToggleFavorite}
+                        onInfoPress={onInfoPress}
                         onViewMore={onViewMore}
-                        onActivityPress={onActivityPress}
+                        onSearchResultsChange={setSearchResults}
                     />
+                ) : hotLoading ? (
+                    <SearchSkeleton />
                 ) : (
                     <HotSearchList
                         data={hotList}
                         onItemPress={onItemPress}
-                        onToggleFavorite={handleToggleFavorite}
+                        onToggleFavorite={handleHotToggleFavorite}
+                        ListHeaderComponent={
+                            <SearchHistory
+                                history={history}
+                                onSelect={handleSelectHistory}
+                                onClear={clearHistory}
+                            />
+                        }
                     />
                 )}
             </View>

@@ -392,5 +392,14 @@
     "stonks_add_favorite": "Agregar a Favoritos",
     "stonks_remove_favorite": "Eliminar de Favoritos",
     "stonks_realized_pnls": "Ganancia/Pérdida Realizada",
-    "search_hot_search": "Búsqueda popular"
+    "search_hot_search": "Búsqueda popular",
+    "search_history": "Historial",
+    "search_tab_all": "Todo",
+    "search_tab_rwa": "Acciones EE.UU.",
+    "search_tab_crypto": "Criptomoneda",
+    "search_tab_contract": "Futuros",
+    "search_tab_m_point": "MPoint",
+    "search_tab_notice": "Avisos",
+    "search_no_results": "No se encontraron resultados",
+    "search_contract_perp": "Perp"
 }

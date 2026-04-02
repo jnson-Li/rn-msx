@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -7,11 +7,11 @@ import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
-import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
+import { getSearchHint } from '@/api/search'
 
 const styles = StyleSheet.create({
     page: {
@@ -37,8 +37,22 @@ const styles = StyleSheet.create({
 export default function HomePage() {
     const navigation = useNavigation()
     const { refreshKey, refreshControlProps } = useRemountRefresh()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [searchVisible, setSearchVisible] = useState(false)
+    const [hintText, setHintText] = useState('')
+
+    useEffect(() => {
+        getSearchHint()
+            .then((res) => {
+                const item = res?.data
+                if (item?.content) {
+                    const prefix = item.is_hot === 1 ? '🔥 ' : ''
+                    setHintText(`${prefix}${item.content}`)
+                }
+            })
+            .catch(() => {})
+    }, [i18n.language])
+
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
@@ -59,8 +73,8 @@ export default function HomePage() {
                     className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
                 >
                     <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
-                    <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]">
-                        {t('toptabs_search')}
+                    <AlignAndroidText className="text-[14px] text-[--color-text-subtle-weak]" numberOfLines={1}>
+                        {hintText || t('toptabs_search')}
                     </AlignAndroidText>
                 </TouchableOpacity>
               {/*  <TouchableOpacity
@@ -88,9 +102,24 @@ export default function HomePage() {
             <SearchPanel
                 visible={searchVisible}
                 onClose={() => setSearchVisible(false)}
-                onItemPress={(item) => {
+                hintText={hintText}
+                onItemPress={(item, category) => {
                     setSearchVisible(false)
-                    // TODO: 根据 item 类型跳转对应详情页
+                    if (category === 'rwa') {
+                        navigation.navigate('Stonks100Details', { symbol: item.symbol })
+                    } else if (category === 'crypto') {
+                        navigation.navigate('StocksDetails', { symbol: item.symbol })
+                    } else if (category === 'contract') {
+                        navigation.navigate('ContractDetails', { symbol: item.symbol })
+                    }
+                }}
+                onInfoPress={(item, category) => {
+                    setSearchVisible(false)
+                    if (category === 'notice') {
+                        navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
+                    } else if (category === 'm_point') {
+                        navigation.navigate('NewsDetails', { id: item.id })
+                    }
                 }}
             />
         </View>
