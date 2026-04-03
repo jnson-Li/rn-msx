@@ -38,6 +38,13 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(17),
     },
+    iconWrapper: {
+        width: scaleUp(38),
+        height: scaleUp(38),
+        marginRight: scaleUp(8),
+        borderRadius: scaleUp(999),
+        overflow: 'visible',
+    },
 })
 
 const SearchStonksList = ({ navigation, close }) => {
@@ -151,7 +158,18 @@ const SearchStonksList = ({ navigation, close }) => {
                         }}
                     >
                         <View className="flex-row items-center w-1/2 gap-3">
-                            <Blurred3DBadge src={item.icon} symbol={item.symbol} />
+                            <View
+                                className="items-center justify-center bg-[--color-background-primary100]"
+                                style={styles.iconWrapper}
+                            >
+                                <Blurred3DBadge
+                                    src={item.icon}
+                                    symbol={item.symbol}
+                                    product={item.product}
+                                    containerSize={scaleUp(30)}
+                                    size={scaleUp(22)}
+                                />
+                            </View>
                             <View className="flex flex-row items-center justify-center">
                                 <Text
                                     style={styles.symbolText}

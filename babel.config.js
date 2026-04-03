@@ -21,7 +21,7 @@ module.exports = function (api) {
                 },
             ],
             ...(!isDevelopment ? ['transform-remove-console'] : []),
-            'react-native-worklets/plugin',
+            'react-native-reanimated/plugin',
         ],
     }
 }

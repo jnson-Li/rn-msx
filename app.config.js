@@ -121,10 +121,6 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
-            '@react-native-community/datetimepicker',
-            'expo-font',
-            'expo-image',
-            'expo-sharing',
             [
                 'expo-splash-screen',
                 {
