@@ -3,7 +3,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { Keyboard, StyleSheet, Pressable, View } from 'react-native'
 import type { AppDispatch } from '@/store'
-import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
+import MarketSwipeFollowTabs from '@/components/market/MarketSwipeFollowTabs'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import FavoritesContent from '@/components/market/FavoritesContent'
@@ -57,6 +57,7 @@ export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const hasConsumedInitialTabRef = useRef(false)
+    const isInteractingWithCategoryTabsRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -169,6 +170,10 @@ export default function MarketScreen({ route }: Props) {
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
     })
 
+    const handleCategoryTabsInteractionChange = (interacting: boolean) => {
+        isInteractingWithCategoryTabsRef.current = interacting
+    }
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
         const tabState = getTabState(sceneTab)
@@ -188,6 +193,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
+                    onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                 />
             )
         }
@@ -198,6 +204,7 @@ export default function MarketScreen({ route }: Props) {
                     value={tabState.category}
                     options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
+                    onInteractionChange={handleCategoryTabsInteractionChange}
                 />
 
                 <MarketList
@@ -222,7 +229,7 @@ export default function MarketScreen({ route }: Props) {
                 className="bg-[--color-background-primary50]"
                 style={styles.searchBar}
             >
-                <SearchIcon fill='#AFAFAF' />
+                <SearchIcon fill="#AFAFAF" />
                 <AlignAndroidText
                     className="text-[14px] text-[--color-text-subtle-weak]"
                     style={{ marginLeft: 8, flex: 1 }}
@@ -233,7 +240,7 @@ export default function MarketScreen({ route }: Props) {
             </Pressable>
 
             {routes.length > 0 ? (
-                <MainSwipeTabsTabView
+                <MarketSwipeFollowTabs
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => {
@@ -244,7 +251,10 @@ export default function MarketScreen({ route }: Props) {
                     renderScene={renderScene}
                     minHeight={proportionalVerticalScale(420)}
                     fillHeight
-                    showIndicator={false}
+                    shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
+                    tabBarTheme={{
+                        showIndicator: false,
+                    }}
                 />
             ) : null}
 
