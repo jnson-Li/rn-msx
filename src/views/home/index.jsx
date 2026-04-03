@@ -72,7 +72,7 @@ export default function HomePage() {
                     />
                 </Pressable>
 
-                {/* <Pressable
+                <Pressable
                     activeOpacity={0.7}
                     onPress={() => setSearchVisible(true)}
                     className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
@@ -84,7 +84,7 @@ export default function HomePage() {
                     >
                         {hintText || t('toptabs_search')}
                     </AlignAndroidText>
-                </Pressable> */}
+                </Pressable>
                 <Pressable onPress={() => showCustomerService()}>
                     <HomeService />
                 </Pressable>

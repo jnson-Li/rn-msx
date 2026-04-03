@@ -16,7 +16,8 @@
             },
             "env": {
                 "EXPO_PUBLIC_APP_VARIANT": "development",
-                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local"
+                "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local",
+                "EXPO_UNSTABLE_MCP_SERVER": "1"
             },
             "channel": "development"
         },
@@ -27,6 +28,7 @@
                 "buildType": "apk"
             },
             "env": {
+                "EXPO_UNSTABLE_MCP_SERVER": "1",
                 "EXPO_PUBLIC_APP_CONFIG_PROFILE": "local",
                 "EXPO_PUBLIC_APP_VARIANT": "preview-dev",
                 "EXPO_ATLAS": "true",
