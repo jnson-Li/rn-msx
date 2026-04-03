@@ -15,6 +15,7 @@ import Animated, { useSharedValue, useAnimatedProps, runOnJS } from 'react-nativ
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
 import { scale } from '@/utils/size-matters'
+import navigation from '@/navigation/navigation'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -105,11 +106,24 @@ const PositionListItem = React.memo(
             }
             runOnJS(handleShare)(shareData)
         }
+
+        const handleClickSymbol = (symbol, coType) => {
+            const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
+            navigation.navigate('BottomTabs', {
+                screen: 'ContractPage',
+                params: {
+                    symbol: filterSymbol,
+                },
+            })
+        }
         // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
             <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
                 <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-[8px] mb-[10px]">
+                    <Pressable
+                        onPress={() => handleClickSymbol(item.symbol, item.coType)}
+                        className="flex-row items-center gap-[8px] mb-[10px]"
+                    >
                         <View
                             className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
                         >
@@ -133,7 +147,7 @@ const PositionListItem = React.memo(
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                             {item.leverage + 'X'}
                         </Text>
-                    </View>
+                    </Pressable>
                     <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
                     </TouchableOpacity>
