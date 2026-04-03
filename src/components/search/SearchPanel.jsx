@@ -19,6 +19,26 @@ import SearchIcon from '@/assets/icon/search/SearchIcon'
 const SEARCH_DELAY = 400
 const HISTORY_STORAGE_KEY = 'search_history'
 const MAX_HISTORY = 20
+const normalizeFavoriteSymbol = (symbol = '') => String(symbol).replace(/\.M$/i, '')
+const buildHotFavoriteSymbol = (item, type) => {
+    const normalized = normalizeFavoriteSymbol(item?.symbol)
+    if (!normalized) return ''
+    if (type !== 3) return normalized
+
+    const quote = String(item?.sub_symbol || 'USDT').replace('/', '').toUpperCase()
+    const upper = normalized.toUpperCase()
+    if (upper.endsWith(quote)) return normalized
+    return `${normalized}${quote}`
+}
+const resolveHotFavoriteType = (item) => {
+    const product = Number(item?.product)
+    if (product === 1) return 1
+    if (product === 2) return 2
+    if (product === 3) return 3
+
+    // hot list fallback: `.M` usually means RWA symbol
+    return /\.M$/i.test(item?.symbol || '') ? 1 : 3
+}
 
 const SearchPanel = ({
     visible,
@@ -141,7 +161,10 @@ const SearchPanel = ({
 
     const hotFavPendingRef = useRef(new Set())
     const doHotToggleFavorite = useCallback(async (item) => {
-        const lockKey = item.symbol
+        const type = resolveHotFavoriteType(item)
+        const symbol = buildHotFavoriteSymbol(item, type)
+        if (!symbol || !type) return
+        const lockKey = symbol
         if (hotFavPendingRef.current.has(lockKey)) return
         hotFavPendingRef.current.add(lockKey)
 
@@ -154,10 +177,10 @@ const SearchPanel = ({
 
         try {
             if (wasCollected) {
-                await favoriteDelete({ symbol: item.symbol, type: 1 })
+                await favoriteDelete({ symbol, type })
                 showToast(t('trade_tutorials_tooltips_remove_from_favorites'))
             } else {
-                await favoriteAdd({ symbol: item.symbol, type: 1 })
+                await favoriteAdd({ symbol, type })
                 showToast(t('stonks_add_to_favorites'))
             }
         } catch (e) {
