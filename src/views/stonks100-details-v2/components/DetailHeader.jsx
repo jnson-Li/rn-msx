@@ -1,0 +1,355 @@
+import { View, Text, StyleSheet, Pressable } from 'react-native'
+import { useState, useEffect } from 'react'
+import { HStack, VStack } from '@/components/ui'
+import { useTranslation } from 'react-i18next'
+import { useIsFocused } from '@react-navigation/native'
+import SkeletonLoading from 'expo-skeleton-loading'
+import { formatNumber, truncateDecimals } from '@/utils/utils.js'
+import { emitter } from '@/utils/bus'
+import { useSelector } from 'react-redux'
+import { useWebSocket } from '@/hooks/useWebSocket'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+import { useNavigation } from '@react-navigation/native'
+import Icon from '@/components/Icon'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useToast } from '@/hooks/useToast.jsx'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+const DetailHeader = ({ currentUS, showChartButton = true }) => {
+    const [goodsRWA, setGoodsRWA] = useState({})
+    const isFocused = useIsFocused()
+    const { period, theme } = useSelector((state) => state.user)
+    const navigation = useNavigation()
+
+    const { t } = useTranslation()
+    const { requireLogin } = useRequireLogin()
+    const toast = useToast()
+    const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
+
+    useEffect(() => {
+        setIsFavorite(currentUS?.is_favorite || false)
+    }, [currentUS?.is_favorite, currentUS?.symbol])
+
+    useEffect(() => {
+        if (!currentUS?.symbol) return
+        getFavoriteCheck()
+    }, [currentUS?.symbol])
+
+    const getFavoriteCheck = async () => {
+        const params = {
+            symbol: currentUS.symbol,
+            type: 1,
+        }
+
+        const res = await favoriteCheck(params)
+        if (res.extra.code == 0) {
+            setIsFavorite(res.data.is_favorite)
+        }
+    }
+
+    const handleFollow = async () => {
+        requireLogin(
+            async () => {
+                if (!currentUS?.symbol) return
+
+                if (isFavorite) {
+                    setIsFavorite(false)
+
+                    await favoriteDelete({
+                        symbol: currentUS.symbol,
+                        type: 1,
+                    })
+                    toast.show({
+                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                        duration: 2000,
+                        position: 'top',
+                        offset: -20,
+                        type: 'success',
+                    })
+                } else {
+                    setIsFavorite(true)
+
+                    await favoriteAdd({
+                        symbol: currentUS.symbol,
+                        type: 1,
+                    })
+                    toast.show({
+                        message: t('stonks_add_to_favorites'),
+                        duration: 2000,
+                        position: 'top',
+                        offset: -20,
+                        type: 'success',
+                    })
+                }
+
+                getFavoriteCheck()
+            },
+            { stack: 'Stonks100Details' },
+        )
+    }
+
+    const handleChartPress = () => {
+        const payload =
+            currentUS && Object.keys(currentUS).length > 0
+                ? currentUS
+                : detailInfo && Object.keys(detailInfo).length > 0
+                  ? detailInfo
+                  : null
+
+        if (!payload?.symbol) return
+
+        navigation.navigate('Stonks100ChartDetails', payload)
+    }
+
+    const { isConnected, connect, send, resetReconnectAttempts } = useWebSocket({
+        onMessage: (message) => {
+            const hasQuoteFields =
+                hasValue(message?.close) ||
+                hasValue(message?.change) ||
+                hasValue(message?.change_prec)
+
+            if (hasQuoteFields) {
+                setGoodsRWA((prev) => ({
+                    ...prev,
+                    ...message,
+                }))
+            }
+            emitter.emit('kline', message)
+        },
+        onError: (error) => {
+            console.error('WebSocket error:', error)
+        },
+        autoReconnect: true,
+        reconnectInterval: 10000,
+    })
+
+    const handleSendSubscribe = () => {
+        if (isConnected && currentUS?.symbol) {
+            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
+            send({
+                action: 'subscribe',
+                symbol: `${
+                    (currentUS?.symbol || '').includes('.HK')
+                        ? 2
+                        : (currentUS?.symbol || '').includes('USDT')
+                          ? 3
+                          : 1
+                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
+                marklist: [],
+            })
+        }
+    }
+    const handleSendUnsubscribe = () => {
+        if (isConnected && currentUS?.symbol) {
+            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
+            send({
+                action: 'unsubscribe',
+                symbol: `${
+                    (currentUS?.symbol || '').includes('.HK')
+                        ? 2
+                        : (currentUS?.symbol || '').includes('USDT')
+                          ? 3
+                          : 1
+                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
+            })
+        }
+    }
+
+    useEffect(() => {
+        if (!isConnected) {
+            resetReconnectAttempts()
+            connect()
+        }
+        let isMounted = true
+        let timerId = null
+
+        if (isMounted && isFocused) {
+            timerId = setTimeout(() => {
+                handleSendSubscribe()
+            }, 500)
+        }
+        return () => {
+            isMounted = false
+            if (timerId) {
+                clearTimeout(timerId)
+            }
+            handleSendUnsubscribe()
+        }
+    }, [currentUS?.symbol, isConnected, isFocused, period])
+
+    useEffect(() => {
+        if (!currentUS?.symbol) {
+            setGoodsRWA({})
+            return
+        }
+
+        setGoodsRWA({
+            close: currentUS?.price,
+            change: currentUS?.todaysChange,
+            change_prec: currentUS?.todaysChangePerc,
+        })
+    }, [currentUS?.symbol])
+
+    const displayPrice = hasValue(goodsRWA?.close) ? goodsRWA.close : currentUS?.price
+    const displayChange = hasValue(goodsRWA?.change) ? goodsRWA.change : currentUS?.todaysChange
+    const displayChangePrec = hasValue(goodsRWA?.change_prec)
+        ? goodsRWA.change_prec
+        : currentUS?.todaysChangePerc
+    const skeletonBackground = theme === 'light' ? '#d9d9d9' : '#555555'
+    const skeletonHighlight = theme === 'light' ? '#ffffff' : '#666666'
+    const hasDisplaySymbol = hasValue(currentUS?.symbol)
+    const hasDisplayPrice = hasValue(displayPrice)
+    const hasDisplayChange = hasValue(displayChange) && hasValue(displayChangePrec)
+    const isNegativeChange = Number(displayChange) < 0
+
+    const renderSkeleton = (style) => (
+        <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
+            <View className="bg-[--color-background-primary100]" style={style} />
+        </SkeletonLoading>
+    )
+
+    // console.log('[ searchValue ] >', searchValue)
+    // console.warn('[ index---currentUS ] >', currentUS)
+
+    // console.log('[ usSharesInput ] >', usSharesInput)
+
+    return (
+        <HStack className="items-center justify-between w-full" style={styles.container}>
+            <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
+                <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
+            </Pressable>
+            <HStack className="items-center justify-between flex-1 " style={styles.leftContent}>
+                <VStack style={styles.headerInfo}>
+                    {hasDisplaySymbol ? (
+                        <HStack className="items-center">
+                            <Text
+                                className="font-bold text-[--color-text]"
+                                style={styles.symbolText}
+                            >
+                                {`${currentUS.symbol + '.M'}`}
+                            </Text>
+                            <Text
+                                className="font-medium text-[--color-text-weak]"
+                                style={styles.symbolTextWeak}
+                            >
+                                /USDT
+                            </Text>
+                        </HStack>
+                    ) : (
+                        renderSkeleton(styles.headerTitleSkeleton)
+                    )}
+                    <HStack className="" style={styles.priceBlock}>
+                        {hasDisplayPrice ? (
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={styles.changeText}
+                            >
+                                {'$' + displayPrice}
+                            </Text>
+                        ) : (
+                            renderSkeleton(styles.priceSkeleton)
+                        )}
+                        {hasDisplayChange ? (
+                            <Text
+                                className={`font-[500] text-right ${
+                                    isNegativeChange
+                                        ? 'text-[--color-text-down]'
+                                        : 'text-[--color-text-up]'
+                                }`}
+                                style={styles.changeText}
+                            >
+                                {isNegativeChange
+                                    ? '-$' + formatNumber(Math.abs(Number(displayChange)))
+                                    : '$' + formatNumber(Math.abs(Number(displayChange)))}{' '}
+                                ({truncateDecimals(displayChangePrec, 2) + '%'})
+                            </Text>
+                        ) : (
+                            renderSkeleton(styles.changeSkeleton)
+                        )}
+                    </HStack>
+                </VStack>
+                <HStack className="items-center justify-end gap-2">
+                    <Pressable
+                        onPress={handleFollow}
+                        className="flex-row items-center justify-center"
+                        style={styles.favoriteButton}
+                    >
+                        <FavoriteIcon
+                            size={22}
+                            borderColor={isFavorite ? '#FEAE2B' : '#afafaf'}
+                            fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
+                        />
+                    </Pressable>
+                    {showChartButton ? (
+                        <Pressable
+                            onPress={handleChartPress}
+                            className="flex-row items-center justify-center"
+                            style={styles.favoriteButton}
+                        >
+                            <Icon size={20} className="text-[--color-text]" icon="&#xe671;" />
+                        </Pressable>
+                    ) : null}
+                </HStack>
+            </HStack>
+        </HStack>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        paddingHorizontal: scaleUp(16),
+    },
+    leftContent: {
+        gap: scaleUp(4),
+    },
+    headerInfo: {
+        justifyContent: 'center',
+    },
+    symbolText: {
+        fontSize: scaleUpFont(20),
+        lineHeight: scaleUpFont(26),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(17),
+        lineHeight: scaleUpFont(24),
+    },
+    headerTitleSkeleton: {
+        width: scaleUp(116),
+        height: scaleUpVertical(20),
+        borderRadius: scaleUp(4),
+        marginBottom: scaleUpVertical(6),
+    },
+    priceBlock: {
+        gap: scaleUpVertical(8),
+    },
+    changeText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+    priceSkeleton: {
+        width: scaleUp(88),
+        height: scaleUpVertical(20),
+        borderRadius: scaleUp(4),
+    },
+    changeSkeleton: {
+        width: scaleUp(108),
+        height: scaleUpVertical(20),
+        borderRadius: scaleUp(4),
+    },
+    favoriteButton: {
+        borderRadius: scaleUp(4),
+        padding: scaleUp(4),
+    },
+})
+
+export default DetailHeader

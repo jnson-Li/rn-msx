@@ -37,8 +37,8 @@ import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
-import Stonks100Details from '@/views/stonks100-details'
-import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
+import Stonks100Details from '@/views/stonks100-details-v2'
+import Stonks100ChartDetails from '@/views/stonks100-details-v2/chart-details'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
