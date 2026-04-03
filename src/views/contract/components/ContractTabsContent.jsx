@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect, useCallback, useMemo, use } from 'react'
-import { View, ScrollView, ActivityIndicator } from 'react-native'
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
+import { View, ActivityIndicator, Platform } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import TopTabs from '@/components/Toptabs'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
@@ -205,6 +206,9 @@ export default function ContractTabsContent({
             onScroll={handleScroll}
             scrollEventThrottle={16} // 控制滚动事件触发频率
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === 'ios' ? 'on-drag' : 'none'}
+            directionalLockEnabled={Platform.OS === 'ios'}
+            nestedScrollEnabled
             showsVerticalScrollIndicator={false}
         >
             <View className="px-4">

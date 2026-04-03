@@ -38,6 +38,8 @@ const selectContractData = (state) => ({
 
 const selectBalance = (state) => state.contract.contractPublicInfo?.balance
 
+const ORDER_MARGIN_PERCENT_STEPS = Object.freeze([0, 25, 50, 75, 100])
+
 // 计算强平价  避免每次渲染重建
 const calculateLiquidationPricesHelper = (
     price,
@@ -268,6 +270,32 @@ const Order = ({
     const [userInputInfo, updateInputField, updateMultipleInputFields] = useOrderInput(
         orderInputInfo || {},
     )
+    // 不用恢复表单  后续有需求时恢复 记录限价/市价 金额的表单
+
+    // const orderInputInfoRef = useRef(orderInputInfo)
+    // orderInputInfoRef.current = orderInputInfo
+
+    // // 切换 limit / market 时从对应 Redux 快照恢复表单
+    // useEffect(() => {
+    //     const snap = orderInputInfoRef.current || {}
+    //     updateMultipleInputFields({
+    //         price: snap.price ?? '',
+    //         number: snap.number ?? '',
+    //         leverage: snap.leverage ?? '',
+    //     })
+    // }, [orderType, updateMultipleInputFields])
+
+    // // 限价：Redux 在子组件 effect 之后才写入初始价时补一次同步
+    // useEffect(() => {
+    //     if (orderType !== 'limit') return
+    //     const snap = orderInputInfo || {}
+    //     if (!snap.price || userInputInfo?.price) return
+    //     updateMultipleInputFields({
+    //         price: snap.price,
+    //         number: snap.number ?? '',
+    //         leverage: snap.leverage ?? '',
+    //     })
+    // }, [orderType, orderInputInfo, userInputInfo?.price, updateMultipleInputFields])
 
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
     const [scroolValue, setScroolValue] = useState(0)
@@ -689,7 +717,7 @@ const Order = ({
 
             <View className="w-full px-4 pt-2">
                 <StepSelector
-                    steps={[0, 25, 50, 75, 100]}
+                    steps={ORDER_MARGIN_PERCENT_STEPS}
                     value={scroolValue}
                     onValueChange={setScroolValue}
                     customSymbol="%"
