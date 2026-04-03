@@ -15,7 +15,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
-const RESTRICTED = ['US', 'HK', 'TW']
+const RESTRICTED = ['US', 'HK']
 
 const styles = StyleSheet.create({
     modalTitle: {
