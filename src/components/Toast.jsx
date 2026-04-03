@@ -34,14 +34,14 @@
  */
 
 import React, { useEffect, useRef, useState, useMemo } from 'react'
-import { Animated, Text, View, StyleSheet, Dimensions, LayoutChangeEvent } from 'react-native'
+import { Animated, View, StyleSheet, Dimensions } from 'react-native'
 import { Path, Svg, Rect, Circle, G, Defs, ClipPath } from 'react-native-svg'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
 import AlignAndroidText from '@/components/AlignAndroidText'
 
-const SuccessIcon = ({ themeType }) => {
+const SuccessIcon = () => {
     return (
         <Svg
             width="20"
@@ -148,14 +148,14 @@ export default function Toast({
     const toastTheme = theme || reduxTheme || 'dark'
     // const backgroundColor = toastTheme === 'dark' ? '#FFFFFF' : '#1F1F1F'
     const bgColorMap = {
-        'subtle': 'colorTextSubtle',
-        'colorText': 'colorText',
-        'success': 'toastSuccessBgColor',
-        'error': 'toastErrorBgColor',
+        subtle: 'colorTextSubtle',
+        colorText: 'colorText',
+        success: 'toastSuccessBgColor',
+        error: 'toastErrorBgColor',
     }
     const textColorMap = {
-        'colorText': 'bgColor',
-        'white': 'colorTextWhite',
+        colorText: 'bgColor',
+        white: 'colorTextWhite',
     }
 
     const backgroundColor = useMemo(() => {
@@ -168,7 +168,6 @@ export default function Toast({
         } else {
             return jsTheme[toastTheme][bgColorMap[bgColor]]
         }
-
     }, [toastTheme, bgColor, isLogin, type])
 
     useEffect(() => {
@@ -253,7 +252,7 @@ export default function Toast({
                     },
                     // getShadowStyle(toastTheme),
                 ]}
-            // className={`bg-[${'--color-text-subtle'}]`}
+                // className={`bg-[${'--color-text-subtle'}]`}
             >
                 {isLogin ? (
                     <AlignAndroidText
@@ -262,17 +261,17 @@ export default function Toast({
                         {message}
                     </AlignAndroidText>
                 ) : (
-                    <>
-                        <View>
-                            {type ? ICONS[type] : null}
-                        </View>
+                    <View style={styles.contentRow}>
+                        {type ? <View style={styles.iconSlot}>{ICONS[type]}</View> : null}
                         <AlignAndroidText
-                            // className={`${toastTheme === 'dark' ? 'text-[#000]' : 'text-[#fff]'}`}
-                            style={{ ...styles.toastText, color: jsTheme[toastTheme][textColorMap[textColor]] }}
+                            style={{
+                                ...styles.toastText,
+                                color: jsTheme[toastTheme][textColorMap[textColor]],
+                            }}
                         >
                             {message}
                         </AlignAndroidText>
-                    </>
+                    </View>
                 )}
             </Animated.View>
         </View>
@@ -285,19 +284,24 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 10,
-        flexDirection: 'row',
-        alignItems: 'center',
         maxWidth: width * 0.9,
         zIndex: 9999,
-        gap: 8,
+    },
+    contentRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    iconSlot: {
+        width: 20,
+        height: 20,
+        marginRight: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     toastText: {
         flexShrink: 1,
-        flexWrap: 'wrap',
         fontSize: 14,
-    },
-    icon: {
-        fontSize: 18,
-        marginRight: 8,
+        lineHeight: 20,
+        textAlignVertical: 'center',
     },
 })
