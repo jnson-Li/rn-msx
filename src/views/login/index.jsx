@@ -28,6 +28,7 @@ import TermService from './components/TermService'
 import PrivacyProtection from './components/PrivacyProtection'
 import LoginComponents from './components/LoginComponents'
 import RegisterComponents from './components/RegisterComponents'
+import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -152,6 +153,10 @@ const Login = ({ route }) => {
                     </Text>
                 </TouchableOpacity>
             </HStack>
+
+            {/* ip限制 */}
+            <IpRestrictionModal />
+
             <Modal
                 isOpen={MACCodeModal}
                 onClose={() => {

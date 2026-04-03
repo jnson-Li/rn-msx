@@ -45,7 +45,6 @@ import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
-// import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const MarginBalanceCard = () => {
     // const [balanceData, setBalanceData] = useState({
@@ -373,7 +372,6 @@ export default function AccountPage({ route, navigation }) {
                     {/* 保证金 */}
                     <MarginBalanceCard />
                 </View>
-                {/* <IpRestrictionModal /> */}
                 {/* TabView  */}
                 <View className="flex-1">
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}

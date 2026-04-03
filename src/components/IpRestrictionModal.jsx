@@ -8,14 +8,14 @@ import { useTranslation } from 'react-i18next'
 
 import { Button, ButtonText } from '@/components/ui/button'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
-import { fetchIpRestrictionModalSwitch } from '@/api/ip-restriction-modal'
+
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
-const RESTRICTED = ['US', 'HK']
+const RESTRICTED = ['US', 'HK', 'TW']
 
 const styles = StyleSheet.create({
     modalTitle: {
@@ -43,36 +43,23 @@ export default function IpRestrictionModal() {
     const countryCode = useSelector((s) => s.appFlags.regionCountryCode)
     const detail = useSelector((s) => s.appFlags.regionLocationDetail)
     const [dismissed, setDismissed] = useState(false)
-    /** null：接口未返回；true/false：远端开关 */
-    const [remoteSwitchOn, setRemoteSwitchOn] = useState(null)
 
-    useEffect(() => {
-        let cancelled = false
-        fetchIpRestrictionModalSwitch()
-            .then((on) => {
-                if (!cancelled) setRemoteSwitchOn(Boolean(on))
-            })
-            .catch(() => {
-                if (!cancelled) setRemoteSwitchOn(false)
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [])
+    // 开关控制
+    const SWITCH_ON = detail?.isOpen
 
     const code = countryCode ? String(countryCode).trim().toUpperCase() : ''
     const restricted = RESTRICTED.includes(code)
     const ip = typeof detail?.ip === 'string' && detail.ip ? detail.ip : undefined
 
-    const shouldShow = remoteSwitchOn === true && restricted && !dismissed
+    const shouldShow = SWITCH_ON && restricted && !dismissed
 
     useEffect(() => {
         if (!restricted) setDismissed(false)
     }, [restricted])
 
-    useEffect(() => {
-        if (remoteSwitchOn === false) setDismissed(false)
-    }, [remoteSwitchOn])
+    // useEffect(() => {
+    //     if (SWITCH_ON === false) setDismissed(false)
+    // }, [SWITCH_ON])
 
     const close = () => setDismissed(true)
 
