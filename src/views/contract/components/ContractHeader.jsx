@@ -34,7 +34,7 @@ const ContractHeader = ({
 }) => {
     const [moneyRate, setMoneyRate] = useState({})
     const [isCollection, setIsCollection] = useState(false)
-
+    const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
 
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -301,8 +301,14 @@ const ContractHeader = ({
                                 onPress={handleToggleFavorite}
                             >
                                 <FavoriteIcon
-                                    borderColor={isCollection ? '#FEAE2B' : '#000000'}
-                                    fillColor={isCollection ? '#FEAE2B' : '#fff'}
+                                    borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
+                                    fill={
+                                        isCollection
+                                            ? '#FEAE2B'
+                                            : theme === 'dark'
+                                              ? '#000'
+                                              : '#fff'
+                                    }
                                     size={scale(22)}
                                 />
                             </TouchableOpacity>
