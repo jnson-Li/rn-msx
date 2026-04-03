@@ -1,9 +1,7 @@
 /**
- * 美国、香港 IP 限制提示
+ * IP 限制提示弹窗
  */
-import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
 import { Button, ButtonText } from '@/components/ui/button'
@@ -14,8 +12,6 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-
-const RESTRICTED = ['US', 'HK']
 
 const styles = StyleSheet.create({
     modalTitle: {
@@ -38,33 +34,11 @@ const styles = StyleSheet.create({
     },
 })
 
-export default function IpRestrictionModal() {
+export default function IpRestrictionModal({ isOpen, onClose, ip }) {
     const { t } = useTranslation()
-    const countryCode = useSelector((s) => s.appFlags.regionCountryCode)
-    const detail = useSelector((s) => s.appFlags.regionLocationDetail)
-    const [dismissed, setDismissed] = useState(false)
-
-    // 开关控制
-    const SWITCH_ON = detail?.isOpen
-
-    const code = countryCode ? String(countryCode).trim().toUpperCase() : ''
-    const restricted = RESTRICTED.includes(code)
-    const ip = typeof detail?.ip === 'string' && detail.ip ? detail.ip : undefined
-
-    const shouldShow = SWITCH_ON && restricted && !dismissed
-
-    useEffect(() => {
-        if (!restricted) setDismissed(false)
-    }, [restricted])
-
-    // useEffect(() => {
-    //     if (SWITCH_ON === false) setDismissed(false)
-    // }, [SWITCH_ON])
-
-    const close = () => setDismissed(true)
 
     return (
-        <Modal isOpen={shouldShow} onClose={close}>
+        <Modal isOpen={isOpen} onClose={onClose}>
             <ModalBackdrop className="bg-[rgba(0,0,0,0.60)]" />
             <ModalContent
                 style={{ padding: 0 }}
@@ -92,7 +66,7 @@ export default function IpRestrictionModal() {
                     <Button
                         className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
                         style={styles.modalButton}
-                        onPress={close}
+                        onPress={onClose}
                     >
                         <ButtonText
                             className="text-[--color-text] font-[500]"

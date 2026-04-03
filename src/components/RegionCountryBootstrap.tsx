@@ -3,7 +3,8 @@
  * 回退：删除本文件；App.js 去掉 import 与 <RegionCountryBootstrap />；
  * 并还原 app-slice、market.ts、useMarketSceneState 中带 REGION-RWA-FILTER 标记的代码。
  */
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { AppState } from 'react-native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import { setRegionCountryCode, setRegionLocationDetail } from '@/store/slices/app-slice'
@@ -16,8 +17,9 @@ import { location } from '@/api/ip'
 
 export default function RegionCountryBootstrap() {
     const dispatch = useDispatch<AppDispatch>()
+    const appStateRef = useRef(AppState.currentState)
 
-    useEffect(() => {
+    const fetchRegion = useCallback(() => {
         location()
             .then((res) => {
                 const data = res.data
@@ -35,6 +37,27 @@ export default function RegionCountryBootstrap() {
                 console.error('获取地区失败')
             })
     }, [dispatch])
+
+    useEffect(() => {
+        fetchRegion()
+    }, [fetchRegion])
+
+    useEffect(() => {
+        const sub = AppState.addEventListener('change', (nextState) => {
+            const prevState = appStateRef.current
+
+            if (
+                (prevState === 'background' || prevState === 'inactive') &&
+                nextState === 'active'
+            ) {
+                fetchRegion()
+            }
+
+            appStateRef.current = nextState
+        })
+
+        return () => sub.remove()
+    }, [fetchRegion])
 
     return null
 }

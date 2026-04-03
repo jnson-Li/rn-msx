@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -29,6 +29,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const DOMAINS = [
     '@gmail.com',
@@ -135,6 +136,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const toast = useToast()
+    const { regionLocationDetail } = useSelector((state) => state.appFlags)
 
     const [loginLoading, setLoginLoading] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
@@ -147,6 +149,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const [isFocused, setIsFocused] = useState(false)
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState({})
+    const [showIpRestrictionModal, setShowIpRestrictionModal] = useState(false)
 
     const timerRef = useRef(null)
 
@@ -498,6 +501,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         if (step === 1) {
             const ok = await trigger('email')
             if (ok) {
+                if (regionLocationDetail?.isOpen) {
+                    setShowIpRestrictionModal(true)
+                    return
+                }
                 handleSubmit(onSubmit)()
             }
             return
@@ -533,6 +540,15 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
+            <IpRestrictionModal
+                isOpen={showIpRestrictionModal}
+                onClose={() => setShowIpRestrictionModal(false)}
+                ip={
+                    typeof regionLocationDetail?.ip === 'string' && regionLocationDetail.ip
+                        ? regionLocationDetail.ip
+                        : undefined
+                }
+            />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
