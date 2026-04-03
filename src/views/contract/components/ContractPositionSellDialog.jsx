@@ -81,13 +81,23 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
             .then((res) => {
                 // dispatch(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
                 if (res.extra.code === 0) {
-                    toast.show({
-                        message: t('stonks_contract_trade_successful'),
-                        type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
-                    })
+                    if (contract.contractOrderType === 'limit') {
+                        toast.show({
+                            message: t('stonks_order_placed'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    } else {
+                        toast.show({
+                            message: t('stonks_contract_trade_successful'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    }
                 } else {
                     console.log('合约交易失败', res)
                     toast.show({

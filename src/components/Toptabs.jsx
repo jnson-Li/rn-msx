@@ -10,6 +10,7 @@
  * @param {string} border - 边框样式，支持 'none' | 'partial' | 'full'，默认为 'none'
  * @param {string} className - 容器的自定义样式类名
  * @param {string} topTabsText - 标签文字的样式类名，默认为 'text-[18px]'
+ * @param {boolean} keepMounted - 为 true 时所有子面板保持挂载，仅切换显隐，避免切换时卸载重挂载
  */
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import {
@@ -34,6 +35,7 @@ const TopTabs = ({
     underLine = true,
     paddingBottom = 0,
     border = 'none', // 支持 'none' | 'partial' | 'full'
+    keepMounted = false,
     ...props
 }) => {
     const theme = useSelector((state) => state.user.theme)
@@ -187,7 +189,23 @@ const TopTabs = ({
                 </ScrollView>
                 {rightChildren && <>{rightChildren}</>}
             </View>
-            <View className="flex-1 mt-4">{children[activeIndex] || null}</View>
+            <View className="flex-1 mt-4">
+                {keepMounted
+                    ? React.Children.map(React.Children.toArray(children), (child, index) => (
+                          <View
+                              key={index}
+                              collapsable={false}
+                              style={{
+                                  flex: index === activeIndex ? 1 : 0,
+                                  width: '100%',
+                                  display: index === activeIndex ? 'flex' : 'none',
+                              }}
+                          >
+                              {child}
+                          </View>
+                      ))
+                    : children[activeIndex] || null}
+            </View>
         </>
     )
 }

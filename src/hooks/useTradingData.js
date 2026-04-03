@@ -51,14 +51,16 @@ export const useTradingData = (posList) => {
             dataRef.current = newData
             errorRef.current = null
 
-            // console.log('useTradingData', newData)
-            // 只有这些数据为真的时候才触发
-            if (newData?.close && newData?.symbol) {
+            // 这里确保只处理“当前选中的合约”
+            if (
+                newData?.close &&
+                newData?.symbol &&
+                newData.symbol === `kline_his_sp:${symbol}:${resolution}`
+            ) {
                 pubSub.publish('RealTimeData', newData)
             }
-
         },
-        [dispatch],
+        [dispatch, symbol, resolution],
     )
 
     useEffect(() => {

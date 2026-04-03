@@ -7,7 +7,6 @@ import DropdownSelector from '@/components/DropdownSelector'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
-import { setContractOrderType } from '@/store/slices/contractslices.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatDecimalInput } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
@@ -94,7 +93,7 @@ const calculateLiquidationPricesHelper = (
 // 用户输入状态
 const useOrderInput = (initialValue = {}) => {
     const [userInputInfo, setUserInputInfo] = useState(initialValue)
-
+    // console.log('userInputInfo??????????????????', userInputInfo)
     const updateField = useCallback((field, value) => {
         setUserInputInfo((prev) => ({
             ...prev,
@@ -228,12 +227,13 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
 const Order = ({
     closeThePositionBuyRef,
     closeThePositionSellRef,
-    orderType = 'limit',
+    // orderType = 'limit',
     orderInputInfo,
     limitOrderChange,
     posListChange,
     changeOrderInputInfo,
 }) => {
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const contractData = useSelector(selectContractData, shallowEqual)
     const [balance, setBalance] = useState(0) // || 10000 //测试数据
     // const balanceRef = useRef(null)
@@ -242,8 +242,9 @@ const Order = ({
     const isFocused = useIsFocused()
     const { requireLogin, isLoggedIn } = useRequireLogin()
     const limitFirstTime = useRef(true)
+    const orderType = useSelector((state) => state.contract.contractOrderType)
     // kyc
-    const [statusKYC, setStatusKYC] = useState('home')
+    // const [statusKYC, setStatusKYC] = useState('home')
     // const [isKyc, setIsKyc] = useState(false)
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
@@ -279,34 +280,61 @@ const Order = ({
     }, [])
 
     useEffect(() => {
-        // 限价单进来时设置一次最新价 symbol变化时也要设置
+        setScroolValue(0) // 重置滑块
+
         if (orderType === 'limit') {
             limitFirstTime.current = true
         }
     }, [orderType, symbol])
-    useEffect(() => {
-        if (!isFocused) return
 
-        const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
-            const oldData = RealTimeDataRef.current
+    // 抽离的价格更新函数
+    const updatePriceBasedOnOrderType = useCallback(
+        (priceData) => {
+            const closePrice = priceData.close
 
-            // 仅当价格变化时更新 --- 市价单
             if (orderType === 'market') {
-                if (oldData.close !== data.close) {
-                    updateInputField('price', formatDecimalInput(data.close, 2))
+                // 市价单：价格变化时更新
+                const oldData = RealTimeDataRef.current
+                if (oldData?.close !== closePrice) {
+                    updateInputField(
+                        'price',
+                        formatDecimalInput(closePrice, currentContract?.pricePrecision),
+                    )
                 }
             }
 
             if (limitFirstTime.current && orderType === 'limit') {
-                // 限价单进来时设置一次最新价
+                // 限价单：仅首次设置一次最新价
                 limitFirstTime.current = false
-                updateInputField('price', formatDecimalInput(data.close || '0', 2))
+                updateInputField(
+                    'price',
+                    formatDecimalInput(closePrice || '0', currentContract?.pricePrecision),
+                )
             }
-            RealTimeDataRef.current = data
-        })
+        },
+        [orderType, updateInputField, currentContract?.pricePrecision],
+    )
+
+    useEffect(() => {
+        if (!isFocused) return
+
+        const unsubscribe = pubSub.subscribe(
+            'RealTimeData',
+            (data) => {
+                updatePriceBasedOnOrderType(data)
+                RealTimeDataRef.current = data
+            },
+            { immediate: false },
+        )
 
         return () => unsubscribe()
-    }, [isFocused])
+    }, [isFocused, orderType, updateInputField, updatePriceBasedOnOrderType])
+
+    useEffect(() => {
+        // 切换币种时将实时数据标记清空 并且更新价格
+        RealTimeDataRef.current = {}
+        updatePriceBasedOnOrderType({ close: currentContract?.price })
+    }, [symbol, currentContract?.price])
 
     // kyc
     // const checkKycStatus = () => {
@@ -366,8 +394,11 @@ const Order = ({
     // 设置最新价格 --- 限价单
     const setLatestPrice = useCallback(() => {
         const latestPrice = RealTimeDataRef.current?.close
-        updateInputField('price', formatDecimalInput(latestPrice || '0', 2))
-    }, [updateInputField])
+        updateInputField(
+            'price',
+            formatDecimalInput(latestPrice || '0', currentContract?.pricePrecision),
+        )
+    }, [updateInputField, currentContract?.pricePrecision])
 
     // 缓存强平价格计算
     const liquidationPrices = useMemo(() => {
@@ -559,9 +590,10 @@ const Order = ({
         changeOrderInputInfo?.(userInputInfo)
     }, [userInputInfo, changeOrderInputInfo])
 
-    useEffect(() => {
-        dispatch(setContractOrderType(orderType))
-    }, [dispatch, orderType])
+    // useEffect(() => {
+    //     dispatch(setContractOrderType(orderType))
+
+    // }, [dispatch, orderType])
 
     useEffect(() => {
         updateMultipleInputFields({
@@ -713,7 +745,7 @@ const Order = ({
                     {t('stonks_current_market_conditions')}
                 </Text> */}
             </View>
-            <Actionsheet
+            {/* <Actionsheet
                 isOpen={showIdVerification}
                 snapPoints={[80]}
                 onClose={() => setShowIdVerification(false)}
@@ -756,7 +788,7 @@ const Order = ({
                         />
                     </View>
                 </ActionsheetContent>
-            </Actionsheet>
+            </Actionsheet> */}
         </>
     )
 }

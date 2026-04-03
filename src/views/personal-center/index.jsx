@@ -157,7 +157,7 @@ const QUICK_ACCESS_ITEMS = [
     {
         key: 'recharge',
         label: '充值',
-        labelKey: 'commonall_column_tab_receive',
+        labelKey: 'ipo_subscribe_deposit',
         icon: <RechargeRecordIcon size={22} />,
         needLogin: true,
     },
@@ -385,6 +385,10 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
+                navigation.navigate('Stonks100Details', {
+                    screen: 'Stonks100Details',
+                    params: { symbol: 'NVDA' },
+                })
                 break
             case 'rwacontract':
                 navigation.navigate('BottomTabs', {

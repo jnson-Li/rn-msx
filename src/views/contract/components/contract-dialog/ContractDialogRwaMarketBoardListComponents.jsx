@@ -17,6 +17,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import { scale, verticalScale } from '@/utils/size-matters'
+import navigation from '@/navigation/navigation'
 
 // --- REGION-RWA-FILTER: RWA 看板(Tab 使用 getRwaData)---
 const RwaMarketBoardListComponents = React.memo(
@@ -194,17 +195,23 @@ const RwaMarketBoardListComponents = React.memo(
         const handleSelectContract = useCallback(
             async (symbol) => {
                 const selected = String(symbol ?? '')
-                dispatch(setContractSelected(selected))
-                try {
-                    const res = await getStockContractDetailBySymbol(selected)
-                    dispatch(setCurrentContract({ ...res.data }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
-                    onCloseDialog?.()
-                }
+                console.log('symbol', symbol)
+                // dispatch(setContractSelected(selected))
+                // try {
+                //     const res = await getStockContractDetailBySymbol(selected)
+                //     dispatch(setCurrentContract({ ...res.data }))
+                // } catch (error) {
+                //     console.warn('获取合约详情失败:', error)
+                // } finally {
+                //     onCloseDialog?.()
+                // }
+                onCloseDialog?.()
+                navigation.navigate('Stonks100Details', {
+                    screen: 'Stonks100Details',
+                    params: { symbol: selected },
+                })
             },
-            [dispatch, onCloseDialog],
+            [onCloseDialog],
         )
 
         return (
@@ -225,11 +232,11 @@ const RwaMarketBoardListComponents = React.memo(
                                     {/* 收藏入口在此处（原代码已注释） */}
                                 </TouchableOpacity>
                                 <TouchableOpacity
-                                    // onPress={() =>
-                                    //     handleSelectContract(
-                                    //         String(item.symbol ?? '').replace('USDT', ''),
-                                    //     )
-                                    // }
+                                    onPress={() =>
+                                        handleSelectContract(
+                                            String(item.symbol ?? '').replace('.M', ''),
+                                        )
+                                    }
                                     className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                                 >
                                     <View className="flex flex-row items-center">

@@ -125,13 +125,53 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
         return lossPL
     }, [lossInputMode, stopLossNumber, lossPL, calculateProfitLoss, currentPosition])
 
-    // 价格验证函数
-    const validatePrice = useCallback((price, priceType, position) => {
-        const { avgPrice, longFlag } = position
-        const numPrice = parseFloat(price)
-        const openPrice = parseFloat(avgPrice)
+    // 价格验证函数 v1
+    // const validatePrice = useCallback((price, priceType, position) => {
+    //     const { avgPrice, longFlag } = position
+    //     console.log('[ validatePrice ] >', price, priceType, position)
+    //     const numPrice = parseFloat(price)
+    //     const openPrice = parseFloat(avgPrice)
 
-        if (isNaN(numPrice) || isNaN(openPrice)) return null
+    //     if (isNaN(numPrice) || isNaN(openPrice)) return null
+
+    //     const isLong = longFlag === POSITION_TYPE.LONG
+    //     const isStopProfit = priceType === 'stopProfit'
+
+    //     let isValid = true
+    //     let message = ''
+
+    //     if (isStopProfit) {
+    //         // 止盈价格验证
+    //         if (isLong && numPrice <= openPrice) {
+    //             isValid = false
+    //             message = t('stonks_higher_current_market_price')
+    //         } else if (!isLong && numPrice >= openPrice) {
+    //             isValid = false
+    //             message = t('stonks_lower_current_market_price')
+    //         }
+    //     } else {
+    //         // 止损价格验证
+    //         if (isLong && numPrice >= openPrice) {
+    //             isValid = false
+    //             message = t('stonks_stoploss_long_position')
+    //         } else if (!isLong && numPrice <= openPrice) {
+    //             isValid = false
+    //             message = t('stonks_stoploss_short_position')
+    //         }
+    //     }
+
+    //     return { isValid, message }
+    // }, [])
+
+    // 价格验证函数 v2
+    const validatePrice = useCallback((price, priceType, position) => {
+        const { markPrice, longFlag } = position // 用 markPrice
+        console.log('[ validatePrice ] >', price, priceType, position)
+
+        const numPrice = parseFloat(price)
+        const currentPrice = parseFloat(markPrice) // 基准改为当前价
+
+        if (isNaN(numPrice) || isNaN(currentPrice)) return null
 
         const isLong = longFlag === POSITION_TYPE.LONG
         const isStopProfit = priceType === 'stopProfit'
@@ -140,20 +180,18 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
         let message = ''
 
         if (isStopProfit) {
-            // 止盈价格验证
-            if (isLong && numPrice <= openPrice) {
+            if (isLong && numPrice <= currentPrice) {
                 isValid = false
                 message = t('stonks_higher_current_market_price')
-            } else if (!isLong && numPrice >= openPrice) {
+            } else if (!isLong && numPrice >= currentPrice) {
                 isValid = false
                 message = t('stonks_lower_current_market_price')
             }
         } else {
-            // 止损价格验证
-            if (isLong && numPrice >= openPrice) {
+            if (isLong && numPrice >= currentPrice) {
                 isValid = false
                 message = t('stonks_stoploss_long_position')
-            } else if (!isLong && numPrice <= openPrice) {
+            } else if (!isLong && numPrice <= currentPrice) {
                 isValid = false
                 message = t('stonks_stoploss_short_position')
             }
@@ -351,24 +389,16 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             open: (data, stopProfitOnChange) => {
                 setPositionId(data.id)
                 setCurrentPosition({ ...data, stopProfitOnChange: stopProfitOnChange })
+
                 const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
-                    if (realTimeData && realTimeData.mark_prices[data.symbol]) {
-                        setCurrentPosition((prev) => ({
-                            stopProfitOnChange: stopProfitOnChange,
-                            avgPrice: data.avgPrice,
-                            nowVolTotal: data.nowVolTotal,
-                            longFlag: data.longFlag,
-                            pricePrecision: data.pricePrecision,
-                            id: data.id,
-                            symbol: data.symbol,
-                            leverage: data.leverage,
-                            coType: data.coType,
-                            markPrice: realTimeData.mark_prices[data.symbol],
-                            profitPrice: data.profitPrice,
-                            lossPrice: data.lossPrice,
-                            ...data,
-                        }))
-                    }
+                    const nextMark = realTimeData?.mark_prices?.[data.symbol]
+                    if (nextMark == null || nextMark === '') return
+
+                    setCurrentPosition({
+                        ...data,
+                        stopProfitOnChange,
+                        markPrice: nextMark,
+                    })
                 })
                 setSubscribed(() => unsubscribe)
                 bottomSheetRef.current?.open()
@@ -443,17 +473,23 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: currentPosition.avgPrice,
+                            value: truncateDecimals(
+                                currentPosition.avgPrice,
+                                currentPosition?.pricePrecision ?? 2,
+                            ),
                             weight: 'bold',
                         }}
                     />
                     <SettingRow
                         leftContent={{
-                            value: `${t('swaptrade_modal_dialog_option_market')} (USD)`,
+                            value: `${t('swaptrade_modal_dialog_option_market')} (USD)66`,
                             color: 'grey',
                         }}
                         rightContent={{
-                            value: truncateDecimals(currentPosition.markPrice, 2),
+                            value: truncateDecimals(
+                                currentPosition.markPrice,
+                                currentPosition?.pricePrecision ?? 2,
+                            ),
                             weight: 'bold',
                         }}
                     />

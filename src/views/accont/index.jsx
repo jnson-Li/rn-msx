@@ -45,6 +45,7 @@ import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
+// import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const MarginBalanceCard = () => {
     // const [balanceData, setBalanceData] = useState({
@@ -340,7 +341,23 @@ export default function AccountPage({ route, navigation }) {
                         {/* 全球速汇暂时不加 */}
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('GlobalTransfer')
+                                if (!userType) return
+                                // 判断当前用户来源 1:老用户 2:xcard用户
+                                if (userType && userType === 1) {
+                                    navigation.navigate('GlobalTransfer')
+                                    return
+                                }
+
+                                if (isUserRechageRef.current === null) {
+                                    return
+                                }
+                                // console.log('isUserRechageRef.current', isUserRechageRef.current)
+                                if (isUserRechageRef.current) {
+                                    navigation.navigate('GlobalTransfer')
+                                } else {
+                                    setBindCardPresentKey((k) => k + 1)
+                                    setBindCardPopVisible(true)
+                                }
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
@@ -356,7 +373,7 @@ export default function AccountPage({ route, navigation }) {
                     {/* 保证金 */}
                     <MarginBalanceCard />
                 </View>
-
+                {/* <IpRestrictionModal /> */}
                 {/* TabView  */}
                 <View className="flex-1">
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
