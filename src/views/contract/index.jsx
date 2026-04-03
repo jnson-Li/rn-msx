@@ -1,4 +1,3 @@
-import { TouchableWithoutFeedback, Keyboard } from 'react-native'
 import React, { useCallback, useEffect, useRef } from 'react'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
@@ -81,26 +80,21 @@ export default function ContractPage({ route }) {
 
     return (
         <>
-            <TouchableWithoutFeedback
-                // keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-                onPress={Keyboard.dismiss}
-            >
-                <ContractTabsContent
-                    stopProfitRef={stopProfitRef}
-                    closeThePositionRef={closeThePositionRef}
-                    closeThePositionBuyRef={closeThePositionBuyRef}
-                    closeThePositionSellRef={closeThePositionSellRef}
-                    previewContractAssetsRef={previewContractAssetsRef}
-                    moneyRateRef={moneyRateRef}
-                    switchMarginRef={switchMarginRef}
-                    adjustMarginRef={adjustMarginRef}
-                    leverageRef={leverageRef}
-                    shareDialogRef={shareDialogRef}
-                    onPressOpen={() => {
-                        bottomCardRef.current?.present()
-                    }}
-                />
-            </TouchableWithoutFeedback>
+            <ContractTabsContent
+                stopProfitRef={stopProfitRef}
+                closeThePositionRef={closeThePositionRef}
+                closeThePositionBuyRef={closeThePositionBuyRef}
+                closeThePositionSellRef={closeThePositionSellRef}
+                previewContractAssetsRef={previewContractAssetsRef}
+                moneyRateRef={moneyRateRef}
+                switchMarginRef={switchMarginRef}
+                adjustMarginRef={adjustMarginRef}
+                leverageRef={leverageRef}
+                shareDialogRef={shareDialogRef}
+                onPressOpen={() => {
+                    bottomCardRef.current?.present()
+                }}
+            />
 
             <ContractDialog ref={bottomCardRef} />
             <ContractPositionDialog ref={closeThePositionRef} />
