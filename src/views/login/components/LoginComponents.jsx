@@ -40,6 +40,7 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
+const IP_RESTRICTED_COUNTRY_CODES = ['US', 'HK']
 
 const styles = StyleSheet.create({
     switchText: {
@@ -156,6 +157,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
+    const normalizedRegionCountryCode = String(regionLocationDetail?.countryCode || '').toUpperCase()
+    const shouldBlockByIpRestriction =
+        regionLocationDetail?.isOpen === true &&
+        IP_RESTRICTED_COUNTRY_CODES.includes(normalizedRegionCountryCode)
 
     const {
         control,
@@ -501,7 +506,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         if (step === 1) {
             const ok = await trigger('email')
             if (ok) {
-                if (regionLocationDetail?.isOpen) {
+                if (shouldBlockByIpRestriction) {
                     setShowIpRestrictionModal(true)
                     return
                 }

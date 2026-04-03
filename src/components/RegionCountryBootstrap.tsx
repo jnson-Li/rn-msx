@@ -23,7 +23,7 @@ export default function RegionCountryBootstrap() {
         location()
             .then((res) => {
                 const data = res.data
-
+                console.log('[ REGION ] >', data)
                 dispatch(setRegionCountryCode(data?.countryCode))
 
                 if (data != null && typeof data === 'object' && !Array.isArray(data)) {
