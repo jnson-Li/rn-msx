@@ -5,6 +5,8 @@ import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
+import { Button, ButtonText } from '@/components/ui/button'
 
 // 业务 API
 import { sendEmailCode, xcardUserRegisterV2, getUserProfile } from '@/api/auth'
@@ -88,6 +90,7 @@ const styles = StyleSheet.create({
     sectionLabelRow: {
         marginTop: proportionalVerticalScale(24),
         marginBottom: proportionalVerticalScale(8),
+        gap: proportionalScale(4),
     },
     sectionLabel: {
         fontSize: proportionalFontScale(14),
@@ -143,6 +146,25 @@ const styles = StyleSheet.create({
     rightSlotSmall: {
         minWidth: proportionalScale(20),
     },
+    modalTitle: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    modalParagraph: {
+        marginTop: proportionalVerticalScale(16),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+        paddingHorizontal: proportionalScale(16),
+    },
+    modalButton: {
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
+    },
+    modalButtonText: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
 })
 
 const RegisterComponents = ({ setMACCodeModal }) => {
@@ -163,6 +185,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [suggestions, setSuggestions] = useState([])
     const [isFocused, setIsFocused] = useState(false)
     const [showInvitationCode, setShowInvitationCode] = useState(false)
+    const [xcardTip, setXcardTip] = useState(false)
 
     const timerRef = useRef(null)
     const currentLang = i18n.language || 'en'
@@ -548,7 +571,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 </View>
                             )}
                             <HStack
-                                className="justify-between mt-6 mb-2"
+                                className="items-center mt-6 mb-2"
                                 style={styles.sectionLabelRow}
                             >
                                 <AlignAndroidText
@@ -557,6 +580,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 >
                                     {t_local.stonks_bind_xcard}
                                 </AlignAndroidText>
+                                <Pressable onPress={() => setXcardTip(true)}>
+                                    <Icon
+                                        icon="&#xe6b9;"
+                                        size={proportionalScale(16)}
+                                        className="text-[--color-text-green-deep]"
+                                    />
+                                </Pressable>
                             </HStack>
 
                             <Controller
@@ -808,6 +838,44 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     </AppButton>
                 </View>
             </View>
+            <Modal
+                isOpen={xcardTip}
+                onClose={() => {
+                    setXcardTip(false)
+                }}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--modal-bg-color] border-0">
+                    <ModalBody>
+                        <Text
+                            className="text-[--color-text] text-center text-[18px] font-medium "
+                            style={styles.modalTitle}
+                        >
+                            {t('common_notice')}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            X Card用户务必输入卡号，否则无法享受X Card用户权益。
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            style={styles.modalButton}
+                            onPress={() => {
+                                setXcardTip(false)
+                            }}
+                        >
+                            <ButtonText
+                                className="text-[--color-text-high] text-lg"
+                                style={styles.modalButtonText}
+                            >
+                                {t('login_not_code_affirm')}
+                            </ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </View>
     )
 }
