@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
         fontSize: proportionalScale(16),
     },
     inputSingleLine: {
-        height: '100%',
         paddingTop: 0,
         paddingBottom: 0,
         paddingVertical: 0,
@@ -162,6 +161,8 @@ const FormInput = ({
             styles.input,
             styles.inputSingleLine,
             restInputStyle,
+            lineHeight != null ? { lineHeight } : null,
+            height != null ? { height } : null,
             Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
         ]
     }, [flattenedInputStyle, isMultiline])

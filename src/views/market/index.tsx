@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
-import { StyleSheet, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Pressable, View } from 'react-native'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
@@ -216,8 +216,7 @@ export default function MarketScreen({ route }: Props) {
 
     return (
         <View style={styles.screenContainer}>
-            <TouchableOpacity
-                activeOpacity={0.7}
+            <Pressable
                 onPress={() => setSearchVisible(true)}
                 className="border border-[--color-border-line] bg-[--color-background-primary50]"
                 style={styles.searchBar}
@@ -230,7 +229,7 @@ export default function MarketScreen({ route }: Props) {
                 >
                     {hintText || t('toptabs_search')}
                 </AlignAndroidText>
-            </TouchableOpacity>
+            </Pressable>
 
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView

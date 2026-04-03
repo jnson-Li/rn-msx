@@ -62,7 +62,7 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
-                <TouchableOpacity
+                <Pressable
                     className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
@@ -71,7 +71,7 @@ export default function HomePage() {
                         source={theme === 'light' ? avatarLight : avatarDark}
                         style={styles.avatar}
                     />
-                </TouchableOpacity>
+                </Pressable>
 
                 <Pressable
                     activeOpacity={0.7}
