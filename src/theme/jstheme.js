@@ -109,7 +109,7 @@ export const jsTheme = {
         colorBackgroundPrimary100: '#333333',
         colorBackgroundPrimary300: '#666666',
         colorBackground: '#000000',
-        colorBgRh: '#CCFFFFFF',
+        colorBgRh: 'rgba(255, 255, 255, 0.08)',
         colorBgGreenRh: '#BCFF2F',
         colorBgUpRh: '#FF5000',
         colorBgDownRh: '#00C805',

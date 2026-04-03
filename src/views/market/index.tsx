@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useIsFocused } from '@react-navigation/native'
+import React, { useEffect, useMemo, useState } from 'react'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
@@ -15,10 +15,11 @@ import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
 import type { MarketMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
-import {
-    proportionalScale,
-    proportionalVerticalScale,
-} from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import Icon from '@/components/Icon'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import SearchPanel from '@/components/search/SearchPanel'
+import { getSearchHint } from '@/api/search'
 
 interface Props {
     route?: {
@@ -32,7 +33,15 @@ const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
         paddingHorizontal: proportionalScale(16),
-        paddingTop: proportionalVerticalScale(16),
+        paddingTop: proportionalVerticalScale(8),
+    },
+    searchBar: {
+        flexDirection: 'row' as const,
+        alignItems: 'center' as const,
+        height: 36,
+        borderRadius: 18,
+        paddingHorizontal: 12,
+        marginBottom: proportionalVerticalScale(8),
     },
     sceneContainer: {
         height: '100%',
@@ -44,6 +53,7 @@ const styles = StyleSheet.create({
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
+    const navigation = useNavigation<any>()
     const {
         activeTab,
         activeCategory,
@@ -54,8 +64,22 @@ export default function MarketScreen({ route }: Props) {
         setActiveCategory,
         toggleSortField,
     } = useMarketSceneState('market')
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
+    const [searchVisible, setSearchVisible] = useState(false)
+    const [hintText, setHintText] = useState('')
+
+    useEffect(() => {
+        getSearchHint()
+            .then((res: any) => {
+                const item = res?.data
+                if (item?.content) {
+                    const prefix = item.is_hot === 1 ? '🔥 ' : ''
+                    setHintText(`${prefix}${item.content}`)
+                }
+            })
+            .catch(() => {})
+    }, [i18n.language])
 
     const routes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -175,6 +199,22 @@ export default function MarketScreen({ route }: Props) {
 
     return (
         <View style={styles.screenContainer}>
+            <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setSearchVisible(true)}
+                className="border border-[--color-border-line] bg-[--color-background-primary50]"
+                style={styles.searchBar}
+            >
+                <Icon size={16} className="text-[--color-text-subtle]" icon="&#xe620;" />
+                <AlignAndroidText
+                    className="text-[14px] text-[--color-text-subtle-weak]"
+                    style={{ marginLeft: 8, flex: 1 }}
+                    numberOfLines={1}
+                >
+                    {hintText || t('toptabs_search')}
+                </AlignAndroidText>
+            </TouchableOpacity>
+
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
                     index={activeIndex}
@@ -186,6 +226,37 @@ export default function MarketScreen({ route }: Props) {
                     showIndicator={false}
                 />
             ) : null}
+
+            <SearchPanel
+                visible={searchVisible}
+                onClose={() => setSearchVisible(false)}
+                hintText={hintText}
+                onItemPress={(item: any, category: string) => {
+                    if (category === 'crypto') return
+                    setSearchVisible(false)
+                    if (category === 'rwa') {
+                        navigation.navigate('Stonks100Details', {
+                            symbol: item.symbol.replace(/\.M$/i, ''),
+                        })
+                    } else if (category === 'contract') {
+                        const isRwaContract = /\.M$/i.test(item.symbol)
+                        navigation.navigate(
+                            'ContractPage',
+                            isRwaContract
+                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
+                                : { ...item, symbol: item.symbol + item.sub_symbol },
+                        )
+                    }
+                }}
+                onInfoPress={(item: any, category: string) => {
+                    setSearchVisible(false)
+                    if (category === 'notice') {
+                        navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
+                    } else if (category === 'm_point') {
+                        navigation.navigate('NewsDetails', { id: item.id })
+                    }
+                }}
+            />
         </View>
     )
 }

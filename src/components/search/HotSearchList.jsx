@@ -1,10 +1,11 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, FlatList } from 'react-native'
-import { Image } from 'expo-image'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import Blurred3DBadge from '@/components/Blurred3DImage'
+import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
+import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
 
@@ -14,15 +15,22 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
     const rankNum = index + 1
     const rankColor = index < 3 ? RANK_COLORS[index] : colors.colorTextSubtle
     const change = item.chg_pct ?? 0
-    const changeColor = change > 0 ? colors.colorTextUp : change < 0 ? colors.colorTextDown : colors.colorTextSubtle
-    const changeText = change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
+    const changeColor =
+        change > 0 ? colors.colorTextUp : change < 0 ? colors.colorTextDown : colors.colorTextSubtle
+    const changeText =
+        change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
     const quote = item.sub_symbol || 'USDT'
 
     return (
         <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => onPress?.(item)}
-            style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: 16 }}
+            style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                height: 60,
+                paddingHorizontal: 16,
+            }}
         >
             <Text
                 style={{
@@ -36,40 +44,23 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
                 {rankNum}
             </Text>
 
-            {item.icon ? (
-                <Image
-                    source={{ uri: item.icon }}
-                    style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 18,
-                        marginLeft: 12,
-                        backgroundColor: colors.colorBackgroundPrimary50,
-                    }}
+            <View style={{ marginLeft: 12 }}>
+                <Blurred3DBadge
+                    src={item.icon}
+                    symbol={item.symbol}
+                    containerSize={36}
+                    size={24}
                 />
-            ) : (
-                <View
-                    style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 18,
-                        marginLeft: 12,
-                        backgroundColor: colors.colorBackgroundPrimary50,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.colorTextSubtle }}>
-                        {item.symbol?.charAt(0)}
-                    </Text>
-                </View>
-            )}
+            </View>
 
             <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}>
                     {item.symbol}
-                    <Text style={{ fontSize: 12, fontWeight: '400', color: colors.colorTextSubtle }}>
-                        {' '}/{quote}
+                    <Text
+                        style={{ fontSize: 12, fontWeight: '400', color: colors.colorTextSubtle }}
+                    >
+                        {' '}
+                        /{quote}
                     </Text>
                 </Text>
             </View>
@@ -78,17 +69,15 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
                 <Text style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}>
                     ${item.price}
                 </Text>
-                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>
-                    {changeText}
-                </Text>
+                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
             </View>
 
             <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
-                <FavoriteIcon
-                    size={18}
-                    borderColor={item.is_collect === 1 ? colors.colorTextWarning : colors.colorIconSubtleWeak}
-                    fillColor={item.is_collect === 1 ? colors.colorTextWarning : 'transparent'}
-                />
+                {item.is_collect === 1 ? (
+                    <FavoriteCheck size={18} fillColor={colors.colorTextWarning} />
+                ) : (
+                    <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
+                )}
             </TouchableOpacity>
         </TouchableOpacity>
     )

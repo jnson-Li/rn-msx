@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
-import { Image } from 'expo-image'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
-import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import Blurred3DBadge from '@/components/Blurred3DImage'
+import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
+import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import dayjs from 'dayjs'
+import SearchResultEmpty from '@/assets/icon/search/SearchResultEmpty'
 
 const TABS = [
     { key: 'all', labelKey: 'search_tab_all' },
@@ -61,40 +63,36 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                 {TABS.map((tab) => {
                     const isActive = tab.key === activeKey
                     return (
-                        <TouchableOpacity
-                            key={tab.key}
-                            activeOpacity={0.7}
-                            onPress={() => onTabChange(tab.key)}
-                            style={{
-                                paddingHorizontal: 12,
-                                paddingTop: 12,
-                                paddingBottom: 12,
-                                alignItems: 'center',
-                                position: 'relative',
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    fontSize: 14,
-                                    fontWeight: isActive ? '600' : '400',
-                                    color: isActive ? colors.colorText : colors.colorTextSubtle,
-                                }}
+                        <View key={tab.key} style={{ marginRight: 24, alignItems: 'center' }}>
+                            <TouchableOpacity
+                                activeOpacity={0.7}
+                                onPress={() => onTabChange(tab.key)}
+                                style={{ paddingTop: 12, paddingBottom: 12, alignItems: 'center' }}
                             >
-                                {t(tab.labelKey)}
-                            </Text>
+                                <Text
+                                    style={{
+                                        fontSize: 16,
+                                        fontWeight: isActive ? '600' : '400',
+                                        color: isActive ? colors.colorText : colors.colorTextSubtle,
+                                    }}
+                                >
+                                    {t(tab.labelKey)}
+                                </Text>
+                            </TouchableOpacity>
                             {isActive && (
                                 <View
                                     style={{
                                         position: 'absolute',
-                                        bottom: 0,
+                                        bottom: -1,
                                         width: 20,
                                         height: 3,
                                         borderRadius: 1.5,
                                         backgroundColor: colors.colorText,
+                                        zIndex: 1,
                                     }}
                                 />
                             )}
-                        </TouchableOpacity>
+                        </View>
                     )
                 })}
             </ScrollView>
@@ -147,39 +145,22 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                 paddingHorizontal: 16,
             }}
         >
-            {item.icon ? (
-                <Image
-                    source={{ uri: item.icon }}
-                    style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 16,
-                        backgroundColor: colors.colorBackgroundPrimary50,
-                    }}
-                />
-            ) : (
-                <View
-                    style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 16,
-                        backgroundColor: colors.colorBackgroundPrimary50,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.colorTextSubtle }}>
-                        {item.symbol?.charAt(0)}
-                    </Text>
-                </View>
-            )}
+            <Blurred3DBadge
+                src={item.icon}
+                symbol={item.symbol}
+                product={category === 'crypto' ? 3 : 1}
+                containerSize={36}
+                size={24}
+            />
             <View style={{ flex: 1, marginLeft: 10, flexDirection: 'row', alignItems: 'center' }}>
                 {isContract ? (
                     <>
                         <HighlightText
-                            text={item.type == 1 || item.coType == 1
-                                ? `${item.symbol.replace(/\.M$/i, '')}-USD`
-                                : `${item.symbol.replace(/\.M$/i, '')}${item.sub_symbol || ''}`}
+                            text={
+                                item.type == 1 || item.coType == 1
+                                    ? `${item.symbol.replace(/\.M$/i, '')}-USD`
+                                    : `${item.symbol.replace(/\.M$/i, '')}${item.sub_symbol || ''}`
+                            }
                             keyword={keyword}
                             style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
                             highlightColor={colors.colorTextGreenDeep}
@@ -194,7 +175,14 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                             style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
                             highlightColor={colors.colorTextGreenDeep}
                         />
-                        <Text style={{ fontSize: 12, fontWeight: '400', color: colors.colorTextSubtle, marginLeft: 2 }}>
+                        <Text
+                            style={{
+                                fontSize: 12,
+                                fontWeight: '400',
+                                color: colors.colorTextSubtle,
+                                marginLeft: 2,
+                            }}
+                        >
                             /{quote}
                         </Text>
                     </>
@@ -208,11 +196,11 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
             </View>
             {showFavorite && (
                 <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
-                    <FavoriteIcon
-                        size={18}
-                        borderColor={item.is_collect === 1 ? colors.colorTextWarning : colors.colorIconSubtleWeak}
-                        fillColor={item.is_collect === 1 ? colors.colorTextWarning : 'transparent'}
-                    />
+                    {item.is_collect === 1 ? (
+                        <FavoriteCheck size={18}  />
+                    ) : (
+                        <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
+                    )}
                 </TouchableOpacity>
             )}
         </TouchableOpacity>
@@ -254,8 +242,8 @@ const CategorySection = ({ title, children, onViewMore, showViewMore }) => {
         <View style={{ marginBottom: 8 }}>
             <Text
                 style={{
-                    fontSize: 14,
-                    fontWeight: '600',
+                    fontSize: 16,
+                    fontWeight: '500',
                     color: colors.colorText,
                     paddingHorizontal: 16,
                     paddingTop: 12,
@@ -304,6 +292,7 @@ const SearchResultList = ({
     onInfoPress,
     onViewMore,
     onSearchResultsChange,
+    onToast,
 }) => {
     const [activeTab, setActiveTab] = useState('all')
     const { t } = useTranslation()
@@ -312,45 +301,53 @@ const SearchResultList = ({
 
     const isAllTab = activeTab === 'all'
 
-    const updateCollectState = useCallback((category, symbol, isCollect) => {
-        if (!onSearchResultsChange) return
-        onSearchResultsChange((prev) => {
-            if (!prev?.[category]) return prev
-            return {
-                ...prev,
-                [category]: prev[category].map((it) =>
-                    it.symbol === symbol ? { ...it, is_collect: isCollect } : it,
-                ),
+    const updateCollectState = useCallback(
+        (category, symbol, isCollect) => {
+            if (!onSearchResultsChange) return
+            onSearchResultsChange((prev) => {
+                if (!prev?.[category]) return prev
+                return {
+                    ...prev,
+                    [category]: prev[category].map((it) =>
+                        it.symbol === symbol ? { ...it, is_collect: isCollect } : it,
+                    ),
+                }
+            })
+        },
+        [onSearchResultsChange],
+    )
+
+    const handleToggleFavorite = useCallback(
+        async (item, category) => {
+            const type = FAVORITE_TYPE_MAP[category]
+            if (!type) return
+
+            const lockKey = `${category}_${item.symbol}`
+            if (favoritePendingSet.has(lockKey)) return
+            favoritePendingSet.add(lockKey)
+
+            const wasCollected = item.is_collect === 1
+            const newState = wasCollected ? 2 : 1
+
+            updateCollectState(category, item.symbol, newState)
+
+            try {
+                if (wasCollected) {
+                    await favoriteDelete({ symbol: item.symbol, type })
+                    onToast?.(t('trade_tutorials_tooltips_remove_from_favorites'))
+                } else {
+                    await favoriteAdd({ symbol: item.symbol, type })
+                    onToast?.(t('stonks_add_to_favorites'))
+                }
+            } catch (e) {
+                updateCollectState(category, item.symbol, wasCollected ? 1 : 2)
+                console.warn('[search] toggle favorite failed:', e)
+            } finally {
+                favoritePendingSet.delete(lockKey)
             }
-        })
-    }, [onSearchResultsChange])
-
-    const handleToggleFavorite = useCallback(async (item, category) => {
-        const type = FAVORITE_TYPE_MAP[category]
-        if (!type) return
-
-        const lockKey = `${category}_${item.symbol}`
-        if (favoritePendingSet.has(lockKey)) return
-        favoritePendingSet.add(lockKey)
-
-        const wasCollected = item.is_collect === 1
-        const newState = wasCollected ? 2 : 1
-
-        updateCollectState(category, item.symbol, newState)
-
-        try {
-            if (wasCollected) {
-                await favoriteDelete({ symbol: item.symbol, type })
-            } else {
-                await favoriteAdd({ symbol: item.symbol, type })
-            }
-        } catch (e) {
-            updateCollectState(category, item.symbol, wasCollected ? 1 : 2)
-            console.warn('[search] toggle favorite failed:', e)
-        } finally {
-            favoritePendingSet.delete(lockKey)
-        }
-    }, [updateCollectState])
+        },
+        [updateCollectState],
+    )
 
     const sections = useMemo(() => {
         if (!searchResults) return []
@@ -373,8 +370,9 @@ const SearchResultList = ({
         <View style={{ flex: 1 }}>
             <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
             {isEmpty ? (
-                <View style={{ flex: 1, alignItems: 'center', paddingTop: 80 }}>
-                    <Text style={{ fontSize: 14, color: colors.colorTextSubtle }}>
+                <View style={{ flex: 1, alignItems: 'center', paddingTop: 150 }}>
+                    <SearchResultEmpty />
+                    <Text style={{ fontSize: 14, color: colors.colorTextSubtle, marginTop: 22 }}>
                         {t('search_no_results')}
                     </Text>
                 </View>
