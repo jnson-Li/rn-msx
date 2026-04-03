@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, Pressable, ScrollView } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
@@ -18,15 +18,14 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                 <Text style={{ fontSize: 16, fontWeight: '600', color: colors.colorText }}>
                     {t('search_history')}
                 </Text>
-                <TouchableOpacity hitSlop={8} onPress={onClear}>
+                <Pressable hitSlop={8} onPress={onClear}>
                     <SearchHistoryDelete />
-                </TouchableOpacity>
+                </Pressable>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {history.map((keyword, index) => (
-                    <TouchableOpacity
+                    <Pressable
                         key={`${keyword}-${index}`}
-                        activeOpacity={0.7}
                         onPress={() => onSelect(keyword)}
                         style={{
                             paddingHorizontal: 12,
@@ -36,7 +35,7 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                         }}
                     >
                         <Text style={{ fontSize: 13, color: colors.colorText }}>{keyword}</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 ))}
             </View>
         </View>

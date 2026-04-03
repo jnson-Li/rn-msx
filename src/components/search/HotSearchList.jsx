@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList } from 'react-native'
+import { View, Text, Pressable, FlatList } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
@@ -20,10 +20,10 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
     const changeText =
         change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
     const quote = item.sub_symbol || 'USDT'
+    const product = item.product ?? 1
 
     return (
-        <TouchableOpacity
-            activeOpacity={0.7}
+        <Pressable
             onPress={() => onPress?.(item)}
             style={{
                 flexDirection: 'row',
@@ -44,12 +44,22 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
                 {rankNum}
             </Text>
 
-            <View style={{ marginLeft: 12 }}>
+            <View
+                className="items-center justify-center bg-[--color-background-primary100]"
+                style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 999,
+                    overflow: 'visible',
+                    marginLeft: 12,
+                }}
+            >
                 <Blurred3DBadge
                     src={item.icon}
                     symbol={item.symbol}
-                    containerSize={36}
-                    size={24}
+                    product={product}
+                    containerSize={30}
+                    size={22}
                 />
             </View>
 
@@ -72,14 +82,14 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
                 <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
             </View>
 
-            <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
+            <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
                 {item.is_collect === 1 ? (
                     <FavoriteCheck size={18} fillColor={colors.colorTextWarning} />
                 ) : (
                     <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
                 )}
-            </TouchableOpacity>
-        </TouchableOpacity>
+            </Pressable>
+        </Pressable>
     )
 }
 

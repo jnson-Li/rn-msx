@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react'
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, Pressable, ScrollView } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
+import AppButton from '@/components/AppButton'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
@@ -64,9 +65,8 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                     const isActive = tab.key === activeKey
                     return (
                         <View key={tab.key} style={{ marginRight: 24, alignItems: 'center' }}>
-                            <TouchableOpacity
-                                activeOpacity={0.7}
-                                onPress={() => onTabChange(tab.key)}
+                            <Pressable
+            onPress={() => onTabChange(tab.key)}
                                 style={{ paddingTop: 12, paddingBottom: 12, alignItems: 'center' }}
                             >
                                 <Text
@@ -78,7 +78,7 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                                 >
                                     {t(tab.labelKey)}
                                 </Text>
-                            </TouchableOpacity>
+                            </Pressable>
                             {isActive && (
                                 <View
                                     style={{
@@ -133,10 +133,11 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
     const quote = item.sub_symbol || 'USDT'
     const showFavorite = category !== 'crypto'
     const isContract = category === 'contract'
+    const product = item.product ?? (category === 'crypto' ? 3 : category === 'contract' ? 2 : 1)
 
     return (
-        <TouchableOpacity
-            activeOpacity={0.7}
+        <Pressable
+
             onPress={() => onPress?.(item)}
             style={{
                 flexDirection: 'row',
@@ -145,13 +146,18 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                 paddingHorizontal: 16,
             }}
         >
-            <Blurred3DBadge
-                src={item.icon}
-                symbol={item.symbol}
-                product={category === 'crypto' ? 3 : 1}
-                containerSize={36}
-                size={24}
-            />
+            <View
+                className="items-center justify-center bg-[--color-background-primary100]"
+                style={{ width: 32, height: 32, borderRadius: 999, overflow: 'visible' }}
+            >
+                <Blurred3DBadge
+                    src={item.icon}
+                    symbol={item.symbol}
+                    product={product}
+                    containerSize={30}
+                    size={22}
+                />
+            </View>
             <View style={{ flex: 1, marginLeft: 10, flexDirection: 'row', alignItems: 'center' }}>
                 {isContract ? (
                     <>
@@ -195,15 +201,15 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                 <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
             </View>
             {showFavorite && (
-                <TouchableOpacity hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
+                <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
                     {item.is_collect === 1 ? (
                         <FavoriteCheck size={18}  />
                     ) : (
                         <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
                     )}
-                </TouchableOpacity>
+                </Pressable>
             )}
-        </TouchableOpacity>
+        </Pressable>
     )
 }
 
@@ -213,8 +219,8 @@ const InfoItem = ({ item, keyword, onPress }) => {
     const timeStr = item.ctime ? dayjs(item.ctime).format('YYYY-MM-DD HH:mm') : ''
 
     return (
-        <TouchableOpacity
-            activeOpacity={0.7}
+        <Pressable
+
             onPress={() => onPress?.(item)}
             style={{ paddingHorizontal: 16, paddingVertical: 10 }}
         >
@@ -229,7 +235,7 @@ const InfoItem = ({ item, keyword, onPress }) => {
                     {timeStr}
                 </Text>
             ) : null}
-        </TouchableOpacity>
+        </Pressable>
     )
 }
 
@@ -254,24 +260,15 @@ const CategorySection = ({ title, children, onViewMore, showViewMore }) => {
             </Text>
             {children}
             {showViewMore && (
-                <TouchableOpacity
-                    activeOpacity={0.7}
+                <AppButton
+                    className="rounded-full"
+                    style={{ height: 44, marginHorizontal: 16, marginTop: 8, marginBottom: 4 }}
+                    textStyle={{ fontSize: 15 }}
                     onPress={onViewMore}
-                    style={{
-                        marginHorizontal: 16,
-                        marginTop: 8,
-                        marginBottom: 4,
-                        paddingVertical: 10,
-                        paddingHorizontal: 6,
-                        borderRadius: 8,
-                        backgroundColor: colors.colorBgRh,
-                        alignItems: 'center',
-                    }}
+                    type="gray"
                 >
-                    <Text style={{ fontSize: 14, color: colors.colorText }}>
-                        {t('commonall_text_btn_view_more')}
-                    </Text>
-                </TouchableOpacity>
+                    {t('commonall_text_btn_view_more')}
+                </AppButton>
             )}
         </View>
     )
@@ -293,6 +290,7 @@ const SearchResultList = ({
     onViewMore,
     onSearchResultsChange,
     onToast,
+    onRequireLogin,
 }) => {
     const [activeTab, setActiveTab] = useState('all')
     const { t } = useTranslation()
@@ -317,7 +315,7 @@ const SearchResultList = ({
         [onSearchResultsChange],
     )
 
-    const handleToggleFavorite = useCallback(
+    const doToggleFavorite = useCallback(
         async (item, category) => {
             const type = FAVORITE_TYPE_MAP[category]
             if (!type) return
@@ -346,7 +344,18 @@ const SearchResultList = ({
                 favoritePendingSet.delete(lockKey)
             }
         },
-        [updateCollectState],
+        [updateCollectState, onToast, t],
+    )
+
+    const handleToggleFavorite = useCallback(
+        (item, category) => {
+            if (onRequireLogin) {
+                onRequireLogin(() => doToggleFavorite(item, category))
+            } else {
+                doToggleFavorite(item, category)
+            }
+        },
+        [onRequireLogin, doToggleFavorite],
     )
 
     const sections = useMemo(() => {
