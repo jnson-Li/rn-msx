@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { View, TextInput, Text, TouchableOpacity, Keyboard, Modal } from 'react-native'
+import { Animated, View, TextInput, Text, TouchableOpacity, Keyboard, Modal } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -13,24 +13,31 @@ import SearchSkeleton from './SearchSkeleton'
 import { searchAll, getSearchHotList } from '@/api/search'
 import { queryUsStocksList, favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
-
+import SearchIcon from '@/assets/icon/search/SearchIcon'
+import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
+import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 const SEARCH_DELAY = 400
 const HISTORY_STORAGE_KEY = 'search_history'
 const MAX_HISTORY = 20
 
-const SearchPanel = ({
-    visible,
-    onClose,
-    hintText = '',
-    onItemPress,
-    onInfoPress,
-    onViewMore,
-}) => {
+const SearchPanel = ({ visible, onClose, hintText = '', onItemPress, onInfoPress, onViewMore }) => {
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const { t } = useTranslation()
     const inputRef = useRef(null)
+    const toastOpacity = useRef(new Animated.Value(0)).current
+    const toastTimerRef = useRef(null)
+    const [toastMsg, setToastMsg] = useState('')
+
+    const showInlineToast = useCallback((message) => {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+        setToastMsg(message)
+        Animated.timing(toastOpacity, { toValue: 1, duration: 200, useNativeDriver: true }).start()
+        toastTimerRef.current = setTimeout(() => {
+            Animated.timing(toastOpacity, { toValue: 0, duration: 200, useNativeDriver: true }).start()
+        }, 1500)
+    }, [toastOpacity])
 
     const [searchText, setSearchText] = useState('')
     const [loading, setLoading] = useState(false)
@@ -75,32 +82,12 @@ const SearchPanel = ({
         setHotLoading(true)
         try {
             const res = await getSearchHotList()
-            if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-                setHotList(res.data)
-                return
+            const list = res?.data?.list ?? (Array.isArray(res?.data) ? res.data : null)
+            if (Array.isArray(list) && list.length > 0) {
+                setHotList(list)
             }
         } catch (e) {
-            console.warn('[search] hot list api failed, fallback to rwa list:', e)
-        }
-
-        // 热搜接口暂未实现，用 RWA 列表兜底
-        try {
-            const fallback = await queryUsStocksList({ page: 1, pageSize: 10 })
-            const list = fallback?.data?.data
-            if (Array.isArray(list) && list.length > 0) {
-                setHotList(
-                    list.map((it) => ({
-                        symbol: it.symbol,
-                        sub_symbol: 'USDT',
-                        price: it.price ?? it.lastPrice ?? 0,
-                        chg_pct: it.chgPct ?? it.chg_pct ?? 0,
-                        icon: it.icon ?? it.logoUrl ?? '',
-                        is_collect: it.is_collect ?? 2,
-                    })),
-                )
-            }
-        } catch (e2) {
-            console.warn('[search] fallback hot list failed:', e2)
+            console.warn('[search] hot list failed:', e)
         } finally {
             setHotLoading(false)
         }
@@ -161,8 +148,10 @@ const SearchPanel = ({
         try {
             if (wasCollected) {
                 await favoriteDelete({ symbol: item.symbol, type: 1 })
+                showInlineToast(t('trade_tutorials_tooltips_remove_from_favorites'))
             } else {
                 await favoriteAdd({ symbol: item.symbol, type: 1 })
+                showInlineToast(t('stonks_add_to_favorites'))
             }
         } catch (e) {
             setHotList((prev) =>
@@ -185,8 +174,20 @@ const SearchPanel = ({
     const hasInput = searchText.trim().length > 0
 
     return (
-        <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={handleCancel}>
-            <View style={{ flex: 1, backgroundColor: colors.bgColor, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <Modal
+            visible={visible}
+            animationType="slide"
+            transparent={false}
+            onRequestClose={handleCancel}
+        >
+            <View
+                style={{
+                    flex: 1,
+                    backgroundColor: colors.bgColor,
+                    paddingTop: insets.top,
+                    paddingBottom: insets.bottom,
+                }}
+            >
                 <View
                     style={{
                         flexDirection: 'row',
@@ -208,7 +209,7 @@ const SearchPanel = ({
                             borderColor: colors.colorBorderLine,
                         }}
                     >
-                        <Icon size={16} className="text-[--color-text-subtle]" icon="&#xe620;" />
+                        <SearchIcon />
                         <TextInput
                             ref={inputRef}
                             value={searchText}
@@ -248,6 +249,7 @@ const SearchPanel = ({
                         onInfoPress={onInfoPress}
                         onViewMore={onViewMore}
                         onSearchResultsChange={setSearchResults}
+                        onToast={showInlineToast}
                     />
                 ) : hotLoading ? (
                     <SearchSkeleton />
@@ -265,6 +267,32 @@ const SearchPanel = ({
                         }
                     />
                 )}
+
+                <Animated.View
+                    pointerEvents="none"
+                    style={{
+                        position: 'absolute',
+                        top: insets.top + 60,
+                        left: 0,
+                        right: 0,
+                        alignItems: 'center',
+                        opacity: toastOpacity,
+                        zIndex: 999,
+                    }}
+                >
+                    <View
+                        style={{
+                            paddingHorizontal: 16,
+                            paddingVertical: 10,
+                            borderRadius: 8,
+                            backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.7)',
+                        }}
+                    >
+                        <Text style={{ fontSize: 14, color: theme === 'dark' ? '#fff' : '#fff' }}>
+                            {toastMsg}
+                        </Text>
+                    </View>
+                </Animated.View>
             </View>
         </Modal>
     )

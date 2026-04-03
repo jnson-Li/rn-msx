@@ -62,7 +62,8 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <View className="flex-row items-center justify-between" style={styles.header}>
-                <Pressable
+                <TouchableOpacity
+                    className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
@@ -70,7 +71,7 @@ export default function HomePage() {
                         source={theme === 'light' ? avatarLight : avatarDark}
                         style={styles.avatar}
                     />
-                </Pressable>
+                </TouchableOpacity>
 
                 <Pressable
                     activeOpacity={0.7}
@@ -110,13 +111,20 @@ export default function HomePage() {
                 onClose={() => setSearchVisible(false)}
                 hintText={hintText}
                 onItemPress={(item, category) => {
+                    if (category === 'crypto') return
                     setSearchVisible(false)
                     if (category === 'rwa') {
-                        navigation.navigate('Stonks100Details', { symbol: item.symbol })
-                    } else if (category === 'crypto') {
-                        navigation.navigate('StocksDetails', { symbol: item.symbol })
+                        navigation.navigate('Stonks100Details', {
+                            symbol: item.symbol.replace(/\.M$/i, ''),
+                        })
                     } else if (category === 'contract') {
-                        navigation.navigate('ContractDetails', { symbol: item.symbol })
+                        const isRwaContract = /\.M$/i.test(item.symbol)
+                        navigation.navigate(
+                            'ContractPage',
+                            isRwaContract
+                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
+                                : { ...item, symbol: item.symbol + item.sub_symbol },
+                        )
                     }
                 }}
                 onInfoPress={(item, category) => {
