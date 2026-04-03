@@ -279,7 +279,30 @@ const INFO_KEYS = new Set(['m_point', 'notice'])
 const ALL_SECTION_KEYS = ['rwa', 'crypto', 'contract', 'm_point', 'notice']
 const ALL_TAB_LIMIT = 3
 
-const FAVORITE_TYPE_MAP = { rwa: 1, contract: 2 }
+const normalizeFavoriteSymbol = (symbol = '') => String(symbol).replace(/\.M$/i, '')
+const buildFavoriteSymbol = (item, type) => {
+    const normalized = normalizeFavoriteSymbol(item?.symbol)
+    if (!normalized) return ''
+    if (type !== 3) return normalized
+
+    const quote = String(item?.sub_symbol || 'USDT').replace('/', '').toUpperCase()
+    const upper = normalized.toUpperCase()
+    if (upper.endsWith(quote)) return normalized
+    return `${normalized}${quote}`
+}
+const resolveFavoriteType = (item, category) => {
+    const product = Number(item?.product)
+    if (product === 1) return 1
+    if (product === 2) return 2
+    if (product === 3) return 3
+
+    if (category === 'rwa') return 1
+    if (category === 'contract') {
+        const isRwaContract = item?.type == 1 || item?.coType == 1 || /\.M$/i.test(item?.symbol || '')
+        return isRwaContract ? 2 : 3
+    }
+    return null
+}
 const favoritePendingSet = new Set()
 
 const SearchResultList = ({
@@ -317,10 +340,12 @@ const SearchResultList = ({
 
     const doToggleFavorite = useCallback(
         async (item, category) => {
-            const type = FAVORITE_TYPE_MAP[category]
+            const type = resolveFavoriteType(item, category)
             if (!type) return
+            const symbol = buildFavoriteSymbol(item, type)
+            if (!symbol) return
 
-            const lockKey = `${category}_${item.symbol}`
+            const lockKey = `${category}_${symbol}`
             if (favoritePendingSet.has(lockKey)) return
             favoritePendingSet.add(lockKey)
 
@@ -331,10 +356,10 @@ const SearchResultList = ({
 
             try {
                 if (wasCollected) {
-                    await favoriteDelete({ symbol: item.symbol, type })
+                    await favoriteDelete({ symbol, type })
                     onToast?.(t('trade_tutorials_tooltips_remove_from_favorites'))
                 } else {
-                    await favoriteAdd({ symbol: item.symbol, type })
+                    await favoriteAdd({ symbol, type })
                     onToast?.(t('stonks_add_to_favorites'))
                 }
             } catch (e) {

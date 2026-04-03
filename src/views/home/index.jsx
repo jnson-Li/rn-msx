@@ -77,11 +77,13 @@ export default function HomePage() {
                 <Pressable
                     activeOpacity={0.7}
                     onPress={() => setSearchVisible(true)}
-                    className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full bg-[--color-background-primary50]"
+                    className="flex h-[36px] flex-1 flex-row items-center rounded-full bg-[--color-background-primary50]"
+                    style={{ paddingHorizontal: 12 }}
                 >
                     <SearchIcon fill='#AFAFAF' />
                     <AlignAndroidText
                         className="text-[14px] text-[--color-text-subtle-weak]"
+                        style={{ marginLeft: 8, flex: 1 }}
                         numberOfLines={1}
                     >
                         {hintText || t('toptabs_search')}
