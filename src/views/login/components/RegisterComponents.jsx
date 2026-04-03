@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: proportionalScale(16),
     },
     modalButton: {
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
     },
 })
@@ -855,19 +855,19 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                             {t('common_notice')}
                         </Text>
                         <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
-                            X Card用户务必输入卡号，否则无法享受X Card用户权益。
+                            {t_local.stonks_xcard_card_number_required_tip}
                         </Text>
                     </ModalBody>
                     <ModalFooter>
                         <Button
-                            className="w-full h-12  rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="w-full h-11  rounded-xl px-4 bg-[--btn-bg-color] items-center justify-center"
                             style={styles.modalButton}
                             onPress={() => {
                                 setXcardTip(false)
                             }}
                         >
                             <ButtonText
-                                className="text-[--color-text-high] text-lg"
+                                className="text-[--color-text-high]"
                                 style={styles.modalButtonText}
                             >
                                 {t('login_not_code_affirm')}

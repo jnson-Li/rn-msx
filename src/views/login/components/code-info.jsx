@@ -16,6 +16,7 @@ const translations = {
         stonks_optional_fill: '如果没有，可暂不填写',
         stonks_input_xcard_number: '输入您的 X Card卡号',
         stonks_invalid_xcard_number: '请输入正确的 X Card卡号',
+        stonks_xcard_card_number_required_tip: 'X Card用户务必输入卡号，否则无法享受X Card用户权益。',
         stonks_create_account_v2: '创建账号',
         stonks_input_within_10_minutes: '请在10分钟内输入。',
         stonks_email_verification: '邮箱验证',
@@ -195,6 +196,7 @@ const translations = {
         stonks_optional_fill: '若沒有，可暫不填寫',
         stonks_input_xcard_number: '輸入您的 X Card卡號',
         stonks_invalid_xcard_number: '請輸入正確的 X Card卡號',
+        stonks_xcard_card_number_required_tip: 'X Card用戶務必輸入卡號，否則無法享受 X Card 用戶權益。',
         stonks_create_account_v2: '建立帳號',
         stonks_input_within_10_minutes: '請於10分鐘內輸入。',
         stonks_email_verification: '信箱驗證',
@@ -375,6 +377,8 @@ const translations = {
         stonks_optional_fill: 'If not available, you may skip',
         stonks_input_xcard_number: 'Enter your X Card number',
         stonks_invalid_xcard_number: 'Please enter a valid X Card number',
+        stonks_xcard_card_number_required_tip:
+            'X Card users must enter their card number to receive X Card member benefits.',
         stonks_create_account_v2: 'Create Account',
         stonks_input_within_10_minutes: 'Please enter within 10 minutes.',
         stonks_email_verification: 'Email Verification',
@@ -585,6 +589,8 @@ const translations = {
         stonks_optional_fill: 'お持ちでない場合は入力不要です',
         stonks_input_xcard_number: 'X Card番号を入力',
         stonks_invalid_xcard_number: '正しいX Card番号を入力してください',
+        stonks_xcard_card_number_required_tip:
+            'X Cardユーザーはカード番号を入力しないと、X Card会員特典を利用できません。',
         stonks_create_account_v2: 'アカウント作成',
         stonks_input_within_10_minutes: '10分以内に入力してください。',
         stonks_email_verification: 'メール認証',
@@ -794,6 +800,8 @@ const translations = {
         stonks_optional_fill: '없으면 입력하지 않아도 됩니다',
         stonks_input_xcard_number: 'X Card 번호 입력',
         stonks_invalid_xcard_number: '올바른 X Card 번호를 입력하세요',
+        stonks_xcard_card_number_required_tip:
+            'X Card 사용자는 카드 번호를 입력해야 X Card 회원 혜택을 받을 수 있습니다.',
         stonks_create_account_v2: '계정 생성',
         stonks_input_within_10_minutes: '10분 이내에 입력해주세요.',
         stonks_email_verification: '이메일 인증',
@@ -994,6 +1002,8 @@ const translations = {
         stonks_optional_fill: 'Если нет, можно не заполнять',
         stonks_input_xcard_number: 'Введите номер X Card',
         stonks_invalid_xcard_number: 'Введите корректный номер X Card',
+        stonks_xcard_card_number_required_tip:
+            'Пользователи X Card должны указать номер карты, иначе преимущества X Card будут недоступны.',
         stonks_create_account_v2: 'Создать аккаунт',
         stonks_input_within_10_minutes: 'Пожалуйста, введите в течение 10 минут.',
         stonks_email_verification: 'Подтверждение электронной почты',
@@ -1202,6 +1212,8 @@ const translations = {
         stonks_optional_fill: 'Si no tiene, puede omitirlo',
         stonks_input_xcard_number: 'Ingrese su número de X Card',
         stonks_invalid_xcard_number: 'Ingrese un número válido de X Card',
+        stonks_xcard_card_number_required_tip:
+            'Los usuarios de X Card deben ingresar su número de tarjeta para disfrutar de los beneficios de X Card.',
         stonks_create_account_v2: 'Crear cuenta',
         stonks_input_within_10_minutes: 'Ingrese dentro de los 10 minutos.',
         stonks_email_verification: 'Verificación de correo electrónico',
@@ -1416,6 +1428,8 @@ const translations = {
         stonks_optional_fill: 'Se não tiver, pode deixar em branco',
         stonks_input_xcard_number: 'Inserir número do X Card',
         stonks_invalid_xcard_number: 'Insira um número válido de X Card',
+        stonks_xcard_card_number_required_tip:
+            'Usuários do X Card precisam informar o número do cartão para aproveitar os benefícios do X Card.',
         stonks_create_account_v2: 'Criar conta',
         stonks_input_within_10_minutes: 'Insira dentro de 10 minutos.',
         stonks_email_verification: 'Verificação de e-mail',
@@ -1624,6 +1638,8 @@ const translations = {
         stonks_optional_fill: 'หากไม่มี สามารถเว้นว่างได้',
         stonks_input_xcard_number: 'กรอกหมายเลข X Card ของคุณ',
         stonks_invalid_xcard_number: 'กรุณากรอกหมายเลข X Card ให้ถูกต้อง',
+        stonks_xcard_card_number_required_tip:
+            'ผู้ใช้ X Card ต้องกรอกหมายเลขบัตร มิฉะนั้นจะไม่สามารถรับสิทธิประโยชน์ของ X Card ได้',
         stonks_create_account_v2: 'สร้างบัญชี',
         stonks_input_within_10_minutes: 'กรุณากรอกภายใน 10 นาที',
         stonks_email_verification: 'ยืนยันอีเมล',
@@ -1813,6 +1829,8 @@ const translations = {
         stonks_optional_fill: 'Nếu không có, có thể bỏ qua',
         stonks_input_xcard_number: 'Nhập số X Card của bạn',
         stonks_invalid_xcard_number: 'Vui lòng nhập số X Card hợp lệ',
+        stonks_xcard_card_number_required_tip:
+            'Người dùng X Card phải nhập số thẻ để được hưởng các quyền lợi dành cho X Card.',
         stonks_create_account_v2: 'Tạo tài khoản',
         stonks_input_within_10_minutes: 'Vui lòng nhập trong vòng 10 phút.',
         stonks_email_verification: 'Xác minh email',
