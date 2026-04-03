@@ -115,7 +115,7 @@ export const jsTheme = {
         colorBgDownRh: '#00C805',
         colorBgUpOpacityRh: '#1FFF5000',
         colorBackgroundW: '#ffffff',
-        colorBackgroundWindow: '#121212',
+        colorBackgroundWindow: '#141415',
         colorBorderUpT30: 'rgba(240, 97, 109, 0.12)',
         colorBorderDownT30: 'rgba(39, 173, 117, 0.12)',
         colorIcon: 'rgba(255, 255, 255, 0.9)',

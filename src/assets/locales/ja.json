@@ -396,7 +396,7 @@
 
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "清算成功",
-    "stonks_order_placed": "注文完了",
+    "stonks_order_placed": "注文・委託が完了しました",
     "stonks_withdraw_confirm": "出金を確認",
     "stonks_withdraw_network": "出金ネットワーク",
     "stonks_withdraw_currency": "出金通貨",
@@ -422,6 +422,10 @@
     "login_noted_code_tip3": "3.迷惑メールを見てください。ご希望のメール情報が見つかるかもしれません。",
     "login_noted_code_tip4": "4.captchaの有効時間は10分ですが、ネットワークの都合により送信が遅れる場合がありますので、少々お待ちください。",
     "login_not_code_affirm": "瞭解しました",
+    "ip_restriction_title": "現在のIPは制限されています",
+    "ip_restriction_body_with_ip": "お使いのIPアドレス（{{ip}}）は、MSXがサービスを提供できない国/地域であることを示しています。ご不明点はカスタマーサポートまでお問い合わせください。",
+    "ip_restriction_body_no_ip": "お使いのIPアドレスは、MSXがサービスを提供できない国/地域であることを示しています。ご不明点はカスタマーサポートまでお問い合わせください。",
+    "ip_restriction_confirm": "OK",
     "today_earnings": "今日の利益",
     "sign_in_title": "登録すればRWA取引が始まります",
 

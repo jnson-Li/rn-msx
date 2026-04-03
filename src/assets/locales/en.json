@@ -395,7 +395,7 @@
 
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "Cierre exitoso",
-    "stonks_order_placed": "Order placed",
+    "stonks_order_placed": "Order submitted successfully",
     "stonks_withdraw_confirm": "Confirmar Retiro",
     "stonks_withdraw_network": "Red de Retiro",
     "stonks_withdraw_currency": "Moneda de Retiro",
@@ -421,6 +421,10 @@
     "login_not_code_tip3": "3.Please check your spam folder. You may find the email information you are looking for there.",
     "login_not_code_tip4": "4.The validity period of the verification code is 10 minutes. Due to network issues, there might be a delay in sending the code. Please wait for a moment.",
     "login_not_code_affirm": "Got it.",
+    "ip_restriction_title": "IP access restricted",
+    "ip_restriction_body_with_ip": "Your IP address ({{ip}}) indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support.",
+    "ip_restriction_body_no_ip": "Your IP address indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support.",
+    "ip_restriction_confirm": "OK",
     "today_earnings": "Today's earnings",
     "sign_in_title": "Register and you can start RWA transactions.",
 

@@ -28,7 +28,18 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
-import { scale, moderateScale, verticalScale } from '@/utils/size-matters'
+import {
+    scale,
+    moderateScale,
+    verticalScale,
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
 
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
@@ -86,12 +97,15 @@ const RWAStock = ({ item }) => {
                             {String(item.symbol).slice(0, 1)}
                         </Text>                 
                     </View> */}
-                    <Blurred3DBadge
-                        src={item.symbol == 'USDT' ? USDTICON : item.icon}
-                        symbol={item.symbol}
-                        containerSize={35}
-                        size={28}
-                    />
+                    <View className="w-[30px] rounded-full bg-[--color-background-primary100]">
+                        <Blurred3DBadge
+                            src={item.symbol == 'USDT' ? USDTICON : item.icon}
+                            symbol={item.symbol}
+                            containerSize={scaleUp(35)}
+                            product={item.product}
+                            size={scaleUp(22)}
+                        />
+                    </View>
 
                     <View className="flex-col gap-1">
                         <View className="flex flex-row items-center">
