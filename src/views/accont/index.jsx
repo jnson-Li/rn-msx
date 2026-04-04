@@ -301,7 +301,7 @@ export default function AccountPage({ route, navigation }) {
                                 <RechargeRecordIcon width={24} height={24} fill="#000000" />
                             </View>
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
-                                {t('commonall_column_tab_receive')}
+                                {t('ipo_subscribe_deposit')}
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity

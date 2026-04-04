@@ -232,8 +232,8 @@ const ContractHeader = ({
     // 缓存价格
     const priceDisplay = useMemo(() => {
         if (!currentPrice) return '$0.00'
-        return '$' + truncateDecimalTrimZero(currentPrice, 2)
-    }, [currentPrice])
+        return '$' + truncateDecimalTrimZero(currentPrice, currentContract?.pricePrecision)
+    }, [currentPrice, currentContract?.pricePrecision])
 
     // 缓存涨跌幅
     const changeDisplay = useMemo(() => {
