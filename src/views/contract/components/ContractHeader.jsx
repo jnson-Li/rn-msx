@@ -240,7 +240,7 @@ const ContractHeader = ({
         const diffValue = currentChange || 0
         const upDownsScope = currentChangePercent || '0.00'
         const prefix = diffValue > 0 ? '+$' : '-$'
-        const value = Number(Math.abs(diffValue)).toFixed(2)
+        const value = Number(Math.abs(diffValue))
         return `${prefix}${value} (${upDownsScope}%)`
     }, [currentChange, currentChangePercent])
 
