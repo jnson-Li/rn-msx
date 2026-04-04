@@ -21,6 +21,7 @@ import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
 import { scale, verticalScale } from '@/utils/size-matters'
+import navigation from '@/navigation/navigation'
 
 const FavoritesListComponents = React.memo(
     ({
@@ -270,7 +271,14 @@ const FavoritesListComponents = React.memo(
 
         const handleSelectContract = useCallback(
             async (symbol) => {
-                if (coType === 2) return
+                if (coType === 2) {
+                    onCloseDialog?.()
+                    navigation.navigate('Stonks100Details', {
+                        screen: 'Stonks100Details',
+                        params: { symbol: String(symbol).replace('.M', '') },
+                    })
+                    return
+                }
                 let filterSymbol = symbol
                 // console.log("symbol", symbol)
                 if (coType === 1) {

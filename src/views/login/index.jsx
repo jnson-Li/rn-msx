@@ -91,7 +91,6 @@ const Login = ({ route }) => {
     const PrivacyProtectionClose = () => {
         setPrivacyProtectionModule(false)
     }
-
     return (
         <SafeAreaView
             edges={['top', 'bottom']}
@@ -152,6 +151,7 @@ const Login = ({ route }) => {
                     </Text>
                 </TouchableOpacity>
             </HStack>
+
             <Modal
                 isOpen={MACCodeModal}
                 onClose={() => {

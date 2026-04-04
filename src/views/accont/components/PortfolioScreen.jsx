@@ -8,6 +8,7 @@ import {
     TouchableOpacity,
     TextInput,
     Platform,
+    Pressable,
 } from 'react-native'
 import { Share } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
@@ -27,8 +28,20 @@ import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import navigation from '@/navigation/navigation'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
-import { scale, moderateScale, verticalScale } from '@/utils/size-matters'
+import {
+    scale,
+    moderateScale,
+    verticalScale,
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
 
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
@@ -58,18 +71,33 @@ const styles = StyleSheet.create({
         minHeight: verticalScale(30),
         paddingHorizontal: scale(12),
     },
+    iconWrapper: {
+        width: scaleUp(38),
+        height: scaleUp(38),
+        marginRight: scaleUp(8),
+        borderRadius: scaleUp(999),
+        overflow: 'visible',
+    },
 })
 
 const RWAStock = ({ item }) => {
     const { t } = useTranslation()
-    console.log('item', item)
+    const handleClickSymbol = (symbol, type) => {
+        navigation.navigate('Stonks100Details', {
+            screen: 'Stonks100Details',
+            params: { symbol: symbol },
+        })
+    }
     return (
         <View
             className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
             style={styles.cardBox}
         >
             {/* 头部 */}
-            <View className="flex-row border-b border-[--color-border-line] pb-2">
+            <Pressable
+                onPress={() => handleClickSymbol(item.symbol, item.type)}
+                className="flex-row border-b border-[--color-border-line] pb-2"
+            >
                 {/* left */}
                 <View className="flex-row items-center flex-1 gap-3">
                     {/* <View
@@ -86,12 +114,18 @@ const RWAStock = ({ item }) => {
                             {String(item.symbol).slice(0, 1)}
                         </Text>                 
                     </View> */}
-                    <Blurred3DBadge
-                        src={item.symbol == 'USDT' ? USDTICON : item.icon}
-                        symbol={item.symbol}
-                        containerSize={35}
-                        size={28}
-                    />
+                    <View
+                        className="items-center justify-center bg-[--color-background-primary100]"
+                        style={styles.iconWrapper}
+                    >
+                        <Blurred3DBadge
+                            src={item.symbol == 'USDT' ? USDTICON : item.icon}
+                            symbol={item.symbol}
+                            product={item.product}
+                            containerSize={scaleUp(30)}
+                            size={scaleUp(22)}
+                        />
+                    </View>
 
                     <View className="flex-col gap-1">
                         <View className="flex flex-row items-center">
@@ -115,7 +149,7 @@ const RWAStock = ({ item }) => {
                 {/* <TouchableOpacity className="flex justify-end mt-1" hitSlop={10}>
                     <Share size={20} />
                 </TouchableOpacity> */}
-            </View>
+            </Pressable>
             <View className="flex-col gap-3 mt-2">
                 <View className="flex-row justify-between">
                     <View className="flex-col gap-1">
@@ -295,6 +329,16 @@ const RWAContract = ({ item, handleShare }) => {
         return parseFloat(value).toFixed(decimals)
     }
 
+    const handleClickSymbol = (symbol, coType) => {
+        const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
+        navigation.navigate('BottomTabs', {
+            screen: 'ContractPage',
+            params: {
+                symbol: filterSymbol,
+            },
+        })
+    }
+
     return (
         <View
             className="flex-col mb-5 px-[14px] py-[12px] bg-[--background-color-bg-rh] rounded-[10px]"
@@ -303,7 +347,10 @@ const RWAContract = ({ item, handleShare }) => {
             {/* 头部 */}
             <View className="flex-row border-b border-[--color-border-line] pb-2">
                 {/* left */}
-                <View className="flex-row items-center flex-1 gap-3">
+                <Pressable
+                    onPress={() => handleClickSymbol(item.symbol, item.coType)}
+                    className="flex-row items-center flex-1 gap-3"
+                >
                     {/* <View style={{ width: 30, height: 30, borderRadius: '50%', backgroundColor: item.longFlag === 1 ? jsTheme[theme].colorTextUp : jsTheme[theme].colorTextDown }} ></View> */}
                     {/* <View
                         className="bg-[--color-text]"
@@ -355,7 +402,7 @@ const RWAContract = ({ item, handleShare }) => {
                             </Text>
                         </View>
                     </View>
-                </View>
+                </Pressable>
                 {/* right */}
                 {/* <TouchableOpacity className="flex justify-end mt-1" hitSlop={10} onPress={() => {}}>
                     <Share size={20} />

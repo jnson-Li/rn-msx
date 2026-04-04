@@ -17,7 +17,7 @@ export const languageList = [
     },
     {
         id: 'ru',
-        title: 'Việt Nam',
+        title: 'Русский',
     },
     {
         id: 'zh_TW',

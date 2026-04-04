@@ -13,6 +13,8 @@ class SocketService {
         this.url = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=0`
     }
 
+    static PAGE_SIZE = 600
+
     getReadyStateLabel() {
         const state = this.ws?.readyState
 

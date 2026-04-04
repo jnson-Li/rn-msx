@@ -140,6 +140,7 @@ export default function AccountPage({ route, navigation }) {
     const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
     const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
 
+    const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     // const { navigateToWalletH5 } = useWalletH5Access()
     const { t } = useTranslation()
     const isFocused = useIsFocused()
@@ -289,6 +290,7 @@ export default function AccountPage({ route, navigation }) {
                                         type: 'receive',
                                     })
                                 } else {
+                                    setBindcardcontent('xcard_bind_card_before_recharge')
                                     setBindCardPresentKey((k) => k + 1)
                                     setBindCardPopVisible(true)
                                 }
@@ -340,7 +342,23 @@ export default function AccountPage({ route, navigation }) {
                         {/* 全球速汇暂时不加 */}
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('GlobalTransfer')
+                                if (!userType) return
+                                // 判断当前用户来源 1:老用户 2:xcard用户
+                                if (userType && userType === 1) {
+                                    navigation.navigate('GlobalTransfer')
+                                    return
+                                }
+                                if (isUserRechageRef.current === null) {
+                                    return
+                                }
+                                // console.log('isUserRechageRef.current', isUserRechageRef.current)
+                                if (isUserRechageRef.current) {
+                                    navigation.navigate('GlobalTransfer')
+                                } else {
+                                    setBindcardcontent('xcard_bind_card_before_transfer')
+                                    setBindCardPresentKey((k) => k + 1)
+                                    setBindCardPopVisible(true)
+                                }
                             }}
                             className="flex-col items-center gap-[4px]"
                         >
@@ -356,7 +374,6 @@ export default function AccountPage({ route, navigation }) {
                     {/* 保证金 */}
                     <MarginBalanceCard />
                 </View>
-
                 {/* TabView  */}
                 <View className="flex-1">
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
@@ -423,7 +440,7 @@ export default function AccountPage({ route, navigation }) {
                     setBindCardPopVisible(false)
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
                 }}
-                content={t('xcard_bind_card_before_recharge')}
+                content={t(bindcardcontent)}
             />
             <NotYetOpen
                 open={notYetOpenSheet.visible}

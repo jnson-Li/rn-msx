@@ -11,12 +11,45 @@ import iconbg from '../../../../assets/iconbg.png'
 import TermService from '../../login/components/TermService'
 import PrivacyProtection from '../../login/components/PrivacyProtection'
 import pkg from '../../../../package.json'
+import {
+    getCurrentUpdateInfo,
+    getLastAppliedUpdateInfo,
+    formatUpdateDisplayLabel,
+    shouldShowEasUpdateIndicator,
+} from '@/utils/easUpdate'
 
 const About = () => {
     const { t, i18n } = useTranslation()
 
     const [confirmSendModule, setConfirmSendModule] = useState(false)
     const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
+    const [updateInfo, setUpdateInfo] = useState(() => ({
+        current: getCurrentUpdateInfo(),
+        lastApplied: null,
+    }))
+
+    useEffect(() => {
+        if (!shouldShowEasUpdateIndicator) return
+
+        let disposed = false
+
+        const loadUpdateInfo = async () => {
+            const lastApplied = await getLastAppliedUpdateInfo()
+
+            if (disposed) return
+
+            setUpdateInfo({
+                current: getCurrentUpdateInfo(),
+                lastApplied,
+            })
+        }
+
+        loadUpdateInfo()
+
+        return () => {
+            disposed = true
+        }
+    }, [])
 
     const confirmSendModuleClose = () => {
         setConfirmSendModule(false)
@@ -38,6 +71,21 @@ const About = () => {
                 />
                 <Text className="text-[--color-text] mt-2 text-lg font-bold">MSX</Text>
                 <Text className="text-[--color-text] text-lg">version {pkg.version}</Text>
+                {shouldShowEasUpdateIndicator && (
+                    <>
+                        <Text className="text-[--color-text-subtle] mt-2 text-[12px]">
+                            update {formatUpdateDisplayLabel(updateInfo.current)}
+                        </Text>
+                        <Text className="text-[--color-text-subtle] text-[12px]">
+                            channel {updateInfo.current.channel || 'default'}
+                        </Text>
+                        <Text className="text-[--color-text-subtle] text-[12px]">
+                            {updateInfo.lastApplied?.applied
+                                ? `last applied ${formatUpdateDisplayLabel(updateInfo.lastApplied.currentInfo)}`
+                                : 'last applied none'}
+                        </Text>
+                    </>
+                )}
             </VStack>
 
             <HStack

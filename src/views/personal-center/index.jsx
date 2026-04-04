@@ -157,7 +157,7 @@ const QUICK_ACCESS_ITEMS = [
     {
         key: 'recharge',
         label: '充值',
-        labelKey: 'commonall_column_tab_receive',
+        labelKey: 'ipo_subscribe_deposit',
         icon: <RechargeRecordIcon size={22} />,
         needLogin: true,
     },
@@ -287,6 +287,7 @@ export default function PersonalCenter({ navigation }) {
     const colors = jsTheme[theme]
     const isFocused = useIsFocused()
     const isUserRechageRef = useRef(null)
+    const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     /** UID 复制：2s 内忽略重复点击 */
     const uidCopyCooldownUntilRef = useRef(0)
     // 当前用户来源
@@ -349,6 +350,7 @@ export default function PersonalCenter({ navigation }) {
                             type: 'receive',
                         })
                     } else {
+                        setBindcardcontent('xcard_bind_card_before_recharge')
                         setBindCardPresentKey((k) => k + 1)
                         setBindCardPopVisible(true)
                     }
@@ -372,7 +374,24 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
                     break
                 case 'TransferRecord':
-                    navigation.navigate('GlobalTransfer')
+                    if (userType == null) return
+
+                    // 判断当前用户来源 1:老用户 2:xcard用户
+                    if (userType && userType === 1) {
+                        navigation.navigate('GlobalTransfer')
+                        return
+                    }
+                    if (isUserRechageRef.current === null) {
+                        return
+                    }
+
+                    if (isUserRechageRef.current) {
+                        navigation.navigate('GlobalTransfer')
+                    } else {
+                        setBindcardcontent('xcard_bind_card_before_transfer')
+                        setBindCardPresentKey((k) => k + 1)
+                        setBindCardPopVisible(true)
+                    }
                     break
                 default:
                     console.log('Quick item pressed:', item.key)
@@ -385,6 +404,10 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
+                navigation.navigate('Stonks100Details', {
+                    screen: 'Stonks100Details',
+                    params: { symbol: 'NVDA' },
+                })
                 break
             case 'rwacontract':
                 navigation.navigate('BottomTabs', {
@@ -822,7 +845,7 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
                     // navigateToWalletH5()
                 }}
-                content={t('xcard_bind_card_before_recharge')}
+                content={t(bindcardcontent)}
             />
             <NotYetOpen
                 open={notYetOpenSheet.visible}

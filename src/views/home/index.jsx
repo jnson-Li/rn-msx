@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet, Pressable, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } from 'react-native'
 import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
+import SearchIcon from '@/assets/icon/search/SearchIcon'
 
 const styles = StyleSheet.create({
     page: {
@@ -61,7 +62,7 @@ export default function HomePage() {
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
-            <View className="flex-row items-center justify-between" style={styles.header}>
+            <View className="flex-row justify-between items-center" style={styles.header}>
                 <Pressable
                     className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
@@ -76,11 +77,13 @@ export default function HomePage() {
                 <Pressable
                     activeOpacity={0.7}
                     onPress={() => setSearchVisible(true)}
-                    className="flex h-[36px] flex-1 flex-row items-center gap-2 rounded-full border border-[--color-border-line] bg-[--color-background-primary50]"
+                    className="flex h-[36px] flex-1 flex-row items-center rounded-full bg-[--color-background-primary50]"
+                    style={{ paddingHorizontal: 12 }}
                 >
-                    <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
+                    <SearchIcon fill='#AFAFAF' />
                     <AlignAndroidText
                         className="text-[14px] text-[--color-text-subtle-weak]"
+                        style={{ marginLeft: 8, flex: 1 }}
                         numberOfLines={1}
                     >
                         {hintText || t('toptabs_search')}
@@ -112,7 +115,7 @@ export default function HomePage() {
                 hintText={hintText}
                 onItemPress={(item, category) => {
                     if (category === 'crypto') return
-                    setSearchVisible(false)
+                    Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100Details', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
@@ -126,14 +129,16 @@ export default function HomePage() {
                                 : { ...item, symbol: item.symbol + item.sub_symbol },
                         )
                     }
+                    queueMicrotask(() => setSearchVisible(false))
                 }}
                 onInfoPress={(item, category) => {
-                    setSearchVisible(false)
+                    Keyboard.dismiss()
                     if (category === 'notice') {
                         navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
                     } else if (category === 'm_point') {
                         navigation.navigate('NewsDetails', { id: item.id })
                     }
+                    queueMicrotask(() => setSearchVisible(false))
                 }}
             />
         </View>

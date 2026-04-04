@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 const SearchIcon = ({ size = 16, fill }) => {
     const fillColor = fill
         ? fill
-        : useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
+        : useSelector((state) => (state.user.theme === 'light' ? '#AFAFAF' : '#AFAFAF'))
     return (
         <Svg
             width="16"

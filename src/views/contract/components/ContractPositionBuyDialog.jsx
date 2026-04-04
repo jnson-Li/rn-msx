@@ -91,13 +91,23 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
         createStockContractOrder(params)
             .then((res) => {
                 if (res.extra.code === 0) {
-                    toast.show({
-                        message: t('stonks_contract_trade_successful'),
-                        type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
-                    })
+                    if (contract.contractOrderType === 'limit') {
+                        toast.show({
+                            message: t('stonks_order_placed'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    } else {
+                        toast.show({
+                            message: t('stonks_contract_trade_successful'),
+                            type: 'success',
+                            duration: 2000,
+                            position: 'top',
+                            offset: -80,
+                        })
+                    }
                 } else {
                     toast.show({
                         message: res.extra.msg,

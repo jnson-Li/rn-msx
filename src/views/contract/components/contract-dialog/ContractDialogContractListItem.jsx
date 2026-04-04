@@ -2,7 +2,7 @@ import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { scale } from '@/utils/size-matters'
-
+import { useSelector } from 'react-redux'
 const ContractDialogContractListItem = React.memo(
     ({
         item,
@@ -11,6 +11,7 @@ const ContractDialogContractListItem = React.memo(
         itemContainerClassName = 'py-2.5 px-2 flex-1',
         children,
     }) => {
+        const theme = useSelector((state) => state.user.theme)
         // console.log('item>>>>>>>>>>>>', item)
         return (
             <View className="flex-row items-center">
@@ -20,7 +21,13 @@ const ContractDialogContractListItem = React.memo(
                 >
                     <FavoriteIcon
                         borderColor={item.is_favorite || item.favoriteType ? '#FEAE2B' : '#afafaf'}
-                        fillColor={item.is_favorite || item.favoriteType ? '#FEAE2B' : '#fff'}
+                        fill={
+                            item.is_favorite || item.favoriteType
+                                ? '#FEAE2B'
+                                : theme === 'dark'
+                                  ? '#000'
+                                  : '#fff'
+                        }
                         size={scale(22)}
                     />
                 </TouchableOpacity>

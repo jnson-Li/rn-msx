@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
-import { StyleSheet, Pressable, View } from 'react-native'
+import { Keyboard, StyleSheet, Pressable, View } from 'react-native'
 import type { AppDispatch } from '@/store'
-import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
+import MarketSwipeFollowTabs from '@/components/market/MarketSwipeFollowTabs'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import FavoritesContent from '@/components/market/FavoritesContent'
@@ -21,6 +21,7 @@ import Icon from '@/components/Icon'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
+import SearchIcon from '@/assets/icon/search/SearchIcon'
 
 interface Props {
     route?: {
@@ -56,6 +57,7 @@ export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const hasConsumedInitialTabRef = useRef(false)
+    const isInteractingWithCategoryTabsRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -168,6 +170,10 @@ export default function MarketScreen({ route }: Props) {
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
     })
 
+    const handleCategoryTabsInteractionChange = (interacting: boolean) => {
+        isInteractingWithCategoryTabsRef.current = interacting
+    }
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
         const tabState = getTabState(sceneTab)
@@ -187,6 +193,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
+                    onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                 />
             )
         }
@@ -197,6 +204,7 @@ export default function MarketScreen({ route }: Props) {
                     value={tabState.category}
                     options={tabState.categoryConfig}
                     onChange={(category) => setActiveCategory(sceneTab, category)}
+                    onInteractionChange={handleCategoryTabsInteractionChange}
                 />
 
                 <MarketList
@@ -218,10 +226,10 @@ export default function MarketScreen({ route }: Props) {
         <View style={styles.screenContainer}>
             <Pressable
                 onPress={() => setSearchVisible(true)}
-                className="border border-[--color-border-line] bg-[--color-background-primary50]"
+                className="bg-[--color-background-primary50]"
                 style={styles.searchBar}
             >
-                <Icon size={16} className="text-[--color-text-subtle]" icon="&#xe620;" />
+                <SearchIcon fill="#AFAFAF" />
                 <AlignAndroidText
                     className="text-[14px] text-[--color-text-subtle-weak]"
                     style={{ marginLeft: 8, flex: 1 }}
@@ -232,7 +240,7 @@ export default function MarketScreen({ route }: Props) {
             </Pressable>
 
             {routes.length > 0 ? (
-                <MainSwipeTabsTabView
+                <MarketSwipeFollowTabs
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => {
@@ -243,7 +251,10 @@ export default function MarketScreen({ route }: Props) {
                     renderScene={renderScene}
                     minHeight={proportionalVerticalScale(420)}
                     fillHeight
-                    showIndicator={false}
+                    shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
+                    tabBarTheme={{
+                        showIndicator: false,
+                    }}
                 />
             ) : null}
 
@@ -253,7 +264,7 @@ export default function MarketScreen({ route }: Props) {
                 hintText={hintText}
                 onItemPress={(item: any, category: string) => {
                     if (category === 'crypto') return
-                    setSearchVisible(false)
+                    Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100Details', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
@@ -267,14 +278,16 @@ export default function MarketScreen({ route }: Props) {
                                 : { ...item, symbol: item.symbol + item.sub_symbol },
                         )
                     }
+                    queueMicrotask(() => setSearchVisible(false))
                 }}
                 onInfoPress={(item: any, category: string) => {
-                    setSearchVisible(false)
+                    Keyboard.dismiss()
                     if (category === 'notice') {
                         navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
                     } else if (category === 'm_point') {
                         navigation.navigate('NewsDetails', { id: item.id })
                     }
+                    queueMicrotask(() => setSearchVisible(false))
                 }}
             />
         </View>

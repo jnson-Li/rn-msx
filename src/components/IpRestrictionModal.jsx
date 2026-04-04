@@ -1,0 +1,82 @@
+/**
+ * IP 限制提示弹窗
+ */
+import { StyleSheet, Text, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+
+import { Button, ButtonText } from '@/components/ui/button'
+import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
+
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const styles = StyleSheet.create({
+    modalTitle: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(17),
+    },
+    modalParagraph: {
+        marginTop: proportionalVerticalScale(16),
+        fontSize: proportionalFontScale(14),
+        textAlign: 'left',
+    },
+    modalButton: {
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
+    },
+    modalButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(17),
+    },
+})
+
+export default function IpRestrictionModal({ isOpen, onClose, ip }) {
+    const { t } = useTranslation()
+
+    return (
+        <Modal isOpen={isOpen} onClose={onClose}>
+            <ModalBackdrop className="bg-[rgba(0,0,0,0.60)]" />
+            <ModalContent
+                style={{ padding: 0 }}
+                className="bg-[--color-background-window]  border-0 rounded-[20px]"
+            >
+                <ModalBody className="px-[24px]">
+                    <View style={{ marginTop: proportionalVerticalScale(22) }}>
+                        <Text
+                            className="text-[--color-text] text-center text-[16px] font-[500]"
+                            style={styles.modalTitle}
+                        >
+                            {t('ip_restriction_title')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] mt-4 leading-normal font-[400]"
+                            style={styles.modalParagraph}
+                        >
+                            {ip
+                                ? t('ip_restriction_body_with_ip', { ip })
+                                : t('ip_restriction_body_no_ip')}
+                        </Text>
+                    </View>
+                </ModalBody>
+                <ModalFooter>
+                    <Button
+                        className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
+                        style={styles.modalButton}
+                        onPress={onClose}
+                    >
+                        <ButtonText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.modalButtonText}
+                        >
+                            {t('ip_restriction_confirm')}
+                        </ButtonText>
+                    </Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
+    )
+}

@@ -12,7 +12,6 @@ import {
 import { useCountDown } from '@/hooks/useCountDown'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useTradingData } from '@/hooks/useTradingData'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector, useDispatch } from 'react-redux'
@@ -35,7 +34,7 @@ const ContractHeader = ({
 }) => {
     const [moneyRate, setMoneyRate] = useState({})
     const [isCollection, setIsCollection] = useState(false)
-
+    const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
 
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -52,20 +51,36 @@ const ContractHeader = ({
 
     const countdownTimeoutRef = useRef(null)
     const RealTimeDataRef = useRef(null)
+    const lastHeaderCloseRef = useRef(null)
 
     useEffect(() => {
-        pubSub.subscribe('RealTimeData', (data) => {
-            RealTimeDataRef.current = data
-            // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
-        })
+        const unsubscribe = pubSub.subscribe(
+            'RealTimeData',
+            (data) => {
+                RealTimeDataRef.current = data
+                // RealTimeDataRef 是 ref，不会触发渲染。
+                // 通过 close 变化来触发一次渲染，让 price/change 展示保持跟 Order 同步。
+                const nextClose = data?.close
+                if (nextClose != null && nextClose !== lastHeaderCloseRef.current) {
+                    lastHeaderCloseRef.current = nextClose
+                    setRealtimeVersion((v) => v + 1)
+                }
+            },
+            { immediate: false },
+        )
+
+        return () => {
+            unsubscribe && unsubscribe()
+        }
     }, [])
     // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
 
-    // useEffect(() => {
-    //     // 切币种时先清空旧tick，避免短时间展示上一币种价格
-    //     RealTimeDataRef.current = null
-    //     setRealtimeVersion((v) => v + 1)
-    // }, [currentContract?.symbol, currentContract?.type])
+    useEffect(() => {
+        // 切币种时先清空旧tick，避免短时间展示上一币种价格
+        RealTimeDataRef.current = null
+        lastHeaderCloseRef.current = null
+        setRealtimeVersion((v) => v + 1)
+    }, [currentContract?.symbol, currentContract?.type])
 
     const RealTimeData = RealTimeDataRef.current
 
@@ -285,18 +300,15 @@ const ContractHeader = ({
                                 hitSlop={styles.favoriteHitSlop}
                                 onPress={handleToggleFavorite}
                             >
-                                {/* {isCollection ? (
-                                    <Text className="iconfont text-[--color-text-warning] text-[22px]">
-                                        &#xe604;
-                                    </Text>
-                                ) : (
-                                    <Text className="iconfont text-[--color-text] text-[22px]">
-                                        &#xe603;
-                                    </Text>
-                                )} */}
                                 <FavoriteIcon
-                                    borderColor={isCollection ? '#FEAE2B' : '#000000'}
-                                    fillColor={isCollection ? '#FEAE2B' : '#fff'}
+                                    borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
+                                    fill={
+                                        isCollection
+                                            ? '#FEAE2B'
+                                            : theme === 'dark'
+                                              ? '#000'
+                                              : '#fff'
+                                    }
                                     size={scale(22)}
                                 />
                             </TouchableOpacity>

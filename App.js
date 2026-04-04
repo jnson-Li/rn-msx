@@ -14,6 +14,7 @@ import '@/utils/easUpdate.js'
 import WebViewProvider from '@/views/webview/WebViewProvider'
 import WebViewSync from '@/views/webview/WebViewSync'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
+import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 export default function App() {
     return (
@@ -24,6 +25,7 @@ export default function App() {
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
+                            <EasUpdateBootstrap />
                             <WebViewProvider>
                                 <WebViewSync />
                                 <RootRouter />
