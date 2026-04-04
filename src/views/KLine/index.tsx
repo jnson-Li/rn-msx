@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { ActivityIndicator, StyleSheet, View, Text, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
@@ -28,7 +28,7 @@ export interface KLineItem {
     vol: Number
     time?: Number
 }
-export function KLinePage({ symbol, type, isContract = false }) {
+export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const [loading, setLoading] = useState(false)
     // const [period, setPeriod] = useState<IPeriod>('15m')
@@ -117,6 +117,12 @@ export function KLinePage({ symbol, type, isContract = false }) {
             setLoading(false)
         }
     }
+
+    // 根据当前币种获取精度
+    const getPriceFormatter = useCallback(() => {
+        const precision = pricePrecision ?? 2 // 默认4位
+        return `%.${precision}f`
+    }, [pricePrecision])
 
     // const simulationUpdate = () => {
     //     if (isLoadingHistory.current) return
@@ -268,7 +274,6 @@ export function KLinePage({ symbol, type, isContract = false }) {
     return (
         <View style={styles.page}>
             <KLinePeriod period={period} loading={loading} />
-
             {!isContract && (
                 <View
                     style={{
@@ -329,6 +334,7 @@ export function KLinePage({ symbol, type, isContract = false }) {
                     kLineState={kLineState}
                     onSlidLeft={onSlidLeft}
                     onSlidRight={onSlidRight}
+                    mainValueFormatter={getPriceFormatter()}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
                     backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#000000'}
