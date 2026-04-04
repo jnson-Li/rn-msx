@@ -344,7 +344,7 @@ const ContractHeader = ({
                     <View className="flex-row items-center gap-[4px]">
                         <Text className="text-[--color-text] text-[14px]">{priceDisplay}</Text>
                         <Text
-                            className={`text-[${currentChange?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                            className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
                         >
                             {changeDisplay}
                         </Text>
