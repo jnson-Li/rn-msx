@@ -49,26 +49,25 @@ function AnimatedSplashScreen() {
     }, [])
 
     const launch = useCallback(() => {
-        if (isFirstLaunch) {
-            // 1. 新用户：展示引导页
+        // 暂时关闭首次启动引导页
+        // if (isFirstLaunch) {
+        //     navigation.reset({
+        //         index: 0,
+        //         routes: [{ name: 'Guide' }],
+        //     })
+        //     return
+        // }
+
+        if (adConfig) {
             navigation.reset({
                 index: 0,
-                routes: [{ name: 'Guide' }],
+                routes: [{ name: 'Advertisement' }],
             })
         } else {
-            // 2. 非首次：有广告则展示广告
-            if (adConfig) {
-                navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'Advertisement' }],
-                })
-            } else {
-                // 无广告
-                navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'BottomTabs' }],
-                })
-            }
+            navigation.reset({
+                index: 0,
+                routes: [{ name: 'BottomTabs' }],
+            })
         }
     }, [adConfig, isFirstLaunch, navigation])
 

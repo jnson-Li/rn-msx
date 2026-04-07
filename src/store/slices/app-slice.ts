@@ -11,6 +11,8 @@ export interface AppFlagsState {
     regionCountryCode: string | undefined
     /** 地区接口返回的完整 data，供业务读取更多字段 */
     regionLocationDetail: RegionLocationDetail
+    /** 最近一次成功拉取地区信息的时间戳 */
+    regionLocationFetchedAt: number | null
 }
 
 const initialState: AppFlagsState = {
@@ -18,6 +20,7 @@ const initialState: AppFlagsState = {
     splashDelayLastShownAt: null,
     regionCountryCode: undefined, // [REGION-RWA-FILTER]
     regionLocationDetail: undefined,
+    regionLocationFetchedAt: null,
 }
 
 const appSlice = createSlice({
@@ -37,6 +40,9 @@ const appSlice = createSlice({
         setRegionLocationDetail: (state, action: PayloadAction<RegionLocationDetail>) => {
             state.regionLocationDetail = action.payload
         },
+        setRegionLocationFetchedAt: (state, action: PayloadAction<number | null>) => {
+            state.regionLocationFetchedAt = action.payload
+        },
     },
 })
 
@@ -46,6 +52,7 @@ export const {
     setSplashDelayLastShownAt,
     setRegionCountryCode,
     setRegionLocationDetail,
+    setRegionLocationFetchedAt,
 } = appSlice.actions
 
 export default appSlice.reducer
