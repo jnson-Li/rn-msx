@@ -147,7 +147,7 @@ function ContractLeverageDialog(props, ref) {
 
     return (
         <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
-            <View className="px-3">
+            <View className="">
                 <SettingRow
                     leftContent={{
                         value: t('stonks_adjust_leverage'),
@@ -163,7 +163,7 @@ function ContractLeverageDialog(props, ref) {
                     }}
                 />
             </View>
-            <View className="px-3 mt-[20px] flex-row items-center justify-between">
+            <View className=" mt-[20px] flex-row items-center justify-between">
                 <TouchableOpacity
                     className="flex items-center justify-center px-4"
                     // style={{ backgroundColor: 'red' }}
@@ -193,7 +193,7 @@ function ContractLeverageDialog(props, ref) {
                     />
                 )}
             </View>
-            <View className="mt-[20px] px-3">
+            <View className="mt-[20px]">
                 <SettingRow
                     leftContent={{
                         value: t('stonks_leverage_set_to'),
@@ -234,7 +234,7 @@ function ContractLeverageDialog(props, ref) {
                     className="py-1"
                 />
             </View>
-            <View className="px-3  pt-[20px] ">
+            <View className=" pt-[20px] ">
                 <Button
                     title={t('commonall_filter_btn_apply')}
                     type={'black'}
