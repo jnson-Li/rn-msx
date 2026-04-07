@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -14,62 +14,58 @@ const SafetyCenter = () => {
     const t_local = translations[currentLang] || translations.en
 
     const googleverificationHandler = () => {
-        if (!userInfo?.two_fa_enabled) {
-            navigation.push('Bind2FA')
+        if (userInfo?.two_fa_enabled) {
+            navigation.push('UnbindGoogleVerification')
+        } else {
+            navigation.push('GoogleVerification')
         }
     }
 
     return (
-        <View className="flex-1 bg-[--bg-color] px-4 pt-4">
-            <VStack className="rounded-2xl border border-[--color-border-line]">
-                <HStack className="items-center justify-between h-14 px-4">
+        <View className="flex-1 bg-[--bg-color] pt-4">
+            <VStack className="rounded-2xl">
+                <HStack className="items-center justify-between px-4 h-14">
                     <Text className="text-[14px] font-medium text-[--color-text]">
-                        {t('stonks_email')}
+                        {t('commonall_enterfield_title_email')}
                     </Text>
                     <Text className="text-[14px] font-normal text-[--color-text-weak]">
                         {userInfo?.email || '--'}
                     </Text>
                 </HStack>
 
-                <TouchableOpacity
+                <Pressable
                     onPress={() => {
                         navigation.push('VerificationCode', { type: 'change' })
                     }}
                 >
-                    <HStack className="items-center justify-between h-14 px-4 border-t border-[--color-border-line]">
+                    <HStack className="items-center justify-between px-4 h-14">
                         <Text className="text-[14px] font-medium text-[--color-text]">
                             {t_local.security_login_password}
                         </Text>
                         <HStack className="items-center">
                             <Text className="text-[14px] font-normal text-[--color-text-weak]">
-                                {t('security_modify')}
+                                修改
                             </Text>
-                            <Icon
-                                size={20}
-                                className="text-[--color-text-weak]"
-                                icon="&#xe657;"
-                            />
+                            <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                         </HStack>
                     </HStack>
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity onPress={googleverificationHandler}>
-                    <HStack className="items-center justify-between h-14 px-4 border-t border-[--color-border-line]">
+                <Pressable onPress={googleverificationHandler}>
+                    <HStack className="items-center justify-between px-4 h-14">
                         <Text className="text-[14px] font-medium text-[--color-text]">
                             {t_local.stonks_authenticator_app}
                         </Text>
                         <HStack className="items-center">
                             <Text className="text-[14px] font-normal text-[--color-text-weak]">
-                                {userInfo?.two_fa_enabled ? t('status_bound') : t_local.security_unbound}
+                                {userInfo?.two_fa_enabled
+                                    ? t('status_bound')
+                                    : t_local.security_unbound}
                             </Text>
-                            <Icon
-                                size={20}
-                                className="text-[--color-text-weak]"
-                                icon="&#xe657;"
-                            />
+                            <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                         </HStack>
                     </HStack>
-                </TouchableOpacity>
+                </Pressable>
             </VStack>
         </View>
     )

@@ -36,6 +36,8 @@ import TransferRecord from '@/views/accont/transferrecord'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import SafetyCenter from '@/views/safety-center'
+import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
+import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
 import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
 import Stonks100Details from '@/views/stonks100-details'
@@ -217,6 +219,20 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'security_center_title',
+    },
+    {
+        routeName: 'GoogleVerification',
+        component: GoogleVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'UnbindGoogleVerification',
+        component: UnbindGoogleVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
 
     {

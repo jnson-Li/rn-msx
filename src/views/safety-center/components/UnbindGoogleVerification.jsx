@@ -1,458 +1,691 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+    ActivityIndicator,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native'
+import * as Clipboard from 'expo-clipboard'
+import { Controller, useForm } from 'react-hook-form'
+import { Image } from 'expo-image'
+import QRCode from 'react-native-qrcode-svg'
 import { useTranslation } from 'react-i18next'
-import { useWalletAuth } from '@/hooks/useWalletAuth'
-import translations from '@/view/login/code-info'
-import { useNav } from '@/components/TopNavBar'
-import { Button, Spin, Form, Input, App } from 'antd'
-import QRCode from 'react-qr-code'
-import AutoModalAndDrawer from '@/components/AutoModalAndDrawer'
+import { useNavigation } from '@react-navigation/native'
+import { useSelector, useDispatch } from 'react-redux'
+import AppButton from '@/components/AppButton'
+import FormInput from '@/components/FormInput'
+import Icon from '@/components/Icon'
+import { HStack } from '@/components/ui'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import { Button, ButtonText } from '@/components/ui/button'
+import useCopyText from '@/hooks/useCopyText'
+import { useToast } from '@/hooks/useToast.jsx'
+import translations from '@/views/login/components/code-info'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
 import validator from '@/assets/images/google/validator.png'
-
 import { unbind2FA, replace2FA, sendEmailCode, setup2FA, getUserProfile } from '@/api/auth'
-// import { useGeeTestCaptcha } from '@/hooks/useGeeTestCaptcha'
-import { useSelector, useDispatch } from 'react-redux'
-import CodePrompt from '@/view/login/components/CodePrompt'
-import { setUserInfo } from '@/store/auth-slice'
+import { setUserInfo } from '@/store/slices/userslices'
+import CodePromptModal from './CodePromptModal'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+
+const getResponseCode = (response) => response?.extra?.code ?? response?.code
+const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
+
+const styles = StyleSheet.create({
+    content: {
+        flexGrow: 1,
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(16),
+        paddingBottom: proportionalVerticalScale(32),
+    },
+    paragraph: {
+        marginTop: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    sectionTitle: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    optionRow: {
+        minHeight: proportionalVerticalScale(56),
+        paddingVertical: proportionalVerticalScale(16),
+    },
+    inputTopSpacing: {
+        marginTop: proportionalVerticalScale(24),
+    },
+    label: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    inputWrapper: {
+        minHeight: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    inputText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    errorText: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    rightSlot: {
+        minWidth: proportionalScale(96),
+    },
+    helperButton: {
+        paddingHorizontal: proportionalScale(8),
+        paddingVertical: proportionalVerticalScale(6),
+        borderRadius: proportionalScale(8),
+    },
+    helperButtonText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(16),
+    },
+    primaryButton: {
+        marginTop: proportionalVerticalScale(32),
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(12),
+    },
+    primaryButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    appRowImage: {
+        width: proportionalScale(96),
+        height: proportionalScale(96),
+    },
+    tipCard: {
+        marginTop: proportionalVerticalScale(16),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+        paddingVertical: proportionalVerticalScale(12),
+    },
+    tipText: {
+        flex: 1,
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    qrWrapper: {
+        alignSelf: 'center',
+        marginTop: proportionalVerticalScale(24),
+        padding: proportionalScale(8),
+        borderRadius: proportionalScale(12),
+        backgroundColor: '#FFFFFF',
+    },
+    secretCard: {
+        marginTop: proportionalVerticalScale(20),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+        paddingVertical: proportionalVerticalScale(12),
+    },
+    secretText: {
+        flex: 1,
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    modalTitle: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    modalParagraph: {
+        marginTop: proportionalVerticalScale(16),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    modalButton: {
+        height: proportionalVerticalScale(48),
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
+    },
+    modalButtonText: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(24),
+    },
+})
 
 const UnbindGoogleVerification = () => {
     const { t, i18n } = useTranslation()
-    const { setNavConfig } = useNav()
+    const navigation = useNavigation()
     const dispatch = useDispatch()
-    const { userInfo } = useSelector((state) => state.auth)
-
-    const { message } = App.useApp()
-    // const { containerRef, captchaObj, ready, showCaptcha, captchaStatus, getValidate, reset } =
-    //     useGeeTestCaptcha()
-    const navigate = useNavigate()
+    const { userInfo } = useSelector((state) => state.user)
+    const toast = useToast()
+    const { copyToClipboard } = useCopyText()
     const [step, setStep] = useState(1)
-    const [form] = Form.useForm()
-    const [isFormEmailValid, setIsFormEmailValid] = useState(false)
-    const [isFormValid, setIsFormValid] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
     const [firstMAC, setFirstMAC] = useState(false)
-    const [googleUnbindNotice, setGoogleUnbindNotice] = useState(false)
-    const [isUnbind, setIsUnbind] = useState(true)
+    const [noticeOpen, setNoticeOpen] = useState(false)
+    const [mode, setMode] = useState('replace')
     const [googleSecret, setGoogleSecret] = useState(null)
-    const [BindLoading, setBindLoading] = useState(false)
+    const [bindLoading, setBindLoading] = useState(false)
     const [MACCodeModal, setMACCodeModal] = useState(false)
     const timerRef = useRef(null)
-    // 获取当前语言的翻译
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-    const handleCancel = () => {
-        setMACCodeModal(false)
-    }
-    const setup2FAHandler = async () => {
-        console.log('[ type------ ] >')
-        if (BindLoading) {
-            return
+    const {
+        control,
+        clearErrors,
+        handleSubmit,
+        setValue,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            code: '',
+            googlecode: '',
+        },
+        mode: 'onChange',
+    })
+
+    const handleFieldChange = (name, text, onChange) => {
+        const nextText = typeof text === 'string' ? text : ''
+        onChange?.(nextText)
+        if (!nextText.trim()) {
+            clearErrors(name)
         }
-        setBindLoading(true)
+    }
+
+    const getFieldError = (name, value) => {
+        if (!value?.trim()) return undefined
+        return errors[name]?.message ? String(errors[name]?.message) : undefined
+    }
+
+    const showToast = (message, type = 'error') => {
+        toast.show({
+            message,
+            type,
+            duration: 2000,
+            position: 'top',
+            offset: -20,
+        })
+    }
+
+    const startCountdown = () => {
+        setCountdown(60)
+        if (timerRef.current) {
+            clearInterval(timerRef.current)
+        }
+        timerRef.current = setInterval(() => {
+            setCountdown((prev) => {
+                if (prev <= 1) {
+                    clearInterval(timerRef.current)
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+    }
+
+    const fetchLatestUserInfo = async () => {
         try {
-            const values = await form.validateFields()
+            const info = await getUserProfile()
+            if (getResponseCode(info) === 0 && info?.data) {
+                dispatch(setUserInfo(info.data))
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error)
+        }
+    }
+
+    const setup2FAHandler = async ({ googlecode }) => {
+        if (bindLoading) return
+        try {
+            setBindLoading(true)
             const response = await replace2FA({
-                '2fa_code': values.googlecode,
+                '2fa_code': googlecode,
                 type: '',
             })
-            console.log('[ 2fa码返回 ] >', response)
-            if (response.code == 0) {
-                message.success(t_local.stonks_authenticator_app_change_success)
-                navigate(-1)
-                setStep(1)
+            if (getResponseCode(response) === 0) {
+                await fetchLatestUserInfo()
+                showToast(t_local.stonks_authenticator_app_change_success, 'success')
+                navigation.goBack()
             } else {
-                message.error(response.msg)
+                showToast(getResponseMsg(response) || t('change_email_error_send_failed'))
             }
         } catch (error) {
             console.error('操作失败:', error)
+            showToast(t('change_email_error_send_failed'))
         } finally {
             setBindLoading(false)
         }
     }
 
-    const verification2FA = async () => {
-        console.log('[ type------ ] >')
-        if (BindLoading) {
-            return
-        }
-        setBindLoading(true)
-        try {
-            const values = await form.validateFields()
-            if (isUnbind) {
-                const response = await setup2FA({
-                    '2fa_code': values.googlecode,
-                    email_code: values.code,
-                    type: 'rebind',
-                })
-                console.log('[ 2fa更换 ] >', response)
-                if (response.code == 0) {
-                    setGoogleSecret(response.data)
-                    setStep(3)
-                    form.setFieldValue('googlecode', '')
-                } else {
-                    message.error(response.msg)
-                }
-            } else {
-                const response = await unbind2FA({
-                    '2fa_code': values.googlecode,
-                    email_code: values.code,
-                })
-                console.log('[ 2fa解绑 ] >', response)
-                if (response.code == 0) {
-                    message.success(t_local.stonks_authenticator_app_unbind_success)
-                    const info = await getUserProfile()
-                    console.log('[ userInfo ] >', info)
-                    dispatch(setUserInfo(info.data))
-                    navigate(-1)
-                    setStep(1)
-                } else {
-                    message.error(response.msg)
-                }
-            }
-        } catch (error) {
-            console.error('操作失败2fa', error)
-        } finally {
-            setBindLoading(false)
-        }
-    }
-
-    // 发送邮箱验证码
     const handleSendCode = async () => {
         if (codeLoading) return
         try {
-            // if (!captchaStatus) {
-            //     showCaptcha()
-            // }
+            Keyboard.dismiss()
             setCodeLoading(true)
             const response = await sendEmailCode({
-                email: userInfo.email,
-                code_type: !isUnbind ? '2fa_disable' : '2fa_enable',
+                email: userInfo?.email,
+                code_type: mode === 'replace' ? '2fa_enable' : '2fa_disable',
             })
-            if (response.code === 0) {
-                message.success(t('bind_email_success_sent'))
+            if (getResponseCode(response) === 0) {
+                showToast(t('bind_email_success_sent'), 'success')
                 setFirstMAC(true)
-                setCountdown(60)
-                timerRef.current = setInterval(() => {
-                    setCountdown((prev) => {
-                        if (prev <= 1) {
-                            clearInterval(timerRef.current)
-                            return 0
-                        }
-                        return prev - 1
-                    })
-                }, 1000)
+                startCountdown()
             } else {
-                message.error(response.msg || t_local.change_email_error_send_failed)
+                showToast(getResponseMsg(response) || t('change_email_error_send_failed'))
             }
         } catch (error) {
-            message.error(t_local.change_email_error_send_failed)
+            console.error('发送验证码失败:', error)
+            showToast(t('change_email_error_send_failed'))
         } finally {
             setCodeLoading(false)
         }
     }
 
-    const onClose = () => {
-        setGoogleUnbindNotice(false)
-    }
-
-    // 动态标题
     const titleTitle = useMemo(() => {
-        if (step === 1) {
-            return t_local.stonks_authenticator_app
-        } else if (step === 2) {
-            return t_local.security_verification
-        } else if (step === 3) {
-            return t_local.stonks_authenticator_app_change
-        }
-    }, [step])
+        if (step === 1) return t_local.stonks_authenticator_app
+        if (step === 2) return t_local.security_verification
+        return t_local.stonks_authenticator_app_change
+    }, [step, t_local])
 
     const replaceVerificationHandler = () => {
-        setIsUnbind(true)
+        setMode('replace')
         setStep(2)
     }
 
     const UnbindVerificationHandler = () => {
-        setIsUnbind(false)
-        setGoogleUnbindNotice(true)
+        setMode('unbind')
+        setNoticeOpen(true)
     }
 
     const handlePasteClick = async () => {
         try {
-            const clipboardText = await navigator.clipboard.readText()
-            form.setFieldValue('googlecode', clipboardText)
-            form.validateFields(['googlecode'])
+            const clipboardText = await Clipboard.getStringAsync()
+            setValue('googlecode', clipboardText, {
+                shouldValidate: true,
+                shouldDirty: true,
+            })
         } catch (err) {
             console.error('无法读取剪贴板内容：', err)
         }
     }
 
-    const handleCopy = async () => {
+    const verification2FA = async ({ code, googlecode }) => {
+        if (bindLoading) return
         try {
-            await navigator.clipboard.writeText(googleSecret.secret)
-            message.success(t('colisting_share_toast_copied'))
-        } catch (err) {
-            console.error('复制失败:', err)
+            setBindLoading(true)
+            if (mode === 'replace') {
+                const response = await setup2FA({
+                    '2fa_code': googlecode,
+                    email_code: code,
+                    type: 'rebind',
+                })
+                if (getResponseCode(response) === 0 && response?.data) {
+                    setGoogleSecret(response.data)
+                    setValue('googlecode', '', { shouldDirty: false })
+                    setStep(3)
+                } else {
+                    showToast(getResponseMsg(response) || t('change_email_error_send_failed'))
+                }
+            } else {
+                const response = await unbind2FA({
+                    '2fa_code': googlecode,
+                    email_code: code,
+                })
+                if (getResponseCode(response) === 0) {
+                    await fetchLatestUserInfo()
+                    showToast(t_local.stonks_authenticator_app_unbind_success, 'success')
+                    navigation.goBack()
+                } else {
+                    showToast(getResponseMsg(response) || t('change_email_error_send_failed'))
+                }
+            }
+        } catch (error) {
+            console.error('操作失败2fa', error)
+            showToast(t('change_email_error_send_failed'))
+        } finally {
+            setBindLoading(false)
         }
     }
 
-    useEffect(() => {
-        setNavConfig({
+    useLayoutEffect(() => {
+        navigation.setOptions({
             title: titleTitle,
         })
-    }, [setNavConfig, step])
+    }, [navigation, titleTitle])
+
+    useEffect(() => {
+        return () => {
+            if (timerRef.current) {
+                clearInterval(timerRef.current)
+            }
+        }
+    }, [])
 
     return (
-        <div className="flex flex-col items-center justify-center flex-1">
-            {step == 1 && (
-                <div className="flex flex-col items-center justify-center w-full mt-6">
-                    <div className="flex flex-row items-center justify-center gap-2">
-                        <img src={google_bind_authentication} alt="" className="w-[100px]" />
-                        <img src={validator} alt="" className="w-[76px]" />
-                    </div>
-                    <p className="mt-2 text-center text-[14px] font-medium text-[--color-text]">
-                        {t_local.google_2fa_protection_tip}
-                    </p>
-                    <div
-                        className="mt-10 flex h-12 w-full flex-row items-center justify-between text-[14px] text-[--color-text]"
-                        onClick={() => {
-                            replaceVerificationHandler()
-                        }}
-                    >
-                        <p className="text-[14px] font-medium text-[--color-text]">
-                            {t_local.stonks_authenticator_app_change}
-                        </p>
-                        <i className="iconfont icon-arrow-right text-[--color-icon-weak]" />
-                    </div>
-                    <div
-                        className="mt-2 flex h-12 w-full flex-row items-center justify-between text-[14px] text-[--color-text]"
-                        onClick={() => {
-                            UnbindVerificationHandler()
-                        }}
-                    >
-                        <p className="text-[14px] font-medium text-[--color-text]">
-                            {t_local.stonks_authenticator_app_unbind}
-                        </p>
-                        <i className="iconfont icon-arrow-right text-[--color-icon-weak]" />
-                    </div>
-                </div>
-            )}
-            {step == 2 && (
-                <Form
-                    form={form}
-                    layout="vertical"
-                    style={{ width: '100%', marginTop: '20px' }}
-                    onFieldsChange={() => {
-                        const hasErrors = form.getFieldsError().some(({ errors }) => errors.length)
-                        const allTouched = form.isFieldsTouched(true)
-                        setIsFormEmailValid(allTouched && !hasErrors)
-                    }}
-                >
-                    <Form.Item
-                        label={
-                            <span className="text-[12px] text-[--color-text-weak]">
-                                {t_local.security_email_code}
-                            </span>
-                        }
-                        name="code"
-                        rules={[
-                            {
-                                required: true,
-                                max: 6,
-                                pattern: /^\d{6}$/,
-                                message: t_local.login_code_check,
-                            },
-                        ]}
-                    >
-                        <Input
-                            suffix={
-                                <div className="flex flex-row items-center">
-                                    <div
-                                        className={`mr-1 cursor-pointer items-center justify-center rounded-full p-0`}
-                                    >
-                                        {codeLoading ? (
-                                            <Spin
-                                                className="text-[--color-text-subtle]"
-                                                size="small"
-                                            />
-                                        ) : (
-                                            <div
-                                                className={`${countdown > 0 ? 'bg-[--color-text-placeholder] text-[--color-text-subtle]' : 'bg-[--color-text-green] text-[#000]'} mr-1 rounded-lg px-2 py-1 text-[12px]`}
-                                                onClick={() => {
-                                                    countdown == 0 && handleSendCode()
-                                                }}
-                                            >
-                                                {countdown > 0
-                                                    ? `${t_local.login_code_time + countdown}S`
-                                                    : !firstMAC
-                                                      ? t_local.login_send_code
-                                                      : t_local.login_resend_code}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <i
-                                        className={`iconfont cursor-pointer text-[14px] text-[--color-icon-weak]`}
-                                        onClick={() => setMACCodeModal(true)}
-                                    >
-                                        &#xe6b9;
-                                    </i>
-                                </div>
-                            }
-                            type="number"
-                            className="w-full h-12"
-                            placeholder={t_local.stonks_input_captcha}
-                        />
-                    </Form.Item>
-                    <Form.Item
-                        label={
-                            <span className="text-[12px] text-[--color-text-weak]">
-                                {!isUnbind
-                                    ? t_local.stonks_authenticator_app_code
-                                    : t_local.stonks_authenticator_app_old_code}
-                            </span>
-                        }
-                        name="googlecode"
-                        rules={[
-                            {
-                                required: true,
-                                max: 6,
-                                pattern: /^\d{6}$/,
-                                message: t_local.stonks_valid_captcha_6digits,
-                            },
-                        ]}
-                    >
-                        <Input
-                            suffix={
-                                <div
-                                    className="flex flex-row items-center text-[12px] font-medium text-[#55B813]"
-                                    onClick={handlePasteClick}
-                                >
-                                    {t_local.security_paste}
-                                </div>
-                            }
-                            type="number"
-                            className="w-full h-12"
-                            placeholder={t_local.stonks_input_captcha}
-                        />
-                    </Form.Item>
-                    <Form.Item>
-                        <Button
-                            onClick={verification2FA}
-                            disabled={!isFormEmailValid}
-                            className="mt-10"
-                            loading={BindLoading}
-                        >
-                            <p>{t('change_email_next')}</p>
-                        </Button>
-                    </Form.Item>
-                </Form>
-            )}
-            {step === 3 && (
-                <>
-                    <div className="my-4 flex w-full flex-row items-center gap-1 rounded-xl border-[--color-border-line] bg-[--color-border-header] p-3 text-[12px] font-semibold leading-3 text-[--color-text]">
-                        <i className="iconfont icon-a-tixing2 text-[14px] text-[--color-text]" />
-                        <p>{t_local.stonks_authenticator_app_change_withdraw_limit}</p>
-                    </div>
-                    <div
-                        className="mt-8 flex flex-row items-center justify-center bg-[--color-text]"
-                        style={{ height: 102, width: 102 }}
-                    >
-                        <QRCode value={googleSecret.qr_code} size={100} level="M" />
-                    </div>
-                    <div className="mt-4 w-full px-4 text-[14px] text-[--color-text]">
-                        <p className="">{t_local.google_replace_notice_1}</p>
-                    </div>
-                    <div className="w-full px-4 text-[14px] text-[--color-text]">
-                        <p className="">{t_local.stonks_authenticator_app_key_backup_tip}</p>
-                    </div>
-                    <div className="my-10 flex w-full flex-row items-center justify-between gap-1 rounded-xl border-[--color-border-line] bg-[--color-border-header] p-3 leading-3 text-[--color-text]">
-                        <p className="w-4/5 whitespace-normal break-words text-[14px] font-medium leading-5">
-                            {googleSecret.secret}
-                        </p>
-                        <i
-                            className="iconfont icon-copy2 text-[14px] text-[--color-text]"
-                            onClick={handleCopy}
-                        />
-                    </div>
-                    <Form
-                        form={form}
-                        layout="vertical"
-                        style={{ width: '100%' }}
-                        onFieldsChange={() => {
-                            const hasErrors = form
-                                .getFieldsError()
-                                .some(({ errors }) => errors.length)
-                            const allTouched = form.isFieldsTouched(true)
-                            setIsFormValid(allTouched && !hasErrors)
-                        }}
-                    >
-                        <Form.Item
-                            label={
-                                <span className="text-[12px] text-[--color-text-weak]">
-                                    {t_local.stonks_authenticator_app_new_code}
-                                </span>
-                            }
-                            name="googlecode"
-                            rules={[
-                                {
-                                    required: true,
-                                    max: 6,
-                                    pattern: /^\d{6}$/,
-                                    message: t_local.stonks_valid_captcha_6digits,
-                                },
-                            ]}
-                        >
-                            <Input
-                                suffix={
-                                    <div
-                                        className="flex flex-row items-center text-[12px] font-medium text-[#55B813]"
-                                        onClick={handlePasteClick}
-                                    >
-                                        {t_local.security_paste}
-                                    </div>
-                                }
-                                type="number"
-                                className="w-full h-12"
-                                placeholder={t_local.stonks_input_captcha}
-                            />
-                        </Form.Item>
-                        <Form.Item>
-                            <Button
-                                onClick={setup2FAHandler}
-                                disabled={!isFormValid}
-                                className="mt-10"
-                                loading={BindLoading}
-                            >
-                                <p>{t('change_email_next')}</p>
-                            </Button>
-                        </Form.Item>
-                    </Form>
-                </>
-            )}
-            <AutoModalAndDrawer
-                title={t_local.google_unbind_notice}
-                open={googleUnbindNotice}
-                onClose={onClose}
+        <KeyboardAvoidingView
+            className="flex-1 bg-[--bg-color]"
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+            <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.content}
             >
-                <div className="flex flex-col justify-between gap-[42px]">
-                    <p>{t_local.google_unbind_tip}</p>
-                    <div className="mt-8 h-12 w-full items-center justify-center px-4 text-lg text-[--color-text]">
-                        <p
-                            onClick={() => {
-                                setStep(2)
-                                onClose()
-                            }}
-                            className="text-center cursor-pointer"
+                {step === 1 ? (
+                    <View>
+                        <HStack className="items-center justify-center gap-3 mt-6">
+                            <Image
+                                source={google_bind_authentication}
+                                style={styles.appRowImage}
+                                contentFit="contain"
+                            />
+                            <Image
+                                source={validator}
+                                style={styles.appRowImage}
+                                contentFit="contain"
+                            />
+                        </HStack>
+
+                        <Text
+                            className="text-[--color-text] text-center font-medium"
+                            style={styles.paragraph}
                         >
-                            {t('login_not_code_affirm')}
-                        </p>
-                    </div>
-                </div>
-            </AutoModalAndDrawer>
-            <CodePrompt open={MACCodeModal} onClose={() => handleCancel()} />
-        </div>
+                            {t_local.google_2fa_protection_tip}
+                        </Text>
+
+                        <Pressable
+                            className="mt-10"
+                            onPress={replaceVerificationHandler}
+                        >
+                            <HStack className="items-center justify-between" style={styles.optionRow}>
+                                <Text className="text-[--color-text]" style={styles.sectionTitle}>
+                                    {t_local.stonks_authenticator_app_change}
+                                </Text>
+                                <Icon
+                                    size={20}
+                                    className="text-[--color-icon-weak]"
+                                    icon="&#xe657;"
+                                />
+                            </HStack>
+                        </Pressable>
+
+                        <Pressable onPress={UnbindVerificationHandler}>
+                            <HStack className="items-center justify-between" style={styles.optionRow}>
+                                <Text className="text-[--color-text]" style={styles.sectionTitle}>
+                                    {t_local.stonks_authenticator_app_unbind}
+                                </Text>
+                                <Icon
+                                    size={20}
+                                    className="text-[--color-icon-weak]"
+                                    icon="&#xe657;"
+                                />
+                            </HStack>
+                        </Pressable>
+                    </View>
+                ) : null}
+
+                {step === 2 ? (
+                    <View>
+                        <Controller
+                            control={control}
+                            name="code"
+                            rules={{
+                                validate: (value) =>
+                                    /^\d{6}$/.test(value || '') || t_local.login_code_check,
+                            }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <FormInput
+                                    label={t_local.security_email_code}
+                                    value={value ?? ''}
+                                    onChangeText={(text) => handleFieldChange('code', text, onChange)}
+                                    onBlur={onBlur}
+                                    placeholder={t_local.stonks_input_captcha}
+                                    keyboardType="number-pad"
+                                    error={getFieldError('code', value)}
+                                    containerStyle={styles.inputTopSpacing}
+                                    labelStyle={styles.label}
+                                    inputWrapperStyle={styles.inputWrapper}
+                                    inputStyle={styles.inputText}
+                                    errorStyle={styles.errorText}
+                                    rightSlotStyle={styles.rightSlot}
+                                    rightIcon={
+                                        <HStack className="items-center gap-2">
+                                            {codeLoading ? (
+                                                <ActivityIndicator size="small" />
+                                            ) : (
+                                                <Pressable
+                                                    className={`rounded-lg px-2 py-2 ${
+                                                        countdown > 0
+                                                            ? 'bg-[--color-text-placeholder]'
+                                                            : 'bg-[--color-text-green]'
+                                                    }`}
+                                                    style={styles.helperButton}
+                                                    onPress={() => {
+                                                        if (countdown > 0) return
+                                                        handleSendCode()
+                                                    }}
+                                                >
+                                                    <Text
+                                                        className={`${
+                                                            countdown > 0
+                                                                ? 'text-[--color-text-subtle]'
+                                                                : 'text-[#000]'
+                                                        }`}
+                                                        style={styles.helperButtonText}
+                                                    >
+                                                        {countdown > 0
+                                                            ? `${t_local.login_code_time}${countdown}S`
+                                                            : !firstMAC
+                                                              ? t_local.login_send_code
+                                                              : t_local.login_resend_code}
+                                                    </Text>
+                                                </Pressable>
+                                            )}
+                                            <Pressable onPress={() => setMACCodeModal(true)}>
+                                                <Icon
+                                                    size={16}
+                                                    className="text-[--color-icon-weak]"
+                                                    icon="&#xe6b9;"
+                                                />
+                                            </Pressable>
+                                        </HStack>
+                                    }
+                                />
+                            )}
+                        />
+
+                        <Controller
+                            control={control}
+                            name="googlecode"
+                            rules={{
+                                validate: (value) =>
+                                    /^\d{6}$/.test(value || '') ||
+                                    t_local.stonks_valid_captcha_6digits,
+                            }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <FormInput
+                                    label={
+                                        mode === 'replace'
+                                            ? t_local.stonks_authenticator_app_old_code
+                                            : t_local.stonks_authenticator_app_code
+                                    }
+                                    value={value ?? ''}
+                                    onChangeText={(text) =>
+                                        handleFieldChange('googlecode', text, onChange)
+                                    }
+                                    onBlur={onBlur}
+                                    placeholder={t_local.stonks_input_captcha}
+                                    keyboardType="number-pad"
+                                    error={getFieldError('googlecode', value)}
+                                    containerStyle={styles.inputTopSpacing}
+                                    labelStyle={styles.label}
+                                    inputWrapperStyle={styles.inputWrapper}
+                                    inputStyle={styles.inputText}
+                                    errorStyle={styles.errorText}
+                                    rightIcon={
+                                        <Pressable onPress={handlePasteClick}>
+                                            <Text className="text-[--color-text-green-deep]">
+                                                {t_local.security_paste}
+                                            </Text>
+                                        </Pressable>
+                                    }
+                                />
+                            )}
+                        />
+
+                        <AppButton
+                            type="green"
+                            style={styles.primaryButton}
+                            textStyle={styles.primaryButtonText}
+                            loading={bindLoading}
+                            onPress={handleSubmit(verification2FA)}
+                        >
+                            {t('change_email_next')}
+                        </AppButton>
+                    </View>
+                ) : null}
+
+                {step === 3 ? (
+                    <View>
+                        <HStack
+                            className="items-start gap-2 bg-[--color-border-header]"
+                            style={styles.tipCard}
+                        >
+                            <Icon
+                                size={14}
+                                className="text-[--color-text]"
+                                icon="&#xe6b9;"
+                            />
+                            <Text className="text-[--color-text]" style={styles.tipText}>
+                                {t_local.stonks_authenticator_app_change_withdraw_limit}
+                            </Text>
+                        </HStack>
+
+                        <View style={styles.qrWrapper}>
+                            <QRCode value={googleSecret?.qr_code || ''} size={150} level="M" />
+                        </View>
+
+                        <Text className="text-[--color-text]" style={styles.paragraph}>
+                            {t_local.google_replace_notice_1}
+                        </Text>
+                        <Text className="text-[--color-text]" style={styles.paragraph}>
+                            {t_local.stonks_authenticator_app_key_backup_tip}
+                        </Text>
+
+                        <HStack
+                            className="items-center gap-3 bg-[--color-border-header]"
+                            style={styles.secretCard}
+                        >
+                            <Text className="text-[--color-text]" style={styles.secretText}>
+                                {googleSecret?.secret || '--'}
+                            </Text>
+                            <Pressable onPress={() => copyToClipboard(googleSecret?.secret || '')}>
+                                <Text className="text-[--color-text-green-deep]">
+                                    {t('colisting_share_btn_copy_link')}
+                                </Text>
+                            </Pressable>
+                        </HStack>
+
+                        <Controller
+                            control={control}
+                            name="googlecode"
+                            rules={{
+                                validate: (value) =>
+                                    /^\d{6}$/.test(value || '') ||
+                                    t_local.stonks_valid_captcha_6digits,
+                            }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <FormInput
+                                    label={t_local.stonks_authenticator_app_new_code}
+                                    value={value ?? ''}
+                                    onChangeText={(text) =>
+                                        handleFieldChange('googlecode', text, onChange)
+                                    }
+                                    onBlur={onBlur}
+                                    placeholder={t_local.stonks_input_captcha}
+                                    keyboardType="number-pad"
+                                    error={getFieldError('googlecode', value)}
+                                    containerStyle={styles.inputTopSpacing}
+                                    labelStyle={styles.label}
+                                    inputWrapperStyle={styles.inputWrapper}
+                                    inputStyle={styles.inputText}
+                                    errorStyle={styles.errorText}
+                                    rightIcon={
+                                        <Pressable onPress={handlePasteClick}>
+                                            <Text className="text-[--color-text-green-deep]">
+                                                {t_local.security_paste}
+                                            </Text>
+                                        </Pressable>
+                                    }
+                                />
+                            )}
+                        />
+
+                        <AppButton
+                            type="green"
+                            style={styles.primaryButton}
+                            textStyle={styles.primaryButtonText}
+                            loading={bindLoading}
+                            onPress={handleSubmit(setup2FAHandler)}
+                        >
+                            {t('change_email_next')}
+                        </AppButton>
+                    </View>
+                ) : null}
+            </ScrollView>
+
+            <Modal
+                isOpen={noticeOpen}
+                onClose={() => setNoticeOpen(false)}
+                size="md"
+            >
+                <ModalBackdrop className="bg-[#222]" />
+                <ModalContent className="bg-[--modal-bg-color] border-0">
+                    <ModalBody>
+                        <Text
+                            className="text-[--color-text] text-center text-[18px] font-medium"
+                            style={styles.modalTitle}
+                        >
+                            {t_local.google_unbind_notice}
+                        </Text>
+                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                            {t_local.google_unbind_tip}
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            className="w-full h-12 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            style={styles.modalButton}
+                            onPress={() => {
+                                setNoticeOpen(false)
+                                setStep(2)
+                            }}
+                        >
+                            <ButtonText
+                                className="text-[--color-text-high] text-lg"
+                                style={styles.modalButtonText}
+                            >
+                                {t('login_not_code_affirm')}
+                            </ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+
+            <CodePromptModal
+                isOpen={MACCodeModal}
+                onClose={() => setMACCodeModal(false)}
+            />
+        </KeyboardAvoidingView>
     )
 }
 export default UnbindGoogleVerification
