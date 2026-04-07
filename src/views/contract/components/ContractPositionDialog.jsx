@@ -42,7 +42,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const [positionNumber, setPositionNumber] = useState(0)
     const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发
     const [subscribed, setSubscribed] = useState(null)
-
+    const currentContract = useSelector((state) => state.contract.currentContract)
     const isManualInputRef = useRef(false)
     const bottomSheetRef = useRef(null)
 
@@ -441,14 +441,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                         <InputField
                                             placeholder={'输入金额'}
                                             keyboardType="numeric"
-                                            maxLength={11}
+                                            maxLength={15}
                                             placeholderTextColor="#afafaf"
                                             className="text-[--color-text]"
                                             value={closePositionData.price}
                                             onChangeText={(text) => {
                                                 setClosePositionData((prev) => ({
                                                     ...prev,
-                                                    price: formatDecimalInput(text, 3),
+                                                    price: formatDecimalInput(
+                                                        text,
+                                                        currentContract?.pricePrecision,
+                                                    ),
                                                 }))
                                             }}
                                         />

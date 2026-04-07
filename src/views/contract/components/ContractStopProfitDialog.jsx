@@ -33,6 +33,13 @@ const TOAST_CONFIG = {
     offset: -80,
 }
 
+const limitInputDecimals = (str, maxDecimals) => {
+    if (!str || !str.includes('.')) return str
+    const [intPart, frac = ''] = str.split('.')
+    if (maxDecimals <= 0) return intPart
+    return `${intPart}.${frac.slice(0, maxDecimals)}`
+}
+
 const ContractStopProfitDialog = forwardRef((props, ref) => {
     // const computedPositions = useSelector(
     //     (state) => state.contract.contractPublicInfo?.computedPositions || [],
@@ -322,11 +329,12 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     // 止盈输入处理
     const handleStopProfitChange = useCallback(
         (text) => {
-            const validatedText = validateInput(text)
+            const precision = currentPosition.pricePrecision ?? 2
+            const validatedText = limitInputDecimals(validateInput(text), precision)
             setProfitInputMode('price')
             setStopProfitNumber(validatedText)
         },
-        [validateInput],
+        [validateInput, currentPosition.pricePrecision],
     )
 
     // 止盈盈亏输入处理
@@ -349,11 +357,12 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     // 止损输入处理
     const handleStopLossChange = useCallback(
         (text) => {
-            const validatedText = validateInput(text)
+            const precision = currentPosition.pricePrecision ?? 2
+            const validatedText = limitInputDecimals(validateInput(text), precision)
             setLossInputMode('price')
             setStopLossNumber(validatedText)
         },
-        [validateInput],
+        [validateInput, currentPosition.pricePrecision],
     )
 
     // 止损盈亏输入处理

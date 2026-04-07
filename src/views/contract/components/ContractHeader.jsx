@@ -232,15 +232,15 @@ const ContractHeader = ({
     // 缓存价格
     const priceDisplay = useMemo(() => {
         if (!currentPrice) return '$0.00'
-        return '$' + truncateDecimalTrimZero(currentPrice, 2)
-    }, [currentPrice])
+        return '$' + truncateDecimalTrimZero(currentPrice, currentContract?.pricePrecision)
+    }, [currentPrice, currentContract?.pricePrecision])
 
     // 缓存涨跌幅
     const changeDisplay = useMemo(() => {
         const diffValue = currentChange || 0
         const upDownsScope = currentChangePercent || '0.00'
         const prefix = diffValue > 0 ? '+$' : '-$'
-        const value = Number(Math.abs(diffValue)).toFixed(2)
+        const value = Number(Math.abs(diffValue))
         return `${prefix}${value} (${upDownsScope}%)`
     }, [currentChange, currentChangePercent])
 
@@ -344,7 +344,7 @@ const ContractHeader = ({
                     <View className="flex-row items-center gap-[4px]">
                         <Text className="text-[--color-text] text-[14px]">{priceDisplay}</Text>
                         <Text
-                            className={`text-[${currentChange?.diffValue > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
+                            className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
                         >
                             {changeDisplay}
                         </Text>

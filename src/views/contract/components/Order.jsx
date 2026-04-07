@@ -155,7 +155,7 @@ const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPri
                         <InputField
                             placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
                             keyboardType="numeric"
-                            maxLength={11}
+                            maxLength={15}
                             value={price}
                             placeholderTextColor="#afafaf"
                             onChangeText={onPriceChange}
@@ -414,9 +414,9 @@ const Order = ({
 
     const handlePriceChange = useCallback(
         (text) => {
-            updateInputField('price', formatDecimalInput(text, 2))
+            updateInputField('price', formatDecimalInput(text, currentContract?.pricePrecision))
         },
-        [updateInputField],
+        [updateInputField, currentContract?.pricePrecision],
     )
 
     // 设置最新价格 --- 限价单

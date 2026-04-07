@@ -34,6 +34,7 @@ export default function Stonk100Details({ onChangeTradePress }) {
                 symbol={currentContract.symbol}
                 type={currentContract.type}
                 isContract={true}
+                pricePrecision={currentContract?.pricePrecision}
             />
             <View
                 className="border-t border-[--color-border-line]"

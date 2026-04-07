@@ -44,7 +44,7 @@ const PositionListItem = React.memo(
 
         const formatPrice = (value) => {
             'worklet'
-            return value.toFixed(2)
+            return value.toFixed(item?.pricePrecision)
         }
 
         // 监听实时数据更新
