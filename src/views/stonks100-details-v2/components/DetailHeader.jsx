@@ -94,7 +94,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
                 getFavoriteCheck()
             },
-            { stack: 'Stonks100Details' },
+            { stack: 'Stonks100DetailsV2' },
         )
     }
 
@@ -108,7 +108,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
         if (!payload?.symbol) return
 
-        navigation.navigate('Stonks100ChartDetails', payload)
+        navigation.navigate('Stonks100ChartDetailsV2', payload)
     }
 
     const { isConnected, connect, send, resetReconnectAttempts } = useWebSocket({
@@ -231,7 +231,10 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
             <HStack className="items-center justify-between flex-1 " style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
-                        <HStack className="items-center">
+                        <Pressable
+                            onPress={() => emitter.emit('OPEN_RWA_SEARCH')}
+                            style={styles.symbolRow}
+                        >
                             <Text
                                 className="font-bold text-[--color-text]"
                                 style={styles.symbolText}
@@ -244,7 +247,12 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                             >
                                 /USDT
                             </Text>
-                        </HStack>
+                            <Icon
+                                size={scaleUp(18)}
+                                className="text-[--color-text-subtle]"
+                                icon="&#xe62a;"
+                            />
+                        </Pressable>
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
                     )}
@@ -314,6 +322,10 @@ const styles = StyleSheet.create({
     },
     headerInfo: {
         justifyContent: 'center',
+    },
+    symbolRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     symbolText: {
         fontSize: scaleUpFont(20),

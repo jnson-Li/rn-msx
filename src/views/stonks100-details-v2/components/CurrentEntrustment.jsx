@@ -81,9 +81,10 @@ const CurrentEntrustment = () => {
     }, [getStockLimitOrders])
 
     return (
-        <View className="flex-1" style={styles.root}>
+        <View style={styles.root}>
             <FlatList
                 data={currentOrderList}
+                scrollEnabled={false}
                 contentContainerStyle={
                     currentOrderList.length === 0 ? styles.emptyListContent : undefined
                 }

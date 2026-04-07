@@ -75,7 +75,7 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
 
                 getFavoriteCheck()
             },
-            { stack: 'Stonks100Details' },
+            { stack: 'Stonks100DetailsV2' },
         )
     }
 
@@ -89,7 +89,7 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
 
         if (!payload?.symbol) return
 
-        navigation.navigate('Stonks100ChartDetails', payload)
+        navigation.navigate('Stonks100ChartDetailsV2', payload)
     }
 
     return (

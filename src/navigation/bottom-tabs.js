@@ -1,5 +1,6 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
@@ -36,6 +37,38 @@ import {
     SpotIconActive,
     SpotIconInActive,
 } from '../assets/icon/tabs-icon'
+import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
+import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
+
+const TabInnerStack = createNativeStackNavigator()
+
+function createTabStack(MainComponent) {
+    return function TabStackScreen({ route }) {
+        return (
+            <TabInnerStack.Navigator screenOptions={{ headerShown: false }}>
+                <TabInnerStack.Screen name="Main" initialParams={route?.params}>
+                    {(props) => (
+                        <MainComponent
+                            {...props}
+                            route={{
+                                ...props.route,
+                                params: { ...route?.params, ...props.route?.params },
+                            }}
+                        />
+                    )}
+                </TabInnerStack.Screen>
+                <TabInnerStack.Screen name="Stonks100DetailsV2" component={Stonks100DetailsV2} />
+                <TabInnerStack.Screen name="Stonks100ChartDetailsV2" component={Stonks100ChartDetailsV2} />
+            </TabInnerStack.Navigator>
+        )
+    }
+}
+
+const HomePageStack = createTabStack(HomePage)
+const MarketPageStack = createTabStack(MarketPage)
+const ContractPageStack = createTabStack(ContractPage)
+const WalletStack = createTabStack(Wallet)
+const AccontPageStack = createTabStack(AccontPage)
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
@@ -57,7 +90,7 @@ export default function BottomTabs() {
     const getTabs = (t) => [
         {
             routename: 'HomePage',
-            component: HomePage,
+            component: HomePageStack,
             title: t('tab_bar_text_home'),
             headerShown: false,
             activeIcon: HomeIconActive,
@@ -66,7 +99,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'MarketPage',
-            component: MarketPage,
+            component: MarketPageStack,
             title: t('tab_bar_text_market'),
             headerShown: false,
             activeIcon: MarketActiveIcon,
@@ -84,7 +117,7 @@ export default function BottomTabs() {
         // },
         {
             routename: 'ContractPage',
-            component: ContractPage,
+            component: ContractPageStack,
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
             activeIcon: DealActiveIcon,
@@ -93,7 +126,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'Wallet',
-            component: Wallet,
+            component: WalletStack,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: IntegralActiveIcon,
@@ -102,7 +135,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'AccontPage',
-            component: AccontPage,
+            component: AccontPageStack,
             title: t('tab_bar_text_property'),
             headerShown: false,
             activeIcon: AssetActiveIcon,

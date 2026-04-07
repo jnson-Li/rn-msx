@@ -117,7 +117,7 @@ export default function HomePage() {
                     if (category === 'crypto') return
                     Keyboard.dismiss()
                     if (category === 'rwa') {
-                        navigation.navigate('Stonks100Details', {
+                        navigation.navigate('Stonks100DetailsV2', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {

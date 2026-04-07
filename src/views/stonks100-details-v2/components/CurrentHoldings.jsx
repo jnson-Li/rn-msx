@@ -115,7 +115,7 @@ const CurrentHoldings = () => {
     }, [])
 
     return (
-        <View className="flex-1" style={styles.root}>
+        <View style={styles.root}>
             <HStack className="items-center" style={styles.headerRow}>
                 <View style={[{ flex: 1.1 }, styles.columnStart]}>
                     <AlignAndroidText
@@ -170,6 +170,7 @@ const CurrentHoldings = () => {
             </HStack>
             <FlatList
                 data={dataList}
+                scrollEnabled={false}
                 contentContainerStyle={dataList.length === 0 ? styles.emptyListContent : undefined}
                 renderItem={({ item, index }) => (
                     <HStack key={index} className="items-center" style={styles.listRow}>

@@ -37,8 +37,10 @@ import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
-import Stonks100Details from '@/views/stonks100-details-v2'
-import Stonks100ChartDetails from '@/views/stonks100-details-v2/chart-details'
+import Stonks100Details from '@/views/stonks100-details'
+import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
+import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
+import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -115,6 +117,20 @@ export const publicRoutes = [
     {
         routeName: 'Stonks100ChartDetails',
         component: Stonks100ChartDetails,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100DetailsV2',
+        component: Stonks100DetailsV2,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100ChartDetailsV2',
+        component: Stonks100ChartDetailsV2,
         headerShown: false,
         presentation: 'card',
         title: '',

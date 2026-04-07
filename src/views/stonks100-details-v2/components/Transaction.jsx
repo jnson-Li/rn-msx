@@ -3,7 +3,6 @@ import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } f
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
-import ButtonTabs from '@/components/ButtonTabs'
 import { useNavigation } from '@react-navigation/core'
 import {
     Actionsheet,
@@ -14,54 +13,40 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-import { Checkbox, CheckboxIndicator, CheckboxLabel, CheckboxIcon } from '@/components/ui/checkbox'
-import myStonks from '@/assets/images/chain-logo/iconbg.png'
-import { CheckIcon } from '@/components/ui/icon'
-import { Image } from 'expo-image'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
-import SkeletonLoading from 'expo-skeleton-loading'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     stockTrade,
-    stockMyAcctPos,
     stockMySpotPos,
     queryKycStatus,
     isTrade,
     coAcctUsdBalance,
 } from '@/api/us-trade.js'
-import USDT from '@/assets/images/chain-logo/USDT.png'
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import Separator from '@/components/Separator'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import { setIsKyc } from '@/store/slices/userslices'
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
-import AlignAndroidText from '@/components/AlignAndroidText'
 import { useToast } from '@/hooks/useToast.jsx'
 import { emitter } from '@/utils/bus.js'
-import AppButton from '@/components/AppButton'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import { formatNumberMany } from '@/utils/utils.js'
+import StageSliderReanimated from '@/components/StageSliderReanimated'
+import { jsTheme } from '@/theme/jstheme'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-const MARKET_EXCHANGE_DISTANCE = scaleUpVertical(200)
-const LIMIT_EXCHANGE_DISTANCE = scaleUpVertical(320)
-
-const Transaction = memo(({ currentUS, splitLayout = false }) => {
+const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
@@ -74,15 +59,15 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
     const { isLoggedIn, theme } = useSelector((state) => state.user)
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
-    const topOffset = useSharedValue(0)
-    const bottomOffset = useSharedValue(0)
-    const [ExchangeDistance, setExchangeDistance] = useState(MARKET_EXCHANGE_DISTANCE)
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
     const [statusKYC, setStatusKYC] = useState('')
     const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
     const [searchListModel, setSearchListModel] = useState(false)
-    const [showRateModal, setShowRateModal] = useState(false) // 是否展示汇率弹窗
+    const [showOrderTypeSheet, setShowOrderTypeSheet] = useState(false)
+    const [showCurrencySheet, setShowCurrencySheet] = useState(false)
+    const [marketInputMode, setMarketInputMode] = useState('amount') // 'amount' | 'quantity'
+    const [sliderPct, setSliderPct] = useState(0)
     const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
     const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 美股提供默认值
     const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
@@ -124,26 +109,6 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
     // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
     // console.log('[ 最大余额usSharesObj ] >', usSharesObj)
-    const swapTexts = () => {
-        topOffset.value = withTiming(isSwapped ? 0 : ExchangeDistance, { duration: 300 })
-        bottomOffset.value = withTiming(isSwapped ? 0 : -ExchangeDistance, { duration: 300 })
-        setIsSwapped(!isSwapped)
-    }
-    const swapInit = (index) => {
-        if (isSwapped) {
-            topOffset.value = index === 0 ? MARKET_EXCHANGE_DISTANCE : LIMIT_EXCHANGE_DISTANCE
-            bottomOffset.value = index === 0 ? -MARKET_EXCHANGE_DISTANCE : -LIMIT_EXCHANGE_DISTANCE
-        }
-    }
-    const topStyle = useAnimatedStyle(() => ({
-        zIndex: 1,
-        transform: [{ translateY: topOffset.value }],
-    }))
-
-    const bottomStyle = useAnimatedStyle(() => ({
-        transform: [{ translateY: bottomOffset.value }],
-    }))
-
     const getIsTrade = async () => {
         const res = await isTrade()
         if (res?.extra?.code === 0) {
@@ -286,9 +251,93 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
         }
     }
 
+    const applyAmountPercent = useCallback(
+        (pct) => {
+            setSliderPct(pct)
+            const ratio = BigNumber(pct).div(100)
+            const pxNum =
+                priceType === 1
+                    ? Number(priceLimitInput || usSharesObj?.price || 0)
+                    : Number(usSharesObj?.price || 0)
+            if (!pxNum || pxNum <= 0) return
+
+            if (!isSwapped) {
+                const max = BigNumber(coAcctBalance || 0)
+                if (max.lte(0)) {
+                    setLegalTenderInput('')
+                    setUsSharesInput('')
+                    return
+                }
+                const amtStr = max
+                    .times(ratio)
+                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                    .toFixed(8)
+                    .replace(/\.?0+$/, '')
+                setLegalTenderInput(amtStr || '')
+                const shares = BigNumber(amtStr || 0)
+                    .div(pxNum)
+                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                    .toFixed(8)
+                    .replace(/\.?0+$/, '')
+                setUsSharesInput(shares || '')
+            } else {
+                const max = BigNumber(usSharesObj.useBalance ?? usSharesObj.balance ?? 0)
+                if (max.lte(0)) {
+                    setUsSharesInput('')
+                    setLegalTenderInput('')
+                    return
+                }
+                const volStr = max
+                    .times(ratio)
+                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                    .toFixed(8)
+                    .replace(/\.?0+$/, '')
+                setUsSharesInput(volStr || '')
+                const usdStr = BigNumber(volStr || 0)
+                    .times(pxNum)
+                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                    .toFixed(8)
+                    .replace(/\.?0+$/, '')
+                setLegalTenderInput(usdStr || '')
+            }
+        },
+        [isSwapped, coAcctBalance, usSharesObj, priceType, priceLimitInput],
+    )
+
+    const effectivePriceNum = useMemo(() => {
+        const p =
+            priceType === 1
+                ? Number(priceLimitInput || usSharesObj?.price || 0)
+                : Number(usSharesObj?.price || 0)
+        return Number.isFinite(p) ? p : 0
+    }, [priceType, priceLimitInput, usSharesObj?.price])
+
+    const buyableQtyText = useMemo(() => {
+        if (isSwapped || !legalTenderInput || effectivePriceNum <= 0) return '--'
+        const q = BigNumber(legalTenderInput)
+            .div(effectivePriceNum)
+            .decimalPlaces(6, BigNumber.ROUND_DOWN)
+            .toFixed(6)
+            .replace(/\.?0+$/, '')
+        if (!q) return '--'
+        return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}.M` : q
+    }, [isSwapped, legalTenderInput, effectivePriceNum, usSharesObj?.symbol])
+
+    const sellQuoteText = useMemo(() => {
+        if (!isSwapped || !usSharesInput || effectivePriceNum <= 0) return '--'
+        return (
+            BigNumber(usSharesInput)
+                .times(effectivePriceNum)
+                .decimalPlaces(4, BigNumber.ROUND_DOWN)
+                .toFixed(4)
+                .replace(/\.?0+$/, '') + ' USDT'
+        )
+    }, [isSwapped, usSharesInput, effectivePriceNum])
+
     const handlePlaceOrder = () => {
         requireLogin(
             async () => {
+                setBuyLoading(true)
                 if (!stonksTermsConfirmation) {
                     showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
                     setBuyLoading(false)
@@ -322,13 +371,21 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
                         return
                     }
 
-                    if (!usSharesInput) {
+                    if (isSwapped) {
+                        if (!usSharesInput || Number(usSharesInput) <= 0) {
+                            setBuyLoading(false)
+                            toast.show({
+                                message: t('stonks_trade_input_us_stock_quantity'),
+                                type: 'error',
+                            })
+                            return
+                        }
+                    } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                         setBuyLoading(false)
                         toast.show({
-                            message: t('stonks_trade_input_us_stock_quantity'),
+                            message: t('stonks_please_enter_amount_send'),
                             type: 'error',
                         })
-                        console.log('[ stonks_trade_input_us_stock_quantity ] >')
                         return
                     }
                     if (priceType === 1 && !priceLimitInput) {
@@ -356,7 +413,8 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
                         })
                         emitter.emit('DEALS_DONE')
 
-                        handleLegalTenderInput('')
+                        setLegalTenderInput('')
+                        setUsSharesInput('')
                         getStockMyAcctPos()
                     } else {
                         toast.show({
@@ -370,7 +428,7 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
                     setBuyLoading(false)
                 }
             },
-            { stack: 'Stonks100Details' },
+            { stack: 'Stonks100DetailsV2' },
         )
     }
 
@@ -442,6 +500,14 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
     }
 
     useEffect(() => {
+        const openSearch = () => searchListModelOpen()
+        emitter.on('OPEN_RWA_SEARCH', openSearch)
+        return () => {
+            emitter.off('OPEN_RWA_SEARCH', openSearch)
+        }
+    }, [searchListModelOpen])
+
+    useEffect(() => {
         getIsTrade()
         getQueryUsStocksList()
         if (currentUS.symbol) {
@@ -462,391 +528,325 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
             }
         }
     }, [currentUS.symbol])
+
+    const symbolLabel = usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''
+
+    const calculatedAmount = useMemo(() => {
+        if (!usSharesInput || effectivePriceNum <= 0) return ''
+        return BigNumber(usSharesInput)
+            .times(effectivePriceNum)
+            .decimalPlaces(4, BigNumber.ROUND_DOWN)
+            .toFixed(4)
+            .replace(/\.?0+$/, '')
+    }, [usSharesInput, effectivePriceNum])
+
     return (
-        <View
-            style={[styles.root, splitLayout && styles.rootSplitLayout]}
-            className="bg-[--bg-color] text-[--color-text]"
-        >
-            <KeyboardAwareScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-                enableOnAndroid={true}
-                extraHeight={scaleUpVertical(100)}
-                keyboardShouldPersistTaps="handled"
-                enableAutomaticScroll={true}
-            >
-                <VStack className="w-full border border-[--color-border-line]" style={styles.panel}>
-                    <ButtonTabs
-                        type="black"
-                        options={[
-                            t('swaptrade_modal_dialog_option_market'),
-                            t('swaptrade_top_tab_limit'),
-                        ]}
-                        onChange={(index) => {
-                            setPriceType(index)
-                            setExchangeDistance(
-                                index === 0 ? MARKET_EXCHANGE_DISTANCE : LIMIT_EXCHANGE_DISTANCE,
-                            )
-                            swapInit(index)
-                        }}
-                    />
-                    <VStack className="w-full">
-                        <VStack
-                            className="bg-[--color-background-primary50]"
-                            style={styles.sectionCard}
-                        >
-                            <HStack className="items-center justify-between w-full">
-                                <HStack
-                                    className="relative items-center"
-                                    style={styles.sectionLabelWrap}
-                                >
-                                    <Text
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.sectionLabelText}
-                                    >
-                                        {t('stonks_from')}
-                                    </Text>
-                                </HStack>
-                                <HStack className="items-center" style={styles.balanceRow}>
-                                    <Icon
-                                        size={scaleUp(16)}
-                                        className=" text-[--color-text-subtle]"
-                                        icon="&#xe610;"
-                                    />
-                                    <Text
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.sectionLabelText}
-                                    >
-                                        {formatNumberMany(
-                                            isSwapped ? usSharesObj?.balance : coAcctBalance,
-                                        ) || 0.0}
-                                    </Text>
-                                    <Pressable
-                                        onPress={() =>
-                                            isSwapped ? handleMaxUSAmount() : handleMaxAmount()
-                                        }
-                                    >
-                                        <AlignAndroidText className="text-[--sys-tertiary-tertiary-500]">
-                                            {t('commonall_enterfield_btn_max')}
-                                        </AlignAndroidText>
-                                    </Pressable>
-                                </HStack>
-                            </HStack>
-                            <Animated.View style={topStyle}>
-                                <HStack className="items-center justify-between w-full">
-                                    <HStack className="items-center" style={styles.assetRow}>
-                                        <Image
-                                            source={USDT}
-                                            style={styles.usdtImage}
-                                            contentFit="contain"
-                                        />
-                                        <Text
-                                            className="text-[--color-text] font-semibold"
-                                            style={styles.assetCodeText}
-                                        >
-                                            USDT
-                                        </Text>
-                                    </HStack>
-                                    <Input
-                                        className="flex-1 border-0 bg-[transparent]"
-                                        style={styles.amountInput}
-                                        variant="outline"
-                                        size="md"
-                                        isDisabled={false}
-                                        isInvalid={false}
-                                        isReadOnly={false}
-                                    >
-                                        <InputField
-                                            className="text-[--color-text] px-0 font-[600]"
-                                            style={styles.amountInputField}
-                                            placeholderTextColor="#afafaf"
-                                            placeholder="0.0"
-                                            keyboardType="numeric"
-                                            textAlign="right"
-                                            value={legalTenderInput}
-                                            onChangeText={(text) => handleLegalTenderInput(text)}
-                                        />
-                                    </Input>
-                                </HStack>
-                            </Animated.View>
-                            {priceType == 1 && (
-                                <View style={styles.targetPriceSection}>
-                                    <Text
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.sectionLabelText}
-                                    >
-                                        {t('stonks_trading_target_price')}
-                                    </Text>
-                                    <HStack
-                                        className="items-center justify-between"
-                                        style={styles.targetPriceRow}
-                                    >
-                                        <Input
-                                            className="border-0 bg-[transparent]"
-                                            style={styles.targetPriceInput}
-                                            variant="outline"
-                                            size="md"
-                                            isDisabled={false}
-                                            isInvalid={false}
-                                            isReadOnly={false}
-                                        >
-                                            <InputField
-                                                className="text-[--color-text] px-0 font-[600]"
-                                                style={styles.amountInputField}
-                                                placeholderTextColor="#afafaf"
-                                                placeholder="0.0"
-                                                keyboardType="numeric"
-                                                onChangeText={(val) => handlepriceLimitInput(val)}
-                                                value={priceLimitInput}
-                                            />
-                                        </Input>
-                                        <Text
-                                            className="text-[--color-text] font-[600]"
-                                            style={styles.currencyText}
-                                        >
-                                            USD
-                                        </Text>
-                                    </HStack>
-                                    <Text className="text-[--color-text-subtle]">
-                                        ${priceLimitInput || usSharesObj.price || 0.0}
-                                    </Text>
-                                </View>
-                            )}
+        <View style={styles.root} className="bg-[--bg-color] text-[--color-text]">
+            <VStack className="w-full" style={styles.panelNew}>
+                {/* 买入/卖出 */}
+                <View style={styles.buySellRow} className="bg-[--color-background-primary50]">
+                    <Pressable
+                        onPress={() => { setIsSwapped(false); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
+                        style={[styles.buySellSide, !isSwapped && styles.buySellSideActiveBuy]}
+                    >
+                        <Text style={[styles.buySellSideText, !isSwapped && styles.buySellSideTextActive]}>
+                            {t('swaptrade_home_txs_buy')}
+                        </Text>
+                    </Pressable>
+                    <Pressable
+                        onPress={() => { setIsSwapped(true); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
+                        style={[styles.buySellSide, isSwapped && styles.buySellSideActiveSell]}
+                    >
+                        <Text style={[styles.buySellSideText, isSwapped && styles.buySellSideTextActiveSell]}>
+                            {t('swaptrade_home_txs_sell')}
+                        </Text>
+                    </Pressable>
+                </View>
 
-                            <Pressable
-                                style={styles.swapButton}
-                                className="bg-[--bg-color] items-center justify-center"
-                                onPress={() => {
-                                    swapTexts()
-                                    setLegalTenderInput('')
-                                    setUsSharesInput('')
-                                }}
-                            >
-                                <Icon
-                                    size={scaleUp(18)}
-                                    className=" text-[--color-text]"
-                                    icon="&#xe656;"
-                                />
-                            </Pressable>
-                        </VStack>
-                        <VStack
-                            className="bg-[--color-background-primary50]"
-                            style={styles.sectionCard}
-                        >
-                            <HStack className="items-center justify-between w-full">
-                                <HStack
-                                    className="relative items-center"
-                                    style={styles.sectionLabelWrap}
-                                >
-                                    <Text
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.sectionLabelText}
-                                    >
-                                        {t('stonks_to')}
-                                    </Text>
-                                </HStack>
-                            </HStack>
+                {/* 委托类型 */}
+                <Pressable
+                    onPress={() => setShowOrderTypeSheet(true)}
+                    style={styles.fieldCard}
+                    className="bg-[--color-background-primary50]"
+                >
+                    <Text className="text-[--color-text]" style={styles.fieldCardMainText}>
+                        {priceType === 0 ? t('stonks_market_order') : t('stonks_limit_order')}
+                    </Text>
+                    <Icon size={scaleUp(18)} className="text-[--color-text-subtle]" icon="&#xe62a;" />
+                </Pressable>
 
-                            <Animated.View style={bottomStyle}>
-                                <HStack className="items-center justify-between w-full">
-                                    <Pressable
-                                        className="flex-row items-center"
-                                        style={styles.assetPicker}
-                                        disabled={isSwapped}
-                                        onPress={() => {
-                                            searchListModelOpen()
-                                        }}
-                                    >
-                                        <Image
-                                            source={myStonks}
-                                            style={styles.stockImage}
-                                            contentFit="contain"
-                                        />
-                                        {!hasSymbol ? (
-                                            <>
-                                                <Text
-                                                    className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'} font-semibold`}
-                                                    style={styles.stockCodeText}
-                                                >
-                                                    {usSharesObj.symbol + '.M'}
-                                                </Text>
-                                                <Icon
-                                                    size={scaleUp(22)}
-                                                    className={`${isSwapped ? 'text-[--color-text-subtle-weak]' : 'text-[--color-text]'}`}
-                                                    icon="&#xe62a;"
-                                                />
-                                            </>
-                                        ) : (
-                                            <SkeletonLoading
-                                                background={
-                                                    theme === 'light' ? '#d9d9d9' : '#555555'
-                                                }
-                                                highlight={
-                                                    theme === 'light' ? '#ffffff' : '#666666'
-                                                }
-                                            >
-                                                <View
-                                                    className="bg-[--color-background-primary100]"
-                                                    style={styles.stockSkeleton}
-                                                ></View>
-                                            </SkeletonLoading>
-                                        )}
-                                    </Pressable>
-                                    <Input
-                                        className="flex-1 border-0 bg-[transparent]"
-                                        style={styles.amountInput}
-                                        variant="outline"
-                                        size="md"
-                                        isDisabled={false}
-                                        isInvalid={false}
-                                        isReadOnly={false}
-                                    >
-                                        <InputField
-                                            className="text-[--color-text] px-0 font-[600]"
-                                            style={styles.amountInputField}
-                                            placeholderTextColor="#afafaf"
-                                            placeholder="0.0"
-                                            keyboardType="numeric"
-                                            textAlign="right"
-                                            value={usSharesInput}
-                                            onChangeText={(text) => handleUsSharesInput(text)}
-                                        />
-                                    </Input>
-                                </HStack>
-                            </Animated.View>
-                        </VStack>
-                    </VStack>
-                    {/* 报价 当有金额时展示 */}
-                    {legalTenderInput && (
-                        <View className="flex flex-col" style={styles.quoteSummary}>
-                            <View className="flex-row items-center justify-between">
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.quoteText}
-                                >
-                                    {t('commonall_enterfield_title_to')}
-                                </Text>
-                                <Text
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.quoteText}
-                                >
-                                    {isSwapped ? legalTenderInput : usSharesInput}{' '}
-                                    {isSwapped ? 'USD' : usSharesObj.symbol + '.M'}
-                                </Text>
-                            </View>
-                            <View className="flex-row items-center justify-between">
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.quoteText}
-                                >
-                                    {t('swaptrade_order_info_label_price')}
-                                </Text>
-                                <View
-                                    className="flex-row items-center justify-between"
-                                    style={styles.rateRow}
-                                >
-                                    {showRateModal ? (
-                                        <Text
-                                            className="text-[--color-text] font-[500]"
-                                            style={styles.quoteText}
-                                        >
-                                            {' '}
-                                            1 USDT ≈{' '}
-                                            {BigNumber(1)
-                                                .div(usSharesObj.price)
-                                                .toFixed(4)
-                                                .replace(/\.?0+$/, '')}{' '}
-                                            {usSharesObj.symbol + '.M'}
-                                        </Text>
-                                    ) : (
-                                        <Text
-                                            className="text-[--color-text] font-[500]"
-                                            style={styles.quoteText}
-                                        >
-                                            {' '}
-                                            1 {usSharesObj.symbol + '.M'} ≈ {usSharesObj.price} USDT
-                                        </Text>
-                                    )}
-                                    <Pressable
-                                        className="items-center"
-                                        onPress={() => setShowRateModal(!showRateModal)}
-                                    >
-                                        <Icon
-                                            size={scaleUp(18)}
-                                            className=" text-[--color-text]"
-                                            icon="&#xe605;"
-                                        />
-                                    </Pressable>
-                                </View>
-                            </View>
-
-                            <Text className="text-[--color-text-weak]" style={styles.quoteText}>
-                                {`${t('stonks_current_market_conditions')}`}
+                {priceType === 0 ? (
+                    <>
+                        {/* 市价 - 占位 */}
+                        <View style={styles.fieldCard} className="bg-[--color-background-primary50]">
+                            <Text className="text-[--color-text-subtle]" style={styles.marketPricePlaceholder}>
+                                {t('swaptrade_modal_dialog_option_market')}
                             </Text>
                         </View>
-                    )}
-
-                    {/* 这个是在非美股交易时段的时候给个提示 */}
-                    {notUsTradeTime && (
-                        <View
-                            className="flex-row items-center bg-[--background-color-bg-tip]"
-                            style={styles.tradeTimeBanner}
-                        >
-                            <Icon size={scaleUp(20)} className="text-[#FDBE54]" icon="&#xe601;" />
-                            <View className="flex flex-col" style={styles.tradeTimeTextGroup}>
-                                <Text className="font-[500] text-[--color-text]">{`${t('stonks_outside_trading_hours')}`}</Text>
-                                <View
-                                    className="font-[500] flex-row flex-wrap items-center"
-                                    style={styles.flexShrink}
-                                >
-                                    <Text
-                                        className="text-[--color-text]"
-                                        style={styles.countdownLabel}
-                                    >
-                                        {t('stonks_market_countdown_open')}:
-                                    </Text>
-                                    <CountDown times={countdown} />
-                                </View>
-                                <Text className="text-[--color-text]">{`${t('stonks_next_trading_session')}`}</Text>
+                        {/* 成交金额/数量 - 浮动标签输入 */}
+                        <View style={styles.floatingFieldCard} className="bg-[--color-background-primary50]">
+                            <View style={styles.floatingFieldLeft}>
+                                <Text className="text-[--color-text-subtle]" style={styles.floatingLabel}>
+                                    {marketInputMode === 'amount' ? t('rwa_currency_unit_amt') : t('rwa_currency_unit_qty')}
+                                </Text>
+                                <Input className="border-0 bg-[transparent]" style={styles.floatingInput} variant="outline" size="md">
+                                    <InputField
+                                        className="text-[--color-text] px-0 font-[600]"
+                                        style={styles.floatingInputField}
+                                        placeholderTextColor="#afafaf"
+                                        placeholder="0.0"
+                                        keyboardType="numeric"
+                                        value={marketInputMode === 'amount'
+                                            ? (isSwapped ? usSharesInput : legalTenderInput)
+                                            : (isSwapped ? legalTenderInput : usSharesInput)}
+                                        onChangeText={(text) => {
+                                            if (marketInputMode === 'amount') {
+                                                isSwapped ? handleUsSharesInput(text) : handleLegalTenderInput(text)
+                                            } else {
+                                                isSwapped ? handleLegalTenderInput(text) : handleUsSharesInput(text)
+                                            }
+                                        }}
+                                    />
+                                </Input>
+                            </View>
+                            <Pressable onPress={() => setShowCurrencySheet(true)} style={styles.currencySelector}>
+                                <Text className="text-[--color-text] font-[600]" style={styles.currencySelectorText}>
+                                    {marketInputMode === 'amount' ? 'USDT' : symbolLabel}
+                                </Text>
+                                <Icon size={scaleUp(14)} className="text-[--color-text-subtle]" icon="&#xe62a;" />
+                            </Pressable>
+                        </View>
+                    </>
+                ) : (
+                    <>
+                        {/* 限价 - 价格(USDT) */}
+                        <View style={styles.floatingFieldCard} className="bg-[--color-background-primary50]">
+                            <View style={styles.floatingFieldLeft}>
+                                <Text className="text-[--color-text-subtle]" style={styles.floatingLabel}>
+                                    {t('rwa_price_label')} (USDT)
+                                </Text>
+                                <Input className="border-0 bg-[transparent]" style={styles.floatingInput} variant="outline" size="md">
+                                    <InputField
+                                        className="text-[--color-text] px-0 font-[600]"
+                                        style={styles.floatingInputField}
+                                        placeholderTextColor="#afafaf"
+                                        placeholder="0.0"
+                                        keyboardType="numeric"
+                                        value={priceLimitInput}
+                                        onChangeText={(val) => handlepriceLimitInput(val)}
+                                    />
+                                </Input>
                             </View>
                         </View>
-                    )}
-                    <AppButton
-                        type="deal"
-                        className="w-full"
-                        textClassName=""
-                        style={styles.orderButton}
-                        textStyle={styles.orderButtonText}
-                        onPress={handlePlaceOrder}
-                        disabled={!handleSwap}
-                        loading={buyLoading}
-                    >
-                        {orderButtonLabel}
-                    </AppButton>
-                    <HStack className="items-center" style={styles.termsRow}>
-                        <Checkbox
-                            size="md"
-                            isInvalid={false}
-                            isDisabled={false}
-                            isChecked={stonksTermsConfirmation}
-                            onChange={(val) => {
-                                // setIsChecked(val)
-                                dispatch(setStonksTermsConfirmation(val))
-                            }}
+                        {/* 限价 - 数量 */}
+                        <View style={styles.floatingFieldCard} className="bg-[--color-background-primary50]">
+                            <View style={styles.floatingFieldLeft}>
+                                <Text className="text-[--color-text-subtle]" style={styles.floatingLabel}>
+                                    {t('rwa_currency_unit_qty')}
+                                </Text>
+                                <Input className="border-0 bg-[transparent]" style={styles.floatingInput} variant="outline" size="md">
+                                    <InputField
+                                        className="text-[--color-text] px-0 font-[600]"
+                                        style={styles.floatingInputField}
+                                        placeholderTextColor="#afafaf"
+                                        placeholder="0.0"
+                                        keyboardType="numeric"
+                                        value={usSharesInput}
+                                        onChangeText={(text) => handleUsSharesInput(text)}
+                                    />
+                                </Input>
+                            </View>
+                            <Text className="text-[--color-text] font-[500]" style={styles.currencySelectorText}>
+                                {symbolLabel}
+                            </Text>
+                        </View>
+                    </>
+                )}
+
+                {/* 步进器 - 联动可用余额 */}
+                <StageSliderReanimated
+                    stages={5}
+                    initialStage={0}
+                    activeColor={jsTheme[theme].colorText}
+                    inactiveColor={jsTheme[theme].colorBackgroundPrimary100}
+                    circleRadius={4}
+                    dotSize={12}
+                    lineThickness={2}
+                    onStageChange={(idx) => applyAmountPercent(idx * 25)}
+                    onPercentChange={(pct) => applyAmountPercent(pct)}
+                    style={{ height: 36, paddingTop: 8, marginBottom: scaleUpVertical(12) }}
+                />
+
+                {/* 限价模式下的成交金额 */}
+                {priceType === 1 && (
+                    <View style={styles.floatingFieldCard} className="bg-[--color-background-primary50]">
+                        <View style={styles.floatingFieldLeft}>
+                            <Text className="text-[--color-text-subtle]" style={styles.floatingLabel}>
+                                {t('rwa_currency_unit_amt')}
+                            </Text>
+                            <Input className="border-0 bg-[transparent]" style={styles.floatingInput} variant="outline" size="md">
+                                <InputField
+                                    className="text-[--color-text] px-0 font-[600]"
+                                    style={styles.floatingInputField}
+                                    placeholderTextColor="#afafaf"
+                                    placeholder="0.0"
+                                    keyboardType="numeric"
+                                    value={legalTenderInput}
+                                    onChangeText={(text) => handleLegalTenderInput(text)}
+                                />
+                            </Input>
+                        </View>
+                        <Text className="text-[--color-text] font-[500]" style={styles.currencySelectorText}>
+                            USDT
+                        </Text>
+                    </View>
+                )}
+
+                {/* 可用 */}
+                <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
+                        {t('account_asset_available')}
+                    </Text>
+                    <HStack className="items-center" style={styles.availableRight}>
+                        <Text className="text-[--color-text]" style={styles.infoValue}>
+                            {formatNumberMany(
+                                isSwapped ? usSharesObj?.useBalance ?? usSharesObj?.balance : coAcctBalance,
+                            ) || '0'}
+                            {isSwapped && usSharesObj.symbol ? ` ${usSharesObj.symbol}.M` : ' USDT'}
+                        </Text>
+                        <Pressable
+                            hitSlop={8}
+                            onPress={() => (isSwapped ? handleMaxUSAmount() : handleMaxAmount())}
+                            style={styles.plusBtn}
+                            className="items-center justify-center bg-[#00C805]"
                         >
-                            <CheckboxIndicator className="bg-[#fff]">
-                                <CheckboxIcon as={CheckIcon} />
-                            </CheckboxIndicator>
-                        </Checkbox>
-                        <Pressable onPress={() => termsOfUsModelOpen()} style={styles.flexShrink}>
-                            <AlignAndroidText className="text-[--color-text]">
-                                {t('stonks_terms_confirmation')}
-                            </AlignAndroidText>
+                            <Text style={styles.plusBtnText}>+</Text>
                         </Pressable>
                     </HStack>
-                </VStack>
-                <View className="w-full" style={styles.bottomSpacer}></View>
-            </KeyboardAwareScrollView>
+                </HStack>
+
+                {/* 可买/可卖 */}
+                <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
+                        {isSwapped ? t('xcard_sellable') : t('xcard_buyable')}
+                    </Text>
+                    <Text className="text-[--color-text]" style={styles.infoValue}>
+                        {isSwapped ? sellQuoteText : buyableQtyText}
+                    </Text>
+                </HStack>
+
+                {/* 非交易时段提示 */}
+                {notUsTradeTime && (
+                    <View className="flex-row items-center bg-[--background-color-bg-tip]" style={styles.tradeTimeBanner}>
+                        <Icon size={scaleUp(20)} className="text-[#FDBE54]" icon="&#xe601;" />
+                        <View className="flex flex-col" style={styles.tradeTimeTextGroup}>
+                            <Text className="font-[500] text-[--color-text]">{t('stonks_outside_trading_hours')}</Text>
+                            <View className="font-[500] flex-row flex-wrap items-center" style={styles.flexShrink}>
+                                <Text className="text-[--color-text]" style={styles.countdownLabel}>
+                                    {t('stonks_market_countdown_open')}:
+                                </Text>
+                                <CountDown times={countdown} />
+                            </View>
+                            <Text className="text-[--color-text]">{t('stonks_next_trading_session')}</Text>
+                        </View>
+                    </View>
+                )}
+
+                {/* 下单按钮 */}
+                <Pressable
+                    style={[
+                        styles.orderButton,
+                        isSwapped && styles.orderButtonSell,
+                        (!handleSwap || buyLoading) && styles.orderButtonDisabled,
+                    ]}
+                    onPress={handlePlaceOrder}
+                    disabled={!handleSwap || buyLoading}
+                >
+                    <Text style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]}>
+                        {orderButtonLabel}
+                    </Text>
+                </Pressable>
+            </VStack>
+
+            {/* 订单类型 Actionsheet */}
+            <Actionsheet isOpen={showOrderTypeSheet} snapPoints={[40]} onClose={() => setShowOrderTypeSheet(false)}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text]" style={styles.dragIndicator} />
+                    </ActionsheetDragIndicatorWrapper>
+                    <Text className="text-[--color-text] font-[600]" style={styles.sheetCenterTitle}>
+                        {t('rwa_order_type_title')}
+                    </Text>
+                    <Pressable
+                        onPress={() => { setPriceType(1); setShowOrderTypeSheet(false) }}
+                        style={styles.sheetOptionRow}
+                    >
+                        <View style={styles.sheetOptionLeft}>
+                            <Text className="text-[--color-text] font-[500]" style={styles.sheetOptionTitle}>
+                                {t('stonks_limit_order')}
+                            </Text>
+                            <Text className="text-[--color-text-subtle]" style={styles.sheetOptionDesc}>
+                                {t('rwa_limit_order_desc')}
+                            </Text>
+                        </View>
+                        {priceType === 1 && (
+                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                        )}
+                    </Pressable>
+                    <Pressable
+                        onPress={() => { setPriceType(0); setShowOrderTypeSheet(false) }}
+                        style={styles.sheetOptionRow}
+                    >
+                        <View style={styles.sheetOptionLeft}>
+                            <Text className="text-[--color-text] font-[500]" style={styles.sheetOptionTitle}>
+                                {t('stonks_market_order')}
+                            </Text>
+                            <Text className="text-[--color-text-subtle]" style={styles.sheetOptionDesc}>
+                                {t('rwa_market_order_desc')}
+                            </Text>
+                        </View>
+                        {priceType === 0 && (
+                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                        )}
+                    </Pressable>
+                </ActionsheetContent>
+            </Actionsheet>
+
+            {/* 货币单位 Actionsheet */}
+            <Actionsheet isOpen={showCurrencySheet} snapPoints={[30]} onClose={() => setShowCurrencySheet(false)}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator className="bg-[--color-text]" style={styles.dragIndicator} />
+                    </ActionsheetDragIndicatorWrapper>
+                    <Text className="text-[--color-text] font-[600]" style={styles.sheetCenterTitle}>
+                        {t('rwa_currency_unit_title')}
+                    </Text>
+                    <Pressable
+                        onPress={() => { setMarketInputMode('quantity'); setShowCurrencySheet(false); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
+                        style={styles.sheetOptionRow}
+                    >
+                        <Text className="text-[--color-text]" style={styles.sheetOptionTitle}>
+                            {t('rwa_currency_unit_qty')} ({symbolLabel})
+                        </Text>
+                        {marketInputMode === 'quantity' && (
+                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                        )}
+                    </Pressable>
+                    <Pressable
+                        onPress={() => { setMarketInputMode('amount'); setShowCurrencySheet(false); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
+                        style={styles.sheetOptionRow}
+                    >
+                        <Text className="text-[--color-text]" style={styles.sheetOptionTitle}>
+                            {t('rwa_currency_unit_amt')} (USDT)
+                        </Text>
+                        {marketInputMode === 'amount' && (
+                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                        )}
+                    </Pressable>
+                </ActionsheetContent>
+            </Actionsheet>
             <Actionsheet
                 isOpen={searchListModel}
                 snapPoints={[80]}
@@ -872,7 +872,11 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
 
                         <Separator />
 
-                        <SearchStonksList navigation={navigation} close={searchListModelClose} />
+                        <SearchStonksList
+                            navigation={navigation}
+                            close={searchListModelClose}
+                            detailsRouteName="Stonks100DetailsV2"
+                        />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
@@ -962,119 +966,121 @@ const Transaction = memo(({ currentUS, splitLayout = false }) => {
 
 const styles = StyleSheet.create({
     root: {
-        flex: 1,
-        marginTop: scaleUpVertical(16),
         paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUpVertical(8),
     },
-    rootSplitLayout: {
-        marginTop: scaleUpVertical(8),
-        paddingHorizontal: scaleUp(6),
+    panelNew: {
+        paddingBottom: scaleUpVertical(8),
     },
-    scrollView: {
-        flex: 1,
-    },
-    scrollContent: {
-        flexGrow: 1,
-    },
-    panel: {
-        borderRadius: scaleUp(16),
-        padding: scaleUp(16),
-        paddingBottom: scaleUpVertical(80),
-    },
-    sectionCard: {
-        marginTop: scaleUpVertical(16),
+    buySellRow: {
+        flexDirection: 'row',
         borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(16),
-        paddingVertical: scaleUpVertical(32),
+        padding: scaleUp(3),
+        marginBottom: scaleUpVertical(12),
     },
-    sectionLabelWrap: {
-        marginBottom: scaleUpVertical(32),
-    },
-    sectionLabelText: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(20),
-    },
-    balanceRow: {
-        gap: scaleUp(4),
-    },
-    assetRow: {
+    buySellSide: {
+        flex: 1,
+        paddingVertical: scaleUpVertical(10),
+        borderRadius: scaleUp(6),
         alignItems: 'center',
+        justifyContent: 'center',
     },
-    usdtImage: {
-        marginLeft: scaleUp(5),
-        marginRight: scaleUp(6),
-        width: scaleUp(32),
-        height: scaleUp(32),
-        borderRadius: scaleUp(20),
+    buySellSideActiveBuy: {
+        backgroundColor: '#00C805',
     },
-    stockImage: {
-        marginLeft: scaleUp(5),
-        marginRight: scaleUp(3),
-        width: scaleUp(32),
-        height: scaleUp(32),
-        borderRadius: scaleUp(20),
+    buySellSideActiveSell: {
+        backgroundColor: '#FF5000',
     },
-    assetCodeText: {
-        fontSize: scaleUpFont(20),
-        lineHeight: scaleUpFont(28),
+    buySellSideText: {
+        fontSize: scaleUpFont(15),
+        fontWeight: '600',
+        color: '#9a9a9a',
     },
-    stockCodeText: {
-        fontSize: scaleUpFont(18),
-        lineHeight: scaleUpFont(24),
+    buySellSideTextActive: {
+        color: '#000',
     },
-    amountInput: {
-        minHeight: scaleUpVertical(64),
+    buySellSideTextActiveSell: {
+        color: '#fff',
     },
-    amountInputField: {
-        fontSize: scaleUpFont(24),
-        lineHeight: scaleUpFont(32),
+    fieldCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        minHeight: scaleUpVertical(44),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(14),
+        paddingVertical: scaleUpVertical(10),
+        marginBottom: scaleUpVertical(8),
     },
-    targetPriceSection: {
-        marginTop: scaleUpVertical(14),
+    fieldCardMainText: {
+        fontSize: scaleUpFont(15),
+        fontWeight: '500',
     },
-    targetPriceRow: {
-        marginTop: scaleUpVertical(10),
+    marketPricePlaceholder: {
+        fontSize: scaleUpFont(14),
     },
-    targetPriceInput: {
-        width: scaleUp(220),
-        minHeight: scaleUpVertical(64),
+    floatingFieldCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: scaleUpVertical(56),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(14),
+        paddingVertical: scaleUpVertical(8),
+        marginBottom: scaleUpVertical(8),
     },
-    currencyText: {
-        fontSize: scaleUpFont(18),
-        lineHeight: scaleUpFont(24),
+    floatingFieldLeft: {
+        flex: 1,
     },
-    swapButton: {
-        position: 'absolute',
-        left: '50%',
-        bottom: -scaleUpVertical(34),
-        zIndex: 2,
-        width: scaleUp(36),
-        height: scaleUp(36),
-        borderRadius: scaleUp(999),
-        transform: [{ translateY: -scaleUpVertical(9) }],
-    },
-    assetPicker: {
-        gap: scaleUp(4),
-    },
-    stockSkeleton: {
-        width: scaleUp(112),
-        height: scaleUpVertical(20),
-        borderRadius: scaleUp(4),
-    },
-    quoteSummary: {
-        gap: scaleUpVertical(16),
-        paddingVertical: scaleUpVertical(16),
-    },
-    quoteText: {
+    floatingLabel: {
         fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+        marginBottom: scaleUpVertical(2),
+    },
+    floatingInput: {
+        minHeight: scaleUpVertical(28),
+    },
+    floatingInputField: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+    currencySelector: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: scaleUp(4),
+        paddingLeft: scaleUp(10),
+    },
+    currencySelectorText: {
+        fontSize: scaleUpFont(14),
+    },
+    metaLabel: {
+        fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(18),
     },
-    rateRow: {
-        gap: scaleUp(4),
+    infoLine: {
+        marginBottom: scaleUpVertical(6),
+    },
+    availableRight: {
+        gap: scaleUp(10),
+        alignItems: 'center',
+    },
+    infoValue: {
+        fontSize: scaleUpFont(13),
+        fontWeight: '500',
+    },
+    plusBtn: {
+        width: scaleUp(22),
+        height: scaleUp(22),
+        borderRadius: scaleUp(11),
+    },
+    plusBtnText: {
+        color: '#0a0a0a',
+        fontSize: scaleUpFont(16),
+        fontWeight: '700',
+        lineHeight: scaleUpFont(18),
     },
     tradeTimeBanner: {
         gap: scaleUp(8),
-        marginTop: scaleUpVertical(16),
+        marginTop: scaleUpVertical(12),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
         paddingVertical: scaleUpVertical(8),
@@ -1088,24 +1094,60 @@ const styles = StyleSheet.create({
     },
     orderButton: {
         width: '100%',
-        height: scaleUpVertical(44),
-        marginVertical: scaleUpVertical(32),
-        paddingHorizontal: scaleUp(16),
-        borderRadius: scaleUp(8),
+        height: scaleUpVertical(48),
+        marginTop: scaleUpVertical(14),
+        marginBottom: scaleUpVertical(4),
+        borderRadius: scaleUp(999),
+        backgroundColor: '#00C805',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    orderButtonSell: {
+        backgroundColor: '#FF5000',
+    },
+    orderButtonDisabled: {
+        opacity: 0.5,
     },
     orderButtonText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(24),
+        fontWeight: '600',
+        color: '#000',
     },
-    termsRow: {
-        gap: scaleUp(8),
-    },
-    bottomSpacer: {
-        height: scaleUpVertical(80),
+    orderButtonTextSell: {
+        color: '#fff',
     },
     dragIndicator: {
         width: scaleUp(40),
+        marginBottom: scaleUpVertical(12),
+    },
+    sheetCenterTitle: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+        textAlign: 'center',
         marginBottom: scaleUpVertical(16),
+    },
+    sheetOptionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        paddingHorizontal: scaleUp(16),
+        paddingVertical: scaleUpVertical(14),
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: 'rgba(255,255,255,0.06)',
+    },
+    sheetOptionLeft: {
+        flex: 1,
+    },
+    sheetOptionTitle: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(22),
+    },
+    sheetOptionDesc: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+        marginTop: scaleUpVertical(2),
     },
     sheetHeader: {
         paddingHorizontal: scaleUp(16),

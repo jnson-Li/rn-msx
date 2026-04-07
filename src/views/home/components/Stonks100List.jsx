@@ -294,7 +294,7 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.navigate('Stonks100Details', item)
+                                navigation.navigate('Stonks100DetailsV2', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">

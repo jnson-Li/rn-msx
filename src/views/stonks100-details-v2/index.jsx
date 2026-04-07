@@ -1,19 +1,19 @@
-import { View, StyleSheet, Text, Pressable } from 'react-native'
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
+import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-
 import { useIsFocused, useNavigation } from '@react-navigation/native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useDispatch } from 'react-redux'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useDispatch, useSelector } from 'react-redux'
 
-import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
-import { queryUsStocksDetail, queryUsStocksList } from '@/api/us-trade.js'
+import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade.js'
 import Transaction from './components/Transaction'
-import CurrentEntrustment from '@/views/stonks100-details/components/CurrentEntrustment'
-import OrderHistory from '@/views/stonks100-details/components/OrderHistory'
-import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
+import CurrentEntrustment from './components/CurrentEntrustment'
+import CurrentHoldings from './components/CurrentHoldings'
 import DetailHeader from './components/DetailHeader'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
+import Icon from '@/components/Icon'
+import { emitter } from '@/utils/bus.js'
+import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -21,71 +21,8 @@ import {
 } from '@/utils/size-matters'
 
 const scaleUpFont = (n) => proportionalFontScale(n)
-
-const styles = StyleSheet.create({
-    safeArea: {
-        paddingTop: proportionalVerticalScale(16),
-    },
-    mainBody: {
-        flex: 1,
-        minHeight: 0,
-        minWidth: 0,
-    },
-    marketTypeRow: {
-        flexDirection: 'row',
-        marginHorizontal: proportionalScale(16),
-        marginBottom: proportionalVerticalScale(8),
-        padding: proportionalScale(4),
-        borderRadius: proportionalScale(8),
-    },
-    marketTypeTab: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: proportionalVerticalScale(10),
-        borderRadius: proportionalScale(8),
-    },
-    marketTypeTabText: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(20),
-    },
-    tradeHistoryRow: {
-        flex: 1,
-        flexDirection: 'row',
-        minHeight: 0,
-        minWidth: 0,
-        paddingHorizontal: proportionalScale(16),
-    },
-    tradeCol: {
-        flex: 1,
-        minWidth: 0,
-        minHeight: 0,
-    },
-    historyCol: {
-        flex: 1,
-        minWidth: 0,
-        minHeight: 0,
-        paddingLeft: proportionalScale(8),
-    },
-    historyTitle: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(20),
-        fontWeight: '600',
-        marginBottom: proportionalVerticalScale(6),
-    },
-    historyListWrap: {
-        flex: 1,
-        minHeight: 0,
-    },
-    bottomSection: {
-        flex: 1,
-        minHeight: 0,
-        minWidth: 0,
-    },
-    sceneContainer: {
-        height: '100%',
-    },
-})
+const scaleUp = (n) => proportionalScale(n)
+const scaleUpVertical = (n) => proportionalVerticalScale(n)
 
 const Stonks100Details = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
@@ -93,28 +30,36 @@ const Stonks100Details = ({ route }) => {
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
+    const insets = useSafeAreaInsets()
     const [currentUS, setCurrentUS] = useState({})
-    const [activeTabIndex, setActiveTabIndex] = useState(0)
+    const [bottomTab, setBottomTab] = useState(0)
+    const [orderCount, setOrderCount] = useState(0)
+    const { myAcctPosList } = useSelector((state) => state.deal)
+    const { isLoggedIn } = useSelector((state) => state.user)
 
     const warmStonksListCache = useCallback(async () => {
         try {
-            const res = await queryUsStocksList({
-                page: 1,
-                pageSize: 260,
-            })
+            const res = await queryUsStocksList({ page: 1, pageSize: 260 })
             dispatch(setStonk100ListStore(res?.data?.data ?? []))
         } catch (error) {
             console.error('Error warming stonks list cache:', error)
         }
     }, [dispatch])
 
+    const fetchOrderCount = useCallback(async () => {
+        if (!isLoggedIn) { setOrderCount(0); return }
+        try {
+            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            if (res?.extra?.code === 0) {
+                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
+            }
+        } catch (_) {}
+    }, [isLoggedIn])
+
     const getStockDetail = async () => {
         try {
             const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
-            if (res.extra.code == 0) {
-                setCurrentUS(res.data)
-                return true
-            }
+            if (res.extra.code == 0) { setCurrentUS(res.data); return true }
             return false
         } catch (error) {
             console.error('Error fetching stock details:', error)
@@ -123,24 +68,16 @@ const Stonks100Details = ({ route }) => {
     }
 
     const getStock = async () => {
-        queryUsStocksList({
-            page: 1,
-            pageSize: 2,
-        }).then((res) => {
-            if (res.data.data) {
-                setCurrentUS(res.data.data[0])
-            } else {
-                setCurrentUS({ symbol: 'AAPL' })
-            }
+        queryUsStocksList({ page: 1, pageSize: 2 }).then((res) => {
+            if (res.data.data) { setCurrentUS(res.data.data[0]) }
+            else { setCurrentUS({ symbol: 'AAPL' }) }
         })
     }
 
     const fetchData = async () => {
         if (detailInfo && typeof detailInfo === 'object') {
-            if (Object.keys(detailInfo)?.length > 1) {
-                setCurrentUS(detailInfo)
-                return
-            } else if (Object.keys(detailInfo)?.length == 1 && detailInfo.symbol) {
+            if (Object.keys(detailInfo)?.length > 1) { setCurrentUS(detailInfo); return }
+            else if (Object.keys(detailInfo)?.length == 1 && detailInfo.symbol) {
                 const res = await getStockDetail()
                 if (res) return
             }
@@ -148,14 +85,21 @@ const Stonks100Details = ({ route }) => {
         await getStock()
     }
 
-    useEffect(() => {
-        fetchData()
-    }, [detailInfo?.symbol])
+    useEffect(() => { fetchData() }, [detailInfo?.symbol])
+    useEffect(() => { if (!isFocused) return; warmStonksListCache() }, [isFocused, warmStonksListCache])
 
     useEffect(() => {
-        if (!isFocused) return
-        warmStonksListCache()
-    }, [isFocused, warmStonksListCache])
+        fetchOrderCount()
+        emitter.on('DEALS_DONE', fetchOrderCount)
+        return () => emitter.off('DEALS_DONE', fetchOrderCount)
+    }, [fetchOrderCount])
+
+    const goRwaContract = useCallback(() => {
+        navigation.navigate('BottomTabs', {
+            screen: 'ContractPage',
+            params: { symbol: currentUS?.symbol || 'TSLA' },
+        })
+    }, [navigation, currentUS?.symbol])
 
     const goCryptoContract = useCallback(() => {
         navigation.navigate('BottomTabs', {
@@ -164,119 +108,151 @@ const Stonks100Details = ({ route }) => {
         })
     }, [navigation])
 
-    const bottomRoutes = useMemo(
-        () => [
-            {
-                key: 'entrustment',
-                title: t('ok_component_okline_trade_settings_show_order_line'),
-            },
-            {
-                key: 'holdings',
-                title: t('stonks_my_token'),
-            },
-        ],
-        [t, i18n.language],
-    )
+    const goOrderHistory = useCallback(() => {
+        navigation.navigate('Stonks100ChartDetailsV2', currentUS)
+    }, [navigation, currentUS])
 
-    useEffect(() => {
-        if (activeTabIndex >= bottomRoutes.length) {
-            setActiveTabIndex(0)
-        }
-    }, [activeTabIndex, bottomRoutes.length])
-
-    const renderBottomScene = useCallback(({ route: r }) => {
-        switch (r.key) {
-            case 'entrustment':
-                return (
-                    <View style={styles.sceneContainer}>
-                        <CurrentEntrustment />
-                    </View>
-                )
-            case 'holdings':
-                return (
-                    <View style={styles.sceneContainer}>
-                        <CurrentHoldings />
-                    </View>
-                )
-            default:
-                return null
-        }
-    }, [])
+    const assetCount = myAcctPosList?.length ?? 0
 
     return (
         <SafeAreaView
-            edges={['top', 'bottom']}
+            edges={['top']}
             className="flex-1 bg-[--bg-color]"
-            style={styles.safeArea}
         >
+            {/* 顶部三 tab */}
+            <View style={styles.topRow}>
+                <Text className="text-[--color-text] font-bold" style={styles.topTabTextActive}>
+                    RWA
+                </Text>
+                <Pressable onPress={goRwaContract}>
+                    <Text className="text-[--color-text-subtle]" style={styles.topTabText}>
+                        {t('personal_center_rwa_contract')}
+                    </Text>
+                </Pressable>
+                <Pressable onPress={goCryptoContract}>
+                    <Text className="text-[--color-text-subtle]" style={styles.topTabText}>
+                        {t('personal_center_spot_contract')}
+                    </Text>
+                </Pressable>
+            </View>
+
             <DetailHeader currentUS={currentUS} />
-            <View style={styles.mainBody}>
-                {isFocused ? (
-                    <>
-                        <View className="bg-[--background-color-bg-rh]" style={styles.marketTypeRow}>
-                            <View
-                                className="bg-[#00C805]"
-                                style={styles.marketTypeTab}
-                            >
-                                <Text
-                                    className="font-medium text-[#000]"
-                                    style={styles.marketTypeTabText}
+
+            {isFocused ? (
+                <ScrollView
+                    style={styles.scrollContent}
+                    contentContainerStyle={{ paddingBottom: proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT) }}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <Transaction currentUS={currentUS} />
+
+                    {/* 底部：当前委托 / 资产 */}
+                    <View style={styles.bottomSection}>
+                        <View style={styles.bottomTabRow}>
+                            <View style={styles.bottomTabLeft}>
+                                <Pressable
+                                    onPress={() => setBottomTab(0)}
+                                    style={[
+                                        styles.bottomTabItem,
+                                        bottomTab === 0 && styles.bottomTabItemActive,
+                                    ]}
                                 >
-                                    {t('personal_center_rwa_contract')}
-                                </Text>
+                                    <Text
+                                        className={
+                                            bottomTab === 0
+                                                ? 'text-[--color-text] font-semibold'
+                                                : 'text-[--color-text-subtle]'
+                                        }
+                                        style={styles.bottomTabText}
+                                    >
+                                        {t('ok_component_okline_trade_settings_show_order_line')} ({orderCount})
+                                    </Text>
+                                </Pressable>
+                                <Pressable
+                                    onPress={() => setBottomTab(1)}
+                                    style={[
+                                        styles.bottomTabItem,
+                                        bottomTab === 1 && styles.bottomTabItemActive,
+                                    ]}
+                                >
+                                    <Text
+                                        className={
+                                            bottomTab === 1
+                                                ? 'text-[--color-text] font-semibold'
+                                                : 'text-[--color-text-subtle]'
+                                        }
+                                        style={styles.bottomTabText}
+                                    >
+                                        {t('stonks_my_token')} ({assetCount})
+                                    </Text>
+                                </Pressable>
                             </View>
-                            <Pressable
-                                className="flex-1 items-center justify-center"
-                                style={styles.marketTypeTab}
-                                onPress={goCryptoContract}
-                            >
-                                <Text
-                                    className="text-[--color-text-subtle] font-medium"
-                                    style={styles.marketTypeTabText}
-                                >
-                                    {t('personal_center_spot_contract')}
-                                </Text>
+                            <Pressable onPress={goOrderHistory} hitSlop={8}>
+                                <Icon
+                                    size={scaleUp(20)}
+                                    className="text-[--color-text]"
+                                    icon="&#xe671;"
+                                />
                             </Pressable>
                         </View>
-
-                        <View style={styles.tradeHistoryRow}>
-                            <View style={styles.tradeCol}>
-                                <Transaction currentUS={currentUS} splitLayout />
-                            </View>
-                            <View
-                                className="border-l border-[--color-border-line]"
-                                style={styles.historyCol}
-                            >
-                                <Text className="text-[--color-text]" style={styles.historyTitle}>
-                                    {t('stonks_trade_history_orders')}
-                                </Text>
-                                <View style={styles.historyListWrap}>
-                                    <OrderHistory compact />
-                                </View>
-                            </View>
-                        </View>
-
-                        <View style={styles.bottomSection}>
-                            {bottomRoutes.length > 0 ? (
-                                <MainSwipeTabsTabView
-                                    tabBarContentContainerStyle={{
-                                        paddingHorizontal: proportionalScale(16),
-                                    }}
-                                    index={activeTabIndex}
-                                    routes={bottomRoutes}
-                                    onIndexChange={setActiveTabIndex}
-                                    renderScene={renderBottomScene}
-                                    minHeight={proportionalVerticalScale(260)}
-                                    fillHeight
-                                    gap={proportionalScale(16)}
-                                />
-                            ) : null}
-                        </View>
-                    </>
-                ) : null}
-            </View>
+                        {bottomTab === 0 ? (
+                            <CurrentEntrustment />
+                        ) : (
+                            <CurrentHoldings />
+                        )}
+                    </View>
+                </ScrollView>
+            ) : null}
         </SafeAreaView>
     )
 }
+
+const styles = StyleSheet.create({
+    topRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: scaleUp(16),
+        gap: scaleUp(20),
+        marginBottom: scaleUpVertical(8),
+    },
+    topTabTextActive: {
+        fontSize: scaleUpFont(18),
+        lineHeight: scaleUpFont(24),
+    },
+    topTabText: {
+        fontSize: scaleUpFont(15),
+        lineHeight: scaleUpFont(22),
+    },
+    scrollContent: {
+        flex: 1,
+    },
+    bottomSection: {},
+    bottomTabRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUpVertical(8),
+        paddingBottom: scaleUpVertical(6),
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: 'rgba(255,255,255,0.06)',
+    },
+    bottomTabLeft: {
+        flexDirection: 'row',
+        gap: scaleUp(24),
+    },
+    bottomTabItem: {
+        paddingBottom: scaleUpVertical(6),
+    },
+    bottomTabItemActive: {
+        borderBottomWidth: 2,
+        borderBottomColor: '#00C805',
+    },
+    bottomTabText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+    },
+})
 
 export default Stonks100Details
