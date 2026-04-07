@@ -842,5 +842,18 @@
     "search_tab_m_point": "Mポイント",
     "search_tab_notice": "お知らせ",
     "search_no_results": "該当する結果がありません",
-    "search_contract_perp": "永久"
+    "search_contract_perp": "永久",
+    "rwa_order_type_title": "Order Type",
+    "rwa_limit_order_desc": "Buy or sell at a specified or better price",
+    "rwa_market_order_desc": "Quickly buy or sell at the best available price",
+    "rwa_currency_unit_title": "Currency Unit",
+    "rwa_currency_unit_qty": "Quantity",
+    "rwa_currency_unit_amt": "Transaction Amount",
+    "rwa_price_label": "Price",
+    "stonks_market_closed_short": "Market Closed",
+    "stonks_delisted_short": "Delisted",
+    "stonks_assets_tab_title": "資産",
+    "stonks_no_assets": "資産はありません",
+    "stonks_unavailable_label": "利用不可",
+    "stonks_fill_rate": "約定率"
 }

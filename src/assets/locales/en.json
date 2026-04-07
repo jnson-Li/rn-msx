@@ -850,5 +850,11 @@
     "rwa_currency_unit_title": "Currency Unit",
     "rwa_currency_unit_qty": "Quantity",
     "rwa_currency_unit_amt": "Transaction Amount",
-    "rwa_price_label": "Price"
+    "rwa_price_label": "Price",
+    "stonks_market_closed_short": "Market Closed",
+    "stonks_delisted_short": "Delisted",
+    "stonks_assets_tab_title": "Assets",
+    "stonks_no_assets": "No assets",
+    "stonks_unavailable_label": "Unavailable",
+    "stonks_fill_rate": "Fill Rate"
 }

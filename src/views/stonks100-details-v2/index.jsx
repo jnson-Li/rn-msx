@@ -2,7 +2,6 @@ import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade.js'
@@ -13,7 +12,6 @@ import DetailHeader from './components/DetailHeader'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import Icon from '@/components/Icon'
 import { emitter } from '@/utils/bus.js'
-import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -30,7 +28,6 @@ const Stonks100Details = ({ route }) => {
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
-    const insets = useSafeAreaInsets()
     const [currentUS, setCurrentUS] = useState({})
     const [bottomTab, setBottomTab] = useState(0)
     const [orderCount, setOrderCount] = useState(0)
@@ -115,10 +112,7 @@ const Stonks100Details = ({ route }) => {
     const assetCount = myAcctPosList?.length ?? 0
 
     return (
-        <SafeAreaView
-            edges={['top']}
-            className="flex-1 bg-[--bg-color]"
-        >
+        <View className="flex-1 bg-[--bg-color]">
             {/* 顶部三 tab */}
             <View style={styles.topRow}>
                 <Text className="text-[--color-text] font-bold" style={styles.topTabTextActive}>
@@ -141,7 +135,6 @@ const Stonks100Details = ({ route }) => {
             {isFocused ? (
                 <ScrollView
                     style={styles.scrollContent}
-                    contentContainerStyle={{ paddingBottom: proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT) }}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
@@ -184,7 +177,7 @@ const Stonks100Details = ({ route }) => {
                                         }
                                         style={styles.bottomTabText}
                                     >
-                                        {t('stonks_my_token')} ({assetCount})
+                                        {t('stonks_assets_tab_title')} ({assetCount})
                                     </Text>
                                 </Pressable>
                             </View>
@@ -204,7 +197,7 @@ const Stonks100Details = ({ route }) => {
                     </View>
                 </ScrollView>
             ) : null}
-        </SafeAreaView>
+        </View>
     )
 }
 

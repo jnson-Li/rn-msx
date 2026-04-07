@@ -1,20 +1,10 @@
 import React from 'react'
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    FlatList,
-    Platform,
-    RefreshControl,
-    StyleSheet,
-} from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
-import { Image } from 'expo-image'
 import { stockLimitOrders, stockCancel } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { getFormatTimeStr } from '@/utils/data.js'
-import frameLightPic from '@/assets/images/frame-light.png'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -30,7 +20,7 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 const CurrentEntrustment = () => {
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
@@ -94,7 +84,7 @@ const CurrentEntrustment = () => {
                         className="border-b border-[--color-border-line]"
                         style={styles.card}
                     >
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
@@ -129,12 +119,7 @@ const CurrentEntrustment = () => {
                             <TouchableOpacity
                                 className="bg-[--color-background-primary100] flex-row items-center justify-center"
                                 onPress={() => handleCancelOrder(item)}
-                                style={[
-                                    styles.cancelButton,
-                                    i18n.language !== 'en' && Platform.OS == 'android'
-                                        ? styles.cancelButtonAndroid
-                                        : styles.cancelButtonDefault,
-                                ]}
+                                style={styles.cancelButton}
                             >
                                 <Text
                                     className="text-[--color-text]"
@@ -144,23 +129,31 @@ const CurrentEntrustment = () => {
                                 </Text>
                             </TouchableOpacity>
                         </HStack>
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <HStack>
                                 <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                     {`${t('ok_component_okline_depth_entrust_price')}`}
                                 </Text>
                                 <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    (USD)
+                                    (USDT)
                                 </Text>
                             </HStack>
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.valueText}
-                            >
-                                {item.price}
-                            </Text>
+                            <HStack className="items-center" style={styles.valueWithMarker}>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.valueText}
+                                >
+                                    {item.price}
+                                </Text>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.valueMarker}
+                                >
+                                    ✎
+                                </Text>
+                            </HStack>
                         </HStack>
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <HStack>
                                 <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                     {t('ok_component_okline_onchart_tooltip_order_quantity')}
@@ -173,36 +166,29 @@ const CurrentEntrustment = () => {
                                 {item.volume}
                             </Text>
                         </HStack>
-                        <HStack className="items-center justify-between">
-                            <HStack>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    {`${t('stonks_average_fill_price')}`}
-                                </Text>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    (USD)
-                                </Text>
-                            </HStack>
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.valueText}
-                            >
-                                {item.avgPrice || '--'}
-                            </Text>
-                        </HStack>
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                {`${t('commonall_enterfield_text_amount_ccy')}`}
+                                {t('stonks_fill_rate')}
                             </Text>
                             <Text
                                 className="font-[500] text-[--color-text]"
                                 style={styles.valueText}
                             >
-                                {item.avgPrice && item.volume
-                                    ? `$${(item.avgPrice * item.volume).toFixed(2)}`
-                                    : '--'}
+                                {Number(item.volume || 0) > 0
+                                    ? `${(
+                                          (Number(
+                                              item.dealVolume ??
+                                                  item.doneVolume ??
+                                                  item.tradeVolume ??
+                                                  0,
+                                          ) /
+                                              Number(item.volume || 0)) *
+                                          100
+                                      ).toFixed(2)}%`
+                                    : '0.00%'}
                             </Text>
                         </HStack>
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('swaptrade_home_txs_time')}`}
                             </Text>
@@ -213,7 +199,7 @@ const CurrentEntrustment = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-1 flex-col items-center justify-center">
+                    <View className="flex-1 flex-col items-center justify-center pt-[32px]">
                         <NoDataIcon size={108} fill={''} />
                         <Text
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -245,26 +231,18 @@ const CurrentEntrustment = () => {
 const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
+        paddingBottom: scaleUpVertical(32),
     },
     card: {
         gap: scaleUpVertical(8),
         paddingVertical: scaleUpVertical(16),
     },
-    topRow: {
-        gap: scaleUp(8),
-    },
     sideBadge: {
         borderRadius: scaleUp(6),
         paddingHorizontal: scaleUp(8),
         marginRight: scaleUp(8),
-    },
-    sideBadgeDefault: {
         paddingTop: scaleUpVertical(2),
         paddingBottom: scaleUpVertical(3),
-    },
-    sideBadgeAndroid: {
-        paddingTop: scaleUpVertical(4),
-        paddingBottom: scaleUpVertical(2),
     },
     sideBadgeText: {
         color: '#fff',
@@ -278,15 +256,8 @@ const styles = StyleSheet.create({
     },
     cancelButton: {
         borderRadius: scaleUp(6),
-        paddingHorizontal: scaleUp(8),
-    },
-    cancelButtonDefault: {
-        paddingTop: scaleUpVertical(2),
-        paddingBottom: scaleUpVertical(3),
-    },
-    cancelButtonAndroid: {
-        paddingTop: scaleUpVertical(2),
-        paddingBottom: scaleUpVertical(5),
+        paddingHorizontal: scaleUp(10),
+        paddingVertical: scaleUpVertical(4),
     },
     cancelButtonText: {
         fontSize: scaleUpFont(12),
@@ -300,6 +271,13 @@ const styles = StyleSheet.create({
     valueText: {
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(18),
+        fontWeight: '500',
+    },
+    valueWithMarker: {
+        gap: scaleUp(6),
+    },
+    valueMarker: {
+        fontSize: scaleUpFont(14),
     },
     emptyState: {
         paddingTop: scaleUpVertical(32),

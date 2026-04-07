@@ -13,19 +13,20 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     stockTrade,
     stockMySpotPos,
-    queryKycStatus,
     isTrade,
     coAcctUsdBalance,
 } from '@/api/us-trade.js'
 import Separator from '@/components/Separator'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
+import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
@@ -41,6 +42,9 @@ import {
 import { formatNumberMany } from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
+import { useSumsubKyc } from '@/hooks/useSumsubKyc'
+
+import AppButton from '@/components/AppButton'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -60,8 +64,6 @@ const Transaction = memo(({ currentUS }) => {
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
-    const [statusKYC, setStatusKYC] = useState('')
-    const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
     const [searchListModel, setSearchListModel] = useState(false)
     const [showOrderTypeSheet, setShowOrderTypeSheet] = useState(false)
@@ -76,17 +78,12 @@ const Transaction = memo(({ currentUS }) => {
     const [buyLoading, setBuyLoading] = useState(false) // 是否在交易时间内
     const [hasSymbol, setHasSymbol] = useState(false)
     const [coAcctBalance, setCoAcctBalance] = useState('0') // 买入余额(USD)
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
 
     const coAcctBalanceTimerRef = useRef(null)
 
     const timerAccectRef = useRef(null) // 定时器引用
 
-    const KYCOpen = useCallback(() => {
-        setShowActionsheetKYC(true)
-    }, [])
-    const KYCOClose = useCallback(() => {
-        setShowActionsheetKYC(false)
-    }, [])
     const termsOfUsModelOpen = useCallback(() => {
         setTermsOfUsModel(true)
     }, [])
@@ -253,6 +250,8 @@ const Transaction = memo(({ currentUS }) => {
 
     const applyAmountPercent = useCallback(
         (pct) => {
+            // StageSlider onPercentChange 会在重渲染时回调当前百分比，避免重复覆盖手输值
+            if (Math.round(pct) === Math.round(sliderPct)) return
             setSliderPct(pct)
             const ratio = BigNumber(pct).div(100)
             const pxNum =
@@ -301,8 +300,10 @@ const Transaction = memo(({ currentUS }) => {
                 setLegalTenderInput(usdStr || '')
             }
         },
-        [isSwapped, coAcctBalance, usSharesObj, priceType, priceLimitInput],
+        [isSwapped, coAcctBalance, usSharesObj, priceType, priceLimitInput, sliderPct],
     )
+    const handleSliderStageChange = useCallback((idx) => applyAmountPercent(idx * 25), [applyAmountPercent])
+    const handleSliderPercentChange = useCallback((pct) => applyAmountPercent(pct), [applyAmountPercent])
 
     const effectivePriceNum = useMemo(() => {
         const p =
@@ -345,29 +346,9 @@ const Transaction = memo(({ currentUS }) => {
                 }
                 // if (biometricIdentification) authentication()
                 try {
-                    const resKYC = await queryKycStatus()
-                    console.log('[ resKYC ] >', resKYC)
-
-                    if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
-                        switch (resKYC.data) {
-                            case 1:
-                                setBuyLoading(false)
-                                setStatusKYC('pending')
-                                KYCOpen()
-                                return // 添加return阻止后续代码执行
-                            case 3:
-                                setBuyLoading(false)
-                                setStatusKYC('unpass')
-                                KYCOpen()
-                                return // 添加return阻止后续代码执行
-                            default:
-                                break
-                        }
-                    } else {
-                        // 未开始审核，显示上传界面
+                    const kycPassed = await ensureKycPassed()
+                    if (!kycPassed) {
                         setBuyLoading(false)
-                        setStatusKYC('home')
-                        KYCOpen()
                         return
                     }
 
@@ -432,9 +413,19 @@ const Transaction = memo(({ currentUS }) => {
         )
     }
 
-    const orderButtonLabel = !isSwapped
-        ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
-        : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+    // 沿用原有逻辑：isTrade=false 且有开盘时间=休市；无开盘时间=已下架
+    const isMarketClosed = notUsTradeTime && !!countdown && priceType === 0
+    const isDelisted = notUsTradeTime && !countdown && priceType === 0
+    const isOrderDisabled = !handleSwap || buyLoading
+    const isStatusDisabled = isMarketClosed || isDelisted
+
+    const orderButtonLabel = isStatusDisabled
+        ? isDelisted
+            ? t('stonks_delisted_short')
+            : t('stonks_market_closed_short')
+        : !isSwapped
+          ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+          : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -544,20 +535,28 @@ const Transaction = memo(({ currentUS }) => {
         <View style={styles.root} className="bg-[--bg-color] text-[--color-text]">
             <VStack className="w-full" style={styles.panelNew}>
                 {/* 买入/卖出 */}
-                <View style={styles.buySellRow} className="bg-[--color-background-primary50]">
+                <View style={styles.buySellRow}>
                     <Pressable
                         onPress={() => { setIsSwapped(false); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
-                        style={[styles.buySellSide, !isSwapped && styles.buySellSideActiveBuy]}
+                        className={!isSwapped ? 'bg-[--background-color-bg-up-t30]' : 'bg-[--color-background-primary50]'}
+                        style={styles.buySellSide}
                     >
-                        <Text style={[styles.buySellSideText, !isSwapped && styles.buySellSideTextActive]}>
+                        <Text
+                            className={!isSwapped ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                            style={styles.buySellSideText}
+                        >
                             {t('swaptrade_home_txs_buy')}
                         </Text>
                     </Pressable>
                     <Pressable
                         onPress={() => { setIsSwapped(true); setLegalTenderInput(''); setUsSharesInput(''); setSliderPct(0) }}
-                        style={[styles.buySellSide, isSwapped && styles.buySellSideActiveSell]}
+                        className={isSwapped ? 'bg-[--background-color-bg-down-t30]' : 'bg-[--color-background-primary50]'}
+                        style={styles.buySellSide}
                     >
-                        <Text style={[styles.buySellSideText, isSwapped && styles.buySellSideTextActiveSell]}>
+                        <Text
+                            className={isSwapped ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                            style={styles.buySellSideText}
+                        >
                             {t('swaptrade_home_txs_sell')}
                         </Text>
                     </Pressable>
@@ -672,8 +671,8 @@ const Transaction = memo(({ currentUS }) => {
                     circleRadius={4}
                     dotSize={12}
                     lineThickness={2}
-                    onStageChange={(idx) => applyAmountPercent(idx * 25)}
-                    onPercentChange={(pct) => applyAmountPercent(pct)}
+                    onStageChange={handleSliderStageChange}
+                    onPercentChange={handleSliderPercentChange}
                     style={{ height: 36, paddingTop: 8, marginBottom: scaleUpVertical(12) }}
                 />
 
@@ -703,7 +702,7 @@ const Transaction = memo(({ currentUS }) => {
                 )}
 
                 {/* 可用 */}
-                <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                     <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
                         {t('account_asset_available')}
                     </Text>
@@ -726,7 +725,7 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack>
 
                 {/* 可买/可卖 */}
-                <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                     <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
                         {isSwapped ? t('xcard_sellable') : t('xcard_buyable')}
                     </Text>
@@ -736,8 +735,8 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack>
 
                 {/* 非交易时段提示 */}
-                {notUsTradeTime && (
-                    <View className="flex-row items-center bg-[--background-color-bg-tip]" style={styles.tradeTimeBanner}>
+                {isMarketClosed && !isDelisted && (
+                    <View className="flex-row items-center bg-[--color-text-subtle-weak]" style={styles.tradeTimeBanner}>
                         <Icon size={scaleUp(20)} className="text-[#FDBE54]" icon="&#xe601;" />
                         <View className="flex flex-col" style={styles.tradeTimeTextGroup}>
                             <Text className="font-[500] text-[--color-text]">{t('stonks_outside_trading_hours')}</Text>
@@ -753,19 +752,43 @@ const Transaction = memo(({ currentUS }) => {
                 )}
 
                 {/* 下单按钮 */}
-                <Pressable
+                <AppButton
+                    className={
+                        isStatusDisabled
+                            ? 'bg-[--color-text-subtle-weak]'
+                            : isSwapped
+                              ? 'bg-[--color-text-down]'
+                              : 'bg-[--color-text-up]'
+                    }
                     style={[
                         styles.orderButton,
-                        isSwapped && styles.orderButtonSell,
-                        (!handleSwap || buyLoading) && styles.orderButtonDisabled,
+                        isOrderDisabled && !isStatusDisabled && styles.orderButtonDisabled,
                     ]}
                     onPress={handlePlaceOrder}
-                    disabled={!handleSwap || buyLoading}
+                    disabled={isOrderDisabled}
                 >
                     <Text style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]}>
                         {orderButtonLabel}
                     </Text>
-                </Pressable>
+                </AppButton>
+                <HStack className="items-center" style={styles.termsRow}>
+                    <Checkbox
+                        size="md"
+                        isInvalid={false}
+                        isDisabled={false}
+                        isChecked={stonksTermsConfirmation}
+                        onChange={(val) => {
+                            dispatch(setStonksTermsConfirmation(val))
+                        }}
+                    >
+                        <CheckboxIndicator className="bg-[#fff]">
+                            <CheckboxIcon as={CheckIcon} />
+                        </CheckboxIndicator>
+                    </Checkbox>
+                    <Pressable onPress={termsOfUsModelOpen} style={styles.flexShrink}>
+                        <Text className="text-[--color-text]">{t('stonks_terms_confirmation')}</Text>
+                    </Pressable>
+                </HStack>
             </VStack>
 
             {/* 订单类型 Actionsheet */}
@@ -861,7 +884,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <Text
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -895,7 +918,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="items-center justify-between w-full"
+                            className="justify-between items-center w-full"
                             style={styles.sheetHeader}
                         >
                             <Text
@@ -914,49 +937,6 @@ const Transaction = memo(({ currentUS }) => {
                         </HStack>
                         <Separator />
                         <TermsOfUseModal />
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
-            <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
-                    <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
-                            {statusKYC == 'home' ? (
-                                <Text className="font-[500]" style={styles.sheetTitle}>
-                                    {t('stonks_identity_verification')}
-                                </Text>
-                            ) : (
-                                statusKYC !== 'pending' && (
-                                    <Pressable onPress={() => setStatusKYC('home')}>
-                                        <Icon
-                                            size={scaleUp(24)}
-                                            className=" text-[--color-text]"
-                                            icon="&#xe623;"
-                                        />
-                                    </Pressable>
-                                )
-                            )}
-                            <Pressable onPress={() => KYCOClose()}>
-                                <Icon
-                                    size={scaleUp(20)}
-                                    className=" text-[--color-text]"
-                                    icon="&#xe63e;"
-                                />
-                            </Pressable>
-                        </HStack>
-                        <Separator />
-                        <IdVerificationModal
-                            statusKYC={statusKYC}
-                            setType={setStatusKYC}
-                            close={() => KYCOClose()}
-                        />
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
@@ -985,22 +965,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    buySellSideActiveBuy: {
-        backgroundColor: '#00C805',
-    },
-    buySellSideActiveSell: {
-        backgroundColor: '#FF5000',
-    },
     buySellSideText: {
         fontSize: scaleUpFont(15),
         fontWeight: '600',
-        color: '#9a9a9a',
-    },
-    buySellSideTextActive: {
-        color: '#000',
-    },
-    buySellSideTextActiveSell: {
-        color: '#fff',
     },
     fieldCard: {
         flexDirection: 'row',
@@ -1098,12 +1065,8 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(14),
         marginBottom: scaleUpVertical(4),
         borderRadius: scaleUp(999),
-        backgroundColor: '#00C805',
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    orderButtonSell: {
-        backgroundColor: '#FF5000',
     },
     orderButtonDisabled: {
         opacity: 0.5,
@@ -1116,6 +1079,10 @@ const styles = StyleSheet.create({
     },
     orderButtonTextSell: {
         color: '#fff',
+    },
+    termsRow: {
+        marginTop: scaleUpVertical(8),
+        gap: scaleUp(8),
     },
     dragIndicator: {
         width: scaleUp(40),

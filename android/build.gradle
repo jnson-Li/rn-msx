@@ -29,6 +29,8 @@ allprojects {
 
     google()
     mavenCentral()
+    // Sumsub Mobile SDK artifacts
+    maven { url "https://maven.sumsub.com/repository/maven-public/" }
     maven { url 'https://www.jitpack.io' }
   }
 }

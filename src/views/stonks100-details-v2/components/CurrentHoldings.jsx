@@ -1,16 +1,13 @@
 import React from 'react'
-import { View, Text, Pressable, FlatList, RefreshControl, Platform, StyleSheet } from 'react-native'
-import { useState, useEffect, useRef } from 'react'
-import { HStack, VStack } from '@/components/ui'
+import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native'
+import { useState, useEffect } from 'react'
+import { HStack, VStack, Pressable } from '@/components/ui'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
-import { stockMyAcctPos, stockMySpotPos } from '@/api/us-trade'
-import AlignAndroidText from '@/components/AlignAndroidText'
-import SortIcon from '@/assets/icon/SortIcon'
+import { stockMySpotPos } from '@/api/us-trade'
+import Icon from '@/components/Icon'
 import { emitter } from '@/utils/bus.js'
 import {
     proportionalFontScale,
@@ -23,62 +20,22 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
+const formatDisplaySymbol = (symbol) => {
+    const raw = String(symbol || '').trim()
+    if (!raw) return '--'
+    if (raw === 'USDT' || raw === 'USD') return raw
+    if (raw.endsWith('.M')) return raw
+    // 数字货币交易对（如 BTCUSDT/ETHUSDT）不追加 .M，RWA 标的追加 .M
+    if (/USDT$/i.test(raw) || /USD$/i.test(raw) || raw.includes('/')) return raw
+    return `${raw}.M`
+}
+
 const CurrentHoldings = () => {
     const { t } = useTranslation()
     const [loading, setLoading] = useState(false)
-    const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
     const { myAcctPosList } = useSelector((state) => state.deal)
     const [dataList, setDataList] = useState(myAcctPosList)
-    const [orderType, setOrderType] = useState('')
-    const countRef = useRef(0)
-    const [orderList, setOrderList] = useState([0, 0, 0, 0])
-    const getSortType = () => {
-        let sorted = [...myAcctPosList]
-        switch (countRef.current) {
-            case 1:
-                sorted.sort(
-                    (a, b) =>
-                        parseFloat(orderType == 'balance' ? b.balance : b.pnlRatio) -
-                        parseFloat(orderType == 'balance' ? a.balance : a.pnlRatio),
-                )
-                break
-            case 2:
-                sorted.sort(
-                    (a, b) =>
-                        parseFloat(orderType == 'balance' ? a.balance : a.pnlRatio) -
-                        parseFloat(orderType == 'balance' ? b.balance : b.pnlRatio),
-                )
-                break
-            case 'default':
-                sorted = myAcctPosList
-                break
-        }
-        setDataList(sorted)
-    }
-
-    const orderBtn = (key) => {
-        if (key != orderType) {
-            countRef.current = 1
-        } else {
-            countRef.current++
-        }
-        setOrderType(key)
-        if (countRef.current > 2) {
-            countRef.current = 0
-        }
-        switch (key) {
-            case 'balance':
-                setOrderList([countRef.current, 0])
-                break
-            case 'pAndl':
-                setOrderList([0, countRef.current])
-                break
-            default:
-                setOrderList([0, 0])
-                break
-        }
-    }
 
     const getStockMyAcctPos = async () => {
         setLoading(true)
@@ -101,10 +58,8 @@ const CurrentHoldings = () => {
     }
 
     useEffect(() => {
-        if (myAcctPosList.length !== 0) {
-            getSortType()
-        }
-    }, [myAcctPosList, orderType, countRef.current])
+        setDataList(myAcctPosList || [])
+    }, [myAcctPosList])
 
     useEffect(() => {
         if (myAcctPosList.length == 0) {
@@ -116,165 +71,138 @@ const CurrentHoldings = () => {
 
     return (
         <View style={styles.root}>
-            <HStack className="items-center" style={styles.headerRow}>
-                <View style={[{ flex: 1.1 }, styles.columnStart]}>
-                    <AlignAndroidText
-                        className="text-[--color-text-weak]"
-                        style={styles.sortHeaderText}
-                    >
-                        {t('commonall_enterfield_title_token')}/{t('commonall_filter_title_price')}
-                    </AlignAndroidText>
-                </View>
-                <Pressable
-                    onPress={() => {
-                        orderBtn('balance')
-                    }}
-                    className="items-start"
-                    style={[styles.headerColumnPressable, { flex: 0.8 }, , styles.columnStart]}
-                >
-                    <HStack className="items-center">
-                        <AlignAndroidText
-                            className="text-[--color-text-weak]"
-                            style={styles.sortHeaderText}
-                        >
-                            {t('commonall_enterfield_title_balance')}
-                        </AlignAndroidText>
-                        <SortIcon themeType={orderList[0]} />
-                    </HStack>
-                </Pressable>
-                <Pressable
-                    onPress={() => {
-                        orderBtn('pAndl')
-                    }}
-                    className="items-center"
-                    style={[styles.headerColumnPressable, styles.pnlColumn, styles.columnCenter]}
-                >
-                    <HStack className="items-center">
-                        <AlignAndroidText
-                            className="text-[--color-text-weak]"
-                            style={styles.sortHeaderText}
-                        >
-                            {t('stonks_unrealized_profit_loss')}
-                        </AlignAndroidText>
-                        <SortIcon themeType={orderList[1]} />
-                    </HStack>
-                </Pressable>
-                <View style={[{ flex: 0.5 }, styles.columnEnd]}>
-                    <AlignAndroidText
-                        className="text-[--color-text-weak]"
-                        style={styles.sortHeaderText}
-                    >
-                        {t('stonks_cost_price')}
-                    </AlignAndroidText>
-                </View>
-            </HStack>
             <FlatList
                 data={dataList}
                 scrollEnabled={false}
                 contentContainerStyle={dataList.length === 0 ? styles.emptyListContent : undefined}
                 renderItem={({ item, index }) => (
-                    <HStack key={index} className="items-center" style={styles.listRow}>
-                        <VStack
-                            className="justify-evenly"
-                            style={[styles.valueColumn, styles.tokenColumn, styles.columnStart]}
-                        >
-                            <HStack className="items-center">
-                                <Text
-                                    className="font-[500] text-[--color-text]"
-                                    style={styles.primaryText}
-                                >
-                                    {item?.symbol === 'USDT' ? item?.symbol : item?.symbol + '.M'}
+                    <View key={index} style={styles.assetCard}>
+                        <HStack className="justify-between items-center" style={styles.assetHeaderRow}>
+                            <HStack className="items-center" style={styles.assetHeaderLeft}>
+                                <Image
+                                    source={item?.icon || ''}
+                                    style={styles.assetIcon}
+                                    contentFit="contain"
+                                />
+                                <Text className="text-[--color-text] font-[500]" style={styles.assetSymbol}>
+                                    {formatDisplaySymbol(item?.symbol)}
                                 </Text>
-                                {item?.symbol === 'USDT' ? null : (
-                                    <Text
-                                        className="text-[--color-text-weak]"
-                                        style={styles.symbolTextWeak}
-                                    >
-                                        /USDT
-                                    </Text>
-                                )}
                             </HStack>
-                            <Text
-                                className="font-[500] text-[--color-text-subtle]"
-                                style={styles.secondaryText}
-                            >
-                                {'$' + item?.price}
-                            </Text>
-                        </VStack>
-                        <VStack
-                            className="justify-evenly"
-                            style={[styles.valueColumn, styles.balanceColumn, styles.columnStart]}
-                        >
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.primaryText}
-                            >
-                                {item?.balance}
-                            </Text>
-                            <Text
-                                className="font-[500] text-[--color-text-subtle]"
-                                style={styles.secondaryText}
-                            >
-                                {'$' + item.amtTotal}
-                            </Text>
-                        </VStack>
-                        <VStack
-                            className="justify-evenly"
-                            style={[styles.valueColumn, styles.pnlColumn, styles.columnCenter]}
-                        >
-                            <Text
-                                className={`font-[500] text-left ${
-                                    Number(item?.pnlRatio) > 0
-                                        ? 'text-[#00C805]'
-                                        : Number(item?.pnlRatio) < 0
-                                          ? 'text-[#FF5000]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                                style={styles.primaryText}
-                            >
-                                {Number(item?.pnlRatio) > 0
-                                    ? '+' + Number(item?.pnlRatio) + '%'
-                                    : Number(item?.pnlRatio) + '%'}
-                            </Text>
-                            <Text
-                                className={`font-[500] text-left ${
-                                    Number(item?.pnlAmt) > 0
-                                        ? 'text-[#00C805]'
-                                        : Number(item?.pnlAmt) < 0
-                                          ? 'text-[#FF5000]'
-                                          : 'text-[--color-text-weak]'
-                                }`}
-                                style={styles.secondaryText}
-                            >
-                                {Number(item?.pnlAmt) > 0
-                                    ? '+$' + Number(item?.pnlAmt).toFixed(2)
-                                    : Number(item?.pnlAmt) < 0
-                                      ? '-$' + Math.abs(Number(item?.pnlAmt)).toFixed(2)
-                                      : '$' + Number(item?.pnlAmt).toFixed(2)}
-                            </Text>
-                        </VStack>
+                            <Pressable>
+                                <Icon size={scaleUp(18)} className="text-[--color-text-subtle]" icon="&#xe667;" />
+                            </Pressable>
+                        </HStack>
 
-                        <VStack
-                            className="justify-center"
-                            style={[styles.valueColumn, styles.costColumn, styles.columnEnd]}
-                        >
-                            <Text
-                                className="font-[500] text-[--color-text-weak]"
-                                style={styles.primaryText}
-                            >
-                                ${item?.costPrice}
-                            </Text>
-                        </VStack>
-                    </HStack>
+                        {(item?.symbol === 'USDT' || item?.symbol === 'USD') ? (
+                            <HStack className="justify-between" style={styles.assetUsdtRow}>
+                                <VStack style={styles.assetUsdtCol}>
+                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        {t('commonall_enterfield_title_balance')}
+                                    </Text>
+                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        {item?.balance ?? '0.00'}
+                                    </Text>
+                                    <Text className="text-[--color-text-subtle]" style={styles.assetSubValue}>
+                                        ${item?.amtTotal ?? '0.00'}
+                                    </Text>
+                                </VStack>
+                                <VStack style={styles.assetUsdtColMiddle}>
+                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        {t('stonks_unavailable_label')}
+                                    </Text>
+                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        {item?.frozenBalance ?? item?.lockBalance ?? '0.00'}
+                                    </Text>
+                                </VStack>
+                                <VStack style={styles.assetUsdtColRight}>
+                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        {t('account_asset_available')}
+                                    </Text>
+                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        {item?.useBalance ?? '0.00'}
+                                    </Text>
+                                </VStack>
+                            </HStack>
+                        ) : (
+                            <View>
+                                <HStack className="justify-between" style={styles.assetInfoRow}>
+                                    <VStack style={styles.assetInfoCol}>
+                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                            {t('commonall_enterfield_title_balance')}
+                                        </Text>
+                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                            {item?.balance ?? '0.00'}
+                                        </Text>
+                                        <Text className="text-[--color-text-subtle]" style={styles.assetSubValue}>
+                                            ${item?.amtTotal ?? '0.00'}
+                                        </Text>
+                                    </VStack>
+                                    <VStack style={styles.assetInfoColRight}>
+                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                            {t('stonks_unrealized_profit_loss')}
+                                        </Text>
+                                        <Text
+                                            className={`font-[500] ${
+                                                Number(item?.pnlRatio) > 0
+                                                    ? 'text-[#00C805]'
+                                                    : Number(item?.pnlRatio) < 0
+                                                      ? 'text-[#FF5000]'
+                                                      : 'text-[--color-text]'
+                                            }`}
+                                            style={styles.assetMainValue}
+                                        >
+                                            {Number(item?.pnlRatio) > 0
+                                                ? `+${Number(item?.pnlRatio).toFixed(2)}%`
+                                                : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
+                                        </Text>
+                                        <Text
+                                            className={`font-[500] ${
+                                                Number(item?.pnlAmt) > 0
+                                                    ? 'text-[#00C805]'
+                                                    : Number(item?.pnlAmt) < 0
+                                                      ? 'text-[#FF5000]'
+                                                      : 'text-[--color-text]'
+                                            }`}
+                                            style={styles.assetSubValueStrong}
+                                        >
+                                            {Number(item?.pnlAmt) > 0
+                                                ? `+$${Number(item?.pnlAmt).toFixed(2)}`
+                                                : Number(item?.pnlAmt) < 0
+                                                  ? `-$${Math.abs(Number(item?.pnlAmt)).toFixed(2)}`
+                                                  : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
+                                        </Text>
+                                    </VStack>
+                                </HStack>
+                                <HStack className="justify-between" style={styles.assetInfoRowBottom}>
+                                    <VStack style={styles.assetInfoCol}>
+                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                            {t('stonks_latest_price')}
+                                        </Text>
+                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                            ${item?.price ?? '0.00'}
+                                        </Text>
+                                    </VStack>
+                                    <VStack style={styles.assetInfoColRight}>
+                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                            {t('stonks_cost_price')}
+                                        </Text>
+                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                            ${item?.costPrice ?? '0.00'}
+                                        </Text>
+                                    </VStack>
+                                </HStack>
+                            </View>
+                        )}
+                    </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-1 flex-col items-center justify-center">
+                    <View className="flex-col justify-center items-center" style={styles.emptyStateWrap}>
                         <NoDataIcon size={108} fill={''} />
                         <Text
-                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            className="text-[12px] font-[400] text-center text-[--color-text]"
                             style={styles.noDataText}
                         >
-                            {t('colisting_list_text_nodata')}
+                            {t('stonks_no_assets')}
                         </Text>
                     </View>
                 }
@@ -297,75 +225,81 @@ const CurrentHoldings = () => {
 const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
+        paddingBottom: scaleUpVertical(32),
     },
-    headerRow: {
-        marginTop: scaleUpVertical(16),
+    assetCard: {
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: 'rgba(255,255,255,0.08)',
+        paddingVertical: scaleUpVertical(14),
     },
-    headerText: {
-        fontSize: scaleUpFont(10),
-        lineHeight: scaleUpFont(16),
+    assetHeaderRow: {
+        marginBottom: scaleUpVertical(10),
     },
-    headerColumnPressable: {
-        justifyContent: 'center',
+    assetHeaderLeft: {
+        gap: scaleUp(10),
     },
-    sortHeaderText: {
-        fontSize: scaleUpFont(12),
-        lineHeight: scaleUpFont(16),
-        marginTop: Platform.OS == 'android' ? -1 : 0,
+    assetIcon: {
+        width: scaleUp(36),
+        height: scaleUp(36),
+        borderRadius: scaleUp(18),
     },
-    listRow: {
-        marginTop: scaleUpVertical(12),
+    assetSymbol: {
+        fontSize: scaleUpFont(18),
+        lineHeight: scaleUpFont(24),
     },
-    valueColumn: {
-        height: scaleUpVertical(56),
+    assetUsdtRow: {
+        marginTop: scaleUpVertical(4),
     },
-    tokenColumn: {
-        flex: 1.35,
-    },
-    balanceColumn: {
-        flex: 1,
-    },
-    pnlColumn: {
+    assetUsdtCol: {
         flex: 1.2,
-    },
-    costColumn: {
-        flex: 0.8,
-    },
-    columnStart: {
         alignItems: 'flex-start',
     },
-    columnCenter: {
+    assetUsdtColMiddle: {
+        flex: 1,
         alignItems: 'center',
     },
-    columnEnd: {
+    assetUsdtColRight: {
+        flex: 1,
         alignItems: 'flex-end',
     },
-    primaryText: {
+    assetInfoRow: {
+        marginTop: scaleUpVertical(2),
+    },
+    assetInfoRowBottom: {
+        marginTop: scaleUpVertical(10),
+    },
+    assetInfoCol: {
+        flex: 1,
+        alignItems: 'flex-start',
+    },
+    assetInfoColRight: {
+        flex: 1,
+        alignItems: 'flex-end',
+    },
+    assetLabel: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(18),
+    },
+    assetMainValue: {
         fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
-    secondaryText: {
+    assetSubValue: {
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
     },
-    emptyState: {
-        paddingTop: scaleUpVertical(32),
-    },
-    emptyImage: {
-        width: scaleUp(150),
-        height: scaleUp(150),
-    },
-    emptyText: {
-        fontSize: scaleUpFont(16),
-        lineHeight: scaleUpFont(22),
-    },
-    symbolTextWeak: {
-        fontSize: scaleUpFont(10),
-        lineHeight: scaleUpFont(14),
+    assetSubValueStrong: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+        marginTop: scaleUpVertical(2),
     },
     noDataText: {
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
+        marginTop: scaleUpVertical(16),
+    },
+    emptyStateWrap: {
+        paddingTop: scaleUpVertical(72),
     },
     emptyListContent: {
         flexGrow: 1,

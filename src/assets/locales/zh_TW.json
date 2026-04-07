@@ -836,5 +836,18 @@
     "search_tab_m_point": "麥點",
     "search_tab_notice": "公告",
     "search_no_results": "未找到相關結果",
-    "search_contract_perp": "永續"
+    "search_contract_perp": "永續",
+    "rwa_order_type_title": "訂單類型",
+    "rwa_limit_order_desc": "以指定或更優價格買入或賣出",
+    "rwa_market_order_desc": "以可成交的最優價格快速買入或賣出",
+    "rwa_currency_unit_title": "貨幣單位",
+    "rwa_currency_unit_qty": "數量",
+    "rwa_currency_unit_amt": "成交金額",
+    "rwa_price_label": "價格",
+    "stonks_market_closed_short": "休市中",
+    "stonks_delisted_short": "已下架",
+    "stonks_assets_tab_title": "資產",
+    "stonks_no_assets": "暫無資產",
+    "stonks_unavailable_label": "不可用",
+    "stonks_fill_rate": "成交率"
 }

@@ -828,5 +828,18 @@
     "search_tab_m_point": "MPoint",
     "search_tab_notice": "Объявления",
     "search_no_results": "Ничего не найдено",
-    "search_contract_perp": "Perp"
+    "search_contract_perp": "Perp",
+    "rwa_order_type_title": "Тип ордера",
+    "rwa_limit_order_desc": "Покупка или продажа по указанной или лучшей цене",
+    "rwa_market_order_desc": "Быстрая покупка или продажа по лучшей доступной цене",
+    "rwa_currency_unit_title": "Валютная единица",
+    "rwa_currency_unit_qty": "Количество",
+    "rwa_currency_unit_amt": "Сумма сделки",
+    "rwa_price_label": "Цена",
+    "stonks_market_closed_short": "Рынок закрыт",
+    "stonks_delisted_short": "Делистинг",
+    "stonks_assets_tab_title": "Активы",
+    "stonks_no_assets": "Нет активов",
+    "stonks_unavailable_label": "Недоступно",
+    "stonks_fill_rate": "Коэфф. исполнения"
 }
