@@ -2,8 +2,30 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import Intercom from '@intercom/intercom-react-native'
 import { appStore as store } from '@/store'
 import { getServiceToken as fetchServiceToken } from '@/api/auth'
+import i18n from '@/utils/i18n'
 
 const TOKEN_STORAGE_KEY = 'intercom_service_token'
+
+const APP_LANG_TO_INTERCOM = {
+    en: 'en',
+    zh: 'zh-CN',
+    zh_TW: 'zh-TW',
+    ru: 'ru',
+    ja: 'ja',
+    ko: 'ko',
+    pt: 'pt',
+    es: 'es',
+}
+
+const syncLanguage = async () => {
+    try {
+        const appLang = i18n.language || 'en'
+        const intercomLang = APP_LANG_TO_INTERCOM[appLang] || 'en'
+        await Intercom.updateUser({ languageOverride: intercomLang })
+    } catch (e) {
+        console.warn('[intercom] syncLanguage failed:', e)
+    }
+}
 
 let isIntercomBooted = false
 let isIntercomAutoConfigDone = false
@@ -95,6 +117,7 @@ const bootIntercom = async (token) => {
                 isIntercomBooted = true
             }
         }
+        await syncLanguage()
     } catch (error) {
         console.error('[intercom] bootIntercom failed:', error)
     }
@@ -116,7 +139,9 @@ export const showCustomerService = async () => {
             // token 更新后需要重新登录 Intercom 会话
             if (isIntercomBooted) {
                 isIntercomBooted = false
-                try { await Intercom.logout() } catch {}
+                try {
+                    await Intercom.logout()
+                } catch {}
             }
 
             if (token) {
@@ -127,6 +152,7 @@ export const showCustomerService = async () => {
             if (!isIntercomBooted) {
                 await Intercom.loginUnidentifiedUser()
                 isIntercomBooted = true
+                await syncLanguage()
             }
         } catch (error) {
             console.warn('[intercom] ensure session failed:', error)
