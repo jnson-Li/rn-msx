@@ -5,9 +5,7 @@
         "**/.git/subtree-cache/**": true,
         "**/node_modules/**": true,
         "**/.expo/**": true,
-        "**/dist/**": true,
-        "**/android/**": true,
-        "**/ios/**": true
+        "**/dist/**": true
     },
     "search.exclude": {
         "**/node_modules": true,
