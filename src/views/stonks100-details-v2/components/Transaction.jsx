@@ -21,6 +21,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     stockTrade,
     stockMySpotPos,
+    queryKycStatus,
     isTrade,
     coAcctUsdBalance,
 } from '@/api/us-trade.js'
@@ -29,6 +30,7 @@ import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
+import IdVerificationModal from '@/views/stonks100-details-v2/components/IdVerificationModal'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
@@ -49,6 +51,8 @@ import AppButton from '@/components/AppButton'
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
+// 默认先回退老 KYC 流程；需要切到 Sumsub 时改为 true。
+const ENABLE_SUMSUB_KYC = false
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -64,6 +68,8 @@ const Transaction = memo(({ currentUS }) => {
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
+    const [statusKYC, setStatusKYC] = useState('')
+    const [showActionsheetKYC, setShowActionsheetKYC] = useState(false)
     const [termsOfUsModel, setTermsOfUsModel] = useState(false)
     const [searchListModel, setSearchListModel] = useState(false)
     const [showOrderTypeSheet, setShowOrderTypeSheet] = useState(false)
@@ -84,6 +90,12 @@ const Transaction = memo(({ currentUS }) => {
 
     const timerAccectRef = useRef(null) // 定时器引用
 
+    const KYCOpen = useCallback(() => {
+        setShowActionsheetKYC(true)
+    }, [])
+    const KYCOClose = useCallback(() => {
+        setShowActionsheetKYC(false)
+    }, [])
     const termsOfUsModelOpen = useCallback(() => {
         setTermsOfUsModel(true)
     }, [])
@@ -346,10 +358,35 @@ const Transaction = memo(({ currentUS }) => {
                 }
                 // if (biometricIdentification) authentication()
                 try {
-                    const kycPassed = await ensureKycPassed()
-                    if (!kycPassed) {
-                        setBuyLoading(false)
-                        return
+                    if (ENABLE_SUMSUB_KYC) {
+                        const kycPassed = await ensureKycPassed()
+                        if (!kycPassed) {
+                            setBuyLoading(false)
+                            return
+                        }
+                    } else {
+                        const resKYC = await queryKycStatus()
+                        if (resKYC?.extra?.code === 0 && [1, 2, 3].includes(resKYC.data)) {
+                            switch (resKYC.data) {
+                                case 1:
+                                    setBuyLoading(false)
+                                    setStatusKYC('pending')
+                                    KYCOpen()
+                                    return
+                                case 3:
+                                    setBuyLoading(false)
+                                    setStatusKYC('unpass')
+                                    KYCOpen()
+                                    return
+                                default:
+                                    break
+                            }
+                        } else {
+                            setBuyLoading(false)
+                            setStatusKYC('home')
+                            KYCOpen()
+                            return
+                        }
                     }
 
                     if (isSwapped) {
@@ -940,6 +977,51 @@ const Transaction = memo(({ currentUS }) => {
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
+            {!ENABLE_SUMSUB_KYC && (
+                <Actionsheet isOpen={showActionsheetKYC} snapPoints={[80]} onClose={() => KYCOClose()}>
+                    <ActionsheetBackdrop className="bg-[#444]" />
+                    <ActionsheetContent className="bg-[--bg-color] border-0">
+                        <ActionsheetDragIndicatorWrapper>
+                            <ActionsheetDragIndicator
+                                className="bg-[--color-text]"
+                                style={styles.dragIndicator}
+                            />
+                        </ActionsheetDragIndicatorWrapper>
+                        <View className="w-full">
+                            <HStack className="justify-between items-center w-full">
+                                {statusKYC == 'home' ? (
+                                    <Text className="font-[500]" style={styles.sheetTitle}>
+                                        {t('stonks_identity_verification')}
+                                    </Text>
+                                ) : (
+                                    statusKYC !== 'pending' && (
+                                        <Pressable onPress={() => setStatusKYC('home')}>
+                                            <Icon
+                                                size={scaleUp(24)}
+                                                className=" text-[--color-text]"
+                                                icon="&#xe623;"
+                                            />
+                                        </Pressable>
+                                    )
+                                )}
+                                <Pressable onPress={() => KYCOClose()}>
+                                    <Icon
+                                        size={scaleUp(20)}
+                                        className=" text-[--color-text]"
+                                        icon="&#xe63e;"
+                                    />
+                                </Pressable>
+                            </HStack>
+                            <Separator />
+                            <IdVerificationModal
+                                statusKYC={statusKYC}
+                                setType={setStatusKYC}
+                                close={() => KYCOClose()}
+                            />
+                        </View>
+                    </ActionsheetContent>
+                </Actionsheet>
+            )}
         </View>
     )
 })

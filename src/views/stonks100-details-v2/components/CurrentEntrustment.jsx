@@ -90,12 +90,7 @@ const CurrentEntrustment = () => {
                                     className={`flex-row items-center justify-center rounded-md ${
                                         item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
                                     }`}
-                                    style={[
-                                        styles.sideBadge,
-                                        i18n.language !== 'en' && Platform.OS == 'android'
-                                            ? styles.sideBadgeAndroid
-                                            : styles.sideBadgeDefault,
-                                    ]}
+                                    style={styles.sideBadge}
                                 >
                                     <Text className="text-[#fff]" style={styles.sideBadgeText}>
                                         {item.side === 'BUY'
