@@ -11,6 +11,7 @@ import SearchResultList from './SearchResultList'
 import SearchSkeleton from './SearchSkeleton'
 import { searchAll, getSearchHotList } from '@/api/search'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import { getMarketList } from '@/api/market-home'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
@@ -19,13 +20,16 @@ import SearchIcon from '@/assets/icon/search/SearchIcon'
 const SEARCH_DELAY = 400
 const HISTORY_STORAGE_KEY = 'search_history'
 const MAX_HISTORY = 20
+const SPECIAL_HOT_UIDS = new Set(['12387', '172692'])
 const normalizeFavoriteSymbol = (symbol = '') => String(symbol).replace(/\.M$/i, '')
 const buildHotFavoriteSymbol = (item, type) => {
     const normalized = normalizeFavoriteSymbol(item?.symbol)
     if (!normalized) return ''
     if (type !== 3) return normalized
 
-    const quote = String(item?.sub_symbol || 'USDT').replace('/', '').toUpperCase()
+    const quote = String(item?.sub_symbol || 'USDT')
+        .replace('/', '')
+        .toUpperCase()
     const upper = normalized.toUpperCase()
     if (upper.endsWith(quote)) return normalized
     return `${normalized}${quote}`
@@ -39,6 +43,38 @@ const resolveHotFavoriteType = (item) => {
     // hot list fallback: `.M` usually means RWA symbol
     return /\.M$/i.test(item?.symbol || '') ? 1 : 3
 }
+const normalizeHotSymbol = (symbol = '', quote = 'USDT') => {
+    const raw = String(symbol || '')
+    if (!raw) return ''
+
+    const normalizedQuote = String(quote || 'USDT')
+        .replace('/', '')
+        .toUpperCase()
+    const upper = raw.toUpperCase()
+    if (upper.endsWith(normalizedQuote)) {
+        return raw.slice(0, Math.max(0, raw.length - normalizedQuote.length))
+    }
+
+    return raw
+}
+const mapHomeCryptoItemToHotItem = (item = {}) => {
+    const quote = 'USDT'
+    const symbol = normalizeHotSymbol(item?.symbol, quote)
+    const price = Number(item?.price ?? item?.lastPrice ?? 0)
+    const changePct = Number(item?.chg_pct ?? item?.changePct ?? item?.todaysChangePerc ?? 0)
+
+    return {
+        ...item,
+        icon: item?.icon || item?.logo || '',
+        symbol,
+        sub_symbol: quote,
+        price,
+        chg_pct: changePct,
+        product: Number(item?.product ?? 3),
+        is_collect: 0,
+        __hotCategory: 'crypto',
+    }
+}
 
 const SearchPanel = ({
     visible,
@@ -50,6 +86,7 @@ const SearchPanel = ({
 }) => {
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
+    const userInfo = useSelector((state) => state.user.userInfo)
     const colors = jsTheme[theme]
     const { t } = useTranslation()
     const { requireLogin } = useRequireLogin()
@@ -62,16 +99,20 @@ const SearchPanel = ({
     const [history, setHistory] = useState([])
     const [hotList, setHotList] = useState([])
     const [hotLoading, setHotLoading] = useState(false)
+    const [hideHotFavorite, setHideHotFavorite] = useState(false)
 
-    const showToast = useCallback((message) => {
-        toast.show({
-            message,
-            type: 'success',
-            duration: 2000,
-            position: 'top',
-            offset: -20,
-        })
-    }, [toast])
+    const showToast = useCallback(
+        (message) => {
+            toast.show({
+                message,
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -20,
+            })
+        },
+        [toast],
+    )
 
     const loadHistory = useCallback(async () => {
         try {
@@ -106,19 +147,35 @@ const SearchPanel = ({
     }, [])
 
     const loadHotList = useCallback(async () => {
+        const uid = String(userInfo?.id ?? '')
+        const isSpecialHotUser = SPECIAL_HOT_UIDS.has(uid)
         setHotLoading(true)
         try {
-            const res = await getSearchHotList()
-            const list = res?.data?.list ?? (Array.isArray(res?.data) ? res.data : null)
-            if (Array.isArray(list) && list.length > 0) {
-                setHotList(list)
+            if (!isSpecialHotUser) {
+                const res = await getSearchHotList()
+                const list = res?.data?.list ?? (Array.isArray(res?.data) ? res.data : null)
+                setHotList(Array.isArray(list) ? list : [])
+                setHideHotFavorite(false)
+                return
             }
+
+            const homeCryptoRes = await getMarketList({
+                scene: 'home',
+                tab: 'hot',
+                category: 'crypto',
+            })
+            const homeCryptoList = Array.isArray(homeCryptoRes?.data?.list)
+                ? homeCryptoRes.data.list
+                : []
+            const mappedCryptoList = homeCryptoList.map(mapHomeCryptoItemToHotItem)
+            setHotList(mappedCryptoList)
+            setHideHotFavorite(true)
         } catch (e) {
             console.warn('[search] hot list failed:', e)
         } finally {
             setHotLoading(false)
         }
-    }, [])
+    }, [userInfo?.id])
 
     useEffect(() => {
         if (visible) {
@@ -160,44 +217,58 @@ const SearchPanel = ({
     }, [])
 
     const hotFavPendingRef = useRef(new Set())
-    const doHotToggleFavorite = useCallback(async (item) => {
-        const type = resolveHotFavoriteType(item)
-        const symbol = buildHotFavoriteSymbol(item, type)
-        if (!symbol || !type) return
-        const lockKey = symbol
-        if (hotFavPendingRef.current.has(lockKey)) return
-        hotFavPendingRef.current.add(lockKey)
+    const doHotToggleFavorite = useCallback(
+        async (item) => {
+            const type = resolveHotFavoriteType(item)
+            const symbol = buildHotFavoriteSymbol(item, type)
+            if (!symbol || !type) return
+            const lockKey = symbol
+            if (hotFavPendingRef.current.has(lockKey)) return
+            hotFavPendingRef.current.add(lockKey)
 
-        const wasCollected = item.is_collect === 1
-        const newState = wasCollected ? 2 : 1
+            const wasCollected = item.is_collect === 1
+            const newState = wasCollected ? 2 : 1
 
-        setHotList((prev) =>
-            prev.map((it) => (it.symbol === item.symbol ? { ...it, is_collect: newState } : it)),
-        )
-
-        try {
-            if (wasCollected) {
-                await favoriteDelete({ symbol, type })
-                showToast(t('trade_tutorials_tooltips_remove_from_favorites'))
-            } else {
-                await favoriteAdd({ symbol, type })
-                showToast(t('stonks_add_to_favorites'))
-            }
-        } catch (e) {
             setHotList((prev) =>
                 prev.map((it) =>
-                    it.symbol === item.symbol ? { ...it, is_collect: wasCollected ? 1 : 2 } : it,
+                    it.symbol === item.symbol ? { ...it, is_collect: newState } : it,
                 ),
             )
-            console.warn('[search] hot favorite toggle failed:', e)
-        } finally {
-            hotFavPendingRef.current.delete(lockKey)
-        }
-    }, [showToast, t])
 
-    const handleHotToggleFavorite = useCallback((item) => {
-        requireLogin(() => doHotToggleFavorite(item), undefined, () => onClose?.())
-    }, [requireLogin, doHotToggleFavorite, onClose])
+            try {
+                if (wasCollected) {
+                    await favoriteDelete({ symbol, type })
+                    showToast(t('trade_tutorials_tooltips_remove_from_favorites'))
+                } else {
+                    await favoriteAdd({ symbol, type })
+                    showToast(t('stonks_add_to_favorites'))
+                }
+            } catch (e) {
+                setHotList((prev) =>
+                    prev.map((it) =>
+                        it.symbol === item.symbol
+                            ? { ...it, is_collect: wasCollected ? 1 : 2 }
+                            : it,
+                    ),
+                )
+                console.warn('[search] hot favorite toggle failed:', e)
+            } finally {
+                hotFavPendingRef.current.delete(lockKey)
+            }
+        },
+        [showToast, t],
+    )
+
+    const handleHotToggleFavorite = useCallback(
+        (item) => {
+            requireLogin(
+                () => doHotToggleFavorite(item),
+                undefined,
+                () => onClose?.(),
+            )
+        },
+        [requireLogin, doHotToggleFavorite, onClose],
+    )
 
     const handleCancel = useCallback(() => {
         Keyboard.dismiss()
@@ -295,8 +366,9 @@ const SearchPanel = ({
             ) : (
                 <HotSearchList
                     data={hotList}
-                    onItemPress={(item) => onItemPress?.(item, 'rwa')}
+                    onItemPress={(item) => onItemPress?.(item, item?.__hotCategory || 'rwa')}
                     onToggleFavorite={handleHotToggleFavorite}
+                    showFavorite={!hideHotFavorite}
                     ListHeaderComponent={
                         <SearchHistory
                             history={history}
