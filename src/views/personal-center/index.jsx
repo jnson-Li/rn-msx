@@ -182,13 +182,13 @@ const QUICK_ACCESS_ITEMS = [
         icon: <WalletIcon size={22} />,
         needLogin: true,
     },
-    {
-        key: 'TransferRecord',
-        label: '全球速汇',
-        labelKey: 'xcard_transfer',
-        icon: <GlobalRemitIcon size={22} />,
-        needLogin: true,
-    },
+    // {
+    //     key: 'TransferRecord',
+    //     label: '全球速汇',
+    //     labelKey: 'xcard_transfer',
+    //     icon: <GlobalRemitIcon size={22} />,
+    //     needLogin: true,
+    // },
     // {
     //     key: 'CardManage',
     //     label: '卡片管理',

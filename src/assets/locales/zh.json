@@ -844,5 +844,6 @@
     "search_tab_m_point": "麦点",
     "search_tab_notice": "公告",
     "search_no_results": "未找到相关结果",
-    "search_contract_perp": "永续"
+    "search_contract_perp": "永续",
+    "common_no_related_data": "暂无相关数据"
 }

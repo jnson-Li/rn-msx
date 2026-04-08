@@ -177,46 +177,47 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </View>
                 </View>
             </View>
-
-            <View className="flex-1">
-                {chartData.length > 0 && (
-                    <CartesianChart
-                        data={chartData}
-                        xKey="day"
-                        yKeys={['amount']}
-                        axisOptions={{
-                            lineColor: 'transparent',
-                            tickCount: 0,
-                        }}
-                        chartPressState={state}
-                        frame={{
-                            lineWidth: 0,
-                            strokeColor: 'transparent',
-                        }}
-                        domainPadding={5}
-                    >
-                        {({ points }) => (
-                            <>
-                                <Line
-                                    points={points.amount}
-                                    color="#EB4B6D"
-                                    strokeWidth={scale(2)}
-                                    animate={{ type: 'timing', duration: 300 }}
-                                />
-                                {isActive && (
-                                    <Circle
-                                        cx={state.x.position}
-                                        cy={state.y.amount.position}
-                                        r={scale(3)}
+            {Number(displayValue) > 0 && (
+                <View className="flex-1">
+                    {chartData.length > 0 && (
+                        <CartesianChart
+                            data={chartData}
+                            xKey="day"
+                            yKeys={['amount']}
+                            axisOptions={{
+                                lineColor: 'transparent',
+                                tickCount: 0,
+                            }}
+                            chartPressState={state}
+                            frame={{
+                                lineWidth: 0,
+                                strokeColor: 'transparent',
+                            }}
+                            domainPadding={5}
+                        >
+                            {({ points }) => (
+                                <>
+                                    <Line
+                                        points={points.amount}
                                         color="#EB4B6D"
-                                        opacity={0.8}
+                                        strokeWidth={scale(2)}
+                                        animate={{ type: 'timing', duration: 300 }}
                                     />
-                                )}
-                            </>
-                        )}
-                    </CartesianChart>
-                )}
-            </View>
+                                    {isActive && (
+                                        <Circle
+                                            cx={state.x.position}
+                                            cy={state.y.amount.position}
+                                            r={scale(3)}
+                                            color="#EB4B6D"
+                                            opacity={0.8}
+                                        />
+                                    )}
+                                </>
+                            )}
+                        </CartesianChart>
+                    )}
+                </View>
+            )}
         </View>
     )
 }

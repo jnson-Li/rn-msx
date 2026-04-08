@@ -836,5 +836,6 @@
     "search_tab_m_point": "M포인트",
     "search_tab_notice": "공지",
     "search_no_results": "검색 결과가 없습니다",
-    "search_contract_perp": "무기한"
+    "search_contract_perp": "무기한",
+    "common_no_related_data": "관련 데이터가 없습니다"
 }

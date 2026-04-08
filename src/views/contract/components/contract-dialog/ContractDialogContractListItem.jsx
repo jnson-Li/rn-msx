@@ -20,9 +20,9 @@ const ContractDialogContractListItem = React.memo(
                     onPress={() => onPressFavorite?.(item)}
                 >
                     <FavoriteIcon
-                        borderColor={item.is_favorite || item.favoriteType ? '#FEAE2B' : '#afafaf'}
+                        borderColor={item.is_favorite || item.isFavorite ? '#FEAE2B' : '#afafaf'}
                         fill={
-                            item.is_favorite || item.favoriteType
+                            item.is_favorite || item.isFavorite
                                 ? '#FEAE2B'
                                 : theme === 'dark'
                                   ? '#000'

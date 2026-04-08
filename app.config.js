@@ -1,8 +1,24 @@
 // app.config.js
 import pkg from './package.json'
 
-const CONFIG_PROFILE = process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE ?? 'store'
-const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT ?? 'development'
+const BUILD_PROFILE = process.env.EAS_BUILD_PROFILE
+const PROFILE_FALLBACKS = {
+    'test-ios': {
+        configProfile: 'local',
+        variant: 'test-ios',
+    },
+}
+const profileFallback = PROFILE_FALLBACKS[BUILD_PROFILE] ?? {}
+const CONFIG_PROFILE =
+    process.env.APP_CONFIG_PROFILE ??
+    process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE ??
+    profileFallback.configProfile ??
+    'store'
+const VARIANT =
+    process.env.APP_VARIANT ??
+    process.env.EXPO_PUBLIC_APP_VARIANT ??
+    profileFallback.variant ??
+    'production'
 const IS_DEV = VARIANT === 'development'
 const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
 const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
@@ -15,6 +31,9 @@ const CONFIG_BY_PROFILE = {
         owner: 'mystonks',
         projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
         updatesUrl: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
+        iosPackageID: 'com.msx.meyer',
+        androidPackageID: 'com.msx.meyer',
+        app_name: 'MSX MEYER',
     },
     store: {
         slug: 'msx-exchange',
@@ -22,6 +41,9 @@ const CONFIG_BY_PROFILE = {
         owner: 'msx-exchange',
         projectId: 'ae6c4a00-6d63-461b-944d-e7e5f17a9540',
         updatesUrl: 'https://u.expo.dev/ae6c4a00-6d63-461b-944d-e7e5f17a9540',
+        iosPackageID: 'com.msx.msxexapp',
+        androidPackageID: 'com.msx.exapp',
+        app_name: 'MSX',
     },
 }
 
@@ -40,6 +62,9 @@ const getAppName = () => {
     return 'MSX'
 }
 
+console.log('[APP NAME] >', getAppName())
+console.log('[IOS PACKAGE ID] >', getUniqueIdentifier())
+console.log('[ANDROID PACKAGE ID] >', getAndroidIdentifier())
 export default ({ config }) => {
     return {
         ...config,
@@ -205,6 +230,7 @@ export default ({ config }) => {
             eas: {
                 projectId: appProfile.projectId,
             },
+            APP_CONFIG_PROFILE: resolvedConfigProfile,
             EXPO_PUBLIC_APP_CONFIG_PROFILE: resolvedConfigProfile,
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
         },

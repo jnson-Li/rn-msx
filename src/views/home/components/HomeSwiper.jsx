@@ -280,14 +280,14 @@ const HomeSwiper = ({ navigation }) => {
                     </VStack>
                     <VStack style={styles.cardMedia}>
                         <MpointIcon size={proportionalScale(66)} />
-                        <Text className="text-[--color-text]" style={styles.pageIndex}>
+                        {/* <Text className="text-[--color-text]" style={styles.pageIndex}>
                             1<Text className="text-[--color-text-subtle-weak]">/2</Text>
-                        </Text>
+                        </Text> */}
                     </VStack>
                 </Pressable>
-                <Pressable
+                {/* <Pressable
                     onPress={() => {
-                        // navigation.navigate('ContractPage')
+                        navigation.navigate('ContractPage')
                     }}
                     className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
                     style={styles.card}
@@ -309,7 +309,7 @@ const HomeSwiper = ({ navigation }) => {
                             2<Text className="text-[--color-text-subtle-weak]">/2</Text>
                         </Text>
                     </VStack>
-                </Pressable>
+                </Pressable> */}
             </PagerView>
         </View>
     )

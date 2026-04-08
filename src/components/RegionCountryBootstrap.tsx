@@ -7,7 +7,11 @@ import { useCallback, useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
-import { setRegionCountryCode, setRegionLocationDetail } from '@/store/slices/app-slice'
+import {
+    setRegionCountryCode,
+    setRegionLocationDetail,
+    setRegionLocationFetchedAt,
+} from '@/store/slices/app-slice'
 import { location } from '@/api/ip'
 
 /**
@@ -28,7 +32,10 @@ export default function RegionCountryBootstrap() {
 
                 if (data != null && typeof data === 'object' && !Array.isArray(data)) {
                     dispatch(setRegionLocationDetail(data as Record<string, unknown>))
+                } else {
+                    dispatch(setRegionLocationDetail(undefined))
                 }
+                dispatch(setRegionLocationFetchedAt(Date.now()))
 
                 console.log('获取地区成功', data)
             })

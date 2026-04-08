@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -29,7 +29,6 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
-import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const DOMAINS = [
     '@gmail.com',
@@ -40,8 +39,6 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
-const IP_RESTRICTED_COUNTRY_CODES = ['US', 'HK']
-
 const styles = StyleSheet.create({
     switchText: {
         fontSize: proportionalFontScale(16),
@@ -174,7 +171,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const toast = useToast()
-    const { regionLocationDetail } = useSelector((state) => state.appFlags)
 
     // 状态管理
     const [step, setStep] = useState(1)
@@ -189,16 +185,11 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [isFocused, setIsFocused] = useState(false)
     const [showInvitationCode, setShowInvitationCode] = useState(false)
     const [xcardTip, setXcardTip] = useState(false)
-    const [showIpRestrictionModal, setShowIpRestrictionModal] = useState(false)
 
     const timerRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
-    const normalizedRegionCountryCode = String(regionLocationDetail?.countryCode || '').toUpperCase()
-    const shouldBlockByIpRestriction =
-        regionLocationDetail?.isOpen === true &&
-        IP_RESTRICTED_COUNTRY_CODES.includes(normalizedRegionCountryCode)
 
     // React Hook Form 初始化
     const {
@@ -323,10 +314,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         setFormData(currentData)
 
         if (step === 1) {
-            if (shouldBlockByIpRestriction) {
-                setShowIpRestrictionModal(true)
-                return
-            }
             setStep(2)
         } else if (step === 2) {
             if (cleanXcard && cleanXcard.length === 16) {
@@ -490,15 +477,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <IpRestrictionModal
-                isOpen={showIpRestrictionModal}
-                onClose={() => setShowIpRestrictionModal(false)}
-                ip={
-                    typeof regionLocationDetail?.ip === 'string' && regionLocationDetail.ip
-                        ? regionLocationDetail.ip
-                        : undefined
-                }
-            />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
