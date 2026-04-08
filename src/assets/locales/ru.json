@@ -828,5 +828,6 @@
     "search_tab_m_point": "MPoint",
     "search_tab_notice": "Объявления",
     "search_no_results": "Ничего не найдено",
-    "search_contract_perp": "Perp"
+    "search_contract_perp": "Perp",
+    "common_no_related_data": "Нет связанных данных"
 }

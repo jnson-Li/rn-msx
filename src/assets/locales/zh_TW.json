@@ -836,5 +836,6 @@
     "search_tab_m_point": "麥點",
     "search_tab_notice": "公告",
     "search_no_results": "未找到相關結果",
-    "search_contract_perp": "永續"
+    "search_contract_perp": "永續",
+    "common_no_related_data": "暫無相關數據"
 }

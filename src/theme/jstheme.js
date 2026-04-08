@@ -121,7 +121,7 @@ export const jsTheme = {
         colorIcon: 'rgba(255, 255, 255, 0.9)',
         colorIconSub: 'rgba(255, 255, 255, 0.7)',
         colorIconSubtle: 'rgba(255, 255, 255, 0.5)',
-        colorIconSubtleWeak: 'rgba(255, 255, 255, 0.4)',
+        colorIconSubtleWeak: 'rgba(255,255,255,0.4)',
         colorIconWeak: 'rgba(255, 255, 255, 0.3)',
         colorIconDisable: 'rgba(255, 255, 255, 0.2)',
         colorIconWhite: '#000000',

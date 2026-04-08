@@ -28,10 +28,7 @@ const MoneyRateItem = ({ item, t }) => {
     }
 
     return (
-        <View
-            className="bg-[--color-background-primary50]"
-            style={styles.moneyRateItemContainer}
-        >
+        <View className="bg-[--color-background-primary50]" style={styles.moneyRateItemContainer}>
             <SettingRow
                 leftContent={{
                     value: 'USD',
@@ -114,7 +111,7 @@ function ContractMoneyRate({ loadingMoreState, handleDataEmpty }, ref) {
     // const keyExtractor = (item, index) => `key-${index}`
 
     if (!Array.isArray(moneyRate) || moneyRate.length === 0)
-        return <EmptyDataComponent showEmpty={true} />
+        return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
 
     return (
         <>
