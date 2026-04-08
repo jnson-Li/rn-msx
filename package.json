@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
-    "version": "1.0.6",
-    "buildNumber": "100133",
+    "version": "1.0.7",
+    "buildNumber": "100135",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -26,7 +26,7 @@
         "build:dev": "eas build --platform all --profile development --non-interactive",
         "build:predev": "eas build --platform all --profile preview-dev --non-interactive",
         "build:prepro": "eas build --platform all --profile preview-pro --non-interactive",
-        "build:prod": "eas build --platform all --profile production --non-interactive",
+        "build:prod": "eas build --platform ios --profile test-ios",
         "update:dev": "bash ./update.sh development",
         "update:predev": "bash ./update.sh preview-dev",
         "update:prepro": "bash ./update.sh preview-pro",
