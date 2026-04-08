@@ -70,11 +70,6 @@ const getAppName = () => {
     if (IS_PREVIEW_PRO) return 'MSX PRO'
     return appProfile.app_name
 }
-console.log('[ process.env.EAS_BUILD_PROFILE ] >', process.env.EAS_BUILD_PROFILE)
-console.log('[RAW APP_CONFIG_PROFILE] >', process.env.APP_CONFIG_PROFILE)
-console.log('[RAW EXPO_PUBLIC_APP_CONFIG_PROFILE] >', process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE)
-console.log('[RAW APP_VARIANT] >', process.env.APP_VARIANT)
-console.log('[RAW EXPO_PUBLIC_APP_VARIANT] >', process.env.EXPO_PUBLIC_APP_VARIANT)
 
 console.log('[APP NAME] >', getAppName())
 console.log('[IOS PACKAGE ID] >', getUniqueIdentifier())
