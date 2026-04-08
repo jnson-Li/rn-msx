@@ -3,10 +3,14 @@ import { View } from 'react-native'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useFocusEffect } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useDispatch } from 'react-redux'
 import { webviewControl } from '@/views/webview/WebViewProvider'
 import { syncReload } from '@/views/webview/sync'
+import { setWalletH5TabBarHidden } from '@/store/slices/globleslices'
+import { emitter } from '@/utils/bus'
 
 export default function WalletH5Page() {
+    const dispatch = useDispatch()
     const tabBarHeight = useBottomTabBarHeight()
     const insets = useSafeAreaInsets()
 
@@ -16,10 +20,18 @@ export default function WalletH5Page() {
             webviewControl.setWebPath('xcard')
             webviewControl.show()
             syncReload()
+
+            const onWalletH5TabBar = ({ hidden }) => {
+                dispatch(setWalletH5TabBarHidden(hidden))
+            }
+            emitter.on('WALLET_H5_TAB_BAR', onWalletH5TabBar)
+
             return () => {
+                emitter.off('WALLET_H5_TAB_BAR', onWalletH5TabBar)
+                dispatch(setWalletH5TabBarHidden(false))
                 webviewControl.hide()
             }
-        }, []),
+        }, [dispatch]),
     )
 
     // 让 WebView 层适配 TabBar + 安全区（须包含 insets.bottom，否则异步得到的安全区不会同步到 WebView）

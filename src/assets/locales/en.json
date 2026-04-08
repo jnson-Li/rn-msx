@@ -843,5 +843,6 @@
     "search_tab_m_point": "MPoint",
     "search_tab_notice": "Notice",
     "search_no_results": "No results found",
-    "search_contract_perp": "Perp"
+    "search_contract_perp": "Perp",
+    "common_no_related_data": "No Data Available"
 }

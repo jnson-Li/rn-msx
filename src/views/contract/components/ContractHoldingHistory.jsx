@@ -215,7 +215,7 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
 
     // 列表空状态组件
     if (!Array.isArray(positionHistory) || positionHistory.length === 0) {
-        return <EmptyDataComponent showEmpty={true} />
+        return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
     }
 
     return (

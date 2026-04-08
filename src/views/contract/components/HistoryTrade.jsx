@@ -216,7 +216,7 @@ function HistoryTrade({ loadingMoreState }, ref) {
     const keyExtractor = (item, index) => `${item.id}-${item.ctime}-${index}`
 
     if (!Array.isArray(orderList) || orderList.length === 0)
-        return <EmptyDataComponent showEmpty={true} />
+        return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
 
     return (
         <>
