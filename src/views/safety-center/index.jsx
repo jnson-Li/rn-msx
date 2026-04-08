@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import translations from '@/views/login/components/code-info'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const SafetyCenter = () => {
     const { t, i18n } = useTranslation()
@@ -43,9 +44,9 @@ const SafetyCenter = () => {
                             {t_local.security_login_password}
                         </Text>
                         <HStack className="items-center">
-                            <Text className="text-[14px] font-normal text-[--color-text-weak]">
+                            <AlignAndroidText className="text-[14px]  text-[--color-text-weak]">
                                 修改
-                            </Text>
+                            </AlignAndroidText>
                             <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                         </HStack>
                     </HStack>
@@ -57,11 +58,11 @@ const SafetyCenter = () => {
                             {t_local.stonks_authenticator_app}
                         </Text>
                         <HStack className="items-center">
-                            <Text className="text-[14px] font-normal text-[--color-text-weak]">
+                            <AlignAndroidText className="text-[14px]  text-[--color-text-weak]">
                                 {userInfo?.two_fa_enabled
                                     ? t('status_bound')
                                     : t_local.security_unbound}
-                            </Text>
+                            </AlignAndroidText>
                             <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                         </HStack>
                     </HStack>

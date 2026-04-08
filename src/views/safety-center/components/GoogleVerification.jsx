@@ -2,11 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
     ActivityIndicator,
     Keyboard,
-    KeyboardAvoidingView,
     Linking,
     Platform,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     View,
@@ -17,6 +15,8 @@ import { Image } from 'expo-image'
 import QRCode from 'react-native-qrcode-svg'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector, useDispatch } from 'react-redux'
 import AppButton from '@/components/AppButton'
 import FormInput from '@/components/FormInput'
@@ -40,6 +40,9 @@ const getResponseCode = (response) => response?.extra?.code ?? response?.code
 const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
 
 const styles = StyleSheet.create({
+    page: {
+        flex: 1,
+    },
     content: {
         flexGrow: 1,
         paddingHorizontal: proportionalScale(16),
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(12),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
+        paddingHorizontal: proportionalScale(44),
     },
     inputTopSpacing: {
         marginTop: proportionalVerticalScale(24),
@@ -86,7 +90,7 @@ const styles = StyleSheet.create({
     },
     primaryButton: {
         marginTop: proportionalVerticalScale(32),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(12),
     },
     primaryButtonText: {
@@ -96,6 +100,10 @@ const styles = StyleSheet.create({
     appLogo: {
         width: proportionalScale(96),
         height: proportionalScale(96),
+    },
+    appRowImage: {
+        width: proportionalScale(74),
+        height: proportionalScale(74),
     },
     downloadButton: {
         marginTop: proportionalVerticalScale(12),
@@ -132,11 +140,18 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(20),
     },
+    appImageContainer: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
 })
 
 const GoogleVerification = () => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
+    const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
     const toast = useToast()
     const { copyToClipboard } = useCopyText()
@@ -191,7 +206,12 @@ const GoogleVerification = () => {
 
     const openStore = async (iosUrl, androidUrl, fallbackUrl) => {
         try {
-            const url = Platform.OS === 'ios' ? iosUrl : Platform.OS === 'android' ? androidUrl : fallbackUrl
+            const url =
+                Platform.OS === 'ios'
+                    ? iosUrl
+                    : Platform.OS === 'android'
+                      ? androidUrl
+                      : fallbackUrl
             await Linking.openURL(url)
         } catch (error) {
             console.error('打开链接失败:', error)
@@ -333,18 +353,24 @@ const GoogleVerification = () => {
     }, [])
 
     return (
-        <KeyboardAvoidingView
-            className="flex-1 bg-[--bg-color]"
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        >
-            <ScrollView
+        <View className="flex-1 bg-[--bg-color]" style={styles.page}>
+            <KeyboardAwareScrollView
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.content}
+                contentContainerStyle={[
+                    styles.content,
+                    { paddingBottom: insets.bottom + proportionalVerticalScale(32) },
+                ]}
+                extraHeight={proportionalVerticalScale(100)}
+                extraScrollHeight={proportionalVerticalScale(72)}
+                enableOnAndroid
+                enableAutomaticScroll
+                keyboardOpeningTime={0}
+                showsVerticalScrollIndicator={false}
             >
                 {step === 1 ? (
                     <View className="flex-1">
                         <HStack className="items-start justify-center gap-6 mt-6">
-                            <View className="items-center">
+                            <View style={styles.appImageContainer}>
                                 <Image
                                     source={google_bind_authentication}
                                     style={styles.appLogo}
@@ -359,12 +385,17 @@ const GoogleVerification = () => {
                                     {t_local.google_download_from_store}
                                 </AppButton>
                             </View>
-                            <View className="items-center">
-                                <Image
-                                    source={validator}
+                            <View style={styles.appImageContainer}>
+                                <View
+                                    className="flex-col items-center justify-center"
                                     style={styles.appLogo}
-                                    contentFit="contain"
-                                />
+                                >
+                                    <Image
+                                        source={validator}
+                                        style={styles.appRowImage}
+                                        contentFit="contain"
+                                    />
+                                </View>
                                 <AppButton
                                     type="gray"
                                     style={styles.downloadButton}
@@ -382,7 +413,7 @@ const GoogleVerification = () => {
                             textStyle={styles.primaryButtonText}
                             onPress={() => setStep(2)}
                         >
-                            {t('change_email_next')}
+                            {t('stonks_next_step')}
                         </AppButton>
                     </View>
                 ) : null}
@@ -404,7 +435,9 @@ const GoogleVerification = () => {
                                 <FormInput
                                     label={t_local.security_email_code}
                                     value={value ?? ''}
-                                    onChangeText={(text) => handleFieldChange('code', text, onChange)}
+                                    onChangeText={(text) =>
+                                        handleFieldChange('code', text, onChange)
+                                    }
                                     onBlur={onBlur}
                                     placeholder={t_local.stonks_input_captcha}
                                     keyboardType="number-pad"
@@ -468,7 +501,7 @@ const GoogleVerification = () => {
                             loading={bindLoading}
                             onPress={handleSubmit(setup2FAHandler)}
                         >
-                            {t('change_email_next')}
+                            {t('stonks_next_step')}
                         </AppButton>
                     </View>
                 ) : null}
@@ -476,14 +509,10 @@ const GoogleVerification = () => {
                 {step === 3 ? (
                     <View>
                         <HStack
-                            className="items-start gap-2 bg-[--color-border-header]"
+                            className="items-center gap-2 bg-[--color-border-header]"
                             style={styles.tipCard}
                         >
-                            <Icon
-                                size={14}
-                                className="text-[--color-text]"
-                                icon="&#xe6b9;"
-                            />
+                            <Icon size={14} className="text-[--color-text]" icon="&#xe6b9;" />
                             <Text className="text-[--color-text]" style={styles.tipText}>
                                 {t_local.google_save_key_tip}
                             </Text>
@@ -493,10 +522,7 @@ const GoogleVerification = () => {
                             <QRCode value={googleSecret?.qr_code || ''} size={150} level="M" />
                         </View>
 
-                        <Text
-                            className="text-[--color-text] text-center"
-                            style={styles.paragraph}
-                        >
+                        <Text className="text-[--color-text] text-center" style={styles.paragraph}>
                             {t_local.stonks_authenticator_app_scan_qr_or_key}
                         </Text>
 
@@ -556,17 +582,14 @@ const GoogleVerification = () => {
                             loading={bindLoading}
                             onPress={handleSubmit(verification2FA)}
                         >
-                            {t('change_email_next')}
+                            {t('stonks_next_step')}
                         </AppButton>
                     </View>
                 ) : null}
-            </ScrollView>
+            </KeyboardAwareScrollView>
 
-            <CodePromptModal
-                isOpen={MACCodeModal}
-                onClose={() => setMACCodeModal(false)}
-            />
-        </KeyboardAvoidingView>
+            <CodePromptModal isOpen={MACCodeModal} onClose={() => setMACCodeModal(false)} />
+        </View>
     )
 }
 export default GoogleVerification

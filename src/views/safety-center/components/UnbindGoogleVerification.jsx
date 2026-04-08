@@ -2,10 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
     ActivityIndicator,
     Keyboard,
-    KeyboardAvoidingView,
-    Platform,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     View,
@@ -16,18 +13,14 @@ import { Image } from 'expo-image'
 import QRCode from 'react-native-qrcode-svg'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector, useDispatch } from 'react-redux'
 import AppButton from '@/components/AppButton'
 import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import { HStack } from '@/components/ui'
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalBody,
-    ModalFooter,
-} from '@/components/ui/modal'
+import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { Button, ButtonText } from '@/components/ui/button'
 import useCopyText from '@/hooks/useCopyText'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -42,11 +35,15 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const getResponseCode = (response) => response?.extra?.code ?? response?.code
 const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
 
 const styles = StyleSheet.create({
+    page: {
+        flex: 1,
+    },
     content: {
         flexGrow: 1,
         paddingHorizontal: proportionalScale(16),
@@ -101,7 +98,7 @@ const styles = StyleSheet.create({
     },
     primaryButton: {
         marginTop: proportionalVerticalScale(32),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(12),
     },
     primaryButtonText: {
@@ -111,6 +108,10 @@ const styles = StyleSheet.create({
     appRowImage: {
         width: proportionalScale(96),
         height: proportionalScale(96),
+    },
+    appRowImage2: {
+        width: proportionalScale(70),
+        height: proportionalScale(70),
     },
     tipCard: {
         marginTop: proportionalVerticalScale(16),
@@ -151,12 +152,12 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(22),
     },
     modalButton: {
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
     },
 })
@@ -164,6 +165,7 @@ const styles = StyleSheet.create({
 const UnbindGoogleVerification = () => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
+    const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
     const { userInfo } = useSelector((state) => state.user)
     const toast = useToast()
@@ -372,13 +374,19 @@ const UnbindGoogleVerification = () => {
     }, [])
 
     return (
-        <KeyboardAvoidingView
-            className="flex-1 bg-[--bg-color]"
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        >
-            <ScrollView
+        <View className="flex-1 bg-[--bg-color]" style={styles.page}>
+            <KeyboardAwareScrollView
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.content}
+                contentContainerStyle={[
+                    styles.content,
+                    { paddingBottom: insets.bottom + proportionalVerticalScale(32) },
+                ]}
+                extraHeight={proportionalVerticalScale(100)}
+                extraScrollHeight={proportionalVerticalScale(72)}
+                enableOnAndroid
+                enableAutomaticScroll
+                keyboardOpeningTime={0}
+                showsVerticalScrollIndicator={false}
             >
                 {step === 1 ? (
                     <View>
@@ -390,7 +398,7 @@ const UnbindGoogleVerification = () => {
                             />
                             <Image
                                 source={validator}
-                                style={styles.appRowImage}
+                                style={styles.appRowImage2}
                                 contentFit="contain"
                             />
                         </HStack>
@@ -402,11 +410,11 @@ const UnbindGoogleVerification = () => {
                             {t_local.google_2fa_protection_tip}
                         </Text>
 
-                        <Pressable
-                            className="mt-10"
-                            onPress={replaceVerificationHandler}
-                        >
-                            <HStack className="items-center justify-between" style={styles.optionRow}>
+                        <Pressable className="mt-10" onPress={replaceVerificationHandler}>
+                            <HStack
+                                className="items-center justify-between"
+                                style={styles.optionRow}
+                            >
                                 <Text className="text-[--color-text]" style={styles.sectionTitle}>
                                     {t_local.stonks_authenticator_app_change}
                                 </Text>
@@ -419,7 +427,10 @@ const UnbindGoogleVerification = () => {
                         </Pressable>
 
                         <Pressable onPress={UnbindVerificationHandler}>
-                            <HStack className="items-center justify-between" style={styles.optionRow}>
+                            <HStack
+                                className="items-center justify-between"
+                                style={styles.optionRow}
+                            >
                                 <Text className="text-[--color-text]" style={styles.sectionTitle}>
                                     {t_local.stonks_authenticator_app_unbind}
                                 </Text>
@@ -446,7 +457,9 @@ const UnbindGoogleVerification = () => {
                                 <FormInput
                                     label={t_local.security_email_code}
                                     value={value ?? ''}
-                                    onChangeText={(text) => handleFieldChange('code', text, onChange)}
+                                    onChangeText={(text) =>
+                                        handleFieldChange('code', text, onChange)
+                                    }
                                     onBlur={onBlur}
                                     placeholder={t_local.stonks_input_captcha}
                                     keyboardType="number-pad"
@@ -549,7 +562,7 @@ const UnbindGoogleVerification = () => {
                             loading={bindLoading}
                             onPress={handleSubmit(verification2FA)}
                         >
-                            {t('change_email_next')}
+                            {t('stonks_next_step')}
                         </AppButton>
                     </View>
                 ) : null}
@@ -557,17 +570,16 @@ const UnbindGoogleVerification = () => {
                 {step === 3 ? (
                     <View>
                         <HStack
-                            className="items-start gap-2 bg-[--color-border-header]"
+                            className="items-center gap-2 bg-[--color-border-header]"
                             style={styles.tipCard}
                         >
-                            <Icon
-                                size={14}
+                            <Icon size={14} className="text-[--color-text]" icon="&#xe6b9;" />
+                            <AlignAndroidText
                                 className="text-[--color-text]"
-                                icon="&#xe6b9;"
-                            />
-                            <Text className="text-[--color-text]" style={styles.tipText}>
+                                style={styles.tipText}
+                            >
                                 {t_local.stonks_authenticator_app_change_withdraw_limit}
-                            </Text>
+                            </AlignAndroidText>
                         </HStack>
 
                         <View style={styles.qrWrapper}>
@@ -637,17 +649,13 @@ const UnbindGoogleVerification = () => {
                             loading={bindLoading}
                             onPress={handleSubmit(setup2FAHandler)}
                         >
-                            {t('change_email_next')}
+                            {t('stonks_next_step')}
                         </AppButton>
                     </View>
                 ) : null}
-            </ScrollView>
+            </KeyboardAwareScrollView>
 
-            <Modal
-                isOpen={noticeOpen}
-                onClose={() => setNoticeOpen(false)}
-                size="md"
-            >
+            <Modal isOpen={noticeOpen} onClose={() => setNoticeOpen(false)} size="md">
                 <ModalBackdrop className="bg-[#222]" />
                 <ModalContent className="bg-[--modal-bg-color] border-0">
                     <ModalBody>
@@ -663,7 +671,7 @@ const UnbindGoogleVerification = () => {
                     </ModalBody>
                     <ModalFooter>
                         <Button
-                            className="w-full h-12 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="w-full h-11 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
                             style={styles.modalButton}
                             onPress={() => {
                                 setNoticeOpen(false)
@@ -681,11 +689,8 @@ const UnbindGoogleVerification = () => {
                 </ModalContent>
             </Modal>
 
-            <CodePromptModal
-                isOpen={MACCodeModal}
-                onClose={() => setMACCodeModal(false)}
-            />
-        </KeyboardAvoidingView>
+            <CodePromptModal isOpen={MACCodeModal} onClose={() => setMACCodeModal(false)} />
+        </View>
     )
 }
 export default UnbindGoogleVerification

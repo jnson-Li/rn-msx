@@ -20,12 +20,12 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(22),
     },
     modalButton: {
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
     },
 })
@@ -63,7 +63,7 @@ const CodePromptModal = ({ isOpen, onClose }) => {
                 </ModalBody>
                 <ModalFooter>
                     <Button
-                        className="w-full h-12 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                        className="w-full h-11 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
                         style={styles.modalButton}
                         onPress={onClose}
                     >
