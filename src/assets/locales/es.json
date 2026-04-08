@@ -780,6 +780,7 @@
     "stonks_withdraw_address": "Dirección de Retiro",
     "stonks_withdraw_amount": "Cantidad de Retiro",
     "stonks_filled": "Filled",
+    "stonks_filled_full": "Completado por completo",
     "stonks_platform_trading_volume24": "Platform Trading Volume (24H)",
     "stonks_platform_fees24": "Platform Fees (24H)",
     "exit_application": "Press the ”Exit Application“ button again.",

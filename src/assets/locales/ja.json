@@ -403,6 +403,7 @@
     "stonks_withdraw_address": "出金アドレス",
     "stonks_withdraw_amount": "出金金額",
     "stonks_filled": "やくじょうずみ",
+    "stonks_filled_full": "完全約定",
     "stonks_platform_trading_volume24": "プラットフォーム取引量 (24時間)",
     "stonks_platform_fees24": "プラットフォーム手数料 (24時間)",
     "exit_application": "ログアウトをもう一度押します",

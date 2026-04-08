@@ -1,14 +1,10 @@
 import React from 'react'
 import { View, Text, FlatList, Platform, RefreshControl, StyleSheet } from 'react-native'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
-import { Image } from 'expo-image'
 import { stockHisOrders } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { getFormatTimeStr } from '@/utils/data.js'
-import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
-import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus.js'
 import {
     proportionalFontScale,
@@ -21,11 +17,41 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-const OrderHistory = () => {
+const isBuySide = (side) => String(side || '').toUpperCase() === 'BUY'
+
+const OrderHistory = ({ statusFilter = null }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
-    const { theme } = useSelector((state) => state.user)
+
+    const getSideLabel = useCallback(
+        (side) => {
+            const lang = String(i18n?.language || '').toLowerCase().replace('_', '-')
+            const isBuy = isBuySide(side)
+            if (lang.startsWith('zh-tw') || lang.includes('hant')) {
+                return isBuy ? '買' : '賣'
+            }
+            if (lang.startsWith('zh')) {
+                return isBuy ? '买' : '卖'
+            }
+            return isBuy ? 'buy' : 'sell'
+        },
+        [i18n?.language],
+    )
+
+    const formatDealPrice = (item) => {
+        const avg = item?.avgPrice != null && item?.avgPrice !== '' ? item.avgPrice : '0'
+        const entrustPrice = item?.price != null && item?.price !== '' ? item.price : '--'
+        return `${avg}/${entrustPrice}`
+    }
+
+    const formatOrderType = (type) => {
+        if (Number(type) === 1) return t('stonks_limit_order')
+        if (Number(type) === 2) return t('stonks_market_order')
+        return '--'
+    }
+
+    const isTradeHistoryMode = Number(statusFilter) === 2
 
     const getStockHisOrders = async () => {
         setLoading(true)
@@ -40,6 +66,7 @@ const OrderHistory = () => {
                 if (res.data.list == null) {
                     setOrderHistoryList([])
                 } else {
+                    console.log(res.data.list,'res.data.list')
                     setOrderHistoryList(res.data.list)
                 }
             }
@@ -56,12 +83,19 @@ const OrderHistory = () => {
         return () => emitter.off('DEALS_DONE', getStockHisOrders)
     }, [])
 
+    const displayOrderHistoryList = Array.isArray(orderHistoryList)
+        ? orderHistoryList.filter((item) => {
+              if (statusFilter == null) return true
+              return Number(item?.status) === Number(statusFilter)
+          })
+        : []
+
     return (
         <View className="flex-1 bg-[--bg-color]" style={styles.root}>
             <FlatList
-                data={orderHistoryList}
+                data={displayOrderHistoryList}
                 contentContainerStyle={
-                    orderHistoryList.length === 0 ? styles.emptyListContent : undefined
+                    displayOrderHistoryList.length === 0 ? styles.emptyListContent : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
@@ -69,11 +103,11 @@ const OrderHistory = () => {
                         className="border-b border-[--color-border-line]"
                         style={styles.card}
                     >
-                        <HStack className="items-center justify-between">
+                        <HStack className="justify-between items-center">
                             <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
-                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
+                                        isBuySide(item.side) ? 'bg-[#00C805]' : 'bg-[#FF5000]'
                                     }`}
                                     style={[
                                         styles.sideBadge,
@@ -83,9 +117,7 @@ const OrderHistory = () => {
                                     ]}
                                 >
                                     <Text className="text-[#fff]" style={styles.sideBadgeText}>
-                                        {item.side === 'BUY'
-                                            ? `${t('swaptrade_home_txs_buy')}`
-                                            : `${t('swaptrade_home_txs_sell')}`}
+                                        {getSideLabel(item.side)}
                                     </Text>
                                 </View>
                                 <Text
@@ -95,101 +127,133 @@ const OrderHistory = () => {
                                     {item.symbol}.M
                                 </Text>
                                 <Text
-                                    className="text-[--color-text-weak]"
-                                    style={styles.symbolTextWeak}
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
                                 >
                                     /USDT
                                 </Text>
                             </HStack>
-                            {item.status == 4 ? (
-                                <Text
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.statusText}
-                                >
-                                    {`${t('swaptrade_list_colored_canceled')}`}
-                                </Text>
-                            ) : item.status == 2 ? (
-                                <Text
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.statusText}
-                                >
-                                    {`${t('stonks_filled')}`}
-                                </Text>
-                            ) : (
-                                <Text
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.statusText}
-                                >
-                                    {`${t('commonall_resultpage_tag_failed')}`}
-                                </Text>
-                            )}
+                            {!isTradeHistoryMode &&
+                                (item.status == 4 ? (
+                                    <Text
+                                        className="text-[--color-text-subtle] font-[500]"
+                                        style={styles.statusText}
+                                    >
+                                        {`${t('swaptrade_list_colored_canceled')}`}
+                                    </Text>
+                                ) : item.status == 2 ? (
+                                    <Text
+                                        className="text-[--color-text-green-deep] font-[500]"
+                                        style={styles.statusText}
+                                    >
+                                        {`${t('stonks_filled_full')}`}
+                                    </Text>
+                                ) : (
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={styles.statusText}
+                                    >
+                                        {`${t('commonall_resultpage_tag_failed')}`}
+                                    </Text>
+                                ))}
                         </HStack>
-                        <HStack className="items-center justify-between">
-                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                <Text>{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
-                                <Text>(USD)</Text>
-                            </Text>
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.valueText}
-                            >
-                                {item.price}
-                            </Text>
-                        </HStack>
-                        <HStack className="items-center justify-between">
-                            <HStack>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    {t('stonks_filled_quantity')}
-                                </Text>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    ({item.symbol}.M)
-                                </Text>
-                            </HStack>
-                            <Text className="text-[--color-text]" style={styles.valueText}>
-                                {item.volume}
-                            </Text>
-                        </HStack>
-                        <HStack className="items-center justify-between">
-                            <HStack>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    {`${t('stonks_average_fill_price')}`}
-                                </Text>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    (USD)
-                                </Text>
-                            </HStack>
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.valueText}
-                            >
-                                {item.avgPrice || '--'}
-                            </Text>
-                        </HStack>
-                        <HStack className="items-center justify-between">
-                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                {`${t('commonall_enterfield_text_amount_ccy')}`}
-                            </Text>
-                            <Text
-                                className="font-[500] text-[--color-text]"
-                                style={styles.valueText}
-                            >
-                                {item.avgPrice && item.volume
-                                    ? `$${(item.avgPrice * item.volume).toFixed(2)}`
-                                    : '--'}
-                            </Text>
-                        </HStack>
-                        <HStack className="items-center justify-between">
+                        {isTradeHistoryMode ? (
+                            <>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {t('xcard_order_id')}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item?.id ?? '--'}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {t('commonall_enterfield_title_type')}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {formatOrderType(item?.type)}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {`${t('commonall_enterfield_title_price')} (USDT)`}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item?.price ?? '--'}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {`${t('stonks_filled_quantity')} (${item?.symbol || '--'})`}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item?.filledVol ?? '--'}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {`${t('commonall_column_tab_fees')} (${item?.feeCoin || 'USDT'})`}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item?.fee ?? '--'}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {`${t('rwa_currency_unit_amt')} (USDT)`}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item?.filledAmt ?? '--'}
+                                    </Text>
+                                </HStack>
+                            </>
+                        ) : (
+                            <>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {`${t('ok_component_okline_trade_record_filled')}${t('commonall_enterfield_title_price')}`}
+                                    </Text>
+                                    <Text
+                                        className="font-[500] text-[--color-text]"
+                                        style={styles.valueText}
+                                    >
+                                        {formatDealPrice(item)}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {t('ok_component_okline_onchart_tooltip_order_quantity')}
+                                    </Text>
+                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {item.volume}
+                                    </Text>
+                                </HStack>
+                                <HStack className="justify-between items-center">
+                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                        {t('commonall_enterfield_title_type')}
+                                    </Text>
+                                    <Text
+                                        className="font-[500] text-[--color-text]"
+                                        style={styles.valueText}
+                                    >
+                                        {formatOrderType(item.type)}
+                                    </Text>
+                                </HStack>
+                            </>
+                        )}
+                        <HStack className="justify-between items-center">
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('swaptrade_home_txs_time')}`}
                             </Text>
                             <Text className="text-[--color-text]" style={styles.valueText}>
-                                {getFormatTimeStr(item.createTime)}
+                                {item?.createTime ? getFormatTimeStr(item.createTime) : '--'}
                             </Text>
                         </HStack>
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-1 flex-col items-center justify-center">
+                    <View className="flex-col flex-1 justify-center items-center">
                         <NoDataIcon size={108} fill={''} />
                         <Text
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -232,16 +296,19 @@ const styles = StyleSheet.create({
     },
     sideBadge: {
         borderRadius: scaleUp(6),
-        paddingHorizontal: scaleUp(8),
+        width: scaleUp(24),
+        height: scaleUp(24),
         marginRight: scaleUp(8),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     sideBadgeDefault: {
-        paddingTop: scaleUpVertical(2),
-        paddingBottom: scaleUpVertical(3),
+        paddingTop: 0,
+        paddingBottom: 0,
     },
     sideBadgeAndroid: {
-        paddingTop: scaleUpVertical(4),
-        paddingBottom: scaleUpVertical(2),
+        paddingTop: 0,
+        paddingBottom: 0,
     },
     sideBadgeText: {
         color: '#fff',
@@ -250,19 +317,19 @@ const styles = StyleSheet.create({
         textAlignVertical: 'bottom',
     },
     symbolText: {
-        fontSize: scaleUpFont(14),
+        fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(20),
     },
     statusText: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(18),
     },
     metaText: {
-        fontSize: scaleUpFont(12),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(18),
     },
     valueText: {
-        fontSize: scaleUpFont(12),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(18),
     },
     emptyState: {

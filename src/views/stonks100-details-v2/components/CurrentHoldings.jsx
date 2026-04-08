@@ -1,14 +1,14 @@
 import React from 'react'
 import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect } from 'react'
-import { HStack, VStack, Pressable } from '@/components/ui'
-import { Image } from 'expo-image'
+import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { stockMySpotPos } from '@/api/us-trade'
-import Icon from '@/components/Icon'
 import { emitter } from '@/utils/bus.js'
+import Blurred3DBadge from '@/components/Blurred3DImage'
+import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -57,7 +57,7 @@ const CurrentHoldings = () => {
         }
     }
 
-    useEffect(() => {
+  useEffect(() => {
         setDataList(myAcctPosList || [])
     }, [myAcctPosList])
 
@@ -74,23 +74,30 @@ const CurrentHoldings = () => {
             <FlatList
                 data={dataList}
                 scrollEnabled={false}
-                contentContainerStyle={dataList.length === 0 ? styles.emptyListContent : undefined}
+                contentContainerStyle={
+                    !loading && dataList.length === 0 ? styles.emptyListContent : undefined
+                }
                 renderItem={({ item, index }) => (
                     <View key={index} style={styles.assetCard}>
                         <HStack className="justify-between items-center" style={styles.assetHeaderRow}>
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
-                                <Image
-                                    source={item?.icon || ''}
-                                    style={styles.assetIcon}
-                                    contentFit="contain"
-                                />
+                                <View style={styles.iconWrapper}>
+                                    <Blurred3DBadge
+                                        src={
+                                            item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                                ? USDTICON
+                                                : item?.icon
+                                        }
+                                        symbol={item?.symbol}
+                                        product={item?.product}
+                                        containerSize={scaleUp(36)}
+                                        size={scaleUp(28)}
+                                    />
+                                </View>
                                 <Text className="text-[--color-text] font-[500]" style={styles.assetSymbol}>
                                     {formatDisplaySymbol(item?.symbol)}
                                 </Text>
                             </HStack>
-                            <Pressable>
-                                <Icon size={scaleUp(18)} className="text-[--color-text-subtle]" icon="&#xe667;" />
-                            </Pressable>
                         </HStack>
 
                         {(item?.symbol === 'USDT' || item?.symbol === 'USD') ? (
@@ -196,15 +203,17 @@ const CurrentHoldings = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col justify-center items-center" style={styles.emptyStateWrap}>
-                        <NoDataIcon size={108} fill={''} />
-                        <Text
-                            className="text-[12px] font-[400] text-center text-[--color-text]"
-                            style={styles.noDataText}
-                        >
-                            {t('stonks_no_assets')}
-                        </Text>
-                    </View>
+                    loading ? null : (
+                        <View className="flex-col justify-center items-center" style={styles.emptyStateWrap}>
+                            <NoDataIcon size={108} fill={''} />
+                            <Text
+                                className="text-[12px] font-[400] text-center text-[--color-text]"
+                                style={styles.noDataText}
+                            >
+                                {t('stonks_no_assets')}
+                            </Text>
+                        </View>
+                    )
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -231,6 +240,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'rgba(255,255,255,0.08)',
         paddingVertical: scaleUpVertical(14),
+        backgroundColor: 'transparent',
     },
     assetHeaderRow: {
         marginBottom: scaleUpVertical(10),
@@ -238,10 +248,10 @@ const styles = StyleSheet.create({
     assetHeaderLeft: {
         gap: scaleUp(10),
     },
-    assetIcon: {
-        width: scaleUp(36),
-        height: scaleUp(36),
-        borderRadius: scaleUp(18),
+    iconWrapper: {
+        width: scaleUp(38),
+        height: scaleUp(38),
+        borderRadius: scaleUp(999),
     },
     assetSymbol: {
         fontSize: scaleUpFont(18),

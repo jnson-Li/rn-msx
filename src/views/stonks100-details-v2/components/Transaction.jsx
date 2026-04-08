@@ -47,6 +47,8 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 
 import AppButton from '@/components/AppButton'
+import DepositIcon from '@/assets/icon/trade/DepositIcon'
+import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -259,6 +261,15 @@ const Transaction = memo(({ currentUS }) => {
             setLegalTenderInput('')
         }
     }
+
+    const handleDeposit = useCallback(() => {
+        requireLogin(
+            () => {
+                navigation.navigate('rechargeScreen', { name: 'USDT', netWork: 'SOL' })
+            },
+            { stack: 'Stonks100DetailsV2' },
+        )
+    }, [navigation, requireLogin])
 
     const applyAmountPercent = useCallback(
         (pct) => {
@@ -632,14 +643,12 @@ const Transaction = memo(({ currentUS }) => {
                                         placeholderTextColor="#afafaf"
                                         placeholder="0.0"
                                         keyboardType="numeric"
-                                        value={marketInputMode === 'amount'
-                                            ? (isSwapped ? usSharesInput : legalTenderInput)
-                                            : (isSwapped ? legalTenderInput : usSharesInput)}
+                                        value={marketInputMode === 'amount' ? legalTenderInput : usSharesInput}
                                         onChangeText={(text) => {
                                             if (marketInputMode === 'amount') {
-                                                isSwapped ? handleUsSharesInput(text) : handleLegalTenderInput(text)
+                                                handleLegalTenderInput(text)
                                             } else {
-                                                isSwapped ? handleLegalTenderInput(text) : handleUsSharesInput(text)
+                                                handleUsSharesInput(text)
                                             }
                                         }}
                                     />
@@ -752,11 +761,11 @@ const Transaction = memo(({ currentUS }) => {
                         </Text>
                         <Pressable
                             hitSlop={8}
-                            onPress={() => (isSwapped ? handleMaxUSAmount() : handleMaxAmount())}
+                            onPress={handleDeposit}
                             style={styles.plusBtn}
-                            className="items-center justify-center bg-[#00C805]"
+                            className="justify-center items-center"
                         >
-                            <Text style={styles.plusBtnText}>+</Text>
+                            <DepositIcon size={scaleUp(16)} />
                         </Pressable>
                     </HStack>
                 </HStack>
@@ -851,7 +860,9 @@ const Transaction = memo(({ currentUS }) => {
                             </Text>
                         </View>
                         {priceType === 1 && (
-                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                            <ChooseIcon
+                                size={scaleUp(16)}
+                            />
                         )}
                     </Pressable>
                     <Pressable
@@ -867,7 +878,7 @@ const Transaction = memo(({ currentUS }) => {
                             </Text>
                         </View>
                         {priceType === 0 && (
-                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                            <ChooseIcon size={scaleUp(16)} />
                         )}
                     </Pressable>
                 </ActionsheetContent>
@@ -891,7 +902,7 @@ const Transaction = memo(({ currentUS }) => {
                             {t('rwa_currency_unit_qty')} ({symbolLabel})
                         </Text>
                         {marketInputMode === 'quantity' && (
-                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                            <ChooseIcon size={scaleUp(16)} />
                         )}
                     </Pressable>
                     <Pressable
@@ -902,7 +913,7 @@ const Transaction = memo(({ currentUS }) => {
                             {t('rwa_currency_unit_amt')} (USDT)
                         </Text>
                         {marketInputMode === 'amount' && (
-                            <Icon size={scaleUp(22)} className="text-[#00C805]" icon="&#xe63c;" />
+                            <ChooseIcon size={scaleUp(16)} />
                         )}
                     </Pressable>
                 </ActionsheetContent>
@@ -1109,16 +1120,16 @@ const styles = StyleSheet.create({
         marginBottom: scaleUpVertical(6),
     },
     availableRight: {
-        gap: scaleUp(10),
+        gap: scaleUp(8),
         alignItems: 'center',
     },
     infoValue: {
         fontSize: scaleUpFont(13),
-        fontWeight: '500',
+        fontWeight: '400',
     },
     plusBtn: {
-        width: scaleUp(22),
-        height: scaleUp(22),
+        width: scaleUp(16),
+        height: scaleUp(16),
         borderRadius: scaleUp(11),
     },
     plusBtnText: {
@@ -1156,7 +1167,7 @@ const styles = StyleSheet.create({
     orderButtonText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(24),
-        fontWeight: '600',
+        fontWeight: '500',
         color: '#000',
     },
     orderButtonTextSell: {

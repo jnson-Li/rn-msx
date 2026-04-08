@@ -392,6 +392,7 @@
     "stonks_withdraw_address": "提現地址",
     "stonks_withdraw_amount": "提現金額",
     "stonks_filled": "已成交",
+    "stonks_filled_full": "完全成交",
     "stonks_platform_trading_volume24": "平台成交量 (24H)",
     "stonks_platform_fees24": "平台手續費 (24H)",
     "stonks_platform_airdrop24": "本期空投 (24小時)",

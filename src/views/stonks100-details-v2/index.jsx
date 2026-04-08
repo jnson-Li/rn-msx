@@ -17,6 +17,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 
 const scaleUpFont = (n) => proportionalFontScale(n)
 const scaleUp = (n) => proportionalScale(n)
@@ -106,7 +107,7 @@ const Stonks100Details = ({ route }) => {
     }, [navigation])
 
     const goOrderHistory = useCallback(() => {
-        navigation.navigate('Stonks100ChartDetailsV2', currentUS)
+        navigation.navigate('Stonks100HistoryOrdersV2', currentUS)
     }, [navigation, currentUS])
 
     const assetCount = myAcctPosList?.length ?? 0
@@ -182,11 +183,7 @@ const Stonks100Details = ({ route }) => {
                                 </Pressable>
                             </View>
                             <Pressable onPress={goOrderHistory} hitSlop={8}>
-                                <Icon
-                                    size={scaleUp(20)}
-                                    className="text-[--color-text]"
-                                    icon="&#xe671;"
-                                />
+                                <HistoryIcon size={scaleUp(22)} />
                             </Pressable>
                         </View>
                         {bottomTab === 0 ? (
