@@ -340,7 +340,7 @@ export default function AccountPage({ route, navigation }) {
                             </Text>
                         </TouchableOpacity>
                         {/* 全球速汇暂时不加 */}
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             onPress={() => {
                                 if (!userType) return
                                 // 判断当前用户来源 1:老用户 2:xcard用户
@@ -368,7 +368,7 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('xcard_transfer')}
                             </Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
 
                     {/* 保证金 */}

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { getRwaData } from '@/api/us-trade.js'
 import { favoriteAdd, favoriteDelete, getStockContractDetailBySymbol } from '@/api/contract.js'
 import {
@@ -16,6 +17,7 @@ import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
+import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { scale, verticalScale } from '@/utils/size-matters'
 import navigation from '@/navigation/navigation'
 
@@ -38,6 +40,7 @@ const RwaMarketBoardListComponents = React.memo(
         const dispatch = useDispatch()
         const { t } = useTranslation()
         const toast = useToast()
+        const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
         const canClickGuard = useRef(canClick()).current
@@ -108,7 +111,7 @@ const RwaMarketBoardListComponents = React.memo(
                         upDownsScope: normalizeNumber(scope, 0),
                         price: normalizeNumber(price, 0),
                         pricePrecision: normalizeNumber(pricePrecision, 2),
-                        is_favorite: item?.is_favorite ?? 0,
+                        isFavorite: item?.isFavorite ?? item?.isFavorite ?? 0,
                     }
                 })
 
@@ -119,7 +122,36 @@ const RwaMarketBoardListComponents = React.memo(
                     })
                 }
 
-                setContractList(displayList)
+                if (!isPolling) {
+                    setContractList(displayList)
+                } else {
+                    setContractList((prevList) => {
+                        if (!Array.isArray(prevList) || prevList.length === 0) return displayList
+
+                        const updateMap = new Map()
+                        displayList.forEach((item) => {
+                            updateMap.set(String(item.id ?? item.symbol), {
+                                price: item.price,
+                                upDownsScope: item.upDownsScope,
+                                pricePrecision: item.pricePrecision,
+                            })
+                        })
+
+                        // 轮询时只更新行情字段，避免覆盖本地收藏状态导致闪烁
+                        return prevList.map((item) => {
+                            const update = updateMap.get(String(item.id ?? item.symbol))
+                            if (update) {
+                                return {
+                                    ...item,
+                                    price: update.price,
+                                    upDownsScope: update.upDownsScope,
+                                    pricePrecision: update.pricePrecision,
+                                }
+                            }
+                            return item
+                        })
+                    })
+                }
             } catch (e) {
                 console.warn('获取 RWA 看板数据失败:', e)
             } finally {
@@ -157,39 +189,59 @@ const RwaMarketBoardListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleAddFavoriteOrCancel = (item) => {
-            if (!canClickGuard()) return null
+            return requireLogin(
+                () => {
+                    // 防止短时间重复点击导致重复请求/重复乐观更新
+                    if (!canClickGuard()) return null
 
-            const itemId = item.id
-            const symbol = String(item.symbol ?? '').replace('USDT', '')
-            const newFavoriteStatus = !item.is_favorite
+                    const itemId = item.id
+                    const symbol = String(item.symbol ?? '').replace('.M', '')
 
-            setContractList((prevList) =>
-                (prevList ?? []).map((contract) =>
-                    contract.id === itemId
-                        ? { ...contract, is_favorite: newFavoriteStatus }
-                        : contract,
-                ),
+                    const newFavoriteStatus = !item.isFavorite
+                    setContractList((prevList) =>
+                        (prevList ?? []).map((contract) =>
+                            contract.id === itemId
+                                ? { ...contract, isFavorite: newFavoriteStatus }
+                                : contract,
+                        ),
+                    )
+
+                    if (item.isFavorite) {
+                        favoriteDelete({ symbol, type: 1 })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_remove_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('RWA 看板取消收藏失败:', err)
+                            })
+                    } else {
+                        favoriteAdd({ symbol, type: 1 })
+                            .then(() => {
+                                toast.show({
+                                    message: t('stonks_add_favorite'),
+                                    type: 'success',
+                                    duration: 2000,
+                                    position: 'top',
+                                    offset: -80,
+                                })
+                            })
+                            .catch((err) => {
+                                console.warn('RWA 看板添加收藏失败:', err)
+                            })
+                    }
+                },
+                { stack: 'ContractPage' },
+                () => {
+                    onCloseDialog?.()
+                    return new Promise((resolve) => setTimeout(resolve, 350))
+                },
             )
-
-            const apiPromise = item.is_favorite
-                ? favoriteDelete({ symbol, type: 2 })
-                : favoriteAdd({ symbol, type: 2 })
-
-            apiPromise
-                .then(() => {
-                    toast.show({
-                        message: item.is_favorite
-                            ? t('stonks_remove_favorite')
-                            : t('stonks_add_favorite'),
-                        type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
-                    })
-                })
-                .catch((err) => {
-                    console.warn('RWA 看板收藏失败:', err)
-                })
         }
 
         const handleSelectContract = useCallback(
@@ -213,6 +265,7 @@ const RwaMarketBoardListComponents = React.memo(
             [onCloseDialog],
         )
 
+        // console.log('contractList', contractList)
         return (
             <View className="flex-1">
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
@@ -223,50 +276,45 @@ const RwaMarketBoardListComponents = React.memo(
                         keyExtractor={(item) => String(item.id ?? item.symbol)}
                         contentContainerStyle={styles.listContent}
                         renderItem={({ item }) => (
-                            <View className="flex-row items-center">
-                                <TouchableOpacity
-                                    hitSlop={styles.favoriteHitSlop}
-                                    // onPress={() => handleAddFavoriteOrCancel(item)}
-                                >
-                                    {/* 收藏入口在此处（原代码已注释） */}
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    onPress={() =>
-                                        handleSelectContract(
-                                            String(item.symbol ?? '').replace('.M', ''),
-                                        )
-                                    }
-                                    className="py-2.5 px-2 flex-1 flex-row items-center justify-between"
-                                >
-                                    <View className="flex flex-row items-center">
-                                        <Text className="text-[14px] font-[600] text-[--color-text]">
-                                            {item.symbol}
-                                        </Text>
-                                        <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
-                                            {' '}
-                                            /USDT
-                                        </Text>
-                                    </View>
-                                    <View className="flex flex-col items-end">
-                                        <Text className="text-[14px] font-[600] text-[--color-text]">
-                                            {'$' +
-                                                truncateDecimalTrimZero(
-                                                    item.price,
-                                                    item.pricePrecision,
-                                                )}
-                                        </Text>
-                                        <Text
-                                            className={
-                                                item.upDownsScope > 0
-                                                    ? 'text-[--color-text-up] text-[14px] font-[400]'
-                                                    : 'text-[--color-text-down] text-[14px] font-[400]'
-                                            }
-                                        >
-                                            {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </View>
+                            <ContractDialogContractListItem
+                                item={item}
+                                onPressItem={(selectedItem) =>
+                                    handleSelectContract(
+                                        String(selectedItem.symbol ?? '').replace('.M', ''),
+                                    )
+                                }
+                                // 保持当前行为一致：RWA 列表暂不启用收藏点击
+                                onPressFavorite={handleAddFavoriteOrCancel}
+                                itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                            >
+                                <View className="flex flex-row items-center">
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {item.symbol}
+                                    </Text>
+                                    <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                        {' '}
+                                        /USDT
+                                    </Text>
+                                </View>
+                                <View className="flex flex-col items-end">
+                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        {'$' +
+                                            truncateDecimalTrimZero(
+                                                item.price,
+                                                item.pricePrecision,
+                                            )}
+                                    </Text>
+                                    <Text
+                                        className={
+                                            item.upDownsScope > 0
+                                                ? 'text-[--color-text-up] text-[14px] font-[400]'
+                                                : 'text-[--color-text-down] text-[14px] font-[400]'
+                                        }
+                                    >
+                                        {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
+                                    </Text>
+                                </View>
+                            </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
@@ -300,12 +348,6 @@ const RwaMarketBoardListComponents = React.memo(
 const styles = {
     listContent: {
         paddingBottom: verticalScale(10),
-    },
-    favoriteHitSlop: {
-        top: verticalScale(20),
-        bottom: verticalScale(20),
-        left: scale(20),
-        right: scale(20),
     },
     emptyImage: {
         width: scale(200),

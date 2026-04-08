@@ -232,14 +232,16 @@ const FavoritesListComponents = React.memo(
             (item) => {
                 return requireLogin(
                     () => {
-                        if (coType === 2) {
-                            return
-                        }
                         const itemId = item.id
-                        const symbol = coType === 1 ? item.symbol.replace('USDT', '') : item.symbol
+                        const symbol =
+                            coType === 1
+                                ? item.symbol.replace('USDT', '')
+                                : coType === 2
+                                  ? item.symbol.replace('.M', '')
+                                  : item.symbol
                         favoriteDelete({
                             symbol: symbol,
-                            type: coType === 3 ? 3 : 2, // 2: RWA合约 || 港股 3: 加密货币
+                            type: coType === 2 ? 1 : coType === 3 ? 3 : 2, // 1: 港股 2: RWA合约 3: 加密货币
                         })
                             .then((res) => {
                                 toast.show({

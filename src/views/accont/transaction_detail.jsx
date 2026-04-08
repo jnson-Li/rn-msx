@@ -12,7 +12,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import { scale, verticalScale } from '@/utils/size-matters'
 import { OnlineServiceIcon } from '@/assets/icon'
 import { showCustomerService } from '@/utils/intercom'
-
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 
 export default function TransactionDetail({ route, navigation }) {
@@ -20,6 +20,7 @@ export default function TransactionDetail({ route, navigation }) {
     const toast = useToast()
     const { theme } = useSelector((state) => state.user)
     const bottomRef = useRef(null)
+    const insets = useSafeAreaInsets()
     const [openDialog, setOpenDialog] = useState(false)
 
     const record = useMemo(() => route?.params || {}, [route?.params])
@@ -212,7 +213,10 @@ export default function TransactionDetail({ route, navigation }) {
     const amountPrefix = record.type === 2 ? '+' : '-'
     const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
     return (
-        <View className="flex-1 bg-[--color-background] px-[20px] pb-4">
+        <View
+            className="flex-1 bg-[--color-background] px-[20px] pb-4"
+            style={{ paddingBottom: insets.bottom + 20 }}
+        >
             <View className="mt-8 w-full" style={styles.pageGap}>
                 <View className="items-center" style={styles.headerGap}>
                     <View

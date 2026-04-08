@@ -228,9 +228,9 @@ export default function WebViewProvider({ children }) {
                                     return
                                 }
 
-                                if (data.type === 'NAVIGATE') {
-                                    emitter.emit('NAVIGATE', data.payload)
-                                }
+                                // if (data.type === 'NAVIGATE') {
+                                //     emitter.emit('NAVIGATE', data.payload)
+                                // }
 
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()

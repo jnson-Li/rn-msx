@@ -9,7 +9,7 @@ import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
 
-const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
+const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = true }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const rankNum = index + 1
@@ -75,25 +75,33 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite }) => {
                 </Text>
             </View>
 
-            <View style={{ alignItems: 'flex-end', marginRight: 12 }}>
+            <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
                 <Text style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}>
                     ${item.price}
                 </Text>
                 <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
             </View>
 
-            <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
-                {item.is_collect === 1 ? (
-                    <FavoriteCheck size={18} fillColor={colors.colorTextWarning} />
-                ) : (
-                    <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
-                )}
-            </Pressable>
+            {showFavorite ? (
+                <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
+                    {item.is_collect === 1 ? (
+                        <FavoriteCheck size={18} fillColor={colors.colorTextWarning} />
+                    ) : (
+                        <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
+                    )}
+                </Pressable>
+            ) : null}
         </Pressable>
     )
 }
 
-const HotSearchList = ({ data, onItemPress, onToggleFavorite, ListHeaderComponent }) => {
+const HotSearchList = ({
+    data,
+    onItemPress,
+    onToggleFavorite,
+    ListHeaderComponent,
+    showFavorite = true,
+}) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const { t } = useTranslation()
@@ -127,6 +135,7 @@ const HotSearchList = ({ data, onItemPress, onToggleFavorite, ListHeaderComponen
                     index={index}
                     onPress={onItemPress}
                     onToggleFavorite={onToggleFavorite}
+                    showFavorite={showFavorite}
                 />
             )}
             showsVerticalScrollIndicator={false}
