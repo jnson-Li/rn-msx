@@ -15,10 +15,10 @@ export const languageList = [
         id: 'ja',
         title: '日本語',
     },
-    {
-        id: 'ru',
-        title: 'Русский',
-    },
+    // {
+    //     id: 'ru',
+    //     title: 'Русский',
+    // },
     {
         id: 'zh_TW',
         title: '繁體中文',
