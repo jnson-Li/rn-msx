@@ -21,6 +21,8 @@ const SWIPE_DISTANCE_THRESHOLD = proportionalScale(48)
 const SWIPE_VELOCITY_THRESHOLD = 0.3
 const SETTLE_EASING = Easing.out(Easing.cubic)
 
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+
 interface Props {
     index: number
     routes: CustomTabBarRoute[]
@@ -31,8 +33,6 @@ interface Props {
     fillHeight?: boolean
     shouldBlockSwipe?: () => boolean
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export default function MarketSwipeFollowTabs({
     index,
@@ -46,7 +46,6 @@ export default function MarketSwipeFollowTabs({
 }: Props) {
     const position = useRef(new Animated.Value(index)).current
     const scenesTranslateX = useRef(new Animated.Value(0)).current
-    const translateXListenerRef = useRef<string | null>(null)
     const currentTranslateXRef = useRef(0)
     const dragStartTranslateXRef = useRef(0)
     const pendingIndexRef = useRef<number | null>(null)
@@ -101,24 +100,6 @@ export default function MarketSwipeFollowTabs({
     useEffect(() => {
         position.setValue(index)
     }, [index, position])
-
-    useEffect(() => {
-        translateXListenerRef.current = scenesTranslateX.addListener(({ value }) => {
-            currentTranslateXRef.current = value
-
-            if (!containerWidth) return
-
-            const nextPosition = clamp(-value / containerWidth, 0, Math.max(routes.length - 1, 0))
-            position.setValue(nextPosition)
-        })
-
-        return () => {
-            if (translateXListenerRef.current) {
-                scenesTranslateX.removeListener(translateXListenerRef.current)
-                translateXListenerRef.current = null
-            }
-        }
-    }, [containerWidth, position, routes.length, scenesTranslateX])
 
     useEffect(() => {
         const availableRouteKeys = new Set(routes.map((route) => route.key))
