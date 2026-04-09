@@ -1,27 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-    Animated,
-    Easing,
     PanResponder,
     StyleSheet,
     View,
     type LayoutChangeEvent,
     type PanResponderGestureState,
 } from 'react-native'
+import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager-view'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
 
-const TAB_SWIPE_ANIMATION_DURATION = 440
 const DIRECTION_LOCK_DISTANCE = proportionalScale(6)
 const HORIZONTAL_CAPTURE_DISTANCE = proportionalScale(8)
 const VERTICAL_SCROLL_DISTANCE = proportionalVerticalScale(12)
 const HORIZONTAL_CAPTURE_RATIO = 1.08
 const CLEAR_VERTICAL_INTENT_RATIO = 1.35
-const SWIPE_DISTANCE_THRESHOLD = proportionalScale(48)
-const SWIPE_VELOCITY_THRESHOLD = 0.3
-const SETTLE_EASING = Easing.out(Easing.cubic)
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 interface Props {
     index: number
@@ -44,62 +37,32 @@ export default function MarketSwipeFollowTabs({
     fillHeight = false,
     shouldBlockSwipe,
 }: Props) {
-    const position = useRef(new Animated.Value(index)).current
-    const scenesTranslateX = useRef(new Animated.Value(0)).current
-    const currentTranslateXRef = useRef(0)
-    const dragStartTranslateXRef = useRef(0)
+    const pagerRef = useRef<PagerView>(null)
     const pendingIndexRef = useRef<number | null>(null)
-    const hasInitializedTranslateRef = useRef(false)
     const [containerWidth, setContainerWidth] = useState(0)
-    const [renderedRouteKeys, setRenderedRouteKeys] = useState<string[]>(
-        routes[index] ? [routes[index].key] : [],
-    )
-    const isHorizontalGestureRef = useRef(false)
+    const [renderedRouteKeys, setRenderedRouteKeys] = useState<string[]>([])
     const gestureIntentRef = useRef<'idle' | 'horizontal' | 'vertical'>('idle')
 
     const activeRoute = routes[index]
+    const pagerKey = useMemo(() => routes.map((route) => route.key).join(':'), [routes])
 
     const ensureRouteRendered = useCallback(
         (routeIndex: number) => {
-            const route = routes[routeIndex]
-            if (!route) return
+            const nextIndexes = [routeIndex - 1, routeIndex, routeIndex + 1]
+            const nextKeys = nextIndexes
+                .map((candidateIndex) => routes[candidateIndex]?.key)
+                .filter((key): key is string => Boolean(key))
+
+            if (!nextKeys.length) return
 
             setRenderedRouteKeys((prev) => {
-                if (prev.includes(route.key)) return prev
-                return [...prev, route.key]
+                const merged = new Set(prev)
+                nextKeys.forEach((key) => merged.add(key))
+                return Array.from(merged)
             })
         },
         [routes],
     )
-
-    const animateToIndex = useCallback(
-        (nextIndex: number, animated = true) => {
-            if (!containerWidth) return
-
-            const nextTranslateX = -nextIndex * containerWidth
-
-            scenesTranslateX.stopAnimation()
-
-            if (!animated) {
-                scenesTranslateX.setValue(nextTranslateX)
-                currentTranslateXRef.current = nextTranslateX
-                position.setValue(nextIndex)
-                return
-            }
-
-            Animated.timing(scenesTranslateX, {
-                toValue: nextTranslateX,
-                duration: TAB_SWIPE_ANIMATION_DURATION,
-                easing: SETTLE_EASING,
-                useNativeDriver: true,
-            }).start()
-        },
-        [containerWidth, position, scenesTranslateX],
-    )
-
-    useEffect(() => {
-        position.setValue(index)
-    }, [index, position])
 
     useEffect(() => {
         const availableRouteKeys = new Set(routes.map((route) => route.key))
@@ -107,7 +70,7 @@ export default function MarketSwipeFollowTabs({
         setRenderedRouteKeys((prev) => {
             const nextKeys = prev.filter((key) => availableRouteKeys.has(key))
 
-            if (activeRoute && !nextKeys.includes(activeRoute.key)) {
+            if (!nextKeys.length && activeRoute) {
                 nextKeys.push(activeRoute.key)
             }
 
@@ -116,23 +79,19 @@ export default function MarketSwipeFollowTabs({
     }, [activeRoute, routes])
 
     useEffect(() => {
-        if (!containerWidth) return
-
         ensureRouteRendered(index)
+    }, [ensureRouteRendered, index])
 
-        if (!hasInitializedTranslateRef.current) {
-            animateToIndex(index, false)
-            hasInitializedTranslateRef.current = true
-            return
-        }
+    useEffect(() => {
+        if (!routes[index]) return
 
         if (pendingIndexRef.current === index) {
             pendingIndexRef.current = null
             return
         }
 
-        animateToIndex(index, true)
-    }, [animateToIndex, containerWidth, ensureRouteRendered, index])
+        pagerRef.current?.setPageWithoutAnimation(index)
+    }, [index, routes])
 
     const jumpTo = useCallback(
         (key: string) => {
@@ -141,10 +100,10 @@ export default function MarketSwipeFollowTabs({
 
             ensureRouteRendered(nextIndex)
             pendingIndexRef.current = nextIndex
-            animateToIndex(nextIndex)
+            pagerRef.current?.setPage(nextIndex)
             onIndexChange(nextIndex)
         },
-        [animateToIndex, ensureRouteRendered, index, onIndexChange, routes],
+        [ensureRouteRendered, index, onIndexChange, routes],
     )
 
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
@@ -156,9 +115,25 @@ export default function MarketSwipeFollowTabs({
         })
     }, [])
 
-    const shouldCaptureHorizontalSwipe = useCallback(
+    const handlePageSelected = useCallback(
+        (event: PagerViewOnPageSelectedEvent) => {
+            const nextIndex = event.nativeEvent.position
+            ensureRouteRendered(nextIndex)
+
+            if (pendingIndexRef.current === nextIndex) {
+                pendingIndexRef.current = null
+            }
+
+            if (nextIndex !== index) {
+                onIndexChange(nextIndex)
+            }
+        },
+        [ensureRouteRendered, index, onIndexChange],
+    )
+
+    const shouldCaptureBlockedSwipe = useCallback(
         (gestureState: PanResponderGestureState) => {
-            if (shouldBlockSwipe?.()) {
+            if (!shouldBlockSwipe?.()) {
                 gestureIntentRef.current = 'idle'
                 return false
             }
@@ -199,116 +174,38 @@ export default function MarketSwipeFollowTabs({
         [shouldBlockSwipe],
     )
 
-    const settleToIndex = useCallback(
-        (gestureState: PanResponderGestureState) => {
-            if (!containerWidth) return
-
-            const { dx, vx } = gestureState
-            const hasEnoughDistance = Math.abs(dx) > SWIPE_DISTANCE_THRESHOLD
-            const hasEnoughVelocity = Math.abs(vx) > SWIPE_VELOCITY_THRESHOLD
-
-            let nextIndex = index
-
-            if ((hasEnoughDistance || hasEnoughVelocity) && dx < 0 && index < routes.length - 1) {
-                nextIndex = index + 1
-            } else if ((hasEnoughDistance || hasEnoughVelocity) && dx > 0 && index > 0) {
-                nextIndex = index - 1
-            }
-
-            ensureRouteRendered(nextIndex)
-            pendingIndexRef.current = nextIndex
-            animateToIndex(nextIndex)
-
-            if (nextIndex !== index) {
-                onIndexChange(nextIndex)
-            }
-        },
-        [animateToIndex, containerWidth, ensureRouteRendered, index, onIndexChange, routes.length],
-    )
-
-    const panResponder = useMemo(
+    const swipeBlockerResponder = useMemo(
         () =>
             PanResponder.create({
                 onStartShouldSetPanResponderCapture: () => {
                     gestureIntentRef.current = 'idle'
-                    isHorizontalGestureRef.current = false
                     return false
                 },
                 onStartShouldSetPanResponder: () => false,
-                onMoveShouldSetPanResponderCapture: (_, gestureState) => {
-                    const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
-
-                    if (shouldCapture) {
-                        isHorizontalGestureRef.current = true
-                    }
-
-                    return false
-                },
-                onMoveShouldSetPanResponder: (_, gestureState) => {
-                    const shouldCapture = shouldCaptureHorizontalSwipe(gestureState)
-
-                    if (shouldCapture) {
-                        isHorizontalGestureRef.current = true
-                    }
-
-                    return shouldCapture
-                },
-                onPanResponderGrant: () => {
-                    gestureIntentRef.current = 'horizontal'
-                    isHorizontalGestureRef.current = true
-                    scenesTranslateX.stopAnimation()
-                    dragStartTranslateXRef.current = currentTranslateXRef.current
-                },
-                onPanResponderMove: (_, gestureState) => {
-                    if (!isHorizontalGestureRef.current || !containerWidth) return
-
-                    const minTranslateX = -(routes.length - 1) * containerWidth
-                    const nextTranslateX = clamp(
-                        dragStartTranslateXRef.current + gestureState.dx,
-                        minTranslateX,
-                        0,
-                    )
-
-                    scenesTranslateX.setValue(nextTranslateX)
-                },
-                onPanResponderRelease: (_, gestureState) => {
-                    if (isHorizontalGestureRef.current) {
-                        settleToIndex(gestureState)
-                    }
-
-                    isHorizontalGestureRef.current = false
-                    gestureIntentRef.current = 'idle'
-                },
-                onPanResponderTerminate: (_, gestureState) => {
-                    if (isHorizontalGestureRef.current) {
-                        settleToIndex(gestureState)
-                    }
-
-                    isHorizontalGestureRef.current = false
-                    gestureIntentRef.current = 'idle'
-                },
+                onMoveShouldSetPanResponderCapture: (_, gestureState) =>
+                    shouldCaptureBlockedSwipe(gestureState),
+                onMoveShouldSetPanResponder: (_, gestureState) =>
+                    shouldCaptureBlockedSwipe(gestureState),
                 onPanResponderTerminationRequest: () => true,
+                onPanResponderRelease: () => {
+                    gestureIntentRef.current = 'idle'
+                },
+                onPanResponderTerminate: () => {
+                    gestureIntentRef.current = 'idle'
+                },
                 onShouldBlockNativeResponder: () => true,
             }),
-        [
-            containerWidth,
-            routes.length,
-            scenesTranslateX,
-            settleToIndex,
-            shouldCaptureHorizontalSwipe,
-        ],
+        [shouldCaptureBlockedSwipe],
     )
 
     if (!activeRoute) return null
-
-    const renderedRoutes = routes.filter((route) => renderedRouteKeys.includes(route.key))
 
     return (
         <View style={fillHeight ? styles.fill : undefined}>
             <CustomTabBar
                 navigationState={{ index, routes }}
                 jumpTo={jumpTo}
-                position={position}
+                position={undefined as never}
                 layout={{ width: containerWidth, height: 0 }}
                 theme={tabBarTheme}
             />
@@ -316,42 +213,36 @@ export default function MarketSwipeFollowTabs({
             <View
                 onLayout={handleContainerLayout}
                 style={[styles.scenesViewport, fillHeight ? styles.fill : undefined, { minHeight }]}
-                {...panResponder.panHandlers}
+                {...swipeBlockerResponder.panHandlers}
             >
-                {containerWidth > 0 ? (
-                    <Animated.View
-                        style={[
-                            styles.scenesTrack,
-                            {
-                                width: containerWidth * routes.length,
-                                transform: [{ translateX: scenesTranslateX }],
-                            },
-                        ]}
-                    >
-                        {renderedRoutes.map((route) => {
-                            const routeIndex = routes.findIndex(
-                                (candidateRoute) => candidateRoute.key === route.key,
-                            )
+                <PagerView
+                    key={pagerKey}
+                    ref={pagerRef}
+                    style={styles.pager}
+                    initialPage={index}
+                    offscreenPageLimit={1}
+                    overdrag={false}
+                    onPageSelected={handlePageSelected}
+                >
+                    {routes.map((route) => {
+                        const shouldRenderScene = renderedRouteKeys.includes(route.key)
 
-                            return (
-                                <View
-                                    key={route.key}
-                                    style={[
-                                        styles.scene,
-                                        {
-                                            width: containerWidth,
-                                            left: routeIndex * containerWidth,
-                                        },
-                                    ]}
-                                >
-                                    {renderScene({ route })}
-                                </View>
-                            )
-                        })}
-                    </Animated.View>
-                ) : (
-                    <View>{renderScene({ route: activeRoute })}</View>
-                )}
+                        return (
+                            <View key={route.key} style={styles.page}>
+                                {shouldRenderScene ? (
+                                    <View
+                                        style={[
+                                            styles.scene,
+                                            containerWidth > 0 ? { width: containerWidth } : null,
+                                        ]}
+                                    >
+                                        {renderScene({ route })}
+                                    </View>
+                                ) : null}
+                            </View>
+                        )
+                    })}
+                </PagerView>
             </View>
         </View>
     )
@@ -364,12 +255,13 @@ const styles = StyleSheet.create({
     scenesViewport: {
         overflow: 'hidden',
     },
-    scenesTrack: {
+    pager: {
+        flex: 1,
+    },
+    page: {
         flex: 1,
     },
     scene: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
+        flex: 1,
     },
 })
