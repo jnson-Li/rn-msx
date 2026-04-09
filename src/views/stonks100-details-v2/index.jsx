@@ -1,5 +1,5 @@
-import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
-import { useState, useEffect, useCallback } from 'react'
+import { View, ScrollView, StyleSheet, Text, Pressable, SafeAreaView } from 'react-native'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
@@ -111,11 +111,12 @@ const Stonks100Details = ({ route }) => {
     }, [navigation, currentUS])
 
     const assetCount = myAcctPosList?.length ?? 0
+    const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
 
     return (
-        <View className="flex-1 bg-[--bg-color]">
+        <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-[--bg-color]">
             {/* 顶部三 tab */}
-            <View style={styles.topRow}>
+            {/* <View style={styles.topRow}>
                 <Text className="text-[--color-text] font-bold" style={styles.topTabTextActive}>
                     RWA
                 </Text>
@@ -129,7 +130,7 @@ const Stonks100Details = ({ route }) => {
                         {t('personal_center_spot_contract')}
                     </Text>
                 </Pressable>
-            </View>
+            </View> */}
 
             <DetailHeader currentUS={currentUS} />
 
@@ -139,17 +140,16 @@ const Stonks100Details = ({ route }) => {
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
-                    <Transaction currentUS={currentUS} />
+                    {transactionPanel}
 
                     {/* 底部：当前委托 / 资产 */}
-                    <View style={styles.bottomSection}>
+                    <View style={styles.bottomSection} className='border-t border-[--color-border-line]'>
                         <View style={styles.bottomTabRow}>
                             <View style={styles.bottomTabLeft}>
                                 <Pressable
                                     onPress={() => setBottomTab(0)}
                                     style={[
                                         styles.bottomTabItem,
-                                        bottomTab === 0 && styles.bottomTabItemActive,
                                     ]}
                                 >
                                     <Text
@@ -167,7 +167,6 @@ const Stonks100Details = ({ route }) => {
                                     onPress={() => setBottomTab(1)}
                                     style={[
                                         styles.bottomTabItem,
-                                        bottomTab === 1 && styles.bottomTabItemActive,
                                     ]}
                                 >
                                     <Text
@@ -186,15 +185,16 @@ const Stonks100Details = ({ route }) => {
                                 <HistoryIcon size={scaleUp(22)} />
                             </Pressable>
                         </View>
-                        {bottomTab === 0 ? (
+                        <View style={bottomTab !== 0 ? styles.hiddenTab : undefined}>
                             <CurrentEntrustment />
-                        ) : (
+                        </View>
+                        <View style={bottomTab !== 1 ? styles.hiddenTab : undefined}>
                             <CurrentHoldings />
-                        )}
+                        </View>
                     </View>
                 </ScrollView>
             ) : null}
-        </View>
+        </SafeAreaView>
     )
 }
 
@@ -217,7 +217,10 @@ const styles = StyleSheet.create({
     scrollContent: {
         flex: 1,
     },
-    bottomSection: {},
+    bottomSection: {
+        marginTop: scaleUpVertical(15),
+        paddingTop: scaleUpVertical(15),
+    },
     bottomTabRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -242,6 +245,13 @@ const styles = StyleSheet.create({
     bottomTabText: {
         fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
+    },
+    hiddenTab: {
+        position: 'absolute',
+        opacity: 0,
+        pointerEvents: 'none',
+        height: 0,
+        overflow: 'hidden',
     },
 })
 

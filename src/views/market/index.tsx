@@ -266,7 +266,7 @@ export default function MarketScreen({ route }: Props) {
                     if (category === 'crypto') return
                     Keyboard.dismiss()
                     if (category === 'rwa') {
-                        navigation.navigate('Stonks100DetailsV2', {
+                        navigation.navigate('Stonks100ChartDetailsV2', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {

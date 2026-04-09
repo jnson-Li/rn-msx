@@ -19,7 +19,7 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 const isBuySide = (side) => String(side || '').toUpperCase() === 'BUY'
 
-const OrderHistory = ({ statusFilter = null }) => {
+const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
@@ -91,7 +91,10 @@ const OrderHistory = ({ statusFilter = null }) => {
         : []
 
     return (
-        <View className="flex-1 bg-[--bg-color]" style={styles.root}>
+        <View
+            className="flex-1 bg-[--bg-color]"
+            style={[styles.root, removeTopPadding && styles.rootNoTopPadding]}
+        >
             <FlatList
                 data={displayOrderHistoryList}
                 contentContainerStyle={
@@ -286,6 +289,9 @@ const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
         paddingTop: scaleUpVertical(16),
+    },
+    rootNoTopPadding: {
+        paddingTop: 0,
     },
     card: {
         gap: scaleUpVertical(8),

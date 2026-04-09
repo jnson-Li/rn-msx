@@ -37,16 +37,12 @@ import {
     SpotIconActive,
     SpotIconInActive,
 } from '../assets/icon/tabs-icon'
-import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
-import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
-
-const TabInnerStack = createNativeStackNavigator()
-
 function createTabStack(MainComponent) {
+    const InnerStack = createNativeStackNavigator()
     return function TabStackScreen({ route }) {
         return (
-            <TabInnerStack.Navigator screenOptions={{ headerShown: false }}>
-                <TabInnerStack.Screen name="Main" initialParams={route?.params}>
+            <InnerStack.Navigator screenOptions={{ headerShown: false }}>
+                <InnerStack.Screen name="Main" initialParams={route?.params}>
                     {(props) => (
                         <MainComponent
                             {...props}
@@ -56,10 +52,8 @@ function createTabStack(MainComponent) {
                             }}
                         />
                     )}
-                </TabInnerStack.Screen>
-                <TabInnerStack.Screen name="Stonks100DetailsV2" component={Stonks100DetailsV2} />
-                <TabInnerStack.Screen name="Stonks100ChartDetailsV2" component={Stonks100ChartDetailsV2} />
-            </TabInnerStack.Navigator>
+                </InnerStack.Screen>
+            </InnerStack.Navigator>
         )
     }
 }

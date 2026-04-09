@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
 const RWAStock = ({ item }) => {
     const { t } = useTranslation()
     const handleClickSymbol = (symbol, type) => {
-        navigation.navigate('Stonks100DetailsV2', {
+        navigation.navigate('Stonks100ChartDetailsV2', {
             symbol: symbol,
         })
     }

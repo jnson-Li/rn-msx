@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, TouchableOpacity, StyleSheet, FlatList, ScrollView } from 'react-native'
+import { Text, View, StyleSheet, FlatList, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 const TermsOfUseModal = (props) => {

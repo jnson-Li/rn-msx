@@ -19,6 +19,7 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
+import { jsTheme } from '@/theme/jstheme'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -224,11 +225,11 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     // console.log('[ usSharesInput ] >', usSharesInput)
 
     return (
-        <HStack className="items-center justify-between w-full" style={styles.container}>
+        <HStack className="justify-between items-center w-full" style={styles.container}>
             <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
                 <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
             </Pressable>
-            <HStack className="items-center justify-between flex-1 " style={styles.leftContent}>
+            <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
                         <Pressable
@@ -236,20 +237,20 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                             style={styles.symbolRow}
                         >
                             <Text
-                                className="font-bold text-[--color-text]"
+                                className="font-[500] text-[--color-text]"
                                 style={styles.symbolText}
                             >
                                 {`${currentUS.symbol + '.M'}`}
                             </Text>
                             <Text
-                                className="font-medium text-[--color-text-weak]"
-                                style={styles.symbolTextWeak}
+                                className="font-[500] text-[--color-text]"
+                                style={styles.symbolText}
                             >
                                 /USDT
                             </Text>
                             <Icon
                                 size={scaleUp(18)}
-                                className="text-[--color-text-subtle]"
+                                className="text-[--color-text]"
                                 icon="&#xe62a;"
                             />
                         </Pressable>
@@ -268,45 +269,56 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                             renderSkeleton(styles.priceSkeleton)
                         )}
                         {hasDisplayChange ? (
-                            <Text
-                                className={`font-[500] text-right ${
-                                    isNegativeChange
-                                        ? 'text-[--color-text-down]'
-                                        : 'text-[--color-text-up]'
-                                }`}
-                                style={styles.changeText}
-                            >
-                                {isNegativeChange
-                                    ? '-$' + formatNumber(Math.abs(Number(displayChange)))
-                                    : '$' + formatNumber(Math.abs(Number(displayChange)))}{' '}
-                                ({truncateDecimals(displayChangePrec, 2) + '%'})
-                            </Text>
+                            <HStack className="flex-row items-center">
+                                <Icon
+                                    size={scaleUp(18)}
+                                    className={`font-[500] mt-0.5 ${
+                                        isNegativeChange
+                                            ? 'text-[--color-text-down]'
+                                            : 'rotate-180 text-[--color-text-up]'
+                                    }`}
+                                    icon="&#xe62a;"
+                                />
+                                <Text
+                                    className={`font-[500] flex flex-row items-center text-right ${
+                                        isNegativeChange
+                                            ? 'text-[--color-text-down]'
+                                            : 'text-[--color-text-up]'
+                                    }`}
+                                    style={styles.changeText}
+                                >
+                                    {/* {isNegativeChange
+                                        ? '-$' + formatNumber(Math.abs(Number(displayChange)))
+                                        : '$' + formatNumber(Math.abs(Number(displayChange)))}{' '} */}
+                                    {truncateDecimals(displayChangePrec, 2) + '%'}
+                                </Text>
+                            </HStack>
                         ) : (
                             renderSkeleton(styles.changeSkeleton)
                         )}
                     </HStack>
                 </VStack>
-                <HStack className="items-center justify-end gap-2">
-                    <Pressable
-                        onPress={handleFollow}
-                        className="flex-row items-center justify-center"
-                        style={styles.favoriteButton}
-                    >
-                        <FavoriteIcon
-                            size={22}
-                            borderColor={isFavorite ? '#FEAE2B' : '#afafaf'}
-                            fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
-                        />
-                    </Pressable>
+                <HStack className="gap-2 justify-end items-center">
                     {showChartButton ? (
                         <Pressable
                             onPress={handleChartPress}
-                            className="flex-row items-center justify-center"
+                            className="flex-row justify-center items-center"
                             style={styles.favoriteButton}
                         >
                             <Icon size={20} className="text-[--color-text]" icon="&#xe671;" />
                         </Pressable>
                     ) : null}
+                    <Pressable
+                        onPress={handleFollow}
+                        className="flex-row justify-center items-center"
+                        style={styles.favoriteButton}
+                    >
+                        <FavoriteIcon
+                            size={22}
+                            borderColor={isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon}
+                            fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
+                        />
+                    </Pressable>
                 </HStack>
             </HStack>
         </HStack>
@@ -342,7 +354,7 @@ const styles = StyleSheet.create({
         marginBottom: scaleUpVertical(6),
     },
     priceBlock: {
-        gap: scaleUpVertical(8),
+        gap: scaleUpVertical(4),
     },
     changeText: {
         fontSize: scaleUpFont(14),

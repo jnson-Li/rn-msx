@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native'
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native'
 import { useState, useEffect, memo } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import SkeletonLoading from 'expo-skeleton-loading'
@@ -132,11 +132,11 @@ const RenderSummaryContent = memo(({ symbol }) => {
                             {`${t('commonall_text_contract_address')}`}
                         </Text>
                         {detailInfo.open !== undefined && detailInfo.preclose !== undefined ? (
-                            <TouchableOpacity onPress={() => jumpToEtherscan(detailInfo.contract)}>
+                            <Pressable onPress={() => jumpToEtherscan(detailInfo.contract)}>
                                 <Text className="text-[--color-text]" style={styles.contractText}>
                                     {addressAbbreviationOther(detailInfo.contract)}
                                 </Text>
-                            </TouchableOpacity>
+                            </Pressable>
                         ) : (
                             <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
                                 <View

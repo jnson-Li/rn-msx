@@ -404,7 +404,7 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
-                navigation.navigate('Stonks100DetailsV2', {
+                navigation.navigate('Stonks100ChartDetailsV2', {
                     symbol: 'NVDA',
                 })
                 break

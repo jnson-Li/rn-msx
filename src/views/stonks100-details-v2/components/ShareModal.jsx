@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, Pressable, ScrollView } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -230,58 +230,58 @@ const ShareModal = ({ route }) => {
                 </View>
                 <HStack className=" items-start gap-[16px]">
                     <View className="flex flex-col gap-[4px] items-center">
-                        <TouchableOpacity
+                        <Pressable
                             className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full cursor-pointer"
                             onPress={() => {
                                 checkHandle()
                             }}
                         >
                             <Icon className=" text-[--color-text]" size={24} icon="&#xe64e;" />
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             {`${t('swaptrade_share_text_save_image')}`}
                         </Text>
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
-                        <TouchableOpacity
+                        <Pressable
                             className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
                             onPress={handleCopyLink}
                         >
                             <Icon className=" text-[--color-text]" size={24} icon="&#xe64d;" />
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             {`${t('commonall_enterfield_btn_copy_link')}`}
                         </Text>
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
-                        <TouchableOpacity
+                        <Pressable
                             className="flex items-center justify-center w-[44px] h-[44px]  rounded-full bg-[--color-text]"
                             onPress={() => handleNavigate('X')}
                         >
                             <Icon className=" text-[--bg-color]" size={24} icon="&#xe64f;" />
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             X
                         </Text>
                     </View>
                     <View className="flex flex-col gap-[4px] items-center">
-                        <TouchableOpacity
+                        <Pressable
                             className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
                             onPress={() => handleNavigate('Telegram')}
                         >
                             <Icon className="text-[--bg-color]" size={20} icon="&#xe650;" />
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             Telegram
                         </Text>
                     </View>
                     {/* <View className="flex flex-col gap-[4px] items-center">
-                        <TouchableOpacity
+                        <Pressable
                             className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
                             onPress={() => moreHandle()}
                         >
                             <Icon className="text-[--color-text]" size={20} icon="&#xe667;" />
-                        </TouchableOpacity>
+                        </Pressable>
                         <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
                             {t('swaptrade_share_header_share')}
                         </Text>

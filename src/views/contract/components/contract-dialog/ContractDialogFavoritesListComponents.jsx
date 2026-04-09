@@ -275,7 +275,7 @@ const FavoritesListComponents = React.memo(
             async (symbol) => {
                 if (coType === 2) {
                     onCloseDialog?.()
-                    navigation.navigate('Stonks100DetailsV2', {
+                    navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: String(symbol).replace('.M', ''),
                     })
                     return

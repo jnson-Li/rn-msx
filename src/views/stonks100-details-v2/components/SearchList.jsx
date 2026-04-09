@@ -3,7 +3,7 @@ import {
     Text,
     View,
     TouchableWithoutFeedback,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     FlatList,
     Dimensions,
@@ -65,7 +65,7 @@ const SearchList = (props) => {
                 <Text className="text-[--color-text-weak] text-center py-4">没有搜索到</Text>
             ) : (
                 filteredData.map((item, index) => (
-                    <TouchableOpacity
+                    <Pressable
                         key={index}
                         className="flex-col gap-2 py-4"
                         onPress={() => {
@@ -77,7 +77,7 @@ const SearchList = (props) => {
                         <Text className="text-[--color-text-weak] text-[14px]">
                             {item.name + '- MSX'}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 ))
             )}
         </View>

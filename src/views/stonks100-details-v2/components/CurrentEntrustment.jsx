@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, TouchableOpacity, FlatList, RefreshControl, StyleSheet } from 'react-native'
+import { View, Text, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
@@ -223,7 +223,7 @@ const CurrentEntrustment = () => {
                                     /USDT
                                 </Text>
                             </HStack>
-                            <TouchableOpacity
+                            <Pressable
                                 className="bg-[--color-background-primary100] flex-row items-center justify-center"
                                 onPress={() => handleCancelOrder(item)}
                                 style={styles.cancelButton}
@@ -234,7 +234,7 @@ const CurrentEntrustment = () => {
                                 >
                                     {t('stonks_cancelled_order')}
                                 </Text>
-                            </TouchableOpacity>
+                            </Pressable>
                         </HStack>
                         <HStack className="justify-between items-center">
                             <HStack>
@@ -252,7 +252,7 @@ const CurrentEntrustment = () => {
                                 >
                                     {item.price}
                                 </Text>
-                                <TouchableOpacity
+                                {/* <Pressable
                                     activeOpacity={0.8}
                                     onPress={() => openModifyOrderSheet(item)}
                                     style={styles.markerButton}
@@ -263,7 +263,7 @@ const CurrentEntrustment = () => {
                                     >
                                         ✎
                                     </Text>
-                                </TouchableOpacity>
+                                </Pressable> */}
                             </HStack>
                         </HStack>
                         <HStack className="justify-between items-center">
@@ -464,8 +464,7 @@ const CurrentEntrustment = () => {
                                 style={styles.modifySlider}
                             />
 
-                            <TouchableOpacity
-                                activeOpacity={0.85}
+                            <Pressable
                                 disabled={editLoading}
                                 className="bg-[#ADFF2F] items-center justify-center"
                                 style={styles.modifyConfirmButton}
@@ -474,7 +473,7 @@ const CurrentEntrustment = () => {
                                 <Text style={styles.modifyConfirmText}>
                                     {editLoading ? '...' : t('commonall_filter_btn_apply')}
                                 </Text>
-                            </TouchableOpacity>
+                            </Pressable>
                         </>
                     )}
                 </ActionsheetContent>

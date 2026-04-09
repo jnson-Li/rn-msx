@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     topBar: {
-        height: proportionalVerticalScale(44),
+        height: proportionalVerticalScale(40),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -40,9 +40,9 @@ const styles = StyleSheet.create({
         gap: proportionalScale(4),
     },
     topTitle: {
-        fontSize: proportionalFontScale(22),
-        lineHeight: proportionalFontScale(28),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(24),
+        fontWeight: '500',
     },
     topTitleArrow: {
         fontSize: proportionalFontScale(12),
@@ -175,9 +175,9 @@ const Stonks100HistoryOrdersV2 = () => {
                 {activeTab === TABS.CURRENT ? (
                     <CurrentEntrustment />
                 ) : activeTab === TABS.HISTORY_ORDER ? (
-                    <OrderHistory />
+                    <OrderHistory removeTopPadding />
                 ) : (
-                    <OrderHistory statusFilter={2} />
+                    <OrderHistory statusFilter={2} removeTopPadding />
                 )}
             </View>
         </SafeAreaView>

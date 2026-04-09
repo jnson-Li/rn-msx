@@ -98,7 +98,7 @@ const Stonks100ChartDetails = ({ route }) => {
                 textStyle={styles.authButtonText}
                 textClassName=""
                 onPress={() => {
-                    navigation.goBack()
+                    navigation.navigate('Stonks100DetailsV2', currentUS)
                 }}
                 type="green"
             >

@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react'
 import { NativeModules } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
+// import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
 import { sumsubKycGenToken, sumsubKycStatus } from '@/api/auth.js'
 import { useToast } from '@/hooks/useToast.jsx'
 
