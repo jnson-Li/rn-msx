@@ -282,7 +282,8 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
         return `${item.orderId}-${item.ctime}-${index}`
     }, [])
 
-    if (currentCommissionList.length === 0) return <EmptyDataComponent showEmpty={true} />
+    if (currentCommissionList.length === 0)
+        return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
 
     return (
         <>

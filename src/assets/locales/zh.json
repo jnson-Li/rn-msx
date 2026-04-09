@@ -846,6 +846,7 @@
     "search_tab_notice": "公告",
     "search_no_results": "未找到相关结果",
     "search_contract_perp": "永续",
+    "common_no_related_data": "暂无相关数据",
     "rwa_order_type_title": "订单类型",
     "rwa_limit_order_desc": "以指定或更优价格买入或卖出",
     "rwa_market_order_desc": "以可成交的最优价格快速买入或卖出",

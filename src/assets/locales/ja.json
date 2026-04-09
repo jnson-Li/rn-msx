@@ -844,6 +844,7 @@
     "search_tab_notice": "お知らせ",
     "search_no_results": "該当する結果がありません",
     "search_contract_perp": "永久",
+    "common_no_related_data": "関連データがありません",
     "rwa_order_type_title": "Order Type",
     "rwa_limit_order_desc": "Buy or sell at a specified or better price",
     "rwa_market_order_desc": "Quickly buy or sell at the best available price",

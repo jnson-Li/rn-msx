@@ -838,6 +838,7 @@
     "search_tab_notice": "공지",
     "search_no_results": "검색 결과가 없습니다",
     "search_contract_perp": "무기한",
+    "common_no_related_data": "관련 데이터가 없습니다",
     "rwa_order_type_title": "Order Type",
     "rwa_limit_order_desc": "Buy or sell at a specified or better price",
     "rwa_market_order_desc": "Quickly buy or sell at the best available price",

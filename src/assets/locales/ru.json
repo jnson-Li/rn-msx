@@ -830,6 +830,7 @@
     "search_tab_notice": "Объявления",
     "search_no_results": "Ничего не найдено",
     "search_contract_perp": "Perp",
+    "common_no_related_data": "Нет связанных данных",
     "rwa_order_type_title": "Тип ордера",
     "rwa_limit_order_desc": "Покупка или продажа по указанной или лучшей цене",
     "rwa_market_order_desc": "Быстрая покупка или продажа по лучшей доступной цене",

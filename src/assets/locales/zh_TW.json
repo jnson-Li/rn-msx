@@ -838,6 +838,7 @@
     "search_tab_notice": "公告",
     "search_no_results": "未找到相關結果",
     "search_contract_perp": "永續",
+    "common_no_related_data": "暫無相關數據",
     "rwa_order_type_title": "訂單類型",
     "rwa_limit_order_desc": "以指定或更優價格買入或賣出",
     "rwa_market_order_desc": "以可成交的最優價格快速買入或賣出",

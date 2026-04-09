@@ -536,7 +536,10 @@ export default function PortfolioScreen({
                         className="items-center justify-center"
                         // style={{ height: '30%' }}
                     >
-                        <EmptyDataComponent showEmpty={true} />
+                        <EmptyDataComponent
+                            showEmpty={true}
+                            customText={t('common_no_related_data')}
+                        />
                     </View>
                 )
             ) : null}
@@ -556,7 +559,11 @@ export default function PortfolioScreen({
                         className="items-center justify-center"
                         // style={{ height: '30%' }}
                     >
-                        <EmptyDataComponent showEmpty={true} t={t} />
+                        <EmptyDataComponent
+                            showEmpty={true}
+                            t={t}
+                            customText={t('common_no_related_data')}
+                        />
                     </View>
                 )
             ) : null}

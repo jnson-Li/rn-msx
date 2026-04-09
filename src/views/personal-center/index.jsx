@@ -182,13 +182,13 @@ const QUICK_ACCESS_ITEMS = [
         icon: <WalletIcon size={22} />,
         needLogin: true,
     },
-    {
-        key: 'TransferRecord',
-        label: '全球速汇',
-        labelKey: 'xcard_transfer',
-        icon: <GlobalRemitIcon size={22} />,
-        needLogin: true,
-    },
+    // {
+    //     key: 'TransferRecord',
+    //     label: '全球速汇',
+    //     labelKey: 'xcard_transfer',
+    //     icon: <GlobalRemitIcon size={22} />,
+    //     needLogin: true,
+    // },
     // {
     //     key: 'CardManage',
     //     label: '卡片管理',
@@ -249,13 +249,13 @@ const MORE_ITEMS = [
 
 // 帮助
 const HELP_ITEMS = [
-    // {
-    //     key: 'security',
-    //     label: '安全中心',
-    //     labelKey: 'account_asset_security_center',
-    //     icon: <SecurityCenterIcon size={22} />,
-    //     needLogin: true,
-    // },
+    {
+        key: 'security',
+        label: '安全中心',
+        labelKey: 'account_asset_security_center',
+        icon: <SecurityCenterIcon size={22} />,
+        needLogin: true,
+    },
     {
         key: 'online',
         label: '在线客服',
@@ -449,7 +449,7 @@ export default function PersonalCenter({ navigation }) {
     const handleHelpItemPress = (item) => {
         switch (item.key) {
             case 'security':
-                navigation.navigate('AccountSecurity')
+                navigation.navigate('SafetyCenter')
                 break
             case 'online':
                 showCustomerService()

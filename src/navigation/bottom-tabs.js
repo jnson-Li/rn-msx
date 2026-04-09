@@ -69,6 +69,7 @@ export default function BottomTabs() {
     const Tab = createBottomTabNavigator()
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
+    const walletH5TabBarHidden = useSelector((state) => state.globle.walletH5TabBarHidden)
     const { requireLogin } = useRequireLogin()
     const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
@@ -184,11 +185,18 @@ export default function BottomTabs() {
                             )
                         }
                     },
-                    tabBarStyle: {
-                        height: tabBarHeight + insets.bottom,
-                        paddingBottom: insets.bottom,
-                        backgroundColor: jsTheme[theme].bgColor,
-                    },
+                    tabBarStyle: walletH5TabBarHidden
+                        ? {
+                              display: 'none',
+                              height: 0,
+                              paddingBottom: 0,
+                              backgroundColor: jsTheme[theme].bgColor,
+                          }
+                        : {
+                              height: tabBarHeight + insets.bottom,
+                              paddingBottom: insets.bottom,
+                              backgroundColor: jsTheme[theme].bgColor,
+                          },
 
                     tabBarButton: (props) => (
                         <ThrottlePressable

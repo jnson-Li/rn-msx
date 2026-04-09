@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(12),
     },
     actionButtonText: {
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(22),
     },
     modalButton: {
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
     },
     helperIcon: {
@@ -402,7 +402,11 @@ const VerificationCode = () => {
     }, [step, t_local, type])
 
     const bannerText = useMemo(() => {
-        return step === 1 ? null : t_local.security_withdraw_limit_after_reset
+        if (type === 'change') {
+            return step !== 1 ? null : t_local.security_withdraw_limit_after_reset
+        } else {
+            return t_local.security_withdraw_limit_after_reset
+        }
     }, [step, t_local, type])
 
     const actionText = step === 1 ? t_local.stonks_continue : t_local.stonks_submit
@@ -1211,7 +1215,7 @@ const VerificationCode = () => {
                     </ModalBody>
                     <ModalFooter>
                         <Button
-                            className="w-full h-12 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="w-full h-11 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
                             style={styles.modalButton}
                             onPress={() => {
                                 setMACCodeModal(false)

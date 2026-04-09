@@ -845,6 +845,7 @@
     "search_tab_notice": "Notice",
     "search_no_results": "No results found",
     "search_contract_perp": "Perp",
+    "common_no_related_data": "No Data Available",
     "rwa_order_type_title": "Order Type",
     "rwa_limit_order_desc": "Buy or sell at a specified or better price",
     "rwa_market_order_desc": "Quickly buy or sell at the best available price",
