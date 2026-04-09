@@ -195,7 +195,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
-    const normalizedRegionCountryCode = String(regionLocationDetail?.countryCode || '').toUpperCase()
+    const normalizedRegionCountryCode = String(
+        regionLocationDetail?.countryCode || '',
+    ).toUpperCase()
     const shouldBlockByIpRestriction =
         regionLocationDetail?.isOpen === true &&
         IP_RESTRICTED_COUNTRY_CODES.includes(normalizedRegionCountryCode)
@@ -866,8 +868,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 }}
                 size="md"
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--modal-bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent>
                     <ModalBody>
                         <Text
                             className="text-[--color-text] text-center text-[18px] font-medium "
