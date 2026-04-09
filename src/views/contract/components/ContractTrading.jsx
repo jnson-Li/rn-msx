@@ -18,6 +18,7 @@ export default function ContractTrading({
     closeThePositionBuyRef,
     closeThePositionSellRef,
     adjustMarginRef,
+    orderCurrencyDialogRef,
     limitOrderChange,
     posListChange,
     pnlTotal,
@@ -101,6 +102,7 @@ export default function ContractTrading({
                     closeThePositionBuyRef={closeThePositionBuyRef}
                     closeThePositionSellRef={closeThePositionSellRef}
                     adjustMarginRef={adjustMarginRef}
+                    orderCurrencyDialogRef={orderCurrencyDialogRef}
                     limitOrderChange={limitOrderChange}
                     posListChange={posListChange}
                     orderInputInfo={orderInputInfo}
