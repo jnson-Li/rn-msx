@@ -5,14 +5,14 @@
 
 #使用示例 ./update.sh [env] "message"
 
-###  env 要更新的环境  preview 或 production  ###
+###  env 要更新的环境  development / preview-dev / preview-pro / test-ios / production  ###
 
 ###  message 更新的消息  ###
 
 # 检查参数
 if [ -z "$1" ]; then
-  echo "❌ 请输入环境参数: preview 或 production"
-  echo "用法示例: ./update.sh preview \"修复样式问题\""
+  echo "❌ 请输入环境参数: development / preview-dev / preview-pro / test-ios / production"
+  echo "用法示例: ./update.sh test-ios \"修复样式问题\""
   exit 1
 fi
 
@@ -39,12 +39,15 @@ elif [ "$ENV" = "preview-dev" ]; then
 elif [ "$ENV" = "preview-pro" ]; then
   BRANCH="preview-pro"
   CONFIG_PROFILE="local"
+elif [ "$ENV" = "test-ios" ]; then
+  BRANCH="test-ios"
+  CONFIG_PROFILE="local"
 elif [ "$ENV" = "production" ]; then
   BRANCH="main"
   CONFIG_PROFILE="store"
 else
   echo "❌ 无效的环境参数: $ENV"
-  echo "只支持: development / preview-dev / preview-pro / production"
+  echo "只支持: development / preview-dev / preview-pro / test-ios / production"
   exit 1
 fi
 

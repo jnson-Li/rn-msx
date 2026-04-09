@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.7",
-    "buildNumber": "100136",
+    "buildNumber": "100137",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -30,6 +30,7 @@
         "update:dev": "bash ./update.sh development",
         "update:predev": "bash ./update.sh preview-dev",
         "update:prepro": "bash ./update.sh preview-pro",
+        "update:testios": "bash ./update.sh test-ios",
         "update:prod": "bash ./update.sh production"
     },
     "dependencies": {

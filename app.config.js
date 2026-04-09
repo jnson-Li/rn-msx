@@ -13,7 +13,7 @@ const CONFIG_PROFILE =
     process.env.APP_CONFIG_PROFILE ??
     process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE ??
     profileFallback.configProfile ??
-    'store'
+    'local'
 const VARIANT =
     process.env.APP_VARIANT ??
     process.env.EXPO_PUBLIC_APP_VARIANT ??
