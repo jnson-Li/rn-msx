@@ -85,27 +85,27 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         toast.show({
                             message: t('stonks_order_placed'),
                             type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     } else {
                         toast.show({
                             message: t('stonks_contract_trade_successful'),
                             type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     }
                 } else {
                     console.log('合约交易失败', res)
                     toast.show({
                         message: res.extra.msg,
-                        type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // type: 'error',
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                 }
                 if (contract.contractOrderType === 'limit') {
@@ -119,10 +119,10 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
 
                 toast.show({
                     message: '合约交易失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
         showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块

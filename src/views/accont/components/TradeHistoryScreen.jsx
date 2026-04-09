@@ -22,11 +22,8 @@ export default function TradeHistoryScreen() {
         // navigation.navigate('TestComponents')
         toast.show({
             message: t('account_asset_not_open_yet'),
-            duration: 2000,
-            position: 'bottom',
-            bgColor: 'subtle',
-            textColor: 'white',
-            offset: 80,
+            // type: 'success',
+            // offset: 80,
         })
     }, [toast, t])
 

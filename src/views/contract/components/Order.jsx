@@ -505,8 +505,8 @@ const Order = ({
                 toast.show({
                     message: '请输入有效合约价格',
                     type: 'warning',
-                    position: 'top',
-                    offset: -80,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 return false
             }
@@ -516,8 +516,8 @@ const Order = ({
             toast.show({
                 message: '请输入有效合约数量',
                 type: 'warning',
-                position: 'top',
-                offset: -80,
+                // position: 'top',
+                // offset: -80,
             })
             return false
         }

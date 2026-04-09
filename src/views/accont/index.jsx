@@ -85,7 +85,7 @@ const MarginBalanceCard = () => {
                 </Pressable> */}
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
-                <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px]">
+                <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
                     <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
                         {t('xcard_funding_account')}
                     </Text>
@@ -102,7 +102,7 @@ const MarginBalanceCard = () => {
                     </Text>
                 </View>
 
-                <View className="flex-1 flex-col p-[12px] bg-[--color-background-primary50] rounded-[8px]">
+                <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
                     <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
                         {t('account_asset_trading_account')}
                     </Text>

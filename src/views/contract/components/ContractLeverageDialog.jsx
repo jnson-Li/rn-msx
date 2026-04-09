@@ -53,10 +53,10 @@ function ContractLeverageDialog(props, ref) {
             .then((res) => {
                 toast.show({
                     message: '调整成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'success',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 dispatch(
                     setContractUserConfig((prev) => {
@@ -71,10 +71,10 @@ function ContractLeverageDialog(props, ref) {
             .catch((error) => {
                 toast.show({
                     message: '调整失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
     }

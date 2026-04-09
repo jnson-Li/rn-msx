@@ -170,8 +170,8 @@ const StockContractsList = ({
                         toast.show({
                             message: t('trade_tutorials_tooltips_remove_from_favorites'),
                             duration: 2000,
-                            position: 'top',
-                            offset: -20,
+                            // position: 'top',
+                            // offset: -20,
                         })
                     })
                 }

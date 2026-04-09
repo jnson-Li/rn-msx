@@ -191,9 +191,9 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         marginNumber +
                         'USD',
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 bottomSheetRef.current?.close()
             })
@@ -205,10 +205,10 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         t('stonks_margin') +
                         marginNumber +
                         'USD',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
     }

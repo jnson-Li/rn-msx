@@ -31,10 +31,10 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                 if (res.extra.code === 0) {
                     toast.show({
                         message: t('stonks_margin_mode_changed_successfully'),
-                        type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // type: 'success',
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     dispatch(
                         setContractUserConfig((prev) => {
@@ -51,9 +51,9 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         toast.show({
                             message: '当前合约存在持仓,不支持调正保证金模式',
                             type: 'error',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     }
                 }
