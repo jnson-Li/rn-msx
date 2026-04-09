@@ -29,7 +29,6 @@ type Props = {
     style?: ViewStyle
     onStageChange?: (index: number) => void
     onPercentChange?: (percent: number) => void
-    onDraggingChange?: (dragging: boolean) => void
 }
 
 const wClamp = (v: number, min: number, max: number) => {
@@ -140,7 +139,6 @@ const StageSliderReanimated: React.FC<Props> = ({
     style,
     onStageChange,
     onPercentChange,
-    onDraggingChange,
 }) => {
     const [trackWidth, setTrackWidth] = useState(0)
     const [percentState, setPercentState] = useState(
@@ -212,7 +210,6 @@ const StageSliderReanimated: React.FC<Props> = ({
         .onBegin(() => {
             if (!layoutReady) return
             isDragging.value = true
-            if (onDraggingChange) runOnJS(onDraggingChange)(true)
             dragStartPx.value = progress.value * effectiveWidth
             lastHapticPct.value = Math.round(progress.value * 100)
             tooltipOpacity.value = withTiming(1, { duration: 120 }) // 只在拖拽时显示
@@ -224,7 +221,6 @@ const StageSliderReanimated: React.FC<Props> = ({
         })
         .onFinalize(() => {
             isDragging.value = false
-            if (onDraggingChange) runOnJS(onDraggingChange)(false)
             tooltipOpacity.value = withTiming(0, { duration: 120 }) // 拖拽结束立刻隐藏
         })
 

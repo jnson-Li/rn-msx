@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 const HistoryIcon = ({ size = 16, fill }) => {
     const fillColor = fill
         ? fill
-        : useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
+        : useSelector((state) => (state.user.theme === 'light' ? '#000' : '#000'))
     return (
         <Svg
             width={size}

@@ -14,10 +14,10 @@ function FloatingTextInput({
     const [isFocused, setIsFocused] = useState(false)
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
-
+    
     return (
         <HStack
-            className={`items-center h-14 mt-4 rounded-xl bg-[--color-background-primary100] flex-1 px-4 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
+            className={`items-center h-14 mt-4 rounded-xl bg-[--color-background-primary100] shrink-0 px-4 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
         >
             <View className="flex-1">
                 {!showExpanded ? (

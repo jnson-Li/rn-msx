@@ -282,6 +282,7 @@
     "trade_stonks_balance": "Баланс счёта RWA",
     "trade_stonks_viewdetail": "Детали счёта",
     "trade_stonks_favorite": "Избранное",
+    "terms_and_conditions_notice": "Пожалуйста, сначала прочитайте и примите Условия использования",
     "stonks_filled_quantity": "Объём сделки",
     "no_more_data": "Больше нет",
     "common_permission_photograph": "Чтобы использовать эту функцию, вы должны позволить MSX получить доступ к фотографиям.Вы можете предоставить этот доступ в приложении для установки.",

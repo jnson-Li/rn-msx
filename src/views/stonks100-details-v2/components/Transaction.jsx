@@ -78,6 +78,11 @@ const MarketAmountInput = memo(
                 </Pressable>
             }
         />
+        // <Input
+        //     value={value}
+        //     onChangeText={onChangeText}
+        //     className="!bg-[--background-color-bg-rh]"
+        // />
     ),
     (prev, next) =>
         prev.inputKey === next.inputKey &&
@@ -107,7 +112,6 @@ const Transaction = memo(({ currentUS }) => {
     const [showOrderTypeSheet, setShowOrderTypeSheet] = useState(false)
     const [showCurrencySheet, setShowCurrencySheet] = useState(false)
     const [marketInputMode, setMarketInputMode] = useState('amount') // 'amount' | 'quantity'
-    const [marketInputResetSeed, setMarketInputResetSeed] = useState(0)
     const [notUsTradeTime, setNotUsTradeTime] = useState(false) // 是否在交易时间内
     const [usSharesObj, setUsSharesObj] = useState({ symbol: '' }) // 美股提供默认值
     const [priceLimitInput, setPriceLimitInput] = useState('') // 价格限制输入框
@@ -118,7 +122,6 @@ const Transaction = memo(({ currentUS }) => {
     const [coAcctBalance, setCoAcctBalance] = useState('0') // 买入余额(USD)
     const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
     const lastSliderPctRef = useRef(-1)
-    const sliderDraggingRef = useRef(false)
 
     const coAcctBalanceTimerRef = useRef(null)
 
@@ -146,6 +149,24 @@ const Transaction = memo(({ currentUS }) => {
             }
         }
         return 0
+    }, [])
+
+    const isSameHoldingLite = useCallback((prev, next) => {
+        if (prev === next) return true
+        if (!prev || !next) return false
+        const keys = [
+            'symbol',
+            'tokenKey',
+            'balance',
+            'useBalance',
+            'price',
+            'amtTotal',
+            'pnlAmt',
+            'pnlRatio',
+            'costPrice',
+            'dayclose',
+        ]
+        return keys.every((k) => String(prev?.[k] ?? '') === String(next?.[k] ?? ''))
     }, [])
 
     const KYCOpen = useCallback(() => {
@@ -189,7 +210,8 @@ const Transaction = memo(({ currentUS }) => {
     const getCoAcctUsdBalance = async () => {
         const res = await coAcctUsdBalance()
         if (res?.extra?.code === 0) {
-            setCoAcctBalance(res.data)
+            const nextBalance = String(toSafeNumber(res.data))
+            setCoAcctBalance((prev) => (String(prev) === nextBalance ? prev : nextBalance))
         }
     }
 
@@ -301,8 +323,6 @@ const Transaction = memo(({ currentUS }) => {
             if (roundedPct <= 0) {
                 setLegalTenderInput('')
                 setUsSharesInput('')
-                // value 清空后重挂载输入框，恢复到非 focus 态
-                setMarketInputResetSeed((v) => v + 1)
                 return
             }
 
@@ -372,7 +392,7 @@ const Transaction = memo(({ currentUS }) => {
     const handleSliderPercentChange = useCallback(
         (pct) => {
             // 仅响应“用户正在拖动”时的百分比变化，忽略重渲染带来的被动回调
-            if (!sliderDraggingRef.current) return
+            // if (!sliderDraggingRef.current) return
             applyAmountPercent(pct)
         },
         [applyAmountPercent],
@@ -584,8 +604,10 @@ const Transaction = memo(({ currentUS }) => {
                 pnlAmt: '0',
                 amtTotal: '0',
             }
-            setLegalTenderObj(foundLegal ?? defaultLegal)
-            setUsSharesObj(foundUsShares ?? defaultUsShares)
+            const nextLegal = foundLegal ?? defaultLegal
+            const nextUs = foundUsShares ?? defaultUsShares
+            setLegalTenderObj((prev) => (isSameHoldingLite(prev, nextLegal) ? prev : nextLegal))
+            setUsSharesObj((prev) => (isSameHoldingLite(prev, nextUs) ? prev : nextUs))
         } catch (error) {
             console.error('getStockMyAcctPos error:', error)
         } finally {
@@ -638,7 +660,7 @@ const Transaction = memo(({ currentUS }) => {
         <View style={styles.root} className="bg-[--bg-color] text-[--color-text]">
             <VStack className="w-full" style={styles.panelNew}>
                 {/* 买入/卖出 */}
-                <View style={styles.buySellRow}>
+                <View style={styles.buySellRow} className="bg-[--background-color-bg-rh]">
                     <Pressable
                         onPress={() => {
                             setIsSwapped(false)
@@ -648,7 +670,7 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         className={
                             !isSwapped
-                                ? 'bg-[--background-color-bg-up-t30]'
+                                ? theme === 'light' ? 'bg-[#DAF2DB]' : 'bg-[#113112]'
                                 : 'bg-[--color-background-primary50]'
                         }
                         style={styles.buySellSide}
@@ -671,7 +693,7 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         className={
                             isSwapped
-                                ? 'bg-[--background-color-bg-down-t30]'
+                                ? theme === 'light' ? 'bg-[#F9E4DA]' : 'bg-[#432010]'
                                 : 'bg-[--color-background-primary50]'
                         }
                         style={styles.buySellSide}
@@ -713,17 +735,14 @@ const Transaction = memo(({ currentUS }) => {
                                 {t('swaptrade_modal_dialog_option_market')}
                             </Text>
                         </View>
-                        {/* 成交金额/数量 - FloatingTextInput */}
-                        <MarketAmountInput
-                            inputKey={`market-input-${marketInputMode}-${marketInputResetSeed}`}
+                        {/* 成交金额/数量 */}
+                        <FloatingTextInput
                             label={
                                 marketInputMode === 'amount'
                                     ? t('rwa_currency_unit_amt')
                                     : t('rwa_currency_unit_qty')
                             }
                             value={marketInputMode === 'amount' ? legalTenderInput : usSharesInput}
-                            currencyText={marketInputMode === 'amount' ? 'USDT' : symbolLabel}
-                            onOpenCurrency={() => setShowCurrencySheet(true)}
                             onChangeText={(text) => {
                                 if (marketInputMode === 'amount') {
                                     handleLegalTenderInput(text)
@@ -731,6 +750,25 @@ const Transaction = memo(({ currentUS }) => {
                                     handleUsSharesInput(text)
                                 }
                             }}
+                            className="!bg-[--background-color-bg-rh]"
+                            rightElement={
+                                <Pressable
+                                    onPress={() => setShowCurrencySheet(true)}
+                                    style={styles.currencySelector}
+                                >
+                                    <Text
+                                        className="text-[--color-text] font-[400]"
+                                        style={styles.currencySelectorText}
+                                    >
+                                        {marketInputMode === 'amount' ? 'USDT' : symbolLabel}
+                                    </Text>
+                                    <Icon
+                                        size={scaleUp(18)}
+                                        className="text-[--color-text]"
+                                        icon="&#xe62a;"
+                                    />
+                                </Pressable>
+                            }
                         />
                     </>
                 ) : (
@@ -773,10 +811,11 @@ const Transaction = memo(({ currentUS }) => {
                     lineThickness={2}
                     onStageChange={handleSliderStageChange}
                     onPercentChange={handleSliderPercentChange}
-                    onDraggingChange={(dragging) => {
-                        sliderDraggingRef.current = dragging
+                    style={{
+                        height: 36,
+                        paddingTop: 8,
+                        marginBottom: priceType !== 1 ? scaleUpVertical(12) : 0,
                     }}
-                    style={{ height: 36, paddingTop: 8, marginBottom: priceType !== 1 ? scaleUpVertical(12) : 0 }}
                 />
 
                 {/* 限价模式下的成交金额 */}
@@ -1147,7 +1186,7 @@ const Transaction = memo(({ currentUS }) => {
                         </View>
                     </ActionsheetContent>
                 </Actionsheet>
-        )}
+            )}
         </View>
     )
 })
@@ -1349,11 +1388,11 @@ const styles = StyleSheet.create({
     },
     flexShrink: {
         flexShrink: 1,
-  },
+    },
     bottomSpace: {
-      height: scaleUpVertical(1),
-      marginBottom: scaleUpVertical(20),
-      marginTop: scaleUpVertical(20),
+        height: scaleUpVertical(1),
+        marginBottom: scaleUpVertical(20),
+        marginTop: scaleUpVertical(20),
     },
 })
 
