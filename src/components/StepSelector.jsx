@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
-import { View, Text, StyleSheet, Vibration } from 'react-native'
+import { View, Text, StyleSheet, Vibration, Platform } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -65,7 +65,7 @@ const StepSelector = React.memo(
         }, [steps])
 
         const triggerVibration = useCallback(() => {
-            Vibration.vibrate(10)
+            Vibration.vibrate(Platform.OS === 'ios' ? 2 : 5)
         }, [])
 
         // 统一的值更新函数
@@ -228,16 +228,16 @@ const StepSelector = React.memo(
                     let closestStep = steps[0]
                     let minDistance = Math.abs(
                         dotSize / 2 +
-                        ((steps[0] - minStepValue) / (maxStepValue - minStepValue)) *
-                        (trackWidth - dotSize) -
-                        currentX,
+                            ((steps[0] - minStepValue) / (maxStepValue - minStepValue)) *
+                                (trackWidth - dotSize) -
+                            currentX,
                     )
 
                     for (let i = 1; i < steps.length; i++) {
                         const stepPos =
                             dotSize / 2 +
                             ((steps[i] - minStepValue) / (maxStepValue - minStepValue)) *
-                            (trackWidth - dotSize)
+                                (trackWidth - dotSize)
                         const distance = Math.abs(stepPos - currentX)
                         if (distance < minDistance) {
                             minDistance = distance
@@ -249,7 +249,7 @@ const StepSelector = React.memo(
                     const targetPos =
                         dotSize / 2 +
                         ((finalValue - minStepValue) / (maxStepValue - minStepValue)) *
-                        (trackWidth - dotSize)
+                            (trackWidth - dotSize)
                     translateX.value = withTiming(targetPos, {
                         duration: 100,
                     })
@@ -318,7 +318,7 @@ const StepSelector = React.memo(
         const labelAnimatedStyles = steps.map((stepValue) =>
             useAnimatedStyle(() => ({
                 color: currentValue.value >= stepValue ? colors.active : colors.inactive,
-            }))
+            })),
         )
 
         const dotAnimatedStyles = steps.map((stepValue) =>
@@ -328,7 +328,19 @@ const StepSelector = React.memo(
                     borderColor: isActive ? colors.active : colors.inactive,
                     borderWidth: isActive ? 2 : 1,
                 }
-            })
+            }),
+        )
+
+        const LABEL_WIDTH = 44
+        const getLabelLeft = useCallback(
+            (step, idx) => {
+                if (trackWidth <= 0) return 0
+                if (idx === 0) return 0
+                if (idx === steps.length - 1) return Math.max(0, trackWidth - LABEL_WIDTH)
+                const centeredLeft = getPositionFromValue(step) - LABEL_WIDTH / 2
+                return Math.max(0, Math.min(trackWidth - LABEL_WIDTH, centeredLeft))
+            },
+            [getPositionFromValue, trackWidth, steps.length],
         )
         return (
             <>
@@ -385,7 +397,7 @@ const StepSelector = React.memo(
                                                 zIndex: 2,
                                                 opacity: disabled ? 0.6 : 1,
                                             },
-                                            dotAnimatedStyles[idx],  // 使用预先创建的样式
+                                            dotAnimatedStyles[idx], // 使用预先创建的样式
                                         ]}
                                     />
                                 ))}
@@ -429,15 +441,23 @@ const StepSelector = React.memo(
                                 style={[
                                     {
                                         position: 'absolute',
-                                        left: getPositionFromValue(step) - 16,
-                                        width: 38,
-                                        textAlign: 'center',
+                                        left: getLabelLeft(step, idx),
+                                        width: LABEL_WIDTH,
+                                        textAlign:
+                                            idx === 0
+                                                ? 'left'
+                                                : idx === steps.length - 1
+                                                  ? 'right'
+                                                  : 'center',
                                         opacity: disabled ? 0.6 : 1,
                                         // color: getLabelColor(idx),
                                     },
                                     labelAnimatedStyles[idx],
                                     textStyle,
                                 ]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.8}
                             >
                                 {step + (customSymbol ? customSymbol : '')}
                             </Animated.Text>

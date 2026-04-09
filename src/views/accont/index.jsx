@@ -26,6 +26,7 @@ import {
     RechargeRecordIcon,
     WithdrawalRecordIcon,
     TransferRecordIcon,
+    HistoryIcon2,
     GlobalRemitIcon,
 } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
@@ -268,7 +269,7 @@ export default function AccountPage({ route, navigation }) {
                         className="flex-row items-center  px-[12px] justify-between"
                         style={{ marginTop: 20, marginBottom: 35 }}
                     >
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => {
                                 // 确保用户来源已获取
                                 if (!userType) return
@@ -303,8 +304,8 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('ipo_subscribe_deposit')}
                             </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
+                        </Pressable>
+                        <Pressable
                             onPress={() => {
                                 navigation.navigate('SelectAssetScreen', { type: 'send' })
                             }}
@@ -316,8 +317,8 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_withdraw')}
                             </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
+                        </Pressable>
+                        <Pressable
                             onPress={() => {
                                 // if (!userType) return
                                 console.log('[ userType ] >', userType)
@@ -338,7 +339,15 @@ export default function AccountPage({ route, navigation }) {
                             <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
                                 {t('account_asset_transfer')}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
+                        <Pressable onPress={() => {}} className="flex-col items-center gap-[4px]">
+                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                                <HistoryIcon2 width={24} height={24} fill="#000000" />
+                            </View>
+                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                                {t('search_history')}
+                            </Text>
+                        </Pressable>
                         {/* 全球速汇暂时不加 */}
                         {/* <TouchableOpacity
                             onPress={() => {
@@ -418,7 +427,7 @@ export default function AccountPage({ route, navigation }) {
                                 {t('account_asset_platform_description')}
                             </Text>
                         </View>
-                        <TouchableOpacity
+                        <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handleBalanceTips}
                         >
@@ -428,7 +437,7 @@ export default function AccountPage({ route, navigation }) {
                             >
                                 {t('account_asset_ok')}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
                 </View>
             </ModalAlert>

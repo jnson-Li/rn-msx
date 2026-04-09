@@ -21,6 +21,7 @@ const BottomCard = forwardRef(
             handleChanges,
             scrollEnabled = true,
             enableContentPanningGesture = true,
+            enableDynamicSizing = true,
         },
         ref,
     ) => {
@@ -92,7 +93,8 @@ const BottomCard = forwardRef(
                 snapPoints={finalSnapPoints}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={enableContentPanningGesture}
-                enableDynamicSizing={false}
+                enableDynamicSizing={enableDynamicSizing}
+                maxDynamicContentSize={screenHeight - insets.top - 20}
                 keyboardBehavior="interactive"
                 handleIndicatorStyle={{
                     backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
@@ -108,7 +110,6 @@ const BottomCard = forwardRef(
                         contentContainerStyle={{
                             paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
                         }}
-                        className="flex-1"
                     >
                         {children}
                     </BottomSheetScrollView>

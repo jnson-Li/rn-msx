@@ -715,7 +715,7 @@ const Order = ({
                 </View>
             </VStack>
 
-            <View className="w-full px-4 pt-2">
+            <View className="w-full  pt-2">
                 <StepSelector
                     steps={ORDER_MARGIN_PERCENT_STEPS}
                     value={scroolValue}
