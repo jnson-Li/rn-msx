@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Image, Text, View } from 'react-native'
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+// import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
@@ -405,7 +405,7 @@ const FavoritesListComponents = React.memo(
                     hideRwaForRegion={hideRwaForRegion}
                 />
                 <View style={{ height: '88%' }}>
-                    <BottomSheetFlatList
+                    <FlatList
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => String(item.id ?? item.symbol)}
