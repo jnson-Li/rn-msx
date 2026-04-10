@@ -852,5 +852,7 @@
     "stonks_assets_tab_title": "자산",
     "stonks_no_assets": "자산 없음",
     "stonks_unavailable_label": "사용 불가",
-    "stonks_fill_rate": "체결률"
+    "stonks_fill_rate": "체결률",
+    "stonks_new_trade_history_orders": "주문 내역",
+    "stonks_new_trade_history": "거래 내역"
 }

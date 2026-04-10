@@ -858,5 +858,7 @@
     "stonks_assets_tab_title": "資産",
     "stonks_no_assets": "資産はありません",
     "stonks_unavailable_label": "利用不可",
-    "stonks_fill_rate": "約定率"
+    "stonks_fill_rate": "約定率",
+    "stonks_new_trade_history_orders": "注文履歴",
+    "stonks_new_trade_history": "取引履歴"
 }

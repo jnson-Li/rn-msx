@@ -851,5 +851,7 @@
     "stonks_assets_tab_title": "Ativos",
     "stonks_no_assets": "Sem ativos",
     "stonks_unavailable_label": "Indisponível",
-    "stonks_fill_rate": "Taxa de execução"
+    "stonks_fill_rate": "Taxa de execução",
+    "stonks_new_trade_history_orders": "Order History",
+    "stonks_new_trade_history": "Trade History"
 }

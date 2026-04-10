@@ -28,7 +28,7 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-const CurrentEntrustment = () => {
+const CurrentEntrustment = ({ fillContainer = false }) => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
@@ -188,9 +188,10 @@ const CurrentEntrustment = () => {
     }, [getStockLimitOrders])
 
     return (
-        <View style={styles.root}>
+        <View style={[styles.root, fillContainer && styles.rootFill]}>
             <FlatList
                 data={currentOrderList}
+                style={fillContainer ? styles.listFill : undefined}
                 scrollEnabled={false}
                 contentContainerStyle={
                     !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
@@ -313,7 +314,7 @@ const CurrentEntrustment = () => {
                 )}
                 ListEmptyComponent={
                     loading ? null : (
-                        <View className="flex-1 flex-col items-center justify-center pt-[32px]">
+                        <View style={styles.emptyStateWrap} className="flex-col items-center justify-center">
                             <NoDataIcon size={108} fill={''} />
                             <Text
                                 className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -487,6 +488,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: scaleUp(16),
         paddingBottom: scaleUpVertical(32),
     },
+    rootFill: {
+        flex: 1,
+    },
+    listFill: {
+        flex: 1,
+    },
     card: {
         gap: scaleUpVertical(8),
         paddingVertical: scaleUpVertical(16),
@@ -630,6 +637,13 @@ const styles = StyleSheet.create({
     },
     emptyListContent: {
         flexGrow: 1,
+        justifyContent: 'center',
+        minHeight: scaleUpVertical(260),
+    },
+    emptyStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 })
 

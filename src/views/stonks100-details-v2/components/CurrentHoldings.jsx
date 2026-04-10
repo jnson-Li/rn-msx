@@ -204,10 +204,10 @@ const CurrentHoldings = () => {
                 )}
                 ListEmptyComponent={
                     loading ? null : (
-                        <View className="flex-col justify-center items-center" style={styles.emptyStateWrap}>
+                        <View style={styles.emptyStateWrap} className="flex-col justify-center items-center">
                             <NoDataIcon size={108} fill={''} />
                             <Text
-                                className="text-[12px] font-[400] text-center text-[--color-text]"
+                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                                 style={styles.noDataText}
                             >
                                 {t('stonks_no_assets')}
@@ -309,10 +309,14 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(16),
     },
     emptyStateWrap: {
-        paddingTop: scaleUpVertical(72),
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     emptyListContent: {
         flexGrow: 1,
+        justifyContent: 'center',
+        minHeight: scaleUpVertical(260),
     },
 })
 

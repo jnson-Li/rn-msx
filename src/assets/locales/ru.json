@@ -844,5 +844,7 @@
     "stonks_assets_tab_title": "Активы",
     "stonks_no_assets": "Нет активов",
     "stonks_unavailable_label": "Недоступно",
-    "stonks_fill_rate": "Коэфф. исполнения"
+    "stonks_fill_rate": "Коэфф. исполнения",
+    "stonks_new_trade_history_orders": "История заказов",
+    "stonks_new_trade_history": "Ист. сделок"
 }

@@ -153,7 +153,7 @@ const Stonks100HistoryOrdersV2 = () => {
                         className={activeTab === TABS.HISTORY_ORDER ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
                         style={styles.tabText}
                     >
-                        {t('stonks_trade_history_orders')}
+                        {t('stonks_new_trade_history_orders')}
                     </Text>
                     {activeTab === TABS.HISTORY_ORDER && <View style={styles.tabActiveDash} />}
                 </Pressable>
@@ -165,7 +165,7 @@ const Stonks100HistoryOrdersV2 = () => {
                         className={activeTab === TABS.TRADE_HISTORY ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
                         style={styles.tabText}
                     >
-                        {t('stonks_trade_history')}
+                        {t('stonks_new_trade_history')}
                     </Text>
                     {activeTab === TABS.TRADE_HISTORY && <View style={styles.tabActiveDash} />}
                 </Pressable>
@@ -173,7 +173,7 @@ const Stonks100HistoryOrdersV2 = () => {
 
             <View style={styles.listContainer}>
                 {activeTab === TABS.CURRENT ? (
-                    <CurrentEntrustment />
+                    <CurrentEntrustment fillContainer />
                 ) : activeTab === TABS.HISTORY_ORDER ? (
                     <OrderHistory removeTopPadding />
                 ) : (

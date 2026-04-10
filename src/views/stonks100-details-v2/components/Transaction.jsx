@@ -180,9 +180,11 @@ const Transaction = memo(({ currentUS }) => {
 
     const handleSwap = useMemo(() => {
         if (priceType == 1) {
-            return stonksTermsConfirmation
+            // return stonksTermsConfirmation
+            return true
         } else {
-            return stonksTermsConfirmation && !notUsTradeTime
+            // return stonksTermsConfirmation && !notUsTradeTime
+            return !notUsTradeTime
         }
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
     // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
@@ -397,16 +399,27 @@ const Transaction = memo(({ currentUS }) => {
         return Number.isFinite(p) ? p : 0
     }, [priceType, priceLimitInput, usSharesObj?.price, currentUS?.price])
 
+    const currentPriceNum = useMemo(() => {
+        const p = Number(usSharesObj?.price || currentUS?.price || 0)
+        return Number.isFinite(p) ? p : 0
+    }, [usSharesObj?.price, currentUS?.price])
+
+    const buyAvailable = useMemo(
+        () => toSafeNumber(legalTenderObj?.useBalance ?? coAcctBalance),
+        [legalTenderObj?.useBalance, coAcctBalance, toSafeNumber],
+    )
+
     const buyableQtyText = useMemo(() => {
-        if (isSwapped || !legalTenderInput || effectivePriceNum <= 0) return '--'
-        const q = BigNumber(legalTenderInput)
-            .div(effectivePriceNum)
+        // 与 H5 保持一致：可买数量 = 可用余额 / 当前价
+        if (isSwapped || buyAvailable <= 0 || currentPriceNum <= 0) return '--'
+        const q = BigNumber(buyAvailable)
+            .div(currentPriceNum)
             .decimalPlaces(6, BigNumber.ROUND_DOWN)
             .toFixed(6)
             .replace(/\.?0+$/, '')
         if (!q) return '--'
         return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}.M` : q
-    }, [isSwapped, legalTenderInput, effectivePriceNum, usSharesObj?.symbol])
+    }, [isSwapped, buyAvailable, currentPriceNum, usSharesObj?.symbol])
 
     const sellQuoteText = useMemo(() => {
         if (!isSwapped || !usSharesInput || effectivePriceNum <= 0) return '--'
@@ -418,11 +431,6 @@ const Transaction = memo(({ currentUS }) => {
                 .replace(/\.?0+$/, '') + ' USDT'
         )
     }, [isSwapped, usSharesInput, effectivePriceNum])
-
-    const buyAvailable = useMemo(
-        () => toSafeNumber(legalTenderObj?.useBalance ?? coAcctBalance),
-        [legalTenderObj?.useBalance, coAcctBalance, toSafeNumber],
-    )
 
     const handlePlaceOrder = () => {
         requireLogin(
@@ -889,11 +897,11 @@ const Transaction = memo(({ currentUS }) => {
                     onPress={handlePlaceOrder}
                     disabled={isOrderDisabled}
                 >
-                    <Text style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]}>
+                    <Text style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]} className={theme==='light'?'text-[--color-text-white]':'text-[--color-text]'}>
                         {orderButtonLabel}
                     </Text>
                 </AppButton>
-                <HStack className="items-center" style={styles.termsRow}>
+                {/* <HStack className="items-center" style={styles.termsRow}>
                     <Checkbox
                         size="md"
                         isInvalid={false}
@@ -912,17 +920,17 @@ const Transaction = memo(({ currentUS }) => {
                             {t('stonks_terms_confirmation')}
                         </Text>
                     </Pressable>
-                </HStack>
+                </HStack> */}
             </VStack>
 
             {/* 订单类型 Actionsheet */}
             <Actionsheet
                 isOpen={showOrderTypeSheet}
-                snapPoints={[40]}
+                snapPoints={[32]}
                 onClose={() => setShowOrderTypeSheet(false)}
             >
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
+                <ActionsheetBackdrop className="bg-[#000000]" />
+                <ActionsheetContent className="bg-[--color-background-window] border-0">
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
                             className="bg-[--color-text]"
@@ -992,8 +1000,8 @@ const Transaction = memo(({ currentUS }) => {
                 snapPoints={[30]}
                 onClose={() => setShowCurrencySheet(false)}
             >
-                <ActionsheetBackdrop className="bg-[#444]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
+                <ActionsheetBackdrop className="bg-[#000000]" />
+                <ActionsheetContent className="bg-[--color-background-window] border-0">
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
                             className="bg-[--color-text]"
@@ -1043,7 +1051,7 @@ const Transaction = memo(({ currentUS }) => {
                 snapPoints={[80]}
                 onClose={() => searchListModelClose()}
             >
-                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetBackdrop className="bg-[#000000]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
@@ -1076,7 +1084,7 @@ const Transaction = memo(({ currentUS }) => {
                 snapPoints={[80]}
                 onClose={() => termsOfUsModelClose()}
             >
-                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetBackdrop className="bg-[#000000]" />
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
@@ -1259,10 +1267,8 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(24),
         fontWeight: '500',
-        color: '#000',
     },
     orderButtonTextSell: {
-        color: '#fff',
     },
     termsRow: {
         marginTop: scaleUpVertical(8),
@@ -1292,7 +1298,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     sheetOptionTitle: {
-        fontSize: scaleUpFont(15),
+        fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(22),
     },
     sheetOptionDesc: {

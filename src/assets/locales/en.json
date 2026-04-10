@@ -858,5 +858,7 @@
     "stonks_assets_tab_title": "Assets",
     "stonks_no_assets": "No assets",
     "stonks_unavailable_label": "Unavailable",
-    "stonks_fill_rate": "Fill Rate"
+    "stonks_fill_rate": "Fill Rate",
+    "stonks_new_trade_history_orders": "Order History",
+    "stonks_new_trade_history": "Trade History"
 }

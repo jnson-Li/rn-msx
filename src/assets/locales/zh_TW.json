@@ -852,5 +852,7 @@
     "stonks_assets_tab_title": "資產",
     "stonks_no_assets": "暫無資產",
     "stonks_unavailable_label": "不可用",
-    "stonks_fill_rate": "成交率"
+    "stonks_fill_rate": "成交率",
+    "stonks_new_trade_history_orders": "歷史訂單",
+    "stonks_new_trade_history": "歷史成交"
 }

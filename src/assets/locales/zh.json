@@ -860,4 +860,6 @@
     "stonks_no_assets": "暂无资产",
     "stonks_unavailable_label": "不可用",
     "stonks_fill_rate": "成效率",
+    "stonks_new_trade_history_orders": "历史委托",
+    "stonks_new_trade_history": "成交历史",
 }
