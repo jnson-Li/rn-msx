@@ -8,7 +8,6 @@ import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { stockMySpotPos } from '@/api/us-trade'
 import { emitter } from '@/utils/bus.js'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -57,7 +56,7 @@ const CurrentHoldings = () => {
         }
     }
 
-  useEffect(() => {
+    useEffect(() => {
         setDataList(myAcctPosList || [])
     }, [myAcctPosList])
 
@@ -79,53 +78,79 @@ const CurrentHoldings = () => {
                 }
                 renderItem={({ item, index }) => (
                     <View key={index} style={styles.assetCard}>
-                        <HStack className="justify-between items-center" style={styles.assetHeaderRow}>
+                        <HStack
+                            className="justify-between items-center"
+                            style={styles.assetHeaderRow}
+                        >
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
-                                <View style={styles.iconWrapper}>
+                                <View style={styles.iconWrapper} className='bg-[--color-background-primary100]'>
                                     <Blurred3DBadge
-                                        src={
-                                            item?.symbol === 'USDT' || item?.symbol === 'USD'
-                                                ? USDTICON
-                                                : item?.icon
-                                        }
+                                        src={item?.icon}
                                         symbol={item?.symbol}
-                                        product={item?.product}
-                                        containerSize={scaleUp(36)}
-                                        size={scaleUp(28)}
+                                        product={item?.product ?? item?.type}
+                                        containerSize={scaleUp(30)}
+                                        size={scaleUp(22)}
                                     />
                                 </View>
-                                <Text className="text-[--color-text] font-[500]" style={styles.assetSymbol}>
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={styles.assetSymbol}
+                                >
                                     {formatDisplaySymbol(item?.symbol)}
+                                    {item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                        ? ''
+                                        : '/USDT'}
                                 </Text>
                             </HStack>
                         </HStack>
 
-                        {(item?.symbol === 'USDT' || item?.symbol === 'USD') ? (
+                        {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
                             <HStack className="justify-between" style={styles.assetUsdtRow}>
                                 <VStack style={styles.assetUsdtCol}>
-                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.assetLabel}
+                                    >
                                         {t('commonall_enterfield_title_balance')}
                                     </Text>
-                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={styles.assetMainValue}
+                                    >
                                         {item?.balance ?? '0.00'}
                                     </Text>
-                                    <Text className="text-[--color-text-subtle]" style={styles.assetSubValue}>
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.assetSubValue}
+                                    >
                                         ${item?.amtTotal ?? '0.00'}
                                     </Text>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
-                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.assetLabel}
+                                    >
                                         {t('stonks_unavailable_label')}
                                     </Text>
-                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={styles.assetMainValue}
+                                    >
                                         {item?.frozenBalance ?? item?.lockBalance ?? '0.00'}
                                     </Text>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColRight}>
-                                    <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.assetLabel}
+                                    >
                                         {t('account_asset_available')}
                                     </Text>
-                                    <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={styles.assetMainValue}
+                                    >
                                         {item?.useBalance ?? '0.00'}
                                     </Text>
                                 </VStack>
@@ -134,28 +159,34 @@ const CurrentHoldings = () => {
                             <View>
                                 <HStack className="justify-between" style={styles.assetInfoRow}>
                                     <VStack style={styles.assetInfoCol}>
-                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        <Text
+                                            className="text-[--color-text-subtle]"
+                                            style={styles.assetLabel}
+                                        >
                                             {t('commonall_enterfield_title_balance')}
                                         </Text>
-                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        <Text
+                                            className="text-[--color-text] font-[500]"
+                                            style={styles.assetMainValue}
+                                        >
                                             {item?.balance ?? '0.00'}
                                         </Text>
-                                        <Text className="text-[--color-text-subtle]" style={styles.assetSubValue}>
+                                        <Text
+                                            className="text-[--color-text-subtle]"
+                                            style={styles.assetSubValue}
+                                        >
                                             ${item?.amtTotal ?? '0.00'}
                                         </Text>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
-                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        <Text
+                                            className="text-[--color-text-subtle]"
+                                            style={styles.assetLabel}
+                                        >
                                             {t('stonks_unrealized_profit_loss')}
                                         </Text>
                                         <Text
-                                            className={`font-[500] ${
-                                                Number(item?.pnlRatio) > 0
-                                                    ? 'text-[#00C805]'
-                                                    : Number(item?.pnlRatio) < 0
-                                                      ? 'text-[#FF5000]'
-                                                      : 'text-[--color-text]'
-                                            }`}
+                                            className={`font-[500] text-[--color-text]`}
                                             style={styles.assetMainValue}
                                         >
                                             {Number(item?.pnlRatio) > 0
@@ -180,20 +211,35 @@ const CurrentHoldings = () => {
                                         </Text>
                                     </VStack>
                                 </HStack>
-                                <HStack className="justify-between" style={styles.assetInfoRowBottom}>
+                                <HStack
+                                    className="justify-between"
+                                    style={styles.assetInfoRowBottom}
+                                >
                                     <VStack style={styles.assetInfoCol}>
-                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        <Text
+                                            className="text-[--color-text-subtle]"
+                                            style={styles.assetLabel}
+                                        >
                                             {t('stonks_latest_price')}
                                         </Text>
-                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        <Text
+                                            className="text-[--color-text] font-[500]"
+                                            style={styles.assetMainValue}
+                                        >
                                             ${item?.price ?? '0.00'}
                                         </Text>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
-                                        <Text className="text-[--color-text-subtle]" style={styles.assetLabel}>
+                                        <Text
+                                            className="text-[--color-text-subtle]"
+                                            style={styles.assetLabel}
+                                        >
                                             {t('stonks_cost_price')}
                                         </Text>
-                                        <Text className="text-[--color-text] font-[500]" style={styles.assetMainValue}>
+                                        <Text
+                                            className="text-[--color-text] font-[500]"
+                                            style={styles.assetMainValue}
+                                        >
                                             ${item?.costPrice ?? '0.00'}
                                         </Text>
                                     </VStack>
@@ -204,7 +250,10 @@ const CurrentHoldings = () => {
                 )}
                 ListEmptyComponent={
                     loading ? null : (
-                        <View style={styles.emptyStateWrap} className="flex-col justify-center items-center">
+                        <View
+                            style={styles.emptyStateWrap}
+                            className="flex-col justify-center items-center"
+                        >
                             <NoDataIcon size={108} fill={''} />
                             <Text
                                 className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
@@ -249,12 +298,13 @@ const styles = StyleSheet.create({
         gap: scaleUp(10),
     },
     iconWrapper: {
-        width: scaleUp(38),
-        height: scaleUp(38),
+        width: scaleUp(32),
+        height: scaleUp(32),
         borderRadius: scaleUp(999),
+        overflow: 'visible',
     },
     assetSymbol: {
-        fontSize: scaleUpFont(18),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(24),
     },
     assetUsdtRow: {
@@ -287,7 +337,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
     },
     assetLabel: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(18),
     },
     assetMainValue: {

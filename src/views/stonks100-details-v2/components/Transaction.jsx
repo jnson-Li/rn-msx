@@ -18,12 +18,7 @@ import { CheckIcon } from '@/components/ui/icon'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import {
-    stockTrade,
-    stockMySpotPos,
-    isTrade,
-    coAcctUsdBalance,
-} from '@/api/us-trade.js'
+import { stockTrade, stockMySpotPos, isTrade, coAcctUsdBalance } from '@/api/us-trade.js'
 import Separator from '@/components/Separator'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
@@ -651,7 +646,9 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         className={
                             !isSwapped
-                                ? theme === 'light' ? 'bg-[#DAF2DB]' : 'bg-[#113112]'
+                                ? theme === 'light'
+                                    ? 'bg-[#DAF2DB]'
+                                    : 'bg-[#113112]'
                                 : 'bg-[--color-background-primary50]'
                         }
                         style={styles.buySellSide}
@@ -674,7 +671,9 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         className={
                             isSwapped
-                                ? theme === 'light' ? 'bg-[#F9E4DA]' : 'bg-[#432010]'
+                                ? theme === 'light'
+                                    ? 'bg-[#F9E4DA]'
+                                    : 'bg-[#432010]'
                                 : 'bg-[--color-background-primary50]'
                         }
                         style={styles.buySellSide}
@@ -707,7 +706,7 @@ const Transaction = memo(({ currentUS }) => {
                         {/* 市价 - 占位 */}
                         <View
                             style={styles.fieldCard}
-                            className="bg-[--color-background-primary100]"
+                            className={theme === 'light' ? "bg-[--color-background-primary100]" : "bg-[--color-background-primary50]"}
                         >
                             <Text
                                 className="text-[--color-text-subtle]"
@@ -732,6 +731,9 @@ const Transaction = memo(({ currentUS }) => {
                                 }
                             }}
                             className="!bg-[--background-color-bg-rh]"
+                            style={{
+                                marginBottom: priceType !== 1 ? scaleUpVertical(8) : 0,
+                            }}
                             rightElement={
                                 <Pressable
                                     onPress={() => setShowCurrencySheet(true)}
@@ -794,8 +796,8 @@ const Transaction = memo(({ currentUS }) => {
                     onPercentChange={handleSliderPercentChange}
                     style={{
                         height: 36,
-                        paddingTop: 8,
-                        marginBottom: priceType !== 1 ? scaleUpVertical(12) : 0,
+                        paddingTop: scaleUpVertical(12),
+                        marginBottom: scaleUpVertical(12),
                     }}
                 />
 
@@ -902,7 +904,14 @@ const Transaction = memo(({ currentUS }) => {
                     onPress={handlePlaceOrder}
                     disabled={isOrderDisabled}
                 >
-                    <Text style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]} className={theme==='light'?'text-[--color-text-white]':'text-[--color-text]'}>
+                    <Text
+                        style={[styles.orderButtonText, isSwapped && styles.orderButtonTextSell]}
+                        className={
+                            theme === 'light'
+                                ? 'text-[--color-text-white]'
+                                : 'text-[--color-text-dark]'
+                        }
+                    >
                         {orderButtonLabel}
                     </Text>
                 </AppButton>
@@ -1137,7 +1146,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         borderRadius: scaleUp(8),
         padding: scaleUp(3),
-        marginBottom: scaleUpVertical(12),
     },
     buySellSide: {
         flex: 1,
@@ -1158,7 +1166,7 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(14),
         paddingVertical: scaleUpVertical(10),
-        marginBottom: scaleUpVertical(8),
+        marginTop: scaleUpVertical(12),
     },
     fieldCardMainText: {
         fontSize: scaleUpFont(14),
@@ -1273,8 +1281,7 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(24),
         fontWeight: '500',
     },
-    orderButtonTextSell: {
-    },
+    orderButtonTextSell: {},
     termsRow: {
         marginTop: scaleUpVertical(8),
         gap: scaleUp(8),

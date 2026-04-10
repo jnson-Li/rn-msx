@@ -2,7 +2,7 @@ import React from 'react'
 import { View, Text, FlatList, Platform, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
-import { stockHisOrders } from '@/api/us-trade.js'
+import { stockHisOrders, stockHisLimitOrders } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { getFormatTimeStr } from '@/utils/data.js'
 import { emitter } from '@/utils/bus.js'
@@ -40,8 +40,9 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
     )
 
     const formatDealPrice = (item) => {
-        const avg = item?.avgPrice != null && item?.avgPrice !== '' ? item.avgPrice : '0'
-        const entrustPrice = item?.price != null && item?.price !== '' ? item.price : '--'
+        const avg = item?.avgPrice != null ? item.avgPrice : ''
+        const entrustPrice = item?.price != null ? item.price : ''
+        if (avg === '' && entrustPrice === '') return ''
         return `${avg}/${entrustPrice}`
     }
 
@@ -54,24 +55,31 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
     const isTradeHistoryMode = Number(statusFilter) === 2
 
     const getStockHisOrders = async () => {
+        // 切换 tab 或重新请求时先清空，避免复用上一个 tab 的列表数据
+        setOrderHistoryList([])
         setLoading(true)
         try {
-            const res = await stockHisOrders({
+            const requestData = {
                 symbol: '',
                 userId: 1,
                 pageIndex: 1,
                 pageSize: 100000,
-            })
+            }
+            const fetcher = isTradeHistoryMode ? stockHisOrders : stockHisLimitOrders
+            const res = await fetcher(requestData)
             if (res && res.extra.code == 0) {
-                if (res.data.list == null) {
-                    setOrderHistoryList([])
-                } else {
-                    console.log(res.data.list,'res.data.list')
-                    setOrderHistoryList(res.data.list)
-                }
+                const list = Array.isArray(res?.data?.list)
+                    ? res.data.list
+                    : Array.isArray(res?.data)
+                      ? res.data
+                      : []
+                setOrderHistoryList(list)
+            } else {
+                setOrderHistoryList([])
             }
         } catch (error) {
             console.log(error)
+            setOrderHistoryList([])
         } finally {
             setLoading(false)
         }
@@ -81,7 +89,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
         getStockHisOrders()
         emitter.on('DEALS_DONE', getStockHisOrders)
         return () => emitter.off('DEALS_DONE', getStockHisOrders)
-    }, [])
+    }, [isTradeHistoryMode])
 
     const displayOrderHistoryList = Array.isArray(orderHistoryList)
         ? orderHistoryList.filter((item) => {
@@ -127,7 +135,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                     className="font-[500] text-[--color-text]"
                                     style={styles.symbolText}
                                 >
-                                    {item.symbol}.M
+                                    {item?.symbol ? `${item.symbol}.M` : ''}
                                 </Text>
                                 <Text
                                     className="font-[500] text-[--color-text]"
@@ -167,7 +175,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                         {t('xcard_order_id')}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
-                                        {item?.id ?? '--'}
+                                        {item?.orderNo ?? '--'}
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
@@ -215,7 +223,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                             <>
                                 <HStack className="justify-between items-center">
                                     <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                        {`${t('ok_component_okline_trade_record_filled')}${t('commonall_enterfield_title_price')}`}
+                                        {`${t('ok_component_okline_trade_record_filled')}${t('commonall_enterfield_title_price')} (USDT)`}
                                     </Text>
                                     <Text
                                         className="font-[500] text-[--color-text]"
@@ -226,10 +234,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                 </HStack>
                                 <HStack className="justify-between items-center">
                                     <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                        {t('ok_component_okline_onchart_tooltip_order_quantity')}
+                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol ?? ''})`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
-                                        {item.volume}
+                                        {item?.volume ?? ''}
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
@@ -250,7 +258,11 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                 {`${t('swaptrade_home_txs_time')}`}
                             </Text>
                             <Text className="text-[--color-text]" style={styles.valueText}>
-                                {item?.createTime ? getFormatTimeStr(item.createTime) : '--'}
+                                {item?.createTime
+                                    ? getFormatTimeStr(item.createTime)
+                                    : isTradeHistoryMode
+                                      ? '--'
+                                      : ''}
                             </Text>
                         </HStack>
                     </View>

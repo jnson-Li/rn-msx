@@ -280,7 +280,7 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                                 {item.volume}
                             </Text>
                         </HStack>
-                        <HStack className="justify-between items-center">
+                        {/* <HStack className="justify-between items-center">
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {t('stonks_fill_rate')}
                             </Text>
@@ -301,7 +301,7 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                                       ).toFixed(2)}%`
                                     : '0.00%'}
                             </Text>
-                        </HStack>
+                        </HStack> */}
                         <HStack className="justify-between items-center">
                             <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                 {`${t('swaptrade_home_txs_time')}`}
@@ -314,7 +314,7 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                 )}
                 ListEmptyComponent={
                     loading ? null : (
-                        <View style={styles.emptyStateWrap} className="flex-col items-center justify-center">
+                        <View style={styles.emptyStateWrap} className="flex-col justify-center items-center">
                             <NoDataIcon size={108} fill={''} />
                             <Text
                                 className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
