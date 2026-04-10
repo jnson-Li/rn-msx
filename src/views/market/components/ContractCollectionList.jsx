@@ -8,14 +8,7 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
-import Animated, {
-    useAnimatedRef,
-    useAnimatedScrollHandler,
-    scrollTo,
-    useSharedValue,
-    runOnJS,
-    useAnimatedReaction,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedScrollHandler, scrollTo, useSharedValue } from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -81,7 +74,6 @@ const ContractCollectionList = ({
     const [hasMore, setHasMore] = useState(true)
     const timerAccectRef = useRef(null) // 定时器引用
 
-    const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
@@ -94,7 +86,6 @@ const ContractCollectionList = ({
                 const nextOuter = Math.min(hh, outerScrollY.value + dy)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -103,7 +94,6 @@ const ContractCollectionList = ({
                 const nextOuter = Math.max(0, outerScrollY.value + y)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -285,7 +275,6 @@ const ContractCollectionList = ({
                 />
             ) : (
                 <Animated.FlatList
-                    ref={listRef}
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
