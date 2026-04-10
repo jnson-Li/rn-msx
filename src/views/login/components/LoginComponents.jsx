@@ -765,7 +765,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     )}
 
                     <AppButton
-                        className="mt-8"
+                        className="mt-8 rounded-full"
                         onPress={handleMainButtonPress}
                         loading={loginLoading}
                         type="primary"

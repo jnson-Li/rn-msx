@@ -827,7 +827,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     )}
 
                     <AppButton
-                        className="mt-10"
+                        className="mt-8 rounded-full"
                         onPress={handleSubmit(onSubmit)}
                         loading={loginLoading}
                         style={styles.actionButton}

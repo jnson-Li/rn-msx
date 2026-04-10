@@ -78,7 +78,8 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(4),
     },
     receiveButtonText: {
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(12),
+        fontWeight: '600',
         lineHeight: proportionalFontScale(18),
     },
 })
@@ -305,12 +306,9 @@ const HomeHead = ({ navigation }) => {
                                         })
                                     }
                                 >
-                                    <AlignAndroidText
-                                        fontWeight="medium"
-                                        style={styles.receiveButtonText}
-                                    >
+                                    <Text style={styles.receiveButtonText}>
                                         {t('commonall_column_tab_receive')}
-                                    </AlignAndroidText>
+                                    </Text>
                                 </Pressable>
                             </HStack>
                         </View>
