@@ -85,10 +85,10 @@ const ContractShareDialog = ({}, ref) => {
             if (!localUri) {
                 toast.show({
                     message: t('commonall_error_toast'),
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 return
             }
@@ -98,19 +98,19 @@ const ContractShareDialog = ({}, ref) => {
                 toast.show({
                     message: t('picture_saved__album'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         } catch (e) {
             console.error('保存分享错误', e)
             toast.show({
                 message: t('commonall_error_toast'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+                // type: 'error',
+                // duration: 2000,
+                // position: 'top',
+                // offset: -80,
             })
         }
     }
@@ -125,10 +125,10 @@ const ContractShareDialog = ({}, ref) => {
 
         toast.show({
             message: t('commonall_no_permission_toast'),
-            type: 'error',
-            duration: 2000,
-            position: 'top',
-            offset: -80,
+            // type: 'error',
+            // duration: 2000,
+            // position: 'top',
+            // offset: -80,
         })
     }
 
@@ -139,9 +139,9 @@ const ContractShareDialog = ({}, ref) => {
             toast.show({
                 message: t('commonall_toast_text_copied'),
                 type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+                // duration: 2000,
+                // position: 'top',
+                // offset: -80,
             })
         })
     }

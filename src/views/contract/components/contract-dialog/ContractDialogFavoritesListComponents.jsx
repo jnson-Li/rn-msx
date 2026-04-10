@@ -246,10 +246,10 @@ const FavoritesListComponents = React.memo(
                             .then((res) => {
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
-                                    type: 'success',
-                                    duration: 2000,
-                                    position: 'top',
-                                    offset: -80,
+                                    // type: 'success',
+                                    // duration: 2000,
+                                    // position: 'top',
+                                    // offset: -80,
                                 })
                                 setContractList((prevList) =>
                                     prevList.filter((contract) => contract.id !== itemId),

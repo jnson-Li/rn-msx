@@ -1,9 +1,9 @@
-import React, { useLayoutEffect, useState, useEffect, useCallback, useRef } from 'react'
+import React, { useLayoutEffect, useState, useEffect, useCallback, useRef, use } from 'react'
 import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
 import { getDepositAddress } from '@/api/us-trade.js'
 import QRCode from 'react-native-qrcode-svg'
 import { xcardRechargeRate } from '@/api/xcard'
-import { RightArrow2, SuccessIcon2, Tips, HistoryIcon } from '@/assets/icon'
+import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import Lightning from '@/assets/images/Lightning.png'
@@ -13,6 +13,9 @@ import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero, countdownTimer } from '@/utils/utils'
 import { scale, verticalScale, moderateScale } from '@/utils/size-matters'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
 
 export default function rechargeScreen({ route, navigation }) {
     const [address, setAddress] = useState('') //设置选择的链
@@ -21,9 +24,10 @@ export default function rechargeScreen({ route, navigation }) {
     const [copySuccess, setCopySuccess] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
-
+    const theme = useSelector((state) => state.user.theme)
     const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
+    const toast = useToast()
     const rechargeInfo = route.params
 
     useLayoutEffect(() => {
@@ -105,6 +109,10 @@ export default function rechargeScreen({ route, navigation }) {
 
     const handleCopy = (address) => {
         useCopyToClipboard(address).then(() => {
+            toast.show({
+                type: 'success',
+                message: t('commonall_toast_text_copied'),
+            })
             setCopySuccess(true)
         })
     }
@@ -197,10 +205,13 @@ export default function rechargeScreen({ route, navigation }) {
                     >
                         {t('account_asset_address')}
                     </Text>
-                    <RightArrow2 size={scale(14)} />
+                    {/* <RightArrow2 size={scale(14)} /> */}
                 </TouchableOpacity>
-                <View className="flex-row items-center justify-between pb-3 border-b border-[--color-border-line]">
-                    <Text className="text-[16px] flex-1 font-[600] text-[--color-text]">
+                <View className="flex-row items-center justify-between pb-3 gap-[20px] border-b border-[--color-border-line]">
+                    <Text
+                        style={{ fontSize: scale(16) }}
+                        className=" flex-1 font-[600] text-[--color-text]"
+                    >
                         {address}
                     </Text>
                     {copySuccess ? (
@@ -208,19 +219,15 @@ export default function rechargeScreen({ route, navigation }) {
                             className="bg-[--color-text-green] justify-center items-center rounded-full"
                             style={[styles.iconcontainer]}
                         >
-                            <SuccessIcon2 />
+                            <SuccessIcon2 size={scale(18)} />
                         </View>
                     ) : (
                         <TouchableOpacity
-                            className="bg-[--color-background-primary100] justify-center items-center rounded-full"
+                            className="bg-[--color-text] justify-center items-center rounded-full"
                             style={[styles.iconcontainer]}
                             onPress={() => handleCopy(address)}
                         >
-                            <Icon
-                                size={scale(22)}
-                                icon="&#xe624;"
-                                className="text-[--color-text-subtle]"
-                            />
+                            <CopyIcon2 size={scale(16)} />
                         </TouchableOpacity>
                     )}
                 </View>
@@ -478,7 +485,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: scale(15),
     },
     iconcontainer: {
-        width: scale(40),
-        height: scale(40),
+        width: scale(32),
+        height: scale(32),
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 })

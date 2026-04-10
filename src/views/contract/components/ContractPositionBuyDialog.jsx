@@ -94,27 +94,27 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     if (contract.contractOrderType === 'limit') {
                         toast.show({
                             message: t('stonks_order_placed'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // type: 'success',
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     } else {
                         toast.show({
                             message: t('stonks_contract_trade_successful'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // type: 'success',
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     }
                 } else {
                     toast.show({
                         message: res.extra.msg,
-                        type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // type: 'error',
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                 }
 
@@ -127,10 +127,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             .catch((error) => {
                 toast.show({
                     message: '合约交易失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
             .finally((err) => {

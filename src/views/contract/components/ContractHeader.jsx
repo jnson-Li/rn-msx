@@ -151,10 +151,10 @@ const ContractHeader = ({
 
                 toast.show({
                     message,
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'success',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
 
                 setIsCollection(!isCollection)
@@ -162,10 +162,10 @@ const ContractHeader = ({
                 console.error('Toggle favorite error:', error)
                 toast.show({
                     message: t('未能添加收藏'),
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         })

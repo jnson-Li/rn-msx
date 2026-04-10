@@ -212,7 +212,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             toast.show({
                 message,
                 type: 'warning',
-                ...TOAST_CONFIG,
+                // ...TOAST_CONFIG,
             })
         },
         [toast],
@@ -223,7 +223,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             toast.show({
                 message,
                 type: 'success',
-                ...TOAST_CONFIG,
+                // ...TOAST_CONFIG,
             })
         },
         [toast],

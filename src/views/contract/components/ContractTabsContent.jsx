@@ -33,6 +33,7 @@ export default function ContractTabsContent({
     adjustMarginRef,
     leverageRef,
     shareDialogRef,
+    orderCurrencyDialogRef,
     props,
 }) {
     const theme = useSelector((state) => state.user.theme)
@@ -229,6 +230,7 @@ export default function ContractTabsContent({
                 closeThePositionBuyRef={closeThePositionBuyRef}
                 closeThePositionSellRef={closeThePositionSellRef}
                 adjustMarginRef={adjustMarginRef}
+                orderCurrencyDialogRef={orderCurrencyDialogRef}
                 limitOrderChange={currentPositionList}
                 posListChange={myPositionList}
             />

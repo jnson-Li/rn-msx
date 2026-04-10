@@ -53,10 +53,10 @@ function ContractLeverageDialog(props, ref) {
             .then((res) => {
                 toast.show({
                     message: '调整成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'success',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 dispatch(
                     setContractUserConfig((prev) => {
@@ -71,10 +71,10 @@ function ContractLeverageDialog(props, ref) {
             .catch((error) => {
                 toast.show({
                     message: '调整失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
     }
@@ -146,7 +146,7 @@ function ContractLeverageDialog(props, ref) {
     }, [marks])
 
     return (
-        <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={ref} snapPoints={['45%']} handleChanges={handleBottomChanges}>
             <View className="px-3">
                 <SettingRow
                     leftContent={{
@@ -169,9 +169,9 @@ function ContractLeverageDialog(props, ref) {
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageReduce}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">-</Text>
+                    <Text className="text-[--color-text-subtle] text-[30px] font-[400]">-</Text>
                 </TouchableOpacity>
-                <Text className="text-[--color-text-subtle] text-[14px] font-[400] mb-[9px]">
+                <Text className="text-[--color-text] text-[20px] font-[400] mb-[9px]">
                     {leverage}X
                 </Text>
                 <TouchableOpacity
@@ -179,7 +179,7 @@ function ContractLeverageDialog(props, ref) {
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageAdd}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">+</Text>
+                    <Text className="text-[--color-text-subtle] text-[30px] font-[400]">+</Text>
                 </TouchableOpacity>
             </View>
             <View className="px-3">

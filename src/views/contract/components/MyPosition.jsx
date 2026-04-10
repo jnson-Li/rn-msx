@@ -389,18 +389,18 @@ export default function MyPosition({
                 toast.show({
                     message: t('stonks_closing_successful'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             } catch (err) {
                 console.error('平仓失败:', err)
                 toast.show({
                     message: '平仓失败',
                     type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         },

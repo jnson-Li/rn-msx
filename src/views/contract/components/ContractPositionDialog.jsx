@@ -301,28 +301,28 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                     toast.show({
                         message: t('stonks_order_placed'),
                         type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange() // 刷新当前委托
                 } else {
                     toast.show({
                         message: t('stonks_closing_successful'),
                         type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                 }
             })
             .catch(() => {
                 toast.show({
                     message: '平仓失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
             .finally(() => {

@@ -264,8 +264,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             message: res.extra.msg,
                             type: 'error',
                             duration: 2000,
-                            position: 'top',
-                            offset: -20,
+                            // offset: -20,
                         })
                     }
                 })
@@ -486,7 +485,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
                                 fontColor="--bg-color"
-                                    borderRadius={scale(8)}
+                                borderRadius={scale(8)}
                             />
                         </View>
                     </View>

@@ -211,10 +211,10 @@ const RwaMarketBoardListComponents = React.memo(
                             .then(() => {
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
-                                    type: 'success',
-                                    duration: 2000,
-                                    position: 'top',
-                                    offset: -80,
+                                    // type: 'success',
+                                    // duration: 2000,
+                                    // position: 'top',
+                                    // offset: -80,
                                 })
                             })
                             .catch((err) => {
@@ -225,10 +225,10 @@ const RwaMarketBoardListComponents = React.memo(
                             .then(() => {
                                 toast.show({
                                     message: t('stonks_add_favorite'),
-                                    type: 'success',
-                                    duration: 2000,
-                                    position: 'top',
-                                    offset: -80,
+                                    // type: 'success',
+                                    // duration: 2000,
+                                    // position: 'top',
+                                    // offset: -80,
                                 })
                             })
                             .catch((err) => {

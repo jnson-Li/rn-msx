@@ -189,9 +189,9 @@ const ContractCollectionList = ({
             toast.show({
                 message: t('swaptrade_selecttoken_toast_connect_wallet'),
                 type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -20,
+                // duration: 2000,
+                // position: 'top',
+                // offset: -20,
             })
             return
         }
@@ -203,9 +203,9 @@ const ContractCollectionList = ({
                 toast.show({
                     message: t('stonks_add_to_favorites'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -20,
                 })
             })
         } else {
@@ -216,9 +216,9 @@ const ContractCollectionList = ({
                 toast.show({
                     message: t('trade_tutorials_tooltips_remove_from_favorites'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -20,
                 })
             })
         }
