@@ -72,6 +72,11 @@ type ReanimatedIndicatorTabBarProps = TabBarProps<MainSwipeTabsRoute> & {
     indicatorStyle?: StyleProp<ViewStyle>
 }
 
+type TabMetrics = {
+    x: number
+    width: number
+}
+
 function ReanimatedIndicatorTabBar({
     navigationState,
     jumpTo,
@@ -89,28 +94,32 @@ function ReanimatedIndicatorTabBar({
     indicatorStyle,
 }: ReanimatedIndicatorTabBarProps) {
     const [textWidths, setTextWidths] = useState<Record<string, number>>({})
+    const [tabMetrics, setTabMetrics] = useState<Record<string, TabMetrics>>({})
     const indicatorLeft = useSharedValue(0)
     const indicatorWidth = useSharedValue(0)
 
-    const tabLayouts = useMemo(() => {
+    const indicatorMetrics = useMemo(() => {
         const layouts: Record<string, { left: number; width: number }> = {}
-        let left = 0
 
-        navigationState.routes.forEach((route, index) => {
-            const textWidth = textWidths[route.key] || 0
-            const horizontalPadding = tabPaddingHorizontal * 2
-            const measuredWidth = textWidth + horizontalPadding
-            layouts[route.key] = {
-                left,
-                width: measuredWidth,
+        navigationState.routes.forEach((route) => {
+            const tab = tabMetrics[route.key]
+            const textWidth = textWidths[route.key]
+            if (!tab || textWidth === undefined) {
+                return
             }
-            left += measuredWidth + (index === navigationState.routes.length - 1 ? 0 : gap)
+
+            layouts[route.key] = {
+                left: tab.x + (tab.width - textWidth) / 2,
+                width: textWidth,
+            }
         })
 
         return layouts
-    }, [gap, navigationState.routes, tabPaddingHorizontal, textWidths])
+    }, [navigationState.routes, tabMetrics, textWidths])
 
-    const allMeasured = navigationState.routes.every((route) => textWidths[route.key] !== undefined)
+    const allMeasured = navigationState.routes.every(
+        (route) => textWidths[route.key] !== undefined && tabMetrics[route.key] !== undefined,
+    )
 
     const animatedIndicatorStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: withTiming(indicatorLeft.value, { duration: 250 }) }],
@@ -125,18 +134,48 @@ function ReanimatedIndicatorTabBar({
         [],
     )
 
+    const onTabLayout = useCallback(
+        (routeKey: string) => (event: LayoutChangeEvent) => {
+            const { x, width } = event.nativeEvent.layout
+            const nextMetrics = {
+                x: Math.ceil(x),
+                width: Math.ceil(width),
+            }
+
+            setTabMetrics((prev) => {
+                const current = prev[routeKey]
+                if (current && current.x === nextMetrics.x && current.width === nextMetrics.width) {
+                    return prev
+                }
+
+                return {
+                    ...prev,
+                    [routeKey]: nextMetrics,
+                }
+            })
+        },
+        [],
+    )
+
     React.useEffect(() => {
         if (!allMeasured) return
 
         const activeRoute = navigationState.routes[navigationState.index]
         if (!activeRoute) return
 
-        const layout = tabLayouts[activeRoute.key]
+        const layout = indicatorMetrics[activeRoute.key]
         if (!layout) return
 
         indicatorLeft.value = layout.left
         indicatorWidth.value = layout.width
-    }, [allMeasured, indicatorLeft, indicatorWidth, navigationState.index, navigationState.routes, tabLayouts])
+    }, [
+        allMeasured,
+        indicatorLeft,
+        indicatorMetrics,
+        indicatorWidth,
+        navigationState.index,
+        navigationState.routes,
+    ])
 
     return (
         <View style={[styles.tabBar, tabBarStyle]}>
@@ -154,6 +193,7 @@ function ReanimatedIndicatorTabBar({
                         <TouchableOpacity
                             key={route.key}
                             activeOpacity={0.7}
+                            onLayout={onTabLayout(route.key)}
                             onPress={() => jumpTo(route.key)}
                             style={[
                                 styles.tab,
