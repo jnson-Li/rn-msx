@@ -1,14 +1,6 @@
-import Animated, {
-    useAnimatedRef,
-    useAnimatedScrollHandler,
-    scrollTo,
-    useSharedValue,
-    runOnJS,
-    useAnimatedReaction,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedScrollHandler, scrollTo, useSharedValue } from 'react-native-reanimated'
 
 const useNestedScrolling = (outerScrollY, headerHeight, outerRef) => {
-    const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
@@ -23,7 +15,6 @@ const useNestedScrolling = (outerScrollY, headerHeight, outerRef) => {
                 console.log('[ 现货子组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -33,7 +24,6 @@ const useNestedScrolling = (outerScrollY, headerHeight, outerRef) => {
                 console.log('[ 现货子组件下拉 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -42,7 +32,6 @@ const useNestedScrolling = (outerScrollY, headerHeight, outerRef) => {
 
     return {
         scrollHandler,
-        listRef,
     }
 }
 

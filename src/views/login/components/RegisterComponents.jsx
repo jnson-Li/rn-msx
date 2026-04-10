@@ -844,8 +844,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 }}
                 size="md"
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--modal-bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent>
                     <ModalBody>
                         <Text
                             className="text-[--color-text] text-center text-[18px] font-medium "
