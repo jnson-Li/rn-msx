@@ -9,7 +9,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
-import { proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -33,6 +33,10 @@ interface Props {
 const styles = StyleSheet.create({
     fullHeight: {
         height: '100%',
+    },
+    marketContent: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
     },
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
@@ -77,7 +81,12 @@ export default function FavoritesContent({
 
     if (shouldShowRecommendGrid) {
         return (
-            <View style={scene === 'market' ? styles.fullHeight : styles.homeRecommendContainer}>
+            <View
+                style={[
+                    scene === 'market' ? styles.marketContent : styles.homeRecommendContainer,
+                    scene !== 'market' ? null : styles.fullHeight,
+                ]}
+            >
                 <FavoriteRecommendGrid
                     title={scene === 'market' ? t('stonks_select_coin') : ''}
                     items={favoriteState.recommendList}
@@ -96,7 +105,7 @@ export default function FavoritesContent({
     }
 
     return (
-        <View style={styles.fullHeight}>
+        <View style={[styles.fullHeight, scene === 'market' ? styles.marketContent : null]}>
             <MarketCategoryTabs
                 value={activeCategory}
                 options={activeCategoryConfig}

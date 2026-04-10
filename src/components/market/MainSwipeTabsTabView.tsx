@@ -11,17 +11,9 @@ import {
     type TextStyle,
     type ViewStyle,
 } from 'react-native'
-import {
-    TabView,
-    type Route,
-    type TabBarProps,
-} from 'react-native-tab-view'
+import { TabView, type Route, type TabBarProps } from 'react-native-tab-view'
 import { useSelector } from 'react-redux'
-import Animated, {
-    useAnimatedStyle,
-    useSharedValue,
-    withTiming,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import CustomTabBar from './CustomTabBar'
 import {
     proportionalFontScale,
@@ -77,6 +69,9 @@ type TabMetrics = {
     width: number
 }
 
+const INDICATOR_WIDTH = 16
+const INDICATOR_GAP = proportionalVerticalScale(8)
+
 function ReanimatedIndicatorTabBar({
     navigationState,
     jumpTo,
@@ -109,8 +104,8 @@ function ReanimatedIndicatorTabBar({
             }
 
             layouts[route.key] = {
-                left: tab.x + (tab.width - textWidth) / 2,
-                width: textWidth,
+                left: tab.x + (tab.width - textWidth) / 2 + (textWidth - INDICATOR_WIDTH) / 2,
+                width: INDICATOR_WIDTH,
             }
         })
 
@@ -129,7 +124,9 @@ function ReanimatedIndicatorTabBar({
     const onTextLayout = useCallback(
         (routeKey: string) => (event: LayoutChangeEvent) => {
             const nextWidth = Math.ceil(event.nativeEvent.layout.width)
-            setTextWidths((prev) => (prev[routeKey] === nextWidth ? prev : { ...prev, [routeKey]: nextWidth }))
+            setTextWidths((prev) =>
+                prev[routeKey] === nextWidth ? prev : { ...prev, [routeKey]: nextWidth },
+            )
         },
         [],
     )
@@ -184,7 +181,10 @@ function ReanimatedIndicatorTabBar({
                 bounces={false}
                 scrollEnabled={scrollEnabled}
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[styles.reanimatedTabBarContent, tabBarContentContainerStyle]}
+                contentContainerStyle={[
+                    styles.reanimatedTabBarContent,
+                    tabBarContentContainerStyle,
+                ]}
             >
                 {navigationState.routes.map((route, index) => {
                     const focused = navigationState.index === index
@@ -200,7 +200,8 @@ function ReanimatedIndicatorTabBar({
                                 {
                                     paddingHorizontal: tabPaddingHorizontal,
                                     paddingVertical: tabPaddingVertical,
-                                    marginRight: index === navigationState.routes.length - 1 ? 0 : gap,
+                                    marginRight:
+                                        index === navigationState.routes.length - 1 ? 0 : gap,
                                 },
                                 tabStyle,
                             ]}
@@ -209,7 +210,10 @@ function ReanimatedIndicatorTabBar({
                                 onLayout={onTextLayout(route.key)}
                                 style={[
                                     styles.label,
-                                    { fontSize: tabTextSize, color: focused ? activeColor : inactiveColor },
+                                    {
+                                        fontSize: tabTextSize,
+                                        color: focused ? activeColor : inactiveColor,
+                                    },
                                     labelStyle,
                                 ]}
                             >
@@ -226,6 +230,7 @@ function ReanimatedIndicatorTabBar({
                     />
                 ) : null}
             </ScrollView>
+            <View pointerEvents="none" style={styles.indicatorTrack} className="bg-[--color-border-line]" />
         </View>
     )
 }
@@ -259,6 +264,9 @@ export default function MainSwipeTabs({
     const resolvedActiveColor = activeColor ?? (theme === 'dark' ? '#ffffff' : '#000000')
     const resolvedInactiveColor =
         inactiveColor ?? (theme === 'dark' ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF')
+    const indicatorStyleDefault = {
+        backgroundColor: theme === 'dark' ? '#ffffff' : '#000000',
+    }
 
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
         const nextWidth = Math.ceil(event.nativeEvent.layout.width)
@@ -278,8 +286,7 @@ export default function MainSwipeTabs({
                             tabHorizontalGap: gap,
                             tabPaddingHorizontal,
                             tabPaddingVertical,
-                            containerStyle:
-                                StyleSheet.flatten([styles.tabBar, tabBarStyle]) ?? {},
+                            containerStyle: StyleSheet.flatten([styles.tabBar, tabBarStyle]) ?? {},
                             contentContainerStyle:
                                 StyleSheet.flatten(tabBarContentContainerStyle) ?? {},
                             tabStyle:
@@ -322,7 +329,7 @@ export default function MainSwipeTabs({
                     tabBarContentContainerStyle={tabBarContentContainerStyle}
                     tabStyle={tabStyle}
                     labelStyle={labelStyle}
-                    indicatorStyle={indicatorStyle}
+                    indicatorStyle={indicatorStyle || indicatorStyleDefault}
                 />
             )
         },
@@ -387,6 +394,7 @@ const styles = StyleSheet.create({
     },
     reanimatedTabBarContent: {
         position: 'relative',
+        paddingBottom: INDICATOR_GAP,
     },
     tab: {
         width: 'auto',
@@ -403,5 +411,12 @@ const styles = StyleSheet.create({
         backgroundColor: '#B7F51D',
         height: proportionalVerticalScale(2),
         borderRadius: proportionalScale(999),
+    },
+    indicatorTrack: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 1,
     },
 })

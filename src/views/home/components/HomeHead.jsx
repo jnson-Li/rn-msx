@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     authActions: {
         marginTop: proportionalVerticalScale(22),
         gap: proportionalScale(24),
+        paddingHorizontal: proportionalScale(16),
     },
     authButton: {
         height: proportionalVerticalScale(40),

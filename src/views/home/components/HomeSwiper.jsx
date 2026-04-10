@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(28),
         borderRadius: proportionalScale(12),
         overflow: 'hidden',
+        paddingHorizontal: proportionalScale(16),
     },
     card: {
         paddingHorizontal: proportionalScale(18),
