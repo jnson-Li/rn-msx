@@ -410,16 +410,21 @@ const Transaction = memo(({ currentUS }) => {
     )
 
     const buyableQtyText = useMemo(() => {
-        // 与 H5 保持一致：可买数量 = 可用余额 / 当前价
-        if (isSwapped || buyAvailable <= 0 || currentPriceNum <= 0) return '--'
+        // 可买数量：
+        // - 市价买入：可用余额 / 当前价
+        // - 限价买入：可用余额 / 输入限价
+        if (isSwapped || buyAvailable <= 0) return '--'
+        const buyPriceNum =
+            priceType === 1 ? Number(priceLimitInput || 0) : Number(currentPriceNum || 0)
+        if (!Number.isFinite(buyPriceNum) || buyPriceNum <= 0) return '--'
         const q = BigNumber(buyAvailable)
-            .div(currentPriceNum)
+            .div(buyPriceNum)
             .decimalPlaces(6, BigNumber.ROUND_DOWN)
             .toFixed(6)
             .replace(/\.?0+$/, '')
         if (!q) return '--'
         return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}.M` : q
-    }, [isSwapped, buyAvailable, currentPriceNum, usSharesObj?.symbol])
+    }, [isSwapped, buyAvailable, currentPriceNum, priceType, priceLimitInput, usSharesObj?.symbol])
 
     const sellQuoteText = useMemo(() => {
         if (!isSwapped || !usSharesInput || effectivePriceNum <= 0) return '--'
@@ -436,11 +441,11 @@ const Transaction = memo(({ currentUS }) => {
         requireLogin(
             async () => {
                 setBuyLoading(true)
-                if (!stonksTermsConfirmation) {
-                    showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
-                    setBuyLoading(false)
-                    return
-                }
+                // if (!stonksTermsConfirmation) {
+                //     showAlert(t('terms_and_conditions_notice'), { type: 'warning' })
+                //     setBuyLoading(false)
+                //     return
+                // }
                 // if (biometricIdentification) authentication()
                 try {
                     if (ENABLE_NEW_KYC_CHECK) {
