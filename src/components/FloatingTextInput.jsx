@@ -1,7 +1,41 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { TextInput, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import React, { useState } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 
-import { HStack, VStack, Input, InputField, InputSlot } from '@/components/ui'
+import { HStack, VStack, Input, InputField } from '@/components/ui'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const styles = StyleSheet.create({
+    container: {
+        height: proportionalVerticalScale(56),
+        marginTop: proportionalVerticalScale(16),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(16),
+    },
+    collapsedLabel: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(20),
+        includeFontPadding: false,
+    },
+    floatingLabel: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(16),
+        includeFontPadding: false,
+    },
+    input: {
+        width: 'auto',
+        borderWidth: 0,
+        backgroundColor: 'transparent',
+    },
+    inputField: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+        includeFontPadding: false,
+    },
+})
 
 function FloatingTextInput({
     value,
@@ -14,26 +48,31 @@ function FloatingTextInput({
     const [isFocused, setIsFocused] = useState(false)
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
-    
+
     return (
         <HStack
-            className={`items-center h-14 mt-4 rounded-xl bg-[--color-background-primary100] shrink-0 px-4 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
+            className={`items-center bg-[--color-background-primary100] shrink-0 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
+            style={styles.container}
         >
-            <View className="flex-1">
+            <View className="self-stretch flex-1">
                 {!showExpanded ? (
                     <TouchableOpacity
                         onPress={() => {
                             setIsFocused(true)
                         }}
-                        className="flex-1 justify-center items-start"
+                        className="items-start justify-center flex-1"
                     >
-                        <Text className="text-[--color-text-subtle] text-[16px]">{label}</Text>
+                        <Text className="text-[--color-text-subtle]" style={styles.collapsedLabel}>
+                            {label}
+                        </Text>
                     </TouchableOpacity>
                 ) : (
-                    <VStack className="">
-                        <Text className="text-[--color-text-subtle] text-[12px]">{label}</Text>
+                    <VStack className="justify-center flex-1">
+                        <Text className="text-[--color-text-subtle]" style={styles.floatingLabel}>
+                            {label}
+                        </Text>
                         <Input
-                            className=" w-auto h-7 border-0 bg-[transparent] "
+                            style={[styles.input, { height: proportionalVerticalScale(inputHeight) }]}
                             variant="outline"
                             size="md"
                             isDisabled={false}
@@ -45,7 +84,8 @@ function FloatingTextInput({
                         >
                             <InputField
                                 autoFocus={isFocused}
-                                className="text-[--color-text] px-0 text-[14px]"
+                                className="text-[--color-text] px-0"
+                                style={styles.inputField}
                                 placeholderTextColor="#afafaf"
                                 placeholder="0.0"
                                 keyboardType="numeric"

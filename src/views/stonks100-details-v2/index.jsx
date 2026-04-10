@@ -1,4 +1,5 @@
-import { View, ScrollView, StyleSheet, Text, Pressable, SafeAreaView } from 'react-native'
+import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
@@ -45,7 +46,10 @@ const Stonks100Details = ({ route }) => {
     }, [dispatch])
 
     const fetchOrderCount = useCallback(async () => {
-        if (!isLoggedIn) { setOrderCount(0); return }
+        if (!isLoggedIn) {
+            setOrderCount(0)
+            return
+        }
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
             if (res?.extra?.code === 0) {
@@ -57,7 +61,10 @@ const Stonks100Details = ({ route }) => {
     const getStockDetail = async () => {
         try {
             const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
-            if (res.extra.code == 0) { setCurrentUS(res.data); return true }
+            if (res.extra.code == 0) {
+                setCurrentUS(res.data)
+                return true
+            }
             return false
         } catch (error) {
             console.error('Error fetching stock details:', error)
@@ -67,15 +74,20 @@ const Stonks100Details = ({ route }) => {
 
     const getStock = async () => {
         queryUsStocksList({ page: 1, pageSize: 2 }).then((res) => {
-            if (res.data.data) { setCurrentUS(res.data.data[0]) }
-            else { setCurrentUS({ symbol: 'AAPL' }) }
+            if (res.data.data) {
+                setCurrentUS(res.data.data[0])
+            } else {
+                setCurrentUS({ symbol: 'AAPL' })
+            }
         })
     }
 
     const fetchData = async () => {
         if (detailInfo && typeof detailInfo === 'object') {
-            if (Object.keys(detailInfo)?.length > 1) { setCurrentUS(detailInfo); return }
-            else if (Object.keys(detailInfo)?.length == 1 && detailInfo.symbol) {
+            if (Object.keys(detailInfo)?.length > 1) {
+                setCurrentUS(detailInfo)
+                return
+            } else if (Object.keys(detailInfo)?.length == 1 && detailInfo.symbol) {
                 const res = await getStockDetail()
                 if (res) return
             }
@@ -83,8 +95,13 @@ const Stonks100Details = ({ route }) => {
         await getStock()
     }
 
-    useEffect(() => { fetchData() }, [detailInfo?.symbol])
-    useEffect(() => { if (!isFocused) return; warmStonksListCache() }, [isFocused, warmStonksListCache])
+    useEffect(() => {
+        fetchData()
+    }, [detailInfo?.symbol])
+    useEffect(() => {
+        if (!isFocused) return
+        warmStonksListCache()
+    }, [isFocused, warmStonksListCache])
 
     useEffect(() => {
         fetchOrderCount()
@@ -114,7 +131,11 @@ const Stonks100Details = ({ route }) => {
     const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
 
     return (
-        <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-[--bg-color]">
+        <SafeAreaView
+            edges={['top', 'bottom']}
+            className="flex-1 bg-[--bg-color]"
+            style={styles.safeArea}
+        >
             {/* 顶部三 tab */}
             {/* <View style={styles.topRow}>
                 <Text className="text-[--color-text] font-bold" style={styles.topTabTextActive}>
@@ -143,14 +164,15 @@ const Stonks100Details = ({ route }) => {
                     {transactionPanel}
 
                     {/* 底部：当前委托 / 资产 */}
-                    <View style={styles.bottomSection} className='border-t border-[--color-border-line]'>
+                    <View
+                        style={styles.bottomSection}
+                        className="border-t border-[--color-border-line]"
+                    >
                         <View style={styles.bottomTabRow}>
                             <View style={styles.bottomTabLeft}>
                                 <Pressable
                                     onPress={() => setBottomTab(0)}
-                                    style={[
-                                        styles.bottomTabItem,
-                                    ]}
+                                    style={[styles.bottomTabItem]}
                                 >
                                     <Text
                                         className={
@@ -160,14 +182,13 @@ const Stonks100Details = ({ route }) => {
                                         }
                                         style={styles.bottomTabText}
                                     >
-                                        {t('ok_component_okline_trade_settings_show_order_line')} ({orderCount})
+                                        {t('ok_component_okline_trade_settings_show_order_line')} (
+                                        {orderCount})
                                     </Text>
                                 </Pressable>
                                 <Pressable
                                     onPress={() => setBottomTab(1)}
-                                    style={[
-                                        styles.bottomTabItem,
-                                    ]}
+                                    style={[styles.bottomTabItem]}
                                 >
                                     <Text
                                         className={
@@ -199,6 +220,10 @@ const Stonks100Details = ({ route }) => {
 }
 
 const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        paddingTop: proportionalVerticalScale(16),
+    },
     topRow: {
         flexDirection: 'row',
         alignItems: 'center',
