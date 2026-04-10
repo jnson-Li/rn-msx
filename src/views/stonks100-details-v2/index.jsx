@@ -1,4 +1,5 @@
-import { View, ScrollView, StyleSheet, Text, Pressable, SafeAreaView } from 'react-native'
+import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
@@ -220,6 +221,7 @@ const Stonks100Details = ({ route }) => {
 
 const styles = StyleSheet.create({
     safeArea: {
+        flex: 1,
         paddingTop: proportionalVerticalScale(16),
     },
     topRow: {
