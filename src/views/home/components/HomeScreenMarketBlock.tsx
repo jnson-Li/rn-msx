@@ -20,10 +20,11 @@ const styles = StyleSheet.create({
     container: {
         paddingBottom: proportionalVerticalScale(44),
         marginTop: proportionalVerticalScale(28),
-        paddingHorizontal: proportionalScale(16),
     },
     announcement: {
         marginTop: proportionalVerticalScale(24),
+
+        paddingHorizontal: proportionalScale(16),
     },
 })
 

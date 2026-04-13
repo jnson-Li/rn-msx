@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
     },
     accountWrapper: {
         width: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
     balanceLabel: {
         fontSize: proportionalFontScale(13),

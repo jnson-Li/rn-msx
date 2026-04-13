@@ -11,7 +11,11 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
-import { proportionalFontScale, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalVerticalScale,
+    proportionalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
@@ -19,8 +23,12 @@ interface Props {
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
     sceneContainer: {
         height: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
     favoritesContentContainer: {
         paddingBottom: proportionalVerticalScale(24),
@@ -28,6 +36,7 @@ const styles = StyleSheet.create({
     footerButton: {
         height: proportionalVerticalScale(44),
         marginTop: proportionalVerticalScale(20),
+        marginHorizontal: proportionalScale(16),
     },
     footerButtonText: {
         fontSize: proportionalFontScale(15),
@@ -169,7 +178,7 @@ export default function HomeMarketSection({
     }
 
     return (
-        <View className="flex-1">
+        <View style={styles.container}>
             {homeRoutes.length > 0 ? (
                 <MainStaticTabs
                     index={activeIndex}
@@ -178,6 +187,9 @@ export default function HomeMarketSection({
                     renderScene={renderScene}
                     tabBarTheme={{
                         showIndicator: false,
+                        contentContainerStyle: {
+                            paddingHorizontal: proportionalScale(16),
+                        },
                     }}
                     minHeight={
                         activeTab === 'favorites'
