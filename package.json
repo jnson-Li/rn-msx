@@ -30,7 +30,8 @@
         "update:dev": "bash ./update.sh development",
         "update:predev": "bash ./update.sh preview-dev",
         "update:prepro": "bash ./update.sh preview-pro",
-        "update:prod": "bash ./update.sh production"
+        "update:prod": "bash ./update.sh production",
+        "prepare": "git config core.hooksPath .githooks"
     },
     "dependencies": {
         "@expo/html-elements": "0.4.2",
