@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const SearchStonksList = ({ navigation, close }) => {
+const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100DetailsV2' }) => {
     const { t, i18n } = useTranslation()
     const dispatch = useDispatch()
     const [searchText, setSearchText] = useState('')
@@ -154,7 +154,7 @@ const SearchStonksList = ({ navigation, close }) => {
                         style={{ height: ITEM_HEIGHT }}
                         onPress={() => {
                             close()
-                            navigation.navigate('Stonks100Details', item)
+                            navigation.navigate(detailsRouteName, item)
                         }}
                     >
                         <View className="flex-row items-center w-1/2 gap-3">

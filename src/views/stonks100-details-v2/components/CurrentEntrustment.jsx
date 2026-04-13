@@ -1,0 +1,650 @@
+import React from 'react'
+import { View, Text, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
+import { useState, useEffect, useCallback } from 'react'
+import { HStack, Input, InputField } from '@/components/ui'
+import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
+import { useTranslation } from 'react-i18next'
+import { getFormatTimeStr } from '@/utils/data.js'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
+import { useSelector } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
+import { emitter } from '@/utils/bus'
+import StageSliderReanimated from '@/components/StageSliderReanimated'
+import { jsTheme } from '@/theme/jstheme'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
+const CurrentEntrustment = ({ fillContainer = false }) => {
+    const { t, i18n } = useTranslation()
+    const [currentOrderList, setCurrentOrderList] = useState([])
+    const [loading, setLoading] = useState(false)
+    const { theme, isLoggedIn } = useSelector((state) => state.user)
+    const toast = useToast()
+    const [showModifySheet, setShowModifySheet] = useState(false)
+    const [editLoading, setEditLoading] = useState(false)
+    const [editingOrder, setEditingOrder] = useState(null)
+    const [editPrice, setEditPrice] = useState('')
+    const [editVolume, setEditVolume] = useState('')
+    const [sliderSeed, setSliderSeed] = useState(0)
+
+    const getStockLimitOrders = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            if (res && res.extra.code === 0) {
+                setCurrentOrderList(res.data)
+            }
+        } catch (error) {
+            console.error('[ getStockLimitOrders-error ] >', error)
+        } finally {
+            setLoading(false)
+        }
+    }, [])
+
+    const handleCancelOrder = async (item) => {
+        const res = await stockCancel({
+            userId: 1,
+            orderId: item.id,
+        })
+        if (res.extra.code == 0) {
+            toast.show({
+                message: t('swaptrade_orders_text_details_canceled'),
+                type: 'success',
+            })
+            emitter.emit('DEALS_DONE')
+        } else {
+            toast.show({
+                message: res.extra.msg,
+                type: 'error',
+            })
+        }
+    }
+
+    const normalizeNumericInput = (text) => {
+        if (!text) return ''
+        const normalized = text.replace(/[^0-9.]/g, '')
+        const firstDot = normalized.indexOf('.')
+        if (firstDot < 0) return normalized
+        return normalized.slice(0, firstDot + 1) + normalized.slice(firstDot + 1).replace(/\./g, '')
+    }
+
+    const toTrimmedNumberString = (num) => {
+        if (!Number.isFinite(num)) return '0'
+        return num.toFixed(8).replace(/\.?0+$/, '')
+    }
+
+    const getSideLabel = useCallback(
+        (side) => {
+            const lang = String(i18n?.language || '').toLowerCase().replace('_', '-')
+            if (lang.startsWith('zh-tw') || lang.includes('hant')) {
+                return side === 'BUY' ? '買' : '賣'
+            }
+            if (lang.startsWith('zh')) {
+                return side === 'BUY' ? '买' : '卖'
+            }
+            return side === 'BUY' ? 'buy' : 'sell'
+        },
+        [i18n?.language],
+    )
+
+    const openModifyOrderSheet = (item) => {
+        setEditingOrder(item)
+        setEditPrice(item?.price != null ? String(item.price) : '')
+        setEditVolume(item?.volume != null ? String(item.volume) : '')
+        setSliderSeed((v) => v + 1)
+        setShowModifySheet(true)
+    }
+
+    const closeModifyOrderSheet = () => {
+        setShowModifySheet(false)
+        setEditingOrder(null)
+        setEditPrice('')
+        setEditVolume('')
+    }
+
+    const handleModifyOrder = async () => {
+        if (!editingOrder || editLoading) return
+        const price = Number(editPrice)
+        const volume = Number(editVolume)
+        if (!(price > 0) || !(volume > 0)) {
+            toast.show({
+                message: '请输入有效的价格和数量',
+                type: 'error',
+            })
+            return
+        }
+
+        setEditLoading(true)
+        try {
+            const cancelRes = await stockCancel({
+                userId: 1,
+                orderId: editingOrder.id,
+            })
+            if (cancelRes?.extra?.code !== 0) {
+                toast.show({
+                    message: cancelRes?.extra?.msg || t('swaptrade_orders_text_details_canceled'),
+                    type: 'error',
+                })
+                return
+            }
+
+            const tradeRes = await stockTrade({
+                userId: 1,
+                symbol: editingOrder.symbol,
+                side: editingOrder.side,
+                priceType: 1,
+                price,
+                vol: volume,
+                amt: price * volume,
+            })
+
+            if (tradeRes?.extra?.code === 0) {
+                toast.show({
+                    message: t('stonks_order_placed'),
+                    type: 'success',
+                })
+                closeModifyOrderSheet()
+                emitter.emit('DEALS_DONE')
+                return
+            }
+
+            toast.show({
+                message: tradeRes?.extra?.msg || t('stonks_order_placed'),
+                type: 'error',
+            })
+        } catch (error) {
+            toast.show({
+                message: error?.message || '修改订单失败',
+                type: 'error',
+            })
+        } finally {
+            setEditLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        if (currentOrderList.length == 0 && isLoggedIn) {
+            getStockLimitOrders()
+        }
+    }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
+
+    useEffect(() => {
+        emitter.on('DEALS_DONE', getStockLimitOrders)
+        return () => emitter.off('DEALS_DONE', getStockLimitOrders)
+    }, [getStockLimitOrders])
+
+    return (
+        <View style={[styles.root, fillContainer && styles.rootFill]}>
+            <FlatList
+                data={currentOrderList}
+                style={fillContainer ? styles.listFill : undefined}
+                scrollEnabled={false}
+                contentContainerStyle={
+                    !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                }
+                renderItem={({ item, index }) => (
+                    <View
+                        key={index}
+                        className="border-b border-[--color-border-line]"
+                        style={styles.card}
+                    >
+                        <HStack className="justify-between items-center">
+                            <HStack className="items-center">
+                                <View
+                                    className={`flex-row items-center justify-center rounded-md ${
+                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
+                                    }`}
+                                    style={styles.sideBadge}
+                                >
+                                    <Text className="text-[#fff]" style={styles.sideBadgeText}>
+                                        {getSideLabel(item.side)}
+                                    </Text>
+                                </View>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
+                                >
+                                    {item.symbol}.M
+                                </Text>
+                                <Text className="text-[--color-text]" style={styles.symbolText}>
+                                    /USDT
+                                </Text>
+                            </HStack>
+                            <Pressable
+                                className="bg-[--color-background-primary100] flex-row items-center justify-center"
+                                onPress={() => handleCancelOrder(item)}
+                                style={styles.cancelButton}
+                            >
+                                <Text
+                                    className="text-[--color-text]"
+                                    style={styles.cancelButtonText}
+                                >
+                                    {t('stonks_cancelled_order')}
+                                </Text>
+                            </Pressable>
+                        </HStack>
+                        <HStack className="justify-between items-center">
+                            <HStack>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    {`${t('ok_component_okline_depth_entrust_price')}`}
+                                </Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    (USDT)
+                                </Text>
+                            </HStack>
+                            <HStack className="items-center" style={styles.valueWithMarker}>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.valueText}
+                                >
+                                    {item.price}
+                                </Text>
+                                {/* <Pressable
+                                    activeOpacity={0.8}
+                                    onPress={() => openModifyOrderSheet(item)}
+                                    style={styles.markerButton}
+                                >
+                                    <Text
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.valueMarker}
+                                    >
+                                        ✎
+                                    </Text>
+                                </Pressable> */}
+                            </HStack>
+                        </HStack>
+                        <HStack className="justify-between items-center">
+                            <HStack>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    {t('ok_component_okline_onchart_tooltip_order_quantity')}
+                                </Text>
+                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    ({item.symbol}.M)
+                                </Text>
+                            </HStack>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
+                                {item.volume}
+                            </Text>
+                        </HStack>
+                        {/* <HStack className="justify-between items-center">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                {t('stonks_fill_rate')}
+                            </Text>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={styles.valueText}
+                            >
+                                {Number(item.volume || 0) > 0
+                                    ? `${(
+                                          (Number(
+                                              item.dealVolume ??
+                                                  item.doneVolume ??
+                                                  item.tradeVolume ??
+                                                  0,
+                                          ) /
+                                              Number(item.volume || 0)) *
+                                          100
+                                      ).toFixed(2)}%`
+                                    : '0.00%'}
+                            </Text>
+                        </HStack> */}
+                        <HStack className="justify-between items-center">
+                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                {`${t('swaptrade_home_txs_time')}`}
+                            </Text>
+                            <Text className="text-[--color-text]" style={styles.valueText}>
+                                {getFormatTimeStr(item.createTime)}
+                            </Text>
+                        </HStack>
+                    </View>
+                )}
+                ListEmptyComponent={
+                    loading ? null : (
+                        <View style={styles.emptyStateWrap} className="flex-col justify-center items-center">
+                            <NoDataIcon size={108} fill={''} />
+                            <Text
+                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                                style={styles.noDataText}
+                            >
+                                {t('stonks_no_assets')}
+                            </Text>
+                        </View>
+                    )
+                }
+                keyExtractor={(item, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                initialNumToRender={10}
+                maxToRenderPerBatch={5}
+                windowSize={5}
+                refreshControl={
+                    <RefreshControl
+                        tintColor="#d9d9d9"
+                        refreshing={loading}
+                        onRefresh={() => {
+                            getStockLimitOrders()
+                        }}
+                    />
+                }
+            />
+            <Actionsheet isOpen={showModifySheet} snapPoints={[62]} onClose={closeModifyOrderSheet}>
+                <ActionsheetBackdrop className="bg-[#444]" />
+                <ActionsheetContent
+                    className="bg-[--bg-color] border-0"
+                    style={styles.modifySheetContent}
+                >
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator
+                            className="bg-[--color-text-subtle]"
+                            style={styles.dragIndicator}
+                        />
+                    </ActionsheetDragIndicatorWrapper>
+                    <Text className="text-[--color-text]" style={styles.modifyTitle}>
+                        修改订单
+                    </Text>
+
+                    {editingOrder && (
+                        <>
+                            <HStack className="items-center" style={styles.modifyPairRow}>
+                                <View
+                                    className={`items-center justify-center ${
+                                        editingOrder.side === 'BUY'
+                                            ? 'bg-[#00C805]'
+                                            : 'bg-[#FF5000]'
+                                    }`}
+                                    style={styles.modifySideTag}
+                                >
+                                    <Text style={styles.modifySideTagText}>
+                                        {getSideLabel(editingOrder.side)}
+                                    </Text>
+                                </View>
+                                <Text className="text-[--color-text]" style={styles.modifyPairText}>
+                                    {editingOrder.symbol}.M/USDT
+                                </Text>
+                            </HStack>
+
+                            <View
+                                className="bg-[--color-background-primary50]"
+                                style={styles.modifyFieldWrap}
+                            >
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.modifyFieldLabel}
+                                >
+                                    {t('ok_component_okline_depth_entrust_price')}
+                                </Text>
+                                <HStack className="justify-between items-center">
+                                    <Input
+                                        className="border-0 bg-[transparent] flex-1"
+                                        variant="outline"
+                                        size="md"
+                                    >
+                                        <InputField
+                                            className="text-[--color-text] px-0 font-[600]"
+                                            style={styles.modifyInputField}
+                                            placeholder="0.0"
+                                            keyboardType="numeric"
+                                            value={editPrice}
+                                            onChangeText={(val) =>
+                                                setEditPrice(normalizeNumericInput(val))
+                                            }
+                                        />
+                                    </Input>
+                                    <Text
+                                        className="text-[--color-text]"
+                                        style={styles.modifyUnitText}
+                                    >
+                                        USDT
+                                    </Text>
+                                </HStack>
+                            </View>
+
+                            <View
+                                className="bg-[--color-background-primary50]"
+                                style={styles.modifyFieldWrap}
+                            >
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.modifyFieldLabel}
+                                >
+                                    {t('ok_component_okline_onchart_tooltip_order_quantity')}
+                                </Text>
+                                <HStack className="justify-between items-center">
+                                    <Input
+                                        className="border-0 bg-[transparent] flex-1"
+                                        variant="outline"
+                                        size="md"
+                                    >
+                                        <InputField
+                                            className="text-[--color-text] px-0 font-[600]"
+                                            style={styles.modifyInputField}
+                                            placeholder="0.0"
+                                            keyboardType="numeric"
+                                            value={editVolume}
+                                            onChangeText={(val) =>
+                                                setEditVolume(normalizeNumericInput(val))
+                                            }
+                                        />
+                                    </Input>
+                                    <Text
+                                        className="text-[--color-text]"
+                                        style={styles.modifyUnitText}
+                                    >
+                                        {editingOrder.symbol}.M
+                                    </Text>
+                                </HStack>
+                            </View>
+
+                            <StageSliderReanimated
+                                key={`modify-slider-${sliderSeed}`}
+                                stages={5}
+                                initialStage={0}
+                                activeColor={jsTheme[theme].colorText}
+                                inactiveColor={jsTheme[theme].colorBackgroundPrimary100}
+                                circleRadius={4}
+                                dotSize={10}
+                                lineThickness={2}
+                                onPercentChange={(pct) => {
+                                    const baseVol = Number(editingOrder?.volume || 0)
+                                    if (!(baseVol > 0)) return
+                                    setEditVolume(toTrimmedNumberString((baseVol * pct) / 100))
+                                }}
+                                style={styles.modifySlider}
+                            />
+
+                            <Pressable
+                                disabled={editLoading}
+                                className="bg-[#ADFF2F] items-center justify-center"
+                                style={styles.modifyConfirmButton}
+                                onPress={handleModifyOrder}
+                            >
+                                <Text style={styles.modifyConfirmText}>
+                                    {editLoading ? '...' : t('commonall_filter_btn_apply')}
+                                </Text>
+                            </Pressable>
+                        </>
+                    )}
+                </ActionsheetContent>
+            </Actionsheet>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    root: {
+        paddingHorizontal: scaleUp(16),
+        paddingBottom: scaleUpVertical(32),
+    },
+    rootFill: {
+        flex: 1,
+    },
+    listFill: {
+        flex: 1,
+    },
+    card: {
+        gap: scaleUpVertical(8),
+        paddingVertical: scaleUpVertical(16),
+    },
+    sideBadge: {
+        borderRadius: scaleUp(6),
+        width: scaleUp(24),
+        height: scaleUp(24),
+        marginRight: scaleUp(8),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    sideBadgeText: {
+        color: '#fff',
+        fontSize: scaleUpFont(12),
+        includeFontPadding: false,
+    },
+    symbolText: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+    cancelButton: {
+        borderRadius: scaleUp(6),
+        paddingHorizontal: scaleUp(10),
+        paddingVertical: scaleUpVertical(4),
+    },
+    cancelButtonText: {
+        fontSize: scaleUpFont(12),
+        textAlign: 'center',
+        includeFontPadding: false,
+    },
+    metaText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(18),
+    },
+    valueText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(18),
+        fontWeight: '500',
+    },
+    valueWithMarker: {
+        gap: scaleUp(6),
+    },
+    valueMarker: {
+        fontSize: scaleUpFont(14),
+    },
+    markerButton: {
+        padding: scaleUp(2),
+    },
+    dragIndicator: {
+        width: scaleUp(40),
+        marginBottom: scaleUpVertical(6),
+    },
+    modifySheetContent: {
+        paddingBottom: scaleUpVertical(28),
+        paddingHorizontal: scaleUp(16),
+    },
+    modifyTitle: {
+        fontSize: scaleUpFont(28),
+        lineHeight: scaleUpFont(36),
+        fontWeight: '600',
+        marginBottom: scaleUpVertical(20),
+    },
+    modifyPairRow: {
+        marginBottom: scaleUpVertical(18),
+        gap: scaleUp(8),
+    },
+    modifySideTag: {
+        borderRadius: scaleUp(6),
+        width: scaleUp(24),
+        height: scaleUp(24),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modifySideTagText: {
+        color: '#fff',
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(18),
+        fontWeight: '600',
+    },
+    modifyPairText: {
+        fontSize: scaleUpFont(30),
+        lineHeight: scaleUpFont(36),
+        fontWeight: '600',
+    },
+    modifyFieldWrap: {
+        borderRadius: scaleUp(10),
+        paddingHorizontal: scaleUp(12),
+        paddingTop: scaleUpVertical(8),
+        paddingBottom: scaleUpVertical(2),
+        marginBottom: scaleUpVertical(12),
+    },
+    modifyFieldLabel: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(18),
+    },
+    modifyInputField: {
+        minHeight: scaleUpVertical(36),
+        fontSize: scaleUpFont(30),
+        lineHeight: scaleUpFont(36),
+    },
+    modifyUnitText: {
+        fontSize: scaleUpFont(30),
+        lineHeight: scaleUpFont(36),
+        fontWeight: '600',
+        marginLeft: scaleUp(8),
+    },
+    modifySlider: {
+        height: scaleUpVertical(42),
+        marginBottom: scaleUpVertical(18),
+        marginTop: scaleUpVertical(4),
+    },
+    modifyConfirmButton: {
+        borderRadius: scaleUp(28),
+        minHeight: scaleUpVertical(52),
+    },
+    modifyConfirmText: {
+        color: '#000',
+        fontSize: scaleUpFont(20),
+        lineHeight: scaleUpFont(24),
+        fontWeight: '600',
+    },
+    emptyState: {
+        paddingTop: scaleUpVertical(32),
+    },
+    emptyImage: {
+        width: scaleUp(150),
+        height: scaleUp(150),
+    },
+    emptyText: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+    },
+    symbolTextWeak: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(14),
+    },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
+    },
+    emptyListContent: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        minHeight: scaleUpVertical(260),
+    },
+    emptyStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+})
+
+export default CurrentEntrustment

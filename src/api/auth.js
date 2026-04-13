@@ -256,3 +256,20 @@ export const getServiceToken = () => {
         method: 'post',
     })
 }
+
+/** Sumsub WebSDK access token（POST /api/v1/sumsub/kyc/genToken） */
+export const sumsubKycGenToken = (data = {}) => {
+    return service({
+        url: `/api/v1/sumsub/kyc/genToken`,
+        method: 'post',
+        data,
+    })
+}
+
+/** 查询当前用户 Sumsub KYC 是否已通过 */
+export const sumsubKycStatus = () => {
+    return service({
+        url: `/api/v1/sumsub/kyc/status`,
+        method: 'get',
+    })
+}

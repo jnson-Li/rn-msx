@@ -258,9 +258,8 @@ const RwaMarketBoardListComponents = React.memo(
                 //     onCloseDialog?.()
                 // }
                 onCloseDialog?.()
-                navigation.navigate('Stonks100Details', {
-                    screen: 'Stonks100Details',
-                    params: { symbol: selected },
+                navigation.navigate('Stonks100ChartDetailsV2', {
+                    symbol: selected,
                 })
             },
             [onCloseDialog],

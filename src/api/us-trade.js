@@ -41,6 +41,14 @@ export const stockHisOrders = (data) => {
         data,
     })
 }
+// 历史委托列表
+export const stockHisLimitOrders = (data) => {
+    return service({
+        url: `/api/v1/stock/hisLimitOrders`,
+        method: 'post',
+        data,
+    })
+}
 // 限价订单列表
 export const stockLimitOrders = (data) => {
     return service({
@@ -241,3 +249,5 @@ export const getRwaData = (params) => {
         },
     })
 }
+
+
