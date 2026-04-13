@@ -1,11 +1,28 @@
-import React, {
-    useCallback,
-    useRef,
-    useMemo,
-    forwardRef,
-    useImperativeHandle,
-} from 'react'
-import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet'
+/**
+ * BottomSheet使用：
+ *
+ * 1️ 有 snapPoints + scrollEnabled = true
+ *     使用 BottomSheetScrollView
+ *     固定高度，内容可滚动
+ *
+ * 2️ 无 snapPoints（动态高度）
+ *     使用 BottomSheetView
+ *     根据内容自动撑开高度（useBottomSheetDynamicSnapPoints）
+ *     不需要滚动容器
+ *
+ * 3️ 有 snapPoints + scrollEnabled = false
+ *     使用 BottomSheetView
+ *     固定高度，不可滚动
+ *
+ */
+
+import React, { useCallback, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
+import {
+    BottomSheetModal,
+    BottomSheetBackdrop,
+    BottomSheetScrollView,
+    BottomSheetView,
+} from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
 import { Dimensions, View } from 'react-native'
 import { useSelector } from 'react-redux'
@@ -13,7 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 const BottomCard = forwardRef(
     (
         {
-            snapPoints,
+            snapPoints = [],
             clickisable = true,
             children,
             handleChanges,
@@ -93,7 +110,7 @@ const BottomCard = forwardRef(
             <BottomSheetModal
                 ref={bottomSheetRef}
                 onChange={handleSheetChanges}
-                snapPoints={finalSnapPoints}
+                {...(finalSnapPoints.length > 0 && { snapPoints: finalSnapPoints })}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={enableContentPanningGesture}
                 enableDynamicSizing={enableDynamicSizing}
@@ -108,7 +125,7 @@ const BottomCard = forwardRef(
                 }}
                 backdropComponent={renderBackdrop}
             >
-                {scrollEnabled ? (
+                {finalSnapPoints.length > 0 && scrollEnabled ? (
                     <BottomSheetScrollView
                         contentContainerStyle={{
                             paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
@@ -117,9 +134,11 @@ const BottomCard = forwardRef(
                         {children}
                     </BottomSheetScrollView>
                 ) : (
-                    <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20 }}>
+                    <BottomSheetView
+                        style={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20 }}
+                    >
                         {children}
-                    </View>
+                    </BottomSheetView>
                 )}
             </BottomSheetModal>
         )

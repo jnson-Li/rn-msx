@@ -360,7 +360,7 @@ export default function rechargeScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            <BottomCard ref={BottomSendSpeedCardRef} snapPoints={['65%']}>
+            <BottomCard ref={BottomSendSpeedCardRef}>
                 <View className="px-6">
                     <View className="flex-col gap-6 mt-6">
                         <Text className="text-[--color-text] font-[600] text-[18px] leading-6 text-center">
@@ -381,7 +381,7 @@ export default function rechargeScreen({ route, navigation }) {
                     </View>
                 </View>
             </BottomCard>
-            <BottomCard ref={rechargeFeeCardRef} snapPoints={['65%']}>
+            <BottomCard ref={rechargeFeeCardRef}>
                 <View className="px-6 py-8">
                     <View className="flex-col gap-6">
                         <Text className="text-center text-[18px] font-[600] text-[--color-text]">

@@ -417,7 +417,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     )
 
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['70%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <View className="px-3 pb-3">
                 <View className="pb-[20px]">
                     <SettingRow
