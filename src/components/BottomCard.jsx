@@ -1,16 +1,14 @@
 import React, {
     useCallback,
     useRef,
-    useState,
     useMemo,
     forwardRef,
     useImperativeHandle,
-    useEffect,
 } from 'react'
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
 import { Dimensions, View } from 'react-native'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 const BottomCard = forwardRef(
     (
@@ -27,7 +25,8 @@ const BottomCard = forwardRef(
     ) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
-        const [isAnimating, setIsAnimating] = useState(false)
+        // 用 ref 避免 setState 触发的重渲染与 present/dismiss 竞态（同一帧内多次 open 时 state 可能不可靠）
+        const isAnimatingRef = useRef(false)
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
@@ -48,16 +47,20 @@ const BottomCard = forwardRef(
 
         useImperativeHandle(ref, () => ({
             open: () => {
-                if (isAnimating) return
-                setIsAnimating(true)
+                if (isAnimatingRef.current) return
+                isAnimatingRef.current = true
                 bottomSheetRef.current?.present()
-                setTimeout(() => setIsAnimating(false), 300)
+                setTimeout(() => {
+                    isAnimatingRef.current = false
+                }, 300)
             },
             close: () => {
-                if (isAnimating) return
-                setIsAnimating(true)
+                if (isAnimatingRef.current) return
+                isAnimatingRef.current = true
                 bottomSheetRef.current?.dismiss()
-                setTimeout(() => setIsAnimating(false), 300)
+                setTimeout(() => {
+                    isAnimatingRef.current = false
+                }, 300)
             },
         }))
 

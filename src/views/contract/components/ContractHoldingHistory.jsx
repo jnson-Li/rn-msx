@@ -222,9 +222,9 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
         <>
             {Array.isArray(positionHistory) &&
                 positionHistory.length > 0 &&
-                positionHistory.map((item) => (
+                positionHistory.map((item, index) => (
                     <PositionHistoryItem
-                        key={keyExtractor(item)}
+                        key={keyExtractor(item, index)}
                         item={item}
                         t={t}
                         onShare={handleShare}

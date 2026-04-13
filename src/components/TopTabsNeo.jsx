@@ -247,6 +247,9 @@ const TopTabsNeo = ({
                           <View
                               key={index}
                               collapsable={false}
+                              // 非当前 tab 仍挂在树上但叠在后面兄弟之上；不设 pointerEvents 时
+                              // 零高度层仍会参与命中测试，会挡住第一个 tab（如「我的持仓」）的点击。
+                              pointerEvents={index === activeIndex ? 'auto' : 'none'}
                               style={[
                                   { width: '100%' },
                                   index === activeIndex
