@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { View, Text, StyleSheet, Vibration } from 'react-native'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import { View, Text, StyleSheet, Vibration, Platform } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
+    useAnimatedProps,
     withTiming,
     runOnJS,
     useDerivedValue,
@@ -33,32 +34,26 @@ const StepSelector = React.memo(
         const theme = useSelector((state) => state.user.theme)
         const [trackWidth, setTrackWidth] = useState(0)
 
-        // Shared values
+        // 简化状态管理 - 只保留必要的标志
         const isUserInteracting = useSharedValue(false)
         const translateX = useSharedValue(0)
         const lastVibratedValue = useSharedValue(null)
         const tooltipOpacity = useSharedValue(0)
+
+        const minStepValue = Math.min(...steps)
+        const maxStepValue = Math.max(...steps)
         const currentValue = useSharedValue(value || defaultValue)
-        const lastCallbackValue = useSharedValue(value || defaultValue) // 新增：记录上次回调的值
-
         const [tooltipValue, setTooltipValue] = useState(value || defaultValue)
+        const stepSpacing = trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0
 
-        const minStepValue = useMemo(() => Math.min(...steps), [steps])
-        const maxStepValue = useMemo(() => Math.max(...steps), [steps])
-        const stepSpacing = useMemo(
-            () => (trackWidth > 0 ? (trackWidth - dotSize) / (steps.length - 1) : 0),
-            [trackWidth, dotSize, steps.length],
-        )
+        // 修复样式颜色
+        const colors = {
+            active: activeColor || jsTheme[theme].colorText,
+            inactive: inactiveColor || jsTheme[theme].colorTextSubtleWeak,
+            thumbBg: jsTheme[theme].bgColor,
+        }
 
-        const colors = useMemo(
-            () => ({
-                active: activeColor || jsTheme[theme].colorText,
-                inactive: inactiveColor || jsTheme[theme].colorTextSubtleWeak,
-                thumbBg: jsTheme[theme].bgColor,
-            }),
-            [activeColor, inactiveColor, theme],
-        )
-
+        // 检查是否是等差数列
         const isConsecutiveSteps = useMemo(() => {
             if (steps.length < 2) return false
             const step = steps[1] - steps[0]
@@ -70,28 +65,41 @@ const StepSelector = React.memo(
         }, [steps])
 
         const triggerVibration = useCallback(() => {
-            Vibration.vibrate(10)
+            Vibration.vibrate(Platform.OS === 'ios' ? 2 : 5)
         }, [])
 
-        // 优化：稳定的回调引用，避免在 worklet 中访问不稳定的闭包
-        const onValueChangeRef = useRef(onValueChange)
-        const onStepChangeRef = useRef(onStepChange)
+        // 统一的值更新函数
+        const updateValue = useCallback(
+            (newValue, triggerCallback = true) => {
+                const clampedValue = Math.max(minStepValue, Math.min(maxStepValue, newValue))
+                if (currentValue !== clampedValue) {
+                    // setCurrentValue(clampedValue)
 
-        useEffect(() => {
-            onValueChangeRef.current = onValueChange
-            onStepChangeRef.current = onStepChange
-        }, [onValueChange, onStepChange])
+                    if (triggerCallback) {
+                        onValueChange?.(clampedValue)
+                        onStepChange?.(clampedValue)
+                    }
+                }
+            },
+            [currentValue, minStepValue, maxStepValue, onValueChange, onStepChange],
+        )
 
-        // 实时更新值 - 但只在值真正改变时才触发回调
-        const updateValueCallback = useCallback((newValue) => {
-            onValueChangeRef.current?.(newValue)
-            onStepChangeRef.current?.(newValue)
-        }, [])
-
+        // 根据值计算位置
         const getPositionFromValue = useCallback(
             (val) => {
                 const percentage = (val - minStepValue) / (maxStepValue - minStepValue)
                 return dotSize / 2 + percentage * (trackWidth - dotSize)
+            },
+            [minStepValue, maxStepValue, dotSize, trackWidth],
+        )
+
+        // 根据位置计算值
+        const getValueFromPosition = useCallback(
+            (position) => {
+                const percent = (position - dotSize / 2) / (trackWidth - dotSize)
+                const clampedPercent = Math.min(1, Math.max(0, percent))
+                const rangeValue = minStepValue + (maxStepValue - minStepValue) * clampedPercent
+                return Math.max(minStepValue, Math.min(maxStepValue, Math.round(rangeValue)))
             },
             [minStepValue, maxStepValue, dotSize, trackWidth],
         )
@@ -105,9 +113,8 @@ const StepSelector = React.memo(
 
                 if (!isUserInteracting.value) {
                     translateX.value = withTiming(targetX, { duration: 150 })
+                    // setCurrentValue(clampedValue)
                     currentValue.value = clampedValue
-                    lastCallbackValue.value = clampedValue
-                    setTooltipValue(clampedValue)
                 }
             }
         }, [value, defaultValue, trackWidth, getPositionFromValue, minStepValue, maxStepValue])
@@ -125,26 +132,36 @@ const StepSelector = React.memo(
                 translateX.value = withTiming(targetX, { duration: 200 })
 
                 const stepValue = steps[currentStepIndex]
-                const val =
+                const value =
                     typeof stepValue === 'string'
                         ? parseInt(stepValue.replace('%', ''), 10)
                         : stepValue
-                currentValue.value = val
-                lastCallbackValue.value = val
-                setTooltipValue(val)
+                updateValue(value, false)
             }
-        }, [currentStepIndex, trackWidth, steps, dotSize, stepSpacing])
+        }, [currentStepIndex, trackWidth, steps, dotSize, stepSpacing, updateValue])
 
-        // 优化：活跃索引计算 - 使用缓存的常量
+        // 活跃索引计算
+        // const activeIndex = useDerivedValue(() => {
+        //     const currentX = translateX.value
+        //     return steps.findIndex((_, idx) => {
+        //         const expectedX = dotSize / 2 + idx * stepSpacing
+        //         return Math.abs(currentX - expectedX) < stepSpacing / 2
+        //     })
+        // })
+
+        // 修复版
         const activeIndex = useDerivedValue(() => {
             const currentX = translateX.value
+
+            // 根据当前X位置计算对应的实际值
             const percent = (currentX - dotSize / 2) / (trackWidth - dotSize)
             const clampedPercent = Math.min(1, Math.max(0, percent))
             const currentVal = minStepValue + (maxStepValue - minStepValue) * clampedPercent
             const roundedVal = Math.round(currentVal)
 
+            // 只有当滑块正好在某个步骤点上时才激活对应的标签
             return steps.findIndex((step) => step === roundedVal)
-        }, [dotSize, trackWidth, minStepValue, maxStepValue])
+        })
 
         // 点击手势
         const tapGesture = Gesture.Tap().onStart((event) => {
@@ -158,61 +175,55 @@ const StepSelector = React.memo(
             const finalValue = steps[clampedIdx]
 
             currentValue.value = finalValue
-            lastCallbackValue.value = finalValue
-            translateX.value = withTiming(targetX, { duration: 150 })
 
-            runOnJS(setTooltipValue)(finalValue)
-            runOnJS(updateValueCallback)(finalValue)
+            translateX.value = withTiming(targetX, { duration: 150, useNativeDriver: true })
+
+            // 更新值
+            runOnJS(updateValue)(finalValue, true)
         })
 
-        // 拖拽手势 - 核心优化
+        // 拖拽手势
         const panGesture = Gesture.Pan()
             .onStart(() => {
                 'worklet'
                 if (disabled || trackWidth === 0) return
 
                 isUserInteracting.value = true
-                tooltipOpacity.value = withTiming(1, { duration: 100 })
+                tooltipOpacity.value = withTiming(1)
             })
             .onUpdate((event) => {
                 'worklet'
                 if (disabled || trackWidth === 0) return
 
                 const clampedX = Math.max(dotSize / 2, Math.min(trackWidth - dotSize / 2, event.x))
-
-                // 直接更新位置，不使用 withTiming
                 translateX.value = clampedX
 
-                // 优化：内联计算，减少函数调用
+                // 实时计算并更新tooltip显示的值
                 const percent = (clampedX - dotSize / 2) / (trackWidth - dotSize)
                 const clampedPercent = Math.min(1, Math.max(0, percent))
                 const rangeValue = minStepValue + (maxStepValue - minStepValue) * clampedPercent
-                const newValue = Math.round(rangeValue)
+                const currentVal = Math.max(
+                    minStepValue,
+                    Math.min(maxStepValue, Math.round(rangeValue)),
+                )
 
-                // 关键优化：只在值真正改变时才触发回调和更新
-                if (newValue !== lastCallbackValue.value) {
-                    currentValue.value = newValue
-                    lastCallbackValue.value = newValue
+                // 更新tooltip显示值
+                // runOnJS(setCurrentValue)(currentVal)
+                currentValue.value = currentVal
 
-                    // 实时回调
-                    runOnJS(updateValueCallback)(newValue)
-                    runOnJS(setTooltipValue)(newValue)
-
-                    // 震动反馈
-                    if (steps.includes(newValue) && lastVibratedValue.value !== newValue) {
-                        lastVibratedValue.value = newValue
-                        runOnJS(triggerVibration)()
-                    }
+                // 震动反馈 - 只在经过预设步骤值时震动
+                if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {
+                    lastVibratedValue.value = currentVal
+                    runOnJS(triggerVibration)()
                 }
             })
             .onEnd(() => {
                 'worklet'
                 if (disabled || trackWidth === 0) return
-
                 const currentX = translateX.value
                 let finalValue = currentValue.value
 
-                // 吸附逻辑
+                // 只有当步长为1时才吸附到最近的步骤
                 if (isConsecutiveSteps) {
                     let closestStep = steps[0]
                     let minDistance = Math.abs(
@@ -239,77 +250,111 @@ const StepSelector = React.memo(
                         dotSize / 2 +
                         ((finalValue - minStepValue) / (maxStepValue - minStepValue)) *
                             (trackWidth - dotSize)
-                    translateX.value = withTiming(targetPos, { duration: 100 })
+                    translateX.value = withTiming(targetPos, {
+                        duration: 100,
+                    })
+                } else {
+                    // 不吸附，保持当前位置
+                    finalValue = currentValue.value
                 }
 
-                currentValue.value = finalValue
-                lastCallbackValue.value = finalValue
                 isUserInteracting.value = false
-                tooltipOpacity.value = withTiming(0, { duration: 150 })
+                tooltipOpacity.value = withTiming(0)
 
-                // 确保最终值被回调
-                runOnJS(setTooltipValue)(finalValue)
-                runOnJS(updateValueCallback)(finalValue)
+                // 更新最终值
+                runOnJS(updateValue)(finalValue, true)
+                console.log(`Final value set: ${finalValue}`)
             })
             .onFinalize(() => {
                 'worklet'
                 isUserInteracting.value = false
-                tooltipOpacity.value = withTiming(0, { duration: 150 })
+                tooltipOpacity.value = withTiming(0)
             })
 
+        // 组合手势
         const combinedGesture = Gesture.Race(tapGesture, panGesture)
 
-        // 样式优化：使用 transform 而非 left
-        const thumbStyle = useAnimatedStyle(
-            () => ({
-                transform: [{ translateX: translateX.value - thumbSize / 2 }],
-            }),
-            [thumbSize],
-        )
+        // tooltip
+        useDerivedValue(() => {
+            runOnJS(setTooltipValue)(currentValue.value)
+        }, [currentValue])
+
+        // 样式
+        const thumbStyle = useAnimatedStyle(() => ({
+            position: 'absolute',
+            left: translateX.value - thumbSize / 2,
+            top: 30 - thumbSize / 2 + trackHeight / 2,
+            width: thumbSize,
+            height: thumbSize,
+            borderRadius: thumbSize / 2,
+            backgroundColor: colors.thumbBg,
+            borderWidth: 2,
+            borderColor: disabled ? colors.inactive : colors.active,
+            zIndex: 10,
+        }))
 
         const highlightStyle = useAnimatedStyle(() => ({
             width: translateX.value,
+            height: trackHeight,
+            backgroundColor: disabled ? colors.inactive : colors.active,
+            borderRadius: trackHeight / 2,
         }))
 
-        const tooltipStyle = useAnimatedStyle(
-            () => ({
-                transform: [{ translateX: translateX.value - thumbSize }],
-                opacity: tooltipOpacity.value,
+        const tooltipStyle = useAnimatedStyle(() => ({
+            position: 'absolute',
+            left: translateX.value - thumbSize,
+            top: 20 - thumbSize - 8,
+            opacity: tooltipOpacity.value,
+            zIndex: 100,
+        }))
+        // hooks 不可以再循环中使用
+        // const animatedLabelStyles = steps.map((_, idx) =>
+        //     useAnimatedStyle(() => ({
+        //         color: activeIndex.value === idx ? colors.active : colors.inactive,
+        //     })),
+        // )
+
+        // label激活色
+        const labelAnimatedStyles = steps.map((stepValue) =>
+            useAnimatedStyle(() => ({
+                color: currentValue.value >= stepValue ? colors.active : colors.inactive,
+            })),
+        )
+
+        const dotAnimatedStyles = steps.map((stepValue) =>
+            useAnimatedStyle(() => {
+                const isActive = currentValue.value >= stepValue
+                return {
+                    borderColor: isActive ? colors.active : colors.inactive,
+                    borderWidth: isActive ? 2 : 1,
+                }
             }),
-            [thumbSize],
         )
 
-        // 优化：缓存标签样式，添加依赖项
-        const animatedLabelStyles = useMemo(
-            () =>
-                steps.map((_, idx) =>
-                    // eslint-disable-next-line react-hooks/rules-of-hooks
-                    useAnimatedStyle(() => ({
-                        color: activeIndex.value === idx ? colors.active : colors.inactive,
-                    })),
-                ),
-            [steps.length, colors.active, colors.inactive],
+        const LABEL_WIDTH = 44
+        const getLabelLeft = useCallback(
+            (step, idx) => {
+                if (trackWidth <= 0) return 0
+                if (idx === 0) return 0
+                if (idx === steps.length - 1) return Math.max(0, trackWidth - LABEL_WIDTH)
+                const centeredLeft = getPositionFromValue(step) - LABEL_WIDTH / 2
+                return Math.max(0, Math.min(trackWidth - LABEL_WIDTH, centeredLeft))
+            },
+            [getPositionFromValue, trackWidth, steps.length],
         )
-
-        // 优化：缓存步骤点位置
-        const stepDotPositions = useMemo(
-            () => steps.map((step) => getPositionFromValue(step)),
-            [steps, getPositionFromValue],
-        )
-
         return (
-            <View
-                style={[styles.container, style]}
-                onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-                accessibilityLabel={accessibilityLabel}
-            >
-                <GestureDetector gesture={combinedGesture}>
-                    <Animated.View style={styles.gestureContainer}>
-                        {/* Track background */}
-                        <View
-                            style={[
-                                styles.trackBackground,
-                                {
+            <>
+                <View
+                    style={[styles.container, style]}
+                    onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+                    accessibilityLabel={accessibilityLabel}
+                >
+                    <GestureDetector gesture={combinedGesture}>
+                        <Animated.View style={{ width: '100%', height: 60 }}>
+                            {/* Track background */}
+                            <View
+                                style={{
+                                    position: 'absolute',
                                     backgroundColor: colors.inactive,
                                     top: 30,
                                     left: dotSize / 2,
@@ -317,106 +362,109 @@ const StepSelector = React.memo(
                                     height: trackHeight,
                                     borderRadius: trackHeight / 2,
                                     opacity: disabled ? 0.6 : 1,
-                                },
-                            ]}
-                        />
+                                }}
+                            />
 
-                        {/* Active track */}
-                        <Animated.View
-                            style={[
-                                styles.activeTrack,
-                                {
-                                    top: 30,
-                                    left: dotSize / 2,
-                                    height: trackHeight,
-                                    borderRadius: trackHeight / 2,
-                                    backgroundColor: disabled ? colors.inactive : colors.active,
-                                },
-                                highlightStyle,
-                            ]}
-                        />
-
-                        {/* Step dots */}
-                        <View style={styles.stepsContainer}>
-                            {steps.map((step, idx) => (
-                                <View
-                                    key={`dot-${idx}`}
-                                    style={[
-                                        styles.stepDot,
-                                        {
-                                            top: 30 - dotSize / 2 + trackHeight / 2,
-                                            left: stepDotPositions[idx] - dotSize / 2,
-                                            width: dotSize,
-                                            height: dotSize,
-                                            borderRadius: dotSize / 2,
-                                            borderColor: colors.inactive,
-                                            backgroundColor: colors.thumbBg,
-                                            opacity: disabled ? 0.6 : 1,
-                                        },
-                                    ]}
-                                />
-                            ))}
-
-                            {/* Thumb */}
+                            {/* Active track */}
                             <Animated.View
                                 style={[
-                                    styles.thumb,
                                     {
-                                        top: 30 - thumbSize / 2 + trackHeight / 2,
-                                        width: thumbSize,
-                                        height: thumbSize,
-                                        borderRadius: thumbSize / 2,
-                                        backgroundColor: colors.thumbBg,
-                                        borderColor: disabled ? colors.inactive : colors.active,
+                                        position: 'absolute',
+                                        top: 30,
+                                        left: dotSize / 2,
+                                        height: trackHeight,
+                                        borderRadius: trackHeight / 2,
                                     },
-                                    thumbStyle,
+                                    highlightStyle,
                                 ]}
                             />
-                        </View>
 
-                        {/* Tooltip */}
-                        <Animated.View
-                            style={[
-                                styles.tooltip,
-                                {
-                                    top: 20 - thumbSize - 8,
-                                },
-                                tooltipStyle,
-                            ]}
-                        >
-                            <Text style={styles.tooltipText}>{tooltipValue}</Text>
+                            {/* Step dots */}
+                            <View style={styles.stepsContainer}>
+                                {steps.map((step, idx) => (
+                                    <Animated.View
+                                        key={`dot-${idx}`}
+                                        style={[
+                                            {
+                                                position: 'absolute',
+                                                top: 30 - dotSize / 2 + trackHeight / 2,
+                                                left: getPositionFromValue(step) - dotSize / 2,
+                                                width: dotSize,
+                                                height: dotSize,
+                                                borderRadius: dotSize / 2,
+                                                // borderWidth: 1,
+                                                backgroundColor: colors.thumbBg,
+                                                zIndex: 2,
+                                                opacity: disabled ? 0.6 : 1,
+                                            },
+                                            dotAnimatedStyles[idx], // 使用预先创建的样式
+                                        ]}
+                                    />
+                                ))}
+
+                                {/* Thumb */}
+                                <Animated.View style={thumbStyle} />
+                            </View>
+
+                            {/* Tooltip */}
+                            <Animated.View style={tooltipStyle}>
+                                <Text
+                                    style={[
+                                        {
+                                            backgroundColor: '#333',
+                                            color: 'white',
+                                            paddingHorizontal: 6,
+                                            paddingVertical: 2,
+                                            fontSize: 12,
+                                            borderRadius: 4,
+                                            textAlign: 'center',
+                                        },
+                                    ]}
+                                >
+                                    {tooltipValue}
+                                </Text>
+                            </Animated.View>
                         </Animated.View>
-                    </Animated.View>
-                </GestureDetector>
+                    </GestureDetector>
 
-                {/* Labels */}
-                <View
-                    style={[
-                        styles.labelsContainer,
-                        {
+                    {/* Labels */}
+                    <View
+                        style={{
                             width: trackWidth,
                             top: 30 + dotSize / 2 + 8,
-                        },
-                    ]}
-                >
-                    {steps.map((step, idx) => (
-                        <Animated.Text
-                            key={`label-${idx}`}
-                            style={[
-                                styles.label,
-                                {
-                                    left: stepDotPositions[idx] - 16,
-                                    opacity: disabled ? 0.6 : 1,
-                                },
-                                textStyle,
-                                animatedLabelStyles[idx],
-                            ]}
-                        >
-                            {step + (customSymbol || '')}
-                        </Animated.Text>
-                    ))}
+                        }}
+                        className="absolute left-0 flex-row justify-start"
+                    >
+                        {steps.map((step, idx) => (
+                            <Animated.Text
+                                key={`label-${idx}`}
+                                style={[
+                                    {
+                                        position: 'absolute',
+                                        left: getLabelLeft(step, idx),
+                                        width: LABEL_WIDTH,
+                                        textAlign:
+                                            idx === 0
+                                                ? 'left'
+                                                : idx === steps.length - 1
+                                                  ? 'right'
+                                                  : 'center',
+                                        opacity: disabled ? 0.6 : 1,
+                                        // color: getLabelColor(idx),
+                                    },
+                                    labelAnimatedStyles[idx],
+                                    textStyle,
+                                ]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.8}
+                            >
+                                {step + (customSymbol ? customSymbol : '')}
+                            </Animated.Text>
+                        ))}
+                    </View>
                 </View>
-            </View>
+            </>
         )
     },
 )
@@ -428,58 +476,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    gestureContainer: {
-        width: '100%',
-        height: 60,
-    },
-    trackBackground: {
-        position: 'absolute',
-    },
-    activeTrack: {
-        position: 'absolute',
-    },
     stepsContainer: {
         position: 'absolute',
         width: '100%',
         height: '100%',
         left: 0,
         top: 0,
-    },
-    stepDot: {
-        position: 'absolute',
-        borderWidth: 1,
-        zIndex: 2,
-    },
-    thumb: {
-        position: 'absolute',
-        left: 0,
-        borderWidth: 2,
-        zIndex: 10,
-    },
-    tooltip: {
-        position: 'absolute',
-        left: 0,
-        zIndex: 100,
-    },
-    tooltipText: {
-        backgroundColor: '#333',
-        color: 'white',
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        fontSize: 12,
-        borderRadius: 4,
-        textAlign: 'center',
-    },
-    labelsContainer: {
-        position: 'absolute',
-        left: 0,
-        flexDirection: 'row',
-        justifyContent: 'flex-start',
-    },
-    label: {
-        position: 'absolute',
-        width: 38,
-        textAlign: 'center',
     },
 })
 

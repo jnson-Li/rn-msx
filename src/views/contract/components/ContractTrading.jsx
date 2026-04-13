@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { View } from 'react-native'
-import { TopTabsBar } from '@/components/Toptabs'
+import { TopTabsNeoBar } from '@/components/TopTabsNeo'
 import { VStack } from '@/components/ui'
 import Order from '@/views/contract/components/Order'
 import {
@@ -83,8 +83,8 @@ export default function ContractTrading({
         tabIndex === 0 ? handleChangeLimitOrderInfo : handleChangeMarketOrderInfo
 
     return (
-        <VStack className="flex-1 px-4">
-            <TopTabsBar
+        <VStack className="px-4">
+            <TopTabsNeoBar
                 tabs={[
                     t('ok_component_okline_onchart_limit'),
                     t('swaptrade_modal_dialog_option_market'),
@@ -92,10 +92,9 @@ export default function ContractTrading({
                 topTabsText="text-[16px]"
                 border="partial"
                 activeIndex={tabIndex}
-                shouldAnimate={true}
                 onChange={setTabIndex}
             />
-            <View className="mt-4 flex-1">
+            <View className="mt-4">
                 <Order
                     stopProfitRef={stopProfitRef}
                     closeThePositionRef={closeThePositionRef}

@@ -118,7 +118,7 @@ const PositionListItem = React.memo(
         }
         // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
                 <View className="flex-row items-center justify-between">
                     <Pressable
                         onPress={() => handleClickSymbol(item.symbol, item.coType)}
@@ -148,9 +148,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </Pressable>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <SettingRow

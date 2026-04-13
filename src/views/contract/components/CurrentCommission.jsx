@@ -298,7 +298,7 @@ const styles = {
     commissionItemContainer: {
         padding: scale(12),
         borderRadius: scale(16),
-        marginTop: verticalScale(12),
+        // marginTop: verticalScale(12),
     },
 }
 

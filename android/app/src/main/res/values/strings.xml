@@ -1,5 +1,5 @@
 <resources>
   <string name="app_name">MSX DEV</string>
-  <string name="expo_runtime_version">1.0.7-100137-development</string>
+  <string name="expo_runtime_version">1.0.7-100139-development</string>
   <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
 </resources>

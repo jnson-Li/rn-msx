@@ -5,7 +5,7 @@
  * @param {string} message
  * @param {boolean} visible
  * @param {function} [onHide]
- * @param {'top'|'center'|'bottom'} [position='top']
+ * @param {'top'|'center'|'bottom'} [position='center']
  * @param {number} [offset=-20]
  * @param {number} [duration=2000]
  * @param {'light'|'dark'} [theme] - 不传则跟随 Redux `state.user.theme`
@@ -13,8 +13,17 @@
  * 展示期间（淡入 + 停留 duration + 淡出）全屏拦截触摸，避免误点下层。
  */
 
-import React, { useEffect, useRef, useState } from 'react'
-import { Animated, View, StyleSheet, Dimensions } from 'react-native'
+import React, { useEffect, useMemo } from 'react'
+import { View, StyleSheet, Dimensions, Modal } from 'react-native'
+import Animated, {
+    cancelAnimation,
+    runOnJS,
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withSequence,
+    withTiming,
+} from 'react-native-reanimated'
 import { Path, Svg } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 import AlignAndroidText from '@/components/AlignAndroidText'
@@ -26,6 +35,8 @@ const BG_LIGHT = '#4E4E4E'
 /** 暗色模式背景：白 70% 不透明 */
 const BG_DARK = '#191919'
 const TEXT_COLOR = '#FFFFFF'
+
+const FADE_MS = 200
 
 function SuccessIcon() {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#B9F736' : '#BCFF2F'))
@@ -46,78 +57,88 @@ export default function Toast({
     message,
     visible,
     onHide,
-    position = 'top',
+    position = 'center',
     offset = -20,
     duration = 2000,
     theme,
     type,
 }) {
-    const fadeAnim = useRef(new Animated.Value(0)).current
-    const [isAnimating, setIsAnimating] = useState(false)
-    const [toastWidth, setToastWidth] = useState(0)
     const reduxTheme = useSelector((state) => state.user.theme)
     const resolvedTheme = theme || reduxTheme || 'dark'
     const backgroundColor = resolvedTheme === 'light' ? BG_LIGHT : BG_DARK
     const showSuccessIcon = type === 'success'
 
+    const opacity = useSharedValue(0)
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: opacity.value,
+    }))
+
+    const layoutStyle = useMemo(() => {
+        if (position === 'top') {
+            return {
+                justifyContent: 'flex-start',
+                paddingTop: height * 0.15 + offset,
+            }
+        }
+        if (position === 'bottom') {
+            return {
+                justifyContent: 'flex-end',
+                paddingBottom: height * 0.25 - offset,
+            }
+        }
+        return { justifyContent: 'center' }
+    }, [position, offset])
+
     useEffect(() => {
-        if (!visible) return
+        if (!visible) {
+            cancelAnimation(opacity)
+            opacity.value = 0
+            return
+        }
 
-        setIsAnimating(true)
-        fadeAnim.stopAnimation()
-        fadeAnim.setValue(0)
-        Animated.sequence([
-            Animated.timing(fadeAnim, {
-                toValue: 1,
-                duration: 200,
-                useNativeDriver: true,
-            }),
-            Animated.delay(duration),
-            Animated.timing(fadeAnim, {
-                toValue: 0,
-                duration: 200,
-                useNativeDriver: true,
-            }),
-        ]).start(() => {
-            setIsAnimating(false)
-            onHide?.()
-        })
-    }, [visible, duration, fadeAnim, onHide])
+        opacity.value = 0
+        opacity.value = withSequence(
+            withTiming(1, { duration: FADE_MS }),
+            withDelay(
+                duration,
+                withTiming(0, { duration: FADE_MS }, (finished) => {
+                    if (finished && onHide) {
+                        runOnJS(onHide)()
+                    }
+                }),
+            ),
+        )
 
-    if (!visible && !isAnimating) return null
+        return () => {
+            cancelAnimation(opacity)
+        }
+    }, [visible, duration, onHide, opacity])
 
-    const top =
-        position === 'top'
-            ? height * 0.15 + offset
-            : position === 'bottom'
-              ? height * 0.75 + offset
-              : height / 2 + offset
+    if (!visible) return null
 
     return (
-        <View style={styles.touchBlockLayer} pointerEvents="auto">
-            <Animated.View
-                onLayout={(e) => setToastWidth(e.nativeEvent.layout.width)}
-                style={[
-                    styles.toastContainer,
-                    {
-                        top,
-                        left: width / 2,
-                        transform: [{ translateX: -toastWidth / 2 }],
-                        opacity: fadeAnim,
-                        backgroundColor,
-                    },
-                ]}
-            >
-                <View style={styles.contentRow}>
-                    {showSuccessIcon ? (
-                        <View style={styles.iconSlot}>
-                            <SuccessIcon />
-                        </View>
-                    ) : null}
-                    <AlignAndroidText style={styles.toastText}>{message}</AlignAndroidText>
-                </View>
-            </Animated.View>
-        </View>
+        <Modal transparent visible={visible} statusBarTranslucent>
+            <View style={[styles.touchBlockLayer, layoutStyle]} pointerEvents="auto">
+                <Animated.View
+                    style={[
+                        styles.toastContainer,
+                        { backgroundColor },
+                        position === 'center' ? { marginTop: offset } : null,
+                        animatedStyle,
+                    ]}
+                >
+                    <View style={styles.contentRow}>
+                        {showSuccessIcon ? (
+                            <View style={styles.iconSlot}>
+                                <SuccessIcon />
+                            </View>
+                        ) : null}
+                        <AlignAndroidText style={styles.toastText}>{message}</AlignAndroidText>
+                    </View>
+                </Animated.View>
+            </View>
+        </Modal>
     )
 }
 
@@ -126,9 +147,9 @@ const styles = StyleSheet.create({
         ...StyleSheet.absoluteFillObject,
         zIndex: 99999,
         elevation: 99999,
+        alignItems: 'center',
     },
     toastContainer: {
-        position: 'absolute',
         borderRadius: 8,
         padding: 12,
         maxWidth: width * 0.9,
