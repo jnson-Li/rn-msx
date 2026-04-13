@@ -21,11 +21,12 @@ import SearchIcon from '@/assets/icon/search/SearchIcon'
 
 const styles = StyleSheet.create({
     page: {
-        paddingHorizontal: proportionalScale(16),
+        flex: 1,
     },
     header: {
         height: proportionalVerticalScale(52),
         gap: proportionalScale(12),
+        marginHorizontal: proportionalScale(16),
     },
     avatarButton: {
         borderRadius: proportionalScale(999),
@@ -107,7 +108,10 @@ export default function HomePage() {
                 <HomeHead navigation={navigation} />
                 <HomeSwiper navigation={navigation} />
 
-                <HomeScreenMarketBlock refreshKey={refreshKey} />
+                <HomeScreenMarketBlock
+                    refreshKey={refreshKey}
+                    onPressOpenSearch={() => setSearchVisible(true)}
+                />
             </ScrollView>
             <SearchPanel
                 visible={searchVisible}

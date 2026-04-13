@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     actionButton: {
         marginTop: proportionalVerticalScale(32),
         height: proportionalVerticalScale(44),
-        borderRadius: proportionalScale(12),
+        borderRadius: proportionalScale(999),
     },
     actionButtonText: {
         fontSize: proportionalFontScale(16),
@@ -765,7 +765,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     )}
 
                     <AppButton
-                        className="mt-8"
+                        className="mt-8 rounded-full"
                         onPress={handleMainButtonPress}
                         loading={loginLoading}
                         type="primary"

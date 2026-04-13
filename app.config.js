@@ -13,7 +13,7 @@ const CONFIG_PROFILE =
     process.env.APP_CONFIG_PROFILE ??
     process.env.EXPO_PUBLIC_APP_CONFIG_PROFILE ??
     profileFallback.configProfile ??
-    'store'
+    'local'
 const VARIANT =
     process.env.APP_VARIANT ??
     process.env.EXPO_PUBLIC_APP_VARIANT ??
@@ -131,6 +131,7 @@ export default ({ config }) => {
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
+                'android.permission.READ_MEDIA_IMAGES',
                 'android.permission.READ_MEDIA_VIDEO',
                 'android.permission.READ_EXTERNAL_STORAGE',
             ],
@@ -146,6 +147,10 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
+            '@react-native-community/datetimepicker',
+            'expo-font',
+            'expo-image',
+            'expo-sharing',
             [
                 'expo-splash-screen',
                 {

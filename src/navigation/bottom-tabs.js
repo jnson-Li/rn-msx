@@ -78,7 +78,7 @@ export default function BottomTabs() {
     const tabLabelLineHeight = proportionalFontScale(15)
     const tabIconSize = proportionalScale(22)
     const contractIconSize = proportionalScale(22)
-    const contractBubbleSize = proportionalScale(52)
+    const contractBubbleSize = proportionalScale(48)
     const contractProtrusionHeight = proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT)
     const tabBarHeight = proportionalVerticalScale(56)
 

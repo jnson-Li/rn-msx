@@ -57,9 +57,9 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     toast.show({
                         message: t('stonks_order_cancelled_successfully') || '撤单成功',
                         type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     cancleOrderOnChange()
                 })
@@ -67,9 +67,9 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     toast.show({
                         message: t('stonks_cancel_failed') || '撤单失败',
                         type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     console.error('Cancel order error:', error)
                 })

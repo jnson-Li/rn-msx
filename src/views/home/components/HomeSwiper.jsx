@@ -16,10 +16,11 @@ import {
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
-        height: proportionalVerticalScale(110),
+        height: proportionalVerticalScale(117),
         marginTop: proportionalVerticalScale(28),
         borderRadius: proportionalScale(12),
         overflow: 'hidden',
+        paddingHorizontal: proportionalScale(16),
     },
     card: {
         paddingHorizontal: proportionalScale(18),

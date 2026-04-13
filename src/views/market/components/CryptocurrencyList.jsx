@@ -36,7 +36,7 @@ const CryptocurrencyList = ({
 }) => {
     const isFocused = useIsFocused()
     const toast = useToast()
-    const { scrollHandler, listRef } = useNestedScrolling(outerScrollY, headerHeight, outerRef)
+    const { scrollHandler } = useNestedScrolling(outerScrollY, headerHeight, outerRef)
 
     const dispatch = useDispatch()
     const theme = useSelector((state) => state.user.theme)
@@ -254,7 +254,6 @@ const CryptocurrencyList = ({
                 />
             ) : (
                 <Animated.FlatList
-                    ref={listRef}
                     data={contractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack

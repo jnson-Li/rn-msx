@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
-import MainStaticTabs from './MainStaticTabs'
+import MarketSwipeFollowTabs from './MarketSwipeFollowTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import FavoritesContent from './FavoritesContent'
@@ -11,16 +11,25 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { HomeMainTabKey } from '@/types/market'
 import { useTranslation } from 'react-i18next'
 import AppButton from '../AppButton'
-import { proportionalFontScale, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalVerticalScale,
+    proportionalScale,
+} from '@/utils/size-matters'
 
 interface Props {
     onPressViewMoreFavorites?: () => void
     onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>, category: string) => void
+    onPressOpenSearch?: () => void
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
     sceneContainer: {
         height: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
     favoritesContentContainer: {
         paddingBottom: proportionalVerticalScale(24),
@@ -28,6 +37,7 @@ const styles = StyleSheet.create({
     footerButton: {
         height: proportionalVerticalScale(44),
         marginTop: proportionalVerticalScale(20),
+        marginHorizontal: proportionalScale(16),
     },
     footerButtonText: {
         fontSize: proportionalFontScale(15),
@@ -38,6 +48,7 @@ const styles = StyleSheet.create({
 export default function HomeMarketSection({
     onPressViewMoreFavorites,
     onPressViewMoreRanking,
+    onPressOpenSearch,
 }: Props) {
     const isInteractingWithCategoryTabsRef = useRef(false)
     const {
@@ -137,6 +148,7 @@ export default function HomeMarketSection({
                         onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                         contentContainerStyle={styles.favoritesContentContainer}
+                        onPressMore={onPressOpenSearch}
                         onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                     />
                 </View>
@@ -163,21 +175,25 @@ export default function HomeMarketSection({
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
+                    onPressMore={onPressOpenSearch}
                 />
             </View>
         )
     }
 
     return (
-        <View className="flex-1">
+        <View style={styles.container}>
             {homeRoutes.length > 0 ? (
-                <MainStaticTabs
+                <MarketSwipeFollowTabs
                     index={activeIndex}
                     routes={homeRoutes}
                     onIndexChange={(index) => setActiveTab(homeRoutes[index].key)}
                     renderScene={renderScene}
                     tabBarTheme={{
                         showIndicator: false,
+                        contentContainerStyle: {
+                            paddingHorizontal: proportionalScale(16),
+                        },
                     }}
                     minHeight={
                         activeTab === 'favorites'

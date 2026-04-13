@@ -3,7 +3,6 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import React, { useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
-import DropdownSelector from '@/components/DropdownSelector'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
@@ -18,7 +17,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 import { queryKycStatus } from '@/api/us-trade'
 import Separator from '@/components/Separator'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { scale } from '@/utils/size-matters'
 import {
     Actionsheet,
     ActionsheetContent,
@@ -234,6 +233,7 @@ const Order = ({
     limitOrderChange,
     posListChange,
     changeOrderInputInfo,
+    orderCurrencyDialogRef,
 }) => {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractData = useSelector(selectContractData, shallowEqual)
@@ -505,8 +505,8 @@ const Order = ({
                 toast.show({
                     message: '请输入有效合约价格',
                     type: 'warning',
-                    position: 'top',
-                    offset: -80,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 return false
             }
@@ -516,8 +516,8 @@ const Order = ({
             toast.show({
                 message: '请输入有效合约数量',
                 type: 'warning',
-                position: 'top',
-                offset: -80,
+                // position: 'top',
+                // offset: -80,
             })
             return false
         }
@@ -596,6 +596,14 @@ const Order = ({
     const handleCurrencySelect = useCallback((option) => {
         setCurrencyTypeSelect(option)
     }, [])
+
+    const openCurrencyTypeSelector = useCallback(() => {
+        orderCurrencyDialogRef?.current?.open({
+            options,
+            selectedKey: currencyTypeSelect?.key,
+            onSelect: handleCurrencySelect,
+        })
+    }, [orderCurrencyDialogRef, options, currencyTypeSelect?.key, handleCurrencySelect])
 
     // 缓存计算结果
     const marginValue = useMemo(() => {
@@ -679,32 +687,16 @@ const Order = ({
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
                         </Input>
-                        <DropdownSelector
-                            renderTrigger={() => (
-                                <View className="flex-row gap-[4px] items-center">
-                                    <Text className="text-[--color-text]  text-[14px] font-[500]">
-                                        {currencyTypeSelect?.label}
-                                    </Text>
-                                    <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                                </View>
-                            )}
-                            renderItem={(item) => (
-                                <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
-                                    <Text className="text-[--color-text] text-[14px] font-[400]">
-                                        {item.label}
-                                    </Text>
-                                </View>
-                            )}
-                            dropdownStyle={{
-                                top: verticalScale(30),
-                                right: 0,
-                                minWidth: scale(120),
-                                maxHeight: verticalScale(350),
-                            }}
-                            options={options}
-                            defaultSelectedKey={currencyTypeSelect?.key}
-                            onSelect={handleCurrencySelect}
-                        />
+                        <TouchableOpacity
+                            activeOpacity={0.8}
+                            onPress={openCurrencyTypeSelector}
+                            className="flex-row gap-[4px] items-center"
+                        >
+                            <Text className="text-[--color-text] text-[14px] font-[500]">
+                                {currencyTypeSelect?.label}
+                            </Text>
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
+                        </TouchableOpacity>
                     </View>
                     <Text
                         className="text-[--color-text-subtle] text-[12px] font-[400]"
@@ -715,7 +707,7 @@ const Order = ({
                 </View>
             </VStack>
 
-            <View className="w-full px-4 pt-2">
+            <View className="w-full  pt-2">
                 <StepSelector
                     steps={ORDER_MARGIN_PERCENT_STEPS}
                     value={scroolValue}

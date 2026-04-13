@@ -21,6 +21,7 @@ const BottomCard = forwardRef(
             handleChanges,
             scrollEnabled = true,
             enableContentPanningGesture = true,
+            enableDynamicSizing = true,
         },
         ref,
     ) => {
@@ -92,7 +93,8 @@ const BottomCard = forwardRef(
                 snapPoints={finalSnapPoints}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={enableContentPanningGesture}
-                enableDynamicSizing={false}
+                enableDynamicSizing={enableDynamicSizing}
+                maxDynamicContentSize={screenHeight - insets.top - 20}
                 keyboardBehavior="interactive"
                 handleIndicatorStyle={{
                     backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
@@ -108,7 +110,6 @@ const BottomCard = forwardRef(
                         contentContainerStyle={{
                             paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
                         }}
-                        className="flex-1"
                     >
                         {children}
                     </BottomSheetScrollView>
@@ -123,3 +124,132 @@ const BottomCard = forwardRef(
 )
 
 export default BottomCard
+
+// import React, { useCallback, useRef, useState, forwardRef, useImperativeHandle } from 'react'
+// import {
+//     Actionsheet,
+//     ActionsheetContent,
+//     ActionsheetDragIndicator,
+//     ActionsheetDragIndicatorWrapper,
+//     ActionsheetBackdrop,
+//     ActionsheetScrollView,
+// } from '@/components/ui/actionsheet'
+// import { View } from 'react-native'
+// import { useSelector } from 'react-redux'
+// import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+// const BottomCard = forwardRef(
+//     (
+//         {
+//             snapPoints, // kept for API compatibility, not used by Actionsheet
+//             clickisable = true,
+//             children,
+//             handleChanges,
+//             scrollEnabled = true,
+//             enableContentPanningGesture = true,
+//         },
+//         ref,
+//     ) => {
+//         const [isOpen, setIsOpen] = useState(false)
+//         const [isAnimating, setIsAnimating] = useState(false)
+//         const theme = useSelector((state) => state.user.theme)
+//         const insets = useSafeAreaInsets()
+//         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
+
+//         const isDark = theme === 'dark'
+
+//         const triggerOpen = useCallback(() => {
+//             if (isAnimating) return
+//             setIsAnimating(true)
+//             setIsOpen(true)
+//             handleChanges?.(true, 0)
+//             setTimeout(() => setIsAnimating(false), 300)
+//         }, [isAnimating, handleChanges])
+
+//         const triggerClose = useCallback(() => {
+//             if (isAnimating) return
+//             setIsAnimating(true)
+//             setIsOpen(false)
+//             handleChanges?.(false, -1)
+//             setTimeout(() => setIsAnimating(false), 300)
+//         }, [isAnimating, handleChanges])
+
+//         useImperativeHandle(ref, () => ({
+//             open: triggerOpen,
+//             close: triggerClose,
+//         }))
+
+//         const handleClose = useCallback(() => {
+//             if (!clickisable) return
+//             triggerClose()
+//         }, [clickisable, triggerClose])
+
+//         const bottomPadding =
+//             insets.bottom > 0 ? insets.bottom + 20 + keyboardHeight : 20 + keyboardHeight
+
+//         return (
+//             <Actionsheet
+//                 isOpen={isOpen}
+//                 onClose={handleClose}
+//                 closeOnOverlayClick={clickisable}
+//                 // Snap-point sizing: use the largest snapPoint to approximate height
+//                 // Actionsheet doesn't natively support snap points
+//             >
+//                 {/* Backdrop */}
+//                 <ActionsheetBackdrop
+//                     onPress={handleClose}
+//                     style={{
+//                         backgroundColor: isDark ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.3)',
+//                     }}
+//                 />
+
+//                 {/* Sheet content */}
+//                 <ActionsheetContent
+//                     style={{
+//                         backgroundColor: isDark ? '#141415' : '#ffffff',
+//                         borderTopLeftRadius: 25,
+//                         borderTopRightRadius: 25,
+//                         // Approximate the largest snapPoint as a maxHeight
+//                         maxHeight: resolveMaxHeight(snapPoints),
+//                     }}
+//                 >
+//                     {/* Drag indicator */}
+//                     <ActionsheetDragIndicatorWrapper>
+//                         <ActionsheetDragIndicator
+//                             style={{
+//                                 backgroundColor: isDark ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
+//                             }}
+//                         />
+//                     </ActionsheetDragIndicatorWrapper>
+
+//                     {/* Body */}
+//                     {scrollEnabled ? (
+//                         <ActionsheetScrollView
+//                             contentContainerStyle={{ paddingBottom: bottomPadding }}
+//                             scrollEnabled={scrollEnabled}
+//                         >
+//                             {children}
+//                         </ActionsheetScrollView>
+//                     ) : (
+//                         <View style={{ paddingBottom: bottomPadding }}>{children}</View>
+//                     )}
+//                 </ActionsheetContent>
+//             </Actionsheet>
+//         )
+//     },
+// )
+
+// /**
+//  * Actionsheet doesn't support snap points natively.
+//  * We approximate by taking the largest snap point as maxHeight.
+//  * Percentage strings like '80%' → '80%', numbers used directly.
+//  */
+// function resolveMaxHeight(snapPoints) {
+//     if (!snapPoints?.length) return '60%'
+//     const last = snapPoints[snapPoints.length - 1]
+//     if (typeof last === 'string') return last // e.g. '80%'
+//     if (typeof last === 'number') return last // e.g. 400
+//     return '60%'
+// }
+
+// export default BottomCard

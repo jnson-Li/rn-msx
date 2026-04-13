@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
-import { View, ActivityIndicator, Platform } from 'react-native'
-import { ScrollView } from 'react-native-gesture-handler'
+import { View, ActivityIndicator, Platform, ScrollView } from 'react-native'
+// import { ScrollView } from 'react-native-gesture-handler'
 import TopTabs from '@/components/Toptabs'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
@@ -33,6 +33,7 @@ export default function ContractTabsContent({
     adjustMarginRef,
     leverageRef,
     shareDialogRef,
+    orderCurrencyDialogRef,
     props,
 }) {
     const theme = useSelector((state) => state.user.theme)
@@ -229,12 +230,13 @@ export default function ContractTabsContent({
                 closeThePositionBuyRef={closeThePositionBuyRef}
                 closeThePositionSellRef={closeThePositionSellRef}
                 adjustMarginRef={adjustMarginRef}
+                orderCurrencyDialogRef={orderCurrencyDialogRef}
                 limitOrderChange={currentPositionList}
                 posListChange={myPositionList}
             />
 
             <View className="px-4">
-                <TopTabs
+                {/* <TopTabs
                     tabs={tabs}
                     topTabsText="text-[14px]"
                     shouldAnimate={true}
@@ -266,7 +268,7 @@ export default function ContractTabsContent({
                         ref={ContractMoneyRateLoadmore}
                         loadingMoreState={setLoadingMore}
                     />
-                </TopTabs>
+                </TopTabs> */}
             </View>
             {loadingMore && currentTab !== 0 && currentTab !== 1 && (
                 <View className="flex items-center justify-center py-4">

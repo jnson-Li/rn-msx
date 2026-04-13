@@ -375,7 +375,7 @@ export const publicRoutes = [
         component: News,
         headerShown: true,
         presentation: 'card',
-        title: 'News',
+        title: 'news_m_point_title',
     },
     {
         routeName: 'GlobalTransfer',

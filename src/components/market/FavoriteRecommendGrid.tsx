@@ -38,17 +38,22 @@ const styles = StyleSheet.create({
     },
     grid: {
         marginTop: proportionalVerticalScale(18),
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginHorizontal: proportionalScale(-6),
+    },
+    gridItem: {
+        width: '50%',
+        paddingHorizontal: proportionalScale(6),
+        marginBottom: proportionalVerticalScale(12),
     },
     card: {
-        width: '48%',
         height: proportionalVerticalScale(76),
-        marginBottom: proportionalVerticalScale(12),
         borderRadius: proportionalScale(8),
-        paddingHorizontal: proportionalScale(14),
-        paddingVertical: proportionalVerticalScale(24),
+        paddingHorizontal: proportionalScale(12),
+        justifyContent: 'center',
     },
     cardContent: {
-        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -100,37 +105,38 @@ export default function FavoriteRecommendGrid({
                     {title}
                 </Text>
             )}
-            <View style={styles.grid} className="flex-row flex-wrap justify-between">
+            <View style={styles.grid}>
                 {displayItems.map((item) => (
-                    <Pressable
-                        key={item.symbol}
-                        disabled={submitting}
-                        onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                        style={styles.card}
-                        className="bg-[--background-color-bg-rh]"
-                    >
-                        <View style={styles.cardContent}>
-                            <View className="flex-1">
-                                <View style={styles.symbolRow}>
-                                    <Blurred3DBadge
-                                        src={item.icon}
-                                        symbol={item.symbol}
-                                        product={item.product}
-                                        containerSize={proportionalScale(26)}
-                                        size={proportionalScale(22)}
-                                    />
-                                    <Text
-                                        style={styles.symbolText}
-                                        className="font-medium text-[--color-text]"
-                                    >
-                                        {item.symbol}
-                                    </Text>
+                    <View key={item.symbol} style={styles.gridItem}>
+                        <Pressable
+                            disabled={submitting}
+                            onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
+                            style={styles.card}
+                            className="bg-[--background-color-bg-rh]"
+                        >
+                            <View style={styles.cardContent}>
+                                <View className="flex-1">
+                                    <View style={styles.symbolRow}>
+                                        <Blurred3DBadge
+                                            src={item.icon}
+                                            symbol={item.symbol}
+                                            product={item.product}
+                                            containerSize={proportionalScale(26)}
+                                            size={proportionalScale(22)}
+                                        />
+                                        <Text
+                                            style={styles.symbolText}
+                                            className="font-medium text-[--color-text]"
+                                        >
+                                            {item.symbol}
+                                        </Text>
+                                    </View>
                                 </View>
-                            </View>
 
-                            <CheckCircle checked={item.selected} />
-                        </View>
-                    </Pressable>
+                                <CheckCircle checked={item.selected} />
+                            </View>
+                        </Pressable>
+                    </View>
                 ))}
             </View>
 

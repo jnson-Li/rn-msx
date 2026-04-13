@@ -34,7 +34,6 @@ interface Props {
 const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
         paddingTop: proportionalVerticalScale(8),
     },
     searchBar: {
@@ -43,10 +42,12 @@ const styles = StyleSheet.create({
         height: 36,
         borderRadius: 18,
         paddingHorizontal: 12,
-        marginBottom: proportionalVerticalScale(8),
+        marginHorizontal: proportionalScale(16),
+        marginBottom: proportionalVerticalScale(16),
     },
     sceneContainer: {
         height: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
     favoritesContentContainer: {
         paddingBottom: proportionalVerticalScale(140),
@@ -193,6 +194,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
+                    onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                 />
             )
@@ -217,6 +219,7 @@ export default function MarketScreen({ route }: Props) {
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
+                    onPressMore={() => setSearchVisible(true)}
                 />
             </View>
         )
@@ -254,6 +257,9 @@ export default function MarketScreen({ route }: Props) {
                     shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
                     tabBarTheme={{
                         showIndicator: false,
+                        contentContainerStyle: {
+                            paddingHorizontal: proportionalScale(16),
+                        },
                     }}
                 />
             ) : null}
