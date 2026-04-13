@@ -1,12 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-    ActivityIndicator,
-    Keyboard,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native'
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
 import { Controller, useForm } from 'react-hook-form'
 import { Image } from 'expo-image'
@@ -656,8 +649,8 @@ const UnbindGoogleVerification = () => {
             </KeyboardAwareScrollView>
 
             <Modal isOpen={noticeOpen} onClose={() => setNoticeOpen(false)} size="md">
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--modal-bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent>
                     <ModalBody>
                         <Text
                             className="text-[--color-text] text-center text-[18px] font-medium"

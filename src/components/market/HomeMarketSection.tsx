@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     },
     footerButton: {
         height: proportionalVerticalScale(44),
-        marginTop: proportionalVerticalScale(20),
+        marginTop: proportionalVerticalScale(8),
         marginHorizontal: proportionalScale(16),
     },
     footerButtonText: {
@@ -67,6 +67,9 @@ export default function HomeMarketSection({
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
+    const favoriteRecommendListLength = useSelector(
+        (state: any) => state.favorite.recommendList.length,
+    )
 
     const homeRoutes = useMemo<{ key: string; title: string }[]>(
         () =>
@@ -94,6 +97,14 @@ export default function HomeMarketSection({
         !activeCache.loading &&
         !activeCache.error &&
         activeCache.list.length === 0
+    const shouldUseFavoritesRecommendMinHeight =
+        activeTab === 'favorites' &&
+        activeCategory === defaultFavoriteCategoryKey &&
+        activeHasRequested &&
+        !activeCache.loading &&
+        !activeCache.error &&
+        activeCache.list.length === 0 &&
+        favoriteRecommendListLength > 0
 
     useMarketPolling({
         scene: 'home',
@@ -196,7 +207,7 @@ export default function HomeMarketSection({
                         },
                     }}
                     minHeight={
-                        activeTab === 'favorites'
+                        shouldUseFavoritesRecommendMinHeight
                             ? proportionalVerticalScale(436)
                             : proportionalVerticalScale(490)
                     }

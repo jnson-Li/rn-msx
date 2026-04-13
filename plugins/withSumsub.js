@@ -126,15 +126,22 @@ function updateTopLevelPodfile(content, options) {
         .replace(/^\s*ENV\['IDENSIC_WITH_[A-Z_]+'\]\s*=\s*'[^']*'\s*$(?:\r?\n)?/gm, '')
         .trimStart()
 
+    const hasExistingPlatformLine = /^\s*platform :ios,\s*.+$/m.test(next)
+    const featureEnvLines = [
+        options.fisherman ? `ENV['IDENSIC_WITH_FISHERMAN'] = 'true'` : null,
+        options.mrtdReader ? `ENV['IDENSIC_WITH_MRTDREADER'] = 'true'` : null,
+        options.videoIdent ? `ENV['IDENSIC_WITH_VIDEOIDENT'] = 'true'` : null,
+        options.eid ? `ENV['IDENSIC_WITH_EID'] = 'true'` : null,
+    ].filter(Boolean)
     const headerLines = [
         `source '${COCOAPODS_SOURCE}'`,
         `source '${SUMSUB_SPECS_SOURCE}'`,
-        `platform :ios, '${iosTarget}'`,
-        `ENV['IDENSIC_WITH_FISHERMAN'] = '${options.fisherman ? 'true' : 'false'}'`,
-        `ENV['IDENSIC_WITH_MRTDREADER'] = '${options.mrtdReader ? 'true' : 'false'}'`,
-        `ENV['IDENSIC_WITH_VIDEOIDENT'] = '${options.videoIdent ? 'true' : 'false'}'`,
-        `ENV['IDENSIC_WITH_EID'] = '${options.eid ? 'true' : 'false'}'`,
+        ...featureEnvLines,
     ]
+
+    if (!hasExistingPlatformLine) {
+        headerLines.splice(2, 0, `platform :ios, '${iosTarget}'`)
+    }
 
     next = `${headerLines.join('\n')}\n\n${next}`
 

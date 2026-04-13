@@ -34,9 +34,9 @@ const CodePromptModal = ({ isOpen, onClose }) => {
     const { t } = useTranslation()
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="md">
-            <ModalBackdrop className="bg-[#222]" />
-            <ModalContent className="bg-[--modal-bg-color] border-0">
+        <Modal isOpen={isOpen} onClose={onClose}>
+            <ModalBackdrop />
+            <ModalContent>
                 <ModalBody>
                     <Text
                         className="text-[--color-text] text-center text-[18px] font-medium"
