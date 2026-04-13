@@ -20,6 +20,7 @@ import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
+import KlineIcon from '@/assets/icon/trade/KlineIcon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -219,11 +220,6 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
         </SkeletonLoading>
     )
 
-    // console.log('[ searchValue ] >', searchValue)
-    // console.warn('[ index---currentUS ] >', currentUS)
-
-    // console.log('[ usSharesInput ] >', usSharesInput)
-
     return (
         <HStack className="justify-between items-center w-full" style={styles.container}>
             <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
@@ -287,9 +283,6 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                                     }`}
                                     style={styles.changeText}
                                 >
-                                    {/* {isNegativeChange
-                                        ? '-$' + formatNumber(Math.abs(Number(displayChange)))
-                                        : '$' + formatNumber(Math.abs(Number(displayChange)))}{' '} */}
                                     {truncateDecimals(displayChangePrec, 2) + '%'}
                                 </Text>
                             </HStack>
@@ -305,7 +298,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                             className="flex-row justify-center items-center"
                             style={styles.favoriteButton}
                         >
-                            <Icon size={20} className="text-[--color-text]" icon="&#xe671;" />
+                          <KlineIcon size={scaleUp(16)} />
                         </Pressable>
                     ) : null}
                     <Pressable

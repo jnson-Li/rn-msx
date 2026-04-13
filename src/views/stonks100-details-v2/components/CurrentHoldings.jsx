@@ -1,6 +1,7 @@
 import React from 'react'
-import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native'
-import { useState, useEffect } from 'react'
+import { View, Text, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useNavigation } from '@react-navigation/native'
 import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
@@ -14,6 +15,12 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import BigNumber from 'bignumber.js'
+import {
+    canNavigateRwaSpotChart,
+    navigateToStonks100Chart,
+} from '@/utils/rwaSpotChartNav.js'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -29,12 +36,65 @@ const formatDisplaySymbol = (symbol) => {
     return `${raw}.M`
 }
 
+/** USDT/USD：不可用 = 总余额 − 可用 */
+const formatStableUnavailable = (item) => {
+    try {
+        const total = new BigNumber(
+            String(item?.balance ?? 0)
+                .replace(/,/g, '')
+                .trim() || '0',
+        )
+        const avail = new BigNumber(
+            String(item?.useBalance ?? 0)
+                .replace(/,/g, '')
+                .trim() || '0',
+        )
+        const v = BigNumber.max(total.minus(avail), 0)
+        return v.decimalPlaces(2, BigNumber.ROUND_DOWN).toFixed(2)
+    } catch {
+        return '0.00'
+    }
+}
+
 const CurrentHoldings = () => {
     const { t } = useTranslation()
+    const navigation = useNavigation()
     const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
     const { myAcctPosList } = useSelector((state) => state.deal)
     const [dataList, setDataList] = useState(myAcctPosList)
+
+    /** USDT / USD 稳定币资产置顶 */
+    const sortedDataList = useMemo(() => {
+        const list = dataList || []
+        const usdt = []
+        const usd = []
+        const rest = []
+        for (const item of list) {
+            if (item?.symbol === 'USDT') usdt.push(item)
+            else if (item?.symbol === 'USD') usd.push(item)
+            else rest.push(item)
+        }
+        return [...usdt, ...usd, ...rest]
+    }, [dataList])
+
+    const openShareModal = useCallback(
+        (item) => {
+            const isUsd = item?.symbol === 'USDT' || item?.symbol === 'USD'
+            const tokenKey = isUsd
+                ? String(item?.symbol || 'USDT')
+                : formatDisplaySymbol(item?.symbol)
+            navigation.navigate('ShareModal', {
+                tokenKey,
+                pnlRatio: isUsd ? '0' : String(item?.pnlRatio ?? '0'),
+                pnlAmt: isUsd ? '0' : String(item?.pnlAmt ?? '0'),
+                balance: String(item?.balance ?? '0'),
+                price: isUsd ? '1.00' : String(item?.price ?? '0'),
+                amtTotal: String(item?.amtTotal ?? item?.balance ?? '0'),
+            })
+        },
+        [navigation],
+    )
 
     const getStockMyAcctPos = async () => {
         setLoading(true)
@@ -71,10 +131,10 @@ const CurrentHoldings = () => {
     return (
         <View style={styles.root}>
             <FlatList
-                data={dataList}
+                data={sortedDataList}
                 scrollEnabled={false}
                 contentContainerStyle={
-                    !loading && dataList.length === 0 ? styles.emptyListContent : undefined
+                    !loading && sortedDataList.length === 0 ? styles.emptyListContent : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View key={index} style={styles.assetCard}>
@@ -83,7 +143,10 @@ const CurrentHoldings = () => {
                             style={styles.assetHeaderRow}
                         >
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
-                                <View style={styles.iconWrapper} className='bg-[--color-background-primary100]'>
+                                <View
+                                    style={styles.iconWrapper}
+                                    className="bg-[--color-background-primary100]"
+                                >
                                     <Blurred3DBadge
                                         src={item?.icon}
                                         symbol={item?.symbol}
@@ -92,16 +155,36 @@ const CurrentHoldings = () => {
                                         size={scaleUp(22)}
                                     />
                                 </View>
-                                <Text
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.assetSymbol}
-                                >
-                                    {formatDisplaySymbol(item?.symbol)}
-                                    {item?.symbol === 'USDT' || item?.symbol === 'USD'
-                                        ? ''
-                                        : '/USDT'}
-                                </Text>
+                                {canNavigateRwaSpotChart(item?.symbol) ? (
+                                    <Pressable
+                                        onPress={() => navigateToStonks100Chart(navigation, item)}
+                                        hitSlop={6}
+                                    >
+                                        <Text
+                                            className="text-[--color-text] font-[500]"
+                                            style={styles.assetSymbol}
+                                        >
+                                            {formatDisplaySymbol(item?.symbol)}
+                                            {item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                                ? ''
+                                                : '/USDT'}
+                                        </Text>
+                                    </Pressable>
+                                ) : (
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={styles.assetSymbol}
+                                    >
+                                        {formatDisplaySymbol(item?.symbol)}
+                                        {item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                            ? ''
+                                            : '/USDT'}
+                                    </Text>
+                                )}
                             </HStack>
+                            <Pressable onPress={() => openShareModal(item)}>
+                                <ShareIcon size={scaleUp(17)} />
+                            </Pressable>
                         </HStack>
 
                         {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
@@ -123,7 +206,7 @@ const CurrentHoldings = () => {
                                         className="text-[--color-text-subtle]"
                                         style={styles.assetSubValue}
                                     >
-                                        ${item?.amtTotal ?? '0.00'}
+                                        ${item?.balance ?? '0.00'}
                                     </Text>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
@@ -137,7 +220,7 @@ const CurrentHoldings = () => {
                                         className="text-[--color-text] font-[500]"
                                         style={styles.assetMainValue}
                                     >
-                                        {item?.frozenBalance ?? item?.lockBalance ?? '0.00'}
+                                        {formatStableUnavailable(item)}
                                     </Text>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColRight}>
@@ -249,20 +332,18 @@ const CurrentHoldings = () => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    loading ? null : (
-                        <View
-                            style={styles.emptyStateWrap}
-                            className="flex-col justify-center items-center"
+                    <View
+                        style={styles.emptyStateWrap}
+                        className="flex-col justify-center items-center"
+                    >
+                        <NoDataIcon size={108} fill={''} />
+                        <Text
+                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            style={styles.noDataText}
                         >
-                            <NoDataIcon size={108} fill={''} />
-                            <Text
-                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                                style={styles.noDataText}
-                            >
-                                {t('stonks_no_assets')}
-                            </Text>
-                        </View>
-                    )
+                            {t('stonks_no_assets')}
+                        </Text>
+                    </View>
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -356,7 +437,6 @@ const styles = StyleSheet.create({
     noDataText: {
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
-        marginTop: scaleUpVertical(16),
     },
     emptyStateWrap: {
         flex: 1,

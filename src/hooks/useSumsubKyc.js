@@ -2,9 +2,18 @@ import { useCallback, useRef } from 'react'
 import { NativeModules } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-// import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
+import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
 import { sumsubKycGenToken, sumsubKycStatus } from '@/api/auth.js'
 import { useToast } from '@/hooks/useToast.jsx'
+
+const KYC_STATUS = {
+    PENDING: 1,
+    PASSED: 2,
+    REJECTED: 3,
+    IN_PROGRESS: 4,
+    RESUBMIT: 5,
+    FINAL_REJECT: 6,
+}
 
 function pickSumsubAccessToken(resData) {
     if (resData == null) return ''
@@ -12,19 +21,14 @@ function pickSumsubAccessToken(resData) {
     return resData.token ?? resData.accessToken ?? resData.access_token ?? ''
 }
 
-function getKycPassed(res) {
-    if (res?.extra?.code !== 0) return false
+function extractKycStatus(res) {
+    if (res?.extra?.code !== 0) return null
     const data = res?.data
-    if (data === 2 || data === true) return true
+    if (typeof data === 'number') return data
     if (typeof data === 'object' && data) {
-        if (data.passed === true) return true
-        if (data.status === 2) return true
-        const statusText = String(
-            data.reviewStatus ?? data.statusText ?? data.result ?? data.status ?? '',
-        ).toLowerCase()
-        if (statusText.includes('approved') || statusText.includes('pass')) return true
+        if (typeof data.status === 'number') return data.status
     }
-    return false
+    return null
 }
 
 function mapLangToSumsubLocale(langId) {
@@ -104,19 +108,42 @@ export function useSumsubKyc(options = {}) {
     }, [debug, fetchNewToken, hasNativeModule, language?.id])
 
     const ensureKycPassed = useCallback(async () => {
+        let status = null
         try {
             const statusRes = await sumsubKycStatus()
-            if (getKycPassed(statusRes)) return true
+            console.log('[ statusRes ] >', statusRes)
+            status = extractKycStatus(statusRes)
         } catch (error) {
             console.warn('sumsubKycStatus failed, fallback to sdk launch:', error)
+        }
+
+        if (status === KYC_STATUS.PASSED) return true
+
+        if (status === KYC_STATUS.FINAL_REJECT) {
+            toast?.show?.({ message: t('kyc_status_final_reject'), type: 'error' })
+            return false
+        }
+
+        if (status === KYC_STATUS.PENDING) {
+            toast?.show?.({ message: t('kyc_status_pending'), type: 'warning' })
+            return false
+        }
+
+        if (status === KYC_STATUS.IN_PROGRESS) {
+            toast?.show?.({ message: t('kyc_status_in_progress'), type: 'warning' })
+            return false
+        }
+
+        // status === REJECTED / RESUBMIT / null → 打开 Sumsub SDK 让用户提交/重新提交
+        if (status === KYC_STATUS.RESUBMIT) {
+            toast?.show?.({ message: t('kyc_status_resubmit'), type: 'warning' })
         }
 
         try {
             await openSumsubKyc()
             const recheck = await sumsubKycStatus()
-            if (getKycPassed(recheck)) {
-                return true
-            }
+            const newStatus = extractKycStatus(recheck)
+            if (newStatus === KYC_STATUS.PASSED) return true
 
             toast?.show?.({
                 message: t('security_kyc_verification'),
@@ -139,4 +166,3 @@ export function useSumsubKyc(options = {}) {
         closeSumsubKyc,
     }
 }
-

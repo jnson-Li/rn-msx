@@ -854,5 +854,18 @@
     "stonks_unavailable_label": "不可用",
     "stonks_fill_rate": "成交率",
     "stonks_new_trade_history_orders": "歷史訂單",
-    "stonks_new_trade_history": "歷史成交"
+    "stonks_new_trade_history": "歷史成交",
+    "stonks_new_rwa_no_commission_order": "暫無委託",
+    "stonks_new_rwa_trade_history": "暫無歷史",
+    "stonks_history_download_title": "數據下載",
+    "stonks_history_download_lang_zh": "中文",
+    "stonks_history_download_lang_en": "English",
+    "stonks_history_download_btn": "下載",
+    "stonks_history_downloading": "下載中...",
+    "stonks_history_download_success": "下載文件已生成",
+    "stonks_history_download_failed": "下載失敗",
+    "kyc_status_pending": "KYC 認證正在審核中，請耐心等待",
+    "kyc_status_in_progress": "KYC 認證進行中，請完成後再試",
+    "kyc_status_resubmit": "KYC 認證需要重新提交，請補充資料",
+    "kyc_status_final_reject": "KYC 認證已被最終拒絕，無法進行交易"
 }

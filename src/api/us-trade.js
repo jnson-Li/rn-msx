@@ -250,4 +250,21 @@ export const getRwaData = (params) => {
     })
 }
 
+const normalizeExportLang = (lang) =>
+    String(lang || '')
+        .toLowerCase()
+        .startsWith('zh')
+        ? 'zh'
+        : 'en'
 
+// 历史成交导出（xlsx）
+export const stockOrderRecordExport = (data = {}) => {
+    const lang = normalizeExportLang(data?.lang)
+    console.log('[ lang ] >', lang)
+    return service({
+        url: `/api/v1/stock/order/record`,
+        method: 'post',
+        data: { lang },
+        responseType: 'arraybuffer',
+    })
+}

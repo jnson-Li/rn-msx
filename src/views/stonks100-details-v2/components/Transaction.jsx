@@ -4,6 +4,7 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/core'
+import { useIsFocused } from '@react-navigation/native'
 import {
     Actionsheet,
     ActionsheetContent,
@@ -19,6 +20,8 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMySpotPos, isTrade, coAcctUsdBalance } from '@/api/us-trade.js'
+import { getUserType } from '@/api/auth.js'
+import { xcardRechargeRate } from '@/api/xcard.js'
 import Separator from '@/components/Separator'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
@@ -43,12 +46,16 @@ import AppButton from '@/components/AppButton'
 import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 // 新版 KYC 逻辑保留：默认关闭，当前按需求直接交易
-const ENABLE_NEW_KYC_CHECK = false
+const ENABLE_NEW_KYC_CHECK = true
+
+/** 个股详情：status === 2 表示已下架 */
+const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
 const MarketAmountInput = memo(
     ({ inputKey, label, value, currencyText, onOpenCurrency, onChangeText }) => (
@@ -86,6 +93,7 @@ const MarketAmountInput = memo(
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
+    const isScreenFocused = useIsFocused()
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { t, i18n } = useTranslation()
@@ -94,7 +102,7 @@ const Transaction = memo(({ currentUS }) => {
     const [isSwapped, setIsSwapped] = useState(false)
     const { stonksTermsConfirmation } = useSelector((state) => state.auth)
     const { authentication, hasHardwareSupportVal, isEnrolledVal } = useLocalAuth()
-    const { isLoggedIn, theme } = useSelector((state) => state.user)
+    const { isLoggedIn, theme, userInfo } = useSelector((state) => state.user)
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const [legalTenderInput, setLegalTenderInput] = useState('') // 法币输入框
@@ -117,6 +125,12 @@ const Transaction = memo(({ currentUS }) => {
     const coAcctBalanceTimerRef = useRef(null)
 
     const timerAccectRef = useRef(null) // 定时器引用
+    /** Xcard 充值：是否已绑卡（与资产页 / 个人中心一致） */
+    const xcardHasBindCardRef = useRef(null)
+    const [depositUserType, setDepositUserType] = useState(null)
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
 
     const toSafeNumber = useCallback((val) => {
         if (typeof val === 'number') return Number.isFinite(val) ? val : 0
@@ -187,9 +201,13 @@ const Transaction = memo(({ currentUS }) => {
     const getIsTrade = async () => {
         const res = await isTrade()
         if (res?.extra?.code === 0) {
-            setNotUsTradeTime(!res.data.isTrade)
-            if (res.data.startTradeTime && !res?.data?.isTrade) {
-                setCountdown(res.data.startTradeTime)
+            const d = res.data || {}
+            setNotUsTradeTime(!d.isTrade)
+            // 休市倒计时：仅在非交易且有下一段开盘时间时展示；否则清空避免残留
+            if (!d.isTrade && d.startTradeTime) {
+                setCountdown(d.startTradeTime)
+            } else {
+                setCountdown(undefined)
             }
         }
     }
@@ -217,6 +235,31 @@ const Transaction = memo(({ currentUS }) => {
             }
         }
     }, [isLoggedIn])
+
+    /** 充值前：用户类型 + Xcard 是否绑卡（与资产页一致，切回页面时刷新） */
+    useEffect(() => {
+        if (!isScreenFocused || !isLoggedIn || !userInfo?.email) {
+            if (!isLoggedIn || !userInfo?.email) {
+                setDepositUserType(null)
+                xcardHasBindCardRef.current = null
+            }
+            return
+        }
+        getUserType({ email: userInfo.email })
+            .then((res) => {
+                setDepositUserType(res?.data?.userType ?? null)
+            })
+            .catch(() => {
+                setDepositUserType(null)
+            })
+        xcardRechargeRate()
+            .then((res) => {
+                xcardHasBindCardRef.current = res?.data?.hasBindCard
+            })
+            .catch(() => {
+                xcardHasBindCardRef.current = null
+            })
+    }, [isScreenFocused, isLoggedIn, userInfo?.email])
     const getQueryUsStocksList = () => {
         setUsSharesInput('')
         setLegalTenderInput('')
@@ -295,12 +338,24 @@ const Transaction = memo(({ currentUS }) => {
     const handleDeposit = useCallback(() => {
         requireLogin(
             () => {
-                // 充值流程：先选币种，再选网络
-                navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                // 1: 老用户 2: Xcard 用户（与资产页充值逻辑一致）
+                if (depositUserType == null) return
+                if (depositUserType === 1) {
+                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                    return
+                }
+                if (xcardHasBindCardRef.current === null) return
+                if (xcardHasBindCardRef.current) {
+                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                } else {
+                    setBindCardContentKey('xcard_bind_card_before_recharge')
+                    setBindCardPresentKey((k) => k + 1)
+                    setBindCardPopVisible(true)
+                }
             },
             { stack: 'Stonks100DetailsV2' },
         )
-    }, [navigation, requireLogin])
+    }, [navigation, requireLogin, depositUserType])
 
     const applyAmountPercent = useCallback(
         (pct) => {
@@ -512,9 +567,17 @@ const Transaction = memo(({ currentUS }) => {
         )
     }
 
-    // 沿用原有逻辑：isTrade=false 且有开盘时间=休市；无开盘时间=已下架
-    const isMarketClosed = notUsTradeTime && !!countdown && priceType === 0
-    const isDelisted = notUsTradeTime && !countdown && priceType === 0
+    // 已下架优先于休市中：status=2 下架；其余沿用旧兜底（非交易且无开盘时间）
+    const isDelisted = useMemo(() => {
+        if (priceType !== 0) return false
+        if (delistedFromStockDetail(currentUS)) return true
+        return notUsTradeTime && !countdown
+    }, [priceType, currentUS, notUsTradeTime, countdown])
+    const isMarketClosed = useMemo(() => {
+        if (priceType !== 0) return false
+        if (isDelisted) return false
+        return notUsTradeTime && !!countdown
+    }, [priceType, isDelisted, notUsTradeTime, countdown])
     const isOrderDisabled = !handleSwap || buyLoading
     const isStatusDisabled = isMarketClosed || isDelisted
 
@@ -592,12 +655,13 @@ const Transaction = memo(({ currentUS }) => {
     }
 
     useEffect(() => {
+        if (!isScreenFocused) return
         const openSearch = () => searchListModelOpen()
         emitter.on('OPEN_RWA_SEARCH', openSearch)
         return () => {
             emitter.off('OPEN_RWA_SEARCH', openSearch)
         }
-    }, [searchListModelOpen])
+    }, [searchListModelOpen, isScreenFocused])
 
     useEffect(() => {
         getIsTrade()
@@ -1130,6 +1194,16 @@ const Transaction = memo(({ currentUS }) => {
                     </View>
                 </ActionsheetContent>
             </Actionsheet>
+            <CardBindingPop
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
+                onConfirm={() => {
+                    setBindCardPopVisible(false)
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                }}
+                content={t(bindCardContentKey)}
+            />
         </View>
     )
 })
@@ -1303,8 +1377,8 @@ const styles = StyleSheet.create({
         width: '100%',
         paddingHorizontal: scaleUp(16),
         paddingVertical: scaleUpVertical(14),
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: 'rgba(255,255,255,0.06)',
+        // borderBottomWidth: StyleSheet.hairlineWidth,
+        // borderBottomColor: 'rgba(255,255,255,0.06)',
     },
     sheetOptionLeft: {
         flex: 1,

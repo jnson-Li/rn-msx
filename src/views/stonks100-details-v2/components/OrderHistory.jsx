@@ -1,9 +1,14 @@
 import React from 'react'
-import { View, Text, FlatList, Platform, RefreshControl, StyleSheet } from 'react-native'
+import { View, Text, FlatList, Platform, RefreshControl, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
 import { stockHisOrders, stockHisLimitOrders } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
+import { useNavigation } from '@react-navigation/native'
+import {
+    canNavigateRwaSpotChart,
+    navigateToStonks100Chart,
+} from '@/utils/rwaSpotChartNav.js'
 import { getFormatTimeStr } from '@/utils/data.js'
 import { emitter } from '@/utils/bus.js'
 import {
@@ -19,14 +24,17 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 const isBuySide = (side) => String(side || '').toUpperCase() === 'BUY'
 
-const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
+const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillContainer = false }) => {
+    const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
 
     const getSideLabel = useCallback(
         (side) => {
-            const lang = String(i18n?.language || '').toLowerCase().replace('_', '-')
+            const lang = String(i18n?.language || '')
+                .toLowerCase()
+                .replace('_', '-')
             const isBuy = isBuySide(side)
             if (lang.startsWith('zh-tw') || lang.includes('hant')) {
                 return isBuy ? '買' : '賣'
@@ -100,13 +108,20 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
 
     return (
         <View
-            className="flex-1 bg-[--bg-color]"
-            style={[styles.root, removeTopPadding && styles.rootNoTopPadding]}
+            className="flex-1 bg-[--bg-color] "
+            style={[
+                styles.root,
+                removeTopPadding && styles.rootNoTopPadding,
+                fillContainer && styles.rootFill,
+            ]}
         >
             <FlatList
                 data={displayOrderHistoryList}
+                style={fillContainer ? styles.listFill : undefined}
                 contentContainerStyle={
-                    displayOrderHistoryList.length === 0 ? styles.emptyListContent : undefined
+                    displayOrderHistoryList.length === 0
+                        ? [styles.emptyListContent, fillContainer && styles.emptyListContentFill]
+                        : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
@@ -131,18 +146,26 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                         {getSideLabel(item.side)}
                                     </Text>
                                 </View>
-                                <Text
-                                    className="font-[500] text-[--color-text]"
-                                    style={styles.symbolText}
+                                <Pressable
+                                    onPress={() => navigateToStonks100Chart(navigation, item)}
+                                    hitSlop={6}
+                                    disabled={!canNavigateRwaSpotChart(item?.symbol)}
                                 >
-                                    {item?.symbol ? `${item.symbol}.M` : ''}
-                                </Text>
-                                <Text
-                                    className="font-[500] text-[--color-text]"
-                                    style={styles.symbolText}
-                                >
-                                    /USDT
-                                </Text>
+                                    <HStack className="items-center">
+                                        <Text
+                                            className="font-[500] text-[--color-text]"
+                                            style={styles.symbolText}
+                                        >
+                                            {item?.symbol ? `${item.symbol}.M` : ''}
+                                        </Text>
+                                        <Text
+                                            className="font-[500] text-[--color-text]"
+                                            style={styles.symbolText}
+                                        >
+                                            /USDT
+                                        </Text>
+                                    </HStack>
+                                </Pressable>
                             </HStack>
                             {!isTradeHistoryMode &&
                                 (item.status == 4 ? (
@@ -171,7 +194,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                         {isTradeHistoryMode ? (
                             <>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {t('xcard_order_id')}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
@@ -179,15 +205,24 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {t('commonall_enterfield_title_type')}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
-                                        {formatOrderType(item?.type)}
+                                        {i18n.language.startsWith('zh') ||
+                                        i18n.language.includes('hant')
+                                            ? formatOrderType(item?.type).slice(0, 2)
+                                            : formatOrderType(item?.type)}
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {`${t('commonall_enterfield_title_price')} (USDT)`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
@@ -195,23 +230,32 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                        {`${t('stonks_filled_quantity')} (${item?.symbol || '--'})`}
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
+                                        {`${t('stonks_filled_quantity')} (${item?.symbol + '.M' || '--'})`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
                                         {item?.filledVol ?? '--'}
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                        {`${t('commonall_column_tab_fees')} (${item?.feeCoin || 'USDT'})`}
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
+                                        {`${t('commonall_column_tab_fees')} (USDT)`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
                                         {item?.fee ?? '--'}
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {`${t('rwa_currency_unit_amt')} (USDT)`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
@@ -222,7 +266,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                         ) : (
                             <>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {`${t('ok_component_okline_trade_record_filled')}${t('commonall_enterfield_title_price')} (USDT)`}
                                     </Text>
                                     <Text
@@ -233,7 +280,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol ?? ''})`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
@@ -241,7 +291,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                                     </Text>
                                 </HStack>
                                 <HStack className="justify-between items-center">
-                                    <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                    <Text
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                    >
                                         {t('commonall_enterfield_title_type')}
                                     </Text>
                                     <Text
@@ -268,13 +321,18 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false }) => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View className="flex-col flex-1 justify-center items-center">
+                    <View
+                        style={styles.emptyStateWrap}
+                        className="flex-col flex-1 justify-center items-center"
+                    >
                         <NoDataIcon size={108} fill={''} />
                         <Text
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                             style={styles.noDataText}
                         >
-                            {t('colisting_list_text_nodata')}
+                            {statusFilter && statusFilter === 2
+                                ? t('stonks_new_rwa_trade_history')
+                                : t('stonks_new_rwa_no_commission_order')}
                         </Text>
                     </View>
                 }
@@ -304,6 +362,12 @@ const styles = StyleSheet.create({
     },
     rootNoTopPadding: {
         paddingTop: 0,
+    },
+    rootFill: {
+        flex: 1,
+    },
+    listFill: {
+        flex: 1,
     },
     card: {
         gap: scaleUpVertical(8),
@@ -371,6 +435,16 @@ const styles = StyleSheet.create({
     },
     emptyListContent: {
         flexGrow: 1,
+    },
+    /** 与 CurrentEntrustment 全屏空态一致（历史订单页） */
+    emptyListContentFill: {
+        justifyContent: 'center',
+        minHeight: scaleUpVertical(260),
+    },
+    emptyStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 })
 

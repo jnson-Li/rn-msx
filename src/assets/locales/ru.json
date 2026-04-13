@@ -846,5 +846,18 @@
     "stonks_unavailable_label": "Недоступно",
     "stonks_fill_rate": "Коэфф. исполнения",
     "stonks_new_trade_history_orders": "История заказов",
-    "stonks_new_trade_history": "Ист. сделок"
+    "stonks_new_trade_history": "Ист. сделок",
+    "stonks_new_rwa_no_commission_order": "Нет активных заявок",
+    "stonks_new_rwa_trade_history": "Нет истории",
+    "stonks_history_download_title": "Загрузка данных",
+    "stonks_history_download_lang_zh": "Китайский",
+    "stonks_history_download_lang_en": "English",
+    "stonks_history_download_btn": "Скачать",
+    "stonks_history_downloading": "Загрузка...",
+    "stonks_history_download_success": "Файл готов",
+    "stonks_history_download_failed": "Ошибка загрузки",
+    "kyc_status_pending": "KYC-верификация на рассмотрении, пожалуйста, подождите",
+    "kyc_status_in_progress": "KYC-верификация в процессе, попробуйте позже",
+    "kyc_status_resubmit": "Необходимо повторно отправить KYC-верификацию, обновите данные",
+    "kyc_status_final_reject": "KYC-верификация окончательно отклонена, торговля недоступна"
 }

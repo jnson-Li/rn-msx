@@ -3,17 +3,30 @@ import { useState, useEffect, useCallback } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
-import { stockLimitOrders } from '@/api/us-trade.js'
+import { Buffer } from 'buffer'
+import * as FileSystem from 'expo-file-system'
+import * as Sharing from 'expo-sharing'
+import { stockLimitOrders, stockOrderRecordExport } from '@/api/us-trade.js'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
 import CurrentEntrustment from './components/CurrentEntrustment'
 import OrderHistory from './components/OrderHistory'
 import { emitter } from '@/utils/bus'
+import { useToast } from '@/hooks/useToast.jsx'
+import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
 import {
     proportionalVerticalScale,
     proportionalFontScale,
     proportionalScale,
 } from '@/utils/size-matters'
+import HistoryDownload from '@/assets/icon/trade/HistoryDownload'
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -29,6 +42,14 @@ const styles = StyleSheet.create({
     backBtn: {
         position: 'absolute',
         left: proportionalScale(12),
+        width: proportionalScale(30),
+        height: proportionalScale(30),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    downloadBtn: {
+        position: 'absolute',
+        right: proportionalScale(12),
         width: proportionalScale(30),
         height: proportionalScale(30),
         justifyContent: 'center',
@@ -70,10 +91,49 @@ const styles = StyleSheet.create({
         width: proportionalScale(28),
         height: proportionalVerticalScale(3),
         borderRadius: proportionalScale(2),
-        backgroundColor: '#000',
     },
     listContainer: {
         flex: 1,
+    },
+    dragIndicator: {
+        width: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(12),
+    },
+    sheetTitle: {
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalFontScale(32),
+        fontWeight: '600',
+        textAlign: 'center',
+        marginBottom: proportionalVerticalScale(18),
+    },
+    sheetOptionRow: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(14),
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: 'rgba(255,255,255,0.06)',
+    },
+    sheetOptionText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
+    },
+    sheetDownloadBtn: {
+        marginTop: proportionalVerticalScale(22),
+        marginBottom: proportionalVerticalScale(16),
+        width: '100%',
+        borderRadius: proportionalScale(999),
+        minHeight: proportionalVerticalScale(48),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    sheetDownloadBtnText: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(24),
+        fontWeight: '600',
     },
 })
 
@@ -83,6 +143,15 @@ const TABS = {
     TRADE_HISTORY: 'trade_history',
 }
 const CURRENT_MARKET_TYPE_KEY = 'dela_spot'
+const normalizeExportLang = (lang) =>
+    String(lang || '')
+        .toLowerCase()
+        .startsWith('zh')
+        ? 'zh'
+        : 'en'
+
+const getExportFileName = (lang) =>
+    `${lang === 'zh' ? '现货历史记录' : 'SpotHistoryRecord'}.xlsx`
 
 const Stonks100HistoryOrdersV2 = () => {
     const { isLoggedIn } = useSelector((state) => state.user)
@@ -90,6 +159,14 @@ const Stonks100HistoryOrdersV2 = () => {
     const [orderCount, setOrderCount] = useState(0)
     const { i18n, t } = useTranslation()
     const navigation = useNavigation()
+    const toast = useToast()
+    const [showDownloadSheet, setShowDownloadSheet] = useState(false)
+    const [downloadLang, setDownloadLang] = useState(normalizeExportLang(i18n?.language))
+    const [downloading, setDownloading] = useState(false)
+
+    useEffect(() => {
+        setDownloadLang(normalizeExportLang(i18n?.language))
+    }, [i18n?.language])
 
     const fetchOrderCount = useCallback(async () => {
         if (!isLoggedIn) {
@@ -112,6 +189,39 @@ const Stonks100HistoryOrdersV2 = () => {
         return () => emitter.off('DEALS_DONE', fetchOrderCount)
     }, [fetchOrderCount, i18n.language])
 
+    const handleDownloadRecord = useCallback(async () => {
+        if (downloading) return
+        setDownloading(true)
+        try {
+            const lang = normalizeExportLang(downloadLang)
+            const res = await stockOrderRecordExport({ lang })
+            const rawData = res?.data ?? res
+            if (!rawData) throw new Error(t('stonks_history_download_failed'))
+            const base64 = Buffer.from(new Uint8Array(rawData)).toString('base64')
+            if (!base64) throw new Error('empty-file')
+
+            const fileName = getExportFileName(lang)
+            const dir = FileSystem.cacheDirectory || FileSystem.documentDirectory
+            const fileUri = `${dir}${fileName}`
+            await FileSystem.writeAsStringAsync(fileUri, base64, {
+                encoding: FileSystem.EncodingType.Base64,
+            })
+            if (await Sharing.isAvailableAsync()) {
+                await Sharing.shareAsync(fileUri, {
+                    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    UTI: 'org.openxmlformats.spreadsheetml.sheet',
+                    dialogTitle: t('stonks_history_download_btn'),
+                })
+            }
+            setShowDownloadSheet(false)
+            toast.show({ message: t('stonks_history_download_success'), type: 'success' })
+        } catch (error) {
+            toast.show({ message: error?.message || t('stonks_history_download_failed'), type: 'error' })
+        } finally {
+            setDownloading(false)
+        }
+    }, [downloadLang, downloading, t, toast])
+
     return (
         <SafeAreaView
             edges={['top', 'bottom']}
@@ -130,56 +240,129 @@ const Stonks100HistoryOrdersV2 = () => {
                         ▼
                     </Text> */}
                 </View>
+                {activeTab === TABS.TRADE_HISTORY && (
+                    <Pressable
+                        style={styles.downloadBtn}
+                        onPress={() => setShowDownloadSheet(true)}
+                    >
+                        <HistoryDownload size={22} />
+                    </Pressable>
+                )}
             </View>
 
             <View style={styles.tabRow} className="border-b border-[--color-border-line]">
-                <Pressable
-                    onPress={() => setActiveTab(TABS.CURRENT)}
-                    style={styles.tabItem}
-                >
+                <Pressable onPress={() => setActiveTab(TABS.CURRENT)} style={styles.tabItem}>
                     <Text
-                        className={activeTab === TABS.CURRENT ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                        className={
+                            activeTab === TABS.CURRENT
+                                ? 'text-[--color-text]'
+                                : 'text-[--color-text-subtle]'
+                        }
                         style={styles.tabText}
                     >
                         {t('ok_component_okline_trade_settings_show_order_line')} ({orderCount})
                     </Text>
-                    {activeTab === TABS.CURRENT && <View style={styles.tabActiveDash} />}
+                    {activeTab === TABS.CURRENT && (
+                        <View style={styles.tabActiveDash} className="bg-[--color-text]" />
+                    )}
                 </Pressable>
-                <Pressable
-                    onPress={() => setActiveTab(TABS.HISTORY_ORDER)}
-                    style={styles.tabItem}
-                >
+                <Pressable onPress={() => setActiveTab(TABS.HISTORY_ORDER)} style={styles.tabItem}>
                     <Text
-                        className={activeTab === TABS.HISTORY_ORDER ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                        className={
+                            activeTab === TABS.HISTORY_ORDER
+                                ? 'text-[--color-text]'
+                                : 'text-[--color-text-subtle]'
+                        }
                         style={styles.tabText}
                     >
                         {t('stonks_new_trade_history_orders')}
                     </Text>
-                    {activeTab === TABS.HISTORY_ORDER && <View style={styles.tabActiveDash} />}
+                    {activeTab === TABS.HISTORY_ORDER && (
+                        <View style={styles.tabActiveDash} className="bg-[--color-text]" />
+                    )}
                 </Pressable>
-                <Pressable
-                    onPress={() => setActiveTab(TABS.TRADE_HISTORY)}
-                    style={styles.tabItem}
-                >
+                <Pressable onPress={() => setActiveTab(TABS.TRADE_HISTORY)} style={styles.tabItem}>
                     <Text
-                        className={activeTab === TABS.TRADE_HISTORY ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                        className={
+                            activeTab === TABS.TRADE_HISTORY
+                                ? 'text-[--color-text]'
+                                : 'text-[--color-text-subtle]'
+                        }
                         style={styles.tabText}
                     >
                         {t('stonks_new_trade_history')}
                     </Text>
-                    {activeTab === TABS.TRADE_HISTORY && <View style={styles.tabActiveDash} />}
+                    {activeTab === TABS.TRADE_HISTORY && (
+                        <View style={styles.tabActiveDash} className="bg-[--color-text]" />
+                    )}
                 </Pressable>
             </View>
 
             <View style={styles.listContainer}>
                 {activeTab === TABS.CURRENT ? (
-                    <CurrentEntrustment fillContainer />
+                    <CurrentEntrustment
+                        fillContainer
+                        nestedInScrollView={false}
+                        removeBottomPadding
+                    />
                 ) : activeTab === TABS.HISTORY_ORDER ? (
-                    <OrderHistory removeTopPadding />
+                    <OrderHistory fillContainer removeTopPadding />
                 ) : (
-                    <OrderHistory statusFilter={2} removeTopPadding />
+                    <OrderHistory statusFilter={2} fillContainer removeTopPadding />
                 )}
             </View>
+
+            <Actionsheet
+                isOpen={showDownloadSheet}
+                snapPoints={[36]}
+                onClose={() => setShowDownloadSheet(false)}
+            >
+                <ActionsheetBackdrop className="bg-[#000000]" />
+                <ActionsheetContent className="bg-[--color-background-window] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator
+                            className="bg-[--color-text]"
+                            style={styles.dragIndicator}
+                        />
+                    </ActionsheetDragIndicatorWrapper>
+                    <Text className="text-[--color-text]" style={styles.sheetTitle}>
+                        {t('stonks_history_download_title')}
+                    </Text>
+                    <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('zh')}>
+                        <Text className="text-[--color-text]" style={styles.sheetOptionText}>
+                            {t('stonks_history_download_lang_zh')}
+                        </Text>
+                        {downloadLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
+                    </Pressable>
+                    <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('en')}>
+                        <Text className="text-[--color-text]" style={styles.sheetOptionText}>
+                            {t('stonks_history_download_lang_en')}
+                        </Text>
+                        {downloadLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
+                    </Pressable>
+                    <Pressable
+                        disabled={downloading}
+                        onPress={handleDownloadRecord}
+                        className={
+                            downloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text-up]'
+                        }
+                        style={styles.sheetDownloadBtn}
+                    >
+                        <Text
+                            className={
+                                downloading
+                                    ? 'text-[--color-text-subtle]'
+                                    : 'text-[--color-text-dark]'
+                            }
+                            style={styles.sheetDownloadBtnText}
+                        >
+                            {downloading
+                                ? t('stonks_history_downloading')
+                                : t('stonks_history_download_btn')}
+                        </Text>
+                    </Pressable>
+                </ActionsheetContent>
+            </Actionsheet>
         </SafeAreaView>
     )
 }

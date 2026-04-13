@@ -3194,6 +3194,11 @@
   resolved "https://registry.npmjs.org/@standard-schema/utils/-/utils-0.3.0.tgz"
   integrity sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==
 
+"@sumsub/react-native-mobilesdk-module@^1.42.0":
+  version "1.42.0"
+  resolved "https://registry.npmmirror.com/@sumsub/react-native-mobilesdk-module/-/react-native-mobilesdk-module-1.42.0.tgz#ee7cc407d2ccf6abe40074f7835d46de41904ce7"
+  integrity sha512-uedsNMjgWUyu4NPkOjmZ2/d5SD6Jx5TNKNUULV7TqSRqzgxzYgmzEn8KvMJiCkCrl6HpA03cRXYVQW6M06wIMw==
+
 "@swc/helpers@^0.5.0", "@swc/helpers@^0.5.11":
   version "0.5.17"
   resolved "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.17.tgz"

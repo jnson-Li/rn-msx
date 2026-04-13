@@ -269,7 +269,7 @@ export const sumsubKycGenToken = (data = {}) => {
 /** 查询当前用户 Sumsub KYC 是否已通过 */
 export const sumsubKycStatus = () => {
     return service({
-        url: `/api/v1/sumsub/kyc/status`,
+        url: `/api/v1/stock_kyc/status`,
         method: 'get',
     })
 }

@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
+import { useNavigation } from '@react-navigation/native'
+import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 import { getFormatTimeStr } from '@/utils/data.js'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { useSelector } from 'react-redux'
@@ -28,7 +30,12 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-const CurrentEntrustment = ({ fillContainer = false }) => {
+const CurrentEntrustment = ({
+    fillContainer = false,
+    nestedInScrollView = true,
+    removeBottomPadding = false,
+}) => {
+    const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
@@ -89,7 +96,9 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
 
     const getSideLabel = useCallback(
         (side) => {
-            const lang = String(i18n?.language || '').toLowerCase().replace('_', '-')
+            const lang = String(i18n?.language || '')
+                .toLowerCase()
+                .replace('_', '-')
             if (lang.startsWith('zh-tw') || lang.includes('hant')) {
                 return side === 'BUY' ? '買' : '賣'
             }
@@ -188,11 +197,18 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
     }, [getStockLimitOrders])
 
     return (
-        <View style={[styles.root, fillContainer && styles.rootFill]}>
+        <View
+            className="flex-1 bg-[--bg-color]"
+            style={[
+                styles.root,
+                fillContainer && styles.rootFill,
+                removeBottomPadding && styles.rootNoBottomPadding,
+            ]}
+        >
             <FlatList
                 data={currentOrderList}
                 style={fillContainer ? styles.listFill : undefined}
-                scrollEnabled={false}
+                scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
                     !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
                 }
@@ -214,15 +230,25 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                                         {getSideLabel(item.side)}
                                     </Text>
                                 </View>
-                                <Text
-                                    className="font-[500] text-[--color-text]"
-                                    style={styles.symbolText}
+                                <Pressable
+                                    onPress={() => navigateToStonks100Chart(navigation, item)}
+                                    hitSlop={6}
                                 >
-                                    {item.symbol}.M
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.symbolText}>
-                                    /USDT
-                                </Text>
+                                    <HStack className="items-center">
+                                        <Text
+                                            className="font-[500] text-[--color-text]"
+                                            style={styles.symbolText}
+                                        >
+                                            {item.symbol}.M
+                                        </Text>
+                                        <Text
+                                            className="text-[--color-text]"
+                                            style={styles.symbolText}
+                                        >
+                                            /USDT
+                                        </Text>
+                                    </HStack>
+                                </Pressable>
                             </HStack>
                             <Pressable
                                 className="bg-[--color-background-primary100] flex-row items-center justify-center"
@@ -240,7 +266,7 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                         <HStack className="justify-between items-center">
                             <HStack>
                                 <Text className="text-[--color-text-weak]" style={styles.metaText}>
-                                    {`${t('ok_component_okline_depth_entrust_price')}`}
+                                    {`${t('rwa_price_label')}`}
                                 </Text>
                                 <Text className="text-[--color-text-weak]" style={styles.metaText}>
                                     (USDT)
@@ -313,17 +339,18 @@ const CurrentEntrustment = ({ fillContainer = false }) => {
                     </View>
                 )}
                 ListEmptyComponent={
-                    loading ? null : (
-                        <View style={styles.emptyStateWrap} className="flex-col justify-center items-center">
-                            <NoDataIcon size={108} fill={''} />
-                            <Text
-                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                                style={styles.noDataText}
-                            >
-                                {t('stonks_no_assets')}
-                            </Text>
-                        </View>
-                    )
+                    <View
+                        style={styles.emptyStateWrap}
+                        className="flex-col flex-1 justify-center items-center"
+                    >
+                        <NoDataIcon size={108} fill={''} />
+                        <Text
+                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                            style={styles.noDataText}
+                        >
+                            {t('stonks_new_rwa_no_commission_order')}
+                        </Text>
+                    </View>
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -487,6 +514,9 @@ const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
         paddingBottom: scaleUpVertical(32),
+    },
+    rootNoBottomPadding: {
+        paddingBottom: 0,
     },
     rootFill: {
         flex: 1,

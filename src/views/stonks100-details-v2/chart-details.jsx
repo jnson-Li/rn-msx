@@ -1,14 +1,28 @@
-import { View, StyleSheet } from 'react-native'
-import { useState, useEffect } from 'react'
+import { View, Text, StyleSheet } from 'react-native'
+import { useState, useEffect, useCallback } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { queryUsStocksDetail, queryUsStocksList } from '@/api/us-trade.js'
-import DetailTopBar from './components/DetailTopBar'
 import DetailHeader from './components/DetailHeader'
 import { KLinePage } from '../KLine'
-import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useIsFocused } from '@react-navigation/native'
+import { emitter } from '@/utils/bus'
+import { HStack } from '@/components/ui'
+import Separator from '@/components/Separator'
+import SearchStonksList from '@/views/home/components/SearchStonksList'
+import {
+    Actionsheet,
+    ActionsheetContent,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+    ActionsheetBackdrop,
+} from '@/components/ui/actionsheet'
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -27,6 +41,16 @@ const styles = StyleSheet.create({
     authButtonText: {
         fontSize: proportionalFontScale(14),
     },
+    dragIndicator: {
+        width: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(12),
+    },
+    sheetTitle: {
+        fontSize: proportionalFontScale(20),
+        lineHeight: proportionalFontScale(28),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(4),
+    },
 })
 
 const Stonks100ChartDetails = ({ route }) => {
@@ -34,6 +58,24 @@ const Stonks100ChartDetails = ({ route }) => {
     const { i18n, t } = useTranslation()
     const [currentUS, setCurrentUS] = useState({})
     const navigation = useNavigation()
+    const isFocused = useIsFocused()
+    const [searchListModel, setSearchListModel] = useState(false)
+
+    const searchListModelOpen = useCallback(() => {
+        setSearchListModel(true)
+    }, [])
+    const searchListModelClose = useCallback(() => {
+        setSearchListModel(false)
+    }, [])
+
+    useEffect(() => {
+        if (!isFocused) return
+        const openSearch = () => searchListModelOpen()
+        emitter.on('OPEN_RWA_SEARCH', openSearch)
+        return () => {
+            emitter.off('OPEN_RWA_SEARCH', openSearch)
+        }
+    }, [searchListModelOpen, isFocused])
 
     const getStockDetail = async () => {
         try {
@@ -88,7 +130,6 @@ const Stonks100ChartDetails = ({ route }) => {
             className="flex-1 bg-[--bg-color]"
             style={styles.safeArea}
         >
-            {/* <DetailTopBar currentUS={currentUS} detailInfo={detailInfo} showChartButton={false} /> */}
             <DetailHeader currentUS={currentUS} showChartButton={false} />
             <View style={styles.chartContainer}>
                 <KLinePage symbol={currentUS?.symbol} type={1} />
@@ -104,6 +145,38 @@ const Stonks100ChartDetails = ({ route }) => {
             >
                 {t('commonall_enterfield_btn_trade')}
             </AppButton>
+
+            <Actionsheet
+                isOpen={searchListModel}
+                snapPoints={[80]}
+                onClose={() => searchListModelClose()}
+            >
+                <ActionsheetBackdrop className="bg-[#000000]" />
+                <ActionsheetContent className="bg-[--bg-color] border-0">
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator
+                            className="bg-[--color-text]"
+                            style={styles.dragIndicator}
+                        />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View className="w-full">
+                        <HStack className="justify-between items-center w-full">
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={styles.sheetTitle}
+                            >
+                                RWA
+                            </Text>
+                        </HStack>
+                        <Separator />
+                        <SearchStonksList
+                            navigation={navigation}
+                            close={searchListModelClose}
+                            detailsRouteName="Stonks100ChartDetailsV2"
+                        />
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
         </SafeAreaView>
     )
 }

@@ -35,7 +35,7 @@ const ShareModal = ({ route }) => {
 
     const { copyToClipboard } = useCopyText()
 
-    const shareInfo = route.params
+    const shareInfo = route?.params ?? {}
     const { t } = useTranslation()
 
     const [url, setUrl] = useState('')

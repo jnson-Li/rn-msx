@@ -853,5 +853,18 @@
     "stonks_unavailable_label": "Indisponível",
     "stonks_fill_rate": "Taxa de execução",
     "stonks_new_trade_history_orders": "Order History",
-    "stonks_new_trade_history": "Trade History"
+    "stonks_new_trade_history": "Trade History",
+    "stonks_new_rwa_no_commission_order": "Sem ordens abertas",
+    "stonks_new_rwa_trade_history": "Sem histórico",
+    "stonks_history_download_title": "Download de dados",
+    "stonks_history_download_lang_zh": "Chinês",
+    "stonks_history_download_lang_en": "English",
+    "stonks_history_download_btn": "Baixar",
+    "stonks_history_downloading": "Baixando...",
+    "stonks_history_download_success": "Arquivo pronto",
+    "stonks_history_download_failed": "Falha no download",
+    "kyc_status_pending": "A verificação KYC está em análise, por favor aguarde",
+    "kyc_status_in_progress": "Verificação KYC em andamento, tente novamente mais tarde",
+    "kyc_status_resubmit": "A verificação KYC precisa ser reenviada, atualize suas informações",
+    "kyc_status_final_reject": "A verificação KYC foi rejeitada permanentemente, a negociação não está disponível"
 }
