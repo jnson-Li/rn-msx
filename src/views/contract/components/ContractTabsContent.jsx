@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { View, ActivityIndicator, Platform, ScrollView } from 'react-native'
 // import { ScrollView } from 'react-native-gesture-handler'
-import TopTabs from '@/components/Toptabs'
+import TopTabsNeo from '@/components/TopTabsNeo'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
 import HistoryTrade from '@/views/contract/components/HistoryTrade'
@@ -128,6 +128,11 @@ export default function ContractTabsContent({
     }, [])
 
     useEffect(() => {
+        // 离开合约页（底部切走或栈里 push 别的屏）后不再轮询，避免后台一直打接口
+        if (!isFocused) {
+            return
+        }
+
         let pollFunction
 
         if (currentTab == 0) {
@@ -145,7 +150,7 @@ export default function ContractTabsContent({
         const interval = setInterval(pollFunction, 4000)
 
         return () => clearInterval(interval)
-    }, [currentTab])
+    }, [currentTab, isFocused, myPositionList, currentPositionList])
 
     useEffect(() => {
         if (isFocused) {
@@ -236,11 +241,10 @@ export default function ContractTabsContent({
             />
 
             <View className="px-4">
-                {/* <TopTabs
+                <TopTabsNeo
                     tabs={tabs}
                     topTabsText="text-[14px]"
-                    shouldAnimate={true}
-                    lazyLoad={true}
+                    keepMounted={true}
                     onChange={setCurrentTab}
                 >
                     <MyPosition
@@ -268,7 +272,7 @@ export default function ContractTabsContent({
                         ref={ContractMoneyRateLoadmore}
                         loadingMoreState={setLoadingMore}
                     />
-                </TopTabs> */}
+                </TopTabsNeo>
             </View>
             {loadingMore && currentTab !== 0 && currentTab !== 1 && (
                 <View className="flex items-center justify-center py-4">

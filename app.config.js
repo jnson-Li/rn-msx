@@ -78,6 +78,7 @@ export default ({ config }) => {
     return {
         ...config,
 
+        jsEngine: 'hermes',
         name: getAppName(),
         version: pkg.version,
         slug: appProfile.slug,
@@ -128,7 +129,7 @@ export default ({ config }) => {
             },
             package: getAndroidIdentifier(),
             // googleServicesFile: './assets/google-services.json',
-            edgeToEdgeEnabled: true,
+            // edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
                 'android.permission.READ_MEDIA_VIDEO',

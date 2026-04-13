@@ -152,7 +152,7 @@ const HistoryTradeItem = ({ item, t }) => {
                     color: 'weak',
                 }}
                 rightContent={{
-                    value: formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss'),
+                    value: formatTimestamp(item.tradedTime, 'YYYY-MM-DD HH:mm:ss'),
                     color: 'weak',
                     size: 'sm',
                     weight: 'bold',

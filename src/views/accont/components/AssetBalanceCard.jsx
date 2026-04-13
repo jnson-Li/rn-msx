@@ -139,6 +139,11 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         }
     }, [todayEarnings, todayEarningsPercent])
 
+    const formatBalance = (value, maxLen = 11) => {
+        if (value.length <= maxLen) return value
+        return value.slice(0, maxLen) + '...'
+    }
+
     return (
         <View className="flex-row" style={styles.container}>
             <View className="flex-col justify-between flex-1" style={styles.leftColumn}>
@@ -150,19 +155,17 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         <Tips size={scale(14)} />
                     </TouchableOpacity>
                 </View>
-
                 <View className="flex-row items-center flex-1" style={styles.balanceRow}>
                     <Text
                         className="text-[--color-text] font-[700] text-[32px]"
                         style={styles.balanceText}
                         numberOfLines={1}
-                        adjustsFontSizeToFit={false}
-                        // minimumFontScale={0.5}
+                        adjustsFontSizeToFit={true}
+                        minimumFontScale={0.4}
                     >
-                        ${displayValue}
+                        ${formatBalance(displayValue)}
                     </Text>
                 </View>
-
                 <View className="flex-col items-start flex-1" style={styles.earningsRow}>
                     <TouchableOpacity onPress={onTodayEarningsPress}>
                         <Text className="text-[--color-text] font-[400] text-[14px]">
