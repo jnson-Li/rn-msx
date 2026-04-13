@@ -162,13 +162,13 @@ const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPri
                         />
                     </Input>
                 </View>
-                <TouchableOpacity onPress={onSetLatestPrice}>
+                <Pressable onPress={onSetLatestPrice}>
                     <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
                         <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
                             {t('chart_tooltip_triggerprice_lastprice')}
                         </Text>
                     </View>
-                </TouchableOpacity>
+                </Pressable>
             </VStack>
         )}
         {orderType === 'market' && (
@@ -687,7 +687,7 @@ const Order = ({
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
                         </Input>
-                        <TouchableOpacity
+                        <Pressable
                             activeOpacity={0.8}
                             onPress={openCurrencyTypeSelector}
                             className="flex-row gap-[4px] items-center"
@@ -696,7 +696,7 @@ const Order = ({
                                 {currencyTypeSelect?.label}
                             </Text>
                             <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
                     <Text
                         className="text-[--color-text-subtle] text-[12px] font-[400]"

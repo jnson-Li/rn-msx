@@ -24,7 +24,7 @@
  * />
  */
 import React from 'react'
-import { TouchableOpacity, Text, View } from 'react-native'
+import { TouchableOpacity, Text, View, Pressable } from 'react-native'
 
 export default function Button({
     onPress,
@@ -67,7 +67,7 @@ export default function Button({
     const textColor = isOutline ? backgroundColor : fontColor
 
     return (
-        <TouchableOpacity
+        <Pressable
             onPress={onPress}
             disabled={isDisabled}
             style={{
@@ -101,6 +101,6 @@ export default function Button({
                     </View>
                 )}
             </View>
-        </TouchableOpacity>
+        </Pressable>
     )
 }
