@@ -115,23 +115,6 @@ const ContractShareDialog = ({}, ref) => {
         }
     }
 
-    const checkHandle = async () => {
-        const currentStatus = await MediaLibrary.requestPermissionsAsync(true)
-
-        if (currentStatus?.granted) {
-            await onSaveImageAsync()
-            return
-        }
-
-        toast.show({
-            message: t('commonall_no_permission_toast'),
-            type: 'error',
-            duration: 2000,
-            position: 'top',
-            offset: -80,
-        })
-    }
-
     const handleCopyLink = () => {
         if (!url) return
 
@@ -676,7 +659,7 @@ const ContractShareDialog = ({}, ref) => {
                             <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
                                 onPress={() => {
-                                    checkHandle()
+                                    onSaveImageAsync()
                                 }}
                             >
                                 <Icon

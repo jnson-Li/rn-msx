@@ -122,8 +122,10 @@ export default ({ config }) => {
             edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
+                'android.permission.READ_MEDIA_IMAGES',
                 'android.permission.READ_MEDIA_VIDEO',
                 'android.permission.READ_EXTERNAL_STORAGE',
+                'android.permission.WRITE_EXTERNAL_STORAGE',
             ],
 
             versionCode: Number(pkg.buildNumber),
