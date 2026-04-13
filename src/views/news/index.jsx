@@ -1,16 +1,8 @@
 import dayjs from 'dayjs'
-import {
-    getMointClassifyPage,
-    getMointClassifyPosition,
-    mPointBannerPage,
-    mPointSelectedArticle,
-    mPointClassifyArticles,
-    mPointHomeMarketClassify,
-    mPointClassifyMarketClassifyPage,
-} from '@/api/news.js'
+import { getMointClassifyPosition } from '@/api/news.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { Text, View, TouchableOpacity, ScrollView, Platform, FlatList } from 'react-native'
+import { Text, View, TouchableOpacity, ScrollView, Platform, FlatList, StyleSheet } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
@@ -18,6 +10,78 @@ import { useNavigation } from '@react-navigation/core'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+    },
+    loadingList: {
+        flex: 1,
+    },
+    skeletonRow: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+        height: proportionalVerticalScale(160),
+        gap: proportionalScale(8),
+    },
+    skeletonImage: {
+        width: proportionalScale(96),
+        height: proportionalScale(96),
+        borderRadius: proportionalScale(4),
+    },
+    skeletonContent: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        gap: proportionalVerticalScale(8),
+    },
+    skeletonLine: {
+        width: '100%',
+        height: proportionalVerticalScale(24),
+        borderRadius: proportionalScale(4),
+    },
+    section: {
+        gap: proportionalVerticalScale(24),
+        paddingBottom: proportionalVerticalScale(16),
+    },
+    sectionTitle: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+    },
+    articleButton: {
+        flexDirection: 'row',
+        width: '100%',
+        gap: proportionalScale(16),
+        paddingBottom: proportionalVerticalScale(24),
+    },
+    articleImage: {
+        width: proportionalScale(104),
+        height: proportionalScale(104),
+        borderRadius: proportionalScale(10),
+    },
+    articleTitle: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    articleAbstract: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+        height: proportionalFontScale(16) * 2,
+    },
+    articleTime: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+    },
+})
 
 const News = () => {
     const { i18n, t } = useTranslation()
@@ -77,29 +141,35 @@ const News = () => {
 
     return (
         <View
-            style={{
-                flex: 1,
-                paddingHorizontal: 16,
-                paddingBottom: insets.bottom + 16,
-            }}
+            style={[styles.container, { paddingBottom: insets.bottom + proportionalVerticalScale(16) }]}
         >
             {loading ? (
                 <FlatList
                     data={[1, 2, 3, 4, 5, 6, 7, 8]}
-                    style={{
-                        flex: 1,
-                    }}
+                    style={styles.loadingList}
                     renderItem={({ item, index }) => (
                         <SkeletonLoading
                             background={theme === 'light' ? '#d9d9d9' : '#555555'}
                             highlight={theme === 'light' ? '#ffffff' : '#666666'}
                         >
-                            <View className="flex-row items-center flex-1 w-full h-40 gap-2">
-                                <View className="w-24 h-24 bg-[--color-background-primary100] rounded"></View>
-                                <View className="flex-col items-center justify-center w-full gap-2">
-                                    <View className="w-full h-6 bg-[--color-background-primary100] rounded"></View>
-                                    <View className="w-full h-6 bg-[--color-background-primary100] rounded"></View>
-                                    <View className="w-full h-6 bg-[--color-background-primary100] rounded"></View>
+                            <View style={styles.skeletonRow}>
+                                <View
+                                    className="bg-[--color-background-primary100]"
+                                    style={styles.skeletonImage}
+                                />
+                                <View style={styles.skeletonContent}>
+                                    <View
+                                        className="bg-[--color-background-primary100]"
+                                        style={styles.skeletonLine}
+                                    />
+                                    <View
+                                        className="bg-[--color-background-primary100]"
+                                        style={styles.skeletonLine}
+                                    />
+                                    <View
+                                        className="bg-[--color-background-primary100]"
+                                        style={styles.skeletonLine}
+                                    />
                                 </View>
                             </View>
                         </SkeletonLoading>
@@ -111,36 +181,31 @@ const News = () => {
                 <ScrollView>
                     {newsArticles.map((item, index) => {
                         return (
-                            <VStack key={index} className="gap-6 mt-6">
-                                <HStack className="my-4">
-                                    <Text className="text-[--color-text] text-[20px] font-medium">
+                            <VStack key={index} style={styles.section}>
+                                <HStack className="">
+                                    <Text
+                                        className="text-[--color-text] font-medium"
+                                        style={styles.sectionTitle}
+                                    >
                                         {item?.langs[0]?.content}
                                     </Text>
-                                    {/* <Icon
-                                        size={30}
-                                        className="text-[--color-text-weak]"
-                                        icon="&#xe657;"
-                                    /> */}
                                 </HStack>
                                 {item?.article_list.map((items, index) => {
                                     return (
                                         <TouchableOpacity
                                             key={index}
-                                            className="flex-row w-full gap-4"
+                                            style={styles.articleButton}
                                             onPress={() => handleDetails(items?.article_id)}
                                         >
                                             <Image
                                                 source={items?.h5_cover_img_url}
-                                                style={{
-                                                    width: 88,
-                                                    height: 88,
-                                                    borderRadius: 10,
-                                                }}
+                                                style={styles.articleImage}
                                                 contentFit="cover"
                                             />
-                                            <VStack className="flex-1">
+                                            <VStack className="justify-between flex-1">
                                                 <Text
-                                                    className="text-[--color-text]"
+                                                    className="text-[--color-text] font-medium"
+                                                    style={styles.articleTitle}
                                                     numberOfLines={1}
                                                     ellipsizeMode="tail"
                                                 >
@@ -148,18 +213,18 @@ const News = () => {
                                                 </Text>
 
                                                 <Text
-                                                    className="text-[--color-text-weak] text-[12px]"
-                                                    numberOfLines={3}
+                                                    className="text-[--color-text-weak]"
+                                                    style={styles.articleAbstract}
+                                                    numberOfLines={2}
                                                     ellipsizeMode="tail"
-                                                    style={{
-                                                        lineHeight: 16,
-                                                        height: 16 * 3,
-                                                    }}
                                                 >
                                                     {items?.abstract}
                                                 </Text>
 
-                                                <Text className="text-[--color-text-weak] text-[12px]">
+                                                <Text
+                                                    className="text-[--color-text-subtle]"
+                                                    style={styles.articleTime}
+                                                >
                                                     {formatArticleTime(items?.ctime)}
                                                 </Text>
                                             </VStack>

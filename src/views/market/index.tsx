@@ -194,6 +194,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
+                    onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                 />
             )
@@ -218,6 +219,7 @@ export default function MarketScreen({ route }: Props) {
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
+                    onPressMore={() => setSearchVisible(true)}
                 />
             </View>
         )

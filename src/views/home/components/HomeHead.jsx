@@ -237,84 +237,83 @@ const HomeHead = ({ navigation }) => {
                             )}
                         </Pressable>
                     </HStack>
-                    {showBalance ? (
-                        <Text
-                            className="text-[--color-text] font-semibold"
-                            style={styles.balanceValue}
-                        >
-                            ******
-                        </Text>
-                    ) : (
-                        <View
-                            className="flex-row items-center justify-between w-full"
-                            style={styles.balanceRow}
-                        >
-                            <VStack>
-                                <Text
-                                    className="text-[--color-text] font-semibold"
-                                    style={styles.balanceValue}
-                                >
-                                    {'$' + formatNumberMany(displayValue)}
-                                </Text>
+                    <View
+                        className="flex-row items-center justify-between w-full"
+                        style={styles.balanceRow}
+                    >
+                        <VStack>
+                            <Text
+                                className="text-[--color-text] font-semibold"
+                                style={styles.balanceValue}
+                            >
+                                {showBalance ? '******' : '$' + formatNumberMany(displayValue)}
+                            </Text>
 
-                                <Pressable
-                                    className="flex-row items-center w-full"
-                                    style={styles.todayProfitRow}
-                                    // onPress={() => setVisible(true)}
+                            <Pressable
+                                className="flex-row items-center w-full"
+                                style={styles.todayProfitRow}
+                                // onPress={() => setVisible(true)}
+                            >
+                                <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                                    {t('stonks_assets_today_earnings')}
+                                </DottedUnderlineText>
+                                <Text
+                                    className={`ml-2 ${
+                                        showBalance
+                                            ? 'text-[--color-text-weak]'
+                                            : Number(currentAmount?.daily_change_amount) < 0
+                                              ? 'text-[#FF5000]'
+                                              : Number(currentAmount?.daily_change_amount) > 0
+                                                ? 'text-[#00C805]'
+                                                : 'text-[--color-text-weak]'
+                                    }`}
                                 >
-                                    <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
-                                        {t('stonks_assets_today_earnings')}
-                                    </DottedUnderlineText>
-                                    <Text
-                                        className={`ml-2 ${
-                                            Number(currentAmount?.daily_change_amount) < 0
-                                                ? 'text-[#FF5000]'
-                                                : Number(currentAmount?.daily_change_amount) > 0
-                                                  ? 'text-[#00C805]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        {(Number(currentAmount?.daily_change_amount) || 0) < 0
-                                            ? '-$' +
-                                              Math.abs(
-                                                  Number(currentAmount?.daily_change_amount) || 0,
-                                              )
-                                            : Number(currentAmount?.daily_change_amount) > 0
-                                              ? '+$' +
-                                                (Number(currentAmount?.daily_change_amount) || 0)
-                                              : '$' + Number(currentAmount?.daily_change_amount)}
-                                    </Text>
-                                    <Text
-                                        className={`ml-1 ${
-                                            Number(currentAmount?.daily_change_percent) < 0
-                                                ? 'text-[#FF5000]'
-                                                : Number(currentAmount?.daily_change_percent) > 0
-                                                  ? 'text-[#00C805]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                        style={styles.profitRightSpace}
-                                    >
-                                        ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
-                                    </Text>
-                                </Pressable>
-                            </VStack>
-                            <HStack className="items-center">
-                                <Pressable
-                                    className="flex-row items-center bg-[#BCFF2F]"
-                                    style={styles.receiveButton}
-                                    onPress={() =>
-                                        navigation.navigate('BottomTabs', {
-                                            screen: 'AccontPage',
-                                        })
-                                    }
+                                    {showBalance
+                                        ? '******'
+                                        : (Number(currentAmount?.daily_change_amount) || 0) < 0
+                                          ? '-$' +
+                                            Math.abs(
+                                                Number(currentAmount?.daily_change_amount) || 0,
+                                            )
+                                          : Number(currentAmount?.daily_change_amount) > 0
+                                            ? '+$' +
+                                              (Number(currentAmount?.daily_change_amount) || 0)
+                                            : '$' + Number(currentAmount?.daily_change_amount)}
+                                </Text>
+                                <Text
+                                    className={`ml-1 ${
+                                        showBalance
+                                            ? 'text-[--color-text-weak]'
+                                            : Number(currentAmount?.daily_change_percent) < 0
+                                              ? 'text-[#FF5000]'
+                                              : Number(currentAmount?.daily_change_percent) > 0
+                                                ? 'text-[#00C805]'
+                                                : 'text-[--color-text-weak]'
+                                    }`}
+                                    style={styles.profitRightSpace}
                                 >
-                                    <Text style={styles.receiveButtonText}>
-                                        {t('commonall_column_tab_receive')}
-                                    </Text>
-                                </Pressable>
-                            </HStack>
-                        </View>
-                    )}
+                                    {showBalance
+                                        ? '(******)'
+                                        : `(${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
+                                </Text>
+                            </Pressable>
+                        </VStack>
+                        <HStack className="items-center">
+                            <Pressable
+                                className="flex-row items-center bg-[#BCFF2F]"
+                                style={styles.receiveButton}
+                                onPress={() =>
+                                    navigation.navigate('SelectAssetScreen', {
+                                        type: 'receive',
+                                    })
+                                }
+                            >
+                                <Text style={styles.receiveButtonText}>
+                                    {t('commonall_column_tab_receive')}
+                                </Text>
+                            </Pressable>
+                        </HStack>
+                    </View>
                 </View>
             )}
             <DailyProfitSheet

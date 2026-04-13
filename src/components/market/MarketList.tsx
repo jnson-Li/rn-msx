@@ -7,6 +7,7 @@ import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
+import AppButton from '../AppButton'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -27,6 +28,7 @@ interface Props {
     emptyText?: string
     contentContainerStyle?: object
     activeCategoryKey?: string
+    onPressMore?: () => void
 }
 
 const scaleUp = (size: number) => proportionalScale(size)
@@ -139,6 +141,15 @@ const styles = StyleSheet.create({
     noDataText: {
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
+    },
+    moreButton: {
+        height: proportionalVerticalScale(40),
+        paddingHorizontal: scaleUp(32),
+        marginTop: scaleUp(20),
+    },
+    moreButtonText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
     },
 })
 
@@ -376,6 +387,7 @@ export default function MarketList({
     emptyText = 'No data',
     contentContainerStyle,
     activeCategoryKey,
+    onPressMore,
 }: Props) {
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
@@ -435,6 +447,15 @@ export default function MarketList({
                 >
                     {emptyText || t('colisting_list_text_nodata')}
                 </Text>
+                <AppButton
+                    className="rounded-full"
+                    style={styles.moreButton}
+                    textStyle={styles.moreButtonText}
+                    onPress={onPressMore}
+                    type="gray"
+                >
+                    {t('stonks_add_to_favorites')}
+                </AppButton>
             </View>
         )
     }

@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     container: {
         flexGrow: 0,
         flexShrink: 0,
-        marginTop: proportionalVerticalScale(18),
+        marginTop: proportionalVerticalScale(12),
         marginBottom: proportionalVerticalScale(14),
     },
     contentContainer: {

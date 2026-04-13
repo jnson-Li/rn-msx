@@ -30,9 +30,10 @@ const styles = StyleSheet.create({
 
 interface Props {
     refreshKey?: number
+    onPressOpenSearch?: () => void
 }
 
-export default function HomeScreenMarketBlock({ refreshKey }: Props) {
+export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const { t, i18n } = useTranslation()
@@ -124,6 +125,7 @@ export default function HomeScreenMarketBlock({ refreshKey }: Props) {
                     onPressViewMoreFavorites={() => {
                         navigation.navigate('MarketPage', { initialTab: 'favorites' })
                     }}
+                    onPressOpenSearch={onPressOpenSearch}
                     onPressViewMoreRanking={(tab, category) => {
                         dispatch(setSceneActiveMainTab({ scene: 'ranking', tab }))
                         dispatch(

@@ -26,7 +26,7 @@ interface Props {
     onPressSortPrice: () => void
     onPressSortChange: () => void
     contentContainerStyle?: any
-    onPressViewMore?: () => void
+    onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
 }
 
@@ -58,6 +58,7 @@ export default function FavoritesContent({
     onPressSortPrice,
     onPressSortChange,
     contentContainerStyle,
+    onPressMore,
     onCategoryTabsInteractionChange,
 }: Props) {
     const favoriteState = useSelector((state: RootState) => state.favorite)
@@ -126,6 +127,7 @@ export default function FavoritesContent({
                 onPressSortPrice={onPressSortPrice}
                 onPressSortChange={onPressSortChange}
                 contentContainerStyle={contentContainerStyle}
+                onPressMore={onPressMore}
             />
         </View>
     )

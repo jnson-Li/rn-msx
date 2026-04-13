@@ -18,7 +18,7 @@ interface Props {
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: proportionalScale(4),
+        // paddingHorizontal: proportionalScale(4),
     },
     row: {
         flexDirection: 'row',
@@ -33,8 +33,10 @@ const styles = StyleSheet.create({
         marginRight: proportionalScale(14),
     },
     symbolContainer: {
-        flex: 1,
-        paddingRight: proportionalScale(14),
+        flexDirection: 'row',
+        alignItems: 'center',
+
+        minHeight: proportionalVerticalScale(56),
     },
     title: {
         width: proportionalScale(92),
@@ -42,13 +44,13 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(5),
     },
     price: {
-        width: proportionalScale(108),
+        width: proportionalScale(92),
         height: proportionalVerticalScale(20),
         borderRadius: proportionalScale(5),
         marginLeft: proportionalScale(14),
     },
     badge: {
-        width: proportionalScale(88),
+        width: proportionalScale(78),
         height: proportionalVerticalScale(30),
         borderRadius: proportionalScale(5),
         marginLeft: proportionalScale(28),
@@ -117,11 +119,11 @@ export default function MarketSkeletonList({ rows = 7 }: Props) {
                 {Array.from({ length: rows }).map((_, idx) => (
                     <View key={idx} style={styles.row}>
                         <View style={[styles.avatar, { backgroundColor }]} />
+                        <View style={[styles.title, { backgroundColor }]} />
                         <View style={styles.symbolContainer}>
-                            <View style={[styles.title, { backgroundColor }]} />
+                            <View style={[styles.price, { backgroundColor }]} />
+                            <View style={[styles.badge, { backgroundColor }]} />
                         </View>
-                        <View style={[styles.price, { backgroundColor }]} />
-                        <View style={[styles.badge, { backgroundColor }]} />
                     </View>
                 ))}
             </View>

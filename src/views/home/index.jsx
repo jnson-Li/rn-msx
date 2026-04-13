@@ -108,7 +108,10 @@ export default function HomePage() {
                 <HomeHead navigation={navigation} />
                 <HomeSwiper navigation={navigation} />
 
-                <HomeScreenMarketBlock refreshKey={refreshKey} />
+                <HomeScreenMarketBlock
+                    refreshKey={refreshKey}
+                    onPressOpenSearch={() => setSearchVisible(true)}
+                />
             </ScrollView>
             <SearchPanel
                 visible={searchVisible}

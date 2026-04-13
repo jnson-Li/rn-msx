@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     actionButton: {
         marginTop: proportionalVerticalScale(40),
         height: proportionalVerticalScale(48),
-        borderRadius: proportionalScale(12),
+        borderRadius: proportionalScale(999),
     },
     actionButtonText: {
         fontSize: proportionalFontScale(16),
@@ -582,8 +582,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 <Pressable onPress={() => setXcardTip(true)}>
                                     <Icon
                                         icon="&#xe6b9;"
-                                        size={proportionalScale(16)}
-                                        className="text-[--color-text-green-deep]"
+                                        size={proportionalScale(14)}
+                                        className="text-[--color-text-disabled]"
                                     />
                                 </Pressable>
                             </HStack>
@@ -842,7 +842,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 onClose={() => {
                     setXcardTip(false)
                 }}
-                size="md"
             >
                 <ModalBackdrop />
                 <ModalContent>
@@ -857,16 +856,17 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                             {t_local.stonks_xcard_card_number_required_tip}
                         </Text>
                     </ModalBody>
+
                     <ModalFooter>
                         <Button
-                            className="w-full h-11  rounded-xl px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
                             style={styles.modalButton}
                             onPress={() => {
                                 setXcardTip(false)
                             }}
                         >
                             <ButtonText
-                                className="text-[--color-text-high]"
+                                className="text-[--color-text] font-[500]"
                                 style={styles.modalButtonText}
                             >
                                 {t('login_not_code_affirm')}
