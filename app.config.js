@@ -236,6 +236,15 @@ export default ({ config }) => {
                 },
             ],
             ['expo-localization'],
+            [
+                './plugins/withSumsub',
+                {
+                    fisherman: false,
+                    mrtdReader: false,
+                    videoIdent: false,
+                    eid: false,
+                },
+            ],
             './plugins/withArm64Only',
         ],
 

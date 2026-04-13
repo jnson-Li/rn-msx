@@ -18,7 +18,6 @@ interface Props {
 
 const styles = StyleSheet.create({
     container: {
-        // paddingHorizontal: proportionalScale(4),
     },
     row: {
         flexDirection: 'row',
@@ -29,14 +28,12 @@ const styles = StyleSheet.create({
     avatar: {
         width: proportionalScale(32),
         height: proportionalScale(32),
-        borderRadius: proportionalScale(16),
-        marginRight: proportionalScale(14),
+        borderRadius: proportionalScale(999),
+        marginRight: proportionalScale(8),
     },
-    symbolContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-
-        minHeight: proportionalVerticalScale(56),
+    titleContainer: {
+        flex: 1,
+        paddingRight: proportionalScale(14),
     },
     title: {
         width: proportionalScale(92),
@@ -44,16 +41,16 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(5),
     },
     price: {
-        width: proportionalScale(92),
+        width: proportionalScale(72),
         height: proportionalVerticalScale(20),
         borderRadius: proportionalScale(5),
-        marginLeft: proportionalScale(14),
+        alignSelf: 'center',
     },
     badge: {
-        width: proportionalScale(78),
+        width: proportionalScale(74),
         height: proportionalVerticalScale(30),
         borderRadius: proportionalScale(5),
-        marginLeft: proportionalScale(28),
+        marginLeft: proportionalScale(20),
     },
     hiddenMeasure: {
         opacity: 0,
@@ -119,11 +116,11 @@ export default function MarketSkeletonList({ rows = 7 }: Props) {
                 {Array.from({ length: rows }).map((_, idx) => (
                     <View key={idx} style={styles.row}>
                         <View style={[styles.avatar, { backgroundColor }]} />
-                        <View style={[styles.title, { backgroundColor }]} />
-                        <View style={styles.symbolContainer}>
-                            <View style={[styles.price, { backgroundColor }]} />
-                            <View style={[styles.badge, { backgroundColor }]} />
+                        <View style={styles.titleContainer}>
+                            <View style={[styles.title, { backgroundColor }]} />
                         </View>
+                        <View style={[styles.price, { backgroundColor }]} />
+                        <View style={[styles.badge, { backgroundColor }]} />
                     </View>
                 ))}
             </View>

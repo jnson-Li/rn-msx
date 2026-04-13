@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     headerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: scaleUp(4),
         marginBottom: scaleUpVertical(10),
     },
     headerText: {
