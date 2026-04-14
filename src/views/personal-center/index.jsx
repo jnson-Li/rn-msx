@@ -790,21 +790,13 @@ export default function PersonalCenter({ navigation }) {
                 onClose={() => {
                     setLogOutModal(false)
                 }}
-                size="md"
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent>
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('log_out')}
                         </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                            />
-                        </ModalCloseButton>
                     </ModalHeader>
                     <ModalBody className="py-6">
                         <Text className="text-[--color-text] font-bold" style={styles.logoutTip}>
@@ -822,7 +814,7 @@ export default function PersonalCenter({ navigation }) {
                             </ButtonText>
                         </UIButton>
                         <UIButton
-                            className="ml-2 border rounded-full"
+                            className="ml-2 rounded-full"
                             onPress={() => {
                                 logOut()
                             }}

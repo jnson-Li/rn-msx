@@ -316,11 +316,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         if (step === 1) {
             setStep(2)
         } else if (step === 2) {
-            if (cleanXcard && cleanXcard.length === 16) {
-                setStep(3)
-            } else {
-                handleFinalRegister(currentData)
-            }
+            setStep(3)
         } else if (step === 3) {
             handleFinalRegister(currentData)
         }

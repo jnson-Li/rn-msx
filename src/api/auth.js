@@ -249,6 +249,14 @@ export const getUserType = (data) => {
         data,
     })
 }
+// 设置登录密码
+export const setLoginPassword = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/v2/setpwd-login`,
+        method: 'post',
+        data,
+    })
+}
 // 获取客服 Token（Intercom JWT）
 export const getServiceToken = () => {
     return service({

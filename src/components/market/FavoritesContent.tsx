@@ -1,7 +1,9 @@
-import React from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useSelector } from 'react-redux'
-import type { RootState } from '@/store'
+import React, { useEffect, useState } from 'react'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
+import { getFavoriteRecommendList } from '@/api/favorite'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -41,7 +43,22 @@ const styles = StyleSheet.create({
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
     },
+    recommendLoadingContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
+
+const mapFavoriteRecommendItems = (list: any[] = []) =>
+    list.map((item, index) => ({
+        icon: item.icon ?? '',
+        symbol: item.symbol,
+        name: item.name ?? item.symbol,
+        quoteSymbol: '/USDT',
+        product: item.product,
+        type: Number(item.product ?? item.favoriteType ?? 1),
+        selected: index < 8,
+    }))
 
 export default function FavoritesContent({
     scrollEnabled = true,
@@ -61,8 +78,11 @@ export default function FavoritesContent({
     onPressMore,
     onCategoryTabsInteractionChange,
 }: Props) {
+    const dispatch = useDispatch<AppDispatch>()
     const favoriteState = useSelector((state: RootState) => state.favorite)
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
+    const [recommendLoading, setRecommendLoading] = useState(false)
+    const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -79,6 +99,43 @@ export default function FavoritesContent({
         hasRecommendData &&
         hasResolvedFavoritesRequest &&
         !hasFavoritesData
+    const shouldLoadRecommendFallback =
+        activeCategory === defaultCategoryKey &&
+        hasResolvedFavoritesRequest &&
+        !hasFavoritesData &&
+        !hasRecommendData
+
+    useEffect(() => {
+        if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
+            return
+        }
+
+        let cancelled = false
+
+        const loadRecommendList = async () => {
+            try {
+                setRecommendLoading(true)
+                const recommendRes = await getFavoriteRecommendList()
+
+                if (cancelled) return
+
+                dispatch(setRecommendList(mapFavoriteRecommendItems(recommendRes.data.list ?? [])))
+            } catch (fetchError) {
+                console.error('Failed to load favorite recommend list:', fetchError)
+            } finally {
+                if (!cancelled) {
+                    setRecommendLoading(false)
+                    setHasTriedLoadRecommend(true)
+                }
+            }
+        }
+
+        loadRecommendList()
+
+        return () => {
+            cancelled = true
+        }
+    }, [dispatch, hasTriedLoadRecommend, recommendLoading, shouldLoadRecommendFallback])
 
     if (shouldShowRecommendGrid) {
         return (
@@ -101,6 +158,20 @@ export default function FavoritesContent({
                     }}
                     submitText={t('stonks_add_to_favorites')}
                 />
+            </View>
+        )
+    }
+
+    if (shouldLoadRecommendFallback && recommendLoading) {
+        return (
+            <View
+                style={[
+                    scene === 'market' ? styles.marketContent : styles.homeRecommendContainer,
+                    styles.recommendLoadingContainer,
+                    scene !== 'market' ? null : styles.fullHeight,
+                ]}
+            >
+                <ActivityIndicator color="#BCFF2F" />
             </View>
         )
     }

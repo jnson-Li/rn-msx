@@ -75,12 +75,12 @@ const styles = StyleSheet.create({
         marginRight: proportionalScale(8),
     },
     receiveButton: {
-        paddingHorizontal: proportionalScale(18),
-        paddingVertical: proportionalVerticalScale(9),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(8),
         borderRadius: proportionalScale(4),
     },
     receiveButtonText: {
-        fontSize: proportionalFontScale(12),
+        fontSize: proportionalFontScale(13),
         fontWeight: '600',
         lineHeight: proportionalFontScale(18),
     },
