@@ -118,7 +118,7 @@ const PositionListItem = React.memo(
         }
         // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
+            <View className="bg-[--color-background-primary50] p-[12px] mb-[10px] rounded-[16px]">
                 <View className="flex-row items-center justify-between">
                     <Pressable
                         onPress={() => handleClickSymbol(item.symbol, item.coType)}

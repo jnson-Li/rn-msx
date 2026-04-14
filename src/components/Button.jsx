@@ -25,7 +25,7 @@
  */
 import React from 'react'
 import { TouchableOpacity, Text, View, Pressable } from 'react-native'
-
+import { proportStyles } from '@/styles/proportStyles'
 export default function Button({
     onPress,
     isDisabled = false,
@@ -33,7 +33,7 @@ export default function Button({
     title,
     isRounded = false,
     isOutline = false, // 新增：镂空按钮
-    height = 44,
+    height = 48,
     borderRadius = 0,
     fontColor = '--color-text',
     icon = null, // 新增：图标组件
@@ -88,8 +88,8 @@ export default function Button({
 
                 {title && (
                     <Text
-                        className={`text-[${textColor}] text-[14px] font-[500]`}
-                        style={{ lineHeight: height }}
+                        className={`text-[${textColor}] font-[500]`}
+                        style={{ lineHeight: height, ...proportStyles.fontSize18 }}
                     >
                         {title}
                     </Text>
