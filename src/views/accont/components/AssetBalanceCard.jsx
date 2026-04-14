@@ -5,7 +5,8 @@ import EyeIcon from '@/assets/icon/home/EyeIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
-import { useAnimatedReaction, runOnJS, useSharedValue } from 'react-native-reanimated'
+import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { assetSnapshot } from '@/api/accont'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -89,15 +90,15 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         () => state.y.amount.value.value,
         (currentValue) => {
             if (isActive) {
-                runOnJS(setTodayEarnings)('--')
-                runOnJS(setTodayEarningsPercent)('--')
-                runOnJS(setDisplayValue)(currentValue.toFixed(2))
+                scheduleOnRN(setTodayEarnings, '--')
+                scheduleOnRN(setTodayEarningsPercent, '--')
+                scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
             } else {
                 const amount = originalEarnings.value.amount
                 const percent = originalEarnings.value.percent
-                runOnJS(setTodayEarnings)(amount)
-                runOnJS(setTodayEarningsPercent)(percent)
-                runOnJS(setDisplayValue)(displayValue)
+                scheduleOnRN(setTodayEarnings, amount)
+                scheduleOnRN(setTodayEarningsPercent, percent)
+                scheduleOnRN(setDisplayValue, displayValue)
             }
         },
         [isActive],
@@ -145,11 +146,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     }, [isFocused])
 
     const displayConfig = useMemo(() => {
+        const palette = jsTheme[theme]
+
         if (todayEarnings === '--') {
             return {
                 earnings: '--',
                 percent: '--',
                 colorClass: 'text-[--color-text-weak]',
+                chartLineColor: palette.colorTextWeak,
             }
         }
 
@@ -163,6 +167,12 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
+        const chartLineColor = isNegative
+            ? palette.colorTextDown
+            : isZero
+              ? palette.colorTextWeak
+              : palette.colorTextUp
+
         const sign = isNegative ? '' : isZero ? '' : '+'
         const formattedEarnings = `${sign}${truncateDecimalTrimZero(changeAmount)}`
         const formattedPercent = `${sign}${truncateDecimalTrimZero(todayEarningsPercent)}%`
@@ -171,8 +181,9 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             earnings: formattedEarnings,
             percent: formattedPercent,
             colorClass,
+            chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent])
+    }, [todayEarnings, todayEarningsPercent, theme])
 
     const formatBalance = (value, maxLen = 11) => {
         if (value.length <= maxLen) return value
@@ -262,7 +273,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                         <>
                                             <Line
                                                 points={points.amount}
-                                                color="#EB4B6D"
+                                                color={displayConfig.chartLineColor}
                                                 strokeWidth={scale(1.5)}
                                                 animate={{ type: 'timing', duration: 300 }}
                                             />
@@ -271,7 +282,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                                     cx={state.x.position}
                                                     cy={state.y.amount.position}
                                                     r={scale(3)}
-                                                    color="#EB4B6D"
+                                                    color={displayConfig.chartLineColor}
                                                     opacity={0.8}
                                                 />
                                             )}

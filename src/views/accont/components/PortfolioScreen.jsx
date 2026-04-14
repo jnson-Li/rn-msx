@@ -19,10 +19,10 @@ import Animated, {
     useDerivedValue,
     useAnimatedProps,
     useAnimatedScrollHandler,
-    runOnJS,
     useAnimatedRef,
     scrollTo,
 } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector, useDispatch } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -331,10 +331,7 @@ const RWAContract = ({ item, handleShare }) => {
             const unrealizedPnL = priceDiff * quantity
             // 计算回报率
             const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-            // 全仓模式下共享账户可用余额 更新实时数据未实现盈亏
-            if (item.marginMode === 1) {
-                onPnLUpdate?.(item.id, unrealizedPnL)
-            }
+
             markPriceValue.value = newMarkPrice
             pnlValue.value = unrealizedPnL
             rateValue.value = returnRate
@@ -368,7 +365,7 @@ const RWAContract = ({ item, handleShare }) => {
             // pnl: formatPrice(pnlValue.value, 2),
             // rateReturn: formatPrice(rateValue.value, 2),
         }
-        runOnJS(handleShare)(shareData)
+        scheduleOnRN(handleShare, shareData)
     }
 
     const handleClickSymbol = (symbol, coType) => {

@@ -5,9 +5,9 @@ import Animated, {
     useAnimatedStyle,
     useAnimatedProps,
     withTiming,
-    runOnJS,
     useDerivedValue,
 } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -191,7 +191,7 @@ const StepSelector = React.memo(
                 // 动画结束后再通知父组件，避免父组件 setState → useEffect → 第二个 withTiming 打断动画
                 // finished 为 false 表示被新的操作取消，无需回调（新操作会自己回调）
                 if (finished) {
-                    runOnJS(updateValue)(finalValue, true)
+                    scheduleOnRN(updateValue, finalValue, true)
                 }
             })
         })
@@ -230,7 +230,7 @@ const StepSelector = React.memo(
                 // 震动反馈 - 只在经过预设步骤值时震动
                 if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {
                     lastVibratedValue.value = currentVal
-                    runOnJS(triggerVibration)()
+                    scheduleOnRN(triggerVibration)
                 }
             })
             .onEnd(() => {
@@ -278,7 +278,7 @@ const StepSelector = React.memo(
                 tooltipOpacity.value = withTiming(0)
 
                 // 更新最终值
-                runOnJS(updateValue)(finalValue, true)
+                scheduleOnRN(updateValue, finalValue, true)
                 console.log(`Final value set: ${finalValue}`)
             })
             .onFinalize(() => {
