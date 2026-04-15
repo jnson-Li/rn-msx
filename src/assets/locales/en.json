@@ -886,5 +886,6 @@
     "stonks_24h_turnover": "24h turnover",
     "stonks_share_modal_pnl": "P&L",
     "stonks_history_buy": "Buy",
-    "stonks_history_sell": "Sell"
+    "stonks_history_sell": "Sell",
+    "stonks_profit_loss": "P&L"
 }

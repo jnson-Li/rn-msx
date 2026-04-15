@@ -11,7 +11,8 @@ import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import Animated, { useSharedValue, useAnimatedProps, runOnJS } from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
 import { scale } from '@/utils/size-matters'
@@ -104,7 +105,7 @@ const PositionListItem = React.memo(
                 // pnl: formatPrice(pnlValue.value, 2),
                 // rateReturn: formatPrice(rateValue.value, 2),
             }
-            runOnJS(handleShare)(shareData)
+            scheduleOnRN(handleShare, shareData)
         }
 
         const handleClickSymbol = (symbol, coType) => {
@@ -118,7 +119,7 @@ const PositionListItem = React.memo(
         }
         // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px]">
+            <View className="bg-[--color-background-primary50] p-[12px] mb-[10px] rounded-[16px]">
                 <View className="flex-row items-center justify-between">
                     <Pressable
                         onPress={() => handleClickSymbol(item.symbol, item.coType)}

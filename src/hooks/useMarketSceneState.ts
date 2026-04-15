@@ -60,33 +60,39 @@ export default function useMarketSceneState(scene: MarketScene) {
         ? sceneState.activeMainTab
         : (visibleMainTabs[0] ?? sceneState.activeMainTab)
     const getTabState = useMemo(
-        () => (tab: string) => {
-            const categoryConfigKey = makeCategoryConfigKey(tab)
-            const categoryConfig = categoryConfigByTab[categoryConfigKey] ?? []
-            const rawCategory = sceneState.activeCategoryByTab[tab]
-            const sort = sceneState.sortByTab[tab] ?? { field: null, order: null }
-            const resolvedCategory =
-                categoryConfig.length === 0
-                    ? (rawCategory ?? '')
-                    : categoryConfig.some((item) => item.key === rawCategory)
-                      ? (rawCategory ?? categoryConfig[0].key)
-                      : categoryConfig[0].key
-            const cacheKey = makeMarketCacheKey(tab, resolvedCategory, sort)
-            const hasRequested = Object.prototype.hasOwnProperty.call(
-                sceneData?.cacheByKey ?? {},
-                cacheKey,
-            )
+        () =>
+            (tab: string, tags = '') => {
+                const categoryConfigKey = makeCategoryConfigKey(tab)
+                const categoryConfig = categoryConfigByTab[categoryConfigKey] ?? []
+                const rawCategory = sceneState.activeCategoryByTab[tab]
+                const sort = sceneState.sortByTab[tab] ?? { field: null, order: null }
+                const resolvedCategory =
+                    categoryConfig.length === 0
+                        ? (rawCategory ?? '')
+                        : categoryConfig.some((item) => item.key === rawCategory)
+                          ? (rawCategory ?? categoryConfig[0].key)
+                          : categoryConfig[0].key
+                const cacheKey = makeMarketCacheKey(tab, resolvedCategory, sort, tags)
+                const hasRequested = Object.prototype.hasOwnProperty.call(
+                    sceneData?.cacheByKey ?? {},
+                    cacheKey,
+                )
 
-            return {
-                category: resolvedCategory,
-                sort,
-                categoryConfig,
-                cacheKey,
-                hasRequested,
-                cache: sceneData?.cacheByKey[cacheKey] ?? emptyCache,
-            }
-        },
-        [categoryConfigByTab, sceneData?.cacheByKey, sceneState.activeCategoryByTab, sceneState.sortByTab],
+                return {
+                    category: resolvedCategory,
+                    sort,
+                    categoryConfig,
+                    cacheKey,
+                    hasRequested,
+                    cache: sceneData?.cacheByKey[cacheKey] ?? emptyCache,
+                }
+            },
+        [
+            categoryConfigByTab,
+            sceneData?.cacheByKey,
+            sceneState.activeCategoryByTab,
+            sceneState.sortByTab,
+        ],
     )
     const activeTabState = useMemo(() => getTabState(activeTab), [activeTab, getTabState])
     const activeCategory = activeTabState.category

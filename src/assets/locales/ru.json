@@ -872,5 +872,6 @@
     "stonks_24h_turnover": "Оборот 24ч",
     "stonks_share_modal_pnl": "Прибыль/убыток",
     "stonks_history_buy": "Покупка",
-    "stonks_history_sell": "Продажа"
+    "stonks_history_sell": "Продажа",
+    "stonks_profit_loss": "Прибыль и убытки"
 }

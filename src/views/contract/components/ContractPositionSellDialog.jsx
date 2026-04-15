@@ -144,7 +144,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         },
     }))
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['40%']}>
+        <BottomCard ref={bottomSheetRef}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{

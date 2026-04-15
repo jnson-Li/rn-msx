@@ -30,6 +30,7 @@ import {
     GlobalRemitIcon,
 } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
+import { setShowBalance } from '@/store/slices/userslices'
 import TabView from '@/components/TabView'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import Button from '@/components/Button'
@@ -46,8 +47,9 @@ import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
+import { proportStyles } from '@/styles/proportStyles'
 
-const MarginBalanceCard = () => {
+const MarginBalanceCard = ({ showBalance }) => {
     // const [balanceData, setBalanceData] = useState({
     //     walletBalance: '$0.00',
     //     marginBalance: '$0.00',
@@ -78,7 +80,10 @@ const MarginBalanceCard = () => {
     return (
         <View className="flex-col gap-[16px]">
             <View className="flex-row justify-between">
-                <Text className="text-[--color-text] text-[16px] font-[600] leading-normal">
+                <Text
+                    className="text-[--color-text] font-[600] leading-normal"
+                    style={proportStyles.fontSize17}
+                >
                     {t('account_asset_account_distribution')}
                 </Text>
                 {/* <Pressable>
@@ -87,36 +92,46 @@ const MarginBalanceCard = () => {
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
                 <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
-                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
+                    <Text
+                        className="text-[--color-text-subtle] font-[400] leading-normal"
+                        style={proportStyles.fontSize12}
+                    >
                         {t('xcard_funding_account')}
                     </Text>
                     <Text
-                        className={`text-[--color-text] text-[22px] font-[500] leading-normal`}
+                        className={`text-[--color-text] font-[500] leading-normal`}
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
+                        style={proportStyles.fontSize22}
                     >
-                        $
-                        {Number.isFinite(Number(transferInfo?.fundAcctBal))
-                            ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
-                            : '--'}
+                        {showBalance
+                            ? '***'
+                            : '$' + Number.isFinite(Number(transferInfo?.fundAcctBal))
+                              ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
+                              : '--'}
                     </Text>
                 </View>
 
                 <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
-                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] leading-normal">
+                    <Text
+                        className="text-[--color-text-subtle] font-[400] leading-normal"
+                        style={proportStyles.fontSize12}
+                    >
                         {t('account_asset_trading_account')}
                     </Text>
                     <Text
-                        className={`text-[--color-text] text-[22px] font-[500] leading-normal`}
+                        className={`text-[--color-text] font-[500] leading-normal`}
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
+                        style={proportStyles.fontSize22}
                     >
-                        $
-                        {Number.isFinite(Number(transferInfo?.tradeAcctBal))
-                            ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
-                            : '--'}
+                        {showBalance
+                            ? '***'
+                            : '$' + Number.isFinite(Number(transferInfo?.tradeAcctBal))
+                              ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
+                              : '--'}
                     </Text>
                 </View>
             </View>
@@ -130,6 +145,8 @@ export default function AccountPage({ route, navigation }) {
     const [visible, setVisible] = useState(false)
     const [changeListState, setChangeListState] = useState(0) // 切换持仓
     const userInfo = useSelector((state) => state.user.userInfo)
+    const showBalance = useSelector((state) => state.user.showBalance)
+    const dispatch = useDispatch()
 
     const isUserRechageRef = useRef(null)
     // 当前用户来源
@@ -159,10 +176,10 @@ export default function AccountPage({ route, navigation }) {
                     />
                 ),
             },
-            {
-                title: t('account_history'),
-                component: () => <TradeHistoryScreen />,
-            },
+            // {
+            //     title: t('account_history'),
+            //     component: () => <TradeHistoryScreen />,
+            // },
         ],
         [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
     )
@@ -181,7 +198,7 @@ export default function AccountPage({ route, navigation }) {
         })
     }, [isFocused, userInfo?.email])
 
-    const topTab = useMemo(() => [t('account_investment'), t('account_history')], [t])
+    const topTab = useMemo(() => [t('account_investment')], [t]) // t('account_history')
 
     const assetBalanceCard = useMemo(
         () => <AssetBalanceCard onTipsPress={handleBalanceTips} onTodayEarningsPress={() => {}} />,
@@ -191,9 +208,9 @@ export default function AccountPage({ route, navigation }) {
     // 数据来源
     useTradingData(currentMyPosition?.posList)
 
-    const handleBalanceTips = useCallback(() => {
-        setVisible(!visible)
-    }, [visible])
+    const handleBalanceTips = () => {
+        dispatch(setShowBalance(!showBalance))
+    }
 
     const myStockList = useCallback(() => {
         return stockMySpotPos({ page: 1, pageSize: 100 }).then((res) => {
@@ -381,7 +398,7 @@ export default function AccountPage({ route, navigation }) {
                     </View>
 
                     {/* 保证金 */}
-                    <MarginBalanceCard />
+                    <MarginBalanceCard showBalance={showBalance} />
                 </View>
                 {/* TabView  */}
                 <View className="flex-1">

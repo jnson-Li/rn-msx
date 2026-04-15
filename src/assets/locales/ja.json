@@ -886,5 +886,6 @@
     "stonks_24h_turnover": "24h売買代金",
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買い",
-    "stonks_history_sell": "売り"
+    "stonks_history_sell": "売り",
+    "stonks_profit_loss": "損益"
 }

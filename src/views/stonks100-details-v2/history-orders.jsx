@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { Buffer } from 'buffer'
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
 import * as Sharing from 'expo-sharing'
 import { stockLimitOrders, stockOrderRecordExport } from '@/api/us-trade.js'
 import { useSelector } from 'react-redux'
@@ -143,15 +143,27 @@ const TABS = {
     TRADE_HISTORY: 'trade_history',
 }
 const CURRENT_MARKET_TYPE_KEY = 'dela_spot'
-const normalizeExportLang = (lang) =>
-    String(lang || '')
-        .toLowerCase()
-        .startsWith('zh')
-        ? 'zh'
-        : 'en'
+const DEFAULT_DOWNLOAD_LANG = 'zh'
+const normalizeExportLang = (lang) => (lang === 'en' ? 'en' : 'zh')
 
-const getExportFileName = (lang) =>
-    `${lang === 'zh' ? '现货历史记录' : 'SpotHistoryRecord'}.xlsx`
+const toBase64 = async (value) => {
+    if (!value) return ''
+    if (typeof value === 'string') return value
+    if (value instanceof ArrayBuffer) {
+        return Buffer.from(value).toString('base64')
+    }
+    if (ArrayBuffer.isView(value)) {
+        return Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString('base64')
+    }
+    if (typeof value?.arrayBuffer === 'function') {
+        const arrayBuffer = await value.arrayBuffer()
+        return Buffer.from(arrayBuffer).toString('base64')
+    }
+
+    throw new Error('invalid-export-data')
+}
+
+const getExportFileName = (lang) => `${lang === 'zh' ? '现货历史记录' : 'SpotHistoryRecord'}.xlsx`
 
 const Stonks100HistoryOrdersV2 = () => {
     const { isLoggedIn } = useSelector((state) => state.user)
@@ -161,12 +173,8 @@ const Stonks100HistoryOrdersV2 = () => {
     const navigation = useNavigation()
     const toast = useToast()
     const [showDownloadSheet, setShowDownloadSheet] = useState(false)
-    const [downloadLang, setDownloadLang] = useState(normalizeExportLang(i18n?.language))
+    const [downloadLang, setDownloadLang] = useState(DEFAULT_DOWNLOAD_LANG)
     const [downloading, setDownloading] = useState(false)
-
-    useEffect(() => {
-        setDownloadLang(normalizeExportLang(i18n?.language))
-    }, [i18n?.language])
 
     const fetchOrderCount = useCallback(async () => {
         if (!isLoggedIn) {
@@ -197,7 +205,7 @@ const Stonks100HistoryOrdersV2 = () => {
             const res = await stockOrderRecordExport({ lang })
             const rawData = res?.data ?? res
             if (!rawData) throw new Error(t('stonks_history_download_failed'))
-            const base64 = Buffer.from(new Uint8Array(rawData)).toString('base64')
+            const base64 = await toBase64(rawData)
             if (!base64) throw new Error('empty-file')
 
             const fileName = getExportFileName(lang)
@@ -216,7 +224,11 @@ const Stonks100HistoryOrdersV2 = () => {
             setShowDownloadSheet(false)
             toast.show({ message: t('stonks_history_download_success'), type: 'success' })
         } catch (error) {
-            toast.show({ message: error?.message || t('stonks_history_download_failed'), type: 'error' })
+            console.error('[ 历史下载错误 ] >', error)
+            toast.show({
+                message: error?.message || t('stonks_history_download_failed'),
+                type: 'error',
+            })
         } finally {
             setDownloading(false)
         }

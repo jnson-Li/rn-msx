@@ -4,9 +4,10 @@ import { useSelector } from 'react-redux'
 import WalletH5Page from './components/WalletH5Page'
 import UnDevelopDark from '@/assets/images/undeveloped/undevelop_dark.png'
 import UnDevelopLight from '@/assets/images/undeveloped/undevelop_light.png'
-
+import { ComingSoonIcon } from '@/assets/icon'
 import { getUserType } from '@/api/auth'
 import { useTranslation } from 'react-i18next'
+import { proportStyles } from '@/styles/proportStyles'
 import { useFocusEffect, useIsFocused } from '@react-navigation/core'
 export default function Wallet() {
     const userInfo = useSelector((state) => state.user.userInfo)
@@ -36,14 +37,15 @@ export default function Wallet() {
     return (
         <View className="flex-1 px-[20px]">
             <View className="flex-1 flex-col items-center justify-center">
-                <Image
+                {/* <Image
                     source={theme === 'dark' ? UnDevelopDark : UnDevelopLight}
                     style={{ width: 130, height: 130 }}
                     resizeMode="contain"
-                />
+                /> */}
+                <ComingSoonIcon size={115} />
                 <Text
-                    style={{ width: '70%' }}
-                    className="mt-[20px] text-center text-[16px] font-[500] text-[--color-text]"
+                    style={{ width: '70%', ...proportStyles.fontSize14 }}
+                    className="text-center font-[400] text-[--color-icon-subtle]"
                 >
                     {t('stonks_service_not_activated')}
                 </Text>

@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
         marginBottom: moderateVerticalScale(32, 0.9),
     },
     authButton: {
-        height: proportionalVerticalScale(40),
+        height: proportionalVerticalScale(48),
     },
     authButtonText: {
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(18),
     },
     // authButtonText: {
     //     fontSize: adaptiveFont(14),

@@ -72,7 +72,7 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     }, [contractUserConfig])
 
     return (
-        <BottomCard ref={ref} snapPoints={['55%']}>
+        <BottomCard ref={ref}>
             <View className="flex-col gap-[12px] px-3 mb-[12px]">
                 <SettingRow
                     leftContent={{

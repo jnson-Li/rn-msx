@@ -45,7 +45,7 @@ export default function ContractTabsContent({
     const ContractHoldingHistoryLoadmore = useRef(null)
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
-
+    const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const [badge0Count, setBadge0Count] = useState(0) // 我的持仓
     const [badge1Count, setBadge1Count] = useState(0) // 当前持仓
     const [currentMyPosition, setCurrentMyPosition] = useState({}) // 当前持仓
@@ -74,6 +74,9 @@ export default function ContractTabsContent({
     )
 
     const myPositionList = useCallback(async () => {
+        if (!isLoggedIn) {
+            return Promise.resolve()
+        }
         return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
             setBadge0Count(res.data?.posList.length || 0)
             const positionData = {
@@ -105,7 +108,7 @@ export default function ContractTabsContent({
 
             return res
         })
-    }, [])
+    }, [isLoggedIn])
 
     // 触底检测函数
     const handleScroll = useCallback((event) => {
@@ -120,16 +123,22 @@ export default function ContractTabsContent({
     }, [])
 
     const currentPositionList = useCallback(() => {
+        if (!isLoggedIn) {
+            return Promise.resolve()
+        }
         return getStockContractLimitOrders({ page: 1, pageSize: 100 }).then((res) => {
             setBadge1Count(res.data?.length || 0)
             setCurrentCommissionList(res.data || [])
             return res
         })
-    }, [])
+    }, [isLoggedIn])
 
     useEffect(() => {
         // 离开合约页（底部切走或栈里 push 别的屏）后不再轮询，避免后台一直打接口
         if (!isFocused) {
+            return
+        }
+        if (!isLoggedIn) {
             return
         }
 
@@ -150,15 +159,15 @@ export default function ContractTabsContent({
         const interval = setInterval(pollFunction, 4000)
 
         return () => clearInterval(interval)
-    }, [currentTab, isFocused, myPositionList, currentPositionList])
+    }, [currentTab, isFocused, isLoggedIn, myPositionList, currentPositionList])
 
     useEffect(() => {
-        if (isFocused) {
+        if (isFocused && isLoggedIn) {
             // 进来时获取下数据获取数据 不用刷新我的持仓  因为默认当前就处于我的持仓
             // myPositionList()
             currentPositionList()
         }
-    }, [isFocused])
+    }, [isFocused, isLoggedIn, currentPositionList])
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
         const position = currentMyPositionRef.current

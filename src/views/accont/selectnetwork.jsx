@@ -145,7 +145,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                     )
                 })}
             </View>
-            <BottomCard ref={selectNetWorkExplain} snapPoints={['40%']}>
+            <BottomCard ref={selectNetWorkExplain}>
                 <View className="px-6">
                     <View className="flex-col gap-6 mt-6">
                         <Text className="text-[--color-text] font-[600] text-[18px] leading-5 text-center">

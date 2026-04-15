@@ -1,6 +1,5 @@
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
-import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
 import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
@@ -160,13 +159,7 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'account_asset_announcement_details',
     },
-    {
-        routeName: 'HomeDrawer',
-        component: HomeDrawer,
-        headerShown: false,
-        presentation: 'card',
-        title: '',
-    },
+
     {
         routeName: 'ChangeLanguage',
         component: ChangeLanguage,

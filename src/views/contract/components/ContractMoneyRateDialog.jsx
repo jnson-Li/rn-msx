@@ -38,7 +38,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
         },
     }))
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <View
                 className="flex-col px-3"
                 style={{ gap: scale(12), marginBottom: verticalScale(12) }}
