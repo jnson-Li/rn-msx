@@ -65,10 +65,16 @@ const ShareModal = ({}, ref) => {
                 toast.show({ message: t('commonall_error_toast') })
                 return
             }
-            const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
-            await MediaLibrary.saveToLibraryAsync(assetUri)
+            // const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
+            // await MediaLibrary.saveToLibraryAsync(assetUri)
             if (localUri) {
-                toast.show({ message: t('picture_saved__album'), type: 'success' })
+                toast.show({
+                    message: t('picture_saved__album'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -80,
+                })
             }
         } catch (e) {
             console.error('保存分享错误', e)
@@ -355,7 +361,7 @@ const ShareModal = ({}, ref) => {
                         backgroundColor: 'black',
                         borderRadius: 12,
                     }}
-                    scrollEnabled={Platform.OS !== 'ios'}
+                    scrollEnabled={true}
                     onPageSelected={onPageSelected}
                     className="bg-black border"
                 >
