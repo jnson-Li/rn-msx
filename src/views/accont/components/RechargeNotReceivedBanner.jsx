@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux'
 import { Tips } from '@/assets/icon'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
-
+import { refreshLoginTime } from '@/api/xcard'
 /**
  * RechargeNotReceivedBanner
  *
@@ -20,6 +20,9 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
     const indicatorColor = jsTheme[theme]?.bgColor ?? '#ffffff'
 
     const handleRefresh = () => {
+        refreshLoginTime({}).catch((err) => {
+            console.log('刷新登录时间失败', err)
+        })
         if (!refreshing && onRefresh) {
             onRefresh()
         }

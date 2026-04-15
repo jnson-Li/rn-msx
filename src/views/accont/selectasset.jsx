@@ -162,7 +162,10 @@ export default function SelectAssetScreen({ route, navigation }) {
                     )}
                     <View className="flex-row items-center justify-between flex-1">
                         <View className="flex-col items-center">
-                            <Text className="text-[--color-text] font-[500]" style={proportStyles.fs16}>
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={proportStyles.fs16}
+                            >
                                 {item.name}
                             </Text>
                             {item.subtitle && (
@@ -178,19 +181,19 @@ export default function SelectAssetScreen({ route, navigation }) {
                             {item.balance && (
                                 <Text
                                     className="text-[--color-text] font-[500]"
-                                    style={proportStyles.fs14}
+                                    style={[proportStyles.fs14, { textAlign: 'right' }]}
                                 >
                                     {truncateDecimalTrimZero(
                                         Number(item.price) * Number(item.balance),
                                         2,
-                                    ) ?? '0'}{' '}
+                                    ) ?? '0'}
                                 </Text>
                             )}
 
                             {item.price && (
                                 <Text
                                     className="text-[--color-text-weak] font-[400]"
-                                    style={proportStyles.fs12}
+                                    style={[proportStyles.fs12, { textAlign: 'right' }]}
                                 >
                                     {'$' + item.price}
                                 </Text>

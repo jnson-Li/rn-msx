@@ -4,13 +4,13 @@ import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
-
-import success from '@/assets/images/assetselector/success.png'
-import other from '@/assets/images/assetselector/other.png'
 import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
+
+const success = require('@/assets/images/assetselector/success.png')
+const other = require('@/assets/images/assetselector/other.png')
 
 export default function TransferState({ route, navigation }) {
     const { t } = useTranslation()
@@ -56,19 +56,24 @@ export default function TransferState({ route, navigation }) {
             >
                 <View className="flex flex-col items-center">
                     <View
-                        style={[proportStyles.w70, proportStyles.h70, proportStyles.mb20, styles.statusIconWrap]}
+                        style={[
+                            proportStyles.w70,
+                            proportStyles.h70,
+                            proportStyles.mb24,
+                            styles.statusIconWrap,
+                        ]}
                         className="flex items-center justify-center bg-[--color-text-green-deep]"
                     >
                         <Image
                             source={record.status == '1' || record.status == '2' ? success : other}
-                            className="h-full w-full"
+                            // className="h-full w-full"
                             resizeMode="contain"
                         />
                     </View>
 
                     <Text
                         className="font-[500] text-[--color-text]"
-                        style={[proportStyles.mb8, proportStyles.fs18, proportStyles.lh20]}
+                        style={[proportStyles.mb16, proportStyles.fs18, proportStyles.lh20]}
                     >
                         {t('account_asset_transferred') +
                             ' ' +
@@ -77,8 +82,8 @@ export default function TransferState({ route, navigation }) {
                     </Text>
 
                     <Text
-                        className="text-center font-[400] text-[--color-text-weak]"
-                        style={[proportStyles.fs14, proportStyles.lh16]}
+                        className="text-center font-[400] leading-normal text-[--color-text-weak]"
+                        style={[proportStyles.fs16]}
                     >
                         {handleDirect(record?.fromAcctType, record?.toAcctType)}
                     </Text>
@@ -86,28 +91,37 @@ export default function TransferState({ route, navigation }) {
 
                 <View className="flex w-full flex-col" style={proportStyles.gap16}>
                     <View className="flex-row justify-between">
-                        <Text className="font-[400] text-[--color-text]" style={proportStyles.fs14}>
+                        <Text
+                            className="font-[400] leading-normal text-[--color-text]"
+                            style={proportStyles.fs16}
+                        >
                             {t('account_asset_status')}
                         </Text>
                         <Text
-                            className={`font-[500] ${
+                            className={`font-[500] leading-normal ${
                                 record.status == '1'
                                     ? 'text-[--color-text-warning]'
                                     : record.status == '2'
                                       ? 'text-[--color-text-green-deep]'
                                       : 'text-[--color-text]'
                             }`}
-                            style={proportStyles.fs14}
+                            style={proportStyles.fs16}
                         >
                             {renderState(record?.status)}
                         </Text>
                     </View>
 
                     <View className="flex-row flex justify-between">
-                        <Text className="font-[400] text-[--color-text]" style={proportStyles.fs14}>
+                        <Text
+                            className="font-[400] text-[--color-text] leading-normal"
+                            style={proportStyles.fs16}
+                        >
                             {t('commonall_text_title_time')}
                         </Text>
-                        <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                        <Text
+                            className="font-[500] text-[--color-text] leading-normal"
+                            style={proportStyles.fs16}
+                        >
                             {dayjs(record?.applyTime).format('YYYY/MM/DD HH:mm:ss')}
                         </Text>
                     </View>

@@ -87,7 +87,7 @@ export default function WithdrawalRecord() {
                 }
             default:
                 return {
-                    color: theme === 'dark' ? '#FEAE2B' : '#F6A623',
+                    color: jsTheme[theme].colorTextSubtle,
                     text: t('processing') + `(${t('stonks_estimated_1_15_minutes')})`,
                 }
         }
@@ -118,10 +118,16 @@ export default function WithdrawalRecord() {
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="font-[400] text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
                     </Text>
-                    <Text style={[proportStyles.fs12, { color: status.color }]} className="font-[400]">
+                    <Text
+                        style={[proportStyles.fs12, { color: status.color }]}
+                        className="font-[400]"
+                    >
                         {status.text}
                     </Text>
                 </View>
@@ -150,7 +156,10 @@ export default function WithdrawalRecord() {
     }
 
     return (
-        <View className="flex-1 bg-[--color-background]" style={[proportStyles.ph20, proportStyles.pb16]}>
+        <View
+            className="flex-1 bg-[--color-background]"
+            style={[proportStyles.ph20, proportStyles.pb16]}
+        >
             <FlatList
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}

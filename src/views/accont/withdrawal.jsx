@@ -22,6 +22,7 @@ import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
+import { stockMyAcctPos } from '@/api/us-trade'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import {
     Modal,
@@ -64,6 +65,8 @@ export default function withdrawalScreen({ route, navigation }) {
     const [successPage, setSuccessPage] = useState(false)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
+    // 新增风险提示弹窗
+    const [showRiskModal, setShowRiskModal] = useState(false)
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -145,6 +148,20 @@ export default function withdrawalScreen({ route, navigation }) {
             cancelled = true
         }
     }, [isFocused, userInfo?.email])
+
+    // 若存在全仓持仓则弹出风险提示，提醒用户提现可能影响保证金
+    useEffect(() => {
+        stockMyAcctPos({})
+            .then((res) => {
+                const hasPosition = !!res?.data?.hasPosition
+                if (hasPosition) {
+                    setShowRiskModal(true)
+                }
+            })
+            .catch((err) => {
+                console.log('获取美股账户持仓失败', err)
+            })
+    }, [])
 
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
@@ -725,6 +742,70 @@ export default function withdrawalScreen({ route, navigation }) {
                                 {t('account_asset_ok')}
                             </Text>
                         </Pressable>
+                    </View>
+                </View>
+            </ModalAlert>
+            {/* 风险提示模态框 */}
+            <ModalAlert
+                visible={showRiskModal}
+                onClose={() => setShowRiskModal(false)}
+                containerStyle={styles.modalContainer}
+                closeOnBackdrop={false}
+            >
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
+                    <View className="flex-col" style={styles.modalGap}>
+                        <View className="flex-row items-center justify-center">
+                            <Text
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs18]}
+                            >
+                                {t('account_asset_withdraw_risk_title')}
+                            </Text>
+                        </View>
+                        <View className="flex-row">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal"
+                                style={[proportStyles.fs14]}
+                            >
+                                {t('account_asset_withdraw_risk_content')}
+                            </Text>
+                        </View>
+                        <View className="flex-row border-[--color-background-primary100] border-t">
+                            <Pressable
+                                className="flex-1 flex-row justify-center"
+                                onPress={() => setShowRiskModal(false)}
+                            >
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('colisting_general_btn_cancel')}
+                                </Text>
+                            </Pressable>
+                            <View
+                                className="bg-[--color-background-primary100]"
+                                style={proportStyles.w1}
+                            />
+                            <Pressable
+                                className="flex-1 flex-row justify-center"
+                                onPress={() => setShowRiskModal(false)}
+                            >
+                                <Text
+                                    className="font-[600] text-[--color-text-down]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('account_asset_withdraw_risk_continue')}
+                                </Text>
+                            </Pressable>
+                        </View>
                     </View>
                 </View>
             </ModalAlert>
