@@ -29,6 +29,7 @@ interface Props {
     contentContainerStyle?: object
     activeCategoryKey?: string
     onPressMore?: () => void
+    showEmptyActionButton?: boolean
 }
 
 const scaleUp = (size: number) => proportionalScale(size)
@@ -138,8 +139,12 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(22),
     },
     noDataText: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(19),
+    },
+    noDataText2: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
     },
     moreButton: {
         height: proportionalVerticalScale(40),
@@ -386,6 +391,7 @@ export default function MarketList({
     contentContainerStyle,
     activeCategoryKey,
     onPressMore,
+    showEmptyActionButton = false,
 }: Props) {
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
@@ -438,22 +444,30 @@ export default function MarketList({
     if (!items.length) {
         return (
             <View className="flex-col items-center justify-center flex-1 py-6">
-                <NoDataIcon size={108} fill={''} />
+                <NoDataIcon size={96} fill={''} />
                 <Text
-                    className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                    className="text-[16px] font-[400] text-center text-[--color-text] mt-[20px]"
                     style={styles.noDataText}
                 >
                     {t('colisting_list_text_nodata')}
                 </Text>
-                {/* <AppButton
-                    className="rounded-full"
-                    style={styles.moreButton}
-                    textStyle={styles.moreButtonText}
-                    onPress={onPressMore}
-                    type="gray"
+                <Text
+                    className="text-[12px] font-[400] text-center text-[--color-text-subtle-weak] mt-[8px]"
+                    style={styles.noDataText2}
                 >
-                    {t('stonks_add_to_favorites')}
-                </AppButton> */}
+                    {t('market_empty_no_pairs')}
+                </Text>
+                {showEmptyActionButton ? (
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.moreButton}
+                        textStyle={styles.moreButtonText}
+                        onPress={onPressMore}
+                        type="gray"
+                    >
+                        {t('stonks_add_to_favorites')}
+                    </AppButton>
+                ) : null}
             </View>
         )
     }

@@ -199,6 +199,7 @@ export default function FavoritesContent({
                 onPressSortChange={onPressSortChange}
                 contentContainerStyle={contentContainerStyle}
                 onPressMore={onPressMore}
+                showEmptyActionButton
             />
         </View>
     )

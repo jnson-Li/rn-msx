@@ -385,6 +385,7 @@ export default function MarketScreen({ route }: Props) {
 
                 {thirdLevelOptions.length > 0 ? (
                     <MarketFilterTabs
+                        key={`tertiary-${sceneTab}-${tabState.category}`}
                         value={selectedTags || 'ALL'}
                         options={thirdLevelOptions}
                         variant="tertiary"
