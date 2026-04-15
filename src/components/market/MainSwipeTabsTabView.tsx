@@ -230,7 +230,11 @@ function ReanimatedIndicatorTabBar({
                     />
                 ) : null}
             </ScrollView>
-            <View pointerEvents="none" style={styles.indicatorTrack} className="bg-[--color-border-line]" />
+            <View
+                pointerEvents="none"
+                style={styles.indicatorTrack}
+                className="bg-[--color-border-line]"
+            />
         </View>
     )
 }
@@ -402,14 +406,14 @@ const styles = StyleSheet.create({
     label: {
         margin: 0,
         lineHeight: proportionalFontScale(24),
-        fontWeight: '500',
+        fontWeight: '600',
     },
     indicator: {
         position: 'absolute',
         left: 0,
         bottom: 0,
         backgroundColor: '#B7F51D',
-        height: proportionalVerticalScale(2),
+        height: proportionalVerticalScale(3),
         borderRadius: proportionalScale(999),
     },
     indicatorTrack: {

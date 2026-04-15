@@ -443,9 +443,9 @@ export default function MarketList({
                     className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                     style={styles.noDataText}
                 >
-                    {emptyText || t('colisting_list_text_nodata')}
+                    {t('colisting_list_text_nodata')}
                 </Text>
-                <AppButton
+                {/* <AppButton
                     className="rounded-full"
                     style={styles.moreButton}
                     textStyle={styles.moreButtonText}
@@ -453,7 +453,7 @@ export default function MarketList({
                     type="gray"
                 >
                     {t('stonks_add_to_favorites')}
-                </AppButton>
+                </AppButton> */}
             </View>
         )
     }
