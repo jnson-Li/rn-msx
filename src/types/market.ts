@@ -84,6 +84,7 @@ export interface FetchMarketListParams {
     scene: MarketScene
     tab: string
     category: string
+    tags?: string
     sortField?: Exclude<SortField, null>
     sortOrder?: Exclude<SortOrder, null>
     page?: number

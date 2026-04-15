@@ -792,7 +792,7 @@ export default function PersonalCenter({ navigation }) {
                 }}
             >
                 <ModalBackdrop />
-                <ModalContent>
+                <ModalContent className="p-6">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('log_out')}

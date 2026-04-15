@@ -10,7 +10,8 @@ import launchLight from '../../../../assets/launchLightSmall.png'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
-
+import Logo_light from '@/assets/images/homeImgs/light.webp'
+import Logo_dark from '@/assets/images/homeImgs/dark.webp'
 const SPLASH_DELAY_MS = 2000
 const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
 
@@ -116,14 +117,10 @@ function AnimatedSplashScreen() {
                 className=" bg-[--bg-color]"
             >
                 <Image
-                    source={theme === 'dark' ? launchDark : launchLight}
+                    source={theme === 'dark' ? Logo_dark : Logo_light}
                     style={{
-                        width: 136,
-                        height: 44,
-                        position: 'absolute',
-                        left: '50%',
-                        top: '40%',
-                        transform: [{ translateX: -68 }, { translateY: -22 }],
+                        width: '100%',
+                        height: '90%',
                         resizeMode: 'contain',
                     }}
                     onLoadEnd={onImageLoaded}

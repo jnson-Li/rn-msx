@@ -13,6 +13,9 @@ let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
 })
+
+const BINARY_RESPONSE_TYPES = new Set(['arraybuffer', 'blob'])
+
 function safeStringify(value) {
     try {
         return JSON.stringify(value, null, 2)
@@ -25,6 +28,10 @@ function buildFullUrl(config = {}) {
     const base = config.baseURL || ''
     const url = config.url || ''
     return `${base}${url}`
+}
+
+function isBinaryResponse(response) {
+    return BINARY_RESPONSE_TYPES.has(response?.config?.responseType)
 }
 // 请求拦截器
 
@@ -76,19 +83,22 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        // console.log(
-        //     [
-        //         '[HTTP Response]',
-        //         `status: ${status}`,
-        //         `method: ${(response.config.method || 'get').toUpperCase()}`,
-        //         `url: ${buildFullUrl(response.config)}`,
-        //         `data: ${safeStringify(data?.data ?? null)}`,
-        //     ].join('\n'),
-        // )
+        console.log(
+            [
+                '[HTTP Response]',
+                `status: ${status}`,
+                `method: ${(response.config.method || 'get').toUpperCase()}`,
+                `url: ${buildFullUrl(response.config)}`,
+                `data: ${safeStringify(data?.data ?? null)}`,
+            ].join('\n'),
+        )
         // httpMetric.setHttpResponseCode(response.status)
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()
         PendingQueen.removePending(response.config)
+        if (isBinaryResponse(response)) {
+            return response
+        }
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
