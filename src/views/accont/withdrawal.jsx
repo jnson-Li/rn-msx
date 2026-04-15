@@ -67,6 +67,8 @@ export default function withdrawalScreen({ route, navigation }) {
     const [step2Loading, setStep2Loading] = useState(false)
     // 新增风险提示弹窗
     const [showRiskModal, setShowRiskModal] = useState(false)
+    const [riskConfirmed, setRiskConfirmed] = useState(false)
+    const [hasPosition, setHasPosition] = useState(false)
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -153,8 +155,9 @@ export default function withdrawalScreen({ route, navigation }) {
     useEffect(() => {
         stockMyAcctPos({})
             .then((res) => {
-                const hasPosition = !!res?.data?.hasPosition
-                if (hasPosition) {
+                const positionExists = !!res?.data?.hasPosition
+                setHasPosition(positionExists)
+                if (positionExists) {
                     setShowRiskModal(true)
                 }
             })
@@ -620,6 +623,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                 isDisabled={buttonIsDisabled()}
                                 onPress={() => {
                                     if (!hasResolvedUserType) return
+                                    if (hasPosition && !riskConfirmed) {
+                                        setShowRiskModal(true)
+                                        return
+                                    }
                                     if (normalizedUserType === 1) {
                                         handleSubmit(onSubmit)()
                                         return
@@ -792,7 +799,10 @@ export default function withdrawalScreen({ route, navigation }) {
                             />
                             <Pressable
                                 className="flex-1 flex-row justify-center"
-                                onPress={() => setShowRiskModal(false)}
+                                onPress={() => {
+                                    setRiskConfirmed(true)
+                                    setShowRiskModal(false)
+                                }}
                             >
                                 <Text
                                     className="font-[600] text-[--color-text-down]"

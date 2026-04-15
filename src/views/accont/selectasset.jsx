@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
-import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native'
+import { View, Text, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
 import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
@@ -11,13 +11,12 @@ export default function SelectAssetScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
     const { type } = route.params
     const { t } = useTranslation()
-    const [options, setOptions] = useState([
-        {
-            name: 'USDT',
-            subtitle: 'Tether',
-            logo: require('@/assets/images/chain-logo/USDT.png'),
-        },
-    ])
+    const [options, setOptions] = useState(
+        type === 'send'
+            ? []
+            : [{ name: 'USDT', subtitle: 'Tether', logo: require('@/assets/images/chain-logo/USDT.png') }],
+    )
+    const [loading, setLoading] = useState(type === 'send')
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -97,6 +96,7 @@ export default function SelectAssetScreen({ route, navigation }) {
             } catch (error) {
                 message.error(error.message || 'Error fetching data')
             } finally {
+                setLoading(false)
             }
         }
         fetchData()
@@ -204,6 +204,14 @@ export default function SelectAssetScreen({ route, navigation }) {
             ))
         }
     }, [])
+
+    if (loading) {
+        return (
+            <View className="flex-1 items-center justify-center">
+                <ActivityIndicator />
+            </View>
+        )
+    }
 
     return <ScrollView style={proportStyles.ph20}>{renderItems(type, options)}</ScrollView>
 }

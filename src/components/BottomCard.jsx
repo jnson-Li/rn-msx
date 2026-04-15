@@ -26,10 +26,10 @@ import {
     BottomSheetView,
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { Dimensions } from 'react-native'
+import { Dimensions, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
+import { proportStyles } from '@/styles/proportStyles'
 const BottomCard = forwardRef(
     (
         {
@@ -142,21 +142,19 @@ const BottomCard = forwardRef(
             >
                 {finalSnapPoints.length > 0 && scrollEnabled ? (
                     // 固定高度 + 可滚动
-                    <BottomSheetScrollView
-                        contentContainerStyle={{ paddingBottom: bottomPadding }}
-                    >
-                        {children}
+                    <BottomSheetScrollView contentContainerStyle={{ paddingBottom: bottomPadding }}>
+                        <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
                     </BottomSheetScrollView>
                 ) : finalSnapPoints.length > 0 ? (
                     // 固定高度 + 不可滚动
                     <BottomSheetView style={{ paddingBottom: bottomPadding }}>
-                        {children}
+                        <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
                     </BottomSheetView>
                 ) : (
                     // 动态高度：底部 padding 跟随键盘实时变化，弹窗自动上移
                     <BottomSheetView>
                         <Animated.View style={keyboardPaddingStyle}>
-                            {children}
+                            <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
                         </Animated.View>
                     </BottomSheetView>
                 )}
