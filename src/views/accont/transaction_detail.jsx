@@ -315,7 +315,7 @@ export default function TransactionDetail({ route, navigation }) {
                     setOpenDialog(opened)
                 }}
             >
-                <View style={[proportStyles.ph20, styles.bottomCardContent]}>
+                <View style={[styles.bottomCardContent]}>
                     <Text className="font-[600] text-[--color-text]" style={proportStyles.fs18}>
                         {t('stonks_withdraw_not_arrived_title')}
                     </Text>

@@ -47,7 +47,7 @@ const NotYetOpen = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
 
     return (
         <BottomCard ref={cardRef} handleChanges={handleSheetChanges}>
-            <View className="flex-col gap-5 px-5" style={{ paddingTop: 8 }}>
+            <View className="flex-col gap-5" style={{ paddingTop: 8 }}>
                 <View className="flex-col items-center justify-center">
                     <Image
                         source={theme === 'dark' ? UnDevelopDark : UnDevelopLight}

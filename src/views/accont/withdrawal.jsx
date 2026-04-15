@@ -647,8 +647,8 @@ export default function withdrawalScreen({ route, navigation }) {
                 </View>
             </TouchableWithoutFeedback>
             <BottomCard ref={selectNetworkCardRef}>
-                <View style={[proportStyles.gap24, proportStyles.ph24]}>
-                    <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
+                <View style={[proportStyles.gap24]}>
+                    <View className="flex-col" style={[proportStyles.gap24]}>
                         <Text
                             className="text-[--color-text] font-[600]"
                             style={[proportStyles.fs18, proportStyles.lh20]}

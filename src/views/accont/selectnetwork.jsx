@@ -171,7 +171,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                 })}
             </View>
             <BottomCard ref={selectNetWorkExplain}>
-                <View style={proportStyles.ph24}>
+                <View>
                     <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
                         <Text
                             className="text-[--color-text] font-[600] text-center"

@@ -453,7 +453,7 @@ export default function rechargeScreen({ route, navigation }) {
                 </View>
             </ModalAlert>
             <BottomCard ref={BottomSendSpeedCardRef}>
-                <View style={proportStyles.ph24}>
+                <View>
                     <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
                         <Text
                             className="text-[--color-text] font-[600] text-center"
@@ -489,7 +489,7 @@ export default function rechargeScreen({ route, navigation }) {
                 </View>
             </BottomCard>
             <BottomCard ref={rechargeFeeCardRef}>
-                <View style={[proportStyles.ph24, proportStyles.pv32]}>
+                <View style={[proportStyles.pv32]}>
                     <View className="flex-col" style={proportStyles.gap24}>
                         <Text
                             className="text-center font-[600] text-[--color-text]"
