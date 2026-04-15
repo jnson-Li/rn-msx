@@ -70,13 +70,16 @@ export default function Button({
         <Pressable
             onPress={onPress}
             disabled={isDisabled}
-            style={{
-                height,
-                opacity: isDisabled ? 0.65 : 1,
-                borderRadius: isRounded ? height / 2 : borderRadius,
-                borderWidth: isOutline ? 1 : 0,
-                ...props.style,
-            }}
+            style={[
+                {
+                    // height,
+                    opacity: isDisabled ? 0.65 : 1,
+                    borderRadius: isRounded ? height / 2 : borderRadius,
+                    borderWidth: isOutline ? 1 : 0,
+                    ...props.style,
+                },
+                proportStyles[`h${height}`],
+            ]}
             className={`w-full ${isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
             <View className="flex-row items-center justify-center">
@@ -89,7 +92,7 @@ export default function Button({
                 {title && (
                     <Text
                         className={`text-[${textColor}] font-[500]`}
-                        style={{ lineHeight: height, ...proportStyles.fontSize18 }}
+                        style={{ lineHeight: height, ...proportStyles.fontSize16 }}
                     >
                         {title}
                     </Text>
