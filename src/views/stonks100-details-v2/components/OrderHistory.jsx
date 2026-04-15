@@ -5,10 +5,7 @@ import { HStack } from '@/components/ui'
 import { stockHisOrders, stockHisLimitOrders } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
-import {
-    canNavigateRwaSpotChart,
-    navigateToStonks100Chart,
-} from '@/utils/rwaSpotChartNav.js'
+import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 import { getFormatTimeStr } from '@/utils/data.js'
 import { emitter } from '@/utils/bus.js'
 import {
@@ -32,17 +29,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
 
     const getSideLabel = useCallback(
         (side) => {
-            const lang = String(i18n?.language || '')
-                .toLowerCase()
-                .replace('_', '-')
-            const isBuy = isBuySide(side)
-            if (lang.startsWith('zh-tw') || lang.includes('hant')) {
-                return isBuy ? '買' : '賣'
-            }
-            if (lang.startsWith('zh')) {
-                return isBuy ? '买' : '卖'
-            }
-            return isBuy ? 'buy' : 'sell'
+            return side === 'BUY' ? t('stonks_history_buy') : t('stonks_history_sell')
         },
         [i18n?.language],
     )
@@ -284,7 +271,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
                                     >
-                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol ?? ''})`}
+                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol+'.M' ?? ''})`}
                                     </Text>
                                     <Text className="text-[--color-text]" style={styles.valueText}>
                                         {item?.volume ?? ''}
@@ -377,27 +364,24 @@ const styles = StyleSheet.create({
         gap: scaleUp(8),
     },
     sideBadge: {
-        borderRadius: scaleUp(6),
-        width: scaleUp(24),
-        height: scaleUp(24),
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(4),
+        paddingVertical: scaleUpVertical(3),
         marginRight: scaleUp(8),
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    sideBadgeDefault: {
-        paddingTop: 0,
-        paddingBottom: 0,
-    },
-    sideBadgeAndroid: {
-        paddingTop: 0,
-        paddingBottom: 0,
     },
     sideBadgeText: {
         color: '#fff',
         fontSize: scaleUpFont(12),
         includeFontPadding: false,
-        textAlignVertical: 'bottom',
     },
+    // sideBadgeText: {
+    //     color: '#fff',
+    //     fontSize: scaleUpFont(12),
+    //     includeFontPadding: false,
+    //     textAlignVertical: 'bottom',
+    // },
     symbolText: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(20),

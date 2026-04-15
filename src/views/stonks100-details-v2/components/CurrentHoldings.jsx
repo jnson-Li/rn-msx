@@ -56,7 +56,7 @@ const formatStableUnavailable = (item) => {
     }
 }
 
-const CurrentHoldings = () => {
+const CurrentHoldings = ({ shareDialogRef }) => {
     const { t } = useTranslation()
     const navigation = useNavigation()
     const [loading, setLoading] = useState(false)
@@ -84,16 +84,20 @@ const CurrentHoldings = () => {
             const tokenKey = isUsd
                 ? String(item?.symbol || 'USDT')
                 : formatDisplaySymbol(item?.symbol)
-            navigation.navigate('ShareModal', {
+            const sharePayload = {
                 tokenKey,
                 pnlRatio: isUsd ? '0' : String(item?.pnlRatio ?? '0'),
                 pnlAmt: isUsd ? '0' : String(item?.pnlAmt ?? '0'),
                 balance: String(item?.balance ?? '0'),
                 price: isUsd ? '1.00' : String(item?.price ?? '0'),
+                costPrice: isUsd ? '1.00' : String(item?.costPrice ?? '0'),
+                pricePrecision: item?.pricePrecision || 2,
                 amtTotal: String(item?.amtTotal ?? item?.balance ?? '0'),
-            })
+            }
+
+            shareDialogRef?.current?.open?.(sharePayload)
         },
-        [navigation],
+        [shareDialogRef],
     )
 
     const getStockMyAcctPos = async () => {

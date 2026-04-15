@@ -868,5 +868,17 @@
     "kyc_status_pending": "KYC 인증이 심사 중입니다. 잠시 기다려 주세요",
     "kyc_status_in_progress": "KYC 인증이 진행 중입니다. 완료 후 다시 시도해 주세요",
     "kyc_status_resubmit": "KYC 인증을 다시 제출해야 합니다. 정보를 업데이트해 주세요",
-    "kyc_status_final_reject": "KYC 인증이 최종 거부되었습니다. 거래를 이용할 수 없습니다"
+    "kyc_status_final_reject": "KYC 인증이 최종 거부되었습니다. 거래를 이용할 수 없습니다",
+    "stonks_chart_tab_quote": "시세",
+    "stonks_chart_tab_overview": "개요",
+    "stonks_chart_tab_news": "뉴스",
+    "stonks_chart_tab_finance": "재무",
+    "stonks_chart_tab_report": "리서치 리포트",
+    "stonks_24h_high": "24h 최고가",
+    "stonks_24h_low": "24h 최저가",
+    "stonks_24h_vol": "24h 거래량",
+    "stonks_24h_turnover": "24h 거래대금",
+    "stonks_share_modal_pnl": "손익",
+    "stonks_history_buy": "매수",
+    "stonks_history_sell": "매도"
 }

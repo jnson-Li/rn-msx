@@ -124,21 +124,6 @@ export function useSumsubKyc(options = {}) {
             return false
         }
 
-        if (status === KYC_STATUS.PENDING) {
-            toast?.show?.({ message: t('kyc_status_pending'), type: 'warning' })
-            return false
-        }
-
-        if (status === KYC_STATUS.IN_PROGRESS) {
-            toast?.show?.({ message: t('kyc_status_in_progress'), type: 'warning' })
-            return false
-        }
-
-        // status === REJECTED / RESUBMIT / null → 打开 Sumsub SDK 让用户提交/重新提交
-        if (status === KYC_STATUS.RESUBMIT) {
-            toast?.show?.({ message: t('kyc_status_resubmit'), type: 'warning' })
-        }
-
         try {
             await openSumsubKyc()
             const recheck = await sumsubKycStatus()

@@ -874,5 +874,17 @@
     "kyc_status_pending": "KYC認証は審査中です。しばらくお待ちください",
     "kyc_status_in_progress": "KYC認証が進行中です。完了後にお試しください",
     "kyc_status_resubmit": "KYC認証の再提出が必要です。情報を更新してください",
-    "kyc_status_final_reject": "KYC認証は最終的に拒否されました。取引はご利用いただけません"
+    "kyc_status_final_reject": "KYC認証は最終的に拒否されました。取引はご利用いただけません",
+    "stonks_chart_tab_quote": "相場",
+    "stonks_chart_tab_overview": "概要",
+    "stonks_chart_tab_news": "ニュース",
+    "stonks_chart_tab_finance": "財務",
+    "stonks_chart_tab_report": "リサーチレポート",
+    "stonks_24h_high": "24h高値",
+    "stonks_24h_low": "24h安値",
+    "stonks_24h_vol": "24h出来高",
+    "stonks_24h_turnover": "24h売買代金",
+    "stonks_share_modal_pnl": "損益",
+    "stonks_history_buy": "買い",
+    "stonks_history_sell": "売り"
 }

@@ -55,7 +55,7 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
                     toast.show({
                         message: t('trade_tutorials_tooltips_remove_from_favorites'),
                         duration: 2000,
-                        position: 'top',
+                        position: 'center',
                         offset: -20,
                     })
                 } else {
@@ -68,7 +68,7 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
                     toast.show({
                         message: t('stonks_add_to_favorites'),
                         duration: 2000,
-                        position: 'top',
+                        position: 'center',
                         offset: -20,
                     })
                 }
@@ -93,14 +93,14 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
     }
 
     return (
-        <HStack className="items-center justify-between w-full px-4">
+        <HStack className="justify-between items-center px-4 w-full">
             <Pressable onPress={() => navigation.goBack()}>
                 <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
             </Pressable>
-            <HStack className="items-center justify-end gap-2">
+            <HStack className="gap-2 justify-end items-center">
                 <Pressable
                     onPress={handleFollow}
-                    className="flex-row items-center justify-center"
+                    className="flex-row justify-center items-center"
                     style={styles.favoriteButton}
                 >
                     <FavoriteIcon
@@ -112,7 +112,7 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
                 {showChartButton ? (
                     <Pressable
                         onPress={handleChartPress}
-                        className="flex-row items-center justify-center"
+                        className="flex-row justify-center items-center"
                         style={styles.favoriteButton}
                     >
                         <Icon size={20} className="text-[--color-text]" icon="&#xe671;" />

@@ -21,6 +21,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
+// import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -74,7 +75,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                     toast.show({
                         message: t('trade_tutorials_tooltips_remove_from_favorites'),
                         duration: 2000,
-                        position: 'top',
+                        position: 'center',
                         offset: -20,
                         type: 'success',
                     })
@@ -88,7 +89,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                     toast.show({
                         message: t('stonks_add_to_favorites'),
                         duration: 2000,
-                        position: 'top',
+                        position: 'center',
                         offset: -20,
                         type: 'success',
                     })
@@ -231,7 +232,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                         <Pressable
                             onPress={() => emitter.emit('OPEN_RWA_SEARCH')}
                             style={styles.symbolRow}
-                        >
+                        >  
                             <Text
                                 className="font-[500] text-[--color-text]"
                                 style={styles.symbolText}
@@ -253,7 +254,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
                     )}
-                    <HStack className="" style={styles.priceBlock}>
+                    {showChartButton&&<HStack className="" style={styles.priceBlock}>
                         {hasDisplayPrice ? (
                             <Text
                                 className="text-[--color-text] font-[500]"
@@ -289,7 +290,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                         ) : (
                             renderSkeleton(styles.changeSkeleton)
                         )}
-                    </HStack>
+                    </HStack>}
                 </VStack>
                 <HStack className="gap-2 justify-end items-center">
                     {showChartButton ? (
