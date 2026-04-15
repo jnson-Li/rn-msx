@@ -146,7 +146,7 @@ function ContractLeverageDialog(props, ref) {
     }, [marks])
 
     return (
-        <BottomCard ref={ref} snapPoints={['45%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <View className="px-3">
                 <SettingRow
                     leftContent={{

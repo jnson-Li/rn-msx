@@ -269,7 +269,7 @@ export default function PreferenceSettings() {
                 ))}
             </VStack>
 
-            <BottomCard ref={langCardRef} snapPoints={['50%']}>
+            <BottomCard ref={langCardRef}>
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"
@@ -300,7 +300,7 @@ export default function PreferenceSettings() {
                 </View>
             </BottomCard>
 
-            <BottomCard ref={themeCardRef} snapPoints={['40%']}>
+            <BottomCard ref={themeCardRef}>
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"

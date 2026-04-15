@@ -143,7 +143,7 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
             return (
                 <View
                     key={`${item.orderId}-${item.ctime}-${index}`}
-                    className="bg-[--color-background-primary50]"
+                    className="bg-[--color-background-primary50] mb-[10px]"
                     style={styles.commissionItemContainer}
                 >
                     <View className="flex-row items-center justify-between">

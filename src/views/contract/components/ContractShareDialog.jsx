@@ -582,12 +582,7 @@ const ContractShareDialog = ({}, ref) => {
     }
 
     return (
-        <BottomCard
-            ref={bottomSheetRef}
-            snapPoints={[Platform.OS === 'ios' ? '75%' : '85%']}
-            scrollEnabled={false}
-            enableContentPanningGesture={false}
-        >
+        <BottomCard ref={bottomSheetRef} scrollEnabled={false} enableContentPanningGesture={false}>
             <View className="px-3 pb-4 border-b border-[--color-background-primary100]">
                 <SettingRow
                     leftContent={{

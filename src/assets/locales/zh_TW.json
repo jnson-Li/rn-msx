@@ -880,5 +880,6 @@
     "stonks_24h_turnover": "24h成交額",
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買",
-    "stonks_history_sell": "賣"
+    "stonks_history_sell": "賣",
+    "stonks_profit_loss": "盈虧"
 }

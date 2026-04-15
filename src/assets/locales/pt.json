@@ -879,5 +879,6 @@
     "stonks_24h_turnover": "Volume 24h",
     "stonks_share_modal_pnl": "Lucro/Prejuízo",
     "stonks_history_buy": "Compra",
-    "stonks_history_sell": "Venda"
+    "stonks_history_sell": "Venda",
+    "stonks_profit_loss": "Lucros e perdas"
 }

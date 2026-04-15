@@ -361,7 +361,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             : closePositionData.quantity // 市价:只要数量
 
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['70%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <View>
                 {/* <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">{pnlInfo?.pnl} {pnlInfo?.rateReturn}</Text> */}
                 <View className="px-3 pb-3 border-b border-[--color-background-primary100]">

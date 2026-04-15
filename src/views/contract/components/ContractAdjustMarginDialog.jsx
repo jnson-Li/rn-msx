@@ -220,7 +220,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         },
     }))
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <View className="px-3">
                 <SettingRow
                     leftContent={{

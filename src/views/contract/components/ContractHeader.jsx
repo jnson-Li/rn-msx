@@ -296,7 +296,7 @@ const ContractHeader = ({
                             </View>
                         </Pressable>
                         <View className="flex-row items-center gap-[16px]">
-                            <TouchableOpacity
+                            <Pressable
                                 hitSlop={styles.favoriteHitSlop}
                                 onPress={handleToggleFavorite}
                             >
@@ -311,10 +311,10 @@ const ContractHeader = ({
                                     }
                                     size={scale(22)}
                                 />
-                            </TouchableOpacity>
+                            </Pressable>
                             {isShow && (
                                 <>
-                                    <TouchableOpacity
+                                    <Pressable
                                         onPress={() => previewContractAssetsRef?.current?.open()}
                                     >
                                         <Icon
@@ -322,8 +322,8 @@ const ContractHeader = ({
                                             color="--color-text"
                                             icon="&#xe670;"
                                         />
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
+                                    </Pressable>
+                                    <Pressable
                                         onPress={() => {
                                             // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
                                             navigation.navigate('ContractDetails', {
@@ -335,7 +335,7 @@ const ContractHeader = ({
                                         <Text className="iconfont text-[--color-text] text-[22px]">
                                             &#xe671;
                                         </Text>
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 </>
                             )}
                         </View>
@@ -355,7 +355,7 @@ const ContractHeader = ({
             {isShow && userConfig && (
                 <HStack className="items-center justify-between w-full gap-3">
                     <View className="flex-row items-center gap-2" style={{ width: '60%' }}>
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => switchMarginRef?.current?.open()}
                             style={{ width: '50%' }}
                             className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
@@ -366,9 +366,9 @@ const ContractHeader = ({
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                             </Text>
                             <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                        </TouchableOpacity>
+                        </Pressable>
 
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => leverageRef?.current?.open()}
                             style={{ width: '40%' }}
                             className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
@@ -377,10 +377,10 @@ const ContractHeader = ({
                                 {userConfig?.leverage || 1}X
                             </Text>
                             <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
 
-                    <TouchableOpacity
+                    <Pressable
                         onPress={() => moneyRateRef?.current?.open(moneyRate?.fundingRate || 0)}
                         className="flex-col items-end flex-1 flex-nowrap"
                     >
@@ -390,7 +390,7 @@ const ContractHeader = ({
                         <Text className="text-[--color-text] text-[12px] font-[500] truncate ">
                             {(moneyRate?.fundingRate || 0) + '%'}/{hours}:{minutes}:{seconds}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 </HStack>
             )}
         </View>

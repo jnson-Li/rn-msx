@@ -35,7 +35,6 @@ const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
     return (
         <BottomCard
             ref={bottomSheetRef}
-            snapPoints={['25%']}
             // scrollEnabled={false}
             // enableDynamicSizing={false}
         >

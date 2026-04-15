@@ -33,7 +33,7 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
         }
     }
     return (
-        <BottomCard ref={ref} snapPoints={['35%']} handleChanges={handleBottomChanges}>
+        <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <View className="flex-col gap-[20px] px-3 mb-[20px]">
                 <SettingRow
                     leftContent={{

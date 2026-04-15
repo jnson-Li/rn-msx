@@ -17,13 +17,13 @@ import React, { useEffect, useMemo } from 'react'
 import { View, StyleSheet, Dimensions, Modal } from 'react-native'
 import Animated, {
     cancelAnimation,
-    runOnJS,
     useAnimatedStyle,
     useSharedValue,
     withDelay,
     withSequence,
     withTiming,
 } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { Path, Svg } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 import AlignAndroidText from '@/components/AlignAndroidText'
@@ -104,7 +104,7 @@ export default function Toast({
                 duration,
                 withTiming(0, { duration: FADE_MS }, (finished) => {
                     if (finished && onHide) {
-                        runOnJS(onHide)()
+                        scheduleOnRN(onHide)
                     }
                 }),
             ),

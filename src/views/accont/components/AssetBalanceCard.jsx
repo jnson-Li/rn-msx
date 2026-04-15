@@ -1,14 +1,21 @@
-import { Text, TouchableOpacity, View, StyleSheet } from 'react-native'
-import { memo, useState, useMemo, useEffect } from 'react'
-import { Tips } from '@/assets/icon'
+import { Text, TouchableOpacity, View, StyleSheet, Pressable } from 'react-native'
+import { memo, useState, useMemo, useEffect, use } from 'react'
+import Icon from '@/components/Icon'
+import EyeIcon from '@/assets/icon/home/EyeIcon'
+import { truncateDecimalTrimZero } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
-import { useAnimatedReaction, runOnJS, useSharedValue } from 'react-native-reanimated'
+import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { assetSnapshot } from '@/api/accont'
 import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { scale, verticalScale, moderateScale } from '@/utils/size-matters'
+import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
+import DottedUnderlineText from '@/views/home/components/DottedUnderlineText'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector } from 'react-redux'
+import { proportStyles } from '@/styles/proportStyles'
 
 const styles = StyleSheet.create({
     dotted: {
@@ -36,7 +43,34 @@ const styles = StyleSheet.create({
         lineHeight: scale(30),
     },
     earningsRow: {
+        flex: 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
         gap: verticalScale(4),
+        alignSelf: 'stretch',
+        minWidth: 0,
+    },
+    earningsLabelPressable: {
+        flexShrink: 0,
+    },
+    /** 与「今日收益」并排时占剩余宽度，Text 才会在左列内折行而不盖住图表 */
+    earningsValueWrap: {
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 0,
+    },
+    leftWrap: {
+        flex: 1,
+        minWidth: 0,
+    },
+    chartWrap: {
+        width: 130,
+        alignSelf: 'stretch',
+    },
+    chartInner: {
+        flex: 1,
     },
 })
 
@@ -44,6 +78,8 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     const [displayValue, setDisplayValue] = useState('0.00')
     const [todayEarnings, setTodayEarnings] = useState('$0.00')
     const [todayEarningsPercent, setTodayEarningsPercent] = useState('0.00%')
+    const theme = useSelector((state) => state.user.theme)
+    const showBalance = useSelector((state) => state.user.showBalance)
     const [chartData, setChartData] = useState([])
     const isFocused = useIsFocused()
     const originalEarnings = useSharedValue({ amount: 0, percent: 0 })
@@ -54,15 +90,15 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         () => state.y.amount.value.value,
         (currentValue) => {
             if (isActive) {
-                runOnJS(setTodayEarnings)('--')
-                runOnJS(setTodayEarningsPercent)('--')
-                runOnJS(setDisplayValue)(currentValue.toFixed(2))
+                scheduleOnRN(setTodayEarnings, '--')
+                scheduleOnRN(setTodayEarningsPercent, '--')
+                scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
             } else {
                 const amount = originalEarnings.value.amount
                 const percent = originalEarnings.value.percent
-                runOnJS(setTodayEarnings)(amount)
-                runOnJS(setTodayEarningsPercent)(percent)
-                runOnJS(setDisplayValue)(displayValue)
+                scheduleOnRN(setTodayEarnings, amount)
+                scheduleOnRN(setTodayEarningsPercent, percent)
+                scheduleOnRN(setDisplayValue, displayValue)
             }
         },
         [isActive],
@@ -110,11 +146,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     }, [isFocused])
 
     const displayConfig = useMemo(() => {
+        const palette = jsTheme[theme]
+
         if (todayEarnings === '--') {
             return {
                 earnings: '--',
                 percent: '--',
-                colorClass: 'text-[--color-text]',
+                colorClass: 'text-[--color-text-weak]',
+                chartLineColor: palette.colorTextWeak,
             }
         }
 
@@ -125,19 +164,26 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         const colorClass = isNegative
             ? 'text-[--color-text-down]'
             : isZero
-              ? 'text-[--color-text]'
+              ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
+        const chartLineColor = isNegative
+            ? palette.colorTextDown
+            : isZero
+              ? palette.colorTextWeak
+              : palette.colorTextUp
+
         const sign = isNegative ? '' : isZero ? '' : '+'
-        const formattedEarnings = `${sign}${changeAmount.toFixed(2)}`
-        const formattedPercent = `${sign}${todayEarningsPercent}%`
+        const formattedEarnings = `${sign}${truncateDecimalTrimZero(changeAmount)}`
+        const formattedPercent = `${sign}${truncateDecimalTrimZero(todayEarningsPercent)}%`
 
         return {
             earnings: formattedEarnings,
             percent: formattedPercent,
             colorClass,
+            chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent])
+    }, [todayEarnings, todayEarningsPercent, theme])
 
     const formatBalance = (value, maxLen = 11) => {
         if (value.length <= maxLen) return value
@@ -146,81 +192,107 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
 
     return (
         <View className="flex-row" style={styles.container}>
-            <View className="flex-col justify-between flex-1" style={styles.leftColumn}>
+            <View className="flex-col justify-between" style={[styles.leftColumn, styles.leftWrap]}>
                 <View className="flex-row items-center" style={styles.titleRow}>
-                    <AlignAndroidText className="text-[--color-text-weak] font-[400] text-[14px]">
+                    <AlignAndroidText
+                        className="text-[--color-text-weak] font-[400]"
+                        style={proportStyles.fontSize13}
+                    >
                         {t('stonks_stock_account_balance')}
                     </AlignAndroidText>
-                    <TouchableOpacity onPress={onTipsPress} hitSlop={10}>
-                        <Tips size={scale(14)} />
-                    </TouchableOpacity>
+                    <Pressable onPress={onTipsPress} hitSlop={10}>
+                        {showBalance ? (
+                            <Icon
+                                size={proportionalScale(16)}
+                                className="text-[--color-icon-subtle]"
+                                icon="&#xe6b6;"
+                            />
+                        ) : (
+                            <EyeIcon size={proportionalScale(16)} />
+                        )}
+                    </Pressable>
                 </View>
                 <View className="flex-row items-center flex-1" style={styles.balanceRow}>
                     <Text
-                        className="text-[--color-text] font-[700] text-[32px]"
-                        style={styles.balanceText}
+                        className="text-[--color-text] font-[700] leading-normal"
+                        style={[styles.balanceText, proportStyles.fontSize32]}
                         numberOfLines={1}
                         adjustsFontSizeToFit={true}
                         minimumFontScale={0.4}
                     >
-                        ${formatBalance(displayValue)}
+                        {showBalance ? (
+                            <Text className="text-[--color-text]">*****</Text>
+                        ) : (
+                            '$' + formatBalance(displayValue)
+                        )}
                     </Text>
                 </View>
-                <View className="flex-col items-start flex-1" style={styles.earningsRow}>
-                    <TouchableOpacity onPress={onTodayEarningsPress}>
-                        <Text className="text-[--color-text] font-[400] text-[14px]">
+                <View style={styles.earningsRow}>
+                    <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
+                        <DottedUnderlineText
+                            dotColor={jsTheme[theme].colorText}
+                            style={{ marginTop: 0 }}
+                        >
                             {t('stonks_assets_today_earnings')}
-                        </Text>
-                        <View style={styles.dotted} />
-                    </TouchableOpacity>
-                    <View>
-                        <Text className={`${displayConfig.colorClass} font-[400] text-[14px] `}>
-                            {displayConfig.earnings} ({displayConfig.percent})
-                        </Text>
+                        </DottedUnderlineText>
+                    </Pressable>
+                    <View style={styles.earningsValueWrap}>
+                        <AlignAndroidText
+                            className={`${displayConfig.colorClass} font-[400] text-[14px]`}
+                        >
+                            {showBalance ? (
+                                <Text className="text-[--color-text-subtle]">**********</Text>
+                            ) : (
+                                `${displayConfig.earnings} (${displayConfig.percent})`
+                            )}
+                        </AlignAndroidText>
                     </View>
                 </View>
             </View>
-            {Number(displayValue) > 0 && (
-                <View className="flex-1">
-                    {chartData.length > 0 && (
-                        <CartesianChart
-                            data={chartData}
-                            xKey="day"
-                            yKeys={['amount']}
-                            axisOptions={{
-                                lineColor: 'transparent',
-                                tickCount: 0,
-                            }}
-                            chartPressState={state}
-                            frame={{
-                                lineWidth: 0,
-                                strokeColor: 'transparent',
-                            }}
-                            domainPadding={5}
-                        >
-                            {({ points }) => (
-                                <>
-                                    <Line
-                                        points={points.amount}
-                                        color="#EB4B6D"
-                                        strokeWidth={scale(2)}
-                                        animate={{ type: 'timing', duration: 300 }}
-                                    />
-                                    {isActive && (
-                                        <Circle
-                                            cx={state.x.position}
-                                            cy={state.y.amount.position}
-                                            r={scale(3)}
-                                            color="#EB4B6D"
-                                            opacity={0.8}
-                                        />
+            {Number(displayValue) > 0 &&
+                (showBalance ? null : (
+                    <View style={styles.chartWrap}>
+                        {chartData.length > 0 && (
+                            <View style={styles.chartInner}>
+                                <CartesianChart
+                                    data={chartData}
+                                    xKey="day"
+                                    yKeys={['amount']}
+                                    axisOptions={{
+                                        lineColor: 'transparent',
+                                        tickCount: 0,
+                                    }}
+                                    chartPressState={state}
+                                    frame={{
+                                        lineWidth: 0,
+                                        strokeColor: 'transparent',
+                                    }}
+                                    domainPadding={5}
+                                >
+                                    {({ points }) => (
+                                        <>
+                                            <Line
+                                                points={points.amount}
+                                                color={displayConfig.chartLineColor}
+                                                strokeWidth={scale(1.5)}
+                                                animate={{ type: 'timing', duration: 300 }}
+                                            />
+                                            {isActive && (
+                                                <Circle
+                                                    cx={state.x.position}
+                                                    cy={state.y.amount.position}
+                                                    r={scale(3)}
+                                                    color={displayConfig.chartLineColor}
+                                                    opacity={0.8}
+                                                />
+                                            )}
+                                        </>
                                     )}
-                                </>
-                            )}
-                        </CartesianChart>
-                    )}
-                </View>
-            )}
+                                </CartesianChart>
+                            </View>
+                        )}
+                    </View>
+                ))}
         </View>
     )
 }

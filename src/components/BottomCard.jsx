@@ -1,49 +1,80 @@
-import React, {
-    useCallback,
-    useRef,
-    useMemo,
-    forwardRef,
-    useImperativeHandle,
-} from 'react'
-import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet'
+/**
+ * BottomSheet使用：
+ *
+ * 1️ 有 snapPoints + scrollEnabled = true
+ *     使用 BottomSheetScrollView
+ *     固定高度，内容可滚动
+ *
+ * 2️ 无 snapPoints（动态高度）
+ *     使用 BottomSheetView
+ *     根据内容自动撑开高度（useBottomSheetDynamicSnapPoints）
+ *     不需要滚动容器
+ *     键盘弹出时底部 padding 随键盘高度实时增加，弹窗自动上移（帧级同步）
+ *
+ * 3️ 有 snapPoints + scrollEnabled = false
+ *     使用 BottomSheetView
+ *     固定高度，不可滚动
+ *
+ */
+
+import React, { useCallback, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
+import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated'
+import {
+    BottomSheetModal,
+    BottomSheetBackdrop,
+    BottomSheetScrollView,
+    BottomSheetView,
+} from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { Dimensions, View } from 'react-native'
+import { Dimensions } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
 const BottomCard = forwardRef(
     (
         {
-            snapPoints,
+            snapPoints = [],
             clickisable = true,
             children,
             handleChanges,
             scrollEnabled = true,
             enableContentPanningGesture = true,
             enableDynamicSizing = true,
+            keyboardBehavior = 'interactive',
         },
         ref,
     ) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
-        // 用 ref 避免 setState 触发的重渲染与 present/dismiss 竞态（同一帧内多次 open 时 state 可能不可靠）
         const isAnimatingRef = useRef(false)
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
 
+        const maxHeight = screenHeight - insets.top - 20
+        const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
+
+        // 帧级键盘高度，用于动态高度弹窗的底部 padding 动画
+        const keyboard = useAnimatedKeyboard()
+        const keyboardPaddingStyle = useAnimatedStyle(() => ({
+            paddingBottom: keyboard.height.value + bottomPadding,
+        }))
+
+        // 有 snapPoints 时，通过 Redux keyboardHeight 整体抬高弹窗
         const finalSnapPoints = useMemo(() => {
             return snapPoints.map((point) => {
                 if (typeof point === 'string' && point.includes('%')) {
                     const basePercent = parseFloat(point) / 100
                     const extraPercent = keyboardHeight / screenHeight
-                    return `${(basePercent + extraPercent) * 100}%`
+                    const total = (basePercent + extraPercent) * 100
+                    return `${Math.min(total, (maxHeight / screenHeight) * 100)}%`
                 }
                 if (typeof point === 'number') {
-                    return point + keyboardHeight
+                    return Math.min(point + keyboardHeight, maxHeight)
                 }
                 return point
             })
-        }, [snapPoints, keyboardHeight])
+        }, [snapPoints, keyboardHeight, maxHeight])
 
         useImperativeHandle(ref, () => ({
             open: () => {
@@ -93,12 +124,13 @@ const BottomCard = forwardRef(
             <BottomSheetModal
                 ref={bottomSheetRef}
                 onChange={handleSheetChanges}
-                snapPoints={finalSnapPoints}
+                {...(finalSnapPoints.length > 0 && { snapPoints: finalSnapPoints })}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={enableContentPanningGesture}
                 enableDynamicSizing={enableDynamicSizing}
-                maxDynamicContentSize={screenHeight - insets.top - 20}
-                keyboardBehavior="interactive"
+                maxDynamicContentSize={maxHeight}
+                keyboardBehavior={keyboardBehavior}
+                keyboardBlurBehavior="restore"
                 handleIndicatorStyle={{
                     backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
                 }}
@@ -108,18 +140,25 @@ const BottomCard = forwardRef(
                 }}
                 backdropComponent={renderBackdrop}
             >
-                {scrollEnabled ? (
+                {finalSnapPoints.length > 0 && scrollEnabled ? (
+                    // 固定高度 + 可滚动
                     <BottomSheetScrollView
-                        contentContainerStyle={{
-                            paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20,
-                        }}
+                        contentContainerStyle={{ paddingBottom: bottomPadding }}
                     >
                         {children}
                     </BottomSheetScrollView>
-                ) : (
-                    <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom + 20 : 20 }}>
+                ) : finalSnapPoints.length > 0 ? (
+                    // 固定高度 + 不可滚动
+                    <BottomSheetView style={{ paddingBottom: bottomPadding }}>
                         {children}
-                    </View>
+                    </BottomSheetView>
+                ) : (
+                    // 动态高度：底部 padding 跟随键盘实时变化，弹窗自动上移
+                    <BottomSheetView>
+                        <Animated.View style={keyboardPaddingStyle}>
+                            {children}
+                        </Animated.View>
+                    </BottomSheetView>
                 )}
             </BottomSheetModal>
         )
