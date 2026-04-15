@@ -100,9 +100,9 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     sheetTitle: {
-        fontSize: proportionalFontScale(24),
-        lineHeight: proportionalFontScale(32),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
         textAlign: 'center',
         marginBottom: proportionalVerticalScale(18),
     },
