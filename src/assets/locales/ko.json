@@ -868,5 +868,6 @@
     "kyc_status_pending": "KYC 인증이 심사 중입니다. 잠시 기다려 주세요",
     "kyc_status_in_progress": "KYC 인증이 진행 중입니다. 완료 후 다시 시도해 주세요",
     "kyc_status_resubmit": "KYC 인증을 다시 제출해야 합니다. 정보를 업데이트해 주세요",
-    "kyc_status_final_reject": "KYC 인증이 최종 거부되었습니다. 거래를 이용할 수 없습니다"
+    "kyc_status_final_reject": "KYC 인증이 최종 거부되었습니다. 거래를 이용할 수 없습니다",
+    "stonks_profit_loss": "손익"
 }

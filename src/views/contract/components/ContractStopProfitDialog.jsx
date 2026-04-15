@@ -534,7 +534,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                 className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                             >
                                 <InputField
-                                    placeholder={`盈亏`}
+                                    placeholder={t('stonks_profit_loss')}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
                                     value={
@@ -601,7 +601,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                 className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                             >
                                 <InputField
-                                    placeholder={`盈亏`}
+                                    placeholder={t('stonks_profit_loss')}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
                                     value={

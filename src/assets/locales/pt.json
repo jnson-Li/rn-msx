@@ -867,5 +867,6 @@
     "kyc_status_pending": "A verificação KYC está em análise, por favor aguarde",
     "kyc_status_in_progress": "Verificação KYC em andamento, tente novamente mais tarde",
     "kyc_status_resubmit": "A verificação KYC precisa ser reenviada, atualize suas informações",
-    "kyc_status_final_reject": "A verificação KYC foi rejeitada permanentemente, a negociação não está disponível"
+    "kyc_status_final_reject": "A verificação KYC foi rejeitada permanentemente, a negociação não está disponível",
+    "stonks_profit_loss": "Lucros e perdas"
 }

@@ -874,5 +874,6 @@
     "kyc_status_pending": "KYC認証は審査中です。しばらくお待ちください",
     "kyc_status_in_progress": "KYC認証が進行中です。完了後にお試しください",
     "kyc_status_resubmit": "KYC認証の再提出が必要です。情報を更新してください",
-    "kyc_status_final_reject": "KYC認証は最終的に拒否されました。取引はご利用いただけません"
+    "kyc_status_final_reject": "KYC認証は最終的に拒否されました。取引はご利用いただけません",
+    "stonks_profit_loss": "損益"
 }

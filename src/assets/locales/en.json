@@ -874,5 +874,6 @@
     "kyc_status_pending": "KYC verification is under review, please wait",
     "kyc_status_in_progress": "KYC verification in progress, please try again later",
     "kyc_status_resubmit": "KYC verification needs resubmission, please update your information",
-    "kyc_status_final_reject": "KYC verification has been permanently rejected, trading is unavailable"
+    "kyc_status_final_reject": "KYC verification has been permanently rejected, trading is unavailable",
+    "stonks_profit_loss": "P&L"
 }
