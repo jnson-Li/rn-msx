@@ -100,9 +100,9 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     sheetTitle: {
-        fontSize: proportionalFontScale(24),
-        lineHeight: proportionalFontScale(32),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
         textAlign: 'center',
         marginBottom: proportionalVerticalScale(18),
     },
@@ -203,7 +203,25 @@ const Stonks100HistoryOrdersV2 = () => {
         try {
             const lang = normalizeExportLang(downloadLang)
             const res = await stockOrderRecordExport({ lang })
+
+            if (res?.extra?.code && res.extra.code !== 0) {
+                throw new Error(res.extra.msg || t('stonks_history_download_failed'))
+            }
+
             const rawData = res?.data ?? res
+
+            if (rawData && (rawData instanceof ArrayBuffer || rawData.byteLength !== undefined)) {
+                try {
+                    const text = new TextDecoder().decode(new Uint8Array(rawData))
+                    const json = JSON.parse(text)
+                    if (json.code && json.code !== 0) {
+                        throw new Error(json.msg || t('stonks_history_download_failed'))
+                    }
+                } catch (e) {
+                    if (e instanceof SyntaxError) { /* not JSON, is valid file data */ } else throw e
+                }
+            }
+
             if (!rawData) throw new Error(t('stonks_history_download_failed'))
             const base64 = await toBase64(rawData)
             if (!base64) throw new Error('empty-file')
