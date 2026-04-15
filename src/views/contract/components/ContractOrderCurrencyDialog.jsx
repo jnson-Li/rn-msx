@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, View, Pressable } from 'react-native'
 import BottomCard from '@/components/BottomCard'
+import { proportStyles } from '@/styles/proportStyles'
 import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
 const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
     const bottomSheetRef = useRef(null)
@@ -38,24 +39,31 @@ const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
             // scrollEnabled={false}
             // enableDynamicSizing={false}
         >
-            <View className="px-[24px]" style={{ paddingTop: 24 }}>
+            <View className="" style={proportStyles.pt20}>
                 {dialogData.options.map((item) => {
                     const isActive = item.key === dialogData.selectedKey
                     return (
-                        <TouchableOpacity
+                        <Pressable
                             key={item.key}
                             onPress={() => handleSelect(item)}
-                            className="w-full pb-[20px] flex-row items-center justify-between"
+                            style={[proportStyles.pb20]}
+                            className="w-full  flex-row items-center justify-between"
                         >
-                            <Text className="text-[--color-text] text-[16px] font-[500] leading-normal">
+                            <Text
+                                style={proportStyles.fs16}
+                                className="text-[--color-text] font-[500] leading-normal"
+                            >
                                 {item.label}
                             </Text>
                             {isActive && (
-                                <View className="w-[16px] h-[16px] rounded-full bg-[--color-text] items-center justify-center">
+                                <View
+                                    style={[proportStyles.w16, proportStyles.h16]}
+                                    className="rounded-full bg-[--color-text] items-center justify-center"
+                                >
                                     <SuccessIcon2 size={11} />
                                 </View>
                             )}
-                        </TouchableOpacity>
+                        </Pressable>
                     )
                 })}
             </View>

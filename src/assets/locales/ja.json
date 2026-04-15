@@ -272,6 +272,8 @@
     "stonks_leverage_set_to": "レバレッジを次に設定",
     "stonks_current_leverage": "現在のレバレッジ",
     "stonks_adjusting_leverage_orders": "レバレッジの調整は現在のポジションと指値注文の両方に影響します",
+    "stonks_adjust_leverage_success": "調整成功",
+    "stonks_adjust_leverage_fail": "調整失敗",
     "stonks_adjust_margin": "マージンの調整",
     "stonks_current_position_margin": "現在の証拠金",
     "stonks_est_liq_price_after_adjustment": "調整後の清算参考価格",

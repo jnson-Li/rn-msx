@@ -271,6 +271,8 @@
     "stonks_leverage_set_to": "槓桿調整為",
     "stonks_current_leverage": "當前槓桿",
     "stonks_adjusting_leverage_orders": "調整槓桿將同時影響當前倉位和掛單的槓桿",
+    "stonks_adjust_leverage_success": "調整成功",
+    "stonks_adjust_leverage_fail": "調整失敗",
     "stonks_adjust_margin": "調整保證金",
     "stonks_current_position_margin": "當前倉位保證金",
     "stonks_est_liq_price_after_adjustment": "調整後參考強平價格",

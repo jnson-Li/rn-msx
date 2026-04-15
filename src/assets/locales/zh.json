@@ -285,6 +285,8 @@
     "stonks_leverage_set_to": "杠杆调整为",
     "stonks_current_leverage": "当前杠杆",
     "stonks_adjusting_leverage_orders": "调整杠杆将同时影响当前仓位和挂单的杠杆",
+    "stonks_adjust_leverage_success": "调整成功",
+    "stonks_adjust_leverage_fail": "调整失败",
     "stonks_adjust_margin": "调整保证金",
     "stonks_current_position_margin": "当前仓位保证金",
     "stonks_est_liq_price_after_adjustment": "调整后参考强平价格",

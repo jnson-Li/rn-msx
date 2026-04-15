@@ -1,11 +1,9 @@
 import React, { forwardRef, useRef, useState, useCallback, useImperativeHandle } from 'react'
-import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View } from 'react-native'
-import { moderateScale, scale, verticalScale } from '@/utils/size-matters'
-import { useSelector } from 'react-redux'
+import { Text, View } from 'react-native'
+import { proportStyles } from '@/styles/proportStyles'
 import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -30,7 +28,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                 unsubscribeRef.current = null
             }
         }
-    })
+    }, [])
     useImperativeHandle(ref, () => ({
         open: (fundingRate) => {
             setFundingRate(fundingRate)
@@ -39,30 +37,27 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
     }))
     return (
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
-            <View
-                className="flex-col px-3"
-                style={{ gap: scale(12), marginBottom: verticalScale(12) }}
-            >
+            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mb12]}>
                 <SettingRow
                     leftContent={{
                         value: t('stonks_funding_rate'),
                         size: 'lg',
                         weight: 'bold',
                     }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon
-                                    size={moderateScale(22, 0.2)}
-                                    color="--color-text"
-                                    icon="&#xe63e;"
-                                />
-                            </Pressable>
-                        ),
-                    }}
+                    // rightContent={{
+                    //     icon: (
+                    //         <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                    //             <Icon
+                    //                 size={moderateScale(22, 0.2)}
+                    //                 color="--color-text"
+                    //                 icon="&#xe63e;"
+                    //             />
+                    //         </Pressable>
+                    //     ),
+                    // }}
                 />
 
-                <View className="flex-col" style={{ gap: scale(8) }}>
+                <View className="flex-col" style={proportStyles.gap8}>
                     <SettingRow
                         leftContent={{
                             value: t('stonks_funding_rate_cap_and_floor'),
@@ -89,15 +84,15 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     />
                     <Text
                         className="text-[--color-text] font-[400]"
-                        style={{ fontSize: moderateScale(14, 0.2) }}
+                        style={proportStyles.fs14}
                     >
                         {t('stonks_desc_text')}
                     </Text>
                 </View>
             </View>
             <View
-                className="px-3 border-t border-[--color-background-primary100]"
-                style={{ paddingTop: verticalScale(20) }}
+                className=" border-t border-[--color-background-primary100]"
+                style={proportStyles.pt20}
             >
                 <Button
                     title={t('commonall_filter_btn_apply')}

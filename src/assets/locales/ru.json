@@ -272,6 +272,8 @@
     "stonks_leverage_set_to": "Кредитное плечо установлено на",
     "stonks_current_leverage": "Текущее кредитное плечо",
     "stonks_adjusting_leverage_orders": "Изменение кредитного плеча повлияет как на текущие позиции, так и на открытые ордера",
+    "stonks_adjust_leverage_success": "Настройка выполнена успешно",
+    "stonks_adjust_leverage_fail": "Ошибка настройки",
     "stonks_adjust_margin": "Корректировка маржи",
     "stonks_current_position_margin": "Текущая маржа позиции",
     "stonks_est_liq_price_after_adjustment": "Прогноз ликв. цены после изм.",

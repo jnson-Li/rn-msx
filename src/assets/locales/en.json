@@ -272,6 +272,8 @@
     "stonks_leverage_set_to": "Leverage Set To",
     "stonks_current_leverage": "Current Leverage",
     "stonks_adjusting_leverage_orders": "Adjusting leverage will affect both current positions and open orders",
+    "stonks_adjust_leverage_success": "Leverage Adjusted Successfully",
+    "stonks_adjust_leverage_fail": "Leverage Adjustment Failed",
     "stonks_adjust_margin": "Adjust Margin",
     "stonks_current_position_margin": "Current Position Margin",
     "stonks_est_liq_price_after_adjustment": "Est. Liq. Price After Adjustment",

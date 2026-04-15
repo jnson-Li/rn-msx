@@ -272,6 +272,8 @@
     "stonks_leverage_set_to": "레버리지를 다음으로 설정",
     "stonks_current_leverage": "현재 레버리지",
     "stonks_adjusting_leverage_orders": "레버리지를 조정하면 현재 포지션과 주문 모두에 영향을 미칩니다",
+    "stonks_adjust_leverage_success": "조정 성공",
+    "stonks_adjust_leverage_fail": "조정 실패",
     "stonks_adjust_margin": "마진 조정",
     "stonks_current_position_margin": "현재 포지션 증거금",
     "stonks_est_liq_price_after_adjustment": "조정 후 예상 청산가",
