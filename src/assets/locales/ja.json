@@ -4,6 +4,7 @@
     "no_permission": "権限がありません",
     "webview_xcard_load_failed": "ページの読み込みに失敗しました。ネットワークを確認して再度お試しください",
     "webview_xcard_tap_refresh": "タップして更新",
+    "recharge_refresh": "更新",
     "market_list_error_title": "読み込みに失敗しました",
     "market_list_error_network_retry": "ネットワークエラーです。しばらくしてからもう一度お試しください",
     "ranking_screen_title": "ランキング",

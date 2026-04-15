@@ -4,6 +4,7 @@
     "no_permission": "Нет разрешения",
     "webview_xcard_load_failed": "Не удалось загрузить страницу. Проверьте сеть и повторите попытку",
     "webview_xcard_tap_refresh": "Нажмите для обновления",
+    "recharge_refresh": "Обновить",
     "market_list_error_title": "Не удалось загрузить",
     "market_list_error_network_retry": "Ошибка сети. Повторите попытку позже",
     "ranking_screen_title": "Рейтинг",

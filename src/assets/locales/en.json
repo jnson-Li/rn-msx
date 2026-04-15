@@ -4,6 +4,7 @@
     "no_permission": "No permission",
     "webview_xcard_load_failed": "This page failed to load. Check your network and try again.",
     "webview_xcard_tap_refresh": "Tap to refresh",
+    "recharge_refresh": "Refresh",
     "market_list_error_title": "Load failed",
     "market_list_error_network_retry": "Network error, please try again later",
     "ranking_screen_title": "Ranking",

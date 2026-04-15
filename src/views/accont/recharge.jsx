@@ -6,12 +6,14 @@ import {
     StyleSheet,
     ActivityIndicator,
     Pressable,
+    ScrollView,
 } from 'react-native'
 import { getDepositAddress } from '@/api/us-trade.js'
 import QRCode from 'react-native-qrcode-svg'
 import { xcardRechargeRate } from '@/api/xcard'
 import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
+import Button from '@/components/Button'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import Lightning from '@/assets/images/Lightning.png'
 import ModalAlert from '@/components/ModalAlert'
@@ -23,6 +25,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
+import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
 
 export default function rechargeScreen({ route, navigation }) {
     const iconSize14 = proportStyles.w14.width
@@ -32,8 +35,10 @@ export default function rechargeScreen({ route, navigation }) {
     const [minReciveMount, setMinReciveMount] = useState(false)
     const [receiveFreeInfo, setReceiveFreeInfo] = useState({})
     const [copySuccess, setCopySuccess] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
+    const countdownRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
@@ -61,8 +66,8 @@ export default function rechargeScreen({ route, navigation }) {
     }, [navigation, rechargeInfo])
 
     const getAddress = () => {
-        getDepositAddress()
-            .then((res) => {
+        return Promise.all([
+            getDepositAddress().then((res) => {
                 console.log('[ getAddress ] >', res)
                 if (res.extra.code == 0) {
                     const network = rechargeInfo.netWork
@@ -71,40 +76,51 @@ export default function rechargeScreen({ route, navigation }) {
                             ? res.data.sol_address
                             : network === 'TRON'
                               ? res.data.tron_address
-                              : res.data.evm_address // ETH, BSC, Base 都用这个
-
+                              : res.data.evm_address
                     setAddress(address)
-                } else {
-                    // showAlert(res.extra.msg, { type: 'error' })
                 }
-            })
-            .catch((error) => {
-                console.error('[ getDepositAddresserror ] >', error)
-            })
-        xcardRechargeRate().then((res) => {
-            console.log('[ xcardRechargeRate ] >', res)
-            if (res.extra.code === 0) {
-                console.log('[ xcardRechargeRate ] > 2', res)
-                setReceiveFreeInfo(res.data)
-            }
+            }),
+            xcardRechargeRate().then((res) => {
+                console.log('[ xcardRechargeRate ] >', res)
+                if (res.extra.code === 0) {
+                    setReceiveFreeInfo(res.data)
+                }
+            }),
+        ]).catch((error) => {
+            console.error('[ getDepositAddresserror ] >', error)
+        })
+    }
+
+    const startCountdown = () => {
+        if (countdownRef.current) {
+            countdownRef.current.stop()
+        }
+        const timer = countdownTimer(
+            () => {
+                setCountdown(timer.getFormattedTime())
+            },
+            () => {
+                console.log('倒计时完成！')
+            },
+        )
+        countdownRef.current = timer
+        timer.start()
+    }
+
+    const handleRefresh = () => {
+        if (refreshing) return
+        setRefreshing(true)
+        setAddress('')
+        startCountdown()
+        getAddress().finally(() => {
+            setRefreshing(false)
         })
     }
 
     useEffect(() => {
-        const countdown = countdownTimer(
-            (remaining) => {
-                // 每秒调用一次，传入剩余秒数
-                setCountdown(countdown.getFormattedTime())
-            },
-            () => {
-                // 倒计时完成时调用
-                console.log('倒计时完成！')
-            },
-        )
-        countdown.start()
+        startCountdown()
         return () => {
-            // 在组件卸载时清除计时器
-            countdown.stop()
+            countdownRef.current?.stop()
         }
     }, [])
 
@@ -170,32 +186,18 @@ export default function rechargeScreen({ route, navigation }) {
 
     return (
         <>
-            <View className="flex-1" style={proportStyles.ph20}>
-                {/* 倒计时 */}
-                <View
-                    className="flex-col items-center bg-[--color-border-header]"
-                    style={[
-                        proportStyles.gap8,
-                        proportStyles.br12,
-                        proportStyles.ph20,
-                        proportStyles.pv12,
-                    ]}
-                >
-                    <Text
-                        className="text-center font-[400] leading-normal text-[--color-text-weak]"
-                        style={proportStyles.fs12}
-                    >
-                        {t('account_asset_deposit_security_notice')}
-                    </Text>
-                    <Text
-                        className="text-center font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                    >
-                        {t('account_asset_address_validity_period') + ' '}
-                        {countdown}
-                    </Text>
-                </View>
-                <View className="flex-row items-center justify-center" style={proportStyles.pv24}>
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={proportStyles.ph20}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                bounces={false}
+                overScrollMode="never"
+            >
+                {/* 刷新 */}
+                <RechargeNotReceivedBanner onRefresh={handleRefresh} refreshing={refreshing} />
+
+                <View className="flex-row items-center justify-center" style={proportStyles.mb24}>
                     <View
                         className="border border-[--color-border-line] bg-[--color-background-primary100]"
                         style={[styles.Qrcodes]}
@@ -217,6 +219,32 @@ export default function rechargeScreen({ route, navigation }) {
                         )}
                     </View>
                 </View>
+                {/* 倒计时 */}
+                <View
+                    className="flex-col items-center bg-[--color-border-header]"
+                    style={[
+                        proportStyles.gap8,
+                        proportStyles.br12,
+                        proportStyles.ph20,
+                        proportStyles.pv12,
+                        proportStyles.mb24,
+                    ]}
+                >
+                    <Text
+                        className="text-center font-[400] leading-normal text-[--color-text-weak]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('account_asset_deposit_security_notice')}
+                    </Text>
+                    <Text
+                        className="text-center font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                    >
+                        {t('account_asset_address_validity_period') + ' '}
+                        {countdown}
+                    </Text>
+                </View>
+
                 <Pressable
                     className="flex-row items-center"
                     style={[proportStyles.gap4, proportStyles.mb12]}
@@ -381,7 +409,7 @@ export default function rechargeScreen({ route, navigation }) {
                         *{t('stonks_deposit_network_token_warning')}
                     </Text>
                 </View>
-            </View>
+            </ScrollView>
             {/* 模态框 */}
             <ModalAlert
                 visible={minReciveMount}

@@ -4,6 +4,7 @@
     "no_permission": "권한 없음",
     "webview_xcard_load_failed": "페이지를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요",
     "webview_xcard_tap_refresh": "탭하여 새로고침",
+    "recharge_refresh": "새로고침",
     "market_list_error_title": "불러오기에 실패했습니다",
     "market_list_error_network_retry": "네트워크 오류입니다. 잠시 후 다시 시도해 주세요",
     "ranking_screen_title": "랭킹",

@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Image, TouchableOpacity, Linking, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { truncateDecimalTrimZero, copyText } from '@/utils/utils'
+import { truncateDecimalTrimZero } from '@/utils/utils'
 import dayjs from 'dayjs'
 import BigNumber from 'bignumber.js'
 import { useSelector } from 'react-redux'
@@ -9,10 +9,11 @@ import { jsTheme } from '@/theme/jstheme'
 import BottomCard from '@/components/BottomCard.jsx'
 import { useToast } from '@/hooks/useToast.jsx'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import { scale, verticalScale } from '@/utils/size-matters'
-import { OnlineServiceIcon } from '@/assets/icon'
+import { proportStyles } from '@/styles/proportStyles'
+import { CopyIcon, OnlineServiceIcon } from '@/assets/icon'
 import { showCustomerService } from '@/utils/intercom'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 
 export default function TransactionDetail({ route, navigation }) {
@@ -28,9 +29,8 @@ export default function TransactionDetail({ route, navigation }) {
     useLayoutEffect(() => {
         navigation.setOptions({
             title:
-                (record.type === 2
-                    ? t('commonall_column_tab_receive')
-                    : t('account_asset_withdraw')) + t('commonall_resultpage_title_details'),
+                (record.type === 2 ? t('ipo_subscribe_deposit') : t('account_asset_withdraw')) +
+                t('commonall_resultpage_title_details'),
             headerRight: () => (
                 <Pressable
                     onPress={() => {
@@ -68,7 +68,7 @@ export default function TransactionDetail({ route, navigation }) {
 
     const handleCope = (text) => {
         if (!text) return
-        copyText(String(text)).then(() => {
+        useCopyToClipboard(String(text)).then(() => {
             toast.show({
                 message: t('commonall_toast_text_copied'),
                 type: 'success',
@@ -80,12 +80,12 @@ export default function TransactionDetail({ route, navigation }) {
         return new BigNumber(String(fee)).plus(new BigNumber(String(fixFee || 0))).toString()
     }
 
-    const Row = ({ label, value, onPressValue, valueStyle }) => {
+    const Row = ({ label, value, onPressValue, valueStyle, showCopyIcon = false }) => {
         return (
-            <View className="flex-row items-center justify-between" style={styles.row}>
+            <View className="flex-row items-center justify-between" style={proportStyles.gap12}>
                 <Text
-                    style={{ width: '35%' }}
-                    className="text-[14px] font-[400] text-[--color-text-subtle]"
+                    className="font-[400] text-[--color-text-subtle]"
+                    style={[proportStyles.fs14, { width: '35%' }]}
                 >
                     {label}
                 </Text>
@@ -93,15 +93,16 @@ export default function TransactionDetail({ route, navigation }) {
                     activeOpacity={onPressValue ? 0.7 : 1}
                     onPress={onPressValue}
                     disabled={!onPressValue}
-                    style={{ width: '65%' }}
+                    style={[{ width: '65%' }, styles.valueWrap]}
                 >
                     <Text
-                        className="text-[14px] font-[400] text-[--color-text] text-right"
-                        style={valueStyle}
+                        className="font-[400] text-[--color-text] text-right"
+                        style={[proportStyles.fs14, styles.valueText, valueStyle]}
                         numberOfLines={3}
                     >
                         {value}
                     </Text>
+                    {showCopyIcon ? <CopyIcon size={proportStyles.w17.width} /> : null}
                 </TouchableOpacity>
             </View>
         )
@@ -119,12 +120,16 @@ export default function TransactionDetail({ route, navigation }) {
 
         if (isWithdraw) {
             return (
-                <View className="rounded-lg bg-[--color-background]" style={{ gap: 20 }}>
+                <View
+                    className="bg-[--color-background]"
+                    style={[proportStyles.br8, proportStyles.gap20]}
+                >
                     <Row label={t('stonks_transfer_network')} value={record.network || '--'} />
                     <Row
                         label={t('account_asset_address')}
                         value={record.address || '--'}
-                        // onPressValue={() => handleCope(record.address)}
+                        onPressValue={record.address ? () => handleCope(record.address) : undefined}
+                        showCopyIcon={!!record.address}
                     />
                     <Row
                         label={t('stonks_transaction_hash')}
@@ -160,12 +165,16 @@ export default function TransactionDetail({ route, navigation }) {
         }
 
         return (
-            <View className="rounded-lg bg-[--color-background]" style={{ gap: 20 }}>
+            <View
+                className="bg-[--color-background]"
+                style={[proportStyles.br8, proportStyles.gap20]}
+            >
                 <Row label={t('account_asset_network')} value={record.network || '--'} />
                 <Row
                     label={t('account_asset_address')}
                     value={record.address || '--'}
-                    // onPressValue={() => handleCope(record.address)}
+                    onPressValue={record.address ? () => handleCope(record.address) : undefined}
+                    showCopyIcon={!!record.address}
                 />
                 <Row
                     label={t('stonks_transaction_hash')}
@@ -211,14 +220,14 @@ export default function TransactionDetail({ route, navigation }) {
     const status = getStatusText(record.status)
     const isWithdraw = record.type === 1
     const amountPrefix = record.type === 2 ? '+' : '-'
-    const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
+    // const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
     return (
         <View
-            className="flex-1 bg-[--color-background] px-[20px] pb-4"
-            style={{ paddingBottom: insets.bottom + 20 }}
+            className="flex-1 bg-[--color-background]"
+            style={[proportStyles.ph20, { paddingBottom: insets.bottom + 20 }]}
         >
-            <View className="mt-8 w-full" style={styles.pageGap}>
-                <View className="items-center" style={styles.headerGap}>
+            <View className="w-full" style={[proportStyles.mt32, proportStyles.gap28]}>
+                <View className="items-center" style={proportStyles.gap12}>
                     <View
                         style={[
                             styles.coinIconWrap,
@@ -237,14 +246,17 @@ export default function TransactionDetail({ route, navigation }) {
 
                     <View className="items-center" style={styles.amountBlockGap}>
                         <Text
-                            className="text-[24px] font-[600] text-[--color-text]"
-                            style={{ color: amountColor }}
+                            className="font-[600] text-[--color-text]"
+                            style={[proportStyles.fs24]}
                         >
                             {amountPrefix}
                             {truncateDecimalTrimZero(record.amount, 6, true)} {record.coin || ''}
                         </Text>
 
-                        <Text style={{ color: status.color }} className="text-[14px] font-[500]">
+                        <Text
+                            style={[proportStyles.fs14, { color: status.color }]}
+                            className="font-[500]"
+                        >
                             {status.text}
                         </Text>
 
@@ -257,8 +269,11 @@ export default function TransactionDetail({ route, navigation }) {
                                 }}
                             >
                                 <Text
-                                    className="text-[14px] font-[500]"
-                                    style={{ color: jsTheme[theme].colorTextWarning }}
+                                    className="font-[500]"
+                                    style={[
+                                        proportStyles.fs14,
+                                        { color: jsTheme[theme].colorTextWarning },
+                                    ]}
                                 >
                                     {t('stonks_withdraw_not_arrived_title')}
                                 </Text>
@@ -274,16 +289,18 @@ export default function TransactionDetail({ route, navigation }) {
                 <View className="flex-1 justify-end">
                     <TouchableOpacity
                         activeOpacity={0.9}
-                        className="mt-6 rounded-lg items-center justify-center"
+                        className="items-center justify-center"
                         style={{
-                            height: verticalScale(48),
+                            ...proportStyles.mt24,
+                            ...proportStyles.br8,
+                            ...proportStyles.h48,
                             backgroundColor: jsTheme[theme].colorTextGreen,
                         }}
                         onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })}
                     >
                         <Text
-                            className="text-[16px] font-[600]"
-                            style={{ color: jsTheme[theme].colorTextBlack }}
+                            className="font-[600]"
+                            style={[proportStyles.fs16, { color: jsTheme[theme].colorTextBlack }]}
                         >
                             {t('stonks_submit_another')}
                         </Text>
@@ -298,11 +315,11 @@ export default function TransactionDetail({ route, navigation }) {
                     setOpenDialog(opened)
                 }}
             >
-                <View className="px-5" style={styles.bottomCardContent}>
-                    <Text className="text-[18px] font-[600] text-[--color-text]">
+                <View style={[proportStyles.ph20, styles.bottomCardContent]}>
+                    <Text className="font-[600] text-[--color-text]" style={proportStyles.fs18}>
                         {t('stonks_withdraw_not_arrived_title')}
                     </Text>
-                    <Text className="text-[14px] font-[400] text-[--color-text]">
+                    <Text className="font-[400] text-[--color-text]" style={proportStyles.fs14}>
                         {t('stonks_withdraw_not_arrived_desc')}
                     </Text>
                 </View>
@@ -312,20 +329,26 @@ export default function TransactionDetail({ route, navigation }) {
 }
 
 const styles = {
-    row: { gap: scale(12) },
-    pageGap: { gap: verticalScale(28) },
-    headerGap: { gap: verticalScale(12) },
+    valueWrap: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        ...proportStyles.gap8,
+    },
+    valueText: {
+        flexShrink: 1,
+    },
     coinIconWrap: {
-        width: scale(48),
-        height: scale(48),
-        borderRadius: scale(24),
+        ...proportStyles.w48,
+        ...proportStyles.h48,
+        ...proportStyles.br24,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    coinIcon: { width: scale(48), height: scale(48) },
-    amountBlockGap: { gap: verticalScale(6) },
-    bottomCardContent: { gap: verticalScale(16), paddingTop: verticalScale(10) },
+    coinIcon: { ...proportStyles.w48, ...proportStyles.h48 },
+    amountBlockGap: { ...proportStyles.gap6 },
+    bottomCardContent: { ...proportStyles.gap16, ...proportStyles.pt10 },
 }
 
 // eth : https://etherscan.io/
