@@ -7,6 +7,7 @@ import {
     Keyboard,
     Image,
     StyleSheet,
+    Pressable,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
@@ -53,6 +54,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [networkInputFocused, setNetworkInputFocused] = useState(null)
     const [amountInputFocused, setAmountInputFocused] = useState(null)
     const [userType, setUserType] = useState(null)
+    const [userTypeLoading, setUserTypeLoading] = useState(true)
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
@@ -74,13 +76,14 @@ export default function withdrawalScreen({ route, navigation }) {
         reset,
         getValues,
         setValue,
+        trigger,
     } = useForm({
         defaultValues: {
             address: '',
             network: '',
             amount: '',
         },
-        mode: 'onBlur', // onChange
+        mode: 'onChange', // onChange onBlur
     })
     const { t } = useTranslation()
 
@@ -89,7 +92,7 @@ export default function withdrawalScreen({ route, navigation }) {
         navigation.setOptions({
             title: t('account_asset_withdraw') + ' ' + withdrawalInfo.name,
             headerRight: () => (
-                <TouchableOpacity
+                <Pressable
                     onPress={() => {
                         // navigation.navigate('HistoryPop', {
                         //     name: t('stonks_receive_history'),
@@ -105,7 +108,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     }}
                 >
                     <HistoryIcon />
-                </TouchableOpacity>
+                </Pressable>
             ),
         })
         // 选择非USDT的时候,默认BASE链
@@ -119,19 +122,55 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [navigation, withdrawalInfo])
 
     useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', () => {
+            Keyboard.dismiss()
+        })
+        return unsubscribe
+    }, [navigation])
+
+    useEffect(() => {
+        let cancelled = false
+        setUserTypeLoading(true)
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                setUserType(res.data?.userType) //res.data?.userType
+                if (!cancelled) setUserType(res.data?.userType)
             })
             .catch((err) => {
                 console.log('获取用户来源失败', err)
             })
+            .finally(() => {
+                if (!cancelled) setUserTypeLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
     }, [isFocused, userInfo?.email])
 
-    const FIX_FEE = useMemo(() => {
-        // userType 为 2 时手续费 5，为 1 时手续费 0.5
-        return userType === 2 ? 5 : 0.5
+    /** 可提现余额（数字）；无效则为 NaN */
+    const withdrawableBalance = useMemo(() => {
+        const raw = withdrawalInfo?.balance
+        if (raw === null || raw === undefined || raw === '') return NaN
+        const n =
+            typeof raw === 'number' ? raw : Number.parseFloat(String(raw).trim().replace(/,/g, ''))
+        return Number.isFinite(n) ? n : NaN
+    }, [withdrawalInfo?.balance])
+
+    const hasWithdrawableBalance = withdrawableBalance > 0
+
+    /** 接口可能返回数字或字符串，统一成数字再判断 */
+    const normalizedUserType = useMemo(() => {
+        if (userType == null || userType === '') return null
+        const n = Number(userType)
+        return Number.isFinite(n) ? n : null
     }, [userType])
+
+    const requires2FACode = normalizedUserType === 2
+    const hasResolvedUserType = normalizedUserType === 1 || normalizedUserType === 2
+
+    const FIX_FEE = useMemo(() => {
+        // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
+        return normalizedUserType === 2 ? 5 : 0.5
+    }, [normalizedUserType])
 
     const selectNetwork = useMemo(() => {
         return [
@@ -189,6 +228,13 @@ export default function withdrawalScreen({ route, navigation }) {
         }
     }
 
+    // 切换网络后，如果地址已有值则重新触发校验
+    useEffect(() => {
+        if (getValues('address')) {
+            trigger('address')
+        }
+    }, [selectChain])
+
     const handleNetworkFee = useCallback(() => {
         setVisible(!visible)
     }, [visible])
@@ -225,18 +271,32 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const buttonIsDisabled = useCallback(() => {
+        if (userTypeLoading || !hasWithdrawableBalance || !hasResolvedUserType) return true
         const address = watch('address')
         const amount = watch('amount')
+        const amountNum = Number.parseFloat(amount)
         const isAddressValid = handleAddressValidation(address) === true
-        const isAmountValid =
-            withdrawalInfo.name === 'USDT' ? parseFloat(amount) > FIX_FEE : parseFloat(amount) > 0
-        // TRON 链金额限制检查
+        const isAmountValid = withdrawalInfo.name === 'USDT' ? amountNum > FIX_FEE : amountNum > 0
+        const withinBalance =
+            Number.isFinite(amountNum) && Number.isFinite(withdrawableBalance)
+                ? amountNum <= withdrawableBalance + 1e-8
+                : false
         let isTronLimitValid = true
         if (selectChain === 3) {
-            isTronLimitValid = parseFloat(amount) <= 50000
+            isTronLimitValid = amountNum <= 50000
         }
-        return Boolean(!(isAddressValid && isAmountValid && isTronLimitValid))
-    }, [watch, handleAddressValidation, selectChain, withdrawalInfo.name])
+        return Boolean(!(isAddressValid && isAmountValid && withinBalance && isTronLimitValid))
+    }, [
+        watch,
+        handleAddressValidation,
+        selectChain,
+        withdrawalInfo.name,
+        FIX_FEE,
+        userTypeLoading,
+        hasWithdrawableBalance,
+        withdrawableBalance,
+        hasResolvedUserType,
+    ])
 
     const onSubmit = useCallback(
         (formData) => {
@@ -247,33 +307,50 @@ export default function withdrawalScreen({ route, navigation }) {
                 amount: parseFloat(amount),
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
-            if (userType && userType == 2) {
+            if (requires2FACode) {
                 params.twoFACode = code2FA
             }
             stockWithdraw(params)
                 .then((res) => {
                     console.log('[ 提现申请 ] >', res)
                     if (res.extra.code == 0) {
+                        setShow2FAModal(false)
+                        setCodeError2FA(false)
+                        setCode2FA('')
                         setSuccessPage(true)
-                        setShow2FAModal(true)
                     } else if (res.extra.code == 12005) {
-                        setCodeError2FA(true)
+                        if (requires2FACode) {
+                            setCodeError2FA(true)
+                        } else {
+                            toast.show({
+                                message: res.extra.msg,
+                                type: 'error',
+                                duration: 2000,
+                            })
+                        }
                     } else {
-                        setShow2FAModal(true)
                         toast.show({
                             message: res.extra.msg,
                             type: 'error',
                             duration: 2000,
-                            // offset: -20,
                         })
                     }
                 })
                 .catch((error) => {
                     console.error('[ 提币失败 ] >', error)
+                    setShow2FAModal(false)
                 })
             console.log('提交提现申请', { address, amount }, params)
         },
-        [code2FA, getValues, selectChain, selectNetwork, userType, withdrawalInfo.name],
+        [
+            code2FA,
+            getValues,
+            selectChain,
+            selectNetwork,
+            requires2FACode,
+            withdrawalInfo.name,
+            toast,
+        ],
     )
 
     const handleSuccessConfirm = useCallback(() => {
@@ -344,13 +421,15 @@ export default function withdrawalScreen({ route, navigation }) {
                             focusedField={addressInputFocused}
                             rightSlot={
                                 <View className="flex-row items-center gap-3">
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            setValue('address', '')
-                                        }}
-                                    >
-                                        <CloseIcon />
-                                    </TouchableOpacity>
+                                    {!!watch('address') && (
+                                        <Pressable
+                                            onPress={() => {
+                                                setValue('address', '', { shouldValidate: true })
+                                            }}
+                                        >
+                                            <CloseIcon />
+                                        </Pressable>
+                                    )}
                                     {/* <TouchableOpacity className="mt-1" onPress={handleScan}>
                                         <ScanIcon size={18} />
                                     </TouchableOpacity> */}
@@ -369,7 +448,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             focusedField={networkInputFocused}
                             readOnly={true}
                             rightSlot={
-                                <TouchableOpacity
+                                <Pressable
                                     disabled={symboyType(withdrawalInfo.name).isdisable}
                                     hitSlop={20}
                                     onPress={() => {
@@ -384,7 +463,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     >
                                         <DownArrow />
                                     </View>
-                                </TouchableOpacity>
+                                </Pressable>
                             }
                         />
                         <FormField
@@ -410,10 +489,11 @@ export default function withdrawalScreen({ route, navigation }) {
                                     <Text className="text-[--color-text] font-[600] text-[14px] pr-3">
                                         USDT
                                     </Text>
-                                    <TouchableOpacity
+                                    <Pressable
                                         onPress={() => {
-                                            // console.log("全部");
-                                            setValue('amount', withdrawalInfo?.balance)
+                                            setValue('amount', withdrawalInfo?.balance, {
+                                                shouldValidate: true,
+                                            })
                                         }}
                                     >
                                         <Text
@@ -422,7 +502,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         >
                                             {t('commonall_column_tab_all')}
                                         </Text>
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 </View>
                             }
                         />
@@ -445,13 +525,13 @@ export default function withdrawalScreen({ route, navigation }) {
                     <View className="flex-col items-center">
                         <View className="flex-col w-full gap-5">
                             <View className="flex-row items-center justify-between">
-                                <TouchableOpacity onPress={handleNetworkFee}>
+                                <Pressable onPress={handleNetworkFee}>
                                     <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
                                         {' '}
                                         {t('commonall_column_tab_network_fee')}
                                     </Text>
                                     <View style={[styles.dotted]} />
-                                </TouchableOpacity>
+                                </Pressable>
                                 <Text className="text-[--color-text] font-[500] text-[14px] leading-5">
                                     {FIX_FEE} USDT
                                 </Text>
@@ -474,10 +554,13 @@ export default function withdrawalScreen({ route, navigation }) {
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
                                 onPress={() => {
-                                    if (userType && userType == 1) {
-                                        console.log('userType>>>>>>>>>>', userType)
+                                    if (!hasResolvedUserType) return
+                                    if (normalizedUserType === 1) {
                                         handleSubmit(onSubmit)()
-                                    } else {
+                                        return
+                                    }
+                                    if (normalizedUserType === 2) {
+                                        setCodeError2FA(false)
                                         setShow2FAModal(true)
                                     }
                                 }}
@@ -491,7 +574,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
+            <BottomCard ref={selectNetworkCardRef}>
                 <View className="gap-6 px-6">
                     <View className="flex-col gap-6 mt-6">
                         <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
@@ -505,7 +588,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         </Text>
                     </View>
                     {selectNetwork.map((item, index) => (
-                        <TouchableOpacity
+                        <Pressable
                             key={`network-chain-${index}`}
                             className={`flex-col gap-2 p-4 border border-[${index == selectChain ? '--color-text' : '--color-border-line'}] rounded-[12px]`}
                             onPress={() => {
@@ -527,7 +610,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             <Text className="text-[--color-text-weak] font-[400] text-[12px]">
                                 {t('account_asset_arrival_time')}：{item.moneytime}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     ))}
                 </View>
             </BottomCard>
@@ -549,7 +632,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 {t('account_asset_withdraw_fee_content')}
                             </Text>
                         </View>
-                        <TouchableOpacity
+                        <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handleNetworkFee}
                         >
@@ -559,7 +642,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             >
                                 {t('account_asset_ok')}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
                 </View>
             </ModalAlert>
