@@ -51,9 +51,9 @@ export default function MarketCategoryTabs({
             showsHorizontalScrollIndicator={false}
             style={styles.container}
             contentContainerStyle={styles.contentContainer}
-            onTouchStart={() => onInteractionChange?.(true)}
-            onTouchEnd={() => onInteractionChange?.(false)}
-            onTouchCancel={() => onInteractionChange?.(false)}
+            onScrollBeginDrag={() => onInteractionChange?.(true)}
+            onScrollEndDrag={() => onInteractionChange?.(false)}
+            onMomentumScrollEnd={() => onInteractionChange?.(false)}
         >
             {options.map((item) => {
                 const active = item.key === value

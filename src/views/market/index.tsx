@@ -122,9 +122,9 @@ function MarketFilterTabs({
             contentContainerStyle={
                 isSecondary ? styles.secondaryTabsContent : styles.tertiaryTabsContent
             }
-            onTouchStart={() => onInteractionChange?.(true)}
-            onTouchEnd={() => onInteractionChange?.(false)}
-            onTouchCancel={() => onInteractionChange?.(false)}
+            onScrollBeginDrag={() => onInteractionChange?.(true)}
+            onScrollEndDrag={() => onInteractionChange?.(false)}
+            onMomentumScrollEnd={() => onInteractionChange?.(false)}
         >
             {options.map((item) => {
                 const active = item.key === value
@@ -220,7 +220,9 @@ export default function MarketScreen({ route }: Props) {
             { key: 'Crypto', label: t('stonks_us_tag_crypto') },
             { key: 'Consumer', label: t('stonks_us_tag_consumer') },
             { key: 'Gaming', label: t('stonks_us_tag_gaming') },
+            { key: 'AI', label: t('stonks_us_tag_ai') },
             { key: 'Technology', label: t('stonks_us_tag_technology') },
+            { key: 'Commodities', label: t('stonks_us_tag_commodities') },
             { key: 'Energy', label: t('stonks_us_tag_energy') },
             { key: 'Aviation', label: t('stonks_us_tag_aviation') },
             { key: 'Finance', label: t('stonks_us_tag_finance') },
@@ -383,6 +385,7 @@ export default function MarketScreen({ route }: Props) {
 
                 {thirdLevelOptions.length > 0 ? (
                     <MarketFilterTabs
+                        key={`tertiary-${sceneTab}-${tabState.category}`}
                         value={selectedTags || 'ALL'}
                         options={thirdLevelOptions}
                         variant="tertiary"
