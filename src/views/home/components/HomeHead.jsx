@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Image } from 'expo-image'
+import LottieView from 'lottie-react-native'
 import Icon from '@/components/Icon'
 import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
@@ -9,8 +9,8 @@ import { StyleSheet, Text, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import DottedUnderlineText from './DottedUnderlineTextNew'
-import homeLogin from '@/assets/images/homeImgs/login.webp'
-import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.webp'
+import homeLogin from '@/assets/images/homeImgs/homeLogin.json'
+import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
@@ -155,10 +155,12 @@ const HomeHead = ({ navigation }) => {
         <VStack className="w-full">
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
-                    <Image
+                    <LottieView
                         source={theme === 'light' ? homeLogin_ligth : homeLogin}
                         style={styles.guestImage}
-                        contentFit="contain"
+                        resizeMode="contain"
+                        autoPlay
+                        loop
                     />
                     {i18n.language == 'en' && (
                         <Text

@@ -1,17 +1,15 @@
-import { Image } from 'expo-image'
 import React, { useEffect, useCallback, useRef, useMemo, useState } from 'react'
 import { Text, View } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import launchDark from '../../../../assets/launchDarkSmall.png'
-import launchLight from '../../../../assets/launchLightSmall.png'
+import LottieView from 'lottie-react-native'
+import launchDark from '@/assets/images/homeImgs/launchDark.json'
+import launchLight from '@/assets/images/homeImgs/launchLight.json'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
-import Logo_light from '@/assets/images/homeImgs/light.webp'
-import Logo_dark from '@/assets/images/homeImgs/dark.webp'
 const SPLASH_DELAY_MS = 2000
 const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
 
@@ -116,14 +114,16 @@ function AnimatedSplashScreen() {
                 }}
                 className=" bg-[--bg-color]"
             >
-                <Image
-                    source={theme === 'dark' ? Logo_dark : Logo_light}
+                <LottieView
+                    source={theme === 'dark' ? launchDark : launchLight}
                     style={{
                         width: '100%',
                         height: '90%',
-                        resizeMode: 'contain',
                     }}
-                    onLoadEnd={onImageLoaded}
+                    resizeMode="contain"
+                    autoPlay
+                    loop
+                    onAnimationLoaded={onImageLoaded}
                 />
                 <Text
                     className="text-[--color-text]"
