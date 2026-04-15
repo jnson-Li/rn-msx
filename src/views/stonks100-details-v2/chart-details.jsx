@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native'
-import { useState, useEffect, useCallback } from 'react'
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { queryUsStocksDetail, queryUsStocksList } from '@/api/us-trade.js'
@@ -13,7 +13,8 @@ import {
 import AppButton from '@/components/AppButton'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
-import { HStack } from '@/components/ui'
+import { HStack, VStack } from '@/components/ui'
+import { formatNumber, truncateDecimals } from '@/utils/utils.js'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -23,7 +24,9 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 
+const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
@@ -31,6 +34,40 @@ const styles = StyleSheet.create({
     },
     chartContainer: {
         flex: 1,
+    },
+    tabScrollContainer: {
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: '#F2F2F2',
+        marginBottom: proportionalVerticalScale(16),
+    },
+    tabRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: proportionalScale(24),
+        paddingHorizontal: proportionalScale(16),
+    },
+    tabItem: {
+        position: 'relative',
+        paddingTop: proportionalVerticalScale(12),
+        paddingBottom: proportionalVerticalScale(12),
+        alignItems: 'center',
+    },
+    tabText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
+    },
+    tabActiveDash: {
+        position: 'absolute',
+        bottom: 0,
+        width: proportionalScale(28),
+        height: proportionalVerticalScale(3),
+        borderRadius: proportionalScale(2),
+    },
+    emptyStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     authButton: {
         height: proportionalVerticalScale(44),
@@ -51,7 +88,68 @@ const styles = StyleSheet.create({
         paddingHorizontal: proportionalScale(16),
         paddingVertical: proportionalVerticalScale(4),
     },
+    noDataText: {
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(19),
+    },
+    tickerContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(12),
+    },
+    tickerLeft: {
+        justifyContent: 'center',
+        flex: 1,
+    },
+    tickerPrice: {
+        fontSize: proportionalFontScale(28),
+        lineHeight: proportionalFontScale(36),
+    },
+    tickerSubRow: {
+        gap: proportionalScale(8),
+        marginTop: proportionalVerticalScale(2),
+    },
+    tickerSubText: {
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+        fontWeight: '500',
+    },
+    tickerRight: {
+        flex: 1,
+        gap: proportionalVerticalScale(4),
+    },
+    tickerRow: {
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    tickerLabel: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+    },
+    tickerValue: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+        fontWeight: '500',
+        textAlign: 'right',
+    },
 })
+
+const CHART_TABS = {
+    QUOTE: 'quote',
+    OVERVIEW: 'overview',
+    NEWS: 'news',
+    FINANCE: 'finance',
+    REPORT: 'report',
+}
+
+const TAB_LIST = [
+    { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
+    { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
+    { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
+    { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
+    { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
+]
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
@@ -60,6 +158,35 @@ const Stonks100ChartDetails = ({ route }) => {
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const [searchListModel, setSearchListModel] = useState(false)
+    const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
+    const [tickerData, setTickerData] = useState({})
+    const tickerRef = useRef({})
+
+    useEffect(() => {
+        const onKline = (message) => {
+            if (!message) return
+            const next = { ...tickerRef.current }
+            if (message.close !== undefined) next.close = message.close
+            if (message.high !== undefined) next.high = message.high
+            if (message.low !== undefined) next.low = message.low
+            if (message.volume !== undefined) next.volume = message.volume
+            if (message.change_prec !== undefined) next.change_prec = message.change_prec
+            if (message.change !== undefined) next.change = message.change
+            tickerRef.current = next
+            setTickerData(next)
+        }
+        emitter.on('kline', onKline)
+        return () => emitter.off('kline', onKline)
+    }, [])
+
+    useEffect(() => {
+        tickerRef.current = {}
+        setTickerData({})
+    }, [currentUS?.symbol])
+
+    const displayPrice = tickerData.close ?? currentUS?.price
+    const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
+    const isNegative = Number(displayChangePrec) < 0
 
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)
@@ -131,20 +258,147 @@ const Stonks100ChartDetails = ({ route }) => {
             style={styles.safeArea}
         >
             <DetailHeader currentUS={currentUS} showChartButton={false} />
-            <View style={styles.chartContainer}>
-                <KLinePage symbol={currentUS?.symbol} type={1} />
+            <View style={styles.tabScrollContainer}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.tabRow}
+                >
+                    {TAB_LIST.map((tab) => (
+                        <Pressable
+                            key={tab.key}
+                            onPress={() => setActiveTab(tab.key)}
+                            style={styles.tabItem}
+                        >
+                            <Text
+                                className={
+                                    activeTab === tab.key
+                                        ? 'text-[--color-text]'
+                                        : 'text-[--color-text-subtle]'
+                                }
+                                style={styles.tabText}
+                            >
+                                {t(tab.labelKey)}
+                            </Text>
+                            {activeTab === tab.key ? (
+                                <View style={styles.tabActiveDash} className="bg-[--color-text]" />
+                            ) : null}
+                        </Pressable>
+                    ))}
+                </ScrollView>
             </View>
-            <AppButton
-                style={styles.authButton}
-                textStyle={styles.authButtonText}
-                textClassName=""
-                onPress={() => {
-                    navigation.navigate('Stonks100DetailsV2', currentUS)
-                }}
-                type="green"
-            >
-                {t('commonall_enterfield_btn_trade')}
-            </AppButton>
+            {activeTab === CHART_TABS.QUOTE ? (
+                <>
+                    <View style={styles.tickerContainer} className='items-start'>
+                        <VStack style={styles.tickerLeft} >
+                            <Text
+                                className="text-[--color-text] font-[700]"
+                                style={styles.tickerPrice}
+                            >
+                                {displayPrice ?? '--'}
+                            </Text>
+                            <HStack style={styles.tickerSubRow}>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.tickerSubText}
+                                >
+                                    ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
+                                </Text>
+                                {displayChangePrec !== undefined && (
+                                    <Text
+                                        className={
+                                            isNegative
+                                                ? 'text-[--color-text-down]'
+                                                : 'text-[--color-text-up]'
+                                        }
+                                        style={styles.tickerSubText}
+                                    >
+                                        {Number(displayChangePrec) > 0 ? '+' : ''}
+                                        {truncateDecimals(displayChangePrec, 2)}%
+                                    </Text>
+                                )}
+                            </HStack>
+                        </VStack>
+                        <VStack style={styles.tickerRight}>
+                            <HStack style={styles.tickerRow}>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.tickerLabel}
+                                >
+                                    {t('stonks_24h_high')}
+                                </Text>
+                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                    ${tickerData.high ?? '--'}
+                                </Text>
+                            </HStack>
+                            <HStack style={styles.tickerRow}>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.tickerLabel}
+                                >
+                                    {t('stonks_24h_low')}
+                                </Text>
+                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                    ${tickerData.low ?? '--'}
+                                </Text>
+                            </HStack>
+                            <HStack style={styles.tickerRow}>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.tickerLabel}
+                                >
+                                    {t('stonks_24h_vol')} (
+                                    {currentUS?.symbol ? `${currentUS.symbol}.M` : '--'})
+                                </Text>
+                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                    {tickerData.volume
+                                        ? `$${formatNumber(tickerData.volume)}`
+                                        : '--'}
+                                </Text>
+                            </HStack>
+                            <HStack style={styles.tickerRow}>
+                                <Text
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.tickerLabel}
+                                >
+                                    {t('stonks_24h_turnover')} (USDT)
+                                </Text>
+                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                    {currentUS?.volume ? formatNumber(currentUS.volume) : '--'}
+                                </Text>
+                            </HStack>
+                        </VStack>
+                    </View>
+                    <View style={styles.chartContainer}>
+                        <KLinePage symbol={currentUS?.symbol} type={1} />
+                    </View>
+                    <AppButton
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName=""
+                        onPress={() => {
+                            navigation.navigate('Stonks100DetailsV2', currentUS)
+                        }}
+                        type="green"
+                    >
+                        {t('commonall_enterfield_btn_trade')}
+                    </AppButton>
+                </>
+            ) : (
+                <View
+                    style={styles.emptyStateWrap}
+                    className="flex-col justify-center items-center"
+                >
+                    <NoDataIcon size={108} fill={''} />
+                    <Text
+                        className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                        style={styles.noDataText}
+                    >
+                        {t('colisting_list_text_nodata')}
+                    </Text>
+                    {/*  */}
+                </View>
+            )}
 
             <Actionsheet
                 isOpen={searchListModel}

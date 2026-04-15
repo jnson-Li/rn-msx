@@ -1,105 +1,112 @@
-import { View, Text, Pressable, ScrollView } from 'react-native'
-import { useState, useRef, useEffect, useContext, useCallback } from 'react'
-import { HStack, VStack, Input, InputField } from '@/components/ui'
+import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
+import { View, Text, Pressable, Dimensions, Platform } from 'react-native'
+import BottomCard from '@/components/BottomCard'
+import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
-import { useTranslation } from 'react-i18next'
-import { addressAbbreviationOther } from '@/utils/utils'
-import { getInviteCode } from '@/api/invite.js'
-import { Image } from 'expo-image'
-import ShareLogo2 from '@/assets/images/share/share-logo2.png'
-import logo from '@/assets/images/logo-dark.png'
-import QRCode from 'react-native-qrcode-svg'
 import ViewShot from 'react-native-view-shot'
-// import * as MediaLibrary from 'expo-media-library'
+import { useTranslation } from 'react-i18next'
+import { HStack, VStack } from '@/components/ui'
+import { Image } from 'expo-image'
+import logo from '@/assets/images/logo-dark.png'
+import bgPicOne from '@/assets/images/share/bgPicOne.jpg'
+import bgPicTwo from '@/assets/images/share/bgPicTwo.jpg'
+import bgPicThird from '@/assets/images/share/bgPicThird.jpg'
+import QRCode from 'react-native-qrcode-svg'
+import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
-import { Heading } from '@/components/ui/heading'
-import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
-import { Button, ButtonText } from '@/components/ui/button'
-// import * as Sharing from 'expo-sharing'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
-import useCopyText from '@/hooks/useCopyText'
+import { addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
+import { scale, verticalScale } from '@/utils/size-matters'
+import { useSelector } from 'react-redux'
+import { truncateDecimalTrimZero } from '@/utils/utils'
+import PagerView from 'react-native-pager-view'
 
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalCloseButton,
-    ModalHeader,
-    ModalBody,
-    ModalFooter,
-} from '@/components/ui/modal'
+const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
-const ShareModal = ({ route }) => {
-    // const [status, requestPermission] = MediaLibrary.usePermissions()
-    const toast = useToast()
-
-    const { copyToClipboard } = useCopyText()
-
-    const shareInfo = route?.params ?? {}
-    const { t } = useTranslation()
-
+const ShareModal = ({}, ref) => {
+    const [currentPosition, setCurrentPosition] = useState({})
     const [url, setUrl] = useState('')
-    const [showModal, setShowModal] = useState(false)
+    const [selectValue, setSelectValue] = useState('profit')
+    const [currentIndex, setCurrentIndex] = useState(0)
+    const [pagerHeight, setPagerHeight] = useState(() => verticalScale(420))
+    const toast = useToast()
+    const bottomSheetRef = useRef(null)
+    const imageRefList = useRef({})
+    const pagerRef = useRef(null)
+    const sharePageHeightsRef = useRef({})
+    const lastDotPressTimeRef = useRef(0)
+    const { t, i18n } = useTranslation()
+    const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
+    const cardWidth = Dimensions.get('window').width - scale(24)
+    const items = [
+        { label: t('stonks_share_modal_pnl'), value: 'profit' },
+        { label: t('stonks_return_rate'), value: 'profitRate' },
+        {
+            label: t('share_pnl_and_rate'),
+            value: 'profitAndRate',
+        },
+    ]
 
-    const imageRef = useRef(null)
-    useEffect(() => {
-        getUsTradeCode()
-    }, [])
-
-    const checkHandle = () => {
-        if (status === null || (status?.canAskAgain && status?.accessPrivileges == 'none')) {
-            requestPermission()
-        } else if (!status?.granted) {
-            setShowModal(true)
-        } else if (status?.granted) {
-            onSaveImageAsync()
+    const getUsTradeCode = async () => {
+        if (Platform.OS === 'android') {
+            setUrl('https://play.google.com/store/apps/details?id=com.msx.exapp')
+        } else if (Platform.OS === 'ios') {
+            setUrl('https://apps.apple.com/us/app/msx-buy-bitcoin-crypto/id6759999989')
+        } else {
+            setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
         }
     }
 
     const onSaveImageAsync = async () => {
         try {
-            const localUri = await imageRef.current.capture()
-            // await MediaLibrary.saveToLibraryAsync(`file://${localUri}`)
+            const localUri = await imageRefList.current?.[currentIndex]?.capture?.()
+            if (!localUri) {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
+            const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
+            await MediaLibrary.saveToLibraryAsync(assetUri)
             if (localUri) {
-                toast.show({
-                    message: t('picture_saved__album'),
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
-                })
+                toast.show({ message: t('picture_saved__album'), type: 'success' })
             }
         } catch (e) {
             console.error('保存分享错误', e)
+            toast.show({ message: t('commonall_error_toast') })
         }
     }
-    const getUsTradeCode = async () => {
-        try {
-            const usTradeCode = await getInviteCode()
-            if (usTradeCode.extra.code == 0) {
-                const currentUrl = `${process.env.EXPO_PUBLIC_VITE_API_PATH}?code=${usTradeCode.data}`
-                setUrl(currentUrl)
-            }
-        } catch (error) {}
+
+    const checkHandle = async () => {
+        const currentStatus = await MediaLibrary.requestPermissionsAsync(true)
+        if (currentStatus?.granted) {
+            await onSaveImageAsync()
+            return
+        }
+        toast.show({ message: t('commonall_no_permission_toast') })
     }
 
     const handleCopyLink = () => {
         if (!url) return
-
-        copyToClipboard(url)
+        useCopyToClipboard(url).then(() => {
+            toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
+        })
     }
 
     const handleNavigate = async (to) => {
+        const shareText =
+            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
+                ? '市场机会不等人，下一张战绩单属于你 🚀'
+                : 'No waiting in markets - the next trade is yours 🚀'
         try {
             switch (to) {
                 case 'X':
                     await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(url)}`,
+                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
                     )
                     break
                 case 'Telegram':
                     await Linking.openURL(
-                        `https://t.me/share/url?text=MSX&url=${encodeURIComponent(url)}`,
+                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
                     )
                     break
                 default:
@@ -110,233 +117,381 @@ const ShareModal = ({ route }) => {
         }
     }
 
-    return (
-        <VStack className="flex-1 px-4 mt-6">
-            <ViewShot ref={imageRef} options={{ format: 'jpg', quality: 0.9 }}>
-                <VStack className=" rounded-[12px] bg-black relative ">
-                    <HStack className="items-center justify-between px-4">
-                        <View className="flex items-center justify-start gap-[8px]">
-                            <Image
-                                source={logo}
-                                style={{
-                                    width: 160,
-                                    height: 50,
-                                }}
-                                contentFit="contain"
-                            />
-                        </View>
-                        <Text className="text-[#fff]">
-                            {/* {addressAbbreviationOther(address, 6, 4)} */}
-                        </Text>
-                    </HStack>
-                    <HStack className="items-center justify-center w-full">
-                        <View className="flex flex-col justify-center gap-4">
-                            <VStack>
-                                <Text className="text-[18px] text-[#fff] font-[600]">
-                                    {`${shareInfo.tokenKey} ${t('swaptrade_token_detail_label_pnl')}`}
-                                </Text>
-                                <Text
-                                    className={`text-[28px] font-[600] ${
-                                        Number(shareInfo.pnlRatio) < 0
-                                            ? 'text-[--color-text-down]'
-                                            : Number(shareInfo.pnlRatio) > 0
-                                              ? 'text-[--color-text-up]'
-                                              : 'text-[--color-text-weak]'
-                                    }`}
-                                >
-                                    {`${
-                                        Number(shareInfo.pnlRatio) > 0
-                                            ? '+' + shareInfo.pnlRatio + '%'
-                                            : Number(shareInfo.pnlRatio) < 0
-                                              ? '-' + Math.abs(shareInfo.pnlRatio) + '%'
-                                              : shareInfo.pnlRatio + '%'
-                                    }`}
-                                </Text>
-                                <Text
-                                    className={`text-[18px] font-[600] ${
-                                        Number(shareInfo.pnlAmt) < 0
-                                            ? 'text-[--color-text-down]'
-                                            : Number(shareInfo.pnlAmt) > 0
-                                              ? 'text-[--color-text-up]'
-                                              : 'text-[--color-text-weak]'
-                                    }`}
-                                >
-                                    {`${
-                                        Number(shareInfo.pnlAmt) > 0
-                                            ? '+$' + Number(shareInfo.pnlAmt).toFixed(2)
-                                            : Number(shareInfo.pnlAmt) < 0
-                                              ? '-$' + Math.abs(Number(shareInfo.pnlAmt)).toFixed(2)
-                                              : '$' + Number(shareInfo.pnlAmt).toFixed(2)
-                                    }`}
-                                </Text>
-                            </VStack>
-                            <VStack className=" gap-[12px]">
-                                <VStack>
-                                    <Text className="text-[--color-text-subtle]">
-                                        {`${t('swaptrade_token_detail_item_balance')} `}
-                                    </Text>
-                                    <Text className="text-[#fff]">{`${shareInfo.balance}`}</Text>
-                                </VStack>
-                                <VStack>
-                                    <Text className="text-[--color-text-subtle]">
-                                        {`${t('stonks_current_price')} `}
-                                    </Text>
-                                    <Text className="text-[#fff]">{`$${shareInfo.price}`}</Text>
-                                </VStack>
-                                <VStack>
-                                    <Text className="text-[--color-text-subtle]">
-                                        {`${t('stonks_position_value')} `}
-                                    </Text>
-                                    <Text className="text-[#fff]">{`$${shareInfo.amtTotal}`}</Text>
-                                </VStack>
-                            </VStack>
-                            {/* <View className="mb-[45px] xl:text-[10px]">
-                                <Text className="text-[--color-text-subtle] text-nowrap">
-                                    {`${t('stonks_join_mystonks_link')}`}
-                                </Text>
-                                <Text className="text-[#fff]">{url}</Text>
-                            </View> */}
-                        </View>
+    const getValueClass = (value) => {
+        return Number(value) < 0
+            ? 'text-[--color-text-down]'
+            : Number(value) > 0
+              ? 'text-[--color-text-up]'
+              : 'text-[--color-text-weak]'
+    }
 
-                        <Image
-                            source={ShareLogo2}
-                            style={{
-                                width: '65%',
-                                height: 330,
-                            }}
-                            contentFit="contain"
-                        />
-                    </HStack>
-                    {url != '' && (
-                        <View className="absolute p-2 bg-white rounded-md right-4 bottom-4">
-                            <QRCode
-                                value={url}
-                                size={80}
-                                style={{ height: '88px', width: '88px' }}
-                                level="M"
-                            />
-                        </View>
-                    )}
-                </VStack>
-            </ViewShot>
-            <VStack className="mt-4">
-                <View className="flex flex-col gap-[8px]">
-                    <Text className="text-[--color-text-subtle]">{`${t('stonks_share_allow_click')}${
-                        shareInfo.tokenKey
-                    }`}</Text>
-                    <Text className="px-2 py-2 my-4 bg-[--color-background-primary50] text-[--color-text-subtle]">
-                        {url}
+    const renderProfitSection = () => {
+        return (
+            <>
+                {(selectValue === 'profit' || selectValue === 'profitAndRate') && (
+                    <View>
+                        <Text className="text-[12px] text-[--color-text-subtle]">
+                            {selectValue === 'profit'
+                                ? t('stonks_share_modal_pnl')
+                                : t('share_pnl_and_rate')}
+                        </Text>
+                        <Text
+                            className={`text-[24px] font-[600] ${getValueClass(
+                                currentPosition?.pnlAmt,
+                            )}`}
+                        >
+                            {Number(currentPosition?.pnlAmt) > 0
+                                ? `+$${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)}`
+                                : Number(currentPosition?.pnlAmt) < 0
+                                  ? `-$${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)}`
+                                  : '$0'}
+                        </Text>
+                    </View>
+                )}
+                {(selectValue === 'profitRate' || selectValue === 'profitAndRate') && (
+                    <View>
+                        <Text className="text-[12px] text-[--color-text-subtle]">
+                            {selectValue === 'profitRate' && t('stonks_return_rate')}
+                        </Text>
+                        <Text
+                            className={`${
+                                selectValue !== 'profitAndRate' ? 'text-[24px]' : 'text-[16px]'
+                            } font-[600] ${getValueClass(currentPosition?.pnlRatio)}`}
+                        >
+                            {Number(currentPosition?.pnlRatio) > 0
+                                ? `+${currentPosition?.pnlRatio}%`
+                                : Number(currentPosition?.pnlRatio) < 0
+                                  ? `-${Math.abs(currentPosition?.pnlRatio)}%`
+                                  : `${currentPosition?.pnlRatio || 0}%`}
+                        </Text>
+                    </View>
+                )}
+            </>
+        )
+    }
+
+    const renderPriceSection = () => {
+        return (
+            <View className="flex flex-col gap-[12px]">
+                <View className="flex flex-col gap-[4px]">
+                    <Text className="text-[12px] text-[--color-text-subtle]">
+                        {t('stonks_cost_price')}
+                    </Text>
+                    <Text className="text-[14px] font-[500] text-[#fff]">
+                        ${currentPosition?.costPrice ?? '--'}
                     </Text>
                 </View>
-                <HStack className=" items-start gap-[16px]">
-                    <View className="flex flex-col gap-[4px] items-center">
-                        <Pressable
-                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full cursor-pointer"
-                            onPress={() => {
-                                checkHandle()
-                            }}
-                        >
-                            <Icon className=" text-[--color-text]" size={24} icon="&#xe64e;" />
-                        </Pressable>
-                        <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            {`${t('swaptrade_share_text_save_image')}`}
-                        </Text>
-                    </View>
-                    <View className="flex flex-col gap-[4px] items-center">
-                        <Pressable
-                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
-                            onPress={handleCopyLink}
-                        >
-                            <Icon className=" text-[--color-text]" size={24} icon="&#xe64d;" />
-                        </Pressable>
-                        <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            {`${t('commonall_enterfield_btn_copy_link')}`}
-                        </Text>
-                    </View>
-                    <View className="flex flex-col gap-[4px] items-center">
-                        <Pressable
-                            className="flex items-center justify-center w-[44px] h-[44px]  rounded-full bg-[--color-text]"
-                            onPress={() => handleNavigate('X')}
-                        >
-                            <Icon className=" text-[--bg-color]" size={24} icon="&#xe64f;" />
-                        </Pressable>
-                        <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            X
-                        </Text>
-                    </View>
-                    <View className="flex flex-col gap-[4px] items-center">
-                        <Pressable
-                            className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
-                            onPress={() => handleNavigate('Telegram')}
-                        >
-                            <Icon className="text-[--bg-color]" size={20} icon="&#xe650;" />
-                        </Pressable>
-                        <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            Telegram
-                        </Text>
-                    </View>
-                    {/* <View className="flex flex-col gap-[4px] items-center">
-                        <Pressable
-                            className="flex items-center justify-center w-[44px] h-[44px] border-[--color-border-line] border rounded-full"
-                            onPress={() => moreHandle()}
-                        >
-                            <Icon className="text-[--color-text]" size={20} icon="&#xe667;" />
-                        </Pressable>
-                        <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
-                            {t('swaptrade_share_header_share')}
-                        </Text>
-                    </View> */}
-                </HStack>
-            </VStack>
-            <Modal
-                isOpen={showModal}
-                onClose={() => {
-                    setShowModal(false)
+                <View className="flex flex-col gap-[4px]">
+                    <Text className="text-[12px] text-[--color-text-subtle]">
+                        {t('stonks_latest_price')}
+                    </Text>
+                    <Text className="text-[14px] font-[500] text-[#fff]">
+                        $
+                        {truncateDecimalTrimZero(
+                            currentPosition?.price,
+                            currentPosition?.pricePrecision || 2,
+                        )}
+                    </Text>
+                </View>
+            </View>
+        )
+    }
+
+    useEffect(() => {
+        sharePageHeightsRef.current = {}
+    }, [selectValue])
+
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            setCurrentPosition(data)
+            setSelectValue('profit')
+            setCurrentIndex(0)
+            sharePageHeightsRef.current = {}
+            setPagerHeight(verticalScale(420))
+            getUsTradeCode()
+            setTimeout(() => {
+                bottomSheetRef.current?.open()
+                setTimeout(() => {
+                    pagerRef.current?.setPageWithoutAnimation?.(0)
+                }, 10)
+            }, 100)
+        },
+    }))
+
+    const onPageSelected = (event) => {
+        const index = event?.nativeEvent?.position ?? 0
+        setCurrentIndex(index)
+    }
+
+    const handleDotPress = (index) => {
+        const now = Date.now()
+        if (now - lastDotPressTimeRef.current < 500 || index === currentIndex) {
+            return
+        }
+        lastDotPressTimeRef.current = now
+
+        setCurrentIndex(index)
+        if (pagerRef.current) {
+            if (
+                Platform.OS === 'ios' &&
+                typeof pagerRef.current.setPageWithoutAnimation === 'function'
+            ) {
+                pagerRef.current.setPageWithoutAnimation(index)
+            } else if (typeof pagerRef.current.setPage === 'function') {
+                pagerRef.current.setPage(index)
+            } else if (typeof pagerRef.current.setPageWithoutAnimation === 'function') {
+                pagerRef.current.setPageWithoutAnimation(index)
+            }
+        }
+    }
+
+    const renderH5InfoContent = (bgImage, index) => {
+        return (
+            <ViewShot
+                key={index}
+                ref={(el) => {
+                    if (el) imageRefList.current[index] = el
                 }}
-                size="md"
+                options={{ format: 'jpg', quality: 0.95 }}
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('no_permission')}
-                        </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
+                <View
+                    className="relative rounded-[12px] bg-black pb-4"
+                    style={{ width: cardWidth, overflow: 'hidden' }}
+                    onLayout={(e) => {
+                        if (Platform.OS === 'ios') return
+                        const h = Math.ceil(e.nativeEvent.layout.height)
+                        if (h <= 0) return
+                        sharePageHeightsRef.current[index] = h
+                        const maxH = Math.max(
+                            ...Object.values(sharePageHeightsRef.current),
+                            verticalScale(200),
+                        )
+                        setPagerHeight((prev) => (maxH > prev ? maxH : prev))
+                    }}
+                >
+                    <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
+                    <View className="relative px-4">
+                        <HStack className="justify-between items-center mt-[12px]">
+                            {/* <View className="flex justify-start items-center">
+                                <Image source={logo} style={styles.logo} contentFit="contain" />
+                            </View> */}
+                            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                {tokenAddress ? addressAbbreviationOther(tokenAddress, 6, 4) : ''}
+                            </Text>
+                        </HStack>
+
+                        <View className="mt-[10px] flex flex-col gap-[24px]">
+                            <View className="flex flex-col gap-[4px]">
+                                <Text className="text-[16px] font-[600] text-white">
+                                    {currentPosition?.tokenKey}
+                                </Text>
+                                <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                    {t('dela_spot')}
+                                </Text>
+                            </View>
+
+                            <View>{renderProfitSection()}</View>
+
+                            {renderPriceSection()}
+
+                            <View className="flex-row justify-between">
+                                <View className="flex-col self-end gap-[4px] flex-1">
+                                    <Text className="text-[12px] text-[--color-text-subtle]">
+                                        {t('share_join_text')}
+                                    </Text>
+                                    <Text className="font-[500] text-[#fff]">
+                                        {t('share_enter_text')}
+                                    </Text>
+                                </View>
+
+                                {!!(url || process.env.EXPO_PUBLIC_VITE_API_PATH) && (
+                                    <View className="rounded-md bg-white p-[4px] ml-4">
+                                        <QRCode
+                                            value={url || process.env.EXPO_PUBLIC_VITE_API_PATH}
+                                            size={56}
+                                            level="M"
+                                        />
+                                    </View>
+                                )}
+                            </View>
+                        </View>
+                    </View>
+                </View>
+            </ViewShot>
+        )
+    }
+
+    return (
+        <BottomCard
+            ref={bottomSheetRef}
+            snapPoints={[Platform.OS === 'ios' ? '78%' : '85%']}
+            scrollEnabled={false}
+            enableContentPanningGesture={false}
+            enableDynamicSizing={false}
+        >
+            <View className="px-3 pb-4 border-b border-[--color-background-primary100]">
+                <SettingRow
+                    leftContent={{
+                        value: t('swaptrade_share_header_share'),
+                        size: 'lg',
+                        weight: 'bold',
+                    }}
+                    rightContent={{
+                        icon: (
+                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
+                            </Pressable>
+                        ),
+                    }}
+                />
+            </View>
+            <View className="px-3 pt-4">
+                <PagerView
+                    ref={pagerRef}
+                    initialPage={0}
+                    style={{
+                        width: cardWidth,
+                        height: Platform.OS === 'ios' ? verticalScale(380) : pagerHeight,
+                        backgroundColor: 'black',
+                        borderRadius: 12,
+                    }}
+                    scrollEnabled={Platform.OS !== 'ios'}
+                    onPageSelected={onPageSelected}
+                    className="bg-black border"
+                >
+                    {imgList.map((item, index) => (
+                        <View key={index} style={{ width: cardWidth, alignSelf: 'flex-start' }}>
+                            {renderH5InfoContent(item, index)}
+                        </View>
+                    ))}
+                </PagerView>
+
+                <HStack className="items-center justify-center gap-[8px]">
+                    {imgList.map((_, index) => (
+                        <Pressable
+                            key={index}
+                            hitSlop={8}
+                            className="h-[16px] items-center justify-center"
+                            onPress={() => handleDotPress(index)}
+                        >
+                            <View
+                                className={`h-[3px] w-[12px] rounded-[2px] ${
+                                    currentIndex === index
+                                        ? 'bg-[--color-text]'
+                                        : 'bg-[--color-text-disabled]'
+                                }`}
                             />
-                        </ModalCloseButton>
-                    </ModalHeader>
-                    <ModalBody>
-                        <Text className="text-[--color-text]">
-                            {t('common_permission_photograph')}
-                        </Text>
-                    </ModalBody>
-                    <ModalFooter>
-                        <Button
-                            variant="outline"
-                            action="secondary"
-                            onPress={() => {
-                                setShowModal(false)
-                            }}
-                        >
-                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
-                        </Button>
-                        <Button
-                            onPress={() => {
-                                setShowModal(false)
-                                Linking.openSettings()
-                            }}
-                        >
-                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
-                        </Button>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
-        </VStack>
+                        </Pressable>
+                    ))}
+                </HStack>
+
+                <View className="mt-5 flex-col gap-[24px]">
+                    <VStack className="gap-[8px]">
+                        <Text className="text-[--color-text-subtle]">{t('share_select_info')}</Text>
+                        <HStack className="flex-wrap gap-[16px]">
+                            {items.map((item) => (
+                                <Pressable
+                                    key={item.value}
+                                    className="flex-row items-center"
+                                    onPress={() => setSelectValue(item.value)}
+                                >
+                                    <View
+                                        className={`mr-[6px] h-[14px] w-[14px] items-center justify-center rounded-full border ${
+                                            selectValue === item.value
+                                                ? 'border-[--color-text]'
+                                                : 'border-[--color-text-subtle]'
+                                        }`}
+                                    >
+                                        {selectValue === item.value && (
+                                            <View className="h-[8px] w-[8px] rounded-full bg-[--color-text]" />
+                                        )}
+                                    </View>
+                                    <Text className="text-[14px] text-[--color-text-subtle]">
+                                        {item.label}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </HStack>
+                    </VStack>
+
+                    <HStack className="items-start gap-[16px] pb-[28px]">
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
+                                onPress={() => checkHandle()}
+                            >
+                                <Icon
+                                    className="text-[--color-text]"
+                                    size={scale(24)}
+                                    icon="&#xe64e;"
+                                />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                {t('swaptrade_share_text_save_image')}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className="flex items-center justify-center w-[44px] h-[44px] border rounded-full"
+                                onPress={handleCopyLink}
+                            >
+                                <Icon
+                                    className="text-[--color-text]"
+                                    size={scale(24)}
+                                    icon="&#xe64d;"
+                                />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                {t('commonall_enterfield_btn_copy_link')}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[--color-text]"
+                                onPress={() => handleNavigate('X')}
+                            >
+                                <Icon
+                                    className="text-[--bg-color]"
+                                    size={scale(24)}
+                                    icon="&#xe64f;"
+                                />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                X
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className="flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#51aae4]"
+                                onPress={() => handleNavigate('Telegram')}
+                            >
+                                <Icon
+                                    className="text-[--bg-color]"
+                                    size={scale(20)}
+                                    icon="&#xe650;"
+                                />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[12px] text-nowrap">
+                                Telegram
+                            </Text>
+                        </View>
+                    </HStack>
+                </View>
+            </View>
+        </BottomCard>
     )
 }
 
-export default ShareModal
+const styles = {
+    logo: {
+        width: scale(80),
+        height: verticalScale(20),
+    },
+    bgImage: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+    },
+}
+
+export default forwardRef(ShareModal)

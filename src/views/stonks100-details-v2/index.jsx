@@ -1,6 +1,6 @@
 import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
@@ -19,6 +19,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
+import ShareModal from './components/ShareModal'
 
 const scaleUpFont = (n) => proportionalFontScale(n)
 const scaleUp = (n) => proportionalScale(n)
@@ -33,6 +34,7 @@ const Stonks100Details = ({ route }) => {
     const [currentUS, setCurrentUS] = useState({})
     const [bottomTab, setBottomTab] = useState(0)
     const [orderCount, setOrderCount] = useState(0)
+    const shareModalRef = useRef(null)
     const { myAcctPosList } = useSelector((state) => state.deal)
     const { isLoggedIn } = useSelector((state) => state.user)
 
@@ -206,15 +208,16 @@ const Stonks100Details = ({ route }) => {
                                 <HistoryIcon size={scaleUp(22)} />
                             </Pressable>
                         </View>
-                        <View style={bottomTab !== 0 ? styles.hiddenTab : undefined}>
+                        <View style={bottomTab !== 0 ? styles.hiddenTab : styles.tabContentWrap}>
                             <CurrentEntrustment fillContainer />
                         </View>
-                        <View style={bottomTab !== 1 ? styles.hiddenTab : undefined}>
-                            <CurrentHoldings />
+                        <View style={bottomTab !== 1 ? styles.hiddenTab : styles.tabContentWrap}>
+                            <CurrentHoldings shareDialogRef={shareModalRef} />
                         </View>
                     </View>
                 </ScrollView>
             ) : null}
+            <ShareModal ref={shareModalRef} />
         </SafeAreaView>
     )
 }
@@ -271,12 +274,11 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
+    tabContentWrap: {
+        minHeight: scaleUpVertical(300),
+    },
     hiddenTab: {
-        position: 'absolute',
-        opacity: 0,
-        pointerEvents: 'none',
-        height: 0,
-        overflow: 'hidden',
+        display: 'none',
     },
 })
 

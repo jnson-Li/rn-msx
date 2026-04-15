@@ -874,5 +874,17 @@
     "kyc_status_pending": "KYC verification is under review, please wait",
     "kyc_status_in_progress": "KYC verification in progress, please try again later",
     "kyc_status_resubmit": "KYC verification needs resubmission, please update your information",
-    "kyc_status_final_reject": "KYC verification has been permanently rejected, trading is unavailable"
+    "kyc_status_final_reject": "KYC verification has been permanently rejected, trading is unavailable",
+    "stonks_chart_tab_quote": "Quote",
+    "stonks_chart_tab_overview": "Overview",
+    "stonks_chart_tab_news": "News",
+    "stonks_chart_tab_finance": "Finance",
+    "stonks_chart_tab_report": "Research Reports",
+    "stonks_24h_high": "24h high",
+    "stonks_24h_low": "24h low",
+    "stonks_24h_vol": "24h vol",
+    "stonks_24h_turnover": "24h turnover",
+    "stonks_share_modal_pnl": "P&L",
+    "stonks_history_buy": "Buy",
+    "stonks_history_sell": "Sell"
 }

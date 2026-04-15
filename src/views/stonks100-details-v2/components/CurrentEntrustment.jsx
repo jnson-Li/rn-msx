@@ -96,16 +96,7 @@ const CurrentEntrustment = ({
 
     const getSideLabel = useCallback(
         (side) => {
-            const lang = String(i18n?.language || '')
-                .toLowerCase()
-                .replace('_', '-')
-            if (lang.startsWith('zh-tw') || lang.includes('hant')) {
-                return side === 'BUY' ? '買' : '賣'
-            }
-            if (lang.startsWith('zh')) {
-                return side === 'BUY' ? '买' : '卖'
-            }
-            return side === 'BUY' ? 'buy' : 'sell'
+            return side === 'BUY' ? t('stonks_history_buy') : t('stonks_history_sell')
         },
         [i18n?.language],
     )
@@ -196,18 +187,29 @@ const CurrentEntrustment = ({
         return () => emitter.off('DEALS_DONE', getStockLimitOrders)
     }, [getStockLimitOrders])
 
+    const fillStyle = fillContainer
+        ? nestedInScrollView
+            ? styles.rootFillScroll
+            : styles.rootFill
+        : undefined
+    const listStyle = fillContainer
+        ? nestedInScrollView
+            ? styles.listFillScroll
+            : styles.listFill
+        : undefined
+
     return (
         <View
-            className="flex-1 bg-[--bg-color]"
+            className={nestedInScrollView ? 'bg-[--bg-color]' : 'flex-1 bg-[--bg-color]'}
             style={[
                 styles.root,
-                fillContainer && styles.rootFill,
+                fillStyle,
                 removeBottomPadding && styles.rootNoBottomPadding,
             ]}
         >
             <FlatList
                 data={currentOrderList}
-                style={fillContainer ? styles.listFill : undefined}
+                style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
                     !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
@@ -354,9 +356,10 @@ const CurrentEntrustment = ({
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
+                removeClippedSubviews={false}
                 initialNumToRender={10}
                 maxToRenderPerBatch={5}
-                windowSize={5}
+                windowSize={21}
                 refreshControl={
                     <RefreshControl
                         tintColor="#d9d9d9"
@@ -521,17 +524,23 @@ const styles = StyleSheet.create({
     rootFill: {
         flex: 1,
     },
+    rootFillScroll: {
+        minHeight: scaleUpVertical(260),
+    },
     listFill: {
         flex: 1,
+    },
+    listFillScroll: {
+        minHeight: scaleUpVertical(260),
     },
     card: {
         gap: scaleUpVertical(8),
         paddingVertical: scaleUpVertical(16),
     },
     sideBadge: {
-        borderRadius: scaleUp(6),
-        width: scaleUp(24),
-        height: scaleUp(24),
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(4),
+        paddingVertical: scaleUpVertical(3),
         marginRight: scaleUp(8),
         alignItems: 'center',
         justifyContent: 'center',

@@ -868,5 +868,17 @@
     "kyc_status_pending": "KYC 認證正在審核中，請耐心等待",
     "kyc_status_in_progress": "KYC 認證進行中，請完成後再試",
     "kyc_status_resubmit": "KYC 認證需要重新提交，請補充資料",
-    "kyc_status_final_reject": "KYC 認證已被最終拒絕，無法進行交易"
+    "kyc_status_final_reject": "KYC 認證已被最終拒絕，無法進行交易",
+    "stonks_chart_tab_quote": "行情",
+    "stonks_chart_tab_overview": "概況",
+    "stonks_chart_tab_news": "新聞",
+    "stonks_chart_tab_finance": "財務",
+    "stonks_chart_tab_report": "研報",
+    "stonks_24h_high": "24h最高",
+    "stonks_24h_low": "24h最低",
+    "stonks_24h_vol": "24h成交量",
+    "stonks_24h_turnover": "24h成交額",
+    "stonks_share_modal_pnl": "損益",
+    "stonks_history_buy": "買",
+    "stonks_history_sell": "賣"
 }

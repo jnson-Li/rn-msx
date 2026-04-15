@@ -28,7 +28,7 @@ import { setStonksTermsConfirmation } from '@/store/slices/auth-slice.js'
 import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
-import CountDown from '@/views/stonks100-details/components/CountDown'
+import CountDown from '@/views/stonks100-details-v2/components/CountDown'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { emitter } from '@/utils/bus.js'
@@ -51,7 +51,6 @@ import CardBindingPop from '@/views/accont/components/CardBindingPop'
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
-// 新版 KYC 逻辑保留：默认关闭，当前按需求直接交易
 const ENABLE_NEW_KYC_CHECK = true
 
 /** 个股详情：status === 2 表示已下架 */
@@ -205,6 +204,7 @@ const Transaction = memo(({ currentUS }) => {
             setNotUsTradeTime(!d.isTrade)
             // 休市倒计时：仅在非交易且有下一段开盘时间时展示；否则清空避免残留
             if (!d.isTrade && d.startTradeTime) {
+                console.log('[ d.startTradeTime ] >', d.startTradeTime)
                 setCountdown(d.startTradeTime)
             } else {
                 setCountdown(undefined)
@@ -500,6 +500,7 @@ const Transaction = memo(({ currentUS }) => {
                 try {
                     if (ENABLE_NEW_KYC_CHECK) {
                         const kycPassed = await ensureKycPassed()
+                        console.log('[ kycPassed ] >', kycPassed)
                         if (!kycPassed) {
                             setBuyLoading(false)
                             return
@@ -770,7 +771,11 @@ const Transaction = memo(({ currentUS }) => {
                         {/* 市价 - 占位 */}
                         <View
                             style={styles.fieldCard}
-                            className={theme === 'light' ? "bg-[--color-background-primary100]" : "bg-[--color-background-primary50]"}
+                            className={
+                                theme === 'light'
+                                    ? 'bg-[--color-background-primary100]'
+                                    : 'bg-[--color-background-primary50]'
+                            }
                         >
                             <Text
                                 className="text-[--color-text-subtle]"
@@ -890,11 +895,9 @@ const Transaction = memo(({ currentUS }) => {
                     </Text>
                     <HStack className="items-center" style={styles.availableRight}>
                         <Text className="text-[--color-text]" style={styles.infoValue}>
-                            {formatNumberMany(
-                                isSwapped
-                                    ? (usSharesObj?.useBalance ?? usSharesObj?.balance)
-                                    : buyAvailable,
-                            ) || '0'}
+                            {isSwapped
+                                ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
+                                : formatNumberMany(buyAvailable) || '0'}
                             {isSwapped && usSharesObj.symbol ? ` ${usSharesObj.symbol}.M` : ' USDT'}
                         </Text>
                         {!isSwapped && (

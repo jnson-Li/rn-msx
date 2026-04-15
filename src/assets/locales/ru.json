@@ -860,5 +860,17 @@
     "kyc_status_pending": "KYC-верификация на рассмотрении, пожалуйста, подождите",
     "kyc_status_in_progress": "KYC-верификация в процессе, попробуйте позже",
     "kyc_status_resubmit": "Необходимо повторно отправить KYC-верификацию, обновите данные",
-    "kyc_status_final_reject": "KYC-верификация окончательно отклонена, торговля недоступна"
+    "kyc_status_final_reject": "KYC-верификация окончательно отклонена, торговля недоступна",
+    "stonks_chart_tab_quote": "Котировки",
+    "stonks_chart_tab_overview": "Обзор",
+    "stonks_chart_tab_news": "Новости",
+    "stonks_chart_tab_finance": "Финансы",
+    "stonks_chart_tab_report": "Исследования",
+    "stonks_24h_high": "Макс. 24ч",
+    "stonks_24h_low": "Мин. 24ч",
+    "stonks_24h_vol": "Объём 24ч",
+    "stonks_24h_turnover": "Оборот 24ч",
+    "stonks_share_modal_pnl": "Прибыль/убыток",
+    "stonks_history_buy": "Покупка",
+    "stonks_history_sell": "Продажа"
 }
