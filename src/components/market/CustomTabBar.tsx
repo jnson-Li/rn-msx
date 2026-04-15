@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
         flexShrink: 0,
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(24),
-        fontWeight: '500',
+        fontWeight: '600',
     },
     indicator: {
         position: 'absolute',

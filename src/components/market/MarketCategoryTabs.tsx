@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
         paddingVertical: proportionalVerticalScale(6),
     },
     label: {
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(18),
     },
 })
@@ -66,10 +66,8 @@ export default function MarketCategoryTabs({
                     >
                         <Text
                             style={styles.label}
-                            className={`${
-                                active
-                                    ? 'font-medium text-[--color-text]'
-                                    : 'text-[--color-text-subtle-weak]'
+                            className={`font-medium ${
+                                active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'
                             }`}
                         >
                             {item.label}

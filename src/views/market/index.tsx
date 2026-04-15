@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalFontScale(20),
     },
     tertiaryLabel: {
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(18),
     },
     favoritesContentContainer: {
@@ -142,7 +142,8 @@ function MarketFilterTabs({
                                   : 'bg-transparent'
                         }
                     >
-                        <Text
+                        <AlignAndroidText
+                            fontWeight="medium"
                             style={isSecondary ? styles.secondaryLabel : styles.tertiaryLabel}
                             className={
                                 active
@@ -151,7 +152,7 @@ function MarketFilterTabs({
                             }
                         >
                             {item.label}
-                        </Text>
+                        </AlignAndroidText>
                     </Pressable>
                 )
             })}
