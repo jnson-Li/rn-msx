@@ -26,7 +26,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useFocusEffect } from '@react-navigation/core'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -84,8 +84,8 @@ export default function Transfer({ route, navigation }) {
                         navigation.navigate('TransferRecord')
                     }}
                     style={{
-                        paddingTop: verticalScale(5),
-                        paddingLeft: scale(8),
+                        ...proportStyles.pt5,
+                        ...proportStyles.pl8,
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -281,35 +281,41 @@ export default function Transfer({ route, navigation }) {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-            <View className="flex-1 flex-col justify-between px-[20px]">
-                <View className="flex flex-col gap-[20px]">
-                <View className="relative flex w-full flex-col gap-[12px]">
-                    <View className="select-none rounded-[8px] border border-[--color-border-line] px-[16px] py-[12px]">
+            <View className="flex-1 flex-col justify-between" style={proportStyles.ph20}>
+                <View className="flex flex-col" style={proportStyles.gap20}>
+                <View className="relative flex w-full flex-col" style={proportStyles.gap12}>
+                    <View
+                        className="select-none border border-[--color-border-line]"
+                        style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
+                    >
                         <View
                             className="flex flex-row items-center justify-between"
                             // onPress={() => setShowFromAccount(true)}
                         >
                             <View>
-                                <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                                <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                     {t('account_asset_from')}
                                 </Text>
-                                <Text className="text-[16px] font-[500] text-[--color-text]">
+                                <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
                                     {fromAccount.label}
                                 </Text>
                             </View>
                         </View>
                     </View>
 
-                    <View className="select-none rounded-[8px] border border-[--color-border-line] bg-[--color-bg] px-[16px] py-[12px]">
+                    <View
+                        className="select-none border border-[--color-border-line] bg-[--color-bg]"
+                        style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
+                    >
                         <View
                             className="flex flex-row items-center justify-between"
                             // onPress={() => setShowToAccount(true)}
                         >
                             <View>
-                                <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                                <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                     {t('account_asset_to')}
                                 </Text>
-                                <Text className="text-[16px] font-[500] text-[--color-text]">
+                                <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
                                     {toAccount.label}
                                 </Text>
                             </View>
@@ -320,10 +326,7 @@ export default function Transfer({ route, navigation }) {
                             setFromAccount(toAccount)
                             setToAccount(fromAccount)
                         }}
-                        style={{
-                            width: scale(36),
-                            height: scale(36),
-                        }}
+                        style={[proportStyles.w36, proportStyles.h36]}
                         className="absolute left-1/2 top-[50%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[--color-text]"
                     >
                         <Icon
@@ -332,18 +335,18 @@ export default function Transfer({ route, navigation }) {
                                 transform: [{ rotate: '90deg' }],
                                 color: jsTheme[theme].bgColor,
                             }}
-                            size={scale(24)}
+                            size={proportStyles.w24.width}
                             // className="text-[--bg-color]"
                         ></Icon>
                     </Pressable>
                 </View>
 
-                <View className="flex flex-col gap-[8px]">
-                    <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                <View className="flex flex-col" style={proportStyles.gap8}>
+                    <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                         {t('account_asset_transfer') + t('commonall_enterfield_text_amount_ccy')}
                     </Text>
 
-                    <View className="flex flex-col gap-[12px]">
+                    <View className="flex flex-col" style={proportStyles.gap12}>
                         <View>
                             <FormField
                                 name="transferAmount"
@@ -368,15 +371,16 @@ export default function Transfer({ route, navigation }) {
                                 onBlur={() => setAmountInputFocused(null)}
                                 rightSlot={
                                     <Pressable
-                                        className="flex flex-row items-center gap-[8px]"
+                                        className="flex flex-row items-center"
+                                        style={proportStyles.gap8}
                                         onPress={onClickAll}
                                     >
-                                        <Text className="text-[14px] font-[500] text-[--color-text]">
+                                        <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                                             USD
                                         </Text>
                                         <Text
-                                            style={{ color: jsTheme[theme].colorTextGreen }}
-                                            className="text-[14px] font-[400] text-[--color-text-green]"
+                                            className="font-[400] text-[--color-text-green]"
+                                            style={[proportStyles.fs14, { color: jsTheme[theme].colorTextGreen }]}
                                         >
                                             {t('commonall_column_tab_all')}
                                         </Text>
@@ -385,23 +389,23 @@ export default function Transfer({ route, navigation }) {
                             />
                             {/* 错误提示（余额、最小金额等） */}
                             {watchState().show && (
-                                <Text className="text-[12px] font-[400] text-[--color-text-error]">
+                                <Text className="font-[400] text-[--color-text-error]" style={proportStyles.fs12}>
                                     {watchState().message}
                                 </Text>
                             )}
                         </View>
 
                         {/* 余额 */}
-                        <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                        <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                             {t('available')}: {showBanlance} USD
                         </Text>
 
                         {/* 免费额度 */}
                         <View className="flex flex-row items-center justify-between">
-                            <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                 {t('fee_free_quota')}
                             </Text>
-                            <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                 {truncateDecimalTrimZero(transferInfo?.freeTransferQuota || 0, 2)}{' '}
                                 USD
                             </Text>
@@ -409,32 +413,32 @@ export default function Transfer({ route, navigation }) {
 
                         {/* 手续费 */}
                         <View className="flex flex-row items-center justify-between">
-                            <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                 {t('account_asset_estimated_fee')}
                             </Text>
-                            <Text className="text-[12px] font-[500] text-[--color-text-weak]">
+                            <Text className="font-[500] text-[--color-text-weak]" style={proportStyles.fs12}>
                                 {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USD
                             </Text>
                         </View>
 
                         {/* 实际到账 */}
                         <View className="flex flex-row items-center justify-between">
-                            <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                                 {t('account_asset_actual_arrival')}
                             </Text>
-                            <Text className="text-[14px] font-[500] text-[--color-text]">
+                            <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                                 {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USD
                             </Text>
                         </View>
                     </View>
                 </View>
             </View>
-            <View style={{ paddingBottom: verticalScale(30) + insets.bottom }}>
+            <View style={{ paddingBottom: proportStyles.pb30.paddingBottom + insets.bottom }}>
                 <Button
                     // onClick={() => setIsPayPassword(true)}
                     onPress={onSubmit}
                     isDisabled={!transferAmount || watchState().show}
-                    borderRadius={scale(8)}
+                    borderRadius={proportStyles.br8.borderRadius}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                     title={t('ok_component_okline_common_confirm') + t('account_asset_transfer')}

@@ -7,6 +7,7 @@ import { truncateDecimalTrimZero } from '@/utils/utils'
 import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
+import { proportStyles } from '@/styles/proportStyles'
 
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
@@ -96,8 +97,8 @@ export default function WithdrawalRecord() {
         const status = getStatusText(item.status)
         return (
             <TouchableOpacity
-                className="rounded-lg bg-[--color-background] border-b border-[--color-border-line] flex flex-col gap-[8px]"
-                style={{ paddingVertical: 10 }}
+                className="bg-[--color-background] border-b border-[--color-border-line] flex flex-col"
+                style={[proportStyles.br8, proportStyles.gap8, proportStyles.pv10]}
                 activeOpacity={0.8}
                 onPress={() => {
                     // 详情页如未接入，可后续补路由
@@ -108,17 +109,19 @@ export default function WithdrawalRecord() {
                 }}
             >
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[16px] font-[500] text-[--color-text]">{item.coin}</Text>
-                    <Text className="text-[16px] font-[500]" style={{ color: '#FF5000' }}>
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
+                        {item.coin}
+                    </Text>
+                    <Text className="font-[500]" style={[proportStyles.fs16, { color: '#FF5000' }]}>
                         -{truncateDecimalTrimZero(Number(item.amount), 6, true)}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text className="font-[400] text-[--color-text-subtle]" style={proportStyles.fs12}>
                         {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
                     </Text>
-                    <Text style={{ color: status.color }} className="text-[12px] font-[400]">
+                    <Text style={[proportStyles.fs12, { color: status.color }]} className="font-[400]">
                         {status.text}
                     </Text>
                 </View>
@@ -136,10 +139,10 @@ export default function WithdrawalRecord() {
             >
                 <Image
                     source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    className="mb-3 h-[150px] w-[150px]"
+                    style={[styles.emptyImage, proportStyles.mb12]}
                     resizeMode="contain"
                 />
-                <Text className="text-sm text-[--color-text-subtle]">
+                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                     {t('colisting_list_text_nodata')}
                 </Text>
             </View>
@@ -147,18 +150,18 @@ export default function WithdrawalRecord() {
     }
 
     return (
-        <View className="flex-1 bg-[--color-background] px-5 pb-4">
+        <View className="flex-1 bg-[--color-background]" style={[proportStyles.ph20, proportStyles.pb16]}>
             <FlatList
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}
                 renderItem={renderItem}
-                contentContainerClassName="pb-4"
+                contentContainerStyle={proportStyles.pb16}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
                 ListFooterComponent={
                     loading && hasMore ? (
-                        <View className="items-center justify-center py-3">
+                        <View className="items-center justify-center" style={proportStyles.pv12}>
                             <ActivityIndicator size="small" color={colors.colorTextSubtle} />
                         </View>
                     ) : null
@@ -166,4 +169,11 @@ export default function WithdrawalRecord() {
             />
         </View>
     )
+}
+
+const styles = {
+    emptyImage: {
+        width: proportStyles.w50.width * 3,
+        height: proportStyles.h50.height * 3,
+    },
 }

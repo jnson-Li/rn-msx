@@ -310,7 +310,7 @@ export default function TransactionDetail({ route, navigation }) {
 
             <BottomCard
                 ref={bottomRef}
-                snapPoints={['35%']}
+                // snapPoints={['35%']}
                 handleChanges={(opened) => {
                     setOpenDialog(opened)
                 }}
