@@ -848,7 +848,10 @@ export default function withdrawalScreen({ route, navigation }) {
                 avoidKeyboard
             >
                 <ModalBackdrop className="rgba(0, 0, 0, 0.6)" />
-                <ModalContent className="bg-[--bg-color] rounded-2xl border-0">
+                <ModalContent
+                    className="bg-[--bg-color] rounded-2xl border-0"
+                    style={[proportStyles.ph32, proportStyles.pv24]}
+                >
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('verification_bind_the_identity')}
