@@ -17,8 +17,8 @@
  *
  */
 
-import React, { useCallback, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
-import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated'
+import React, { useCallback, useRef, useMemo, forwardRef, useImperativeHandle, useEffect } from 'react'
+import Animated, { useSharedValue, withTiming, useAnimatedStyle } from 'react-native-reanimated'
 import {
     BottomSheetModal,
     BottomSheetBackdrop,
@@ -26,7 +26,7 @@ import {
     BottomSheetView,
 } from '@gorhom/bottom-sheet'
 import { jsTheme } from '@/theme/jstheme'
-import { Dimensions, View } from 'react-native'
+import { Dimensions, Keyboard, Platform, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
@@ -55,9 +55,27 @@ const BottomCard = forwardRef(
         const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
 
         // 帧级键盘高度，用于动态高度弹窗的底部 padding 动画
-        const keyboard = useAnimatedKeyboard()
+        const keyboardHeightAnim = useSharedValue(0)
+        useEffect(() => {
+            const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+            const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+            const showSub = Keyboard.addListener(showEvent, (e) => {
+                keyboardHeightAnim.value = withTiming(e.endCoordinates.height, {
+                    duration: Platform.OS === 'ios' ? (e.duration ?? 250) : 150,
+                })
+            })
+            const hideSub = Keyboard.addListener(hideEvent, () => {
+                keyboardHeightAnim.value = withTiming(0, {
+                    duration: Platform.OS === 'ios' ? 250 : 150,
+                })
+            })
+            return () => {
+                showSub.remove()
+                hideSub.remove()
+            }
+        }, [])
         const keyboardPaddingStyle = useAnimatedStyle(() => ({
-            paddingBottom: keyboard.height.value + bottomPadding,
+            paddingBottom: keyboardHeightAnim.value + bottomPadding,
         }))
 
         // 有 snapPoints 时，通过 Redux keyboardHeight 整体抬高弹窗
