@@ -24,6 +24,7 @@ import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import {
     Modal,
     ModalBackdrop,
@@ -46,6 +47,7 @@ import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
+import BigNumber from 'bignumber.js'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -323,7 +325,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const onSubmit = useCallback(
         (formData) => {
             const { address, amount } = formData ?? getValues()
-            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isGreaterThanOrEqualTo(0.1)
+            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
@@ -345,6 +347,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 })
                 return
             }
+
             setStep2Loading(true)
             stockWithdraw(params)
                 .then((res) => {
@@ -639,6 +642,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                         setShowRiskModal(true)
                                         return
                                     }
+                                    // console.log(
+                                    //     'userInfo.trade_pwd_enabled',
+                                    //     userInfo.trade_pwd_enabled,
+                                    // )
                                     // !userInfo.trade_pwd_enabled
                                     if (normalizedUserType === 1 && !userInfo.trade_pwd_enabled) {
                                         handleSubmit(onSubmit)()
