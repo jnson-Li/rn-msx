@@ -170,8 +170,6 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         fontSize: 14,
         lineHeight: 16,
-        top: -1,
-        textAlignVertical: 'center',
         color: TEXT_COLOR,
     },
 })
