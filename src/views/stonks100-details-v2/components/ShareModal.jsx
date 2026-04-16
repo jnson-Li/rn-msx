@@ -1,9 +1,9 @@
 import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
-import { View, Text, Pressable, Dimensions, Platform } from 'react-native'
+import { Dimensions, InteractionManager, Platform, Pressable, Text, View } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
-import ViewShot from 'react-native-view-shot'
+import ViewShot, { captureRef } from 'react-native-view-shot'
 import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
 import { Image } from 'expo-image'
@@ -21,6 +21,17 @@ import { scale, verticalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import PagerView from 'react-native-pager-view'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import { Button, ButtonText } from '@/components/ui/button'
+import { Heading } from '@/components/ui/heading'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
@@ -33,6 +44,7 @@ const ShareModal = ({}, ref) => {
     const toast = useToast()
     const bottomSheetRef = useRef(null)
     const imageRefList = useRef({})
+    const imageRef = useRef(null)
     const pagerRef = useRef(null)
     const sharePageHeightsRef = useRef({})
     const lastDotPressTimeRef = useRef(0)
@@ -47,6 +59,7 @@ const ShareModal = ({}, ref) => {
             value: 'profitAndRate',
         },
     ]
+    const [showModal, setShowModal] = useState(false)
 
     const { theme } = useSelector((state) => state.user)
     const getUsTradeCode = async () => {
@@ -61,37 +74,33 @@ const ShareModal = ({}, ref) => {
 
     const onSaveImageAsync = async () => {
         try {
-            console.log('--- 1. 准备截图 (等待100ms让UI稳定) ---')
+            const targetRef = imageRefList.current?.[currentIndex] ?? imageRef.current
+            if (!targetRef?.capture) {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
 
-            // 包装一层延时，释放主线程
-            const localUri = await new Promise((resolve, reject) => {
-                setTimeout(async () => {
-                    try {
-                        const targetRef = imageRefList.current?.[currentIndex]
-                        if (!targetRef || !targetRef.capture) {
-                            reject(new Error('找不到组件引用'))
-                            return
-                        }
-                        const uri = await targetRef.capture()
-                        resolve(uri)
-                    } catch (err) {
-                        reject(err)
-                    }
-                }, 100)
-            })
+            await new Promise((resolve) => InteractionManager.runAfterInteractions(() => resolve()))
+            await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+            await new Promise((resolve) => setTimeout(resolve, 80))
 
-            console.log('--- 2. 截图完成，路径是: ---', localUri)
-
+            const localUri = await Promise.race([
+                captureRef(targetRef, {
+                    format: 'jpg',
+                    quality: 0.95,
+                    result: 'tmpfile',
+                }),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('capture_timeout')), 5000),
+                ),
+            ])
             if (!localUri) {
                 toast.show({ message: t('commonall_error_toast') })
                 return
             }
 
             const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
-            console.log('--- 3. 准备保存到相册，最终路径: ---', assetUri)
-
             await MediaLibrary.saveToLibraryAsync(assetUri)
-            console.log('--- 4. 保存成功！ ---')
 
             toast.show({
                 message: t('picture_saved__album'),
@@ -101,27 +110,54 @@ const ShareModal = ({}, ref) => {
                 offset: -80,
             })
         } catch (e) {
-            console.error('--- 🚨 保存过程发生崩溃 🚨 ---', e)
+            console.error('保存分享错误', e)
+            if (e?.message === 'capture_timeout') {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
             toast.show({ message: t('commonall_error_toast') })
         }
     }
 
-    const checkHandle = async () => {
+    const ensureSavePhotoPermission = async () => {
         try {
-            // 请求相册读写权限
-            const { status } = await MediaLibrary.requestPermissionsAsync()
+            const currentPermission = await MediaLibrary.getPermissionsAsync(true)
 
-            if (status === 'granted') {
-                // 权限通过，执行保存
-                await onSaveImageAsync()
-            } else {
-                // 权限被拒绝
-                toast.show({ message: t('commonall_no_permission_toast') })
+            if (currentPermission.granted) {
+                return true
             }
+
+            if (currentPermission.canAskAgain === false) {
+                setShowModal(true)
+                toast.show({ message: t('commonall_no_permission_toast') })
+                return false
+            }
+
+            const requestedPermission = await MediaLibrary.requestPermissionsAsync(true)
+
+            if (requestedPermission.granted) {
+                return true
+            }
+
+            if (requestedPermission.canAskAgain === false) {
+                setShowModal(true)
+            }
+            toast.show({ message: t('commonall_no_permission_toast') })
+            return false
         } catch (error) {
-            console.error('权限请求错误:', error)
+            console.error('保存相册权限请求失败:', error)
             toast.show({ message: t('commonall_error_toast') })
+            return false
         }
+    }
+
+    const checkHandle = async () => {
+        const hasPermission = await ensureSavePhotoPermission()
+        if (!hasPermission) {
+            return
+        }
+
+        await onSaveImageAsync()
     }
 
     const handleCopyLink = () => {
@@ -293,10 +329,13 @@ const ShareModal = ({}, ref) => {
         return (
             <ViewShot
                 key={index}
-                ref={(el) => {
-                    if (el) imageRefList.current[index] = el
+                ref={(node) => {
+                    imageRefList.current[index] = node
+                    if (index === currentIndex) {
+                        imageRef.current = node
+                    }
                 }}
-                options={{ format: 'jpg', quality: 1, result: 'tmpfile' }}
+                options={{ format: 'jpg', quality: 0.95 }}
                 collapsable={false}
             >
                 <View
@@ -318,7 +357,7 @@ const ShareModal = ({}, ref) => {
                     <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
                     <View className="relative px-4">
                         <HStack className="justify-between items-center mt-[12px]">
-                            <View className="flex justify-start items-center">
+                            <View className="flex items-center justify-start">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
@@ -342,7 +381,7 @@ const ShareModal = ({}, ref) => {
                             <View
                                 className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
                             ></View>
-                            <View className="flex-row justify-between items-center">
+                            <View className="flex-row items-center justify-between">
                                 <View className="flex-col gap-[4px] flex-1">
                                     {i18n.language === 'zh' ? (
                                         <>
@@ -510,6 +549,45 @@ const ShareModal = ({}, ref) => {
                     </HStack>
                 </View>
             </View>
+            <Modal
+                isOpen={showModal}
+                onClose={() => {
+                    setShowModal(false)
+                }}
+            >
+                <ModalBackdrop />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('no_permission')}
+                        </Heading>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">
+                            {t('common_permission_photograph')}
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            variant="outline"
+                            action="secondary"
+                            onPress={() => {
+                                setShowModal(false)
+                            }}
+                        >
+                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
+                        </Button>
+                        <Button
+                            onPress={() => {
+                                setShowModal(false)
+                                Linking.openSettings()
+                            }}
+                        >
+                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </BottomCard>
     )
 }
