@@ -891,5 +891,21 @@
     "kyc_status_in_progress": "KYC 认证进行中，请完成后再试",
     "kyc_status_resubmit": "KYC 认证需要重新提交，请补充资料",
     "kyc_status_final_reject": "KYC 认证已被最终拒绝，无法进行交易",
-    "stonks_profit_loss": "盈亏"
+    "stonks_profit_loss": "盈亏",
+    "stonks_share_modal_header": "分享页面",
+    "stonks_share_modal_rate": "收益率",
+    "stonks_overview_intro": "简介",
+    "stonks_overview_key_metrics": "关键指标",
+    "stonks_overview_basic_info": "基本资料",
+    "stonks_overview_pe_ratio": "市盈率",
+    "stonks_overview_pe_ttm": "市盈率(TTM)",
+    "stonks_overview_total_shares": "总股本",
+    "stonks_overview_market_cap": "总市值",
+    "stonks_overview_52w_high": "52周最高",
+    "stonks_overview_52w_low": "52周最低",
+    "stonks_overview_symbol": "代码",
+    "stonks_overview_name": "名称",
+    "stonks_overview_listing_date": "上市时间",
+    "stonks_overview_expand": "展开更多",
+    "stonks_overview_collapse": "收起"
 }

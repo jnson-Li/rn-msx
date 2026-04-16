@@ -883,5 +883,21 @@
     "stonks_share_modal_pnl": "손익",
     "stonks_history_buy": "매수",
     "stonks_history_sell": "매도",
-    "stonks_profit_loss": "손익"
+    "stonks_profit_loss": "손익",
+    "stonks_share_modal_header": "공유 페이지",
+    "stonks_share_modal_rate": "수익률",
+    "stonks_overview_intro": "소개",
+    "stonks_overview_key_metrics": "주요 지표",
+    "stonks_overview_basic_info": "기본 정보",
+    "stonks_overview_pe_ratio": "PER",
+    "stonks_overview_pe_ttm": "PER(TTM)",
+    "stonks_overview_total_shares": "총 주식수",
+    "stonks_overview_market_cap": "시가총액",
+    "stonks_overview_52w_high": "52주 최고",
+    "stonks_overview_52w_low": "52주 최저",
+    "stonks_overview_symbol": "코드",
+    "stonks_overview_name": "종목명",
+    "stonks_overview_listing_date": "상장일",
+    "stonks_overview_expand": "더 보기",
+    "stonks_overview_collapse": "접기"
 }

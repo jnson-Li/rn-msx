@@ -875,5 +875,21 @@
     "stonks_share_modal_pnl": "Прибыль/убыток",
     "stonks_history_buy": "Покупка",
     "stonks_history_sell": "Продажа",
-    "stonks_profit_loss": "Прибыль и убытки"
+    "stonks_profit_loss": "Прибыль и убытки",
+    "stonks_share_modal_header": "Страница для обмена",
+    "stonks_share_modal_rate": "Доходность",
+    "stonks_overview_intro": "Описание",
+    "stonks_overview_key_metrics": "Ключевые показатели",
+    "stonks_overview_basic_info": "Основная информация",
+    "stonks_overview_pe_ratio": "P/E",
+    "stonks_overview_pe_ttm": "P/E (TTM)",
+    "stonks_overview_total_shares": "Всего акций",
+    "stonks_overview_market_cap": "Рыночная кап.",
+    "stonks_overview_52w_high": "Макс. 52 нед.",
+    "stonks_overview_52w_low": "Мин. 52 нед.",
+    "stonks_overview_symbol": "Код",
+    "stonks_overview_name": "Название",
+    "stonks_overview_listing_date": "Дата листинга",
+    "stonks_overview_expand": "Показать ещё",
+    "stonks_overview_collapse": "Свернуть"
 }

@@ -883,5 +883,21 @@
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買",
     "stonks_history_sell": "賣",
-    "stonks_profit_loss": "盈虧"
+    "stonks_profit_loss": "盈虧",
+    "stonks_share_modal_header": "分享頁面",
+    "stonks_share_modal_rate": "收益率",
+    "stonks_overview_intro": "簡介",
+    "stonks_overview_key_metrics": "關鍵指標",
+    "stonks_overview_basic_info": "基本資料",
+    "stonks_overview_pe_ratio": "市盈率",
+    "stonks_overview_pe_ttm": "市盈率(TTM)",
+    "stonks_overview_total_shares": "總股本",
+    "stonks_overview_market_cap": "總市值",
+    "stonks_overview_52w_high": "52週最高",
+    "stonks_overview_52w_low": "52週最低",
+    "stonks_overview_symbol": "代碼",
+    "stonks_overview_name": "名稱",
+    "stonks_overview_listing_date": "上市時間",
+    "stonks_overview_expand": "展開更多",
+    "stonks_overview_collapse": "收起"
 }

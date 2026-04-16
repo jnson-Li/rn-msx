@@ -889,5 +889,21 @@
     "stonks_share_modal_pnl": "P&L",
     "stonks_history_buy": "Buy",
     "stonks_history_sell": "Sell",
-    "stonks_profit_loss": "P&L"
+    "stonks_profit_loss": "P&L",
+    "stonks_share_modal_header": "Share Page",
+    "stonks_share_modal_rate": "Return Rate",
+    "stonks_overview_intro": "Introduction",
+    "stonks_overview_key_metrics": "Key Metrics",
+    "stonks_overview_basic_info": "Basic Info",
+    "stonks_overview_pe_ratio": "P/E Ratio",
+    "stonks_overview_pe_ttm": "P/E (TTM)",
+    "stonks_overview_total_shares": "Total Shares",
+    "stonks_overview_market_cap": "Market Cap",
+    "stonks_overview_52w_high": "52W High",
+    "stonks_overview_52w_low": "52W Low",
+    "stonks_overview_symbol": "Symbol",
+    "stonks_overview_name": "Name",
+    "stonks_overview_listing_date": "Listing Date",
+    "stonks_overview_expand": "Show more",
+    "stonks_overview_collapse": "Show less"
 }
