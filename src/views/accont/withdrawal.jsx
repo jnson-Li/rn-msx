@@ -332,6 +332,13 @@ export default function withdrawalScreen({ route, navigation }) {
                 amount: parseFloat(amount),
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
+
+            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
+                toast.show({
+                    message: t('withdrawal_min_net_amount'),
+                })
+                return
+            }
             // 这里判断 如果code2FA有值 则需要2FA校验  不在根据userType == 2 判断
             // if (requires2FACode) {
             //     params.twoFACode = code2FA
@@ -339,13 +346,6 @@ export default function withdrawalScreen({ route, navigation }) {
 
             if (code2FA) {
                 params.twoFACode = code2FA
-            }
-
-            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
-                toast.show({
-                    message: t('withdrawal_min_net_amount'),
-                })
-                return
             }
 
             setStep2Loading(true)
@@ -647,7 +647,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     //     userInfo.trade_pwd_enabled,
                                     // )
                                     // !userInfo.trade_pwd_enabled
-                                    if (normalizedUserType === 1 && !userInfo.trade_pwd_enabled) {
+                                    if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
                                         handleSubmit(onSubmit)()
                                     } else {
                                         setCodeError2FA(false)
