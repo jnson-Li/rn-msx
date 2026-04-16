@@ -159,7 +159,7 @@ const ContractHeader = ({
 
                 toast.show({
                     message,
-                    // type: 'success',
+                    type: 'success',
                     // duration: 2000,
                     // position: 'top',
                     // offset: -80,
