@@ -269,7 +269,7 @@ export default function rechargeScreen({ route, navigation }) {
                     </Text>
                     {copySuccess ? (
                         <View
-                            className="bg-[--color-text-green] justify-center items-center rounded-full"
+                            className="bg-[--color-text-green-deep] justify-center items-center rounded-full"
                             style={[styles.iconcontainer]}
                         >
                             <SuccessIcon2 size={iconSize18} />

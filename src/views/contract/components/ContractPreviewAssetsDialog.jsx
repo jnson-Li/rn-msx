@@ -43,51 +43,30 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <Text
-                        className="text-[--color-text] font-[600]"
-                        style={proportStyles.fs16}
-                    >
+                    <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
                         {t('stonks_contract_asset_overview')}
                     </Text>
-                    <Pressable onPress={() => ref.current?.close()}>
-                        <Icon size={22} color="--color-text" icon="&#xe63e;" />
-                    </Pressable>
                 </View>
 
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
-                        <Text
-                            className="text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                             {t('stonks_stock_account_balance')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {assetData?.accountBalance + ' USD'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text
-                            className="text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                             {t('stonks_available_balance')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {truncateDecimals(assetData?.availableBalance, 2) + ' USD'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text
-                            className="text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                             {t('stonks_unrealized_pnl')}
                         </Text>
                         <Text

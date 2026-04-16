@@ -421,12 +421,12 @@ const Order = ({
 
     // 设置最新价格 --- 限价单
     const setLatestPrice = useCallback(() => {
-        const latestPrice = RealTimeDataRef.current?.close
+        const latestPrice = RealTimeDataRef.current?.close ?? currentContract?.price
         updateInputField(
             'price',
             formatDecimalInput(latestPrice || '0', currentContract?.pricePrecision),
         )
-    }, [updateInputField, currentContract?.pricePrecision])
+    }, [updateInputField, currentContract?.pricePrecision, currentContract?.price])
 
     // 缓存强平价格计算
     const liquidationPrices = useMemo(() => {
@@ -493,9 +493,9 @@ const Order = ({
         //     return false
         // }
         // 两秒内只能点击一次
-        const now = Date.now()
-        if (now - handleBtnClickRef.current < 2000) return
-        handleBtnClickRef.current = now
+        // const now = Date.now()
+        // if (now - handleBtnClickRef.current < 2000) return
+        // handleBtnClickRef.current = now
 
         const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
