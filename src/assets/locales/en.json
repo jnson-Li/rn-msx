@@ -32,7 +32,7 @@
     "commonall_enterfield_title_to": "To",
     "commonall_enterfield_title_token": "Token",
     "commonall_enterfield_title_type": "Type",
-    "commonall_filter_btn_apply": "Apply",
+    "commonall_filter_btn_apply": "Confirm",
     "commonall_filter_dropdown_perpetual": "Perpetual",
     "commonall_filter_title_history": "History",
     "commonall_filter_title_market_cap": "Market cap",
@@ -245,9 +245,12 @@
     "stonks_mark_price": "Mark Price",
     "stonks_liquidation_price": "Liquidation Price",
     "stonks_funding_rate": "Funding",
+    "stonks_funding_rate_v2": "Funding Rate",
     "stonks_coundown": "Countdown",
     "stonks_desc_text": "A funding fee is charged or paid once every 8 hours. The funding rate is calculated based on the premium per minute over the past 8 hours. If the rate is positive, long position holders pay short position holders; if the rate is negative, short position holders pay long position holders. Funding fee = Position Value × Funding Rate.",
     "stonks_funding_rate_cap_and_floor": "Funding Rate Cap/Floor",
+    "stonks_period": "Period",
+    "stonks_hours": "h",
     "stonks_adjust_margin_mode": "Adjust Margin Mode",
     "stonks_un_close_position": "Open",
     "stonks_frozen_position": "Frozen",
@@ -395,7 +398,6 @@
     "kline_label_volume": "volume",
     "kline_label_Change": "change",
     "kline_label_change_rate": "change rate",
-
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "Cierre exitoso",
     "stonks_order_placed": "Order submitted successfully",
@@ -431,7 +433,6 @@
     "ip_restriction_body_no_ip": "Your IP address indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support",
     "ip_restriction_confirm": "OK",
     "sign_in_title": "Register and you can start RWA transactions.",
-
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",
     "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered.",
     "guide_page1_title": "Diverse Trading Categories",
@@ -516,7 +517,6 @@
     "stonks_capture_opportunity": "Helping You Precisely Capture Market Opportunities!",
     "stonks_msx_research_section": "MSX Research Section · MaiPoint",
     "camera_device_description": "Your device does not have an available camera",
-
     "asset_today_profit": "Today's Profit",
     "account_asset_my_earnings": "My Earnings",
     "account_asset_my_assets": "My Assets",
@@ -820,7 +820,6 @@
     "swaptrade_order_status_succeed": "Complete",
     "stonks_network_fee": "Network Fee",
     "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!",
-
     "personal_center_common_functions": "Common Functions",
     "personal_center_trading": "Trade",
     "personal_center_rwa": "RWA",
@@ -894,5 +893,9 @@
     "stonks_history_buy": "Buy",
     "stonks_history_sell": "Sell",
     "stonks_profit_loss": "P&L",
-    "withdrawal_min_net_amount": "The minimum net withdrawal amount per transaction is 0.1 USDT"
+    "withdrawal_min_net_amount": "The minimum net withdrawal amount per transaction is 0.1 USDT",
+    "stonks_set_tp_sl_success": "Take profit/stop loss set successfully",
+    "stonks_set_failed_retry": "Setting failed, please try again",
+    "stonks_set_failed": "Setting failed",
+    "stonks_setting_loading": "Setting..."
 }

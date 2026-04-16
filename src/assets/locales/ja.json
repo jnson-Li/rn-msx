@@ -245,9 +245,12 @@
     "stonks_mark_price": "マーク価格",
     "stonks_liquidation_price": "強制決済価格",
     "stonks_funding_rate": "資金レ",
+    "stonks_funding_rate_v2": "資金レ",
     "stonks_coundown": "カウントダ",
     "stonks_desc_text": "資金料は8時間ごとに1回支払われ、資金料率は過去8時間の毎分プレミアムに基づいて計算されます。料金が正の場合、ロングポジション保有者はショートポジション保有者に支払い、料金が負の場合、ショートポジション保有者はロングポジション保有者に支払います。資金費用 = ポジション価値 × 資金料率",
     "stonks_funding_rate_cap_and_floor": "資金レート上限/下限",
+    "stonks_period": "期間",
+    "stonks_hours": "時間",
     "stonks_adjust_margin_mode": "証拠金モードを調整",
     "stonks_un_close_position": "未決済",
     "stonks_frozen_position": "保有ポジション凍結",
@@ -397,7 +400,6 @@
     "kline_label_volume": "契約件数",
     "kline_label_ change ": "変動額",
     "kline_label_change_rate": "下落幅",
-
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "清算成功",
     "stonks_order_placed": "注文・委託が完了しました",
@@ -433,7 +435,6 @@
     "ip_restriction_confirm": "OK",
     "today_earnings": "今日の利益",
     "sign_in_title": "登録すればRWA取引が始まります",
-
     "login_tip2": "登録する必要はありません、電子メール認証コードを使用してすぐにログインします。",
     "stonks_deposit_network_token_warning": "サポートされているネットワークとトークンのみを使用して入金してください。リストにないチェーンやトークンでの入金は反映されず、返金もできません。",
     "guide_page1_title": "豊富な取引商品",
@@ -516,7 +517,6 @@
     "stonks_capture_opportunity": "市場のチャンスを的確に捉えるお手伝い！",
     "stonks_msx_research_section": "MSX 投資研究セクション・麦点",
     "camera_device_description": "お使いのデバイスには利用可能なカメラがありません",
-
     "asset_today_profit": "本日の利益",
     "account_asset_my_earnings": "マイ収益",
     "account_asset_my_assets": "マイ資産",
@@ -820,7 +820,6 @@
     "swaptrade_order_status_succeed": "完了",
     "stonks_network_fee": "ネットワーク手数料",
     "stonks_withdraw_not_arrived_desc": "通常、出金は30分以内に処理され、システムはリアルタイムで計算してgas手数料を自動的に設定します。短期間でオンチェーンの活動が急激に増加すると、送信が失敗する可能性があり、プラットフォームが送信リクエストを再開する必要があるため、この出金に時間がかかる場合があります。出金がまだ着金していない場合は、カスタマーサポートに連絡してログインメールアドレス/UIDを提供してください。プラットフォームが即座に確認して処理いたします。ご理解いただきありがとうございます！",
-
     "personal_center_common_functions": "よく使う機能",
     "personal_center_trading": "取引",
     "personal_center_rwa": "RWA",
@@ -894,5 +893,9 @@
     "stonks_history_buy": "買い",
     "stonks_history_sell": "売り",
     "stonks_profit_loss": "損益",
-    "withdrawal_min_net_amount": "1回の出金の最低純受取額は 0.1 USDT です"
+    "withdrawal_min_net_amount": "1回の出金の最低純受取額は 0.1 USDT です",
+    "stonks_set_tp_sl_success": "利確/損切り設定が完了しました",
+    "stonks_set_failed_retry": "設定に失敗しました。もう一度お試しください",
+    "stonks_set_failed": "設定に失敗しました",
+    "stonks_setting_loading": "設定中..."
 }

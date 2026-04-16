@@ -245,9 +245,12 @@
     "stonks_mark_price": "標記價格",
     "stonks_liquidation_price": "強平價格",
     "stonks_funding_rate": "資金費率",
+    "stonks_funding_rate_v2": "資金費率",
     "stonks_coundown": "倒計時",
     "stonks_desc_text": "每 8 小時收取或支付 1 次資金費，資金費率計算基於近 8 小時內每分鐘的溢價得出。費率為正，持多倉者支付持空倉者；費率為負，持空倉者支付持多倉者。資金費用 = 倉位價值 × 資金費率",
     "stonks_funding_rate_cap_and_floor": "資金費率上限/下限",
+    "stonks_period": "時間週期",
+    "stonks_hours": "小時",
     "stonks_adjust_margin_mode": "調整保證金模式",
     "stonks_un_close_position": "未平倉",
     "stonks_frozen_position": "倉位已凍結",
@@ -423,7 +426,6 @@
     "ip_restriction_confirm": "確定",
     "today_earnings": "今日收益",
     "sign_in_title": "註冊即可開啓RWA交易",
-
     "stonks_pnL_estimated": "預計盈虧",
     "stonks_closing_successful": "平倉成功",
     "stonks_order_placed": "掛單/委託成功",
@@ -509,7 +511,6 @@
     "stonks_capture_opportunity": "助您精準捕捉市場機遇！",
     "stonks_msx_research_section": "MSX 投研板塊 · 麥點",
     "camera_device_description": "您的設備沒有可用的相機",
-
     "asset_today_profit": "今日收益",
     "account_asset_my_earnings": "我的收益",
     "account_asset_my_assets": "我的資產",
@@ -813,7 +814,6 @@
     "swaptrade_order_status_succeed": "已完成",
     "stonks_network_fee": "網絡手續費",
     "stonks_withdraw_not_arrived_desc": "通常情況下，提現將會在30分鐘內處理完畢，系統會實時測算並自動設置gas費；若短時間段內鏈上活躍度迅速升高，可能會導致您的發送失敗，需要平台再次發起發送請求，所以導致此筆提現將花費較長時間，若您的提現尚未到賬，請您主動聯繫客服並提供登錄郵箱/UID，平台將會立即為您核查處理，感謝您的理解！",
-
     "personal_center_common_functions": "常見功能",
     "personal_center_trading": "交易",
     "personal_center_rwa": "RWA",
@@ -888,5 +888,9 @@
     "stonks_history_buy": "買",
     "stonks_history_sell": "賣",
     "stonks_profit_loss": "盈虧",
-    "withdrawal_min_net_amount": "單筆提現淨到賬金額最低為 0.1 USDT"
+    "withdrawal_min_net_amount": "單筆提現淨到賬金額最低為 0.1 USDT",
+    "stonks_set_tp_sl_success": "設置止盈止損成功",
+    "stonks_set_failed_retry": "設置失敗，請重試",
+    "stonks_set_failed": "設置失敗",
+    "stonks_setting_loading": "設置中..."
 }

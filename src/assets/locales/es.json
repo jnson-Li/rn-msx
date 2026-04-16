@@ -632,9 +632,12 @@
     "stonks_mark_price": "Mark Price",
     "stonks_liquidation_price": "Liquidation Price",
     "stonks_funding_rate": "FR",
+    "stonks_funding_rate_v2": "FR",
     "stonks_coundown": "CD",
     "stonks_desc_text": "A funding fee is charged or paid once every 8 hours. The funding rate is calculated based on the premium per minute over the past 8 hours. If the rate is positive, long position holders pay short position holders; if the rate is negative, short position holders pay long position holders. Funding fee = Position Value × Funding Rate.",
     "stonks_funding_rate_cap_and_floor": "Funding Rate Cap/Floor",
+    "stonks_period": "Período",
+    "stonks_hours": "h",
     "stonks_un_close_position": "Open",
     "stonks_frozen_position": "Frozen",
     "stonks_has_close_position": "Closed",
@@ -890,7 +893,10 @@
     "stonks_share_modal_pnl": "P&L",
     "stonks_history_buy": "Comprar",
     "stonks_history_sell": "Vender",
-
     "stonks_profit_loss": "Pérdidas y ganancias",
-    "withdrawal_min_net_amount": "El monto neto mínimo de retiro por transacción es 0.1 USDT"
+    "withdrawal_min_net_amount": "El monto neto mínimo de retiro por transacción es 0.1 USDT",
+    "stonks_set_tp_sl_success": "Toma de ganancias/stop loss configurado con éxito",
+    "stonks_set_failed_retry": "Error al configurar, inténtelo de nuevo",
+    "stonks_set_failed": "Error al configurar",
+    "stonks_setting_loading": "Configurando..."
 }

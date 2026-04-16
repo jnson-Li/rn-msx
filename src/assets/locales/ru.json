@@ -245,9 +245,12 @@
     "stonks_mark_price": "Расчетная цена",
     "stonks_liquidation_price": "Цена ликвидации",
     "stonks_funding_rate": "СФ",
+    "stonks_funding_rate_v2": "СФ",
     "stonks_coundown": "ОО",
     "stonks_desc_text": "Сбор или выплата комиссии за финансирование происходит каждые 8 часов. Комиссия рассчитывается на основе премии за каждую минуту за последние 8 часов. Если ставка положительная, держатели длинных позиций платят держателям коротких позиций; если ставка отрицательная, держатели коротких позиций платят держателям длинных позиций. Финансовая комиссия = стоимость позиции × ставка финансирования.",
     "stonks_funding_rate_cap_and_floor": "Верхний/Нижний предел ставки финансирования",
+    "stonks_period": "Период",
+    "stonks_hours": "ч",
     "stonks_adjust_margin_mode": "Изменить режим маржи",
     "stonks_un_close_position": "Не закрыто",
     "stonks_frozen_position": "Позиция заморожена",
@@ -383,7 +386,6 @@
     "kline_label_volume": "Оборот",
     "kline_label_Change": "Изменение",
     "kline_label_change_rate": "Изм., %",
-
     "stonks_withdraw_confirm": "Подтвердить вывод",
     "stonks_withdraw_network": "Сеть вывода",
     "stonks_withdraw_currency": "Валюта вывода",
@@ -416,7 +418,6 @@
     "ip_restriction_confirm": "ОК",
     "today_earnings": "Сегодняшние доходы",
     "sign_in_title": "Зарегистрируйтесь и начните торговать RWA",
-
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "Закрытие успешно",
     "stonks_order_placed": "Заявка успешно отправлена",
@@ -502,7 +503,6 @@
     "stonks_capture_opportunity": "Помогаем точно уловить рыночные возможности!",
     "stonks_msx_research_section": "Инвестиционный раздел MSX · MaiPoint",
     "camera_device_description": "На вашем устройстве нет доступной камеры",
-
     "asset_today_profit": "Доход за сегодня",
     "account_asset_my_earnings": "Мои доходы",
     "account_asset_my_assets": "Мои активы",
@@ -806,7 +806,6 @@
     "swaptrade_order_status_succeed": "Выполнено",
     "stonks_network_fee": "Комиссия сети",
     "stonks_withdraw_not_arrived_desc": "Обычно вывод обрабатывается в течение 30 минут, система рассчитывает и автоматически устанавливает комиссию gas в режиме реального времени. Если активность в сети резко возрастет за короткий период, это может привести к сбою отправки, и платформе потребуется повторно инициировать запрос на отправку, что приведет к более длительному времени обработки этого вывода. Если ваш вывод еще не поступил, пожалуйста, свяжитесь со службой поддержки и предоставьте свой адрес электронной почты для входа/UID, платформа немедленно проверит и обработает это. Спасибо за понимание!",
-
     "personal_center_common_functions": "Часто используемые функции",
     "personal_center_trading": "Торговля",
     "personal_center_rwa": "RWA",
@@ -880,5 +879,9 @@
     "stonks_history_buy": "Покупка",
     "stonks_history_sell": "Продажа",
     "stonks_profit_loss": "Прибыль и убытки",
-    "withdrawal_min_net_amount": "Минимальная чистая сумма вывода за одну транзакцию составляет 0,1 USDT"
+    "withdrawal_min_net_amount": "Минимальная чистая сумма вывода за одну транзакцию составляет 0,1 USDT",
+    "stonks_set_tp_sl_success": "Тейк-профит/стоп-лосс успешно установлен",
+    "stonks_set_failed_retry": "Ошибка настройки, попробуйте снова",
+    "stonks_set_failed": "Ошибка настройки",
+    "stonks_setting_loading": "Настройка..."
 }

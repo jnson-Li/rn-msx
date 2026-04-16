@@ -245,9 +245,12 @@
     "stonks_mark_price": "마크 가격",
     "stonks_liquidation_price": "청산 가격",
     "stonks_funding_rate": "자금 비율",
+    "stonks_funding_rate_v2": "자금 비율",
     "stonks_coundown": "카운트다운",
     "stonks_desc_text": "8시간마다 1회 자금 수수료를 부과하거나 지불합니다. 자금 수수료율은 지난 8시간 동안 매분의 프리미엄을 기준으로 계산됩니다. 수수료율이 양수일 경우, 롱 포지션 보유자는 숏 포지션 보유자에게 지불하며, 수수료율이 음수일 경우, 숏 포지션 보유자는 롱 포지션 보유자에게 지불합니다. 자금 비용 = 포지션 가치 × 자금 수수료율.",
     "stonks_funding_rate_cap_and_floor": "자금 비율 상한/하한",
+    "stonks_period": "기간",
+    "stonks_hours": "시간",
     "stonks_adjust_margin_mode": "마진 모드 조정",
     "stonks_un_close_position": "미체결",
     "stonks_frozen_position": "포지션 동결",
@@ -391,7 +394,6 @@
     "kline_label_volume": "거래량",
     "kline_label_change": "상승과 하락",
     "kline_label_change_rate": "상승 또는 하락",
-
     "stonks_withdraw_confirm": "출금 확인",
     "stonks_withdraw_network": "출금 네트워크",
     "stonks_withdraw_currency": "출금 화폐",
@@ -424,7 +426,6 @@
     "ip_restriction_confirm": "확인",
     "today_earnings": "오늘의 이익",
     "sign_in_title": "등록하면 RWA 시작할수 있다.",
-
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "청산 성공",
     "stonks_order_placed": "지정가/위탁 주문이 접수되었습니다",
@@ -510,7 +511,6 @@
     "stonks_capture_opportunity": "시장 기회를 정확하게 포착하도록 도와드립니다!",
     "stonks_msx_research_section": "MSX 투자 리서치 섹션 · 마이포인트",
     "camera_device_description": "기기에 사용 가능한 카메라가 없습니다",
-
     "asset_today_profit": "오늘의 수익",
     "account_asset_my_earnings": "내 수익",
     "account_asset_my_assets": "내 자산",
@@ -814,7 +814,6 @@
     "swaptrade_order_status_succeed": "완료",
     "stonks_network_fee": "네트워크 수수료",
     "stonks_withdraw_not_arrived_desc": "일반적으로 출금은 30분 이내에 처리되며, 시스템은 실시간으로 계산하여 gas 수수료를 자동으로 설정합니다. 짧은 시간 내에 온체인 활동이 급격히 증가하면 전송 실패가 발생할 수 있으며, 플랫폼이 전송 요청을 다시 시작해야 하므로 이 출금이 더 오래 걸릴 수 있습니다. 출금이 아직 도착하지 않았다면 고객센터에 연락하여 로그인 이메일/UID를 제공해 주세요. 플랫폼이 즉시 확인 및 처리해 드립니다. 양해해 주셔서 감사합니다!",
-
     "personal_center_common_functions": "자주 쓰는 기능",
     "personal_center_trading": "거래",
     "personal_center_rwa": "RWA",
@@ -888,5 +887,9 @@
     "stonks_history_buy": "매수",
     "stonks_history_sell": "매도",
     "stonks_profit_loss": "손익",
-    "withdrawal_min_net_amount": "1회 출금 최소 순 수령 금액은 0.1 USDT 입니다"
+    "withdrawal_min_net_amount": "1회 출금 최소 순 수령 금액은 0.1 USDT 입니다",
+    "stonks_set_tp_sl_success": "이익 실현/손절 설정 성공",
+    "stonks_set_failed_retry": "설정 실패, 다시 시도해 주세요",
+    "stonks_set_failed": "설정 실패",
+    "stonks_setting_loading": "설정 중..."
 }

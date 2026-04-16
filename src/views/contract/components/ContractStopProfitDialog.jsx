@@ -253,7 +253,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             await setStopProfit(stopProfitNumber, stopLossNumber)
         } catch (error) {
             console.error('设置止盈止损失败:', error)
-            showErrorToast('设置失败，请重试')
+            showErrorToast(t('stonks_set_failed_retry'))
         } finally {
             setIsLoading(false)
         }
@@ -275,13 +275,19 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             if (slPrice) params.stopLossPrice = slPrice
 
             const response = await stockContractPositionProfitLoss(params)
-            showSuccessToast('设置止盈止损成功')
+
+            if (response?.extra?.code !== 200) {
+                showErrorToast(response?.extra?.msg || t('stonks_set_failed'))
+                return response
+            }
+
+            showSuccessToast(t('stonks_set_tp_sl_success'))
             currentPosition.stopProfitOnChange() // 更新止盈止损
             bottomSheetRef.current?.close()
 
             return response
         },
-        [currentPosition.id, showSuccessToast],
+        [currentPosition.id, showSuccessToast, showErrorToast],
     )
 
     const handleBottomChanges = useCallback(
@@ -684,7 +690,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     style={proportStyles.pt20}
                 >
                     <Button
-                        title={isLoading ? '设置中...' : t('commonall_filter_btn_apply')}
+                        title={isLoading ? t('stonks_setting_loading') : t('commonall_filter_btn_apply')}
                         type={canSubmit ? 'black' : 'disable'}
                         isDisabled={!canSubmit}
                         isRounded
