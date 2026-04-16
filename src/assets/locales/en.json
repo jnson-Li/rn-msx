@@ -434,7 +434,7 @@
     "login_not_code_affirm": "Got it",
     "today_earnings": "Today's Profit",
     "ip_restriction_title": "IP access restricted",
-    "ip_restriction_body_with_ip": "Your IP address ({{ip}}) indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support.",
+    "ip_restriction_body_with_ip": "Your IP address ({{ip}}) indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support",
     "ip_restriction_body_no_ip": "Your IP address indicates you are in a country or region MSX cannot serve. If you have questions, please contact customer support",
     "ip_restriction_confirm": "OK",
     "sign_in_title": "Register and you can start RWA transactions.",

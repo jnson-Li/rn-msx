@@ -425,7 +425,7 @@
     "login_not_code_tip4": "4.驗證碼有效時長爲10分鐘，可能因爲網絡原因，導致發送延遲，請稍等片刻",
     "login_not_code_affirm": "知道了",
     "ip_restriction_title": "目前 IP 受限制",
-    "ip_restriction_body_with_ip": "您的 IP 位址 ({{ip}}) 顯示您位於 MSX 無法服務的國家/地區。如有任何問題，請聯絡客服團隊。",
+    "ip_restriction_body_with_ip": "您的 IP 位址 ({{ip}}) 顯示您位於 MSX 無法服務的國家/地區。如有任何問題，請聯絡客服團隊",
     "ip_restriction_body_no_ip": "您的 IP 位址顯示您位於 MSX 無法服務的國家/地區。如有任何問題，請聯絡客服團隊。",
     "ip_restriction_confirm": "確定",
     "today_earnings": "今日收益",

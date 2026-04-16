@@ -435,7 +435,7 @@
     "login_noted_code_tip4": "4.captchaの有効時間は10分ですが、ネットワークの都合により送信が遅れる場合がありますので、少々お待ちください。",
     "login_not_code_affirm": "瞭解しました",
     "ip_restriction_title": "現在のIPは制限されています",
-    "ip_restriction_body_with_ip": "お使いのIPアドレス（{{ip}}）は、MSXがサービスを提供できない国/地域であることを示しています。ご不明点はカスタマーサポートまでお問い合わせください。",
+    "ip_restriction_body_with_ip": "お使いのIPアドレス（{{ip}}）は、MSXがサービスを提供できない国/地域であることを示しています。ご不明点はカスタマーサポートまでお問い合わせください",
     "ip_restriction_body_no_ip": "お使いのIPアドレスは、MSXがサービスを提供できない国/地域であることを示しています。ご不明点はカスタマーサポートまでお問い合わせください。",
     "ip_restriction_confirm": "OK",
     "today_earnings": "今日の利益",
