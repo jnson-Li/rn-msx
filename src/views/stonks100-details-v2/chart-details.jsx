@@ -25,6 +25,7 @@ import {
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import OverviewTab from './components/OverviewTab'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
@@ -384,6 +385,8 @@ const Stonks100ChartDetails = ({ route }) => {
                         {t('commonall_enterfield_btn_trade')}
                     </AppButton>
                 </>
+            ) : activeTab === CHART_TABS.OVERVIEW ? (
+                <OverviewTab symbol={currentUS?.symbol} currentUS={currentUS} />
             ) : (
                 <View
                     style={styles.emptyStateWrap}
@@ -396,7 +399,6 @@ const Stonks100ChartDetails = ({ route }) => {
                     >
                         {t('colisting_list_text_nodata')}
                     </Text>
-                    {/*  */}
                 </View>
             )}
 

@@ -890,5 +890,21 @@
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買い",
     "stonks_history_sell": "売り",
-    "stonks_profit_loss": "損益"
+    "stonks_profit_loss": "損益",
+    "stonks_share_modal_header": "共有ページ",
+    "stonks_share_modal_rate": "収益率",
+    "stonks_overview_intro": "概要",
+    "stonks_overview_key_metrics": "主要指標",
+    "stonks_overview_basic_info": "基本情報",
+    "stonks_overview_pe_ratio": "PER",
+    "stonks_overview_pe_ttm": "PER(TTM)",
+    "stonks_overview_total_shares": "発行済株式数",
+    "stonks_overview_market_cap": "時価総額",
+    "stonks_overview_52w_high": "52週高値",
+    "stonks_overview_52w_low": "52週安値",
+    "stonks_overview_symbol": "コード",
+    "stonks_overview_name": "名称",
+    "stonks_overview_listing_date": "上場日",
+    "stonks_overview_expand": "もっと見る",
+    "stonks_overview_collapse": "折りたたむ"
 }
