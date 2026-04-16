@@ -12,6 +12,7 @@ import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
 const SPLASH_DELAY_MS = 2000
 const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
+const SPLASH_READY_FALLBACK_MS = 1500
 
 function AnimatedSplashScreen() {
     const adConfig = false
@@ -46,6 +47,21 @@ function AnimatedSplashScreen() {
             setIsSplashImageReady(true)
         }
     }, [])
+
+    useEffect(() => {
+        if (isSplashImageReady) return
+
+        const timer = setTimeout(async () => {
+            try {
+                await hideNativeSplashOnce()
+            } catch (e) {
+            } finally {
+                setIsSplashImageReady(true)
+            }
+        }, SPLASH_READY_FALLBACK_MS)
+
+        return () => clearTimeout(timer)
+    }, [isSplashImageReady])
 
     const launch = useCallback(() => {
         // 暂时关闭首次启动引导页
