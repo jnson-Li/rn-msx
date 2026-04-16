@@ -8,7 +8,7 @@ import Animated, {
     useDerivedValue,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-
+import * as Haptics from 'expo-haptics'
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSelector } from 'react-redux'
@@ -67,7 +67,8 @@ const StepSelector = React.memo(
         }, [steps])
 
         const triggerVibration = useCallback(() => {
-            Vibration.vibrate(Platform.OS === 'ios' ? 2 : 5)
+            // 选择 Selection 反馈（轻）
+            Haptics.selectionAsync()
         }, [])
 
         // 统一的值更新函数

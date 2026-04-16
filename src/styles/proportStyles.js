@@ -40,6 +40,8 @@ const spacingStyles = SPACE_SIZES.reduce((acc, size) => {
     acc[`mt${size}`] = { marginTop: scaled }
     acc[`mr${size}`] = { marginRight: scaled }
     acc[`mb${size}`] = { marginBottom: scaled }
+    acc[`mh${size}`] = { marginHorizontal: scaled }
+    acc[`mv${size}`] = { marginVertical: scaled }
     acc[`ml${size}`] = { marginLeft: scaled }
     acc[`mx${size}`] = { marginHorizontal: scaled }
     acc[`my${size}`] = { marginVertical: scaled }
