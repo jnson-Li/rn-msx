@@ -21,17 +21,21 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { scale, verticalScale } from '@/utils/size-matters'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
+import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
+import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
+import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 const ContractHeader = ({
     onPressOpen,
-    previewContractAssetsRef,
-    moneyRateRef,
-    switchMarginRef,
-    leverageRef,
     isShow = true,
     realTimeData: externalRealTimeData = null, // 外部传入的实时数据
     useInternalData = true,
     marklist = [],
 }) => {
+    const previewContractAssetsRef = useRef(null)
+    const moneyRateRef = useRef(null)
+    const switchMarginRef = useRef(null)
+    const leverageRef = useRef(null)
     const [moneyRate, setMoneyRate] = useState({})
     const [isCollection, setIsCollection] = useState(false)
     const theme = useSelector((state) => state.user.theme)
@@ -275,6 +279,7 @@ const ContractHeader = ({
     }
 
     return (
+        <>
         <View className="">
             <HStack className="items-center justify-between pt-4 pb-4">
                 <View>
@@ -394,6 +399,11 @@ const ContractHeader = ({
                 </HStack>
             )}
         </View>
+        <ContractPreviewAssetsDialog ref={previewContractAssetsRef} />
+        <ContractMoneyRateDialog ref={moneyRateRef} />
+        <ContractSwitchMarginDialog ref={switchMarginRef} />
+        <ContractLeverageDialog ref={leverageRef} />
+        </>
     )
 }
 

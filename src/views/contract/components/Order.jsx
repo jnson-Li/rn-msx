@@ -3,6 +3,9 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import React, { useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
+import ContractPositionBuyDialog from '@/views/contract/components/ContractPositionBuyDialog'
+import ContractPositionSellDialog from '@/views/contract/components/ContractPositionSellDialog'
+import ContractOrderCurrencyDialog from '@/views/contract/components/ContractOrderCurrencyDialog'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
@@ -226,15 +229,15 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
     </View>
 ))
 const Order = ({
-    closeThePositionBuyRef,
-    closeThePositionSellRef,
     // orderType = 'limit',
     orderInputInfo,
     limitOrderChange,
     posListChange,
     changeOrderInputInfo,
-    orderCurrencyDialogRef,
 }) => {
+    const closeThePositionBuyRef = useRef(null)
+    const closeThePositionSellRef = useRef(null)
+    const orderCurrencyDialogRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractData = useSelector(selectContractData, shallowEqual)
     const [balance, setBalance] = useState(0) // || 10000 //测试数据
@@ -809,6 +812,9 @@ const Order = ({
                     </View>
                 </ActionsheetContent>
             </Actionsheet> */}
+            <ContractPositionBuyDialog ref={closeThePositionBuyRef} />
+            <ContractPositionSellDialog ref={closeThePositionSellRef} />
+            <ContractOrderCurrencyDialog ref={orderCurrencyDialogRef} />
         </>
     )
 }

@@ -1,5 +1,9 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { View, Text, Pressable, TouchableOpacity, FlatList, TextInput } from 'react-native'
+import ContractStopProfitDialog from '@/views/contract/components/ContractStopProfitDialog'
+import ContractPositionDialog from '@/views/contract/components/ContractPositionDialog'
+import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
+import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -365,16 +369,16 @@ const styles = {
 }
 
 export default function MyPosition({
-    stopProfitRef,
-    closeThePositionRef,
-    adjustMarginRef,
     handleDataEmpty,
-    shareDialogRef,
     cacleRealtimePnlAndBalance,
     positions,
     myPositionList,
     stopProfitOnChange,
 }) {
+    const stopProfitRef = useRef(null)
+    const closeThePositionRef = useRef(null)
+    const adjustMarginRef = useRef(null)
+    const shareDialogRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
     const dispath = useDispatch()
@@ -513,6 +517,10 @@ export default function MyPosition({
                     handleShare={handleShare}
                 />
             ))}
+            <ContractStopProfitDialog ref={stopProfitRef} />
+            <ContractPositionDialog ref={closeThePositionRef} />
+            <ContractAdjustMarginDialog ref={adjustMarginRef} />
+            <ContractShareDialog ref={shareDialogRef} />
         </>
     )
 }

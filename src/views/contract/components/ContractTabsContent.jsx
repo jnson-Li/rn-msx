@@ -23,17 +23,6 @@ const MemoizedContractTrading = React.memo(ContractTrading)
 
 export default function ContractTabsContent({
     onPressOpen,
-    stopProfitRef,
-    closeThePositionRef,
-    closeThePositionBuyRef,
-    closeThePositionSellRef,
-    previewContractAssetsRef,
-    moneyRateRef,
-    switchMarginRef,
-    adjustMarginRef,
-    leverageRef,
-    shareDialogRef,
-    orderCurrencyDialogRef,
     props,
 }) {
     const theme = useSelector((state) => state.user.theme)
@@ -228,10 +217,6 @@ export default function ContractTabsContent({
         >
             <View className="px-4">
                 <MemoizedContractHeader
-                    previewContractAssetsRef={previewContractAssetsRef}
-                    moneyRateRef={moneyRateRef}
-                    switchMarginRef={switchMarginRef}
-                    leverageRef={leverageRef}
                     onPressOpen={onPressOpen}
                     isFocused={isFocused}
                     symbol={symbol}
@@ -239,12 +224,6 @@ export default function ContractTabsContent({
             </View>
 
             <MemoizedContractTrading
-                stopProfitRef={stopProfitRef}
-                closeThePositionRef={closeThePositionRef}
-                closeThePositionBuyRef={closeThePositionBuyRef}
-                closeThePositionSellRef={closeThePositionSellRef}
-                adjustMarginRef={adjustMarginRef}
-                orderCurrencyDialogRef={orderCurrencyDialogRef}
                 limitOrderChange={currentPositionList}
                 posListChange={myPositionList}
             />
@@ -257,10 +236,6 @@ export default function ContractTabsContent({
                     onChange={setCurrentTab}
                 >
                     <MyPosition
-                        stopProfitRef={stopProfitRef}
-                        closeThePositionRef={closeThePositionRef}
-                        adjustMarginRef={adjustMarginRef}
-                        shareDialogRef={shareDialogRef}
                         positions={currentMyPosition?.posList || []}
                         cacleRealtimePnlAndBalance={cacleRealtimePnlAndBalance}
                         myPositionList={myPositionList}
@@ -274,7 +249,6 @@ export default function ContractTabsContent({
                     <ContractHoldingHistory
                         ref={ContractHoldingHistoryLoadmore}
                         loadingMoreState={setLoadingMore}
-                        shareDialogRef={shareDialogRef}
                     />
                     <HistoryTrade ref={HistoryTradeLoadmore} loadingMoreState={setLoadingMore} />
                     <ContractMoneyRate
