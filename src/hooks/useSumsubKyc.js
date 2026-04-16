@@ -32,7 +32,8 @@ function extractKycStatus(res) {
 }
 
 function mapLangToSumsubLocale(langId) {
-    const lang = String(langId || 'en').toLowerCase()
+  const lang = String(langId || 'en').toLowerCase()
+    if (lang.startsWith('zh_tw')) return 'zh-tw'
     if (lang.startsWith('zh')) return 'zh'
     if (lang.startsWith('ja')) return 'ja'
     if (lang.startsWith('ko')) return 'ko'
