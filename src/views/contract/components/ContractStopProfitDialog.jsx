@@ -276,7 +276,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
             const response = await stockContractPositionProfitLoss(params)
 
-            if (response?.extra?.code !== 200) {
+            if (response?.extra?.code !== 0) {
                 showErrorToast(response?.extra?.msg || t('stonks_set_failed'))
                 return response
             }
@@ -511,7 +511,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
-                            {`${t('swaptrade_modal_dialog_option_market')} (USD)66`}
+                            {`${t('swaptrade_modal_dialog_option_market')} (USD)`}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {truncateDecimals(
@@ -690,7 +690,11 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     style={proportStyles.pt20}
                 >
                     <Button
-                        title={isLoading ? t('stonks_setting_loading') : t('commonall_filter_btn_apply')}
+                        title={
+                            isLoading
+                                ? t('stonks_setting_loading')
+                                : t('commonall_filter_btn_apply')
+                        }
                         type={canSubmit ? 'black' : 'disable'}
                         isDisabled={!canSubmit}
                         isRounded
