@@ -61,6 +61,7 @@
     "okd_upload_success_label": "Upload bem-sucedido",
     "webview_xcard_load_failed": "Falha ao carregar a página. Verifique a rede e tente novamente.",
     "webview_xcard_tap_refresh": "Toque para atualizar",
+    "recharge_refresh": "Atualizar",
     "stonks_brand_slogan": "Promovendo a livre circulação de ativos de alta qualidade",
     "account_asset_staking": "Staking STONKS",
     "account_asset_staking_more_rewards": "Mais staking, mais recompensas",
@@ -593,9 +594,12 @@
     "stonks_mark_price": "Mark Price",
     "stonks_liquidation_price": "Liquidation Price",
     "stonks_funding_rate": "FR",
+    "stonks_funding_rate_v2": "FR",
     "stonks_coundown": "CD",
     "stonks_desc_text": "A funding fee is charged or paid once every 8 hours. The funding rate is calculated based on the premium per minute over the past 8 hours. If the rate is positive, long position holders pay short position holders; if the rate is negative, short position holders pay long position holders. Funding fee = Position Value × Funding Rate.",
     "stonks_funding_rate_cap_and_floor": "Funding Rate Cap/Floor",
+    "stonks_period": "Período",
+    "stonks_hours": "h",
     "stonks_un_close_position": "Open",
     "stonks_frozen_position": "Frozen",
     "stonks_has_close_position": "Closed",
@@ -619,6 +623,8 @@
     "stonks_leverage_set_to": "Leverage Set To",
     "stonks_current_leverage": "Current Leverage",
     "stonks_adjusting_leverage_orders": "Adjusting leverage will affect both current positions and open orders",
+    "stonks_adjust_leverage_success": "Leverage Adjusted Successfully",
+    "stonks_adjust_leverage_fail": "Leverage Adjustment Failed",
     "stonks_adjust_margin": "Adjust Margin",
     "stonks_current_position_margin": "Current Position Margin",
     "stonks_est_liq_price_after_adjustment": "Est. Liq. Price After Adjustment",
@@ -832,7 +838,6 @@
     "stonks_capture_opportunity": "Helping You Precisely Capture Market Opportunities!",
     "stonks_msx_research_section": "MSX Research Section · MaiPoint",
     "commonall_enterfield_title_wallet": "Wallet",
-
     "search_hot_search": "Pesquisa popular",
     "search_history": "Histórico",
     "search_tab_all": "Todos",
@@ -901,5 +906,11 @@
     "stonks_overview_name": "Nome",
     "stonks_overview_listing_date": "Data de Listagem",
     "stonks_overview_expand": "Ver mais",
-    "stonks_overview_collapse": "Ver menos"
+    "stonks_overview_collapse": "Ver menos",
+
+    "withdrawal_min_net_amount": "O valor líquido mínimo de saque por transação é de 0,1 USDT",
+    "stonks_set_tp_sl_success": "Take profit/stop loss definido com sucesso",
+    "stonks_set_failed_retry": "Falha na configuração, tente novamente",
+    "stonks_set_failed": "Falha na configuração",
+    "stonks_setting_loading": "Configurando..."
 }

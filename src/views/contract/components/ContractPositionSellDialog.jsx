@@ -1,16 +1,14 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState, useImperativeHandle } from 'react'
+import React, { forwardRef, useRef, useState, useImperativeHandle } from 'react'
 import Icon from '@/components/Icon'
-import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
-import { useSelector, useDispatch } from 'react-redux'
-import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
+import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
-import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -18,8 +16,6 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const toast = useToast()
     const { t } = useTranslation()
-    const dispatch = useDispatch()
-
     const bottomSheetRef = useRef(null)
     const [showdata, setShowdata] = useState({
         mode: 'amount',
@@ -145,89 +141,115 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
     }))
     return (
         <BottomCard ref={bottomSheetRef}>
-            <View className="flex-col gap-[20px] px-3 mb-[20px]">
-                <SettingRow
-                    leftContent={{
-                        value: contract.contractOrderType === 'limit' ? '限价单卖出' : '市价单卖出',
-                        size: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
-                />
-                <View className="flex-row items-center gap-[8px]">
-                    <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[--color-text-down] rounded-[4px]`}
+            <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
+                <View className="flex-row items-center justify-between">
+                    <Text
+                        className="text-[--color-text] font-[600]"
+                        style={proportStyles.fs16}
                     >
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                        {contract.contractOrderType === 'limit' ? '限价单卖出' : '市价单卖出'}
+                    </Text>
+                    <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                        <Icon size={22} color="--color-text" icon="&#xe63e;" />
+                    </Pressable>
+                </View>
+                <View className="flex-row items-center" style={proportStyles.gap8}>
+                    <View
+                        className="bg-[--color-text-down]"
+                        style={[
+                            proportStyles.pb2,
+                            proportStyles.pt1,
+                            proportStyles.ph4,
+                            proportStyles.br4,
+                        ]}
+                    >
+                        <Text
+                            className="text-[#fff] text-center font-[600]"
+                            style={proportStyles.fs12}
+                        >
                             {t('stonks_open_short')}
                         </Text>
                     </View>
-                    <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text] font-[500]"
+                        style={[proportStyles.fs14, proportStyles.lh20]}
+                    >
                         {currentContract?.symbol}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text] font-[400]"
+                        style={[proportStyles.fs12, proportStyles.lh20]}
+                    >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text-up] font-[500]"
+                        style={[proportStyles.fs14, proportStyles.lh20]}
+                    >
                         {contract.contractUserConfig?.marginMode === 1
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {leverage + 'X'}
                     </Text>
                 </View>
-                <View className="flex-col gap-[8px]">
-                    <SettingRow
-                        leftContent={{
-                            value: t('commonall_enterfield_title_price'),
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value:
-                                contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.price + 'USD'
-                                    : t('swaptrade_modal_dialog_option_market'),
-                            weight: 'bold',
-                        }}
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value:
-                                showdata.mode === 'amount'
-                                    ? t('commonall_enterfield_text_amount_ccy')
-                                    : t('commonall_enterfield_text_quantity'),
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value:
-                                (contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.number
-                                    : contract.contractMarketOrderInfo?.number) +
+                <View className="flex-col" style={proportStyles.gap8}>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('commonall_enterfield_title_price')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {contract.contractOrderType === 'limit'
+                                ? contract.contractLimitOrderInfo?.price + 'USD'
+                                : t('swaptrade_modal_dialog_option_market')}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {showdata.mode === 'amount'
+                                ? t('commonall_enterfield_text_amount_ccy')
+                                : t('commonall_enterfield_text_quantity')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {(contract.contractOrderType === 'limit'
+                                ? contract.contractLimitOrderInfo?.number
+                                : contract.contractMarketOrderInfo?.number) +
                                 (showdata.mode === 'amount'
                                     ? ' USDT'
-                                    : ' ' + currentContract?.symbol.replace('USDT', '')),
-                            weight: 'bold',
-                        }}
-                    />
-                    <SettingRow
-                        leftContent={{ value: t('stonks_margin'), color: 'grey' }}
-                        rightContent={{
-                            value:
-                                calculateActualMargin(
-                                    Number(showdata.totalAmount),
-                                    Number(leverage) || 1,
-                                ).actualMargin + ' USDT',
-                            weight: 'bold',
-                        }}
-                    />
+                                    : ' ' + currentContract?.symbol.replace('USDT', ''))}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('stonks_margin')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {calculateActualMargin(
+                                Number(showdata.totalAmount),
+                                Number(leverage) || 1,
+                            ).actualMargin + ' USDT'}
+                        </Text>
+                    </View>
                 </View>
             </View>
-            <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+            <View className=" border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
                     title={t('commonall_enterfield_title_sell')}
                     type="red"

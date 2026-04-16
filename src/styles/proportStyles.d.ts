@@ -71,6 +71,8 @@ type ProportStyles = {
         | `pv${Num1To50}`
         | `m${Num1To50}`
         | `mt${Num1To50}`
+        | `mv${Num1To50}`
+        | `mh${Num1To50}`
         | `mr${Num1To50}`
         | `mb${Num1To50}`
         | `ml${Num1To50}`

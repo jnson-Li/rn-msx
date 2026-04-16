@@ -7,11 +7,9 @@ import React, {
     useState,
     useImperativeHandle,
 } from 'react'
-import Icon from '@/components/Icon'
-import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Input, InputField } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
@@ -19,7 +17,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract.js'
 import { useSelector } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
-import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 // 常量定义
 const POSITION_TYPE = {
@@ -255,7 +253,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             await setStopProfit(stopProfitNumber, stopLossNumber)
         } catch (error) {
             console.error('设置止盈止损失败:', error)
-            showErrorToast('设置失败，请重试')
+            showErrorToast(t('stonks_set_failed_retry'))
         } finally {
             setIsLoading(false)
         }
@@ -277,13 +275,19 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             if (slPrice) params.stopLossPrice = slPrice
 
             const response = await stockContractPositionProfitLoss(params)
-            showSuccessToast('设置止盈止损成功')
+
+            if (response?.extra?.code !== 200) {
+                showErrorToast(response?.extra?.msg || t('stonks_set_failed'))
+                return response
+            }
+
+            showSuccessToast(t('stonks_set_tp_sl_success'))
             currentPosition.stopProfitOnChange() // 更新止盈止损
             bottomSheetRef.current?.close()
 
             return response
         },
-        [currentPosition.id, showSuccessToast],
+        [currentPosition.id, showSuccessToast, showErrorToast],
     )
 
     const handleBottomChanges = useCallback(
@@ -418,46 +422,54 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
 
     return (
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
-            <View className="px-3 pb-3">
-                <View className="pb-[20px]">
-                    <SettingRow
-                        leftContent={{
-                            value:
-                                t('trade_stop_order_chart_tp_sl_quick_add_tp') +
-                                t('trade_stop_order_chart_tp_sl_quick_add_sl'),
-                            size: 'lg',
-                            weight: 'bold',
-                        }}
-                        rightContent={{
-                            icon: (
-                                <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                    <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                                </Pressable>
-                            ),
-                        }}
-                    />
+            <View>
+                <View style={proportStyles.pb20}>
+                    <View className="flex-row items-center justify-between">
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                            {t('trade_stop_order_chart_tp_sl_quick_add_tp') +
+                                t('trade_stop_order_chart_tp_sl_quick_add_sl')}
+                        </Text>
+                    </View>
                 </View>
 
-                <View className="flex-row pb-[20px] items-center gap-[8px]">
+                <View
+                    className="flex-row items-center"
+                    style={[proportStyles.pb20, proportStyles.gap8]}
+                >
                     <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${
+                        className={`bg-[${
                             currentPosition.longFlag === POSITION_TYPE.LONG
                                 ? '--color-text-up'
                                 : '--color-text-down'
-                        }] rounded-[4px]`}
+                        }]`}
+                        style={[
+                            proportStyles.pb2,
+                            proportStyles.pt1,
+                            proportStyles.ph4,
+                            proportStyles.br4,
+                        ]}
                     >
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                        <Text
+                            className="text-[#fff] text-center font-[600]"
+                            style={proportStyles.fs12}
+                        >
                             {currentPosition.longFlag === POSITION_TYPE.LONG
                                 ? t('stonks_open_long')
                                 : t('stonks_open_short')}
                         </Text>
                     </View>
-                    <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px]">
+                    <Text
+                        className="text-[--color-text] font-[500]"
+                        style={[proportStyles.fs14, proportStyles.lh20]}
+                    >
                         {currentPosition.coType == 1
                             ? currentPosition?.symbol + 'USDT'
                             : currentPosition?.symbol}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px]">
+                    <Text
+                        className="text-[--color-text] font-[400]"
+                        style={[proportStyles.fs12, proportStyles.lh20]}
+                    >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
                     <Text
@@ -465,7 +477,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             currentPosition.longFlag === POSITION_TYPE.LONG
                                 ? '--color-text-up'
                                 : '--color-text-down'
-                        }] text-[14px] font-[500] leading-[20px]`}
+                        }] font-[500]`}
+                        style={[proportStyles.fs14, proportStyles.lh20]}
                     >
                         {currentPosition.marginMode === 1
                             ? t('trade_charts_subtitle_riskreward_crossposition')
@@ -475,39 +488,47 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 </View>
 
                 {/* 价格信息 */}
-                <View className="flex-col gap-[8px] border-b border-[--color-background-primary100] pb-[20px]">
-                    <SettingRow
-                        leftContent={{
-                            value: `${t('stonks_opening_prices')} (USD)`,
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value: truncateDecimals(
+                <View
+                    className="flex-col border-b border-[--color-background-primary100]"
+                    style={[proportStyles.gap8, proportStyles.pb20]}
+                >
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {`${t('stonks_opening_prices')} (USD)`}
+                        </Text>
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
+                            {truncateDecimals(
                                 currentPosition.avgPrice,
                                 currentPosition?.pricePrecision ?? 2,
-                            ),
-                            weight: 'bold',
-                        }}
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: `${t('swaptrade_modal_dialog_option_market')} (USD)66`,
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value: truncateDecimals(
+                            )}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {`${t('swaptrade_modal_dialog_option_market')} (USD)66`}
+                        </Text>
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
+                            {truncateDecimals(
                                 currentPosition.markPrice,
                                 currentPosition?.pricePrecision ?? 2,
-                            ),
-                            weight: 'bold',
-                        }}
-                    />
+                            )}
+                        </Text>
+                    </View>
                 </View>
 
                 {/* 止盈设置 */}
-                <View className="mt-[20px]">
-                    <View className="flex-row gap-[8px]">
-                        <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between flex-1">
+                <View style={proportStyles.mt20}>
+                    <View className="flex-row" style={proportStyles.gap8}>
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between flex-1"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
                             <Input
                                 variant="outline"
                                 isInvalid={false}
@@ -515,7 +536,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                 className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                             >
                                 <InputField
-                                    placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
+                                    placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_tp')} ${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
                                     value={stopProfitNumber}
@@ -526,7 +547,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             </Input>
                         </View>
 
-                        <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between flex-1">
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between flex-1"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
                             <Input
                                 variant="outline"
                                 isInvalid={false}
@@ -549,22 +573,30 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     className="text-[--color-text]"
                                 />
                             </Input>
-                            <Text className="text-[--color-text] text-[14px] font-[500]">USDT</Text>
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={proportStyles.fs14}
+                            >
+                                USDT
+                            </Text>
                         </View>
                     </View>
 
-                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] mt-[8px]">
+                    <Text
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={[proportStyles.fs12, proportStyles.mt8]}
+                    >
                         {t('stonks_price_reaches')}
                         <Text
-                            className={
-                                stopProfitNumber ? 'text-[--color-text] text-[12px] font-[500]' : ''
-                            }
+                            className={stopProfitNumber ? 'text-[--color-text] font-[500]' : ''}
+                            style={proportStyles.fs12}
                         >
                             {` ${stopProfitNumber || '--'}`}
                         </Text>
                         {t('stonks_take_profit_text')}
                         <Text
-                            className={`text-[${getProfitLossColor(stopProfitPL)}] text-[12px] font-[500]`}
+                            className={`text-[${getProfitLossColor(stopProfitPL)}] font-[500]`}
+                            style={proportStyles.fs12}
                         >
                             {stopProfitPL} USD
                         </Text>
@@ -572,9 +604,12 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 </View>
 
                 {/* 止损设置 */}
-                <View className="mt-[20px] pb-[20px]">
-                    <View className="flex-row gap-[8px]">
-                        <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between flex-1">
+                <View style={[proportStyles.mt20, proportStyles.pb20]}>
+                    <View className="flex-row" style={proportStyles.gap8}>
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between flex-1"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
                             <Input
                                 variant="outline"
                                 isInvalid={false}
@@ -582,7 +617,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                 className="w-full border-0 h-[20px] ml-[-8px] flex-1"
                             >
                                 <InputField
-                                    placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_sl')}${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
+                                    placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_sl')} ${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
                                     value={stopLossNumber}
@@ -593,7 +628,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             </Input>
                         </View>
 
-                        <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between flex-1">
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between flex-1"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
                             <Input
                                 variant="outline"
                                 isInvalid={false}
@@ -616,22 +654,30 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     className="text-[--color-text]"
                                 />
                             </Input>
-                            <Text className="text-[--color-text] text-[14px] font-[500]">USDT</Text>
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={proportStyles.fs14}
+                            >
+                                USDT
+                            </Text>
                         </View>
                     </View>
 
-                    <Text className="text-[--color-text-subtle] text-[12px] font-[400] mt-[8px]">
+                    <Text
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={[proportStyles.fs12, proportStyles.mt8]}
+                    >
                         {t('stonks_price_reaches')}
                         <Text
-                            className={
-                                stopLossNumber ? 'text-[--color-text] text-[12px] font-[500]' : ''
-                            }
+                            className={stopLossNumber ? 'text-[--color-text] font-[500]' : ''}
+                            style={proportStyles.fs12}
                         >
                             {` ${stopLossNumber || '--'}`}
                         </Text>
                         {t('stonks_stop_loss_text')}
                         <Text
-                            className={`text-[${getProfitLossColor(stopLossPL)}] text-[12px] font-[500]`}
+                            className={`text-[${getProfitLossColor(stopLossPL)}] font-[500]`}
+                            style={proportStyles.fs12}
                         >
                             {stopLossPL} USD
                         </Text>
@@ -639,9 +685,12 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 </View>
 
                 {/* 确认按钮 */}
-                <View className="px-3 border-t border-[--color-background-primary100] pt-[20px]">
+                <View
+                    className="border-t border-[--color-background-primary100]"
+                    style={proportStyles.pt20}
+                >
                     <Button
-                        title={isLoading ? '设置中...' : t('commonall_filter_btn_apply')}
+                        title={isLoading ? t('stonks_setting_loading') : t('commonall_filter_btn_apply')}
                         type={canSubmit ? 'black' : 'disable'}
                         isDisabled={!canSubmit}
                         isRounded

@@ -26,6 +26,7 @@
 import React from 'react'
 import { TouchableOpacity, Text, View, Pressable } from 'react-native'
 import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
 export default function Button({
     onPress,
     isDisabled = false,
@@ -73,14 +74,13 @@ export default function Button({
             style={[
                 {
                     // height,
-                    opacity: isDisabled ? 0.65 : 1,
-                    borderRadius: isRounded ? height / 2 : borderRadius,
+                    borderRadius: isRounded ? ps(height) / 2 : borderRadius,
                     borderWidth: isOutline ? 1 : 0,
                     ...props.style,
                 },
                 proportStyles[`h${height}`],
             ]}
-            className={`w-full ${isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
+            className={`w-full ${isDisabled ? 'bg-[--color-text-subtle-weak]' : isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
             <View className="flex-row items-center justify-center">
                 {icon && iconPosition === 'left' && (

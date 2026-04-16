@@ -4,6 +4,7 @@
     "no_permission": "권한 없음",
     "webview_xcard_load_failed": "페이지를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요",
     "webview_xcard_tap_refresh": "탭하여 새로고침",
+    "recharge_refresh": "새로고침",
     "market_list_error_title": "불러오기에 실패했습니다",
     "market_list_error_network_retry": "네트워크 오류입니다. 잠시 후 다시 시도해 주세요",
     "ranking_screen_title": "랭킹",
@@ -248,9 +249,12 @@
     "stonks_mark_price": "마크 가격",
     "stonks_liquidation_price": "청산 가격",
     "stonks_funding_rate": "자금 비율",
+    "stonks_funding_rate_v2": "자금 비율",
     "stonks_coundown": "카운트다운",
     "stonks_desc_text": "8시간마다 1회 자금 수수료를 부과하거나 지불합니다. 자금 수수료율은 지난 8시간 동안 매분의 프리미엄을 기준으로 계산됩니다. 수수료율이 양수일 경우, 롱 포지션 보유자는 숏 포지션 보유자에게 지불하며, 수수료율이 음수일 경우, 숏 포지션 보유자는 롱 포지션 보유자에게 지불합니다. 자금 비용 = 포지션 가치 × 자금 수수료율.",
     "stonks_funding_rate_cap_and_floor": "자금 비율 상한/하한",
+    "stonks_period": "기간",
+    "stonks_hours": "시간",
     "stonks_adjust_margin_mode": "마진 모드 조정",
     "stonks_un_close_position": "미체결",
     "stonks_frozen_position": "포지션 동결",
@@ -276,6 +280,8 @@
     "stonks_leverage_set_to": "레버리지를 다음으로 설정",
     "stonks_current_leverage": "현재 레버리지",
     "stonks_adjusting_leverage_orders": "레버리지를 조정하면 현재 포지션과 주문 모두에 영향을 미칩니다",
+    "stonks_adjust_leverage_success": "조정 성공",
+    "stonks_adjust_leverage_fail": "조정 실패",
     "stonks_adjust_margin": "마진 조정",
     "stonks_current_position_margin": "현재 포지션 증거금",
     "stonks_est_liq_price_after_adjustment": "조정 후 예상 청산가",
@@ -393,7 +399,6 @@
     "kline_label_volume": "거래량",
     "kline_label_change": "상승과 하락",
     "kline_label_change_rate": "상승 또는 하락",
-
     "stonks_withdraw_confirm": "출금 확인",
     "stonks_withdraw_network": "출금 네트워크",
     "stonks_withdraw_currency": "출금 화폐",
@@ -426,7 +431,6 @@
     "ip_restriction_confirm": "확인",
     "today_earnings": "오늘의 이익",
     "sign_in_title": "등록하면 RWA 시작할수 있다.",
-
     "stonks_pnL_estimated": "PnL",
     "stonks_closing_successful": "청산 성공",
     "stonks_order_placed": "지정가/위탁 주문이 접수되었습니다",
@@ -484,6 +488,9 @@
     "account_asset_withdraw_network_warning": "자산 수신 플랫폼과 일치하는 네트워크를 선택하세요. 그렇지 않으면 자산이 손실될 수 있습니다",
     "account_asset_withdraw_fee_title": "출금 수수료 안내",
     "account_asset_withdraw_fee_content": "출금 시 플랫폼이 대신 온체인 Gas 수수료를 지불하므로 출금 제출 시 해당 네트워크 수수료가 직접 차감됩니다. ETH 메인넷을 선택하면 현재 수수료는 3 USDT이며, BSC, BASE 또는 SOL 네트워크를 선택하면 수수료는 0.5 USDT입니다",
+    "account_asset_withdraw_risk_title": "출금 위험 알림",
+    "account_asset_withdraw_risk_content": "현재 전체 포지션 모드이며 보유 중인 계약 주문이 있습니다. 출금 시 계정의 가용 증거금이 차감되어 증거금 비율 하락 및 강제 청산 위험이 발생할 수 있습니다.\n계속 출금하시겠습니까？",
+    "account_asset_withdraw_risk_continue": "계속 출금",
     "account_asset_withdraw_submitted": "출금 신청이 제출되었습니다",
     "account_asset_withdraw_confirmation": "출금은 1분 내에 확인됩니다\n온체인 혼잡으로 인해 지연될 수 있습니다. 자금이 도착하지 않은 경우 로그인 이메일을 제공하고 고객 서비스에 문의하시면 즉시 확인 및 처리해 드립니다",
     "stonks_brand_slogan": "우수한 자산의 자유로운 유통을 실현합니다",
@@ -509,7 +516,6 @@
     "stonks_capture_opportunity": "시장 기회를 정확하게 포착하도록 도와드립니다!",
     "stonks_msx_research_section": "MSX 투자 리서치 섹션 · 마이포인트",
     "camera_device_description": "기기에 사용 가능한 카메라가 없습니다",
-
     "asset_today_profit": "오늘의 수익",
     "account_asset_my_earnings": "내 수익",
     "account_asset_my_assets": "내 자산",
@@ -813,7 +819,6 @@
     "swaptrade_order_status_succeed": "완료",
     "stonks_network_fee": "네트워크 수수료",
     "stonks_withdraw_not_arrived_desc": "일반적으로 출금은 30분 이내에 처리되며, 시스템은 실시간으로 계산하여 gas 수수료를 자동으로 설정합니다. 짧은 시간 내에 온체인 활동이 급격히 증가하면 전송 실패가 발생할 수 있으며, 플랫폼이 전송 요청을 다시 시작해야 하므로 이 출금이 더 오래 걸릴 수 있습니다. 출금이 아직 도착하지 않았다면 고객센터에 연락하여 로그인 이메일/UID를 제공해 주세요. 플랫폼이 즉시 확인 및 처리해 드립니다. 양해해 주셔서 감사합니다!",
-
     "personal_center_common_functions": "자주 쓰는 기능",
     "personal_center_trading": "거래",
     "personal_center_rwa": "RWA",
@@ -902,5 +907,11 @@
     "stonks_overview_name": "종목명",
     "stonks_overview_listing_date": "상장일",
     "stonks_overview_expand": "더 보기",
-    "stonks_overview_collapse": "접기"
+    "stonks_overview_collapse": "접기",
+
+    "withdrawal_min_net_amount": "1회 출금 최소 순 수령 금액은 0.1 USDT 입니다",
+    "stonks_set_tp_sl_success": "이익 실현/손절 설정 성공",
+    "stonks_set_failed_retry": "설정 실패, 다시 시도해 주세요",
+    "stonks_set_failed": "설정 실패",
+    "stonks_setting_loading": "설정 중..."
 }

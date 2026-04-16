@@ -11,12 +11,12 @@
     "stonks_share_modal_pnl": "盈亏",
     "stonks_history_buy": "买",
     "stonks_history_sell": "卖",
-
     "stonks_next_step": "下一步",
     "login_failed": "登录失败",
     "no_permission": "没有权限",
     "webview_xcard_load_failed": "页面加载失败，请检查网络后重试",
     "webview_xcard_tap_refresh": "点击刷新",
+    "recharge_refresh": "刷新",
     "market_list_error_title": "加载失败",
     "market_list_error_network_retry": "网络异常，请稍后重试",
     "ranking_screen_title": "排行榜",
@@ -261,9 +261,12 @@
     "stonks_mark_price": "标记价格",
     "stonks_liquidation_price": "强平价格",
     "stonks_funding_rate": "资金费率",
+    "stonks_funding_rate_v2": "资金费率",
     "stonks_coundown": "倒计时",
     "stonks_desc_text": "每 8 小时收取或支付 1 次资金费，资金费率计算基于近 8 小时内每分钟的溢价得出。费率为正，持多仓者支付持空仓者；费率为负，持空仓者支付持多仓者。资金费用 = 仓位价值 × 资金费率",
     "stonks_funding_rate_cap_and_floor": "资金费率上限/下限",
+    "stonks_period": "时间周期",
+    "stonks_hours": "小时",
     "stonks_un_close_position": "未平仓",
     "stonks_frozen_position": "仓位被冻结",
     "stonks_has_close_position": "已平仓",
@@ -289,6 +292,8 @@
     "stonks_leverage_set_to": "杠杆调整为",
     "stonks_current_leverage": "当前杠杆",
     "stonks_adjusting_leverage_orders": "调整杠杆将同时影响当前仓位和挂单的杠杆",
+    "stonks_adjust_leverage_success": "调整成功",
+    "stonks_adjust_leverage_fail": "调整失败",
     "stonks_adjust_margin": "调整保证金",
     "stonks_current_position_margin": "当前仓位保证金",
     "stonks_est_liq_price_after_adjustment": "调整后参考强平价格",
@@ -406,7 +411,6 @@
     "kline_label_volume": "成交量",
     "kline_label_Change": "涨跌额",
     "kline_label_change_rate": "涨跌幅",
-
     "stonks_withdraw_confirm": "确认提现",
     "stonks_withdraw_network": "提现网络",
     "stonks_withdraw_currency": "提现币种",
@@ -439,7 +443,6 @@
     "ip_restriction_confirm": "确定",
     "today_earnings": "今日收益",
     "sign_in_title": "注册即可开启RWA交易",
-
     "stonks_pnL_estimated": "预计盈亏",
     "stonks_closing_successful": "平仓成功",
     "stonks_order_placed": "挂单/委托成功",
@@ -469,7 +472,6 @@
     "point_based_tip1": "累积积分解锁潜在财富",
     "point_based_tip2": "今日积分握在手 明日财富向你走",
     "skip": "跳过",
-
     "account_asset_platform_description": "平台资产,可用于RWA现货交易,RWA合约交易,以及币币合约交易",
     "account_asset_ok": "好的",
     "account_asset_enter_withdraw_amount": "请输入提现数量",
@@ -504,6 +506,9 @@
     "account_asset_withdraw_network_warning": "请选择与资产接收平台一致的网络,否则资产可能丢失",
     "account_asset_withdraw_fee_title": "提现手续费说明",
     "account_asset_withdraw_fee_content": "提现时平台会代您向链上支付 Gas 费,因此会在您提交提现时直接扣除相应网络手续费,若选择 ETH 主网,当前费用为 3 USDT;若选择 BSC、BASE 或 SOL 网络,费用为 0.5 USDT",
+    "account_asset_withdraw_risk_title": "提现风险提示",
+    "account_asset_withdraw_risk_content": "您当前处于全仓模式，且存在持仓合约订单。提现操作会扣减账户可用保证金，可能导致保证金率下降、强制平仓（爆仓）的风险。\n是否仍要继续提现？",
+    "account_asset_withdraw_risk_continue": "继续提现",
     "account_asset_withdraw_submitted": "提现申请已提交",
     "account_asset_withdraw_confirmation": "提现将在 1 分钟内确认\n如遇链上拥堵可能导致延迟,若资金未到账,请提供您的登录邮箱并联系客服,我们将立即核查处理",
     "stonks_brand_slogan": "让优质资产自由流通",
@@ -529,7 +534,6 @@
     "stonks_capture_opportunity": "助您精准捕捉市场机遇!",
     "stonks_msx_research_section": "MSX 投研板块 · 麦点",
     "camera_device_description": "您的设备没有可用的相机",
-
     "asset_today_profit": "今日收益",
     "account_asset_my_earnings": "我的收益",
     "account_asset_my_assets": "我的资产",
@@ -833,7 +837,6 @@
     "swaptrade_order_status_succeed": "已完成",
     "stonks_network_fee": "网络手续费",
     "stonks_withdraw_not_arrived_desc": "通常情况下，提现将会在30分钟内处理完毕，系统会实时测算并自动设置gas费；若短时间段内链上活跃度迅速升高，可能会导致您的发送失败，需要平台再次发起发送请求，所以导致此笔提现将花费较长时间，若您的提现尚未到账，请您主动联系客服并提供登录邮箱/UID，平台将会立即为您核查处理，感谢您的理解！",
-
     "personal_center_common_functions": "常见功能",
     "personal_center_trading": "交易",
     "personal_center_rwa": "RWA",
@@ -910,5 +913,11 @@
     "stonks_overview_name": "名称",
     "stonks_overview_listing_date": "上市时间",
     "stonks_overview_expand": "展开更多",
-    "stonks_overview_collapse": "收起"
+    "stonks_overview_collapse": "收起",
+
+    "withdrawal_min_net_amount": "单笔提现净到账金额最低为 0.1 USDT",
+    "stonks_set_tp_sl_success": "设置止盈止损成功",
+    "stonks_set_failed_retry": "设置失败，请重试",
+    "stonks_set_failed": "设置失败",
+    "stonks_setting_loading": "设置中..."
 }

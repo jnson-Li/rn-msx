@@ -164,7 +164,7 @@ const HKStockContractsListComponents = React.memo(
                             .then(() => {
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
-                                    // type: 'success',
+                                    type: 'success',
                                     // duration: 2000,
                                     // position: 'top',
                                     // offset: -80,
@@ -181,7 +181,7 @@ const HKStockContractsListComponents = React.memo(
                             .then(() => {
                                 toast.show({
                                     message: t('stonks_add_favorite'),
-                                    // type: 'success',
+                                    type: 'success',
                                     // duration: 2000,
                                     // position: 'top',
                                     // offset: -80,

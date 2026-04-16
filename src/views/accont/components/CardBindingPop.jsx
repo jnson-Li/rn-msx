@@ -38,7 +38,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
 
     return (
         <BottomCard ref={cardRef} handleChanges={handleSheetChanges}>
-            <View className="flex-col gap-8 px-5" style={{ paddingTop: verticalScale(8) }}>
+            <View className="flex-col gap-8" style={{ paddingTop: verticalScale(8) }}>
                 <Text className="mt-2 text-center text-[16px] font-[500] text-[--color-text]">
                     {content || t('xcard_bind_card_before_recharge')}
                 </Text>

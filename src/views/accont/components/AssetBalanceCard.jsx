@@ -12,10 +12,11 @@ import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
-import DottedUnderlineText from '@/views/home/components/DottedUnderlineText'
+import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     dotted: {
@@ -43,22 +44,18 @@ const styles = StyleSheet.create({
         lineHeight: scale(30),
     },
     earningsRow: {
-        flex: 1,
         flexDirection: 'row',
         flexWrap: 'wrap',
-        alignItems: 'flex-start',
-        gap: verticalScale(4),
+        alignItems: 'center',
+        gap: verticalScale(2),
         alignSelf: 'stretch',
         minWidth: 0,
     },
     earningsLabelPressable: {
         flexShrink: 0,
     },
-    /** 与「今日收益」并排时占剩余宽度，Text 才会在左列内折行而不盖住图表 */
     earningsValueWrap: {
-        flexGrow: 1,
         flexShrink: 1,
-        flexBasis: 0,
         minWidth: 0,
     },
     leftWrap: {
@@ -66,7 +63,7 @@ const styles = StyleSheet.create({
         minWidth: 0,
     },
     chartWrap: {
-        width: 130,
+        width: ps(120),
         alignSelf: 'stretch',
     },
     chartInner: {
@@ -173,9 +170,9 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? palette.colorTextWeak
               : palette.colorTextUp
 
-        const sign = isNegative ? '' : isZero ? '' : '+'
-        const formattedEarnings = `${sign}${truncateDecimalTrimZero(changeAmount)}`
-        const formattedPercent = `${sign}${truncateDecimalTrimZero(todayEarningsPercent)}%`
+        const sign = isNegative ? '-' : isZero ? '' : '+'
+        const formattedEarnings = `${sign}$${truncateDecimalTrimZero(Math.abs(changeAmount))}`
+        const formattedPercent = `${sign}${truncateDecimalTrimZero(Math.abs(todayEarningsPercent))}%`
 
         return {
             earnings: formattedEarnings,
@@ -229,16 +226,16 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
                 <View style={styles.earningsRow}>
                     <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
-                        <DottedUnderlineText
-                            dotColor={jsTheme[theme].colorText}
-                            style={{ marginTop: 0 }}
-                        >
+                        <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                             {t('stonks_assets_today_earnings')}
                         </DottedUnderlineText>
                     </Pressable>
                     <View style={styles.earningsValueWrap}>
                         <AlignAndroidText
                             className={`${displayConfig.colorClass} font-[400] text-[14px]`}
+                            // numberOfLines={1}
+                            adjustsFontSizeToFit={true}
+                            // minimumFontScale={0.9}
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text-subtle]">**********</Text>
@@ -249,50 +246,47 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </View>
                 </View>
             </View>
-            {Number(displayValue) > 0 &&
-                (showBalance ? null : (
-                    <View style={styles.chartWrap}>
-                        {chartData.length > 0 && (
-                            <View style={styles.chartInner}>
-                                <CartesianChart
-                                    data={chartData}
-                                    xKey="day"
-                                    yKeys={['amount']}
-                                    axisOptions={{
-                                        lineColor: 'transparent',
-                                        tickCount: 0,
-                                    }}
-                                    chartPressState={state}
-                                    frame={{
-                                        lineWidth: 0,
-                                        strokeColor: 'transparent',
-                                    }}
-                                    domainPadding={5}
-                                >
-                                    {({ points }) => (
-                                        <>
-                                            <Line
-                                                points={points.amount}
-                                                color={displayConfig.chartLineColor}
-                                                strokeWidth={scale(1.5)}
-                                                animate={{ type: 'timing', duration: 300 }}
-                                            />
-                                            {isActive && (
-                                                <Circle
-                                                    cx={state.x.position}
-                                                    cy={state.y.amount.position}
-                                                    r={scale(3)}
-                                                    color={displayConfig.chartLineColor}
-                                                    opacity={0.8}
-                                                />
-                                            )}
-                                        </>
+            <View style={styles.chartWrap}>
+                {!showBalance && Number(displayValue) > 0 && chartData.length > 0 && (
+                    <View style={styles.chartInner}>
+                        <CartesianChart
+                            data={chartData}
+                            xKey="day"
+                            yKeys={['amount']}
+                            axisOptions={{
+                                lineColor: 'transparent',
+                                tickCount: 0,
+                            }}
+                            chartPressState={state}
+                            frame={{
+                                lineWidth: 0,
+                                strokeColor: 'transparent',
+                            }}
+                            domainPadding={5}
+                        >
+                            {({ points }) => (
+                                <>
+                                    <Line
+                                        points={points.amount}
+                                        color={displayConfig.chartLineColor}
+                                        strokeWidth={scale(1.5)}
+                                        animate={{ type: 'timing', duration: 300 }}
+                                    />
+                                    {isActive && (
+                                        <Circle
+                                            cx={state.x.position}
+                                            cy={state.y.amount.position}
+                                            r={scale(3)}
+                                            color={displayConfig.chartLineColor}
+                                            opacity={0.8}
+                                        />
                                     )}
-                                </CartesianChart>
-                            </View>
-                        )}
+                                </>
+                            )}
+                        </CartesianChart>
                     </View>
-                ))}
+                )}
+            </View>
         </View>
     )
 }
