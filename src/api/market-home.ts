@@ -44,6 +44,7 @@ function buildMarketListRequest(params: FetchMarketListParams) {
             tab: resolveBoardTab(params.tab),
             product: resolveBoardProduct(params.category),
             limit: MARKET_BOARD_LIMIT_BY_SCENE[params.scene],
+            ...(params.tags !== undefined ? { tags: params.tags } : {}),
         },
     }
 }

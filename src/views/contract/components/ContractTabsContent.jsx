@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
-import { View, ActivityIndicator, Platform } from 'react-native'
-import { ScrollView } from 'react-native-gesture-handler'
-import TopTabs from '@/components/Toptabs'
+import { View, ActivityIndicator, Platform, ScrollView } from 'react-native'
+// import { ScrollView } from 'react-native-gesture-handler'
+import TopTabsNeo from '@/components/TopTabsNeo'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'
 import HistoryTrade from '@/views/contract/components/HistoryTrade'
@@ -23,16 +23,6 @@ const MemoizedContractTrading = React.memo(ContractTrading)
 
 export default function ContractTabsContent({
     onPressOpen,
-    stopProfitRef,
-    closeThePositionRef,
-    closeThePositionBuyRef,
-    closeThePositionSellRef,
-    previewContractAssetsRef,
-    moneyRateRef,
-    switchMarginRef,
-    adjustMarginRef,
-    leverageRef,
-    shareDialogRef,
     props,
 }) {
     const theme = useSelector((state) => state.user.theme)
@@ -44,7 +34,7 @@ export default function ContractTabsContent({
     const ContractHoldingHistoryLoadmore = useRef(null)
     const HistoryTradeLoadmore = useRef(null)
     const ContractMoneyRateLoadmore = useRef(null)
-
+    const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const [badge0Count, setBadge0Count] = useState(0) // 我的持仓
     const [badge1Count, setBadge1Count] = useState(0) // 当前持仓
     const [currentMyPosition, setCurrentMyPosition] = useState({}) // 当前持仓
@@ -73,6 +63,9 @@ export default function ContractTabsContent({
     )
 
     const myPositionList = useCallback(async () => {
+        if (!isLoggedIn) {
+            return Promise.resolve()
+        }
         return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
             setBadge0Count(res.data?.posList.length || 0)
             const positionData = {
@@ -104,7 +97,7 @@ export default function ContractTabsContent({
 
             return res
         })
-    }, [])
+    }, [isLoggedIn])
 
     // 触底检测函数
     const handleScroll = useCallback((event) => {
@@ -119,14 +112,25 @@ export default function ContractTabsContent({
     }, [])
 
     const currentPositionList = useCallback(() => {
+        if (!isLoggedIn) {
+            return Promise.resolve()
+        }
         return getStockContractLimitOrders({ page: 1, pageSize: 100 }).then((res) => {
             setBadge1Count(res.data?.length || 0)
             setCurrentCommissionList(res.data || [])
             return res
         })
-    }, [])
+    }, [isLoggedIn])
 
     useEffect(() => {
+        // 离开合约页（底部切走或栈里 push 别的屏）后不再轮询，避免后台一直打接口
+        if (!isFocused) {
+            return
+        }
+        if (!isLoggedIn) {
+            return
+        }
+
         let pollFunction
 
         if (currentTab == 0) {
@@ -144,15 +148,15 @@ export default function ContractTabsContent({
         const interval = setInterval(pollFunction, 4000)
 
         return () => clearInterval(interval)
-    }, [currentTab])
+    }, [currentTab, isFocused, isLoggedIn, myPositionList, currentPositionList])
 
     useEffect(() => {
-        if (isFocused) {
+        if (isFocused && isLoggedIn) {
             // 进来时获取下数据获取数据 不用刷新我的持仓  因为默认当前就处于我的持仓
             // myPositionList()
             currentPositionList()
         }
-    }, [isFocused])
+    }, [isFocused, isLoggedIn, currentPositionList])
 
     const cacleRealtimePnlAndBalance = useCallback((pnl) => {
         const position = currentMyPositionRef.current
@@ -213,10 +217,6 @@ export default function ContractTabsContent({
         >
             <View className="px-4">
                 <MemoizedContractHeader
-                    previewContractAssetsRef={previewContractAssetsRef}
-                    moneyRateRef={moneyRateRef}
-                    switchMarginRef={switchMarginRef}
-                    leverageRef={leverageRef}
                     onPressOpen={onPressOpen}
                     isFocused={isFocused}
                     symbol={symbol}
@@ -224,28 +224,18 @@ export default function ContractTabsContent({
             </View>
 
             <MemoizedContractTrading
-                stopProfitRef={stopProfitRef}
-                closeThePositionRef={closeThePositionRef}
-                closeThePositionBuyRef={closeThePositionBuyRef}
-                closeThePositionSellRef={closeThePositionSellRef}
-                adjustMarginRef={adjustMarginRef}
                 limitOrderChange={currentPositionList}
                 posListChange={myPositionList}
             />
 
             <View className="px-4">
-                <TopTabs
+                <TopTabsNeo
                     tabs={tabs}
                     topTabsText="text-[14px]"
-                    shouldAnimate={true}
-                    lazyLoad={true}
+                    keepMounted={true}
                     onChange={setCurrentTab}
                 >
                     <MyPosition
-                        stopProfitRef={stopProfitRef}
-                        closeThePositionRef={closeThePositionRef}
-                        adjustMarginRef={adjustMarginRef}
-                        shareDialogRef={shareDialogRef}
                         positions={currentMyPosition?.posList || []}
                         cacleRealtimePnlAndBalance={cacleRealtimePnlAndBalance}
                         myPositionList={myPositionList}
@@ -259,14 +249,13 @@ export default function ContractTabsContent({
                     <ContractHoldingHistory
                         ref={ContractHoldingHistoryLoadmore}
                         loadingMoreState={setLoadingMore}
-                        shareDialogRef={shareDialogRef}
                     />
                     <HistoryTrade ref={HistoryTradeLoadmore} loadingMoreState={setLoadingMore} />
                     <ContractMoneyRate
                         ref={ContractMoneyRateLoadmore}
                         loadingMoreState={setLoadingMore}
                     />
-                </TopTabs>
+                </TopTabsNeo>
             </View>
             {loadingMore && currentTab !== 0 && currentTab !== 1 && (
                 <View className="flex items-center justify-center py-4">

@@ -1,18 +1,12 @@
-import { View, Text, Image, Pressable, Modal } from 'react-native'
+import { View, Text, Image, Pressable } from 'react-native'
 import { useState } from 'react'
-import { useNavigation } from '@react-navigation/native'
 import { Ionicons } from '@expo/vector-icons'
-import { HStack, VStack, Input, InputField, Button } from '@/components/ui';
-import { useSelector } from 'react-redux'
-import Icon from '@/components/Icon';
-import { t } from 'i18next';
-import { scale, moderateScale, verticalScale } from '@/utils/size-matters'
-
-
+import { HStack } from '@/components/ui'
+import Icon from '@/components/Icon'
+import { t } from 'i18next'
+import { proportStyles } from '@/styles/proportStyles'
 
 export default function ReceivePage() {
-    const navigation = useNavigation()
-    const theme = useSelector((state) => state.user.theme)
     const [tokendropdownOpen, setTokenDropdownOpen] = useState(false)
     const [chaindropdownOpen, setChainDropdownOpen] = useState(false)
     const [selectedToken, setSelectedToken] = useState('USDT')
@@ -48,13 +42,16 @@ export default function ReceivePage() {
     ]
 
     return (
-        <View className="flex-1 bg-[--color-background] px-4 py-6">
+        <View className="flex-1 bg-[--color-background]" style={[proportStyles.ph20, proportStyles.pv24]}>
             {/* 下拉选择区域 */}
-            <Text className="text-[--color-text] font-bold mb-3">{t('receive_coin')}</Text>
-            <View className="relative mb-4">
+            <Text className="text-[--color-text] font-bold" style={[proportStyles.mb12, proportStyles.fs16]}>
+                {t('receive_coin')}
+            </Text>
+            <View className="relative" style={proportStyles.mb16}>
                 <Pressable
                     onPress={() => setTokenDropdownOpen(!tokendropdownOpen)}
-                    className="bg-[--color-background-primary50] px-4 py-8 rounded"
+                    className="bg-[--color-background-primary50]"
+                    style={[proportStyles.ph16, proportStyles.pv32, proportStyles.br4]}
                 >
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center">
@@ -63,17 +60,20 @@ export default function ReceivePage() {
                                 style={styles.tokenIcon}
                             />
                             <Text
-                                className="text-[--color-text] font-bold ml-4"
+                                className="text-[--color-text] font-bold"
                                 style={styles.primarySelectText}
                             >
                                 {selectedToken}
                             </Text>
                         </View>
-                        <Ionicons name="chevron-down" size={scale(24)} color="gray" />
+                        <Ionicons name="chevron-down" size={proportStyles.w24.width} color="gray" />
                     </View>
                 </Pressable>
                 {tokendropdownOpen && (
-                    <View className="absolute top-full left-0 w-full bg-[--color-background-primary50] rounded mt-1 z-10">
+                    <View
+                        className="absolute top-full left-0 w-full bg-[--color-background-primary50] z-10"
+                        style={[proportStyles.br4, proportStyles.mt4]}
+                    >
                         {tokenOptions.map((token) => (
                             <Pressable
                                 key={token.name}
@@ -81,12 +81,12 @@ export default function ReceivePage() {
                                     setSelectedToken(token.name)
                                     setTokenDropdownOpen(false)
                                 }}
-                                className="px-4 py-8"
+                                style={[proportStyles.ph16, proportStyles.pv32]}
                             >
                                 <View className="flex-row items-center">
                                     <Image source={token.logo} style={styles.tokenIcon} />
                                     <Text
-                                        className="text-[--color-text] font-bold ml-4"
+                                        className="text-[--color-text] font-bold"
                                         style={styles.primarySelectText}
                                     >
                                         {token.name}
@@ -98,11 +98,14 @@ export default function ReceivePage() {
                 )}
             </View>
 
-            <Text className="text-[--color-text] font-bold mb-3">{t('receive_network')}</Text>
-            <View className="relative mb-4">
+            <Text className="text-[--color-text] font-bold" style={[proportStyles.mb12, proportStyles.fs16]}>
+                {t('receive_network')}
+            </Text>
+            <View className="relative" style={proportStyles.mb16}>
                 <Pressable
                     onPress={() => setChainDropdownOpen(!chaindropdownOpen)}
-                    className="bg-[--color-background-primary50] px-4 py-8 rounded"
+                    className="bg-[--color-background-primary50]"
+                    style={[proportStyles.ph16, proportStyles.pv32, proportStyles.br4]}
                 >
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center">
@@ -111,17 +114,20 @@ export default function ReceivePage() {
                                 style={styles.tokenIcon}
                             />
                             <Text
-                                className="text-[--color-text] font-bold ml-4"
+                                className="text-[--color-text] font-bold"
                                 style={styles.primarySelectText}
                             >
                                 {selectedChain}
                             </Text>
                         </View>
-                        <Ionicons name="chevron-down" size={scale(24)} color="gray" />
+                        <Ionicons name="chevron-down" size={proportStyles.w24.width} color="gray" />
                     </View>
                 </Pressable>
                 {chaindropdownOpen && (
-                    <View className="absolute top-full left-0 w-full bg-[--color-background-primary50] rounded mt-1 z-10">
+                    <View
+                        className="absolute top-full left-0 w-full bg-[--color-background-primary50] z-10"
+                        style={[proportStyles.br4, proportStyles.mt4]}
+                    >
                         {chainOptions.map((chain) => (
                             <Pressable
                                 key={chain.name}
@@ -129,12 +135,12 @@ export default function ReceivePage() {
                                     setSelectedChain(chain.name)
                                     setChainDropdownOpen(false)
                                 }}
-                                className="px-4 py-8"
+                                style={[proportStyles.ph16, proportStyles.pv32]}
                             >
                                 <View className="flex-row items-center">
                                     <Image source={chain.logo} style={styles.tokenIcon} />
                                     <Text
-                                        className="text-[--color-text] font-bold ml-4"
+                                        className="text-[--color-text] font-bold"
                                         style={styles.primarySelectText}
                                     >
                                         {chain.name}
@@ -145,10 +151,22 @@ export default function ReceivePage() {
                     </View>
                 )}
             </View>
-            <Text className="text-[--color-text] font-bold mt-3">{t('receive_detail')}</Text>
-            <View className="relative mb-4 mt-4 border border-[--color-background-w] rounded h-28 px-4 py-3">
+            <Text className="text-[--color-text] font-bold" style={[proportStyles.mt12, proportStyles.fs16]}>
+                {t('receive_detail')}
+            </Text>
+            <View
+                className="relative border border-[--color-background-w]"
+                style={[
+                    proportStyles.mb16,
+                    proportStyles.mt16,
+                    proportStyles.br4,
+                    proportStyles.h112,
+                    proportStyles.ph16,
+                    proportStyles.pv12,
+                ]}
+            >
                 <HStack className="items-center flex-1">
-                    <View className="w-24 h-24 rounded-md overflow-hidden">
+                    <View style={[proportStyles.w96, proportStyles.h96, proportStyles.br6]} className="overflow-hidden">
                         <Image
                             source={require('@/assets/images/QRcode.png')}
                             className="w-full h-full"
@@ -157,34 +175,44 @@ export default function ReceivePage() {
                     </View>
 
                     {/* 右边文字区域 */}
-                    <View className="flex-1 ml-4 h-24 justify-between">
-                        <Text className="text-[--color-text-subtle] font-bold text-lg">{t('receive_address')}</Text>
+                    <View className="flex-1 justify-between" style={[proportStyles.ml16, proportStyles.h96]}>
+                        <Text className="text-[--color-text-subtle] font-bold" style={proportStyles.fs18}>
+                            {t('receive_address')}
+                        </Text>
                         <View className="flex-row items-center justify-between">
-                            <Text className="text-[--color-text] text-sm break-all flex-shrink">
+                            <Text className="text-[--color-text] break-all flex-shrink" style={proportStyles.fs14}>
                                 CcSDDk9cfCbE7qmmpdtN4vfhqgWDvfhSUhyxF4enG6w
                             </Text>
-                            <Icon size={scale(18)} className="text-[--color-text] ml-2" icon="&#xe624;" />
+                            <Icon
+                                size={proportStyles.w18.width}
+                                className="text-[--color-text]"
+                                style={proportStyles.ml8}
+                                icon="&#xe624;"
+                            />
                         </View>
                     </View>
                 </HStack>
             </View>
-            <HStack className="items-center justify-between w-full mb-3">
-                <Text className="text-[--color-text-subtle]">{t('receive_minimum')}</Text>
-                <Text className="text-[--color-text]">0.01 USDT</Text>
-
+            <HStack className="items-center justify-between w-full" style={proportStyles.mb12}>
+                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                    {t('receive_minimum')}
+                </Text>
+                <Text className="text-[--color-text]" style={proportStyles.fs14}>
+                    0.01 USDT
+                </Text>
             </HStack>
-
         </View>
     )
 }
 
 const styles = {
     tokenIcon: {
-        width: scale(40),
-        height: scale(40),
+        ...proportStyles.w40,
+        ...proportStyles.h40,
     },
     primarySelectText: {
-        fontSize: Math.max(16, moderateScale(20, 0.2)),
-        lineHeight: Math.max(18, verticalScale(24)),
+        ...proportStyles.fs20,
+        ...proportStyles.lh24,
+        ...proportStyles.ml16,
     },
 }

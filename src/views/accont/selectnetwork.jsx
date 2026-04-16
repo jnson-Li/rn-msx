@@ -1,10 +1,10 @@
-import React, { use, useMemo, useRef, useCallback, useLayoutEffect } from 'react'
+import React, { useMemo, useRef, useCallback, useLayoutEffect } from 'react'
 import { View, Text, TouchableOpacity, Image } from 'react-native'
 import { Tips, RightArrow, HistoryIcon } from '@/assets/icon'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 export default function selectNetworkScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
     const selectNetWorkExplain = useRef(null)
@@ -60,8 +60,8 @@ export default function selectNetworkScreen({ route, navigation }) {
                         navigation.navigate('RechargeRecord')
                     }}
                     style={{
-                        paddingTop: verticalScale(5),
-                        paddingLeft: scale(8),
+                        ...proportStyles.pt5,
+                        ...proportStyles.pl8,
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
@@ -82,46 +82,62 @@ export default function selectNetworkScreen({ route, navigation }) {
 
     return (
         <>
-            <View className="px-3">
+            <View style={proportStyles.ph20}>
                 <TouchableOpacity
-                    className="mt-4 mb-6 "
+                    style={[proportStyles.mt16, proportStyles.mb24]}
                     onPress={() => {
                         selectNetWorkExplain.current?.open()
                     }}
                 >
-                    <View className="px-5 py-3 rounded-[12px] border border-[--color-border-line] bg-[--color-border-header]">
-                        <View className="flex-row items-center gap-1 mb-2">
-                            <Tips size={scale(14)} fill={fillColor} />
+                    <View
+                        className="border border-[--color-border-line] bg-[--color-border-header]"
+                        style={[proportStyles.ph20, proportStyles.pv12, proportStyles.br12]}
+                    >
+                        <View
+                            className="flex-row items-center"
+                            style={[proportStyles.gap4, proportStyles.mb8]}
+                        >
+                            <Tips size={proportStyles.w14.width} fill={fillColor} />
                             <Text
-                                className="text-[--color-text] font-[600] text-[14px]"
-                                style={{ lineHeight: verticalScale(14) }}
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs14, proportStyles.lh14]}
                             >
                                 {t('account_asset_how_to_select_network')}
                             </Text>
                         </View>
-                        <View className="flex-row items-center justify-between py-1">
+                        <View
+                            className="flex-row items-center justify-between"
+                            style={proportStyles.pv4}
+                        >
                             <Text
-                                className="text-[--color-text-weak] font-[400] text-[12px]"
-                                style={{ width: '90%' }}
+                                className="text-[--color-text-weak] font-[400]"
+                                style={[proportStyles.fs12, { width: '90%' }]}
                             >
                                 {t('account_asset_select_matching_network')}
                             </Text>
-                            <RightArrow size={scale(22)} />
+                            <RightArrow size={proportStyles.w22.width} />
                         </View>
                     </View>
                 </TouchableOpacity>
-                <View className="flex-row items-center justify-between mb-5">
-                    <Text className="text-[--color-text-weak] font-[400] text-[12px]">
+                <View className="flex-row items-center justify-between" style={proportStyles.mb20}>
+                    <Text
+                        className="text-[--color-text-weak] font-[400]"
+                        style={proportStyles.fs12}
+                    >
                         {t('account_asset_network')}
                     </Text>
-                    <Text className="text-[--color-text-weak] font-[400] text-[12px]">
+                    <Text
+                        className="text-[--color-text-weak] font-[400]"
+                        style={proportStyles.fs12}
+                    >
                         {t('account_asset_arrival_time')}
                     </Text>
                 </View>
                 {slectNetWorkList.map((item, index) => {
                     return (
                         <TouchableOpacity
-                            className="flex-row items-center gap-3 mb-6"
+                            className="flex-row items-center"
+                            style={[proportStyles.gap12, proportStyles.mb24]}
                             key={`network-${index}`}
                             onPress={() => {
                                 handleSelectNetWork(item)
@@ -129,15 +145,24 @@ export default function selectNetworkScreen({ route, navigation }) {
                         >
                             <Image source={item.img} style={styles.networkIcon} />
                             <View className="flex-row items-center justify-between flex-1">
-                                <View className="flex-col gap-1">
-                                    <Text className="text-[--color-text] text-[16px] font-[500]">
+                                <View className="flex-col" style={proportStyles.gap4}>
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={proportStyles.fs16}
+                                    >
                                         {item.netWork}
                                     </Text>
-                                    <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
+                                    <Text
+                                        className="text-[--color-text-subtle] font-[400]"
+                                        style={proportStyles.fs12}
+                                    >
                                         {item.subtitle}
                                     </Text>
                                 </View>
-                                <Text className="text-[--color-text] font-[600] text-[14px]">
+                                <Text
+                                    className="text-[--color-text] font-[600]"
+                                    style={proportStyles.fs14}
+                                >
                                     {item.time}
                                 </Text>
                             </View>
@@ -145,16 +170,25 @@ export default function selectNetworkScreen({ route, navigation }) {
                     )
                 })}
             </View>
-            <BottomCard ref={selectNetWorkExplain} snapPoints={['40%']}>
-                <View className="px-6">
-                    <View className="flex-col gap-6 mt-6">
-                        <Text className="text-[--color-text] font-[600] text-[18px] leading-5 text-center">
+            <BottomCard ref={selectNetWorkExplain}>
+                <View>
+                    <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
+                        <Text
+                            className="text-[--color-text] font-[600] text-center"
+                            style={[proportStyles.fs18, proportStyles.lh20]}
+                        >
                             {t('account_asset_how_to_select_network')}
                         </Text>
-                        <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_network_selection_note')}
                         </Text>
-                        <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_small_test_tip')}
                         </Text>
                     </View>
@@ -166,8 +200,8 @@ export default function selectNetworkScreen({ route, navigation }) {
 
 const styles = {
     networkIcon: {
-        width: scale(30),
-        height: scale(30),
-        borderRadius: scale(999),
+        ...proportStyles.w30,
+        ...proportStyles.h30,
+        borderRadius: 9999,
     },
 }

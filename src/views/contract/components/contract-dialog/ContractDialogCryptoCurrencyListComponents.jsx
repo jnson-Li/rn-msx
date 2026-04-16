@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, View } from 'react-native'
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
+import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+// import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
@@ -168,9 +168,9 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
                                     type: 'success',
-                                    duration: 2000,
-                                    position: 'top',
-                                    offset: -80,
+                                    // duration: 2000,
+                                    // position: 'top',
+                                    // offset: -80,
                                 })
                             })
                             .catch((err) => {
@@ -185,9 +185,9 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_add_favorite'),
                                     type: 'success',
-                                    duration: 2000,
-                                    position: 'top',
-                                    offset: -80,
+                                    // duration: 2000,
+                                    // position: 'top',
+                                    // offset: -80,
                                 })
                             })
                             .catch((err) => {
@@ -222,7 +222,7 @@ const CryptoCurrencyListComponents = React.memo(
             <View>
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
                 <View style={{ height: '88%' }}>
-                    <BottomSheetFlatList
+                    <FlatList
                         data={contractList}
                         showsVerticalScrollIndicator={false}
                         keyExtractor={(item) => item.id.toString()}

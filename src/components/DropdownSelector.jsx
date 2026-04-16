@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import {
     View,
     TouchableOpacity,
+    Pressable,
     Text,
     StyleSheet,
     ScrollView,
@@ -201,14 +202,14 @@ const DropdownSelector = ({
         <View>
             <View style={styles.container}>
                 {/* 触发按钮 */}
-                <TouchableOpacity
+                <Pressable
                     disabled={isDisable}
                     ref={buttonRef}
                     onPress={toggleDropdown}
                     onLayout={measureButtonPosition}
                 >
                     {renderTrigger(selectedKey)}
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* 下拉菜单（带动画） */}
                 {isVisibleChainSelector && (

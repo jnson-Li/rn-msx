@@ -12,6 +12,7 @@ import {
     getUserProfile,
     getUserType,
     xcardUserLoginV2VerifyPassword,
+    setLoginPassword,
 } from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
@@ -20,7 +21,6 @@ import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/u
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import LoginBack from '@/assets/icon/LoginBack'
-import { HStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
@@ -29,6 +29,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import { HStack, VStack } from '@/components/ui'
 
 const DOMAINS = [
     '@gmail.com',
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     actionButton: {
         marginTop: proportionalVerticalScale(32),
         height: proportionalVerticalScale(44),
-        borderRadius: proportionalScale(12),
+        borderRadius: proportionalScale(999),
     },
     actionButtonText: {
         fontSize: proportionalFontScale(16),
@@ -126,6 +127,13 @@ const styles = StyleSheet.create({
     helperText: {
         fontSize: proportionalFontScale(13),
         lineHeight: proportionalVerticalScale(18),
+    },
+    passwordTipList: {
+        marginBottom: proportionalVerticalScale(24),
+    },
+    passwordTipText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
     },
 })
 
@@ -203,6 +211,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
             await replayPendingAction()
+            if (step === 4) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'LoginSuccess' }],
+                })
+                return
+            }
             if (redirectTo) {
                 navigation.reset({
                     index: 0,
@@ -330,10 +345,10 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 if (res.extra.code === 0 && res.data.exists) {
                     setUserType(res.data)
 
-                    if (res.data?.userType == 1) {
-                        setStep(3)
-                    } else if (res.data?.userType == 2) {
+                    if (res.data?.isPasswordSet) {
                         setStep(2)
+                    } else {
+                        setStep(3)
                     }
                 } else {
                     toast.show({
@@ -392,6 +407,40 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     })
                     storeData(res.data?.token)
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
+                } else {
+                    toast.show({
+                        message: res.extra.msg || t_local.stonks_login_failed_retry,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+                }
+            } else if (step === 4) {
+                const allData = { ...formData, ...normalizedValues }
+                const encryptedPwd = await md5Password(allData.password || '')
+
+                const res = await setLoginPassword({
+                    email: allData.email,
+                    email_code: normalizedValues.code,
+                    pwd: encryptedPwd,
+                    device_id: 'app',
+                })
+
+                console.log('[ 设置密码 ] >', res)
+
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message: t_local.stonks_welcome_back,
+                        type: 'success',
+                        duration: 2000,
+                        position: 'bottom',
+                        offset: 0,
+                        isLogin: true,
+                    })
+                    storeData(res.data?.token)
+                    initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
@@ -471,7 +520,8 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const titleText = useMemo(() => {
         if (step === 1) return t_local.welcome_back
         if (step === 2) return t_local.stonks_input_password_v2
-        return t_local.stonks_email_verification
+        if (step === 3) return t_local.stonks_email_verification
+        if (step === 4) return t_local.stonks_create_password
     }, [step, t_local])
 
     useEffect(() => {
@@ -512,21 +562,39 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
         if (step === 3) {
             const ok = await trigger('code')
+            if (!userType.isPasswordSet) {
+                setStep(4)
+                return
+            }
             if (ok) {
                 handleSubmit(onSubmit)()
             }
         }
+
+        if (step === 4) {
+            const ok = await trigger('password')
+            if (ok) {
+                handleSubmit(onSubmit)()
+            }
+            return
+        }
     }
 
     const stepBack = () => {
-        if (userType.userType == 1 && step === 3) {
-            setStep(step - 2)
-        } else {
-            if (step > 1) {
+        if (step > 1) {
+            if (step == 4) {
                 setStep(step - 1)
+            } else if (step == 3) {
+                if (userType.isPasswordSet) {
+                    setStep(step - 1)
+                } else {
+                    setStep(step - 2)
+                }
             } else {
-                goToLogin()
+                setStep(step - 1)
             }
+        } else {
+            goToLogin()
         }
     }
 
@@ -763,16 +831,81 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                             />
                         </>
                     )}
+                    {step === 4 && (
+                        <>
+                            <VStack className="mb-6" style={styles.passwordTipList}>
+                                <Text
+                                    className="text-[14px] text-[--color-text-weak]"
+                                    style={styles.passwordTipText}
+                                >
+                                    {t_local.stonks_password_rule_length}
+                                </Text>
+                                <Text
+                                    className="text-[14px] text-[--color-text-weak]"
+                                    style={styles.passwordTipText}
+                                >
+                                    {t_local.stonks_password_rule_number}
+                                </Text>
+                                <Text
+                                    className="text-[14px] text-[--color-text-weak]"
+                                    style={styles.passwordTipText}
+                                >
+                                    {t_local.stonks_password_rule_letter}
+                                </Text>
+                            </VStack>
+                            <Controller
+                                control={control}
+                                name="password"
+                                rules={{
+                                    required: true,
+                                    pattern:
+                                        /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_\-+=<>?{}[\]~]{8,16}$/,
+                                }}
+                                render={({ field: { value, onChange } }) => (
+                                    <FormInput
+                                        label={t_local.stonks_password}
+                                        secureTextEntry={!passwordVisible}
+                                        value={value}
+                                        onChangeText={onChange}
+                                        placeholder={t_local.stonks_input_password}
+                                        labelStyle={styles.label}
+                                        inputWrapperStyle={styles.inputWrapper}
+                                        inputStyle={styles.inputText}
+                                        errorStyle={styles.errorText}
+                                        rightIcon={
+                                            passwordVisible ? (
+                                                <Icon
+                                                    size={proportionalScale(16)}
+                                                    className="ml-2 text-[--color-icon-subtle]"
+                                                    icon="&#xe6b6;"
+                                                />
+                                            ) : (
+                                                <Icon
+                                                    size={proportionalScale(16)}
+                                                    className="ml-2 text-[--color-icon-subtle]"
+                                                    icon="&#xe6b7;"
+                                                />
+                                            )
+                                        }
+                                        onPressRightIcon={() =>
+                                            setPasswordVisible(!passwordVisible)
+                                        }
+                                        error={errors.password ? t_local.login_password_rule : ''}
+                                    />
+                                )}
+                            />
+                        </>
+                    )}
 
                     <AppButton
-                        className="mt-8"
+                        className="mt-8 rounded-full"
                         onPress={handleMainButtonPress}
                         loading={loginLoading}
                         type="primary"
                         style={styles.actionButton}
                         textStyle={styles.actionButtonText}
                     >
-                        {step != 3 ? t_local.stonks_continue : t_local.stonks_submit}
+                        {step < 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
 
                     {step == 2 && (

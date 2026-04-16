@@ -1,23 +1,22 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
-import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native'
+import { View, Text, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
 import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 export default function SelectAssetScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
     const { type } = route.params
     const { t } = useTranslation()
-    const [options, setOptions] = useState([
-        {
-            name: 'USDT',
-            subtitle: 'Tether',
-            logo: require('@/assets/images/chain-logo/USDT.png'),
-        },
-    ])
+    const [options, setOptions] = useState(
+        type === 'send'
+            ? []
+            : [{ name: 'USDT', subtitle: 'Tether', logo: require('@/assets/images/chain-logo/USDT.png') }],
+    )
+    const [loading, setLoading] = useState(type === 'send')
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -37,8 +36,8 @@ export default function SelectAssetScreen({ route, navigation }) {
                         }
                     }}
                     style={{
-                        paddingTop: verticalScale(5),
-                        paddingLeft: scale(8),
+                        ...proportStyles.pt5,
+                        ...proportStyles.pl8,
                         justifyContent: 'center',
                         alignItems: 'center',
                         // backgroundColor: 'red'
@@ -97,6 +96,7 @@ export default function SelectAssetScreen({ route, navigation }) {
             } catch (error) {
                 message.error(error.message || 'Error fetching data')
             } finally {
+                setLoading(false)
             }
         }
         fetchData()
@@ -115,14 +115,18 @@ export default function SelectAssetScreen({ route, navigation }) {
                         })
                     }
                     key={`slect-asset-${index}`}
-                    className="flex-row items-center gap-3 mb-6"
+                    className="flex-row items-center"
+                    style={[proportStyles.gap12, proportStyles.mb24]}
                 >
                     <Image source={item.logo} style={styles.assetIcon} />
-                    <View className="flex-col gap-1">
-                        <Text className="text-[--color-text] text-[16px] font-[500]">
+                    <View className="flex-col" style={proportStyles.gap4}>
+                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs16}>
                             {item.name}
                         </Text>
-                        <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
                             {item.subtitle}
                         </Text>
                     </View>
@@ -140,7 +144,8 @@ export default function SelectAssetScreen({ route, navigation }) {
                         })
                     }
                     key={`slect-asset-${index}`}
-                    className="flex-row items-center gap-3 mb-6"
+                    className="flex-row items-center"
+                    style={[proportStyles.gap12, proportStyles.mb24]}
                 >
                     {item.name === 'USDT' ? (
                         <Image
@@ -152,32 +157,44 @@ export default function SelectAssetScreen({ route, navigation }) {
                             className="bg-[--color-text] justify-center items-center"
                             style={styles.assetIcon}
                         >
-                            <LogoIcon size={scale(18)} fill={fillColor} />
+                            <LogoIcon size={proportStyles.w18.width} fill={fillColor} />
                         </View>
                     )}
                     <View className="flex-row items-center justify-between flex-1">
                         <View className="flex-col items-center">
-                            <Text className="text-[--color-text] text-[16px] font-[500]">
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={proportStyles.fs16}
+                            >
                                 {item.name}
                             </Text>
                             {item.subtitle && (
-                                <Text className="text-[--color-text-subtle] text-[12px] font-[400]">
+                                <Text
+                                    className="text-[--color-text-subtle] font-[400]"
+                                    style={proportStyles.fs12}
+                                >
                                     {item.subtitle}
                                 </Text>
                             )}
                         </View>
                         <View className="flex-col items-end justify-center">
                             {item.balance && (
-                                <Text className="text-[--color-text] text-[14px] font-[500]">
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs14, { textAlign: 'right' }]}
+                                >
                                     {truncateDecimalTrimZero(
                                         Number(item.price) * Number(item.balance),
                                         2,
-                                    ) ?? '0'}{' '}
+                                    ) ?? '0'}
                                 </Text>
                             )}
 
                             {item.price && (
-                                <Text className="text-[--color-text-weak] text-[12px] font-[400]">
+                                <Text
+                                    className="text-[--color-text-weak] font-[400]"
+                                    style={[proportStyles.fs12, { textAlign: 'right' }]}
+                                >
                                     {'$' + item.price}
                                 </Text>
                             )}
@@ -188,13 +205,21 @@ export default function SelectAssetScreen({ route, navigation }) {
         }
     }, [])
 
-    return <ScrollView className="px-3">{renderItems(type, options)}</ScrollView>
+    if (loading) {
+        return (
+            <View className="flex-1 items-center justify-center">
+                <ActivityIndicator />
+            </View>
+        )
+    }
+
+    return <ScrollView style={proportStyles.ph20}>{renderItems(type, options)}</ScrollView>
 }
 
 const styles = {
     assetIcon: {
-        width: scale(30),
-        height: scale(30),
-        borderRadius: scale(999),
+        ...proportStyles.w30,
+        ...proportStyles.h30,
+        borderRadius: 9999,
     },
 }

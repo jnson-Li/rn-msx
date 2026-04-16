@@ -14,6 +14,7 @@ interface UseMarketPollingParams {
     scene: MarketScene
     tab: string
     category: string
+    tags?: string
     sort: SortState
     enabled: boolean
     refreshInterval?: number
@@ -24,6 +25,7 @@ export default function useMarketPolling({
     scene,
     tab,
     category,
+    tags = '',
     sort,
     enabled,
     refreshInterval = 5000,
@@ -49,6 +51,7 @@ export default function useMarketPolling({
                             scene,
                             tab,
                             category,
+                            tags,
                             sort,
                         }),
                     )
@@ -58,15 +61,17 @@ export default function useMarketPolling({
                     scene,
                     tab,
                     category,
+                    tags,
                     sortField: sort.field ?? undefined,
                     sortOrder: sort.order ?? undefined,
                 })
-                console.log('[ Market List Response ] >', res.data.list.length)
+                // console.log('[ Market List Response ] >', res.data.list.length)
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
                         tab,
                         category,
+                        tags,
                         sort,
                         list: res.data.list ?? [],
                         total: res.data.total ?? 0,
@@ -79,6 +84,7 @@ export default function useMarketPolling({
                         scene,
                         tab,
                         category,
+                        tags,
                         sort,
                         error: error?.message || 'Request failed',
                     }),
@@ -92,7 +98,7 @@ export default function useMarketPolling({
                 }
             }
         },
-        [clearTimer, dispatch, scene, tab, category, sort, enabled, refreshInterval],
+        [clearTimer, dispatch, scene, tab, category, tags, sort, enabled, refreshInterval],
     )
 
     useEffect(() => {
@@ -104,7 +110,18 @@ export default function useMarketPolling({
         fetchList(false)
 
         return clearTimer
-    }, [enabled, scene, tab, category, sort.field, sort.order, fetchList, clearTimer, refreshKey])
+    }, [
+        enabled,
+        scene,
+        tab,
+        category,
+        tags,
+        sort.field,
+        sort.order,
+        fetchList,
+        clearTimer,
+        refreshKey,
+    ])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {

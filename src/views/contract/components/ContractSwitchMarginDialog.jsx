@@ -1,15 +1,14 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
-import Icon from '@/components/Icon'
+import React, { forwardRef, useEffect, useState } from 'react'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View, TouchableOpacity } from 'react-native'
+import { Text, View, Pressable } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserMargin } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
-import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     const contractUserConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
@@ -31,10 +30,10 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                 if (res.extra.code === 0) {
                     toast.show({
                         message: t('stonks_margin_mode_changed_successfully'),
-                        type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // type: 'success',
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     dispatch(
                         setContractUserConfig((prev) => {
@@ -51,9 +50,9 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                         toast.show({
                             message: '当前合约存在持仓,不支持调正保证金模式',
                             type: 'error',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     }
                 }
@@ -72,69 +71,90 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
     }, [contractUserConfig])
 
     return (
-        <BottomCard ref={ref} snapPoints={['55%']}>
-            <View className="flex-col gap-[12px] px-3 mb-[12px]">
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_adjust_margin_mode'),
-                        size: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => ref.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
-                />
-                <View className="flex-row items-center gap-[4px] mb-3">
-                    <Text className="text-[14px] font-[600] text-[--color-text]">
+        <BottomCard ref={ref}>
+            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mb12]}>
+                <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                    {t('stonks_adjust_margin_mode')}
+                </Text>
+                <View
+                    className="flex-row items-center"
+                    style={[proportStyles.gap4, proportStyles.mb12]}
+                >
+                    <Text className="font-[600] text-[--color-text]" style={proportStyles.fs14}>
                         {currentContract?.type === 1
                             ? currentContract?.symbol + 'USDT'
                             : currentContract?.symbol}
                     </Text>
                     <View
-                        className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                        style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                        className="rounded-[4px]"
+                        style={[
+                            proportStyles.pb2,
+                            proportStyles.pt1,
+                            proportStyles.ph4,
+                            proportStyles.br4,
+                            { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                        ]}
                     >
-                        <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                        <Text
+                            className="text-[#FEAE2B] text-center font-[400]"
+                            style={proportStyles.fs12}
+                        >
                             {t('trade_pricelist_subtab_perpetual')}
                         </Text>
                     </View>
                 </View>
-                <View className="flex-row items-center gap-[8px] ">
-                    <TouchableOpacity
+                <View className="flex-row items-center" style={proportStyles.gap8}>
+                    <Pressable
                         onPress={() => handleCurrentMarginMode(1)}
-                        className={`flex-1 px-3 py-2 rounded-[8px] border ${activeMarginMode === 1 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
+                        className={`flex-1 border ${activeMarginMode === 1 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
+                        style={[proportStyles.ph12, proportStyles.pv8, proportStyles.br8]}
                     >
-                        <Text className="text-[14px] font-[500] text-[--color-text] text-center">
+                        <Text
+                            className="font-[500] text-[--color-text] text-center"
+                            style={proportStyles.fs14}
+                        >
                             {t('trade_charts_subtitle_riskreward_crossposition')}
                         </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
+                    </Pressable>
+                    <Pressable
                         onPress={() => handleCurrentMarginMode(2)}
-                        className={`flex-1 px-3 py-2 rounded-[8px] border ${activeMarginMode === 2 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
+                        className={`flex-1 border ${activeMarginMode === 2 ? 'border-[--color-text]' : 'border-[--color-border-line]'}`}
+                        style={[proportStyles.ph12, proportStyles.pv8, proportStyles.br8]}
                     >
-                        <Text className="text-[14px] font-[500] text-[--color-text] text-center">
+                        <Text
+                            className="font-[500] text-[--color-text] text-center"
+                            style={proportStyles.fs14}
+                        >
                             {t('trade_charts_subtitle_riskreward_isoposition')}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 </View>
 
-                <View className="flex-col  gap-[12px] ">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                <View className="flex-col" style={proportStyles.gap12}>
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         * {t('stonks_adjusting_margin_applies_current_contract')}
                     </Text>
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         * {t('stonks_cross_margin_mode')}
                     </Text>
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         * {t('stonks_isolated_margin_mode')}
                     </Text>
                 </View>
             </View>
-            <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+            <View
+                className="border-t border-[--color-background-primary100]"
+                style={proportStyles.pt20}
+            >
                 <Button
                     title={t('commonall_filter_btn_apply')}
                     type="black"

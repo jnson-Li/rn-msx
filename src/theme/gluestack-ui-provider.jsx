@@ -7,7 +7,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
-import { ToastProvider } from '@/hooks/useToast'
+import { ToastProvider } from '@/hooks/useToast.jsx'
 import * as SplashScreen from 'expo-splash-screen'
 import * as NavigationBar from 'expo-navigation-bar'
 import * as Notifications from 'expo-notifications'
@@ -156,9 +156,9 @@ export function GluestackUIProvider(props) {
                 props.style,
             ]}
         >
-            <AlertProvider>
-                <OverlayProvider>
-                    <ToastProvider>
+            <ToastProvider>
+                <AlertProvider>
+                    <OverlayProvider>
                         <BottomSheetModalProvider>
                             <StatusBar
                                 style={theme === 'dark' ? 'light' : 'dark'}
@@ -166,9 +166,9 @@ export function GluestackUIProvider(props) {
                             />
                             {props.children}
                         </BottomSheetModalProvider>
-                    </ToastProvider>
-                </OverlayProvider>
-            </AlertProvider>
+                    </OverlayProvider>
+                </AlertProvider>
+            </ToastProvider>
         </View>
     )
 }

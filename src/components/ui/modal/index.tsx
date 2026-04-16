@@ -1,305 +1,320 @@
-'use client';
-import React from 'react';
-import { createModal } from '@gluestack-ui/modal';
-import { Keyboard, Platform, Pressable, ScrollView, View, ViewStyle } from 'react-native';
-import {
-  Motion,
-  AnimatePresence,
-  createMotionAnimatedComponent,
-  MotionComponentProps,
-} from '@legendapp/motion';
-import { tva } from '@gluestack-ui/nativewind-utils/tva';
-import {
-  withStyleContext,
-  useStyleContext,
-} from '@gluestack-ui/nativewind-utils/withStyleContext';
-import { cssInterop } from 'nativewind';
-import type { VariantProps } from '@gluestack-ui/nativewind-utils';
+'use client'
+import React from 'react'
+import { Keyboard, Modal as RNModal, Platform, Pressable, ScrollView, View } from 'react-native'
+import { tva } from '@gluestack-ui/nativewind-utils/tva'
+import type { VariantProps } from '@gluestack-ui/nativewind-utils'
 
-type IAnimatedPressableProps = React.ComponentProps<typeof Pressable> &
-  MotionComponentProps<typeof Pressable, ViewStyle, unknown, unknown, unknown>;
-
-const AnimatedPressable = createMotionAnimatedComponent(
-  Pressable
-) as React.ComponentType<IAnimatedPressableProps>;
-const SCOPE = 'MODAL';
-
-type IMotionViewProps = React.ComponentProps<typeof View> &
-  MotionComponentProps<typeof View, ViewStyle, unknown, unknown, unknown>;
-
-const MotionView = Motion.View as React.ComponentType<IMotionViewProps>;
-
-const UIModal = createModal({
-  Root: withStyleContext(View, SCOPE),
-  Backdrop: AnimatedPressable,
-  Content: MotionView,
-  Body: ScrollView,
-  CloseButton: Pressable,
-  Footer: View,
-  Header: View,
-  AnimatePresence: AnimatePresence,
-});
-
-cssInterop(AnimatedPressable, { className: 'style' });
-cssInterop(MotionView, { className: 'style' });
-
-const modalStyle = tva({
-  base: 'group/modal w-full h-full justify-center items-center web:pointer-events-none',
-  variants: {
-    size: {
-      xs: '',
-      sm: '',
-      md: '',
-      lg: '',
-      full: '',
+const modalRootStyle = tva({
+    base: 'flex-1 justify-center items-center px-4',
+    variants: {
+        size: {
+            xs: '',
+            sm: '',
+            md: '',
+            lg: '',
+            full: '',
+        },
     },
-  },
-});
+})
 
 const modalBackdropStyle = tva({
-  base: 'absolute left-0 top-0 right-0 bottom-0 bg-background-dark web:cursor-default',
-});
+    base: 'bg-[rgba(0,0,0,0.60)]',
+})
 
 const modalContentStyle = tva({
-  base: 'bg-background-0 rounded-md overflow-hidden border border-outline-100 shadow-hard-2 p-6',
-  parentVariants: {
-    size: {
-      xs: 'w-[60%] max-w-[360px]',
-      sm: 'w-[70%] max-w-[420px]',
-      md: 'w-[80%] max-w-[510px]',
-      lg: 'w-[90%] max-w-[640px]',
-      full: 'w-full',
+    base: 'bg-background-0 rounded-[20px] overflow-hidden bg-[--modal-bg-color] border-0 border-outline-100 shadow-hard-2 pt-6',
+    variants: {
+        size: {
+            xs: 'w-[60%] max-w-[360px]',
+            sm: 'w-[70%] max-w-[420px]',
+            md: 'w-[80%] max-w-[510px]',
+            lg: 'w-[90%] max-w-[640px]',
+            full: 'w-full h-full rounded-none',
+        },
     },
-  },
-});
+})
 
 const modalBodyStyle = tva({
-  base: 'mt-2 mb-6',
-});
+    base: 'mt-2 mb-6',
+})
 
 const modalCloseButtonStyle = tva({
-  base: 'group/modal-close-button z-10 rounded data-[focus-visible=true]:web:bg-background-100 web:outline-0 cursor-pointer',
-});
+    base: 'group/modal-close-button z-10 rounded',
+})
 
 const modalHeaderStyle = tva({
-  base: 'justify-between items-center flex-row',
-});
+    base: 'justify-between items-center flex-row',
+})
 
 const modalFooterStyle = tva({
-  base: 'flex-row justify-end items-center gap-2',
-});
+    base: 'flex-row justify-end items-center gap-2',
+})
 
-type IModalProps = React.ComponentProps<typeof UIModal> &
-  VariantProps<typeof modalStyle> & { className?: string };
+const absoluteFillStyle = {
+    position: 'absolute' as const,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+}
 
-type IModalBackdropProps = React.ComponentProps<typeof UIModal.Backdrop> &
-  VariantProps<typeof modalBackdropStyle> & { className?: string };
+type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'full'
 
-type IModalContentProps = React.ComponentProps<typeof UIModal.Content> &
-  VariantProps<typeof modalContentStyle> & { className?: string };
+type ModalContextValue = {
+    closeOnOverlayClick: boolean
+    onClose?: () => void
+    size: ModalSize
+}
 
-type IModalHeaderProps = React.ComponentProps<typeof UIModal.Header> &
-  VariantProps<typeof modalHeaderStyle> & { className?: string };
+const ModalContext = React.createContext<ModalContextValue>({
+    closeOnOverlayClick: true,
+    onClose: undefined,
+    size: 'md',
+})
 
-type IModalBodyProps = React.ComponentProps<typeof UIModal.Body> &
-  VariantProps<typeof modalBodyStyle> & { className?: string };
+type IModalProps = React.PropsWithChildren<
+    {
+        isOpen?: boolean
+        onClose?: () => void
+        closeOnOverlayClick?: boolean
+        avoidKeyboard?: boolean
+        isKeyboardDismissable?: boolean
+        useRNModal?: boolean
+        className?: string
+        style?: React.ComponentProps<typeof View>['style']
+        transparent?: boolean
+        statusBarTranslucent?: boolean
+        animationType?: React.ComponentProps<typeof RNModal>['animationType']
+        onRequestClose?: () => void
+    } & VariantProps<typeof modalRootStyle>
+>
 
-type IModalFooterProps = React.ComponentProps<typeof UIModal.Footer> &
-  VariantProps<typeof modalFooterStyle> & { className?: string };
+type IModalBackdropProps = React.ComponentProps<typeof Pressable> &
+    VariantProps<typeof modalBackdropStyle> & { className?: string }
 
-type IModalCloseButtonProps = React.ComponentProps<typeof UIModal.CloseButton> &
-  VariantProps<typeof modalCloseButtonStyle> & { className?: string };
+type IModalContentProps = React.ComponentProps<typeof View> &
+    VariantProps<typeof modalContentStyle> & { className?: string }
 
-const Modal = React.forwardRef<React.ComponentRef<typeof UIModal>, IModalProps>(
-  ({ className, size = 'md', avoidKeyboard, ...props }, ref) => {
-    const [androidKeyboardHeight, setAndroidKeyboardHeight] = React.useState(0);
+type IModalHeaderProps = React.ComponentProps<typeof View> &
+    VariantProps<typeof modalHeaderStyle> & { className?: string }
 
-    React.useEffect(() => {
-      if (!avoidKeyboard || Platform.OS !== 'android') {
-        setAndroidKeyboardHeight(0);
-        return;
-      }
+type IModalBodyProps = React.ComponentProps<typeof ScrollView> &
+    VariantProps<typeof modalBodyStyle> & { className?: string }
 
-      const showSubscription = Keyboard.addListener('keyboardDidShow', (event) => {
-        setAndroidKeyboardHeight(event.endCoordinates?.height ?? 0);
-      });
-      const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
-        setAndroidKeyboardHeight(0);
-      });
+type IModalFooterProps = React.ComponentProps<typeof View> &
+    VariantProps<typeof modalFooterStyle> & { className?: string }
 
-      return () => {
-        showSubscription.remove();
-        hideSubscription.remove();
-      };
-    }, [avoidKeyboard]);
+type IModalCloseButtonProps = React.ComponentProps<typeof Pressable> &
+    VariantProps<typeof modalCloseButtonStyle> & { className?: string }
 
-    return (
-      <UIModal
-        ref={ref}
-        {...props}
-        avoidKeyboard={avoidKeyboard}
-        pointerEvents="box-none"
-        className={modalStyle({ size, class: className })}
-        context={{ size }}
-        style={
-          avoidKeyboard && Platform.OS === 'android' && androidKeyboardHeight > 0
-            ? { paddingBottom: androidKeyboardHeight }
-            : undefined
+const Modal = React.forwardRef<React.ComponentRef<typeof RNModal>, IModalProps>(
+    (
+        {
+            children,
+            isOpen = false,
+            onClose,
+            onRequestClose,
+            closeOnOverlayClick = true,
+            avoidKeyboard,
+            isKeyboardDismissable = true,
+            className,
+            style,
+            size = 'lg',
+            transparent = true,
+            statusBarTranslucent = true,
+            animationType = 'fade',
+        },
+        ref,
+    ) => {
+        const [androidKeyboardHeight, setAndroidKeyboardHeight] = React.useState(0)
+
+        React.useEffect(() => {
+            if (!avoidKeyboard || Platform.OS !== 'android' || !isOpen) {
+                setAndroidKeyboardHeight(0)
+                return
+            }
+
+            const showSubscription = Keyboard.addListener('keyboardDidShow', (event) => {
+                setAndroidKeyboardHeight(event.endCoordinates?.height ?? 0)
+            })
+            const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+                setAndroidKeyboardHeight(0)
+            })
+
+            return () => {
+                showSubscription.remove()
+                hideSubscription.remove()
+            }
+        }, [avoidKeyboard, isOpen])
+
+        const handleRequestClose = React.useCallback(() => {
+            if (!isKeyboardDismissable) {
+                return
+            }
+            onRequestClose?.()
+            onClose?.()
+        }, [isKeyboardDismissable, onClose, onRequestClose])
+
+        if (!isOpen) {
+            return null
         }
-      />
-    );
-  }
-);
 
-const ModalBackdrop = React.forwardRef<
-  React.ComponentRef<typeof UIModal.Backdrop>,
-  IModalBackdropProps
->(function ModalBackdrop({ className, ...props }, ref) {
-  return (
-    <UIModal.Backdrop
-      ref={ref}
-      initial={{
-        opacity: 0,
-      }}
-      animate={{
-        opacity: 0.5,
-      }}
-      exit={{
-        opacity: 0,
-      }}
-      transition={{
-        type: 'spring',
-        damping: 18,
-        stiffness: 250,
-        opacity: {
-          type: 'timing',
-          duration: 250,
-        },
-      }}
-      {...props}
-      className={modalBackdropStyle({
-        class: className,
-      })}
-    />
-  );
-});
+        return (
+            <RNModal
+                ref={ref}
+                transparent={transparent}
+                visible={isOpen}
+                animationType={animationType}
+                statusBarTranslucent={statusBarTranslucent}
+                onRequestClose={handleRequestClose}
+            >
+                <ModalContext.Provider value={{ closeOnOverlayClick, onClose, size }}>
+                    <View
+                        className={modalRootStyle({ size, class: className })}
+                        style={[
+                            style,
+                            avoidKeyboard && Platform.OS === 'android' && androidKeyboardHeight > 0
+                                ? { paddingBottom: androidKeyboardHeight }
+                                : undefined,
+                        ]}
+                    >
+                        {children}
+                    </View>
+                </ModalContext.Provider>
+            </RNModal>
+        )
+    },
+)
 
-const ModalContent = React.forwardRef<
-  React.ComponentRef<typeof UIModal.Content>,
-  IModalContentProps
->(function ModalContent({ className, size, ...props }, ref) {
-  const { size: parentSize } = useStyleContext(SCOPE);
+const ModalBackdrop = React.forwardRef<React.ComponentRef<typeof Pressable>, IModalBackdropProps>(
+    function ModalBackdrop({ className, onPress, style, ...props }, ref) {
+        const { closeOnOverlayClick, onClose } = React.useContext(ModalContext)
 
-  return (
-    <UIModal.Content
-      ref={ref}
-      initial={{
-        opacity: 0,
-        scale: 0.9,
-      }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-      }}
-      exit={{
-        opacity: 0,
-      }}
-      transition={{
-        type: 'spring',
-        damping: 18,
-        stiffness: 250,
-        opacity: {
-          type: 'timing',
-          duration: 250,
-        },
-      }}
-      {...props}
-      className={modalContentStyle({
-        parentVariants: {
-          size: parentSize,
-        },
-        size,
-        class: className,
-      })}
-      pointerEvents="auto"
-    />
-  );
-});
+        const handlePress = React.useCallback(
+            (event: Parameters<NonNullable<typeof onPress>>[0]) => {
+                onPress?.(event)
+                if (closeOnOverlayClick) {
+                    onClose?.()
+                }
+            },
+            [closeOnOverlayClick, onClose, onPress],
+        )
 
-const ModalHeader = React.forwardRef<
-  React.ComponentRef<typeof UIModal.Header>,
-  IModalHeaderProps
->(function ModalHeader({ className, ...props }, ref) {
-  return (
-    <UIModal.Header
-      ref={ref}
-      {...props}
-      className={modalHeaderStyle({
-        class: className,
-      })}
-    />
-  );
-});
+        const resolvedStyle =
+            typeof style === 'function'
+                ? (state: Parameters<NonNullable<typeof style>>[0]) => [
+                      absoluteFillStyle,
+                      style(state),
+                  ]
+                : [absoluteFillStyle, style]
 
-const ModalBody = React.forwardRef<
-  React.ComponentRef<typeof UIModal.Body>,
-  IModalBodyProps
->(function ModalBody({ className, ...props }, ref) {
-  return (
-    <UIModal.Body
-      ref={ref}
-      {...props}
-      className={modalBodyStyle({
-        class: className,
-      })}
-    />
-  );
-});
+        return (
+            <Pressable
+                ref={ref}
+                {...props}
+                onPress={handlePress}
+                className={modalBackdropStyle({ class: className })}
+                style={resolvedStyle}
+            />
+        )
+    },
+)
 
-const ModalFooter = React.forwardRef<
-  React.ComponentRef<typeof UIModal.Footer>,
-  IModalFooterProps
->(function ModalFooter({ className, ...props }, ref) {
-  return (
-    <UIModal.Footer
-      ref={ref}
-      {...props}
-      className={modalFooterStyle({
-        class: className,
-      })}
-    />
-  );
-});
+const ModalContent = React.forwardRef<React.ComponentRef<typeof View>, IModalContentProps>(
+    function ModalContent({ className, size, style, ...props }, ref) {
+        const context = React.useContext(ModalContext)
+        const resolvedSize = size ?? context.size
+
+        return (
+            <View
+                ref={ref}
+                {...props}
+                className={modalContentStyle({
+                    size: resolvedSize,
+                    class: className,
+                })}
+                style={style}
+                pointerEvents="auto"
+            />
+        )
+    },
+)
+
+const ModalHeader = React.forwardRef<React.ComponentRef<typeof View>, IModalHeaderProps>(
+    function ModalHeader({ className, ...props }, ref) {
+        return (
+            <View
+                ref={ref}
+                {...props}
+                className={modalHeaderStyle({
+                    class: className,
+                })}
+            />
+        )
+    },
+)
+
+const ModalBody = React.forwardRef<React.ComponentRef<typeof ScrollView>, IModalBodyProps>(
+    function ModalBody({ className, keyboardShouldPersistTaps = 'handled', ...props }, ref) {
+        return (
+            <ScrollView
+                ref={ref}
+                {...props}
+                keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+                className={modalBodyStyle({
+                    class: className,
+                })}
+            />
+        )
+    },
+)
+
+const ModalFooter = React.forwardRef<React.ComponentRef<typeof View>, IModalFooterProps>(
+    function ModalFooter({ className, ...props }, ref) {
+        return (
+            <View
+                ref={ref}
+                {...props}
+                className={modalFooterStyle({
+                    class: className,
+                })}
+            />
+        )
+    },
+)
 
 const ModalCloseButton = React.forwardRef<
-  React.ComponentRef<typeof UIModal.CloseButton>,
-  IModalCloseButtonProps
->(function ModalCloseButton({ className, ...props }, ref) {
-  return (
-    <UIModal.CloseButton
-      ref={ref}
-      {...props}
-      className={modalCloseButtonStyle({
-        class: className,
-      })}
-    />
-  );
-});
+    React.ComponentRef<typeof Pressable>,
+    IModalCloseButtonProps
+>(function ModalCloseButton({ className, onPress, ...props }, ref) {
+    const { onClose } = React.useContext(ModalContext)
 
-Modal.displayName = 'Modal';
-ModalBackdrop.displayName = 'ModalBackdrop';
-ModalContent.displayName = 'ModalContent';
-ModalHeader.displayName = 'ModalHeader';
-ModalBody.displayName = 'ModalBody';
-ModalFooter.displayName = 'ModalFooter';
-ModalCloseButton.displayName = 'ModalCloseButton';
+    const handlePress = React.useCallback(
+        (event: Parameters<NonNullable<typeof onPress>>[0]) => {
+            onPress?.(event)
+            onClose?.()
+        },
+        [onClose, onPress],
+    )
 
-export {
-  Modal,
-  ModalBackdrop,
-  ModalContent,
-  ModalCloseButton,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-};
+    return (
+        <Pressable
+            ref={ref}
+            {...props}
+            onPress={handlePress}
+            className={modalCloseButtonStyle({
+                class: className,
+            })}
+        />
+    )
+})
+
+Modal.displayName = 'Modal'
+ModalBackdrop.displayName = 'ModalBackdrop'
+ModalContent.displayName = 'ModalContent'
+ModalHeader.displayName = 'ModalHeader'
+ModalBody.displayName = 'ModalBody'
+ModalFooter.displayName = 'ModalFooter'
+ModalCloseButton.displayName = 'ModalCloseButton'
+
+export { Modal, ModalBackdrop, ModalContent, ModalCloseButton, ModalHeader, ModalBody, ModalFooter }

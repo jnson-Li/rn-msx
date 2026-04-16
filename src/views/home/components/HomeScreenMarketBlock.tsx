@@ -12,7 +12,7 @@ import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
-import { proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
 
@@ -23,14 +23,17 @@ const styles = StyleSheet.create({
     },
     announcement: {
         marginTop: proportionalVerticalScale(24),
+
+        paddingHorizontal: proportionalScale(16),
     },
 })
 
 interface Props {
     refreshKey?: number
+    onPressOpenSearch?: () => void
 }
 
-export default function HomeScreenMarketBlock({ refreshKey }: Props) {
+export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const navigation = useNavigation<any>()
     const { t, i18n } = useTranslation()
@@ -122,6 +125,7 @@ export default function HomeScreenMarketBlock({ refreshKey }: Props) {
                     onPressViewMoreFavorites={() => {
                         navigation.navigate('MarketPage', { initialTab: 'favorites' })
                     }}
+                    onPressOpenSearch={onPressOpenSearch}
                     onPressViewMoreRanking={(tab, category) => {
                         dispatch(setSceneActiveMainTab({ scene: 'ranking', tab }))
                         dispatch(

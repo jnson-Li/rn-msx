@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-skeleton-loading/index.d.ts b/node_modules/expo-skeleton-loading/index.d.ts
-index 42f485d..921b405 100644
+index 5bf7f31..921b405 100644
 --- a/node_modules/expo-skeleton-loading/index.d.ts
 +++ b/node_modules/expo-skeleton-loading/index.d.ts
 @@ -1,11 +1,22 @@

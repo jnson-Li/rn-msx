@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     actionButton: {
         marginTop: proportionalVerticalScale(40),
         height: proportionalVerticalScale(48),
-        borderRadius: proportionalScale(12),
+        borderRadius: proportionalScale(999),
     },
     actionButtonText: {
         fontSize: proportionalFontScale(16),
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     },
     modalButton: {
         height: proportionalVerticalScale(44),
-        borderRadius: proportionalScale(8),
+        borderRadius: proportionalScale(99),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
@@ -316,11 +316,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         if (step === 1) {
             setStep(2)
         } else if (step === 2) {
-            if (cleanXcard && cleanXcard.length === 16) {
-                setStep(3)
-            } else {
-                handleFinalRegister(currentData)
-            }
+            setStep(3)
         } else if (step === 3) {
             handleFinalRegister(currentData)
         }
@@ -582,8 +578,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 <Pressable onPress={() => setXcardTip(true)}>
                                     <Icon
                                         icon="&#xe6b9;"
-                                        size={proportionalScale(16)}
-                                        className="text-[--color-text-green-deep]"
+                                        size={proportionalScale(14)}
+                                        className="text-[--color-text-disabled]"
                                     />
                                 </Pressable>
                             </HStack>
@@ -827,7 +823,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     )}
 
                     <AppButton
-                        className="mt-10"
+                        className="mt-8 rounded-full"
                         onPress={handleSubmit(onSubmit)}
                         loading={loginLoading}
                         style={styles.actionButton}
@@ -842,10 +838,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 onClose={() => {
                     setXcardTip(false)
                 }}
-                size="md"
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--modal-bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent>
                     <ModalBody>
                         <Text
                             className="text-[--color-text] text-center text-[18px] font-medium "
@@ -857,19 +852,20 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                             {t_local.stonks_xcard_card_number_required_tip}
                         </Text>
                     </ModalBody>
-                    <ModalFooter>
+
+                    <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button
-                            className="w-full h-11  rounded-xl px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="items-center justify-center w-full h-12 rounded-lg"
                             style={styles.modalButton}
                             onPress={() => {
                                 setXcardTip(false)
                             }}
                         >
                             <ButtonText
-                                className="text-[--color-text-high]"
+                                className="text-[--color-text] font-[500]"
                                 style={styles.modalButtonText}
                             >
-                                {t('login_not_code_affirm')}
+                                {t('ok_component_okline_common_confirm')}
                             </ButtonText>
                         </Button>
                     </ModalFooter>

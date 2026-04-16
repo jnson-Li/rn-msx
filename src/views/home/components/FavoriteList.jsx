@@ -15,14 +15,7 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
-import Animated, {
-    useAnimatedRef,
-    useAnimatedScrollHandler,
-    scrollTo,
-    useSharedValue,
-    runOnJS,
-    useAnimatedReaction,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedScrollHandler, scrollTo, useSharedValue } from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -61,7 +54,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
 
     const [orderType, setOrderType] = useState('')
     const countRef = useRef(0)
-    const listRef = useAnimatedRef()
     const prevInnerY = useSharedValue(0)
     console.log('[ scrollEnabled ] >', isFull, scrollEnabled)
     const scrollHandler = useAnimatedScrollHandler({
@@ -77,7 +69,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                 console.log('[ 关注组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -87,7 +78,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                 console.log('[ 关注组件下拉 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
-                scrollTo(listRef, 0, 0, false)
                 prevInnerY.value = 0
                 return
             }
@@ -305,14 +295,13 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
                 />
             ) : (
                 <Animated.FlatList
-                    ref={listRef}
                     data={stonkFavoriteList}
                     renderItem={({ item, index }) => (
                         <TouchableOpacity
                             className="flex flex-row items-center justify-between"
                             style={{ height: ITEM_HEIGHT }}
                             onPress={() => {
-                                navigation.navigate('Stonks100Details', item)
+                                navigation.navigate('Stonks100ChartDetailsV2', item)
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">

@@ -17,11 +17,11 @@ import {
 const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
         paddingTop: proportionalVerticalScale(10),
     },
     sceneContainer: {
         height: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
 })
 
@@ -95,6 +95,9 @@ export default function RankingScreen() {
         <View style={[styles.screenContainer, { paddingBottom: insets.bottom }]}>
             {routes.length > 0 ? (
                 <MainSwipeTabsTabView
+                    tabBarContentContainerStyle={{
+                        paddingHorizontal: proportionalScale(16),
+                    }}
                     index={activeIndex}
                     routes={routes}
                     onIndexChange={(index) => setActiveTab(routes[index].key)}

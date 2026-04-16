@@ -13,7 +13,7 @@ import WalletBalance from './WalletBalance'
 import Share from './Share'
 import BackIcon from './BackIcon'
 import { RightArrow, RightArrow2, RightArrow3 } from './RightArrow'
-import HistoryIcon from './HistoryIcon'
+import HistoryIcon, { HistoryIcon2 } from './HistoryIcon'
 import CloseIcon from './CloseIcon'
 import LogoIcon from './LogoIcon'
 import DownArrow from './DownArrow'
@@ -36,9 +36,10 @@ import OnlineServiceIcon from './personal-center/OnlineServiceIcon'
 import PreferenceSettingIcon from './personal-center/PreferenceSettingIcon'
 import CheckVersionIcon from './personal-center/CheckVersionIcon'
 import WalletIcon from './personal-center/WalletIcon'
-import CopyIcon from './CopyIcon'
+import CopyIcon, { CopyIcon2 } from './CopyIcon'
 import SelectIcon from './SelectIcon'
 import NoDataIcon from './NoDataIcon'
+import ComingSoonIcon from './ComingSoonIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -59,6 +60,7 @@ export {
     RightArrow2,
     RightArrow3,
     HistoryIcon,
+    HistoryIcon2,
     CloseIcon,
     LogoIcon,
     DownArrow,
@@ -82,6 +84,8 @@ export {
     CheckVersionIcon,
     WalletIcon,
     CopyIcon,
+    CopyIcon2,
     SelectIcon,
     NoDataIcon,
+    ComingSoonIcon,
 }

@@ -1,15 +1,7 @@
-import React, {
-    useState,
-    useEffect,
-    forwardRef,
-    useCallback,
-    useRef,
-    useImperativeHandle,
-} from 'react'
+import React, { useState, forwardRef, useCallback, useRef, useImperativeHandle } from 'react'
 import BottomCard from '@/components/BottomCard'
-import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
-import { Pressable, View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import DropdownSelector from '@/components/DropdownSelector'
 import { Input, InputField } from '@/components/ui'
 import Button from '@/components/Button'
@@ -19,7 +11,8 @@ import { useSelector } from 'react-redux'
 import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { useTranslation } from 'react-i18next'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { ps } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
@@ -191,9 +184,9 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         marginNumber +
                         'USD',
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 bottomSheetRef.current?.close()
             })
@@ -205,10 +198,10 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         t('stonks_margin') +
                         marginNumber +
                         'USD',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
     }
@@ -220,42 +213,51 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         },
     }))
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['48%']} handleChanges={handleBottomChanges}>
-            <View className="px-3">
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_adjust_margin'),
-                        size: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
-                />
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
+            <View>
+                <View className="flex-row items-center justify-between">
+                    <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                        {t('stonks_adjust_margin')}
+                    </Text>
+                </View>
             </View>
-            <View className="px-3 mt-[20px] ">
-                <Text className="text-[--color-text-subtle] text-[14px] font-[400] mb-[9px]">
+            <View style={proportStyles.mt20}>
+                <Text
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={[proportStyles.fs14, proportStyles.mb9]}
+                >
                     {t('swaptrade_input_placeholder_label_total')}(USDT)
                 </Text>
-                <View className="p-[12px] bg-[--color-background-primary50] rounded-[5px] flex-row items-center justify-between">
+                <View
+                    className="bg-[--color-background-primary50] flex-row items-center justify-between"
+                    style={[proportStyles.p12, proportStyles.br5]}
+                >
                     <DropdownSelector
                         renderTrigger={() => (
                             <View>
-                                <View className="flex-row items-center justify-between bg-[--color-background-primary50] rounded-[5px]">
-                                    <Text className="text-[--color-text] leading-[16px] text-[14px] font-[500]">
+                                <View
+                                    className="flex-row items-center justify-between bg-[--color-background-primary50]"
+                                    style={proportStyles.br5}
+                                >
+                                    <Text
+                                        className="text-[--color-text] font-[500]"
+                                        style={[proportStyles.fs14, proportStyles.lh16]}
+                                    >
                                         {changeSelected.label}
                                     </Text>
-                                    <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                    <Icon size={ps(16)} color="--color-text" icon="&#xe638;" />
                                 </View>
                             </View>
                         )}
                         renderItem={(item) => (
-                            <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
-                                <Text className="text-[--color-text] text-[14px] font-[400]">
+                            <View
+                                className="w-full flex-row justify-center items-center"
+                                style={[proportStyles.ph8, proportStyles.pv8]}
+                            >
+                                <Text
+                                    className="text-[--color-text] font-[400]"
+                                    style={proportStyles.fs14}
+                                >
                                     {item.label}
                                 </Text>
                             </View>
@@ -299,59 +301,53 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             className="text-[--color-text]"
                         />
                     </Input>
-                    <TouchableOpacity
+                    <Pressable
                         onPress={() => {
                             // 全部
                             handleAllBtn()
                         }}
                     >
-                        <Text className="text-[#4A99E9] text-[14px] font-[400]">
+                        <Text className="text-[#4A99E9] font-[400]" style={proportStyles.fs14}>
                             {t('commonall_column_tab_all')}
                         </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 </View>
-                <View className="mt-[20px]">
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_current_position_margin'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: currentPosition.posMargin + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-1"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('commonall_enterfield_btn_max') + changeSelected.label,
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: getMaxAdjustableMargin() + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-3"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_est_liq_price_after_adjustment'),
-                            color: 'grey',
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: calculateLiquidationPrice(marginNumber) + ' USD',
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-1"
-                    />
+                <View style={proportStyles.mt20}>
+                    <View className="flex-row items-center justify-between py-1">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('stonks_current_position_margin')}
+                        </Text>
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
+                            {currentPosition.posMargin + ' USD'}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between py-3">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('commonall_enterfield_btn_max') + changeSelected.label}
+                        </Text>
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
+                            {getMaxAdjustableMargin() + ' USD'}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between py-1">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('stonks_est_liq_price_after_adjustment')}
+                        </Text>
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
+                            {calculateLiquidationPrice(marginNumber) + ' USD'}
+                        </Text>
+                    </View>
                 </View>
-                <View className="px-3  pt-[20px] ">
+                <View style={proportStyles.pt20}>
                     <Button
                         title={t('commonall_filter_btn_apply')}
                         type={marginNumber ? 'black' : 'disable'}
@@ -377,9 +373,9 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
 
 const styles = {
     dropdown: {
-        top: verticalScale(25),
-        left: scale(-5),
-        minWidth: scale(100),
+        top: ps(25),
+        left: ps(-5),
+        minWidth: ps(100),
     },
 }
 

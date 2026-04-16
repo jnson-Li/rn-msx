@@ -7,6 +7,7 @@ import {
     Keyboard,
     Image,
     StyleSheet,
+    Pressable,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
@@ -21,7 +22,9 @@ import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
+import { stockMyAcctPos } from '@/api/us-trade'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import {
     Modal,
     ModalBackdrop,
@@ -42,8 +45,9 @@ import VerificationCodeInput from '@/components/VerificationCodeInput'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useFocusEffect, useIsFocused } from '@react-navigation/core'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { useIsFocused } from '@react-navigation/core'
+import { proportStyles } from '@/styles/proportStyles'
+import BigNumber from 'bignumber.js'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -53,6 +57,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [networkInputFocused, setNetworkInputFocused] = useState(null)
     const [amountInputFocused, setAmountInputFocused] = useState(null)
     const [userType, setUserType] = useState(null)
+    const [userTypeLoading, setUserTypeLoading] = useState(true)
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
@@ -62,6 +67,10 @@ export default function withdrawalScreen({ route, navigation }) {
     const [successPage, setSuccessPage] = useState(false)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
+    // 新增风险提示弹窗
+    const [showRiskModal, setShowRiskModal] = useState(false)
+    const [riskConfirmed, setRiskConfirmed] = useState(false)
+    const [hasPosition, setHasPosition] = useState(false)
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -74,13 +83,14 @@ export default function withdrawalScreen({ route, navigation }) {
         reset,
         getValues,
         setValue,
+        trigger,
     } = useForm({
         defaultValues: {
             address: '',
             network: '',
             amount: '',
         },
-        mode: 'onBlur', // onChange
+        mode: 'onChange', // onChange onBlur
     })
     const { t } = useTranslation()
 
@@ -89,7 +99,7 @@ export default function withdrawalScreen({ route, navigation }) {
         navigation.setOptions({
             title: t('account_asset_withdraw') + ' ' + withdrawalInfo.name,
             headerRight: () => (
-                <TouchableOpacity
+                <Pressable
                     onPress={() => {
                         // navigation.navigate('HistoryPop', {
                         //     name: t('stonks_receive_history'),
@@ -98,14 +108,14 @@ export default function withdrawalScreen({ route, navigation }) {
                         navigation.navigate('WithdrawalRecord')
                     }}
                     style={{
-                        paddingTop: verticalScale(5),
-                        paddingLeft: scale(8),
+                        ...proportStyles.pt5,
+                        ...proportStyles.pl8,
                         justifyContent: 'center',
                         alignItems: 'center',
                     }}
                 >
                     <HistoryIcon />
-                </TouchableOpacity>
+                </Pressable>
             ),
         })
         // 选择非USDT的时候,默认BASE链
@@ -119,19 +129,72 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [navigation, withdrawalInfo])
 
     useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', () => {
+            Keyboard.dismiss()
+        })
+        return unsubscribe
+    }, [navigation])
+
+    useEffect(() => {
+        let cancelled = false
+        setUserTypeLoading(true)
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                setUserType(res.data?.userType) //res.data?.userType
+                if (!cancelled) setUserType(res.data?.userType)
             })
             .catch((err) => {
                 console.log('获取用户来源失败', err)
             })
+            .finally(() => {
+                if (!cancelled) setUserTypeLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
     }, [isFocused, userInfo?.email])
 
-    const FIX_FEE = useMemo(() => {
-        // userType 为 2 时手续费 5，为 1 时手续费 0.5
-        return userType === 2 ? 5 : 0.5
+    // console.log('userInfo', userInfo)
+    // 若存在全仓持仓则弹出风险提示，提醒用户提现可能影响保证金
+    useEffect(() => {
+        stockMyAcctPos({})
+            .then((res) => {
+                const positionExists = !!res?.data?.hasPosition
+                setHasPosition(positionExists)
+                if (positionExists) {
+                    setShowRiskModal(true)
+                }
+            })
+            .catch((err) => {
+                console.log('获取美股账户持仓失败', err)
+            })
+    }, [])
+
+    /** 可提现余额（数字）；无效则为 NaN */
+    const withdrawableBalance = useMemo(() => {
+        const raw = withdrawalInfo?.balance
+        if (raw === null || raw === undefined || raw === '') return NaN
+        const n =
+            typeof raw === 'number' ? raw : Number.parseFloat(String(raw).trim().replace(/,/g, ''))
+        return Number.isFinite(n) ? n : NaN
+    }, [withdrawalInfo?.balance])
+
+    const hasWithdrawableBalance = withdrawableBalance > 0
+
+    /** 接口可能返回数字或字符串，统一成数字再判断 */
+    const normalizedUserType = useMemo(() => {
+        if (userType == null || userType === '') return null
+        const n = Number(userType)
+        return Number.isFinite(n) ? n : null
     }, [userType])
+
+    const requires2FACode = normalizedUserType === 2
+    const hasResolvedUserType = normalizedUserType === 1 || normalizedUserType === 2
+
+    const FIX_FEE = useMemo(() => {
+        // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
+        // return normalizedUserType === 2 ? 5 : 0.5
+        return 0.5
+    }, [normalizedUserType])
 
     const selectNetwork = useMemo(() => {
         return [
@@ -189,6 +252,13 @@ export default function withdrawalScreen({ route, navigation }) {
         }
     }
 
+    // 切换网络后，如果地址已有值则重新触发校验
+    useEffect(() => {
+        if (getValues('address')) {
+            trigger('address')
+        }
+    }, [selectChain])
+
     const handleNetworkFee = useCallback(() => {
         setVisible(!visible)
     }, [visible])
@@ -225,56 +295,98 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const buttonIsDisabled = useCallback(() => {
+        if (userTypeLoading || !hasWithdrawableBalance || !hasResolvedUserType) return true
         const address = watch('address')
         const amount = watch('amount')
+        const amountNum = Number.parseFloat(amount)
         const isAddressValid = handleAddressValidation(address) === true
-        const isAmountValid =
-            withdrawalInfo.name === 'USDT' ? parseFloat(amount) > FIX_FEE : parseFloat(amount) > 0
-        // TRON 链金额限制检查
+        const isAmountValid = withdrawalInfo.name === 'USDT' ? amountNum > FIX_FEE : amountNum > 0
+        const withinBalance =
+            Number.isFinite(amountNum) && Number.isFinite(withdrawableBalance)
+                ? amountNum <= withdrawableBalance + 1e-8
+                : false
         let isTronLimitValid = true
         if (selectChain === 3) {
-            isTronLimitValid = parseFloat(amount) <= 50000
+            isTronLimitValid = amountNum <= 50000
         }
-        return Boolean(!(isAddressValid && isAmountValid && isTronLimitValid))
-    }, [watch, handleAddressValidation, selectChain, withdrawalInfo.name])
+        return Boolean(!(isAddressValid && isAmountValid && withinBalance && isTronLimitValid))
+    }, [
+        watch,
+        handleAddressValidation,
+        selectChain,
+        withdrawalInfo.name,
+        FIX_FEE,
+        userTypeLoading,
+        hasWithdrawableBalance,
+        withdrawableBalance,
+        hasResolvedUserType,
+    ])
 
     const onSubmit = useCallback(
         (formData) => {
             const { address, amount } = formData ?? getValues()
+            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
                 amount: parseFloat(amount),
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
-            if (userType && userType == 2) {
+            // 这里判断 如果code2FA有值 则需要2FA校验  不在根据userType == 2 判断
+            // if (requires2FACode) {
+            //     params.twoFACode = code2FA
+            // }
+
+            if (code2FA) {
                 params.twoFACode = code2FA
             }
+
+            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
+                toast.show({
+                    message: t('withdrawal_min_net_amount'),
+                })
+                return
+            }
+
+            setStep2Loading(true)
             stockWithdraw(params)
                 .then((res) => {
                     console.log('[ 提现申请 ] >', res)
                     if (res.extra.code == 0) {
+                        setShow2FAModal(false)
+                        setCodeError2FA(false)
+                        setCode2FA('')
                         setSuccessPage(true)
-                        setShow2FAModal(true)
                     } else if (res.extra.code == 12005) {
-                        setCodeError2FA(true)
+                        if (code2FA) {
+                            setCodeError2FA(true)
+                        }
                     } else {
-                        setShow2FAModal(true)
                         toast.show({
                             message: res.extra.msg,
                             type: 'error',
                             duration: 2000,
-                            position: 'top',
-                            offset: -20,
                         })
                     }
                 })
                 .catch((error) => {
                     console.error('[ 提币失败 ] >', error)
+                    setShow2FAModal(false)
+                })
+                .finally(() => {
+                    setStep2Loading(false)
                 })
             console.log('提交提现申请', { address, amount }, params)
         },
-        [code2FA, getValues, selectChain, selectNetwork, userType, withdrawalInfo.name],
+        [
+            code2FA,
+            getValues,
+            selectChain,
+            selectNetwork,
+            requires2FACode,
+            withdrawalInfo.name,
+            toast,
+        ],
     )
 
     const handleSuccessConfirm = useCallback(() => {
@@ -292,18 +404,38 @@ export default function withdrawalScreen({ route, navigation }) {
     if (successPage) {
         return (
             <View
-                className="flex-col items-center justify-center flex-1 px-3"
-                style={{ paddingBottom: insets.bottom + verticalScale(32) }}
+                className="flex-col items-center justify-center flex-1"
+                style={[
+                    proportStyles.ph12,
+                    { paddingBottom: insets.bottom + proportStyles.pb32.paddingBottom },
+                ]}
             >
                 {/* <Text className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</Text> */}
-                <View className="flex-col items-center justify-center flex-1 gap-6">
-                    <View className="w-[100px] h-[100px] rounded-full bg-[--color-text-green] justify-center items-center mb-6">
-                        <SuccessIcon2 size={scale(48)} />
+                <View
+                    className="flex-col items-center justify-center flex-1"
+                    style={proportStyles.gap24}
+                >
+                    <View
+                        className="bg-[--color-text-green] justify-center items-center"
+                        style={[
+                            proportStyles.w100,
+                            proportStyles.h100,
+                            styles.roundFull,
+                            proportStyles.mb24,
+                        ]}
+                    >
+                        <SuccessIcon2 size={proportStyles.w48.width} />
                     </View>
-                    <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
+                    <Text
+                        className="text-[--color-text] font-[600]"
+                        style={[proportStyles.fs18, proportStyles.lh20]}
+                    >
                         {t('account_asset_withdraw_submitted')}
                     </Text>
-                    <Text className="text-[--color-text-weak] font-[400] text-[14px] leading-4 text-center">
+                    <Text
+                        className="text-[--color-text-weak] font-[400] text-center"
+                        style={[proportStyles.fs14, proportStyles.lh16]}
+                    >
                         {t('account_asset_withdraw_confirmation')}
                     </Text>
                 </View>
@@ -315,7 +447,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             backgroundColor: jsTheme[theme].btnBgColor,
                         }}
                         fontColor="--bg-color"
-                        borderRadius={scale(8)}
+                        borderRadius={proportStyles.br8.borderRadius}
                     />
                 </View>
             </View>
@@ -326,8 +458,11 @@ export default function withdrawalScreen({ route, navigation }) {
         <>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View
-                    className="flex-col justify-between flex-1 px-3"
-                    style={{ paddingBottom: insets.bottom + verticalScale(32) }}
+                    className="flex-col justify-between flex-1"
+                    style={[
+                        proportStyles.ph20,
+                        { paddingBottom: insets.bottom + proportStyles.pb32.paddingBottom },
+                    ]}
                 >
                     <View>
                         <FormField
@@ -344,14 +479,16 @@ export default function withdrawalScreen({ route, navigation }) {
                             onBlur={() => setAddressInputFocused(null)}
                             focusedField={addressInputFocused}
                             rightSlot={
-                                <View className="flex-row items-center gap-3">
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            setValue('address', '')
-                                        }}
-                                    >
-                                        <CloseIcon />
-                                    </TouchableOpacity>
+                                <View className="flex-row items-center" style={proportStyles.gap12}>
+                                    {!!watch('address') && (
+                                        <Pressable
+                                            onPress={() => {
+                                                setValue('address', '', { shouldValidate: true })
+                                            }}
+                                        >
+                                            <CloseIcon />
+                                        </Pressable>
+                                    )}
                                     {/* <TouchableOpacity className="mt-1" onPress={handleScan}>
                                         <ScanIcon size={18} />
                                     </TouchableOpacity> */}
@@ -370,7 +507,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             focusedField={networkInputFocused}
                             readOnly={true}
                             rightSlot={
-                                <TouchableOpacity
+                                <Pressable
                                     disabled={symboyType(withdrawalInfo.name).isdisable}
                                     hitSlop={20}
                                     onPress={() => {
@@ -378,14 +515,14 @@ export default function withdrawalScreen({ route, navigation }) {
                                     }}
                                 >
                                     <View
-                                        style={{
-                                            paddingTop: verticalScale(15),
-                                            marginRight: scale(-3),
-                                        }}
+                                        style={[
+                                            proportStyles.pt15,
+                                            { marginRight: -proportStyles.mr3.marginRight },
+                                        ]}
                                     >
                                         <DownArrow />
                                     </View>
-                                </TouchableOpacity>
+                                </Pressable>
                             }
                         />
                         <FormField
@@ -408,27 +545,37 @@ export default function withdrawalScreen({ route, navigation }) {
                             focusedField={amountInputFocused}
                             rightSlot={
                                 <View className="flex-row items-center">
-                                    <Text className="text-[--color-text] font-[600] text-[14px] pr-3">
+                                    <Text
+                                        className="text-[--color-text] font-[600]"
+                                        style={[proportStyles.fs14, proportStyles.pr12]}
+                                    >
                                         USDT
                                     </Text>
-                                    <TouchableOpacity
+                                    <Pressable
                                         onPress={() => {
-                                            // console.log("全部");
-                                            setValue('amount', withdrawalInfo?.balance)
+                                            setValue('amount', withdrawalInfo?.balance, {
+                                                shouldValidate: true,
+                                            })
                                         }}
                                     >
                                         <Text
-                                            className="font-[500] text-[14px]"
-                                            style={{ color: jsTheme[theme].colorTextGreenDeep }}
+                                            className="font-[500]"
+                                            style={[
+                                                proportStyles.fs14,
+                                                { color: jsTheme[theme].colorTextGreenDeep },
+                                            ]}
                                         >
                                             {t('commonall_column_tab_all')}
                                         </Text>
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 </View>
                             }
                         />
                         <View className="flex-row justify-between">
-                            <Text className="text-[--color-text-subtle] font-[500] text-[12px]">
+                            <Text
+                                className="text-[--color-text-subtle] font-[500]"
+                                style={proportStyles.fs12}
+                            >
                                 {t('account_asset_equivalent')}:{' '}
                                 {'$ ' +
                                     (truncateDecimalTrimZero(
@@ -437,48 +584,73 @@ export default function withdrawalScreen({ route, navigation }) {
                                         2,
                                     ) ?? '0')}
                             </Text>
-                            <Text className="text-[--color-text-subtle] font-[500] text-[12px]">
+                            <Text
+                                className="text-[--color-text-subtle] font-[500]"
+                                style={proportStyles.fs12}
+                            >
                                 {t('account_asset_available')}:{' '}
                                 {truncateDecimalTrimZero(withdrawalInfo?.balance, 2) ?? '0'}
                             </Text>
                         </View>
                     </View>
                     <View className="flex-col items-center">
-                        <View className="flex-col w-full gap-5">
+                        <View className="flex-col w-full" style={proportStyles.gap20}>
                             <View className="flex-row items-center justify-between">
-                                <TouchableOpacity onPress={handleNetworkFee}>
-                                    <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
+                                <Pressable onPress={handleNetworkFee}>
+                                    <Text
+                                        className="text-[--color-text] font-[600]"
+                                        style={[proportStyles.fs14, proportStyles.lh20]}
+                                    >
                                         {' '}
                                         {t('commonall_column_tab_network_fee')}
                                     </Text>
                                     <View style={[styles.dotted]} />
-                                </TouchableOpacity>
-                                <Text className="text-[--color-text] font-[500] text-[14px] leading-5">
+                                </Pressable>
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs14, proportStyles.lh20]}
+                                >
                                     {FIX_FEE} USDT
                                 </Text>
                             </View>
                             <View className="flex-row items-center justify-between">
                                 <View>
-                                    <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
+                                    <Text
+                                        className="text-[--color-text] font-[600]"
+                                        style={[proportStyles.fs14, proportStyles.lh20]}
+                                    >
                                         {' '}
                                         {t('account_asset_expected_arrival')}
                                     </Text>
                                 </View>
-                                <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
+                                <Text
+                                    className="text-[--color-text] font-[600]"
+                                    style={[proportStyles.fs18, proportStyles.lh20]}
+                                >
                                     {Math.max(Number(watch('amount')) - FIX_FEE, 0).toFixed(2)} USDT
                                 </Text>
                             </View>
                         </View>
-                        <View className="w-full mt-8">
+                        <View className="w-full" style={proportStyles.mt32}>
                             <Button
                                 // type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
                                 onPress={() => {
-                                    if (userType && userType == 1) {
-                                        console.log('userType>>>>>>>>>>', userType)
+                                    if (!hasResolvedUserType) return
+                                    if (hasPosition && !riskConfirmed) {
+                                        setShowRiskModal(true)
+                                        return
+                                    }
+                                    // console.log(
+                                    //     'userInfo.trade_pwd_enabled',
+                                    //     userInfo.trade_pwd_enabled,
+                                    // )
+                                    // !userInfo.trade_pwd_enabled
+                                    if (normalizedUserType === 1 && !userInfo.trade_pwd_enabled) {
                                         handleSubmit(onSubmit)()
                                     } else {
+                                        setCodeError2FA(false)
                                         setShow2FAModal(true)
                                     }
                                 }}
@@ -486,38 +658,59 @@ export default function withdrawalScreen({ route, navigation }) {
                                     backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
                                 fontColor="--bg-color"
-                                    borderRadius={scale(8)}
+                                borderRadius={proportStyles.br8.borderRadius}
                             />
                         </View>
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
-                <View className="gap-6 px-6">
-                    <View className="flex-col gap-6 mt-6">
-                        <Text className="text-[--color-text] font-[600] text-[18px] leading-5">
+            <BottomCard ref={selectNetworkCardRef}>
+                <View style={[proportStyles.gap24]}>
+                    <View className="flex-col" style={[proportStyles.gap24]}>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={[proportStyles.fs18, proportStyles.lh20]}
+                        >
                             {t('receive_network')}
                         </Text>
                     </View>
-                    <View className="flex-row gap-2 items-center bg-[--color-background-primary100] border border-[--color-border-line] rounded-[8px] px-4 py-3">
-                        <Tips size={scale(14)} />
-                        <Text className="text-[--color-text] font-[400] text-[12px] leading-5">
+                    <View
+                        className="flex-row items-center bg-[--color-background-primary100] border border-[--color-border-line]"
+                        style={[
+                            proportStyles.gap8,
+                            proportStyles.br8,
+                            proportStyles.ph16,
+                            proportStyles.pv12,
+                        ]}
+                    >
+                        <Tips size={proportStyles.w14.width} />
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs12, proportStyles.lh20]}
+                        >
                             {t('account_asset_withdraw_network_warning')}
                         </Text>
                     </View>
                     {selectNetwork.map((item, index) => (
-                        <TouchableOpacity
+                        <Pressable
                             key={`network-chain-${index}`}
-                            className={`flex-col gap-2 p-4 border border-[${index == selectChain ? '--color-text' : '--color-border-line'}] rounded-[12px]`}
+                            className={`flex-col border border-[${index == selectChain ? '--color-text' : '--color-border-line'}]`}
+                            style={[proportStyles.gap8, proportStyles.p16, proportStyles.br12]}
                             onPress={() => {
                                 setSelectChain(index)
                                 setValue('network', item.name)
                                 selectNetworkCardRef.current?.close()
                             }}
                         >
-                            <View className="flex-row items-center gap-2">
-                                <Image source={item.icon} className="w-4 h-4"></Image>
-                                <Text className="text-[--color-text] font-[500] text-[16px] mb-1">
+                            <View className="flex-row items-center" style={proportStyles.gap8}>
+                                <Image
+                                    source={item.icon}
+                                    style={[proportStyles.w16, proportStyles.h16]}
+                                />
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs16, proportStyles.mb4]}
+                                >
                                     {item.name}
                                 </Text>
                             </View>
@@ -525,10 +718,13 @@ export default function withdrawalScreen({ route, navigation }) {
                             {/* <Text className="text-[--color-text-weak] font-[400] text-[12px]">
                                 {t('commonall_column_tab_fees')}：{item.handlingfee}
                             </Text> */}
-                            <Text className="text-[--color-text-weak] font-[400] text-[12px]">
+                            <Text
+                                className="text-[--color-text-weak] font-[400]"
+                                style={proportStyles.fs12}
+                            >
                                 {t('account_asset_arrival_time')}：{item.moneytime}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     ))}
                 </View>
             </BottomCard>
@@ -538,29 +734,106 @@ export default function withdrawalScreen({ route, navigation }) {
                 onClose={handleNetworkFee}
                 containerStyle={styles.modalContainer}
             >
-                <View className="px-6" style={styles.modalTopSpace}>
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                     <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
-                            <Text className="text-[--color-text] text-[18px] font-[600] leading-[18px]">
+                            <Text
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs18, proportStyles.lh18]}
+                            >
                                 {t('account_asset_withdraw_fee_title')}
                             </Text>
                         </View>
                         <View className="flex-row">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            <Text
+                                className="text-[--color-text] font-[400]"
+                                style={[proportStyles.fs14, proportStyles.lh20]}
+                            >
                                 {t('account_asset_withdraw_fee_content')}
                             </Text>
                         </View>
-                        <TouchableOpacity
+                        <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handleNetworkFee}
                         >
                             <Text
-                                className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
-                                style={styles.modalButtonText}
+                                className=" text-[--color-text] font-[500]"
+                                style={[
+                                    proportStyles.fs16,
+                                    proportStyles.lh17,
+                                    styles.modalButtonText,
+                                ]}
                             >
                                 {t('account_asset_ok')}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
+                    </View>
+                </View>
+            </ModalAlert>
+            {/* 风险提示模态框 */}
+            <ModalAlert
+                visible={showRiskModal}
+                onClose={() => setShowRiskModal(false)}
+                containerStyle={styles.modalContainer}
+                closeOnBackdrop={false}
+            >
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
+                    <View className="flex-col" style={styles.modalGap}>
+                        <View className="flex-row items-center justify-center">
+                            <Text
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs18]}
+                            >
+                                {t('account_asset_withdraw_risk_title')}
+                            </Text>
+                        </View>
+                        <View className="flex-row">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal"
+                                style={[proportStyles.fs14]}
+                            >
+                                {t('account_asset_withdraw_risk_content')}
+                            </Text>
+                        </View>
+                        <View className="flex-row border-[--color-background-primary100] border-t">
+                            <Pressable
+                                className="flex-1 flex-row justify-center"
+                                onPress={() => setShowRiskModal(false)}
+                            >
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('colisting_general_btn_cancel')}
+                                </Text>
+                            </Pressable>
+                            <View
+                                className="bg-[--color-background-primary100]"
+                                style={proportStyles.w1}
+                            />
+                            <Pressable
+                                className="flex-1 flex-row justify-center"
+                                onPress={() => {
+                                    setRiskConfirmed(true)
+                                    setShowRiskModal(false)
+                                }}
+                            >
+                                <Text
+                                    className="font-[600] text-[--color-text-down]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('account_asset_withdraw_risk_continue')}
+                                </Text>
+                            </Pressable>
+                        </View>
                     </View>
                 </View>
             </ModalAlert>
@@ -568,12 +841,17 @@ export default function withdrawalScreen({ route, navigation }) {
                 isOpen={show2FAModal}
                 onClose={() => {
                     setShow2FAModal(false)
+                    setCode2FA('')
+                    setCodeError2FA(false)
                 }}
                 size="md"
                 avoidKeyboard
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] rounded-2xl border-0">
+                <ModalBackdrop className="rgba(0, 0, 0, 0.6)" />
+                <ModalContent
+                    className="bg-[--bg-color] rounded-2xl border-0"
+                    style={[proportStyles.ph32, proportStyles.pv24]}
+                >
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('verification_bind_the_identity')}
@@ -590,16 +868,20 @@ export default function withdrawalScreen({ route, navigation }) {
                         <Text className="text-[--color-text]">
                             {t('input_verification_code_the_identity')}
                         </Text>
-                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        <VerificationCodeInput key={show2FAModal} getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
-                            <Text className="text-[--color-text-error] mt-2 text-[12px]">
+                            <Text
+                                className="text-[--color-text-error]"
+                                style={[proportStyles.mt8, proportStyles.fs12]}
+                            >
                                 {t('verification_code_error')}
                             </Text>
                         )}
                     </ModalBody>
                     <ModalFooter>
                         <GUIButton
-                            className="w-full h-12  rounded-full px-4 bg-[--color-text] items-center justify-center"
+                            className="w-full rounded-full bg-[--color-text] items-center justify-center"
+                            style={[proportStyles.h48, proportStyles.ph16]}
                             onPress={handleSubmit(onSubmit)}
                             disabled={step2Loading}
                         >
@@ -619,25 +901,28 @@ export default function withdrawalScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+    roundFull: {
+        borderRadius: 9999,
+    },
     dotted: {
-        marginLeft: scale(3),
+        ...proportStyles.ml3,
         height: StyleSheet.hairlineWidth,
-        marginTop: verticalScale(2),
+        ...proportStyles.mt2,
         borderBottomWidth: 1,
         borderBottomColor: '#383838',
         borderStyle: 'dashed',
     },
     modalContainer: {
-        borderRadius: scale(20),
+        ...proportStyles.br20,
     },
     modalTopSpace: {
-        paddingTop: verticalScale(32),
+        ...proportStyles.pt32,
     },
     modalGap: {
-        gap: verticalScale(24),
+        ...proportStyles.gap24,
     },
     modalButtonText: {
-        paddingVertical: verticalScale(15),
-        paddingHorizontal: scale(15),
+        ...proportStyles.pv15,
+        ...proportStyles.ph15,
     },
 })

@@ -32,7 +32,7 @@ export default function DividendDistribution({ navigation }) {
 
     const handleRowClick = (record) => {
         console.log('handleRowClick', record)
-        navigation.navigate('Stonks100Details', { symbol: record.ticker })
+        navigation.navigate('Stonks100ChartDetailsV2', { symbol: record.ticker })
     }
 
     return (

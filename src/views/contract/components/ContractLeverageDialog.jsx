@@ -1,17 +1,14 @@
 import React, { useState, forwardRef, useEffect } from 'react'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import StepSelector from '@/components/StepSelector'
 import BottomCard from '@/components/BottomCard'
-import SettingRow from '@/components/SettingRow'
-import Icon from '@/components/Icon'
-import { Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Button from '@/components/Button'
 import { useSelector, useDispatch } from 'react-redux'
 import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserLeverage } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 function ContractLeverageDialog(props, ref) {
     const [leverage, setLeverage] = useState(1)
     const contractLeverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
@@ -52,11 +49,11 @@ function ContractLeverageDialog(props, ref) {
         })
             .then((res) => {
                 toast.show({
-                    message: '调整成功',
-                    type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    message: t('stonks_adjust_leverage_success'),
+                    // type: 'success',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 dispatch(
                     setContractUserConfig((prev) => {
@@ -70,11 +67,11 @@ function ContractLeverageDialog(props, ref) {
             })
             .catch((error) => {
                 toast.show({
-                    message: '调整失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    message: t('stonks_adjust_leverage_fail'),
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
     }
@@ -146,43 +143,46 @@ function ContractLeverageDialog(props, ref) {
     }, [marks])
 
     return (
-        <BottomCard ref={ref} snapPoints={['48%']} handleChanges={handleBottomChanges}>
-            <View className="px-3">
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_adjust_leverage'),
-                        size: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => ref.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
-                />
-            </View>
-            <View className="px-3 mt-[20px] flex-row items-center justify-between">
-                <TouchableOpacity
-                    className="flex items-center justify-center px-4"
+        <BottomCard ref={ref} handleChanges={handleBottomChanges}>
+            <Text
+                className="text-[--color-text]"
+                style={[proportStyles.fs16, { fontWeight: '600' }]}
+            >
+                {t('stonks_adjust_leverage')}
+            </Text>
+            <View className="flex-row items-center justify-between" style={proportStyles.mt20}>
+                <Pressable
+                    className="flex items-center justify-center"
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageReduce}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">-</Text>
-                </TouchableOpacity>
-                <Text className="text-[--color-text-subtle] text-[14px] font-[400] mb-[9px]">
+                    <Text
+                        className="text-[--color-text-subtle]"
+                        style={[proportStyles.fs30, { fontWeight: '400' }]}
+                    >
+                        -
+                    </Text>
+                </Pressable>
+                <Text
+                    className="text-[--color-text]"
+                    style={[proportStyles.fs20, proportStyles.mb9, { fontWeight: '400' }]}
+                >
                     {leverage}X
                 </Text>
-                <TouchableOpacity
-                    className="flex items-center justify-center px-4"
+                <Pressable
+                    className="flex items-center justify-center"
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageAdd}
                 >
-                    <Text className="text-[--color-text-subtle] text-[24px] font-[400]">+</Text>
-                </TouchableOpacity>
+                    <Text
+                        className="text-[--color-text-subtle]"
+                        style={[proportStyles.fs30, { fontWeight: '400' }]}
+                    >
+                        +
+                    </Text>
+                </Pressable>
             </View>
-            <View className="px-3">
+            <View className="">
                 {/* 由于 marks 是动态生成的 所以一定要早准备好的前提下渲染 不然会出错 严重 *****  */}
                 {marks.length > 0 && (
                     <StepSelector
@@ -193,48 +193,32 @@ function ContractLeverageDialog(props, ref) {
                     />
                 )}
             </View>
-            <View className="mt-[20px] px-3">
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_leverage_set_to'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: `${leverage}X`,
-                        size: 'sm',
-                        weight: 'bold',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_current_leverage'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: `${contractLeverage}X`,
-                        size: 'sm',
-                        weight: 'bold',
-                    }}
-                    className="py-3"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_adjusting_leverage_orders'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: '',
-                        size: 'sm',
-                        weight: 'bold',
-                    }}
-                    className="py-1"
-                />
+            <View style={proportStyles.mt20}>
+                <View className="flex-row justify-between items-center" style={proportStyles.pt10}>
+                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('stonks_leverage_set_to')}
+                    </Text>
+                    <Text
+                        className="text-[--color-text]"
+                        style={[proportStyles.fs12, { fontWeight: 'bold' }]}
+                    >{`${leverage}X`}</Text>
+                </View>
+                <View className="flex-row justify-between items-center" style={proportStyles.pv16}>
+                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('stonks_current_leverage')}
+                    </Text>
+                    <Text
+                        className="text-[--color-text]"
+                        style={[proportStyles.fs12, { fontWeight: 'bold' }]}
+                    >{`${contractLeverage}X`}</Text>
+                </View>
+                <View className="flex-row justify-between items-center" style={proportStyles.pb10}>
+                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('stonks_adjusting_leverage_orders')}
+                    </Text>
+                </View>
             </View>
-            <View className="px-3  pt-[20px] ">
+            <View style={proportStyles.pt20}>
                 <Button
                     title={t('commonall_filter_btn_apply')}
                     type={'black'}

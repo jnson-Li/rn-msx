@@ -1,10 +1,19 @@
-import React, { useLayoutEffect, useState, useEffect, useCallback, useRef } from 'react'
-import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
+import React, { useLayoutEffect, useState, useEffect, useCallback, useRef, use } from 'react'
+import {
+    View,
+    Text,
+    Image,
+    StyleSheet,
+    ActivityIndicator,
+    Pressable,
+    ScrollView,
+} from 'react-native'
 import { getDepositAddress } from '@/api/us-trade.js'
 import QRCode from 'react-native-qrcode-svg'
 import { xcardRechargeRate } from '@/api/xcard'
-import { RightArrow2, SuccessIcon2, Tips, HistoryIcon } from '@/assets/icon'
+import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
+import Button from '@/components/Button'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import Lightning from '@/assets/images/Lightning.png'
 import ModalAlert from '@/components/ModalAlert'
@@ -12,25 +21,35 @@ import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
 import { truncateDecimalTrimZero, countdownTimer } from '@/utils/utils'
-import { scale, verticalScale, moderateScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
+import { jsTheme } from '@/theme/jstheme'
+import { useSelector } from 'react-redux'
+import { useToast } from '@/hooks/useToast.jsx'
+import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
 
 export default function rechargeScreen({ route, navigation }) {
+    const iconSize14 = proportStyles.w14.width
+    const iconSize16 = proportStyles.w16.width
+    const iconSize18 = proportStyles.w18.width
     const [address, setAddress] = useState('') //设置选择的链
     const [minReciveMount, setMinReciveMount] = useState(false)
     const [receiveFreeInfo, setReceiveFreeInfo] = useState({})
     const [copySuccess, setCopySuccess] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
-
+    const countdownRef = useRef(null)
+    const theme = useSelector((state) => state.user.theme)
     const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
+    const toast = useToast()
     const rechargeInfo = route.params
 
     useLayoutEffect(() => {
         navigation.setOptions({
             title: t('commonall_column_tab_receive') + ' ' + rechargeInfo.name,
             headerRight: () => (
-                <TouchableOpacity
+                <Pressable
                     onPress={() => {
                         // navigation.navigate('HistoryPop', {
                         //     name: t('stonks_receive_history'),
@@ -38,22 +57,17 @@ export default function rechargeScreen({ route, navigation }) {
                         // })
                         navigation.navigate('RechargeRecord')
                     }}
-                    style={{
-                        paddingTop: verticalScale(5),
-                        paddingLeft: scale(8),
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                    }}
+                    style={styles.headerRight}
                 >
                     <HistoryIcon />
-                </TouchableOpacity>
+                </Pressable>
             ),
         })
     }, [navigation, rechargeInfo])
 
     const getAddress = () => {
-        getDepositAddress()
-            .then((res) => {
+        return Promise.all([
+            getDepositAddress().then((res) => {
                 console.log('[ getAddress ] >', res)
                 if (res.extra.code == 0) {
                     const network = rechargeInfo.netWork
@@ -62,40 +76,51 @@ export default function rechargeScreen({ route, navigation }) {
                             ? res.data.sol_address
                             : network === 'TRON'
                               ? res.data.tron_address
-                              : res.data.evm_address // ETH, BSC, Base 都用这个
-
+                              : res.data.evm_address
                     setAddress(address)
-                } else {
-                    // showAlert(res.extra.msg, { type: 'error' })
                 }
-            })
-            .catch((error) => {
-                console.error('[ getDepositAddresserror ] >', error)
-            })
-        xcardRechargeRate().then((res) => {
-            console.log('[ xcardRechargeRate ] >', res)
-            if (res.extra.code === 0) {
-                console.log('[ xcardRechargeRate ] > 2', res)
-                setReceiveFreeInfo(res.data)
-            }
+            }),
+            xcardRechargeRate().then((res) => {
+                console.log('[ xcardRechargeRate ] >', res)
+                if (res.extra.code === 0) {
+                    setReceiveFreeInfo(res.data)
+                }
+            }),
+        ]).catch((error) => {
+            console.error('[ getDepositAddresserror ] >', error)
+        })
+    }
+
+    const startCountdown = () => {
+        if (countdownRef.current) {
+            countdownRef.current.stop()
+        }
+        const timer = countdownTimer(
+            () => {
+                setCountdown(timer.getFormattedTime())
+            },
+            () => {
+                console.log('倒计时完成！')
+            },
+        )
+        countdownRef.current = timer
+        timer.start()
+    }
+
+    const handleRefresh = () => {
+        if (refreshing) return
+        setRefreshing(true)
+        setAddress('')
+        startCountdown()
+        getAddress().finally(() => {
+            setRefreshing(false)
         })
     }
 
     useEffect(() => {
-        const countdown = countdownTimer(
-            (remaining) => {
-                // 每秒调用一次，传入剩余秒数
-                setCountdown(countdown.getFormattedTime())
-            },
-            () => {
-                // 倒计时完成时调用
-                console.log('倒计时完成！')
-            },
-        )
-        countdown.start()
+        startCountdown()
         return () => {
-            // 在组件卸载时清除计时器
-            countdown.stop()
+            countdownRef.current?.stop()
         }
     }, [])
 
@@ -105,6 +130,10 @@ export default function rechargeScreen({ route, navigation }) {
 
     const handleCopy = (address) => {
         useCopyToClipboard(address).then(() => {
+            toast.show({
+                type: 'success',
+                message: t('commonall_toast_text_copied'),
+            })
             setCopySuccess(true)
         })
     }
@@ -157,18 +186,18 @@ export default function rechargeScreen({ route, navigation }) {
 
     return (
         <>
-            <View className="flex-1 px-3">
-                {/* 倒计时 */}
-                <View className="flex-col items-center gap-2 rounded-[12px] bg-[--color-border-header] px-5 py-2">
-                    <Text className="text-center text-[12px] font-[400] leading-normal text-[--color-text-weak]">
-                        {t('account_asset_deposit_security_notice')}
-                    </Text>
-                    <Text className="text-center text-[14px] font-[500] text-[--color-text]">
-                        {t('account_asset_address_validity_period') + ' '}
-                        {countdown}
-                    </Text>
-                </View>
-                <View className="flex-row items-center justify-center py-6">
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={proportStyles.ph20}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                bounces={false}
+                overScrollMode="never"
+            >
+                {/* 刷新 */}
+                <RechargeNotReceivedBanner onRefresh={handleRefresh} refreshing={refreshing} />
+
+                <View className="flex-row items-center justify-center" style={proportStyles.mb24}>
                     <View
                         className="border border-[--color-border-line] bg-[--color-background-primary100]"
                         style={[styles.Qrcodes]}
@@ -177,11 +206,11 @@ export default function rechargeScreen({ route, navigation }) {
                             <View className="p-1 bg-white">
                                 <QRCode
                                     value={address}
-                                    size={scale(170)}
+                                    size={170}
                                     style={styles.qrCode}
                                     logo={netWorkChain[rechargeInfo.netWork]}
-                                    logoSize={scale(25)}
-                                    logoBorderRadius={scale(25)}
+                                    logoSize={25}
+                                    logoBorderRadius={25}
                                     level="M"
                                 />
                             </View>
@@ -190,77 +219,122 @@ export default function rechargeScreen({ route, navigation }) {
                         )}
                     </View>
                 </View>
-                <TouchableOpacity className="flex-row items-center gap-1 mb-3">
+                {/* 倒计时 */}
+                <View
+                    className="flex-col items-center bg-[--color-border-header]"
+                    style={[
+                        proportStyles.gap8,
+                        proportStyles.br12,
+                        proportStyles.ph20,
+                        proportStyles.pv12,
+                        proportStyles.mb24,
+                    ]}
+                >
                     <Text
-                        className="text-[14px] font-[400] text-[--color-text]"
-                        style={styles.addressLabel}
+                        className="text-center font-[400] leading-normal text-[--color-text-weak]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('account_asset_deposit_security_notice')}
+                    </Text>
+                    <Text
+                        className="text-center font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                    >
+                        {t('account_asset_address_validity_period') + ' '}
+                        {countdown}
+                    </Text>
+                </View>
+
+                <Pressable
+                    className="flex-row items-center"
+                    style={[proportStyles.gap4, proportStyles.mb12]}
+                >
+                    <Text
+                        className="font-[400] text-[--color-text]"
+                        style={[proportStyles.fs14, styles.addressLabel]}
                     >
                         {t('account_asset_address')}
                     </Text>
-                    <RightArrow2 size={scale(14)} />
-                </TouchableOpacity>
-                <View className="flex-row items-center justify-between pb-3 border-b border-[--color-border-line]">
-                    <Text className="text-[16px] flex-1 font-[600] text-[--color-text]">
+                    {/* <RightArrow2 size={scale(14)} /> */}
+                </Pressable>
+                <View
+                    className="flex-row items-center justify-between border-b border-[--color-border-line]"
+                    style={[proportStyles.pb12, proportStyles.gap20]}
+                >
+                    <Text
+                        style={proportStyles.fs16}
+                        className=" flex-1 font-[600] text-[--color-text]"
+                    >
                         {address}
                     </Text>
                     {copySuccess ? (
                         <View
-                            className="bg-[--color-text-green] justify-center items-center rounded-full"
+                            className="bg-[--color-text-green-deep] justify-center items-center rounded-full"
                             style={[styles.iconcontainer]}
                         >
-                            <SuccessIcon2 />
+                            <SuccessIcon2 size={iconSize18} />
                         </View>
                     ) : (
-                        <TouchableOpacity
-                            className="bg-[--color-background-primary100] justify-center items-center rounded-full"
+                        <Pressable
+                            className="bg-[--color-text] justify-center items-center rounded-full"
                             style={[styles.iconcontainer]}
                             onPress={() => handleCopy(address)}
                         >
-                            <Icon
-                                size={scale(22)}
-                                icon="&#xe624;"
-                                className="text-[--color-text-subtle]"
-                            />
-                        </TouchableOpacity>
+                            <CopyIcon2 size={iconSize16} />
+                        </Pressable>
                     )}
                 </View>
-                <View className="flex-col gap-5 py-6">
+                <View className="flex-col" style={[proportStyles.gap20, proportStyles.pv24]}>
                     {/* 网络 */}
                     <View className="flex-row items-center justify-between">
                         <View className="">
-                            <Text className="text-[14px] font-[500] text-[--color-text]">
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
                                 {t('account_asset_network')}
                             </Text>
                         </View>
-                        <TouchableOpacity
+                        <Pressable
                             hitSlop={10}
-                            className="flex-row items-center gap-1"
+                            className="flex-row items-center"
+                            style={proportStyles.gap4}
                             onPress={() => navigation.goBack()}
                         >
                             <Image
                                 source={netWorkChain[rechargeInfo.netWork]}
                                 style={styles.chainIcon}
                             />
-                            <Text className="text-[14px] font-[500] text-[--color-text]">
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
                                 {rechargeInfo.netWork}
                             </Text>
-                            <RightArrow2 size={scale(14)} />
-                        </TouchableOpacity>
+                            <RightArrow2 size={iconSize14} />
+                        </Pressable>
                     </View>
                     {/* 最小充值金额 */}
                     <View className="flex-row items-center justify-between">
-                        <TouchableOpacity
+                        <Pressable
                             hitSlop={10}
-                            className="flex-row items-center gap-1"
+                            className="flex-row items-center"
+                            style={proportStyles.gap4}
                             onPress={handChangeVisibleMount}
                         >
-                            <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={[proportStyles.fs14, proportStyles.lh16, proportStyles.mb4]}
+                            >
                                 {t('stonks_minimum_receiving_amount')}
                             </Text>
-                            <Tips size={scale(14)} />
-                        </TouchableOpacity>
-                        <View className="flex-row items-center gap-1">
-                            <Text className="text-[14px] font-[500] text-[--color-text]">
+                            <Tips size={iconSize14} />
+                        </Pressable>
+                        <View className="flex-row items-center" style={proportStyles.gap4}>
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
                                 0.01 {rechargeInfo.name}
                             </Text>
                         </View>
@@ -268,18 +342,29 @@ export default function rechargeScreen({ route, navigation }) {
                     {/* 充值费率 */}
                     {rechargeInfo.name !== 'RWA' && (
                         <View className="flex-row items-center justify-between">
-                            <TouchableOpacity
+                            <Pressable
                                 hitSlop={10}
-                                className="flex-row items-center gap-1"
+                                className="flex-row items-center"
+                                style={proportStyles.gap4}
                                 onPress={() => rechargeFeeCardRef.current?.open()}
                             >
-                                <Text className="text-[14px] font-[500] text-[--color-text] leading-4 mb-1">
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={[
+                                        proportStyles.fs14,
+                                        proportStyles.lh16,
+                                        proportStyles.mb4,
+                                    ]}
+                                >
                                     {t('xcard_recharge_rate')}
                                 </Text>
-                                <Tips size={scale(14)} />
-                            </TouchableOpacity>
-                            <View className="flex-row items-center gap-1">
-                                <Text className="text-[14px] font-[500] text-[--color-text]">
+                                <Tips size={iconSize14} />
+                            </Pressable>
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={proportStyles.fs14}
+                                >
                                     {formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee)}
                                 </Text>
                             </View>
@@ -287,17 +372,21 @@ export default function rechargeScreen({ route, navigation }) {
                     )}
                     {/* 预估道长时速 */}
                     <View className="flex-row items-center justify-between">
-                        <TouchableOpacity
+                        <Pressable
                             hitSlop={10}
-                            className="flex-row items-center gap-1 "
+                            className="flex-row items-center"
+                            style={proportStyles.gap4}
                             onPress={() => BottomSendSpeedCardRef.current.open()}
                         >
-                            <Text className="text-[14px] font-[500] text-[--color-text] mb-1 leading-4">
+                            <Text
+                                className="font-[500] text-[--color-text]"
+                                style={[proportStyles.fs14, proportStyles.mb4, proportStyles.lh16]}
+                            >
                                 {t('account_asset_estimated_arrival_time')}
                             </Text>
-                            <Tips size={scale(14)} />
-                        </TouchableOpacity>
-                        <View className="flex-row items-center gap-1">
+                            <Tips size={iconSize14} />
+                        </Pressable>
+                        <View className="flex-row items-center" style={proportStyles.gap4}>
                             {/* 根据选择的链不同  到账时间不同 */}
                             {rechargeInfo.netWork === 'SOL'
                                 ? Array.from({ length: 4 }).map((_, index) => (
@@ -316,71 +405,102 @@ export default function rechargeScreen({ route, navigation }) {
                                   ))}
                         </View>
                     </View>
-                    <Text className="text-[14px] text-[--color-text-subtle]">
+                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                         *{t('stonks_deposit_network_token_warning')}
                     </Text>
                 </View>
-            </View>
+            </ScrollView>
             {/* 模态框 */}
             <ModalAlert
                 visible={minReciveMount}
                 onClose={handChangeVisibleMount}
                 containerStyle={styles.modalContainer}
             >
-                <View className="px-6" style={styles.modalTopSpace}>
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                     <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
-                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={[proportStyles.fs18, proportStyles.lh18]}
+                            >
                                 {t('account_asset_minimum_deposit')}
                             </Text>
                         </View>
                         <View className="flex-row">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            <Text
+                                className="text-[--color-text] font-[400]"
+                                style={[proportStyles.fs14, proportStyles.lh20]}
+                            >
                                 {t('account_asset_minimum_deposit_note')}
                             </Text>
                         </View>
-                        <TouchableOpacity
+                        <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handChangeVisibleMount}
                         >
                             <Text
-                                className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
-                                style={styles.modalButtonText}
+                                className=" text-[--color-text] font-[500]"
+                                style={[
+                                    proportStyles.fs16,
+                                    proportStyles.lh17,
+                                    styles.modalButtonText,
+                                ]}
                             >
                                 {t('account_asset_ok')}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
                 </View>
             </ModalAlert>
-            <BottomCard ref={BottomSendSpeedCardRef} snapPoints={['65%']}>
-                <View className="px-6">
-                    <View className="flex-col gap-6 mt-6">
-                        <Text className="text-[--color-text] font-[600] text-[18px] leading-6 text-center">
+            <BottomCard ref={BottomSendSpeedCardRef}>
+                <View>
+                    <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
+                        <Text
+                            className="text-[--color-text] font-[600] text-center"
+                            style={[proportStyles.fs18, proportStyles.lh24]}
+                        >
                             {t('account_asset_when_will_deposit_arrive')}
                         </Text>
-                        <Text className="text-[--color-text] font-[600] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_common_reasons')}
                         </Text>
-                        <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_reason_1')}
                         </Text>
-                        <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_reason_2')}
                         </Text>
-                        <Text className="text-[--color-text] font-[400] text-[14px] leading-5">
+                        <Text
+                            className="text-[--color-text] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('account_asset_deposit_time_explanation')}
                         </Text>
                     </View>
                 </View>
             </BottomCard>
-            <BottomCard ref={rechargeFeeCardRef} snapPoints={['65%']}>
-                <View className="px-6 py-8">
-                    <View className="flex-col gap-6">
-                        <Text className="text-center text-[18px] font-[600] text-[--color-text]">
+            <BottomCard ref={rechargeFeeCardRef}>
+                <View style={[proportStyles.pv32]}>
+                    <View className="flex-col" style={proportStyles.gap24}>
+                        <Text
+                            className="text-center font-[600] text-[--color-text]"
+                            style={proportStyles.fs18}
+                        >
                             {t('xcard_recharge_rate')}
                         </Text>
-                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                        <Text
+                            className="text-[--color-text]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('xcard_recharge_fee_description')
                                 .replace(
                                     '**${fee}%**',
@@ -391,10 +511,16 @@ export default function rechargeScreen({ route, navigation }) {
                                     formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee),
                                 )}
                         </Text>
-                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                        <Text
+                            className="text-[--color-text]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('xcard_recharge_fee_exemption')}
                         </Text>
-                        <Text className="text-[14px] leading-[20px] text-[--color-text]">
+                        <Text
+                            className="text-[--color-text]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('xcard_calculation_example')
                                 .replace(
                                     '${num}',
@@ -429,7 +555,10 @@ export default function rechargeScreen({ route, navigation }) {
                                     ).received,
                                 )}
                         </Text>
-                        <Text className="text-[14px] font-[400] text-[--color-text-subtle] leading-[20px]">
+                        <Text
+                            className="font-[400] text-[--color-text-subtle]"
+                            style={[proportStyles.fs14, proportStyles.lh20]}
+                        >
                             {t('xcard_fee_notice')}
                         </Text>
                     </View>
@@ -440,45 +569,50 @@ export default function rechargeScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+    headerRight: {
+        ...proportStyles.pt5,
+        ...proportStyles.pl8,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     Qrcodes: {
-        width: scale(200),
-        height: scale(200),
-        borderRadius: scale(20),
+        width: 200,
+        height: 200,
+        ...proportStyles.br20,
         // padding: 10
         justifyContent: 'center',
         alignItems: 'center',
     },
     qrCode: {
         flex: 1,
-        padding: scale(10),
+        ...proportStyles.p10,
     },
     addressLabel: {
-        lineHeight: Math.max(14, moderateScale(14, 0.2)),
-        paddingBottom: verticalScale(2),
+        ...proportStyles.lh14,
+        ...proportStyles.pb2,
     },
     chainIcon: {
-        width: scale(14),
-        height: scale(14),
+        ...proportStyles.wh14,
     },
     lightningIcon: {
-        width: scale(20),
-        height: scale(20),
+        ...proportStyles.wh20,
     },
     modalContainer: {
-        borderRadius: scale(20),
+        ...proportStyles.br20,
     },
     modalTopSpace: {
-        paddingTop: verticalScale(32),
+        ...proportStyles.pt32,
     },
     modalGap: {
-        gap: verticalScale(24),
+        ...proportStyles.gap24,
     },
     modalButtonText: {
-        paddingVertical: verticalScale(15),
-        paddingHorizontal: scale(15),
+        ...proportStyles.pv15,
+        ...proportStyles.ph15,
     },
     iconcontainer: {
-        width: scale(40),
-        height: scale(40),
+        ...proportStyles.wh32,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 })

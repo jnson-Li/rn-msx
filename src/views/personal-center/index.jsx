@@ -92,9 +92,9 @@ const styles = StyleSheet.create({
         paddingBottom: moderateVerticalScale(40, 0.9),
     },
     profileCard: {
-        paddingVertical: moderateVerticalScale(14, 0.9),
+        paddingTop: moderateVerticalScale(14),
         borderRadius: moderateScale(16, 0.9),
-        marginBottom: moderateVerticalScale(24, 0.9),
+        marginBottom: proportionalVerticalScale(32),
     },
     avatar: {
         width: moderateScale(60, 0.9),
@@ -121,7 +121,8 @@ const styles = StyleSheet.create({
         gap: moderateVerticalScale(8, 0.9),
     },
     authActions: {
-        marginBottom: moderateVerticalScale(32, 0.9),
+        marginBottom: proportionalVerticalScale(32),
+        gap: proportionalScale(24),
     },
     authButton: {
         height: proportionalVerticalScale(40),
@@ -129,9 +130,6 @@ const styles = StyleSheet.create({
     authButtonText: {
         fontSize: proportionalFontScale(14),
     },
-    // authButtonText: {
-    //     fontSize: adaptiveFont(14),
-    // },
     section: {
         marginBottom: moderateVerticalScale(40, 0.9),
     },
@@ -249,13 +247,13 @@ const MORE_ITEMS = [
 
 // 帮助
 const HELP_ITEMS = [
-    // {
-    //     key: 'security',
-    //     label: '安全中心',
-    //     labelKey: 'account_asset_security_center',
-    //     icon: <SecurityCenterIcon size={22} />,
-    //     needLogin: true,
-    // },
+    {
+        key: 'security',
+        label: '安全中心',
+        labelKey: 'account_asset_security_center',
+        icon: <SecurityCenterIcon size={22} />,
+        needLogin: true,
+    },
     {
         key: 'online',
         label: '在线客服',
@@ -404,9 +402,8 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
-                navigation.navigate('Stonks100Details', {
-                    screen: 'Stonks100Details',
-                    params: { symbol: 'NVDA' },
+                navigation.navigate('Stonks100ChartDetailsV2', {
+                    symbol: 'NVDA',
                 })
                 break
             case 'rwacontract':
@@ -450,7 +447,7 @@ export default function PersonalCenter({ navigation }) {
     const handleHelpItemPress = (item) => {
         switch (item.key) {
             case 'security':
-                navigation.navigate('AccountSecurity')
+                navigation.navigate('SafetyCenter')
                 break
             case 'online':
                 showCustomerService()
@@ -719,39 +716,35 @@ export default function PersonalCenter({ navigation }) {
 
                 {!isLogin && (
                     <View
-                        className="flex-row justify-between flex-shrink-0 flex-nowrap"
+                        className="flex-row items-center justify-between w-full"
                         style={styles.authActions}
                     >
-                        <View style={{ width: '46%' }}>
-                            <AppButton
-                                className="flex-1 rounded-full"
-                                style={styles.authButton}
-                                // textClassName="text-[14px]"
-                                onPress={() => {
-                                    dispatch(setLoginOrRegister('register'))
-                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
-                                }}
-                                textStyle={styles.authButtonText}
-                                type="green"
-                            >
-                                {t('commonall_modal_btn_sign_in')}
-                            </AppButton>
-                        </View>
-                        <View style={{ width: '46%' }}>
-                            <AppButton
-                                className="flex-1 rounded-full"
-                                style={styles.authButton}
-                                // textClassName="text-[14px]"
-                                onPress={() => {
-                                    dispatch(setLoginOrRegister('login'))
-                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
-                                }}
-                                textStyle={styles.authButtonText}
-                                type="darkgray"
-                            >
-                                {t('commonall_modal_btn_log_in')}
-                            </AppButton>
-                        </View>
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('register'))
+                                navigation.navigate('Login')
+                            }}
+                            type="green"
+                        >
+                            {t('commonall_modal_btn_sign_in')}
+                        </AppButton>
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('login'))
+                                navigation.navigate('Login')
+                            }}
+                            type="darkgray"
+                        >
+                            {t('commonall_modal_btn_log_in')}
+                        </AppButton>
                     </View>
                 )}
 
@@ -791,21 +784,13 @@ export default function PersonalCenter({ navigation }) {
                 onClose={() => {
                     setLogOutModal(false)
                 }}
-                size="md"
             >
-                <ModalBackdrop className="bg-[#222]" />
-                <ModalContent className="bg-[--bg-color] border-0">
+                <ModalBackdrop />
+                <ModalContent className="p-5">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('log_out')}
                         </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                            />
-                        </ModalCloseButton>
                     </ModalHeader>
                     <ModalBody className="py-6">
                         <Text className="text-[--color-text] font-bold" style={styles.logoutTip}>
@@ -823,7 +808,7 @@ export default function PersonalCenter({ navigation }) {
                             </ButtonText>
                         </UIButton>
                         <UIButton
-                            className="ml-2 border rounded-full"
+                            className="ml-2 rounded-full"
                             onPress={() => {
                                 logOut()
                             }}

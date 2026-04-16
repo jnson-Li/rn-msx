@@ -1,6 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import {
+    ScrollView,
     StyleSheet,
+    Text,
+    TouchableOpacity,
     useWindowDimensions,
     View,
     type LayoutChangeEvent,
@@ -8,14 +11,9 @@ import {
     type TextStyle,
     type ViewStyle,
 } from 'react-native'
-import {
-    TabBar,
-    TabView,
-    type Route,
-    type TabBarProps,
-    type TabDescriptor,
-} from 'react-native-tab-view'
+import { TabView, type Route, type TabBarProps } from 'react-native-tab-view'
 import { useSelector } from 'react-redux'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import CustomTabBar from './CustomTabBar'
 import {
     proportionalFontScale,
@@ -51,6 +49,196 @@ interface Props {
     indicatorStyle?: StyleProp<ViewStyle>
 }
 
+type ReanimatedIndicatorTabBarProps = TabBarProps<MainSwipeTabsRoute> & {
+    activeColor: string
+    inactiveColor: string
+    gap: number
+    scrollEnabled: boolean
+    tabTextSize: number
+    tabPaddingHorizontal: number
+    tabPaddingVertical: number
+    tabBarStyle?: StyleProp<ViewStyle>
+    tabBarContentContainerStyle?: StyleProp<ViewStyle>
+    tabStyle?: StyleProp<ViewStyle>
+    labelStyle?: StyleProp<TextStyle>
+    indicatorStyle?: StyleProp<ViewStyle>
+}
+
+type TabMetrics = {
+    x: number
+    width: number
+}
+
+const INDICATOR_WIDTH = 16
+const INDICATOR_GAP = proportionalVerticalScale(8)
+
+function ReanimatedIndicatorTabBar({
+    navigationState,
+    jumpTo,
+    activeColor,
+    inactiveColor,
+    gap,
+    scrollEnabled,
+    tabTextSize,
+    tabPaddingHorizontal,
+    tabPaddingVertical,
+    tabBarStyle,
+    tabBarContentContainerStyle,
+    tabStyle,
+    labelStyle,
+    indicatorStyle,
+}: ReanimatedIndicatorTabBarProps) {
+    const [textWidths, setTextWidths] = useState<Record<string, number>>({})
+    const [tabMetrics, setTabMetrics] = useState<Record<string, TabMetrics>>({})
+    const indicatorLeft = useSharedValue(0)
+    const indicatorWidth = useSharedValue(0)
+
+    const indicatorMetrics = useMemo(() => {
+        const layouts: Record<string, { left: number; width: number }> = {}
+
+        navigationState.routes.forEach((route) => {
+            const tab = tabMetrics[route.key]
+            const textWidth = textWidths[route.key]
+            if (!tab || textWidth === undefined) {
+                return
+            }
+
+            layouts[route.key] = {
+                left: tab.x + (tab.width - textWidth) / 2 + (textWidth - INDICATOR_WIDTH) / 2,
+                width: INDICATOR_WIDTH,
+            }
+        })
+
+        return layouts
+    }, [navigationState.routes, tabMetrics, textWidths])
+
+    const allMeasured = navigationState.routes.every(
+        (route) => textWidths[route.key] !== undefined && tabMetrics[route.key] !== undefined,
+    )
+
+    const animatedIndicatorStyle = useAnimatedStyle(() => ({
+        transform: [{ translateX: withTiming(indicatorLeft.value, { duration: 250 }) }],
+        width: withTiming(indicatorWidth.value, { duration: 250 }),
+    }))
+
+    const onTextLayout = useCallback(
+        (routeKey: string) => (event: LayoutChangeEvent) => {
+            const nextWidth = Math.ceil(event.nativeEvent.layout.width)
+            setTextWidths((prev) =>
+                prev[routeKey] === nextWidth ? prev : { ...prev, [routeKey]: nextWidth },
+            )
+        },
+        [],
+    )
+
+    const onTabLayout = useCallback(
+        (routeKey: string) => (event: LayoutChangeEvent) => {
+            const { x, width } = event.nativeEvent.layout
+            const nextMetrics = {
+                x: Math.ceil(x),
+                width: Math.ceil(width),
+            }
+
+            setTabMetrics((prev) => {
+                const current = prev[routeKey]
+                if (current && current.x === nextMetrics.x && current.width === nextMetrics.width) {
+                    return prev
+                }
+
+                return {
+                    ...prev,
+                    [routeKey]: nextMetrics,
+                }
+            })
+        },
+        [],
+    )
+
+    React.useEffect(() => {
+        if (!allMeasured) return
+
+        const activeRoute = navigationState.routes[navigationState.index]
+        if (!activeRoute) return
+
+        const layout = indicatorMetrics[activeRoute.key]
+        if (!layout) return
+
+        indicatorLeft.value = layout.left
+        indicatorWidth.value = layout.width
+    }, [
+        allMeasured,
+        indicatorLeft,
+        indicatorMetrics,
+        indicatorWidth,
+        navigationState.index,
+        navigationState.routes,
+    ])
+
+    return (
+        <View style={[styles.tabBar, tabBarStyle]}>
+            <ScrollView
+                horizontal
+                bounces={false}
+                scrollEnabled={scrollEnabled}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[
+                    styles.reanimatedTabBarContent,
+                    tabBarContentContainerStyle,
+                ]}
+            >
+                {navigationState.routes.map((route, index) => {
+                    const focused = navigationState.index === index
+
+                    return (
+                        <TouchableOpacity
+                            key={route.key}
+                            activeOpacity={0.7}
+                            onLayout={onTabLayout(route.key)}
+                            onPress={() => jumpTo(route.key)}
+                            style={[
+                                styles.tab,
+                                {
+                                    paddingHorizontal: tabPaddingHorizontal,
+                                    paddingVertical: tabPaddingVertical,
+                                    marginRight:
+                                        index === navigationState.routes.length - 1 ? 0 : gap,
+                                },
+                                tabStyle,
+                            ]}
+                        >
+                            <Text
+                                onLayout={onTextLayout(route.key)}
+                                style={[
+                                    styles.label,
+                                    {
+                                        fontSize: tabTextSize,
+                                        color: focused ? activeColor : inactiveColor,
+                                    },
+                                    labelStyle,
+                                ]}
+                            >
+                                {route.title}
+                            </Text>
+                        </TouchableOpacity>
+                    )
+                })}
+
+                {allMeasured ? (
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[styles.indicator, animatedIndicatorStyle, indicatorStyle]}
+                    />
+                ) : null}
+            </ScrollView>
+            <View
+                pointerEvents="none"
+                style={styles.indicatorTrack}
+                className="bg-[--color-border-line]"
+            />
+        </View>
+    )
+}
+
 export default function MainSwipeTabs({
     index,
     routes,
@@ -75,66 +263,20 @@ export default function MainSwipeTabs({
     indicatorStyle,
 }: Props) {
     const { width } = useWindowDimensions()
-    const [sceneHeights, setSceneHeights] = useState<Record<string, number>>({})
-    const [containerHeight, setContainerHeight] = useState(0)
     const [containerWidth, setContainerWidth] = useState(0)
     const { theme } = useSelector((state: any) => state.user)
     const resolvedActiveColor = activeColor ?? (theme === 'dark' ? '#ffffff' : '#000000')
     const resolvedInactiveColor =
         inactiveColor ?? (theme === 'dark' ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF')
-
-    const currentHeight = useMemo(() => {
-        const route = routes[index]
-        if (!route) return minHeight
-
-        return Math.max(sceneHeights[route.key] ?? 0, minHeight, fillHeight ? containerHeight : 0)
-    }, [containerHeight, fillHeight, index, minHeight, routes, sceneHeights])
-
-    const handleSceneLayout = useCallback(
-        (routeKey: string) => (event: LayoutChangeEvent) => {
-            const nextHeight = Math.ceil(event.nativeEvent.layout.height)
-
-            setSceneHeights((prev) => {
-                if (prev[routeKey] === nextHeight) {
-                    return prev
-                }
-
-                return {
-                    ...prev,
-                    [routeKey]: nextHeight,
-                }
-            })
-        },
-        [],
-    )
-
-    const wrappedRenderScene = useCallback(
-        ({ route }: { route: MainSwipeTabsRoute }) => (
-            <View onLayout={handleSceneLayout(route.key)}>{renderScene({ route })}</View>
-        ),
-        [handleSceneLayout, renderScene],
-    )
+    const indicatorStyleDefault = {
+        backgroundColor: theme === 'dark' ? '#ffffff' : '#000000',
+    }
 
     const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
         const nextWidth = Math.ceil(event.nativeEvent.layout.width)
-        const nextHeight = Math.ceil(event.nativeEvent.layout.height)
 
         setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth))
-        setContainerHeight((prev) => (prev === nextHeight ? prev : nextHeight))
     }, [])
-
-    const tabBarOptions = useMemo<Record<string, TabDescriptor<MainSwipeTabsRoute>>>(
-        () =>
-            Object.fromEntries(
-                routes.map((route) => [
-                    route.key,
-                    {
-                        labelStyle: [styles.label, { fontSize: tabTextSize }, labelStyle],
-                    },
-                ]),
-            ),
-        [labelStyle, routes, tabTextSize],
-    )
 
     const renderTabBar = useCallback(
         (props: TabBarProps<MainSwipeTabsRoute>) => {
@@ -148,8 +290,7 @@ export default function MainSwipeTabs({
                             tabHorizontalGap: gap,
                             tabPaddingHorizontal,
                             tabPaddingVertical,
-                            containerStyle:
-                                StyleSheet.flatten([styles.tabBar, tabBarStyle]) ?? {},
+                            containerStyle: StyleSheet.flatten([styles.tabBar, tabBarStyle]) ?? {},
                             contentContainerStyle:
                                 StyleSheet.flatten(tabBarContentContainerStyle) ?? {},
                             tabStyle:
@@ -179,25 +320,20 @@ export default function MainSwipeTabs({
             }
 
             return (
-                <TabBar
+                <ReanimatedIndicatorTabBar
                     {...props}
-                    options={tabBarOptions}
-                    scrollEnabled={scrollEnabled}
                     activeColor={resolvedActiveColor}
                     inactiveColor={resolvedInactiveColor}
                     gap={gap}
-                    bounces={false}
-                    style={[styles.tabBar, tabBarStyle]}
-                    contentContainerStyle={tabBarContentContainerStyle}
-                    tabStyle={[
-                        styles.tab,
-                        {
-                            paddingHorizontal: tabPaddingHorizontal,
-                            paddingVertical: tabPaddingVertical,
-                        },
-                        tabStyle,
-                    ]}
-                    indicatorStyle={[styles.indicator, indicatorStyle]}
+                    scrollEnabled={scrollEnabled}
+                    tabTextSize={tabTextSize}
+                    tabPaddingHorizontal={tabPaddingHorizontal}
+                    tabPaddingVertical={tabPaddingVertical}
+                    tabBarStyle={tabBarStyle}
+                    tabBarContentContainerStyle={tabBarContentContainerStyle}
+                    tabStyle={tabStyle}
+                    labelStyle={labelStyle}
+                    indicatorStyle={indicatorStyle || indicatorStyleDefault}
                 />
             )
         },
@@ -210,7 +346,6 @@ export default function MainSwipeTabs({
             scrollEnabled,
             showIndicator,
             tabBarContentContainerStyle,
-            tabBarOptions,
             tabBarStyle,
             tabTextSize,
             tabPaddingHorizontal,
@@ -232,16 +367,19 @@ export default function MainSwipeTabs({
     }
 
     return (
-        <View style={fillHeight ? styles.fill : undefined} onLayout={handleContainerLayout}>
+        <View
+            style={[fillHeight ? styles.fill : undefined, !fillHeight ? { minHeight } : undefined]}
+            onLayout={handleContainerLayout}
+        >
             <TabView
                 navigationState={{ index, routes }}
-                renderScene={wrappedRenderScene}
+                renderScene={renderScene}
                 onIndexChange={onIndexChange}
                 initialLayout={{ width: containerWidth || width }}
                 swipeEnabled={swipeEnabled}
                 lazy={lazy}
                 renderTabBar={renderTabBar}
-                style={{ height: currentHeight }}
+                style={fillHeight ? styles.fill : { minHeight }}
             />
         </View>
     )
@@ -256,6 +394,11 @@ const styles = StyleSheet.create({
         elevation: 0,
         shadowOpacity: 0,
         borderBottomWidth: 0,
+        position: 'relative',
+    },
+    reanimatedTabBarContent: {
+        position: 'relative',
+        paddingBottom: INDICATOR_GAP,
     },
     tab: {
         width: 'auto',
@@ -263,11 +406,21 @@ const styles = StyleSheet.create({
     label: {
         margin: 0,
         lineHeight: proportionalFontScale(24),
-        fontWeight: '500',
+        fontWeight: '600',
     },
     indicator: {
+        position: 'absolute',
+        left: 0,
+        bottom: 0,
         backgroundColor: '#B7F51D',
-        height: proportionalVerticalScale(2),
+        height: proportionalVerticalScale(3),
         borderRadius: proportionalScale(999),
+    },
+    indicatorTrack: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 1,
     },
 })

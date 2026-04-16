@@ -13,16 +13,17 @@ import {
   PressableProps,
   ViewStyle,
 } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { PrimitiveIcon, UIIcon } from '@gluestack-ui/icon';
 import { tva } from '@gluestack-ui/nativewind-utils/tva';
 import type { VariantProps } from '@gluestack-ui/nativewind-utils';
 import { cssInterop } from 'nativewind';
-import {
-  Motion,
-  AnimatePresence,
-  createMotionAnimatedComponent,
-  MotionComponentProps,
-} from '@legendapp/motion';
 
 const ItemWrapper = React.forwardRef<
   React.ComponentRef<typeof Pressable>,
@@ -31,26 +32,189 @@ const ItemWrapper = React.forwardRef<
   return <Pressable {...props} ref={ref} />;
 });
 
-type IMotionViewProps = React.ComponentProps<typeof View> &
-  MotionComponentProps<typeof View, ViewStyle, unknown, unknown, unknown>;
+const EXIT_ANIMATION_BUFFER_MS = 520;
 
-const MotionView = Motion.View as React.ComponentType<IMotionViewProps>;
+type AnimationValues = {
+  y?: number;
+  opacity?: number;
+};
+
+type AnimationTransition = {
+  type?: 'timing' | 'spring';
+  duration?: number;
+  damping?: number;
+  stiffness?: number;
+};
+
+type PresenceAwareProps = {
+  animate?: AnimationValues;
+  initial?: AnimationValues;
+  exit?: AnimationValues;
+  transition?: AnimationTransition;
+  isPresent?: boolean;
+};
+
+function getAnimatedValue(value: number, transition?: AnimationTransition) {
+  'worklet';
+
+  if (transition?.type === 'spring') {
+    return withSpring(value, {
+      damping: transition.damping ?? 18,
+      stiffness: transition.stiffness ?? 180,
+    });
+  }
+
+  return withTiming(value, {
+    duration: transition?.duration ?? 200,
+    easing: Easing.out(Easing.cubic),
+  });
+}
+
+type IAnimatedViewProps = React.ComponentProps<typeof View> &
+  PresenceAwareProps & {
+    style?: ViewStyle | ViewStyle[];
+  };
+
+const PresenceAnimatedView = React.forwardRef<
+  React.ComponentRef<typeof View>,
+  IAnimatedViewProps
+>(function PresenceAnimatedView(
+  { animate, initial, exit, transition, isPresent = true, style, ...props },
+  ref
+) {
+  const translateY = useSharedValue(initial?.y ?? animate?.y ?? 0);
+  const opacity = useSharedValue(initial?.opacity ?? animate?.opacity ?? 1);
+
+  React.useEffect(() => {
+    const target = isPresent ? animate : exit;
+
+    if (target?.y !== undefined) {
+      translateY.value = getAnimatedValue(target.y, transition);
+    }
+
+    if (target?.opacity !== undefined) {
+      opacity.value = getAnimatedValue(target.opacity, transition);
+    }
+  }, [
+    animate,
+    exit,
+    isPresent,
+    transition,
+    opacity,
+    translateY,
+  ]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  return <Animated.View {...props} ref={ref} style={[style, animatedStyle]} />;
+});
 
 type IAnimatedPressableProps = React.ComponentProps<typeof Pressable> &
-  MotionComponentProps<typeof Pressable, ViewStyle, unknown, unknown, unknown>;
+  PresenceAwareProps & {
+    style?: ViewStyle | ViewStyle[];
+  };
 
-const AnimatedPressable = createMotionAnimatedComponent(
-  Pressable
-) as React.ComponentType<IAnimatedPressableProps>;
+const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable);
+
+const PresenceAnimatedPressable = React.forwardRef<
+  React.ComponentRef<typeof Pressable>,
+  IAnimatedPressableProps
+>(function PresenceAnimatedPressable(
+  { animate, initial, exit, transition, isPresent = true, style, ...props },
+  ref
+) {
+  const opacity = useSharedValue(initial?.opacity ?? animate?.opacity ?? 1);
+
+  React.useEffect(() => {
+    const target = isPresent ? animate : exit;
+
+    if (target?.opacity !== undefined) {
+      opacity.value = getAnimatedValue(target.opacity, transition);
+    }
+  }, [animate, exit, isPresent, transition, opacity]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
+
+  return (
+    <AnimatedPressableBase
+      {...props}
+      ref={ref}
+      style={[style, animatedStyle]}
+    />
+  );
+});
+
+const AnimatePresence = React.forwardRef<
+  unknown,
+  { children?: React.ReactNode }
+>(function AnimatePresence({ children }, ref) {
+  const [renderedChild, setRenderedChild] = React.useState<React.ReactNode>(
+    children
+  );
+  const exitTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastElementRef = React.useRef<React.ReactElement | null>(
+    React.isValidElement(children) ? children : null
+  );
+
+  React.useEffect(() => {
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+
+    if (React.isValidElement(children)) {
+      lastElementRef.current = children;
+      setRenderedChild(
+        React.cloneElement(children as React.ReactElement<any>, {
+          isPresent: true,
+          ref,
+        })
+      );
+      return;
+    }
+
+    if (lastElementRef.current) {
+      setRenderedChild(
+        React.cloneElement(lastElementRef.current as React.ReactElement<any>, {
+          isPresent: false,
+          ref,
+        })
+      );
+      exitTimerRef.current = setTimeout(() => {
+        setRenderedChild(null);
+        lastElementRef.current = null;
+      }, EXIT_ANIMATION_BUFFER_MS);
+      return;
+    }
+
+    setRenderedChild(null);
+  }, [children, ref]);
+
+  React.useEffect(
+    () => () => {
+      if (exitTimerRef.current) {
+        clearTimeout(exitTimerRef.current);
+      }
+    },
+    []
+  );
+
+  return <>{renderedChild}</>;
+});
 
 export const UIActionsheet = createActionsheet({
   Root: View,
-  Content: MotionView,
+  Content: PresenceAnimatedView,
   Item: ItemWrapper,
   ItemText: Text,
   DragIndicator: View,
   IndicatorWrapper: View,
-  Backdrop: AnimatedPressable,
+  Backdrop: PresenceAnimatedPressable,
   ScrollView: ScrollView,
   VirtualizedList: VirtualizedList,
   FlatList: FlatList,

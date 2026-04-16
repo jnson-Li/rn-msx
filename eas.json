@@ -65,7 +65,6 @@
         },
         "test-ios": {
             "node": "22.16.0",
-            "environment": "preview",
             "env": {
                 "APP_CONFIG_PROFILE": "local",
                 "APP_VARIANT": "test-ios",

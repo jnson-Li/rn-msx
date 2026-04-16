@@ -248,3 +248,12 @@ export const xcardTransferFee = (data) => {
         data,
     })
 }
+
+// 刷新登录时间
+export const refreshLoginTime = (data) => {
+    return service({
+        url: `/api/v1/xcard/recharge/flushLoginTime`,
+        method: 'post',
+        data,
+    })
+}

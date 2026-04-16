@@ -69,6 +69,7 @@ export default ({ config }) => {
     return {
         ...config,
 
+        jsEngine: 'hermes',
         name: getAppName(),
         version: pkg.version,
         slug: appProfile.slug,
@@ -119,7 +120,7 @@ export default ({ config }) => {
             },
             package: getAndroidIdentifier(),
             // googleServicesFile: './assets/google-services.json',
-            edgeToEdgeEnabled: true,
+            // edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
                 'android.permission.READ_MEDIA_IMAGES',
@@ -139,6 +140,10 @@ export default ({ config }) => {
         plugins: [
             'expo-background-task',
             'expo-web-browser',
+            '@react-native-community/datetimepicker',
+            'expo-font',
+            'expo-image',
+            'expo-sharing',
             [
                 'expo-splash-screen',
                 {
@@ -199,7 +204,12 @@ export default ({ config }) => {
             [
                 'expo-media-library',
                 {
-                    isAccessMediaLocationEnabled: false,
+                    photosPermission:
+                        'MSX accesses your photo library so you can select existing images or save generated share images when you choose to.',
+                    savePhotosPermission:
+                        'MSX uses your photo library permission to save generated share images when you choose to.',
+                    isAccessMediaLocationEnabled: true,
+                    granularPermissions: [], // 不添加任何 READ_MEDIA_* 权限
                 },
             ],
             [
@@ -220,6 +230,15 @@ export default ({ config }) => {
                 },
             ],
             ['expo-localization'],
+            [
+                './plugins/withSumsub',
+                {
+                    fisherman: false,
+                    mrtdReader: false,
+                    videoIdent: false,
+                    eid: false,
+                },
+            ],
             './plugins/withArm64Only',
         ],
 

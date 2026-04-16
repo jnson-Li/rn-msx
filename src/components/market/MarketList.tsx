@@ -7,6 +7,7 @@ import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
+import AppButton from '../AppButton'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -27,6 +28,8 @@ interface Props {
     emptyText?: string
     contentContainerStyle?: object
     activeCategoryKey?: string
+    onPressMore?: () => void
+    showEmptyActionButton?: boolean
 }
 
 const scaleUp = (size: number) => proportionalScale(size)
@@ -92,7 +95,6 @@ const styles = StyleSheet.create({
     headerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: scaleUp(4),
         marginBottom: scaleUpVertical(10),
     },
     headerText: {
@@ -137,8 +139,22 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(22),
     },
     noDataText: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(19),
+    },
+    noDataText2: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+        width: scaleUp(200),
+    },
+    moreButton: {
+        height: proportionalVerticalScale(40),
+        paddingHorizontal: scaleUp(32),
+        marginTop: scaleUp(20),
+    },
+    moreButtonText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
     },
 })
 
@@ -188,9 +204,8 @@ const MarketRow = memo(function MarketRow({
             onPress={() => {
                 if (activeCategoryKey === 'crypto') return
                 if (item.product === 1) {
-                    navigation.navigate('Stonks100Details', {
-                        screen: 'Stonks100Details',
-                        params: { symbol: item.symbol },
+                    navigation.navigate('Stonks100ChartDetailsV2', {
+                        symbol: item.symbol,
                     })
                 } else {
                     navigation.navigate('BottomTabs', {
@@ -376,6 +391,8 @@ export default function MarketList({
     emptyText = 'No data',
     contentContainerStyle,
     activeCategoryKey,
+    onPressMore,
+    showEmptyActionButton = false,
 }: Props) {
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
@@ -428,13 +445,30 @@ export default function MarketList({
     if (!items.length) {
         return (
             <View className="flex-col items-center justify-center flex-1 py-6">
-                <NoDataIcon size={108} fill={''} />
+                <NoDataIcon size={96} fill={''} />
                 <Text
-                    className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                    className="text-[16px] font-[400] text-center text-[--color-text] mt-[20px]"
                     style={styles.noDataText}
                 >
-                    {emptyText || t('colisting_list_text_nodata')}
+                    {t('market_empty_title')}
                 </Text>
+                <Text
+                    className="text-[12px] font-[400] text-center  text-[--color-text-subtle-weak] mt-[8px]"
+                    style={styles.noDataText2}
+                >
+                    {t('market_empty_no_pairs')}
+                </Text>
+                {showEmptyActionButton ? (
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.moreButton}
+                        textStyle={styles.moreButtonText}
+                        onPress={onPressMore}
+                        type="gray"
+                    >
+                        {t('market_empty_add_to_favorites')}
+                    </AppButton>
+                ) : null}
             </View>
         )
     }

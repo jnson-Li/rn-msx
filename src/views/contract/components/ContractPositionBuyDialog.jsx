@@ -8,7 +8,6 @@ import React, {
     useState,
 } from 'react'
 import Icon from '@/components/Icon'
-import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { Pressable, Text, View } from 'react-native'
@@ -19,7 +18,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
-import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 const ContractPositionBuyDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -94,27 +93,27 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     if (contract.contractOrderType === 'limit') {
                         toast.show({
                             message: t('stonks_order_placed'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // type: 'success',
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     } else {
                         toast.show({
                             message: t('stonks_contract_trade_successful'),
-                            type: 'success',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
+                            // type: 'success',
+                            // duration: 2000,
+                            // position: 'top',
+                            // offset: -80,
                         })
                     }
                 } else {
                     toast.show({
                         message: res.extra.msg,
-                        type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // type: 'error',
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                 }
 
@@ -127,10 +126,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
             .catch((error) => {
                 toast.show({
                     message: '合约交易失败',
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             })
             .finally((err) => {
@@ -153,95 +152,113 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
         },
     }))
     return (
-        <BottomCard ref={bottomSheetRef} snapPoints={['40%']}>
-            <View className="flex-col gap-[20px] px-3 mb-[20px]">
-                <SettingRow
-                    leftContent={{
-                        value: contract.contractOrderType === 'limit' ? '限价单买入' : '市价单买入',
-                        size: 'lg',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
-                />
-                <View className="flex-row items-center gap-[8px]">
-                    <View className="pb-[2px] pt-[1px] px-[4px] bg-[--color-text-up] rounded-[4px]">
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+        <BottomCard ref={bottomSheetRef}>
+            <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
+                <Text
+                    className="text-[--color-text] font-[600]"
+                    style={proportStyles.fs16}
+                >
+                    {contract.contractOrderType === 'limit' ? '限价单买入' : '市价单买入'}
+                </Text>
+                <View className="flex-row items-center" style={proportStyles.gap8}>
+                    <View
+                        className="bg-[--color-text-up]"
+                        style={[
+                            proportStyles.pb2,
+                            proportStyles.pt1,
+                            proportStyles.ph4,
+                            proportStyles.br4,
+                        ]}
+                    >
+                        <Text
+                            className="text-[#fff] text-center font-[600]"
+                            style={proportStyles.fs12}
+                        >
                             {t('stonks_open_long')}
                         </Text>
                     </View>
-                    <Text className="text-[--color-text] text-[14px] font-[500] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text] font-[500]"
+                        style={[proportStyles.fs14, proportStyles.lh20]}
+                    >
                         {currentContract?.type === 1
                             ? currentContract?.symbol + 'USDT'
                             : currentContract?.symbol}
                     </Text>
-                    <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text] font-[400]"
+                        style={[proportStyles.fs12, proportStyles.lh20]}
+                    >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text className="text-[--color-text-up] text-[14px] font-[500] leading-[20px] ">
+                    <Text
+                        className="text-[--color-text-up] font-[500]"
+                        style={[proportStyles.fs14, proportStyles.lh20]}
+                    >
                         {contract.contractUserConfig?.marginMode === 1
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {leverage + 'X'}
                     </Text>
                 </View>
-                <View className="flex-col gap-[8px]">
-                    <SettingRow
-                        leftContent={{
-                            value: t('investment_price'),
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value:
-                                contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.price + ' USDT'
-                                    : t('swaptrade_modal_dialog_option_market'),
-                            weight: 'bold',
-                        }}
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value:
-                                showdata.mode === 'amount'
-                                    ? t('swaptrade_input_placeholder_label_total')
-                                    : t('swaptrade_input_placeholder_label_amount'),
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value:
-                                (contract.contractOrderType === 'limit'
-                                    ? contract.contractLimitOrderInfo?.number
-                                    : contract.contractMarketOrderInfo?.number) +
+                <View className="flex-col" style={proportStyles.gap8}>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('investment_price')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {contract.contractOrderType === 'limit'
+                                ? contract.contractLimitOrderInfo?.price + ' USDT'
+                                : t('swaptrade_modal_dialog_option_market')}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {showdata.mode === 'amount'
+                                ? t('swaptrade_input_placeholder_label_total')
+                                : t('swaptrade_input_placeholder_label_amount')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {(contract.contractOrderType === 'limit'
+                                ? contract.contractLimitOrderInfo?.number
+                                : contract.contractMarketOrderInfo?.number) +
                                 (showdata.mode === 'amount'
                                     ? ' USDT'
-                                    : ' ' + currentContract?.symbol.replace('USDT', '')),
-                            weight: 'bold',
-                        }}
-                        fontSize="14px"
-                        fontWeight="400"
-                    />
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_margin'),
-                            color: 'grey',
-                        }}
-                        rightContent={{
-                            value:
-                                calculateActualMargin(
-                                    Number(showdata.totalAmount),
-                                    Number(leverage) || 1,
-                                ).actualMargin + ' USDT',
-                            weight: 'bold',
-                        }}
-                    />
+                                    : ' ' + currentContract?.symbol.replace('USDT', ''))}
+                        </Text>
+                    </View>
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('stonks_margin')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                        >
+                            {calculateActualMargin(
+                                Number(showdata.totalAmount),
+                                Number(leverage) || 1,
+                            ).actualMargin + ' USDT'}
+                        </Text>
+                    </View>
                 </View>
             </View>
-            <View className="px-3 border-t border-[--color-background-primary100] pt-[20px] ">
+            <View className=" border-t border-[--color-background-primary100] pt-[20px] ">
                 <Button
                     title={t('swaptrade_token_detail_text_buy')}
                     type="green"

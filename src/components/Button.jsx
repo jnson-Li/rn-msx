@@ -24,8 +24,9 @@
  * />
  */
 import React from 'react'
-import { TouchableOpacity, Text, View } from 'react-native'
-
+import { TouchableOpacity, Text, View, Pressable } from 'react-native'
+import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
 export default function Button({
     onPress,
     isDisabled = false,
@@ -33,7 +34,7 @@ export default function Button({
     title,
     isRounded = false,
     isOutline = false, // 新增：镂空按钮
-    height = 44,
+    height = 48,
     borderRadius = 0,
     fontColor = '--color-text',
     icon = null, // 新增：图标组件
@@ -66,18 +67,24 @@ export default function Button({
     // 镂空按钮的文字颜色使用背景色
     const textColor = isOutline ? backgroundColor : fontColor
 
+    // 禁用时去掉外部传入的 backgroundColor，让 className 的禁用色生效
+    const { backgroundColor: _propBgColor, ...restStyle } = props.style || {}
+    const resolvedStyle = isDisabled ? restStyle : { backgroundColor: _propBgColor, ...restStyle }
+
     return (
-        <TouchableOpacity
+        <Pressable
             onPress={onPress}
             disabled={isDisabled}
-            style={{
-                height,
-                opacity: isDisabled ? 0.65 : 1,
-                borderRadius: isRounded ? height / 2 : borderRadius,
-                borderWidth: isOutline ? 1 : 0,
-                ...props.style,
-            }}
-            className={`w-full ${isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
+            style={[
+                {
+                    // height,
+                    borderRadius: isRounded ? ps(height) / 2 : borderRadius,
+                    borderWidth: isOutline ? 1 : 0,
+                    ...resolvedStyle,
+                },
+                proportStyles[`h${height}`],
+            ]}
+            className={`w-full ${isDisabled ? 'bg-[--color-text-subtle-weak]' : isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
             <View className="flex-row items-center justify-center">
                 {icon && iconPosition === 'left' && (
@@ -88,8 +95,8 @@ export default function Button({
 
                 {title && (
                     <Text
-                        className={`text-[${textColor}] text-[14px] font-[500]`}
-                        style={{ lineHeight: height }}
+                        className={`text-[${textColor}] font-[500]`}
+                        style={{ lineHeight: height, ...proportStyles.fontSize16 }}
                     >
                         {title}
                     </Text>
@@ -101,6 +108,6 @@ export default function Button({
                     </View>
                 )}
             </View>
-        </TouchableOpacity>
+        </Pressable>
     )
 }

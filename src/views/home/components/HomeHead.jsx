@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Image } from 'expo-image'
+import LottieView from 'lottie-react-native'
 import Icon from '@/components/Icon'
 import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
@@ -9,8 +9,8 @@ import { StyleSheet, Text, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import DottedUnderlineText from './DottedUnderlineTextNew'
-import homeLogin from '@/assets/images/homeImgs/login.webp'
-import homeLogin_ligth from '@/assets/images/homeImgs/login_ligth.webp'
+import homeLogin from '@/assets/images/homeImgs/homeLogin.json'
+import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     authActions: {
         marginTop: proportionalVerticalScale(22),
         gap: proportionalScale(24),
+        paddingHorizontal: proportionalScale(16),
     },
     authButton: {
         height: proportionalVerticalScale(40),
@@ -48,6 +49,7 @@ const styles = StyleSheet.create({
     },
     accountWrapper: {
         width: '100%',
+        paddingHorizontal: proportionalScale(16),
     },
     balanceLabel: {
         fontSize: proportionalFontScale(13),
@@ -73,12 +75,13 @@ const styles = StyleSheet.create({
         marginRight: proportionalScale(8),
     },
     receiveButton: {
-        paddingHorizontal: proportionalScale(18),
-        paddingVertical: proportionalVerticalScale(9),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(8),
         borderRadius: proportionalScale(4),
     },
     receiveButtonText: {
         fontSize: proportionalFontScale(13),
+        fontWeight: '600',
         lineHeight: proportionalFontScale(18),
     },
 })
@@ -152,10 +155,12 @@ const HomeHead = ({ navigation }) => {
         <VStack className="w-full">
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
-                    <Image
+                    <LottieView
                         source={theme === 'light' ? homeLogin_ligth : homeLogin}
                         style={styles.guestImage}
-                        contentFit="contain"
+                        resizeMode="contain"
+                        autoPlay
+                        loop
                     />
                     {i18n.language == 'en' && (
                         <Text
@@ -234,87 +239,83 @@ const HomeHead = ({ navigation }) => {
                             )}
                         </Pressable>
                     </HStack>
-                    {showBalance ? (
-                        <Text
-                            className="text-[--color-text] font-semibold"
-                            style={styles.balanceValue}
-                        >
-                            ******
-                        </Text>
-                    ) : (
-                        <View
-                            className="flex-row items-center justify-between w-full"
-                            style={styles.balanceRow}
-                        >
-                            <VStack>
-                                <Text
-                                    className="text-[--color-text] font-semibold"
-                                    style={styles.balanceValue}
-                                >
-                                    {'$' + formatNumberMany(displayValue)}
-                                </Text>
+                    <View
+                        className="flex-row items-center justify-between w-full"
+                        style={styles.balanceRow}
+                    >
+                        <VStack>
+                            <Text
+                                className="text-[--color-text] font-semibold"
+                                style={styles.balanceValue}
+                            >
+                                {showBalance ? '******' : '$' + formatNumberMany(displayValue)}
+                            </Text>
 
-                                <Pressable
-                                    className="flex-row items-center w-full"
-                                    style={styles.todayProfitRow}
-                                    // onPress={() => setVisible(true)}
+                            <Pressable
+                                className="flex-row items-center w-full"
+                                style={styles.todayProfitRow}
+                                // onPress={() => setVisible(true)}
+                            >
+                                <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                                    {t('stonks_assets_today_earnings')}
+                                </DottedUnderlineText>
+                                <Text
+                                    className={`ml-2 ${
+                                        showBalance
+                                            ? 'text-[--color-text-weak]'
+                                            : Number(currentAmount?.daily_change_amount) < 0
+                                              ? 'text-[#FF5000]'
+                                              : Number(currentAmount?.daily_change_amount) > 0
+                                                ? 'text-[#00C805]'
+                                                : 'text-[--color-text-weak]'
+                                    }`}
                                 >
-                                    <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
-                                        {t('stonks_assets_today_earnings')}
-                                    </DottedUnderlineText>
-                                    <Text
-                                        className={`ml-2 ${
-                                            Number(currentAmount?.daily_change_amount) < 0
-                                                ? 'text-[#FF5000]'
-                                                : Number(currentAmount?.daily_change_amount) > 0
-                                                  ? 'text-[#00C805]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                    >
-                                        {(Number(currentAmount?.daily_change_amount) || 0) < 0
-                                            ? '-$' +
-                                              Math.abs(
-                                                  Number(currentAmount?.daily_change_amount) || 0,
-                                              )
-                                            : Number(currentAmount?.daily_change_amount) > 0
-                                              ? '+$' +
-                                                (Number(currentAmount?.daily_change_amount) || 0)
-                                              : '$' + Number(currentAmount?.daily_change_amount)}
-                                    </Text>
-                                    <Text
-                                        className={`ml-1 ${
-                                            Number(currentAmount?.daily_change_percent) < 0
-                                                ? 'text-[#FF5000]'
-                                                : Number(currentAmount?.daily_change_percent) > 0
-                                                  ? 'text-[#00C805]'
-                                                  : 'text-[--color-text-weak]'
-                                        }`}
-                                        style={styles.profitRightSpace}
-                                    >
-                                        ({(Number(currentAmount?.daily_change_percent) || 0) + '%'})
-                                    </Text>
-                                </Pressable>
-                            </VStack>
-                            <HStack className="items-center">
-                                <Pressable
-                                    className="flex-row items-center bg-[#BCFF2F]"
-                                    style={styles.receiveButton}
-                                    onPress={() =>
-                                        navigation.navigate('BottomTabs', {
-                                            screen: 'AccontPage',
-                                        })
-                                    }
+                                    {showBalance
+                                        ? '******'
+                                        : (Number(currentAmount?.daily_change_amount) || 0) < 0
+                                          ? '-$' +
+                                            Math.abs(
+                                                Number(currentAmount?.daily_change_amount) || 0,
+                                            )
+                                          : Number(currentAmount?.daily_change_amount) > 0
+                                            ? '+$' +
+                                              (Number(currentAmount?.daily_change_amount) || 0)
+                                            : '$' + Number(currentAmount?.daily_change_amount)}
+                                </Text>
+                                <Text
+                                    className={`ml-1 ${
+                                        showBalance
+                                            ? 'text-[--color-text-weak]'
+                                            : Number(currentAmount?.daily_change_percent) < 0
+                                              ? 'text-[#FF5000]'
+                                              : Number(currentAmount?.daily_change_percent) > 0
+                                                ? 'text-[#00C805]'
+                                                : 'text-[--color-text-weak]'
+                                    }`}
+                                    style={styles.profitRightSpace}
                                 >
-                                    <AlignAndroidText
-                                        fontWeight="medium"
-                                        style={styles.receiveButtonText}
-                                    >
-                                        {t('commonall_column_tab_receive')}
-                                    </AlignAndroidText>
-                                </Pressable>
-                            </HStack>
-                        </View>
-                    )}
+                                    {showBalance
+                                        ? '(******)'
+                                        : `(${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
+                                </Text>
+                            </Pressable>
+                        </VStack>
+                        <HStack className="items-center">
+                            <Pressable
+                                className="flex-row items-center bg-[#BCFF2F]"
+                                style={styles.receiveButton}
+                                onPress={() =>
+                                    navigation.navigate('SelectAssetScreen', {
+                                        type: 'receive',
+                                    })
+                                }
+                            >
+                                <Text style={styles.receiveButtonText}>
+                                    {t('commonall_column_tab_receive')}
+                                </Text>
+                            </Pressable>
+                        </HStack>
+                    </View>
                 </View>
             )}
             <DailyProfitSheet

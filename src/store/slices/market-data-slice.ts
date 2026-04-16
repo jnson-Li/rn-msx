@@ -32,10 +32,11 @@ const initialState: MarketDataState = {
 
 export const makeCategoryConfigKey = (tab: string) => tab
 
-export const makeMarketCacheKey = (tab: string, category: string, sort: SortState) => {
+export const makeMarketCacheKey = (tab: string, category: string, sort: SortState, tags = '') => {
     const sortField = sort.field ?? 'none'
     const sortOrder = sort.order ?? 'none'
-    return `${tab}:${category}:${sortField}:${sortOrder}`
+    const tagsKey = tags || 'none'
+    return `${tab}:${category}:${tagsKey}:${sortField}:${sortOrder}`
 }
 
 const pruneMarketCache = (
@@ -98,11 +99,12 @@ const marketDataSlice = createSlice({
                 scene: MarketScene
                 tab: string
                 category: string
+                tags?: string
                 sort: SortState
             }>,
         ) => {
-            const { scene, tab, category, sort } = action.payload
-            const key = makeMarketCacheKey(tab, category, sort)
+            const { scene, tab, category, tags, sort } = action.payload
+            const key = makeMarketCacheKey(tab, category, sort, tags)
             const prev = state[scene].cacheByKey[key] ?? createEmptyCache()
 
             state[scene].cacheByKey[key] = {
@@ -119,14 +121,16 @@ const marketDataSlice = createSlice({
                 scene: MarketScene
                 tab: string
                 category: string
+                tags?: string
                 sort: SortState
                 list: MarketRowItem[]
                 total: number
                 preserveListOnEmpty?: boolean
             }>,
         ) => {
-            const { scene, tab, category, sort, list, total, preserveListOnEmpty } = action.payload
-            const key = makeMarketCacheKey(tab, category, sort)
+            const { scene, tab, category, tags, sort, list, total, preserveListOnEmpty } =
+                action.payload
+            const key = makeMarketCacheKey(tab, category, sort, tags)
             const prev = state[scene].cacheByKey[key] ?? createEmptyCache()
             const shouldKeepPreviousList =
                 preserveListOnEmpty === true && prev.list.length > 0 && list.length === 0
@@ -147,12 +151,13 @@ const marketDataSlice = createSlice({
                 scene: MarketScene
                 tab: string
                 category: string
+                tags?: string
                 sort: SortState
                 error: string
             }>,
         ) => {
-            const { scene, tab, category, sort, error } = action.payload
-            const key = makeMarketCacheKey(tab, category, sort)
+            const { scene, tab, category, tags, sort, error } = action.payload
+            const key = makeMarketCacheKey(tab, category, sort, tags)
             const prev = state[scene].cacheByKey[key] ?? createEmptyCache()
 
             state[scene].cacheByKey[key] = {

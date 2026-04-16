@@ -3,7 +3,9 @@ import { HStack, VStack, Input, InputField } from '@/components/ui'
 import StepSelector from '@/components/StepSelector'
 import Icon from '@/components/Icon'
 import React, { useEffect, useMemo, useRef, useState, useCallback, use } from 'react'
-import DropdownSelector from '@/components/DropdownSelector'
+import ContractPositionBuyDialog from '@/views/contract/components/ContractPositionBuyDialog'
+import ContractPositionSellDialog from '@/views/contract/components/ContractPositionSellDialog'
+import ContractOrderCurrencyDialog from '@/views/contract/components/ContractOrderCurrencyDialog'
 import Button from '@/components/Button'
 import SettingRow from '@/components/SettingRow'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
@@ -18,7 +20,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin.js'
 import { queryKycStatus } from '@/api/us-trade'
 import Separator from '@/components/Separator'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { scale } from '@/utils/size-matters'
 import {
     Actionsheet,
     ActionsheetContent,
@@ -163,13 +165,13 @@ const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPri
                         />
                     </Input>
                 </View>
-                <TouchableOpacity onPress={onSetLatestPrice}>
+                <Pressable onPress={onSetLatestPrice}>
                     <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
                         <Text className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
                             {t('chart_tooltip_triggerprice_lastprice')}
                         </Text>
                     </View>
-                </TouchableOpacity>
+                </Pressable>
             </VStack>
         )}
         {orderType === 'market' && (
@@ -227,14 +229,15 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
     </View>
 ))
 const Order = ({
-    closeThePositionBuyRef,
-    closeThePositionSellRef,
     // orderType = 'limit',
     orderInputInfo,
     limitOrderChange,
     posListChange,
     changeOrderInputInfo,
 }) => {
+    const closeThePositionBuyRef = useRef(null)
+    const closeThePositionSellRef = useRef(null)
+    const orderCurrencyDialogRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const contractData = useSelector(selectContractData, shallowEqual)
     const [balance, setBalance] = useState(0) // || 10000 //测试数据
@@ -421,12 +424,12 @@ const Order = ({
 
     // 设置最新价格 --- 限价单
     const setLatestPrice = useCallback(() => {
-        const latestPrice = RealTimeDataRef.current?.close
+        const latestPrice = RealTimeDataRef.current?.close ?? currentContract?.price
         updateInputField(
             'price',
             formatDecimalInput(latestPrice || '0', currentContract?.pricePrecision),
         )
-    }, [updateInputField, currentContract?.pricePrecision])
+    }, [updateInputField, currentContract?.pricePrecision, currentContract?.price])
 
     // 缓存强平价格计算
     const liquidationPrices = useMemo(() => {
@@ -493,9 +496,9 @@ const Order = ({
         //     return false
         // }
         // 两秒内只能点击一次
-        const now = Date.now()
-        if (now - handleBtnClickRef.current < 2000) return
-        handleBtnClickRef.current = now
+        // const now = Date.now()
+        // if (now - handleBtnClickRef.current < 2000) return
+        // handleBtnClickRef.current = now
 
         const priceValue = Number(userInputInfo?.price)
         const number = Number(userInputInfo?.number)
@@ -505,8 +508,8 @@ const Order = ({
                 toast.show({
                     message: '请输入有效合约价格',
                     type: 'warning',
-                    position: 'top',
-                    offset: -80,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 return false
             }
@@ -516,8 +519,8 @@ const Order = ({
             toast.show({
                 message: '请输入有效合约数量',
                 type: 'warning',
-                position: 'top',
-                offset: -80,
+                // position: 'top',
+                // offset: -80,
             })
             return false
         }
@@ -596,6 +599,14 @@ const Order = ({
     const handleCurrencySelect = useCallback((option) => {
         setCurrencyTypeSelect(option)
     }, [])
+
+    const openCurrencyTypeSelector = useCallback(() => {
+        orderCurrencyDialogRef?.current?.open({
+            options,
+            selectedKey: currencyTypeSelect?.key,
+            onSelect: handleCurrencySelect,
+        })
+    }, [orderCurrencyDialogRef, options, currencyTypeSelect?.key, handleCurrencySelect])
 
     // 缓存计算结果
     const marginValue = useMemo(() => {
@@ -679,32 +690,16 @@ const Order = ({
                                 className="text-[--color-text] text-[14px] font-[500]"
                             />
                         </Input>
-                        <DropdownSelector
-                            renderTrigger={() => (
-                                <View className="flex-row gap-[4px] items-center">
-                                    <Text className="text-[--color-text]  text-[14px] font-[500]">
-                                        {currencyTypeSelect?.label}
-                                    </Text>
-                                    <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                                </View>
-                            )}
-                            renderItem={(item) => (
-                                <View className="w-[100%] flex-row justify-center items-center px-2 py-2">
-                                    <Text className="text-[--color-text] text-[14px] font-[400]">
-                                        {item.label}
-                                    </Text>
-                                </View>
-                            )}
-                            dropdownStyle={{
-                                top: verticalScale(30),
-                                right: 0,
-                                minWidth: scale(120),
-                                maxHeight: verticalScale(350),
-                            }}
-                            options={options}
-                            defaultSelectedKey={currencyTypeSelect?.key}
-                            onSelect={handleCurrencySelect}
-                        />
+                        <Pressable
+                            activeOpacity={0.8}
+                            onPress={openCurrencyTypeSelector}
+                            className="flex-row gap-[4px] items-center"
+                        >
+                            <Text className="text-[--color-text] text-[14px] font-[500]">
+                                {currencyTypeSelect?.label}
+                            </Text>
+                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
+                        </Pressable>
                     </View>
                     <Text
                         className="text-[--color-text-subtle] text-[12px] font-[400]"
@@ -715,7 +710,7 @@ const Order = ({
                 </View>
             </VStack>
 
-            <View className="w-full px-4 pt-2">
+            <View className="w-full  pt-2">
                 <StepSelector
                     steps={ORDER_MARGIN_PERCENT_STEPS}
                     value={scroolValue}
@@ -817,6 +812,9 @@ const Order = ({
                     </View>
                 </ActionsheetContent>
             </Actionsheet> */}
+            <ContractPositionBuyDialog ref={closeThePositionBuyRef} />
+            <ContractPositionSellDialog ref={closeThePositionSellRef} />
+            <ContractOrderCurrencyDialog ref={orderCurrencyDialogRef} />
         </>
     )
 }

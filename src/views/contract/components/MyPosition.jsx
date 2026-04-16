@@ -1,5 +1,9 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { View, Text, Pressable, TouchableOpacity, FlatList, TextInput } from 'react-native'
+import ContractStopProfitDialog from '@/views/contract/components/ContractStopProfitDialog'
+import ContractPositionDialog from '@/views/contract/components/ContractPositionDialog'
+import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
+import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
 import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -11,10 +15,11 @@ import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import Animated, { useSharedValue, useAnimatedProps, runOnJS } from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
-import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 import navigation from '@/navigation/navigation'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
@@ -104,7 +109,7 @@ const PositionListItem = React.memo(
                 // pnl: formatPrice(pnlValue.value, 2),
                 // rateReturn: formatPrice(rateValue.value, 2),
             }
-            runOnJS(handleShare)(shareData)
+            scheduleOnRN(handleShare, shareData)
         }
 
         const handleClickSymbol = (symbol, coType) => {
@@ -118,29 +123,43 @@ const PositionListItem = React.memo(
         }
         // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
-            <View className="bg-[--color-background-primary50] p-[12px] rounded-[16px] mt-[12px]">
+            <View
+                className="bg-[--color-background-primary50]"
+                style={[proportStyles.p12, proportStyles.mb10, proportStyles.br16]}
+            >
                 <View className="flex-row items-center justify-between">
                     <Pressable
                         onPress={() => handleClickSymbol(item.symbol, item.coType)}
-                        className="flex-row items-center gap-[8px] mb-[10px]"
+                        className="flex-row items-center"
+                        style={[proportStyles.gap8, proportStyles.mb10]}
                     >
                         <View
-                            className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                            className={`bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
+                            style={[
+                                proportStyles.pb2,
+                                proportStyles.pt1,
+                                proportStyles.ph4,
+                                proportStyles.br4,
+                            ]}
                         >
-                            <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                            <Text
+                                className="text-[#fff] text-center font-[600]"
+                                style={proportStyles.fs12}
+                            >
                                 {item.longFlag == 1
                                     ? t('stonks_open_long')
                                     : t('stonks_open_short')}
                             </Text>
                         </View>
-                        <Text className="text-[--color-text] text-[14px] font-[500]">
+                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
                             {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                         </Text>
-                        <Text className="text-[--color-text] text-[12px] font-[400]">
+                        <Text className="text-[--color-text] font-[400]" style={proportStyles.fs12}>
                             {t('commonall_filter_dropdown_perpetual')}
                         </Text>
                         <Text
-                            className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] text-[14px] font-[500]`}
+                            className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                            style={proportStyles.fs14}
                         >
                             {item.marginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
@@ -148,9 +167,9 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </Text>
                     </Pressable>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <SettingRow
@@ -172,7 +191,7 @@ const PositionListItem = React.memo(
                         style={{
                             padding: 0,
                             width: 120,
-                            fontSize: scale(18),
+                            ...proportStyles.fs16,
                             fontWeight: '700',
                             color:
                                 pnlDisplayValue > 0
@@ -189,7 +208,7 @@ const PositionListItem = React.memo(
                             padding: 0,
                             width: 120,
                             textAlign: 'right',
-                            fontSize: scale(18),
+                            ...proportStyles.fs16,
                             fontWeight: '700',
                             color:
                                 rateDisplayValue > 0
@@ -226,7 +245,11 @@ const PositionListItem = React.memo(
                         weight: 'bold',
                         icon: item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
-                                <Icon size={scale(24)} color="--color-text" icon="&#xe602;" />
+                                <Icon
+                                    size={proportStyles.w24.width}
+                                    color="--color-text"
+                                    icon="&#xe602;"
+                                />
                             </Pressable>
                         ),
                     }}
@@ -247,13 +270,13 @@ const PositionListItem = React.memo(
                 />
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Text className="text-[--color-text] text-[14px] font-bold">
+                    <Text style={[proportStyles.fs14]} className="text-[--color-text] font-[600]">
                         {item.avgPrice}
                     </Text>
                     <AnimatedTextInput
-                        className="text-[--color-text] text-[14px] font-bold"
+                        className="text-[--color-text] font-[600]"
                         editable={false}
-                        style={{ padding: 0, width: 120, textAlign: 'right' }}
+                        style={[proportStyles.fs14, { padding: 0, width: 120, textAlign: 'right' }]}
                         animatedProps={markPriceAnimatedProps}
                         defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
                     ></AnimatedTextInput>
@@ -291,14 +314,18 @@ const PositionListItem = React.memo(
                         icon: (
                             <Pressable
                                 hitSlop={{
-                                    top: scale(30),
-                                    bottom: scale(30),
-                                    left: scale(30),
-                                    right: scale(30),
+                                    top: proportStyles.mt30.marginTop,
+                                    bottom: proportStyles.mb30.marginBottom,
+                                    left: proportStyles.ml30.marginLeft,
+                                    right: proportStyles.mr30.marginRight,
                                 }}
                                 onPress={() => handleClose(item, 'setStopProfit')}
                             >
-                                <Icon size={scale(24)} color="--color-text" icon="&#xe630;" />
+                                <Icon
+                                    size={proportStyles.w24.width}
+                                    color="--color-text"
+                                    icon="&#xe630;"
+                                />
                             </Pressable>
                         ),
                     }}
@@ -307,17 +334,25 @@ const PositionListItem = React.memo(
                 <HStack className="items-center justify-between pt-2">
                     <Pressable
                         onPress={() => handleClosePosition(item)}
-                        className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                        className="bg-[--color-background-primary100]"
+                        style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
+                        <Text
+                            className="text-[--color-text] leading-normal text-center"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_oneClick_close')}
                         </Text>
                     </Pressable>
                     <Pressable
                         onPress={() => handleClose(item, 'stopLoss')}
-                        className="w-[48%] bg-[--color-background-primary100] rounded-[8px] p-3"
+                        className="bg-[--color-background-primary100]"
+                        style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text className="text-[--color-text] leading-normal text-center text-[14px]">
+                        <Text
+                            className="text-[--color-text] leading-normal text-center"
+                            style={proportStyles.fs14}
+                        >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
                         </Text>
                     </Pressable>
@@ -327,17 +362,23 @@ const PositionListItem = React.memo(
     },
 )
 
+const styles = {
+    halfButton: {
+        width: '48%',
+    },
+}
+
 export default function MyPosition({
-    stopProfitRef,
-    closeThePositionRef,
-    adjustMarginRef,
     handleDataEmpty,
-    shareDialogRef,
     cacleRealtimePnlAndBalance,
     positions,
     myPositionList,
     stopProfitOnChange,
 }) {
+    const stopProfitRef = useRef(null)
+    const closeThePositionRef = useRef(null)
+    const adjustMarginRef = useRef(null)
+    const shareDialogRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
     const dispath = useDispatch()
@@ -389,18 +430,18 @@ export default function MyPosition({
                 toast.show({
                     message: t('stonks_closing_successful'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             } catch (err) {
                 console.error('平仓失败:', err)
                 toast.show({
                     message: '平仓失败',
                     type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         },
@@ -476,6 +517,10 @@ export default function MyPosition({
                     handleShare={handleShare}
                 />
             ))}
+            <ContractStopProfitDialog ref={stopProfitRef} />
+            <ContractPositionDialog ref={closeThePositionRef} />
+            <ContractAdjustMarginDialog ref={adjustMarginRef} />
+            <ContractShareDialog ref={shareDialogRef} />
         </>
     )
 }

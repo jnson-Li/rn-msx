@@ -1,1 +1,1 @@
-export const TAB_BAR_PROTRUSION_HEIGHT = 32
+export const TAB_BAR_PROTRUSION_HEIGHT = 30

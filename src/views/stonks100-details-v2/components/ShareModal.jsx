@@ -1,0 +1,607 @@
+import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
+import { Dimensions, InteractionManager, Platform, Pressable, Text, View } from 'react-native'
+import BottomCard from '@/components/BottomCard'
+import SettingRow from '@/components/SettingRow'
+import Icon from '@/components/Icon'
+import ViewShot, { captureRef } from 'react-native-view-shot'
+import { useTranslation } from 'react-i18next'
+import { HStack, VStack } from '@/components/ui'
+import { Image } from 'expo-image'
+import logo from '@/assets/images/share/logo.png'
+import bgPicOne from '@/assets/images/share/newBgOne.png'
+import bgPicTwo from '@/assets/images/share/newBgTwo.png'
+import bgPicThird from '@/assets/images/share/newBgThree.png'
+import QRCode from 'react-native-qrcode-svg'
+import * as MediaLibrary from 'expo-media-library'
+import * as Linking from 'expo-linking'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { useToast } from '@/hooks/useToast.jsx'
+import { addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
+import { scale, verticalScale } from '@/utils/size-matters'
+import { useSelector } from 'react-redux'
+import { truncateDecimalTrimZero } from '@/utils/utils'
+import PagerView from 'react-native-pager-view'
+import {
+    Modal,
+    ModalBackdrop,
+    ModalContent,
+    ModalCloseButton,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from '@/components/ui/modal'
+import { Button, ButtonText } from '@/components/ui/button'
+import { Heading } from '@/components/ui/heading'
+
+const imgList = [bgPicOne, bgPicTwo, bgPicThird]
+
+const ShareModal = ({}, ref) => {
+    const [currentPosition, setCurrentPosition] = useState({})
+    const [url, setUrl] = useState('')
+    const [selectValue, setSelectValue] = useState('profit')
+    const [currentIndex, setCurrentIndex] = useState(0)
+    const [pagerHeight, setPagerHeight] = useState(() => verticalScale(420))
+    const toast = useToast()
+    const bottomSheetRef = useRef(null)
+    const imageRefList = useRef({})
+    const imageRef = useRef(null)
+    const pagerRef = useRef(null)
+    const sharePageHeightsRef = useRef({})
+    const lastDotPressTimeRef = useRef(0)
+    const { t, i18n } = useTranslation()
+    const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
+    const cardWidth = Dimensions.get('window').width - scale(24)
+    const items = [
+        { label: t('stonks_share_modal_pnl'), value: 'profit' },
+        { label: t('stonks_share_modal_rate'), value: 'profitRate' },
+        {
+            label: t('share_pnl_and_rate'),
+            value: 'profitAndRate',
+        },
+    ]
+    const [showModal, setShowModal] = useState(false)
+
+    const { theme } = useSelector((state) => state.user)
+    const getUsTradeCode = async () => {
+        if (Platform.OS === 'android') {
+            setUrl('https://play.google.com/store/apps/details?id=com.msx.exapp')
+        } else if (Platform.OS === 'ios') {
+            setUrl('https://apps.apple.com/us/app/msx-buy-bitcoin-crypto/id6759999989')
+        } else {
+            setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
+        }
+    }
+
+    const onSaveImageAsync = async () => {
+        try {
+            const targetRef = imageRefList.current?.[currentIndex] ?? imageRef.current
+            if (!targetRef?.capture) {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
+
+            await new Promise((resolve) => InteractionManager.runAfterInteractions(() => resolve()))
+            await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+            await new Promise((resolve) => setTimeout(resolve, 80))
+
+            const localUri = await Promise.race([
+                captureRef(targetRef, {
+                    format: 'jpg',
+                    quality: 0.95,
+                    result: 'tmpfile',
+                }),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('capture_timeout')), 5000),
+                ),
+            ])
+            if (!localUri) {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
+
+            const assetUri = localUri.startsWith('file://') ? localUri : `file://${localUri}`
+            await MediaLibrary.saveToLibraryAsync(assetUri)
+
+            toast.show({
+                message: t('picture_saved__album'),
+                type: 'success',
+                duration: 2000,
+                position: 'top',
+                offset: -80,
+            })
+        } catch (e) {
+            console.error('保存分享错误', e)
+            if (e?.message === 'capture_timeout') {
+                toast.show({ message: t('commonall_error_toast') })
+                return
+            }
+            toast.show({ message: t('commonall_error_toast') })
+        }
+    }
+
+    const ensureSavePhotoPermission = async () => {
+        try {
+            const currentPermission = await MediaLibrary.getPermissionsAsync(true)
+
+            if (currentPermission.granted) {
+                return true
+            }
+
+            if (currentPermission.canAskAgain === false) {
+                setShowModal(true)
+                toast.show({ message: t('commonall_no_permission_toast') })
+                return false
+            }
+
+            const requestedPermission = await MediaLibrary.requestPermissionsAsync(true)
+
+            if (requestedPermission.granted) {
+                return true
+            }
+
+            if (requestedPermission.canAskAgain === false) {
+                setShowModal(true)
+            }
+            toast.show({ message: t('commonall_no_permission_toast') })
+            return false
+        } catch (error) {
+            console.error('保存相册权限请求失败:', error)
+            toast.show({ message: t('commonall_error_toast') })
+            return false
+        }
+    }
+
+    const checkHandle = async () => {
+        const hasPermission = await ensureSavePhotoPermission()
+        if (!hasPermission) {
+            return
+        }
+
+        await onSaveImageAsync()
+    }
+
+    const handleCopyLink = () => {
+        if (!url) return
+        useCopyToClipboard(url).then(() => {
+            toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
+        })
+    }
+
+    const handleNavigate = async (to) => {
+        const shareText =
+            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
+                ? '市场机会不等人，下一张战绩单属于你 🚀'
+                : 'No waiting in markets - the next trade is yours 🚀'
+        try {
+            switch (to) {
+                case 'X':
+                    await Linking.openURL(
+                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
+                    )
+                    break
+                case 'Telegram':
+                    await Linking.openURL(
+                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
+                    )
+                    break
+                default:
+                    break
+            }
+        } catch (error) {
+            console.error('跳转失败:', error)
+        }
+    }
+
+    const getValueClass = (value) => {
+        return Number(value) < 0
+            ? 'text-[--color-text-down]'
+            : Number(value) > 0
+              ? 'text-[--color-text-up]'
+              : 'text-[--color-text-weak]'
+    }
+
+    const renderProfitSection = () => {
+        return (
+            <>
+                {(selectValue === 'profit' || selectValue === 'profitAndRate') && (
+                    <View>
+                        <Text className="text-[12px] text-[--color-text-subtle]">
+                            {selectValue === 'profit'
+                                ? t('stonks_share_modal_pnl')
+                                : t('share_pnl_and_rate')}
+                        </Text>
+                        <Text
+                            className={`text-[20px] font-[600] ${getValueClass(
+                                currentPosition?.pnlAmt,
+                            )}`}
+                        >
+                            {Number(currentPosition?.pnlAmt) > 0
+                                ? `+${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
+                                : Number(currentPosition?.pnlAmt) < 0
+                                  ? `-${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
+                                  : '0 '}
+                            <Text
+                                className={`text-[14px] ml-[4px] ${getValueClass(currentPosition?.pnlAmt)}`}
+                            >
+                                USDT
+                            </Text>
+                        </Text>
+                    </View>
+                )}
+                {(selectValue === 'profitRate' || selectValue === 'profitAndRate') && (
+                    <View>
+                        <Text className="text-[12px] text-[--color-text-subtle]">
+                            {selectValue === 'profitRate' && t('stonks_share_modal_rate')}
+                        </Text>
+                        <Text
+                            className={`${
+                                selectValue !== 'profitAndRate' ? 'text-[20px]' : 'text-[16px]'
+                            } font-[600] ${getValueClass(currentPosition?.pnlRatio)}`}
+                        >
+                            {Number(currentPosition?.pnlRatio) > 0
+                                ? `+${currentPosition?.pnlRatio}%`
+                                : Number(currentPosition?.pnlRatio) < 0
+                                  ? `-${Math.abs(currentPosition?.pnlRatio)}%`
+                                  : `${currentPosition?.pnlRatio || 0}%`}
+                        </Text>
+                    </View>
+                )}
+            </>
+        )
+    }
+
+    const renderPriceSection = () => {
+        return (
+            <View className="flex flex-col gap-[12px]">
+                <View className="flex flex-col gap-[4px]">
+                    <Text className="text-[12px] text-[--color-text-subtle]">
+                        {t('stonks_cost_price')}
+                    </Text>
+                    <Text className="text-[14px] font-[500] text-[#fff]">
+                        ${currentPosition?.costPrice ?? '--'}
+                    </Text>
+                </View>
+                <View className="flex flex-col gap-[4px]">
+                    <Text className="text-[12px] text-[--color-text-subtle]">
+                        {t('stonks_latest_price')}
+                    </Text>
+                    <Text className="text-[14px] font-[500] text-[#fff]">
+                        $
+                        {truncateDecimalTrimZero(
+                            currentPosition?.price,
+                            currentPosition?.pricePrecision || 2,
+                        )}
+                    </Text>
+                </View>
+            </View>
+        )
+    }
+
+    useEffect(() => {
+        sharePageHeightsRef.current = {}
+    }, [selectValue])
+
+    useImperativeHandle(ref, () => ({
+        open: (data) => {
+            setCurrentPosition(data)
+            setSelectValue('profit')
+            setCurrentIndex(0)
+            sharePageHeightsRef.current = {}
+            setPagerHeight(verticalScale(420))
+            getUsTradeCode()
+            setTimeout(() => {
+                bottomSheetRef.current?.open()
+                setTimeout(() => {
+                    pagerRef.current?.setPageWithoutAnimation?.(0)
+                }, 10)
+            }, 100)
+        },
+    }))
+
+    const onPageSelected = (event) => {
+        const index = event?.nativeEvent?.position ?? 0
+        setCurrentIndex(index)
+    }
+
+    const handleDotPress = (index) => {
+        const now = Date.now()
+        if (now - lastDotPressTimeRef.current < 500 || index === currentIndex) {
+            return
+        }
+        lastDotPressTimeRef.current = now
+
+        setCurrentIndex(index)
+        if (pagerRef.current) {
+            if (
+                Platform.OS === 'ios' &&
+                typeof pagerRef.current.setPageWithoutAnimation === 'function'
+            ) {
+                pagerRef.current.setPageWithoutAnimation(index)
+            } else if (typeof pagerRef.current.setPage === 'function') {
+                pagerRef.current.setPage(index)
+            } else if (typeof pagerRef.current.setPageWithoutAnimation === 'function') {
+                pagerRef.current.setPageWithoutAnimation(index)
+            }
+        }
+    }
+
+    const renderH5InfoContent = (bgImage, index) => {
+        return (
+            <ViewShot
+                key={index}
+                ref={(node) => {
+                    imageRefList.current[index] = node
+                    if (index === currentIndex) {
+                        imageRef.current = node
+                    }
+                }}
+                options={{ format: 'jpg', quality: 0.95 }}
+                collapsable={false}
+            >
+                <View
+                    collapsable={false}
+                    className="relative rounded-[12px] bg-black pb-4"
+                    style={{ width: cardWidth, overflow: 'hidden' }}
+                    onLayout={(e) => {
+                        if (Platform.OS === 'ios') return
+                        const h = Math.ceil(e.nativeEvent.layout.height)
+                        if (h <= 0) return
+                        sharePageHeightsRef.current[index] = h
+                        const maxH = Math.max(
+                            ...Object.values(sharePageHeightsRef.current),
+                            verticalScale(200),
+                        )
+                        setPagerHeight((prev) => (maxH > prev ? maxH : prev))
+                    }}
+                >
+                    <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
+                    <View className="relative px-4">
+                        <HStack className="justify-between items-center mt-[12px]">
+                            <View className="flex items-center justify-start">
+                                <Image source={logo} style={styles.logo} contentFit="contain" />
+                            </View>
+                            {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                {tokenAddress ? addressAbbreviationOther(tokenAddress, 6, 4) : ''}
+                            </Text> */}
+                        </HStack>
+
+                        <View className="mt-[40px] flex flex-col gap-[24px]">
+                            <View className="flex flex-col gap-[4px]">
+                                <Text className="text-[16px] font-[600] text-white">
+                                    {currentPosition?.tokenKey}
+                                </Text>
+                                <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                    {t('dela_spot')}
+                                </Text>
+                            </View>
+
+                            <View>{renderProfitSection()}</View>
+
+                            {renderPriceSection()}
+                            <View
+                                className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
+                            ></View>
+                            <View className="flex-row items-center justify-between">
+                                <View className="flex-col gap-[4px] flex-1">
+                                    {i18n.language === 'zh' ? (
+                                        <>
+                                            <Text className="text-[12px] text-[--color-text-subtle]">
+                                                扫码加入MSX
+                                            </Text>
+                                            <Text className="font-[500] text-[14px] text-[#fff]">
+                                                让优质资产自由流通
+                                            </Text>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Text className="text-[12px] text-white font-[400]">
+                                                Real Value On-Chain from{'\n'}
+                                                Wall Street to Your Wallet
+                                            </Text>
+                                        </>
+                                    )}
+                                </View>
+
+                                {!!(url || process.env.EXPO_PUBLIC_VITE_API_PATH) && (
+                                    <View className="rounded-md bg-white p-[4px] ml-4">
+                                        <QRCode
+                                            value={url || process.env.EXPO_PUBLIC_VITE_API_PATH}
+                                            size={56}
+                                            level="M"
+                                        />
+                                    </View>
+                                )}
+                            </View>
+                        </View>
+                    </View>
+                </View>
+            </ViewShot>
+        )
+    }
+
+    return (
+        <BottomCard
+            ref={bottomSheetRef}
+            snapPoints={[Platform.OS === 'ios' ? '85%' : '85%']}
+            scrollEnabled={false}
+            enableContentPanningGesture={false}
+            enableDynamicSizing={false}
+        >
+            <View className="px-3 pb-4">
+                <Text className="text-[16px] text-center font-[600] text-[--color-text]">
+                    {t('stonks_share_modal_header')}
+                </Text>
+            </View>
+            <View className="px-3 pt-4">
+                <PagerView
+                    ref={pagerRef}
+                    initialPage={0}
+                    style={{
+                        width: cardWidth,
+                        height: Platform.OS === 'ios' ? verticalScale(455) : pagerHeight,
+                        backgroundColor: 'black',
+                        borderRadius: 12,
+                    }}
+                    scrollEnabled={true}
+                    onPageSelected={onPageSelected}
+                    className="bg-black border"
+                >
+                    {imgList.map((item, index) => (
+                        <View key={index} style={{ width: cardWidth, alignSelf: 'flex-start' }}>
+                            {renderH5InfoContent(item, index)}
+                        </View>
+                    ))}
+                </PagerView>
+
+                <HStack className="items-center justify-center gap-[8px]">
+                    {imgList.map((_, index) => (
+                        <Pressable
+                            key={index}
+                            hitSlop={8}
+                            className="h-[16px] items-center justify-center"
+                            onPress={() => handleDotPress(index)}
+                        >
+                            <View
+                                className={`h-[6px] w-[6px] rounded-full ${
+                                    currentIndex === index
+                                        ? 'bg-[--color-text]'
+                                        : 'bg-[--color-text-disabled]'
+                                }`}
+                            />
+                        </Pressable>
+                    ))}
+                </HStack>
+
+                <View className="mt-5 flex-col gap-[24px]">
+                    <VStack className="gap-[8px]">
+                        <Text className="text-[--color-text-subtle]">{t('share_select_info')}</Text>
+                        <HStack className="flex-wrap gap-[16px]">
+                            {items.map((item) => (
+                                <Pressable
+                                    key={item.value}
+                                    className="flex-row items-center"
+                                    onPress={() => setSelectValue(item.value)}
+                                >
+                                    <View
+                                        className={`mr-[6px] h-[14px] w-[14px] items-center justify-center rounded-full border ${
+                                            selectValue === item.value
+                                                ? 'border-[--color-text]'
+                                                : 'border-[--color-text-subtle]'
+                                        }`}
+                                    >
+                                        {selectValue === item.value && (
+                                            <View className="h-[8px] w-[8px] rounded-full bg-[--color-text]" />
+                                        )}
+                                    </View>
+                                    <Text className="text-[14px] text-[--color-text-subtle]">
+                                        {item.label}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </HStack>
+                    </VStack>
+
+                    <HStack className="items-start justify-between px-[10px] gap-[16px] pb-[28px]">
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full cursor-pointer ${theme === 'light' ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => checkHandle()}
+                            >
+                                <Icon className="text-white" size={scale(24)} icon="&#xe64e;" />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                                {t('swaptrade_share_text_save_image')}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={handleCopyLink}
+                            >
+                                <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                                {t('commonall_enterfield_btn_copy_link')}
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => handleNavigate('X')}
+                            >
+                                <Icon className="text-white" size={scale(24)} icon="&#xe64f;" />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                                X
+                            </Text>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => handleNavigate('Telegram')}
+                            >
+                                <Icon className="text-white" size={scale(20)} icon="&#xe650;" />
+                            </Pressable>
+                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                                Telegram
+                            </Text>
+                        </View>
+                    </HStack>
+                </View>
+            </View>
+            <Modal
+                isOpen={showModal}
+                onClose={() => {
+                    setShowModal(false)
+                }}
+            >
+                <ModalBackdrop />
+                <ModalContent className="bg-[--bg-color] border-0">
+                    <ModalHeader>
+                        <Heading size="md" className="text-[--color-text]">
+                            {t('no_permission')}
+                        </Heading>
+                    </ModalHeader>
+                    <ModalBody>
+                        <Text className="text-[--color-text]">
+                            {t('common_permission_photograph')}
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            variant="outline"
+                            action="secondary"
+                            onPress={() => {
+                                setShowModal(false)
+                            }}
+                        >
+                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
+                        </Button>
+                        <Button
+                            onPress={() => {
+                                setShowModal(false)
+                                Linking.openSettings()
+                            }}
+                        >
+                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
+                        </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+        </BottomCard>
+    )
+}
+
+const styles = {
+    logo: {
+        width: scale(130),
+        height: verticalScale(26),
+    },
+    bgImage: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+    },
+}
+
+export default forwardRef(ShareModal)

@@ -1,13 +1,12 @@
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
-import HomeDrawer from '@/views/home-drawer'
 import ContractDetails from '@/views/contract/contract-details'
 import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
 import withdrawalScreen from '@/views/accont/withdrawal'
 import TestComponents from '@/views/contract/testcomponents'
-// import ShareModal from '@/views/stonks100-details/components/ShareModal'
+import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
 import ChangeTopic from '@/views/home-drawer/components/ChangeTopic'
 import AccountSecurity from '@/views/home-drawer/components/AccountSecurity'
@@ -35,10 +34,16 @@ import TransactionDetail from '@/views/accont/transaction_detail'
 import TransferRecord from '@/views/accont/transferrecord'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
+import SafetyCenter from '@/views/safety-center'
+import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
+import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
 import GlobalTransfer from '@/views/global-transfer'
 import News from '@/views/news'
 import Stonks100Details from '@/views/stonks100-details'
 import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
+import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
+import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
+import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 
 function withSafeArea(Component) {
     return function Wrapped(props) {
@@ -120,6 +125,27 @@ export const publicRoutes = [
         title: '',
     },
     {
+        routeName: 'Stonks100DetailsV2',
+        component: Stonks100DetailsV2,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100ChartDetailsV2',
+        component: Stonks100ChartDetailsV2,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'Stonks100HistoryOrdersV2',
+        component: Stonks100HistoryOrdersV2,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
         routeName: 'Announcement',
         component: Announcement,
         headerShown: true,
@@ -133,13 +159,7 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'account_asset_announcement_details',
     },
-    {
-        routeName: 'HomeDrawer',
-        component: HomeDrawer,
-        headerShown: false,
-        presentation: 'card',
-        title: '',
-    },
+
     {
         routeName: 'ChangeLanguage',
         component: ChangeLanguage,
@@ -168,13 +188,13 @@ export const publicRoutes = [
         presentation: 'card',
         title: 'LoginSuccess',
     },
-    // {
-    //     routeName: 'ShareModal',
-    //     component: ShareModal,
-    //     headerShown: true,
-    //     presentation: 'card',
-    //     title: 'swaptrade_share_header_share',
-    // },
+    {
+        routeName: 'ShareModal',
+        component: ShareModal,
+        headerShown: true,
+        presentation: 'card',
+        title: 'swaptrade_share_header_share',
+    },
     {
         routeName: 'HistoryPop',
         component: HistoryPop,
@@ -206,6 +226,27 @@ export const publicRoutes = [
     {
         routeName: 'AccountSecurity',
         component: AccountSecurity,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'SafetyCenter',
+        component: SafetyCenter,
+        headerShown: true,
+        presentation: 'card',
+        title: 'security_center_title',
+    },
+    {
+        routeName: 'GoogleVerification',
+        component: GoogleVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'UnbindGoogleVerification',
+        component: UnbindGoogleVerification,
         headerShown: true,
         presentation: 'card',
         title: '',
@@ -327,7 +368,7 @@ export const publicRoutes = [
         component: News,
         headerShown: true,
         presentation: 'card',
-        title: 'News',
+        title: 'news_m_point_title',
     },
     {
         routeName: 'GlobalTransfer',

@@ -32,7 +32,7 @@ import { obfuscateEmail } from '@/utils/utils'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import { setUserInfo } from '@/store/slices/userslices'
 
-const AccountSecurity = () => {
+const AccountSecurity = ({ showPageTitle = true, loginStack = 'AccountSecurity' }) => {
     const { t, i18n } = useTranslation()
 
     const { theme, validatorApp, isKyc, userInfo } = useSelector((state) => state.user)
@@ -62,7 +62,7 @@ const AccountSecurity = () => {
             async () => {
                 setEmailModal(true)
             },
-            { stack: 'AccountSecurity' },
+            { stack: loginStack },
         )
     }
     const handleBind2FA = () => {
@@ -70,7 +70,7 @@ const AccountSecurity = () => {
             async () => {
                 navigation.push('Bind2FA')
             },
-            { stack: 'AccountSecurity' },
+            { stack: loginStack },
         )
     }
 
@@ -107,9 +107,11 @@ const AccountSecurity = () => {
                 >
                     <Icon size={20} className="text-[--color-text]" icon="&#xe657;" />
                 </TouchableOpacity> */}
-                <Text className="text-[--color-text] text-[20px] font-medium ">
-                    {t('security_center_title')}
-                </Text>
+                {showPageTitle ? (
+                    <Text className="text-[--color-text] text-[20px] font-medium ">
+                        {t('security_center_title')}
+                    </Text>
+                ) : null}
 
                 <VStack className="w-full mt-4 rounded-2xl  items-start gap-3 border-[--color-border-line] border p-4">
                     <HStack className="items-center gap-2">

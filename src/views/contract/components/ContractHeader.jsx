@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Pressable } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
@@ -19,24 +19,32 @@ import { setContractUserConfig } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
+import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
+import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
+import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
+import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
+import { jsTheme } from '@/theme/jstheme'
+
 const ContractHeader = ({
     onPressOpen,
-    previewContractAssetsRef,
-    moneyRateRef,
-    switchMarginRef,
-    leverageRef,
     isShow = true,
     realTimeData: externalRealTimeData = null, // 外部传入的实时数据
     useInternalData = true,
     marklist = [],
 }) => {
+    const previewContractAssetsRef = useRef(null)
+    const moneyRateRef = useRef(null)
+    const switchMarginRef = useRef(null)
+    const leverageRef = useRef(null)
     const [moneyRate, setMoneyRate] = useState({})
     const [isCollection, setIsCollection] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const dispatch = useDispatch()
 
+    const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
     const favoriteClickAtRef = useRef(0)
 
@@ -152,9 +160,9 @@ const ContractHeader = ({
                 toast.show({
                     message,
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
 
                 setIsCollection(!isCollection)
@@ -162,10 +170,10 @@ const ContractHeader = ({
                 console.error('Toggle favorite error:', error)
                 toast.show({
                     message: t('未能添加收藏'),
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         })
@@ -248,24 +256,59 @@ const ContractHeader = ({
     if (!currentContract?.symbol) {
         return (
             <View className="">
-                <HStack className="items-center justify-between pt-4 pb-4">
+                <HStack
+                    className="items-center justify-between"
+                    style={[proportStyles.pt16, proportStyles.pb16]}
+                >
                     <SkeletonLoading background="#adadad" highlight="#ffffff">
-                        <View className="gap-[8px]">
+                        <View style={proportStyles.gap8}>
                             <View className="flex-row items-center justify-between w-full">
-                                <View className="flex-row items-center gap-[4px]">
-                                    <View className="w-[60px] h-[24px] rounded-[4px] bg-[#adadad]" />
-                                    <View className="w-[32px] h-[18px] rounded-[4px] bg-[#adadad]" />
-                                    <View className="w-[16px] h-[16px] rounded-full bg-[#adadad]" />
+                                <View className="flex-row items-center" style={proportStyles.gap4}>
+                                    <View
+                                        className="bg-[#adadad]"
+                                        style={[
+                                            { width: 60 },
+                                            proportStyles.h24,
+                                            proportStyles.br4,
+                                        ]}
+                                    />
+                                    <View
+                                        className="bg-[#adadad]"
+                                        style={[
+                                            proportStyles.w32,
+                                            proportStyles.h18,
+                                            proportStyles.br4,
+                                        ]}
+                                    />
+                                    <View
+                                        className="rounded-full bg-[#adadad]"
+                                        style={proportStyles.wh16}
+                                    />
                                 </View>
-                                <View className="flex-row items-center gap-[16px]">
-                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
-                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
-                                    <View className="w-[22px] h-[22px] rounded-full bg-[#adadad]" />
+                                <View className="flex-row items-center" style={proportStyles.gap16}>
+                                    <View
+                                        className="rounded-full bg-[#adadad]"
+                                        style={proportStyles.wh22}
+                                    />
+                                    <View
+                                        className="rounded-full bg-[#adadad]"
+                                        style={proportStyles.wh22}
+                                    />
+                                    <View
+                                        className="rounded-full bg-[#adadad]"
+                                        style={proportStyles.wh22}
+                                    />
                                 </View>
                             </View>
-                            <View className="flex-row items-center gap-[4px]">
-                                <View className="w-[80px] h-[16px] rounded-[4px] bg-[#adadad]" />
-                                <View className="w-[100px] h-[14px] rounded-[4px] bg-[#adadad]" />
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
+                                <View
+                                    className="bg-[#adadad]"
+                                    style={[{ width: 80 }, proportStyles.h16, proportStyles.br4]}
+                                />
+                                <View
+                                    className="bg-[#adadad]"
+                                    style={[{ width: 100 }, proportStyles.h14, proportStyles.br4]}
+                                />
                             </View>
                         </View>
                     </SkeletonLoading>
@@ -275,125 +318,201 @@ const ContractHeader = ({
     }
 
     return (
-        <View className="">
-            <HStack className="items-center justify-between pt-4 pb-4">
-                <View>
-                    <View className="flex-row items-center justify-between w-full">
-                        <Pressable onPress={onPressOpen}>
-                            <View className="flex-row items-center gap-[4px]">
-                                <Text className="text-[20px] font-bold text-[--color-text]">
-                                    {displaySymbol}
-                                </Text>
-                                <View
-                                    className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                                    style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
-                                >
-                                    <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
-                                        {t('trade_pricelist_subtab_perpetual')}
+        <>
+            <View className="">
+                <HStack
+                    className="items-center justify-between"
+                    style={[proportStyles.pt16, proportStyles.pb16]}
+                >
+                    <View>
+                        <View className="flex-row items-center justify-between w-full">
+                            <Pressable onPress={onPressOpen}>
+                                <View className="flex-row items-center" style={proportStyles.gap4}>
+                                    <Text
+                                        className="font-bold text-[--color-text]"
+                                        style={proportStyles.fs20}
+                                    >
+                                        {displaySymbol}
                                     </Text>
-                                </View>
-                                <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                            </View>
-                        </Pressable>
-                        <View className="flex-row items-center gap-[16px]">
-                            <TouchableOpacity
-                                hitSlop={styles.favoriteHitSlop}
-                                onPress={handleToggleFavorite}
-                            >
-                                <FavoriteIcon
-                                    borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
-                                    fill={
-                                        isCollection
-                                            ? '#FEAE2B'
-                                            : theme === 'dark'
-                                              ? '#000'
-                                              : '#fff'
-                                    }
-                                    size={scale(22)}
-                                />
-                            </TouchableOpacity>
-                            {isShow && (
-                                <>
-                                    <TouchableOpacity
-                                        onPress={() => previewContractAssetsRef?.current?.open()}
+                                    <View
+                                        style={[
+                                            proportStyles.pb2,
+                                            proportStyles.pt1,
+                                            proportStyles.ph4,
+                                            proportStyles.br4,
+                                            { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                        ]}
                                     >
-                                        <Icon
-                                            size={scale(22)}
-                                            color="--color-text"
-                                            icon="&#xe670;"
-                                        />
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
-                                            navigation.navigate('ContractDetails', {
-                                                symbol: currentContract?.symbol,
-                                                type: currentContract?.type,
-                                            })
-                                        }}
-                                    >
-                                        <Text className="iconfont text-[--color-text] text-[22px]">
-                                            &#xe671;
+                                        <Text
+                                            className="text-[#FEAE2B] text-center font-[400]"
+                                            style={proportStyles.fs12}
+                                        >
+                                            {t('trade_pricelist_subtab_perpetual')}
                                         </Text>
-                                    </TouchableOpacity>
-                                </>
-                            )}
+                                    </View>
+                                    <Icon
+                                        size={proportStyles.h16.height}
+                                        color="--color-text"
+                                        icon="&#xe638;"
+                                    />
+                                </View>
+                            </Pressable>
+                            <View className="flex-row items-center" style={proportStyles.gap16}>
+                                {isLoggedIn && (
+                                    <Pressable
+                                        hitSlop={styles.favoriteHitSlop}
+                                        onPress={handleToggleFavorite}
+                                    >
+                                        <FavoriteIcon
+                                            borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
+                                            fill={
+                                                isCollection
+                                                    ? '#FEAE2B'
+                                                    : theme === 'dark'
+                                                      ? '#000'
+                                                      : '#fff'
+                                            }
+                                            size={proportStyles.h22.height}
+                                        />
+                                    </Pressable>
+                                )}
+
+                                {isShow && (
+                                    <>
+                                        <Pressable
+                                            onPress={() =>
+                                                previewContractAssetsRef?.current?.open()
+                                            }
+                                        >
+                                            <Icon
+                                                size={proportStyles.h22.height}
+                                                color="--color-text"
+                                                icon="&#xe670;"
+                                            />
+                                        </Pressable>
+                                        <Pressable
+                                            onPress={() => {
+                                                // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
+                                                navigation.navigate('ContractDetails', {
+                                                    symbol: currentContract?.symbol,
+                                                    type: currentContract?.type,
+                                                })
+                                            }}
+                                        >
+                                            <Text
+                                                className="iconfont text-[--color-text]"
+                                                style={proportStyles.fs22}
+                                            >
+                                                &#xe671;
+                                            </Text>
+                                        </Pressable>
+                                    </>
+                                )}
+                            </View>
+                        </View>
+
+                        <View className="flex-row items-center" style={proportStyles.gap4}>
+                            <Text className="text-[--color-text]" style={proportStyles.fs14}>
+                                {priceDisplay}
+                            </Text>
+                            <Text
+                                className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}]`}
+                                style={proportStyles.fs12}
+                            >
+                                {changeDisplay}
+                            </Text>
                         </View>
                     </View>
-
-                    <View className="flex-row items-center gap-[4px]">
-                        <Text className="text-[--color-text] text-[14px]">{priceDisplay}</Text>
-                        <Text
-                            className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}] text-[12px]`}
-                        >
-                            {changeDisplay}
-                        </Text>
-                    </View>
-                </View>
-            </HStack>
-
-            {isShow && userConfig && (
-                <HStack className="items-center justify-between w-full gap-3">
-                    <View className="flex-row items-center gap-2" style={{ width: '60%' }}>
-                        <TouchableOpacity
-                            onPress={() => switchMarginRef?.current?.open()}
-                            style={{ width: '50%' }}
-                            className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
-                        >
-                            <Text className="text-[14px] text-[--color-text] font-[500]">
-                                {userConfig?.marginMode === 1
-                                    ? t('trade_charts_subtitle_riskreward_crossposition')
-                                    : t('trade_charts_subtitle_riskreward_isoposition')}
-                            </Text>
-                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            onPress={() => leverageRef?.current?.open()}
-                            style={{ width: '40%' }}
-                            className="flex-row items-center justify-between h-[36px] rounded-[8px] bg-[--color-background-primary100] py-2.5 px-4"
-                        >
-                            <Text className="text-[14px] text-[--color-text] font-[500]">
-                                {userConfig?.leverage || 1}X
-                            </Text>
-                            <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
-                        </TouchableOpacity>
-                    </View>
-
-                    <TouchableOpacity
-                        onPress={() => moneyRateRef?.current?.open(moneyRate?.fundingRate || 0)}
-                        className="flex-col items-end flex-1 flex-nowrap"
-                    >
-                        <Text className="text-[--color-text-subtle] border-b border-dashed border-[--color-background-primary100] text-[12px] whitespace-nowrap">
-                            {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
-                        </Text>
-                        <Text className="text-[--color-text] text-[12px] font-[500] truncate ">
-                            {(moneyRate?.fundingRate || 0) + '%'}/{hours}:{minutes}:{seconds}
-                        </Text>
-                    </TouchableOpacity>
                 </HStack>
-            )}
-        </View>
+
+                {isShow && userConfig && (
+                    <HStack
+                        className="items-center justify-between w-full"
+                        style={proportStyles.gap12}
+                    >
+                        <View
+                            className="flex-row items-center"
+                            style={[proportStyles.gap8, { width: '60%' }]}
+                        >
+                            <Pressable
+                                onPress={() => switchMarginRef?.current?.open()}
+                                style={[
+                                    { width: '50%' },
+                                    proportStyles.h38,
+                                    proportStyles.br8,
+                                    proportStyles.pv10,
+                                    proportStyles.ph16,
+                                ]}
+                                className="flex-row items-center justify-between bg-[--color-background-primary100]"
+                            >
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {userConfig?.marginMode === 1
+                                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                                        : t('trade_charts_subtitle_riskreward_isoposition')}
+                                </Text>
+                                <Icon
+                                    size={proportStyles.h16.height}
+                                    color="--color-text"
+                                    icon="&#xe638;"
+                                />
+                            </Pressable>
+
+                            <Pressable
+                                onPress={() => leverageRef?.current?.open()}
+                                style={[
+                                    { width: '40%' },
+                                    proportStyles.h38,
+                                    proportStyles.br8,
+                                    proportStyles.pv10,
+                                    proportStyles.ph16,
+                                ]}
+                                className="flex-row items-center justify-between bg-[--color-background-primary100]"
+                            >
+                                <Text
+                                    className="text-[--color-text] font-[500]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {userConfig?.leverage || 1}X
+                                </Text>
+                                <Icon
+                                    size={proportStyles.h16.height}
+                                    color="--color-text"
+                                    icon="&#xe638;"
+                                />
+                            </Pressable>
+                        </View>
+
+                        <Pressable
+                            onPress={() => moneyRateRef?.current?.open(moneyRate ?? {})}
+                            className="flex-col items-end flex-1 flex-nowrap"
+                        >
+                            <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                                <Text
+                                    className="text-[--color-text-subtle] whitespace-nowrap"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
+                                </Text>
+                            </DottedUnderlineText>
+
+                            <Text
+                                className="text-[--color-text] font-[500] truncate"
+                                style={proportStyles.fs12}
+                            >
+                                {(moneyRate?.fundingRate || 0) + '%'}/{hours}:{minutes}:{seconds}
+                            </Text>
+                        </Pressable>
+                    </HStack>
+                )}
+            </View>
+            <ContractPreviewAssetsDialog ref={previewContractAssetsRef} />
+            <ContractMoneyRateDialog ref={moneyRateRef} />
+            <ContractSwitchMarginDialog ref={switchMarginRef} />
+            <ContractLeverageDialog ref={leverageRef} />
+        </>
     )
 }
 
@@ -401,9 +520,9 @@ export default ContractHeader
 
 const styles = {
     favoriteHitSlop: {
-        top: verticalScale(40),
-        bottom: verticalScale(40),
-        left: scale(40),
-        right: scale(40),
+        top: proportStyles.h40.height,
+        bottom: proportStyles.h40.height,
+        left: proportStyles.w40.width,
+        right: proportStyles.w40.width,
     },
 }

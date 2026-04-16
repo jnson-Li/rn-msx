@@ -16,7 +16,7 @@ const translations = {
         stonks_optional_fill: '如果没有，可暂不填写',
         stonks_input_xcard_number: '输入您的 X Card卡号',
         stonks_invalid_xcard_number: '请输入正确的 X Card卡号',
-        stonks_xcard_card_number_required_tip: 'X Card用户务必输入卡号，否则无法享受X Card用户权益。',
+        stonks_xcard_card_number_required_tip: 'X Card用户务必输入卡号，否则无法享受X Card用户权益',
         stonks_create_account_v2: '创建账号',
         stonks_input_within_10_minutes: '请在10分钟内输入。',
         stonks_email_verification: '邮箱验证',
@@ -196,7 +196,8 @@ const translations = {
         stonks_optional_fill: '若沒有，可暫不填寫',
         stonks_input_xcard_number: '輸入您的 X Card卡號',
         stonks_invalid_xcard_number: '請輸入正確的 X Card卡號',
-        stonks_xcard_card_number_required_tip: 'X Card用戶務必輸入卡號，否則無法享受 X Card 用戶權益。',
+        stonks_xcard_card_number_required_tip:
+            'X Card用戶務必輸入卡號，否則無法享受 X Card 用戶權益',
         stonks_create_account_v2: '建立帳號',
         stonks_input_within_10_minutes: '請於10分鐘內輸入。',
         stonks_email_verification: '信箱驗證',
@@ -378,7 +379,7 @@ const translations = {
         stonks_input_xcard_number: 'Enter your X Card number',
         stonks_invalid_xcard_number: 'Please enter a valid X Card number',
         stonks_xcard_card_number_required_tip:
-            'X Card users must enter their card number to receive X Card member benefits.',
+            'X Card users must enter their card number to receive X Card member benefits',
         stonks_create_account_v2: 'Create Account',
         stonks_input_within_10_minutes: 'Please enter within 10 minutes.',
         stonks_email_verification: 'Email Verification',

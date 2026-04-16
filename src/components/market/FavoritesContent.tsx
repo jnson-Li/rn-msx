@@ -1,7 +1,9 @@
-import React from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useSelector } from 'react-redux'
-import type { RootState } from '@/store'
+import React, { useEffect, useState } from 'react'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
+import { getFavoriteRecommendList } from '@/api/favorite'
+import { setRecommendList } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -9,7 +11,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
-import { proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -26,7 +28,7 @@ interface Props {
     onPressSortPrice: () => void
     onPressSortChange: () => void
     contentContainerStyle?: any
-    onPressViewMore?: () => void
+    onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
 }
 
@@ -34,10 +36,29 @@ const styles = StyleSheet.create({
     fullHeight: {
         height: '100%',
     },
+    marketContent: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+    },
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
     },
+    recommendLoadingContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
+
+const mapFavoriteRecommendItems = (list: any[] = []) =>
+    list.map((item, index) => ({
+        icon: item.icon ?? '',
+        symbol: item.symbol,
+        name: item.name ?? item.symbol,
+        quoteSymbol: '/USDT',
+        product: item.product,
+        type: Number(item.product ?? item.favoriteType ?? 1),
+        selected: index < 8,
+    }))
 
 export default function FavoritesContent({
     scrollEnabled = true,
@@ -54,10 +75,14 @@ export default function FavoritesContent({
     onPressSortPrice,
     onPressSortChange,
     contentContainerStyle,
+    onPressMore,
     onCategoryTabsInteractionChange,
 }: Props) {
+    const dispatch = useDispatch<AppDispatch>()
     const favoriteState = useSelector((state: RootState) => state.favorite)
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
+    const [recommendLoading, setRecommendLoading] = useState(false)
+    const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -74,10 +99,52 @@ export default function FavoritesContent({
         hasRecommendData &&
         hasResolvedFavoritesRequest &&
         !hasFavoritesData
+    const shouldLoadRecommendFallback =
+        activeCategory === defaultCategoryKey &&
+        hasResolvedFavoritesRequest &&
+        !hasFavoritesData &&
+        !hasRecommendData
+
+    useEffect(() => {
+        if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
+            return
+        }
+
+        let cancelled = false
+
+        const loadRecommendList = async () => {
+            try {
+                setRecommendLoading(true)
+                const recommendRes = await getFavoriteRecommendList()
+
+                if (cancelled) return
+
+                dispatch(setRecommendList(mapFavoriteRecommendItems(recommendRes.data.list ?? [])))
+            } catch (fetchError) {
+                console.error('Failed to load favorite recommend list:', fetchError)
+            } finally {
+                if (!cancelled) {
+                    setRecommendLoading(false)
+                    setHasTriedLoadRecommend(true)
+                }
+            }
+        }
+
+        loadRecommendList()
+
+        return () => {
+            cancelled = true
+        }
+    }, [dispatch, hasTriedLoadRecommend, recommendLoading, shouldLoadRecommendFallback])
 
     if (shouldShowRecommendGrid) {
         return (
-            <View style={scene === 'market' ? styles.fullHeight : styles.homeRecommendContainer}>
+            <View
+                style={[
+                    scene === 'market' ? styles.marketContent : styles.homeRecommendContainer,
+                    scene !== 'market' ? null : styles.fullHeight,
+                ]}
+            >
                 <FavoriteRecommendGrid
                     title={scene === 'market' ? t('stonks_select_coin') : ''}
                     items={favoriteState.recommendList}
@@ -95,8 +162,22 @@ export default function FavoritesContent({
         )
     }
 
+    if (shouldLoadRecommendFallback && recommendLoading) {
+        return (
+            <View
+                style={[
+                    scene === 'market' ? styles.marketContent : styles.homeRecommendContainer,
+                    styles.recommendLoadingContainer,
+                    scene !== 'market' ? null : styles.fullHeight,
+                ]}
+            >
+                <ActivityIndicator color="#BCFF2F" />
+            </View>
+        )
+    }
+
     return (
-        <View style={styles.fullHeight}>
+        <View style={[styles.fullHeight, scene === 'market' ? styles.marketContent : null]}>
             <MarketCategoryTabs
                 value={activeCategory}
                 options={activeCategoryConfig}
@@ -117,6 +198,8 @@ export default function FavoritesContent({
                 onPressSortPrice={onPressSortPrice}
                 onPressSortChange={onPressSortChange}
                 contentContainerStyle={contentContainerStyle}
+                onPressMore={onPressMore}
+                showEmptyActionButton
             />
         </View>
     )

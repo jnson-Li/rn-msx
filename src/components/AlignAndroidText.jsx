@@ -13,7 +13,7 @@ const AlignAndroidText = ({ className, style, children, fontWeight = 'normal', .
         <Text
             {...props}
             className={className}
-            style={{ fontFamily: fontFamily, includeFontPadding: false, ...style }}
+            style={[{ fontFamily, includeFontPadding: false }, style]}
         >
             {children}
         </Text>

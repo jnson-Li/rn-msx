@@ -13,6 +13,9 @@ let service = axios.create({
     baseURL: apiUrl,
     timeout: 25000,
 })
+
+const BINARY_RESPONSE_TYPES = new Set(['arraybuffer', 'blob'])
+
 function safeStringify(value) {
     try {
         return JSON.stringify(value, null, 2)
@@ -25,6 +28,10 @@ function buildFullUrl(config = {}) {
     const base = config.baseURL || ''
     const url = config.url || ''
     return `${base}${url}`
+}
+
+function isBinaryResponse(response) {
+    return BINARY_RESPONSE_TYPES.has(response?.config?.responseType)
 }
 // 请求拦截器
 
@@ -49,16 +56,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            console.log(
-                [
-                    '[HTTP Request]',
-                    `method: ${(config.method || 'get').toUpperCase()}`,
-                    `url: ${buildFullUrl(config)}`,
-                    `params: ${safeStringify(config.params ?? null)}`,
-                    `data: ${safeStringify(config.data ?? null)}`,
-                    // `headers: ${safeStringify(config.headers ?? null)}`,
-                ].join('\n'),
-            )
+            // console.log(
+            //     [
+            //         '[HTTP Request]',
+            //         `method: ${(config.method || 'get').toUpperCase()}`,
+            //         `url: ${buildFullUrl(config)}`,
+            //         `params: ${safeStringify(config.params ?? null)}`,
+            //         `data: ${safeStringify(config.data ?? null)}`,
+            //         `headers: ${safeStringify(config.headers ?? null)}`,
+            //     ].join('\n'),
+            // )
             PendingQueen.addPending(config)
 
             return config
@@ -89,6 +96,9 @@ service.interceptors.response.use(
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()
         PendingQueen.removePending(response.config)
+        if (isBinaryResponse(response)) {
+            return response
+        }
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}

@@ -18,7 +18,8 @@ const styles = StyleSheet.create({
     container: {
         flexGrow: 0,
         flexShrink: 0,
-        marginVertical: proportionalVerticalScale(18),
+        marginTop: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(14),
     },
     contentContainer: {
         flexDirection: 'row',
@@ -31,7 +32,7 @@ const styles = StyleSheet.create({
         paddingVertical: proportionalVerticalScale(6),
     },
     label: {
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(18),
     },
 })
@@ -50,9 +51,9 @@ export default function MarketCategoryTabs({
             showsHorizontalScrollIndicator={false}
             style={styles.container}
             contentContainerStyle={styles.contentContainer}
-            onTouchStart={() => onInteractionChange?.(true)}
-            onTouchEnd={() => onInteractionChange?.(false)}
-            onTouchCancel={() => onInteractionChange?.(false)}
+            onScrollBeginDrag={() => onInteractionChange?.(true)}
+            onScrollEndDrag={() => onInteractionChange?.(false)}
+            onMomentumScrollEnd={() => onInteractionChange?.(false)}
         >
             {options.map((item) => {
                 const active = item.key === value
@@ -65,10 +66,8 @@ export default function MarketCategoryTabs({
                     >
                         <Text
                             style={styles.label}
-                            className={`${
-                                active
-                                    ? 'font-medium text-[--color-text]'
-                                    : 'text-[--color-text-subtle-weak]'
+                            className={`font-medium ${
+                                active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'
                             }`}
                         >
                             {item.label}

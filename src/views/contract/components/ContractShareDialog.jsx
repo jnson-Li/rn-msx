@@ -85,10 +85,10 @@ const ContractShareDialog = ({}, ref) => {
             if (!localUri) {
                 toast.show({
                     message: t('commonall_error_toast'),
-                    type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // type: 'error',
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
                 return
             }
@@ -98,21 +98,38 @@ const ContractShareDialog = ({}, ref) => {
                 toast.show({
                     message: t('picture_saved__album'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -80,
+                    // duration: 2000,
+                    // position: 'top',
+                    // offset: -80,
                 })
             }
         } catch (e) {
             console.error('保存分享错误', e)
             toast.show({
                 message: t('commonall_error_toast'),
-                type: 'error',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+                // type: 'error',
+                // duration: 2000,
+                // position: 'top',
+                // offset: -80,
             })
         }
+    }
+
+    const checkHandle = async () => {
+        const currentStatus = await MediaLibrary.requestPermissionsAsync(true)
+
+        if (currentStatus?.granted) {
+            await onSaveImageAsync()
+            return
+        }
+
+        toast.show({
+            message: t('commonall_no_permission_toast'),
+            // type: 'error',
+            // duration: 2000,
+            // position: 'top',
+            // offset: -80,
+        })
     }
 
     const handleCopyLink = () => {
@@ -122,9 +139,9 @@ const ContractShareDialog = ({}, ref) => {
             toast.show({
                 message: t('commonall_toast_text_copied'),
                 type: 'success',
-                duration: 2000,
-                position: 'top',
-                offset: -80,
+                // duration: 2000,
+                // position: 'top',
+                // offset: -80,
             })
         })
     }
@@ -565,12 +582,7 @@ const ContractShareDialog = ({}, ref) => {
     }
 
     return (
-        <BottomCard
-            ref={bottomSheetRef}
-            snapPoints={[Platform.OS === 'ios' ? '75%' : '85%']}
-            scrollEnabled={false}
-            enableContentPanningGesture={false}
-        >
+        <BottomCard ref={bottomSheetRef} scrollEnabled={false} enableContentPanningGesture={false}>
             <View className="px-3 pb-4 border-b border-[--color-background-primary100]">
                 <SettingRow
                     leftContent={{
@@ -587,7 +599,7 @@ const ContractShareDialog = ({}, ref) => {
                     }}
                 />
             </View>
-            <View className="px-3  pt-4">
+            <View className="px-3 pt-4">
                 <PagerView
                     ref={pagerRef}
                     initialPage={0}

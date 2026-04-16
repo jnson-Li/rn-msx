@@ -152,7 +152,7 @@ const HistoryTradeItem = ({ item, t }) => {
                     color: 'weak',
                 }}
                 rightContent={{
-                    value: formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss'),
+                    value: formatTimestamp(item.tradedTime, 'YYYY-MM-DD HH:mm:ss'),
                     color: 'weak',
                     size: 'sm',
                     weight: 'bold',
@@ -221,8 +221,8 @@ function HistoryTrade({ loadingMoreState }, ref) {
     return (
         <>
             {Array.isArray(orderList) &&
-                orderList.map((item) => (
-                    <HistoryTradeItem key={keyExtractor(item)} item={item} t={t} />
+                orderList.map((item, index) => (
+                    <HistoryTradeItem key={keyExtractor(item, index)} item={item} t={t} />
                 ))}
         </>
         // <FlatList

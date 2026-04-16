@@ -73,7 +73,7 @@ const ContractSearchComponent = ({ navigation, close }) => {
     return (
         <View className="h-full">
             <Input
-                className={`mb-4 rounded-3xl h-12 bg-[--color-background-primary100] ${isFocus ? '' : 'border-0'} `}
+                className={`mb-4 rounded-3xl h-12 bg-[--color-background-primary100] ${isFocus ? '':'border-0'}`}
                 variant="outline"
                 size="md"
                 isDisabled={false}

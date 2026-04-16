@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
         gap: moderateScale(8, 0.9),
     },
     bottomCardContent: {
-        paddingHorizontal: moderateScale(20, 0.9),
+        // paddingHorizontal: moderateScale(20, 0.9),
         paddingTop: moderateVerticalScale(8, 0.9),
     },
     bottomCardTitle: {
@@ -269,7 +269,7 @@ export default function PreferenceSettings() {
                 ))}
             </VStack>
 
-            <BottomCard ref={langCardRef} snapPoints={['50%']}>
+            <BottomCard ref={langCardRef}>
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"
@@ -300,7 +300,7 @@ export default function PreferenceSettings() {
                 </View>
             </BottomCard>
 
-            <BottomCard ref={themeCardRef} snapPoints={['40%']}>
+            <BottomCard ref={themeCardRef}>
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"
@@ -308,11 +308,14 @@ export default function PreferenceSettings() {
                     >
                         {t('account_asset_select_theme')}
                     </Text>
-                    <VStack className="flex flex-row items-center justify-between">
+                    <VStack
+                        className="flex flex-row justify-between"
+                        // style={{ backgroundColor: 'red' }}
+                    >
                         {themeOptions.map((item) => (
                             <Pressable
                                 key={item.id}
-                                className="flex flex-col w-1/3 items-center"
+                                className="flex flex-col items-center"
                                 style={styles.themeOption}
                                 onPress={() => changeThemeHandler(item)}
                                 disabled={loading}

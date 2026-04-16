@@ -57,9 +57,9 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     toast.show({
                         message: t('stonks_order_cancelled_successfully') || '撤单成功',
                         type: 'success',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     cancleOrderOnChange()
                 })
@@ -67,9 +67,9 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     toast.show({
                         message: t('stonks_cancel_failed') || '撤单失败',
                         type: 'error',
-                        duration: 2000,
-                        position: 'top',
-                        offset: -80,
+                        // duration: 2000,
+                        // position: 'top',
+                        // offset: -80,
                     })
                     console.error('Cancel order error:', error)
                 })
@@ -143,7 +143,7 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
             return (
                 <View
                     key={`${item.orderId}-${item.ctime}-${index}`}
-                    className="bg-[--color-background-primary50]"
+                    className="bg-[--color-background-primary50] mb-[10px]"
                     style={styles.commissionItemContainer}
                 >
                     <View className="flex-row items-center justify-between">
@@ -298,7 +298,7 @@ const styles = {
     commissionItemContainer: {
         padding: scale(12),
         borderRadius: scale(16),
-        marginTop: verticalScale(12),
+        // marginTop: verticalScale(12),
     },
 }
 

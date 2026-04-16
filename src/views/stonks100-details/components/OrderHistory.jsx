@@ -21,7 +21,7 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-const OrderHistory = () => {
+const OrderHistory = ({ compact = false }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
@@ -57,7 +57,10 @@ const OrderHistory = () => {
     }, [])
 
     return (
-        <View className="flex-1 bg-[--bg-color]" style={styles.root}>
+        <View
+            className="flex-1 bg-[--bg-color]"
+            style={[styles.root, compact && styles.rootCompact]}
+        >
             <FlatList
                 data={orderHistoryList}
                 contentContainerStyle={
@@ -222,6 +225,10 @@ const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
         paddingTop: scaleUpVertical(16),
+    },
+    rootCompact: {
+        paddingHorizontal: 0,
+        paddingTop: 0,
     },
     card: {
         gap: scaleUpVertical(8),

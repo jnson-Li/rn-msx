@@ -115,85 +115,8 @@ export default function HomePage() {
         },
     )
 
-    // const routes = useMemo(() => {
-    //     return [
-    //         {
-    //             title: t('swaptrade_market_item_favorites'),
-    //             component: SelfSelectedList,
-    //             customProps: {
-    //                 navigation,
-    //                 Stext,
-    //                 outerScrollY,
-    //                 headerHeight,
-    //                 outerRef,
-    //                 scrollEnabled,
-    //             },
-    //         },
-    //         {
-    //             title: t('dela_spot'),
-    //             component: Stonks100List,
-    //             customProps: {
-    //                 categoryPosition: 'right',
-    //                 navigation,
-    //                 Stext,
-    //                 outerScrollY,
-    //                 headerHeight,
-    //                 outerRef,
-    //                 scrollEnabled,
-    //             },
-    //         },
-    //         {
-    //             title: t('trade_chart_function_filter_options_futures'),
-    //             component: StockContractsList,
-    //             customProps: {
-    //                 navigation,
-    //                 Stext,
-    //                 outerScrollY,
-    //                 headerHeight,
-    //                 outerRef,
-    //                 scrollEnabled,
-    //             },
-    //         },
-    //         {
-    //             title: t('stonks_top_gainers'),
-    //             component: ContractGainersList,
-    //             customProps: {
-    //                 navigation,
-    //                 Stext,
-    //                 outerScrollY,
-    //                 headerHeight,
-    //                 outerRef,
-    //                 scrollEnabled,
-    //             },
-    //         },
-    //         {
-    //             title: t('chart_tooltip_triggerprice_lastprice'),
-    //             component: ContractNewstList,
-    //             customProps: {
-    //                 navigation,
-    //                 Stext,
-    //                 outerScrollY,
-    //                 headerHeight,
-    //                 outerRef,
-    //                 scrollEnabled,
-    //             },
-    //         },
-    //     ]
-    // }, [outerScrollY, Stext, scrollEnabled, i18n.language])
     const routes = useMemo(() => {
         return [
-            {
-                title: t('stonks_cryptocurrency'),
-                component: CryptocurrencyList,
-                customProps: {
-                    navigation,
-                    Stext,
-                    outerScrollY,
-                    headerHeight,
-                    outerRef,
-                    scrollEnabled,
-                },
-            },
             {
                 title: t('swaptrade_market_item_favorites'),
                 component: SelfSelectedList,
@@ -206,8 +129,85 @@ export default function HomePage() {
                     scrollEnabled,
                 },
             },
+            {
+                title: t('dela_spot'),
+                component: Stonks100List,
+                customProps: {
+                    categoryPosition: 'right',
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('trade_chart_function_filter_options_futures'),
+                component: StockContractsList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('stonks_top_gainers'),
+                component: ContractGainersList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
+            {
+                title: t('chart_tooltip_triggerprice_lastprice'),
+                component: ContractNewstList,
+                customProps: {
+                    navigation,
+                    Stext,
+                    outerScrollY,
+                    headerHeight,
+                    outerRef,
+                    scrollEnabled,
+                },
+            },
         ]
     }, [outerScrollY, Stext, scrollEnabled, i18n.language])
+    // const routes = useMemo(() => {
+    //     return [
+    //         {
+    //             title: t('stonks_cryptocurrency'),
+    //             component: CryptocurrencyList,
+    //             customProps: {
+    //                 navigation,
+    //                 Stext,
+    //                 outerScrollY,
+    //                 headerHeight,
+    //                 outerRef,
+    //                 scrollEnabled,
+    //             },
+    //         },
+    //         {
+    //             title: t('swaptrade_market_item_favorites'),
+    //             component: SelfSelectedList,
+    //             customProps: {
+    //                 navigation,
+    //                 Stext,
+    //                 outerScrollY,
+    //                 headerHeight,
+    //                 outerRef,
+    //                 scrollEnabled,
+    //             },
+    //         },
+    //     ]
+    // }, [outerScrollY, Stext, scrollEnabled, i18n.language])
 
     // const checkHandle = () => {
     //     if (status === null) {

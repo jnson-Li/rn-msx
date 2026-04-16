@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
-import { Keyboard, StyleSheet, Pressable, View } from 'react-native'
+import { Keyboard, StyleSheet, Pressable, ScrollView, Text, View } from 'react-native'
 import type { AppDispatch } from '@/store'
 import MarketSwipeFollowTabs from '@/components/market/MarketSwipeFollowTabs'
-import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
 import MarketList from '@/components/market/MarketList'
 import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
@@ -14,10 +13,13 @@ import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh
 import { getFavoriteRecommendList } from '@/api/favorite'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
-import type { MarketMainTabKey } from '@/types/market'
+import type { LocalizedMarketCategoryItem } from '@/types/market'
 import { useTranslation } from 'react-i18next'
-import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
-import Icon from '@/components/Icon'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
@@ -34,7 +36,6 @@ interface Props {
 const styles = StyleSheet.create({
     screenContainer: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
         paddingTop: proportionalVerticalScale(8),
     },
     searchBar: {
@@ -43,15 +44,122 @@ const styles = StyleSheet.create({
         height: 36,
         borderRadius: 18,
         paddingHorizontal: 12,
-        marginBottom: proportionalVerticalScale(8),
+        marginHorizontal: proportionalScale(16),
+        marginBottom: proportionalVerticalScale(16),
     },
     sceneContainer: {
         height: '100%',
+        paddingHorizontal: proportionalScale(16),
+    },
+    secondaryTabsContainer: {
+        flexGrow: 0,
+        flexShrink: 0,
+        marginTop: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(10),
+    },
+    secondaryTabsContent: {
+        flexDirection: 'row' as const,
+        alignItems: 'center' as const,
+        gap: proportionalScale(20),
+    },
+    secondaryTab: {
+        paddingVertical: proportionalVerticalScale(2),
+    },
+    tertiaryTabsContainer: {
+        flexGrow: 0,
+        flexShrink: 0,
+        marginBottom: proportionalVerticalScale(14),
+    },
+    tertiaryTabsContent: {
+        flexDirection: 'row' as const,
+        alignItems: 'center' as const,
+        gap: proportionalScale(8),
+    },
+    tertiaryTab: {
+        borderRadius: proportionalScale(999),
+        paddingHorizontal: proportionalScale(10),
+        paddingVertical: proportionalVerticalScale(6),
+    },
+    secondaryLabel: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    tertiaryLabel: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(18),
     },
     favoritesContentContainer: {
         paddingBottom: proportionalVerticalScale(140),
     },
 })
+
+type MarketFilterTabVariant = 'secondary' | 'tertiary'
+
+interface MarketFilterTabsProps {
+    value: string
+    options: LocalizedMarketCategoryItem[]
+    variant: MarketFilterTabVariant
+    onChange: (value: string) => void
+    onInteractionChange?: (interacting: boolean) => void
+}
+
+function MarketFilterTabs({
+    value,
+    options,
+    variant,
+    onChange,
+    onInteractionChange,
+}: MarketFilterTabsProps) {
+    const isSecondary = variant === 'secondary'
+
+    return (
+        <ScrollView
+            horizontal
+            bounces={!isSecondary}
+            alwaysBounceHorizontal={!isSecondary}
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+            style={isSecondary ? styles.secondaryTabsContainer : styles.tertiaryTabsContainer}
+            contentContainerStyle={
+                isSecondary ? styles.secondaryTabsContent : styles.tertiaryTabsContent
+            }
+            onScrollBeginDrag={() => onInteractionChange?.(true)}
+            onScrollEndDrag={() => onInteractionChange?.(false)}
+            onMomentumScrollEnd={() => onInteractionChange?.(false)}
+        >
+            {options.map((item) => {
+                const active = item.key === value
+
+                return (
+                    <Pressable
+                        key={item.key}
+                        onPress={() => onChange(item.key)}
+                        style={isSecondary ? styles.secondaryTab : styles.tertiaryTab}
+                        className={
+                            isSecondary
+                                ? 'bg-transparent'
+                                : active
+                                  ? 'bg-[--color-border-line]'
+                                  : 'bg-transparent'
+                        }
+                    >
+                        <AlignAndroidText
+                            fontWeight="medium"
+                            style={isSecondary ? styles.secondaryLabel : styles.tertiaryLabel}
+                            className={
+                                active
+                                    ? 'font-medium text-[--color-text]'
+                                    : 'text-[--color-text-subtle-weak]'
+                            }
+                        >
+                            {item.label}
+                        </AlignAndroidText>
+                    </Pressable>
+                )
+            })}
+        </ScrollView>
+    )
+}
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
@@ -73,6 +181,14 @@ export default function MarketScreen({ route }: Props) {
     const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
+    const [thirdLevelTagsByCategory, setThirdLevelTagsByCategory] = useState<
+        Record<string, string>
+    >({
+        rwa: '',
+        rwa_futures: '',
+        crypto: '',
+        crypto_futures: '',
+    })
 
     useEffect(() => {
         getSearchHint()
@@ -94,6 +210,46 @@ export default function MarketScreen({ route }: Props) {
                 { key: 'futures', title: t('trade_chart_function_filter_options_futures') },
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
+    )
+    const rwaThirdLevelOptions = useMemo<LocalizedMarketCategoryItem[]>(
+        () => [
+            { key: 'ALL', label: t('commonall_column_tab_all') },
+            { key: 'ETF', label: t('stonks_us_tag_etf') },
+            { key: 'CCS', label: t('stonks_us_tag_ccs') },
+            { key: 'Pharmaceuticals', label: t('stonks_us_tag_pharmaceuticals') },
+            { key: 'Semiconductors', label: t('stonks_us_tag_semiconductors') },
+            { key: 'Crypto', label: t('stonks_us_tag_crypto') },
+            { key: 'Consumer', label: t('stonks_us_tag_consumer') },
+            { key: 'Gaming', label: t('stonks_us_tag_gaming') },
+            { key: 'AI', label: t('stonks_us_tag_ai') },
+            { key: 'Technology', label: t('stonks_us_tag_technology') },
+            { key: 'Commodities', label: t('stonks_us_tag_commodities') },
+            { key: 'Energy', label: t('stonks_us_tag_energy') },
+            { key: 'Aviation', label: t('stonks_us_tag_aviation') },
+            { key: 'Finance', label: t('stonks_us_tag_finance') },
+        ],
+        [t],
+    )
+    const cryptoThirdLevelOptions = useMemo<LocalizedMarketCategoryItem[]>(
+        () => [
+            { key: 'ALL', label: t('commonall_column_tab_all') },
+            { key: 'Solana', label: 'Solana' },
+            { key: 'RWA', label: 'RWA' },
+            { key: 'MEME', label: 'MEME' },
+            { key: 'Layer1', label: 'Layer1' },
+            { key: 'Layer2', label: 'Layer2' },
+            { key: 'Defi', label: 'Defi' },
+        ],
+        [t],
+    )
+    const thirdLevelOptionsByCategory = useMemo<Record<string, LocalizedMarketCategoryItem[]>>(
+        () => ({
+            rwa: rwaThirdLevelOptions,
+            rwa_futures: rwaThirdLevelOptions,
+            crypto: cryptoThirdLevelOptions,
+            crypto_futures: cryptoThirdLevelOptions,
+        }),
+        [cryptoThirdLevelOptions, rwaThirdLevelOptions],
     )
 
     useFirstInstallFlag()
@@ -149,7 +305,22 @@ export default function MarketScreen({ route }: Props) {
         return idx < 0 ? 0 : idx
     }, [activeTab, routes])
 
-    const activeTabState = useMemo(() => getTabState(activeTab), [activeTab, getTabState])
+    const getThirdLevelOptions = (category: string) => thirdLevelOptionsByCategory[category] ?? []
+
+    const getResolvedTagsByCategory = (category: string) => thirdLevelTagsByCategory[category] ?? ''
+
+    const setThirdLevelTag = (category: string, nextValue: string) => {
+        setThirdLevelTagsByCategory((prev) => ({
+            ...prev,
+            [category]: nextValue === 'ALL' ? '' : nextValue,
+        }))
+    }
+
+    const activeTags = getResolvedTagsByCategory(activeCategory)
+    const activeTabState = useMemo(
+        () => getTabState(activeTab, activeTags),
+        [activeTab, activeTags, getTabState],
+    )
     const defaultFavoriteCategoryKey =
         activeTab === 'favorites' ? (activeTabState.categoryConfig[0]?.key ?? 'all') : 'all'
     const shouldPausePollingForRecommendGrid =
@@ -164,6 +335,7 @@ export default function MarketScreen({ route }: Props) {
         scene: 'market',
         tab: activeTab,
         category: activeCategory,
+        tags: activeTags,
         sort: activeSort,
         enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
@@ -176,7 +348,10 @@ export default function MarketScreen({ route }: Props) {
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
-        const tabState = getTabState(sceneTab)
+        const baseTabState = getTabState(sceneTab)
+        const thirdLevelOptions = getThirdLevelOptions(baseTabState.category)
+        const selectedTags = getResolvedTagsByCategory(baseTabState.category)
+        const tabState = getTabState(sceneTab, selectedTags)
 
         if (sceneTab === 'favorites') {
             return (
@@ -193,6 +368,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
+                    onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                 />
             )
@@ -200,12 +376,24 @@ export default function MarketScreen({ route }: Props) {
 
         return (
             <View style={styles.sceneContainer}>
-                <MarketCategoryTabs
+                <MarketFilterTabs
                     value={tabState.category}
                     options={tabState.categoryConfig}
+                    variant="secondary"
                     onChange={(category) => setActiveCategory(sceneTab, category)}
                     onInteractionChange={handleCategoryTabsInteractionChange}
                 />
+
+                {thirdLevelOptions.length > 0 ? (
+                    <MarketFilterTabs
+                        key={`tertiary-${sceneTab}-${tabState.category}`}
+                        value={selectedTags || 'ALL'}
+                        options={thirdLevelOptions}
+                        variant="tertiary"
+                        onChange={(value) => setThirdLevelTag(tabState.category, value)}
+                        onInteractionChange={handleCategoryTabsInteractionChange}
+                    />
+                ) : null}
 
                 <MarketList
                     limit={10}
@@ -217,6 +405,7 @@ export default function MarketScreen({ route }: Props) {
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
+                    onPressMore={() => setSearchVisible(true)}
                 />
             </View>
         )
@@ -254,6 +443,9 @@ export default function MarketScreen({ route }: Props) {
                     shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
                     tabBarTheme={{
                         showIndicator: false,
+                        contentContainerStyle: {
+                            paddingHorizontal: proportionalScale(16),
+                        },
                     }}
                 />
             ) : null}
@@ -266,7 +458,7 @@ export default function MarketScreen({ route }: Props) {
                     if (category === 'crypto') return
                     Keyboard.dismiss()
                     if (category === 'rwa') {
-                        navigation.navigate('Stonks100Details', {
+                        navigation.navigate('Stonks100ChartDetailsV2', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {

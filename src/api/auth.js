@@ -249,10 +249,35 @@ export const getUserType = (data) => {
         data,
     })
 }
+// 设置登录密码
+export const setLoginPassword = (data) => {
+    return service({
+        url: `/api/v1/xcard/user/v2/setpwd-login`,
+        method: 'post',
+        data,
+    })
+}
 // 获取客服 Token（Intercom JWT）
 export const getServiceToken = () => {
     return service({
         url: `/api/v1/auth/service/token`,
         method: 'post',
+    })
+}
+
+/** Sumsub WebSDK access token（POST /api/v1/sumsub/kyc/genToken） */
+export const sumsubKycGenToken = (data = {}) => {
+    return service({
+        url: `/api/v1/sumsub/kyc/genToken`,
+        method: 'post',
+        data,
+    })
+}
+
+/** 查询当前用户 Sumsub KYC 是否已通过 */
+export const sumsubKycStatus = () => {
+    return service({
+        url: `/api/v1/stock_kyc/status`,
+        method: 'get',
     })
 }

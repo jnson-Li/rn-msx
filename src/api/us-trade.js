@@ -41,6 +41,14 @@ export const stockHisOrders = (data) => {
         data,
     })
 }
+// 历史委托列表
+export const stockHisLimitOrders = (data) => {
+    return service({
+        url: `/api/v1/stock/hisLimitOrders`,
+        method: 'post',
+        data,
+    })
+}
 // 限价订单列表
 export const stockLimitOrders = (data) => {
     return service({
@@ -239,5 +247,24 @@ export const getRwaData = (params) => {
             product: 1, // 1=RWA现货，2=美港股合约，3=币币合约，4=全部
             limit: 1000,
         },
+    })
+}
+
+const normalizeExportLang = (lang) =>
+    String(lang || '')
+        .toLowerCase()
+        .startsWith('zh')
+        ? 'zh'
+        : 'en'
+
+// 历史成交导出（xlsx）
+export const stockOrderRecordExport = (data = {}) => {
+    const lang = normalizeExportLang(data?.lang)
+    console.log('[ lang ] >', lang)
+    return service({
+        url: `/api/v1/stock/order/record`,
+        method: 'post',
+        data: { lang },
+        responseType: 'arraybuffer',
     })
 }
