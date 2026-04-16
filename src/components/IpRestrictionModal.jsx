@@ -42,7 +42,7 @@ export default function IpRestrictionModal({ isOpen, onClose, ip }) {
             <ModalBackdrop />
             <ModalContent>
                 <ModalBody className="px-[24px]">
-                    <View style={{ marginTop: proportionalVerticalScale(22) }}>
+                    <View>
                         <Text
                             className="text-[--color-text] text-center text-[16px] font-[500]"
                             style={styles.modalTitle}

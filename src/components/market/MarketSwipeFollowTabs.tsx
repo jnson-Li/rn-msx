@@ -133,6 +133,7 @@ export default function MarketSwipeFollowTabs({
 
     const shouldCaptureBlockedSwipe = useCallback(
         (gestureState: PanResponderGestureState) => {
+            console.log('[ shouldBlockSwipe?.() ] >', shouldBlockSwipe?.())
             if (!shouldBlockSwipe?.()) {
                 gestureIntentRef.current = 'idle'
                 return false
