@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/modal'
 import { Button, ButtonText } from '@/components/ui/button'
 import { Heading } from '@/components/ui/heading'
+import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
@@ -106,7 +107,7 @@ const ShareModal = ({}, ref) => {
                 message: t('picture_saved__album'),
                 type: 'success',
                 duration: 2000,
-                position: 'top',
+                position: 'center',
                 offset: -80,
             })
         } catch (e) {
@@ -357,7 +358,7 @@ const ShareModal = ({}, ref) => {
                     <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
                     <View className="relative px-4">
                         <HStack className="justify-between items-center mt-[12px]">
-                            <View className="flex items-center justify-start">
+                            <View className="flex justify-start items-center">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
@@ -381,7 +382,7 @@ const ShareModal = ({}, ref) => {
                             <View
                                 className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
                             ></View>
-                            <View className="flex-row items-center justify-between">
+                            <View className="flex-row justify-between items-center">
                                 <View className="flex-col gap-[4px] flex-1">
                                     {i18n.language === 'zh' ? (
                                         <>
@@ -485,13 +486,13 @@ const ShareModal = ({}, ref) => {
                                     <View
                                         className={`mr-[6px] h-[14px] w-[14px] items-center justify-center rounded-full border ${
                                             selectValue === item.value
-                                                ? 'border-[--color-text]'
+                                                ? 'border-[--color-text] border-[4px]'
                                                 : 'border-[--color-text-subtle]'
                                         }`}
                                     >
-                                        {selectValue === item.value && (
+                                        {/* {selectValue === item.value && (
                                             <View className="h-[8px] w-[8px] rounded-full bg-[--color-text]" />
-                                        )}
+                                        )} */}
                                     </View>
                                     <Text className="text-[14px] text-[--color-text-subtle]">
                                         {item.label}
@@ -507,9 +508,9 @@ const ShareModal = ({}, ref) => {
                                 className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full cursor-pointer ${theme === 'light' ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
                                 onPress={() => checkHandle()}
                             >
-                                <Icon className="text-white" size={scale(24)} icon="&#xe64e;" />
+                                <ShareSaveIcon className="text-white" size={scale(24)} />
                             </Pressable>
-                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                            <Text className="text-[--color-text] text-[14px] text-nowrap">
                                 {t('swaptrade_share_text_save_image')}
                             </Text>
                         </View>
@@ -520,7 +521,7 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
                             </Pressable>
-                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                            <Text className="text-[--color-text] text-[14px] text-nowrap">
                                 {t('commonall_enterfield_btn_copy_link')}
                             </Text>
                         </View>
@@ -531,9 +532,7 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(24)} icon="&#xe64f;" />
                             </Pressable>
-                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
-                                X
-                            </Text>
+                            <Text className="text-[--color-text] text-[14px] text-nowrap">X</Text>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
@@ -542,7 +541,7 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(20)} icon="&#xe650;" />
                             </Pressable>
-                            <Text className="text-[--color-text-subtle] text-[14px] text-nowrap">
+                            <Text className="text-[--color-text] text-[14px] text-nowrap">
                                 Telegram
                             </Text>
                         </View>
