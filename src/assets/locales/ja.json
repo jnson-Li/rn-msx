@@ -893,5 +893,6 @@
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買い",
     "stonks_history_sell": "売り",
-    "stonks_profit_loss": "損益"
+    "stonks_profit_loss": "損益",
+    "withdrawal_min_net_amount": "1回の出金の最低純受取額は 0.1 USDT です"
 }

@@ -887,5 +887,6 @@
     "stonks_share_modal_pnl": "損益",
     "stonks_history_buy": "買",
     "stonks_history_sell": "賣",
-    "stonks_profit_loss": "盈虧"
+    "stonks_profit_loss": "盈虧",
+    "withdrawal_min_net_amount": "單筆提現淨到賬金額最低為 0.1 USDT"
 }

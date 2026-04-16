@@ -151,6 +151,7 @@ export default function withdrawalScreen({ route, navigation }) {
         }
     }, [isFocused, userInfo?.email])
 
+    // console.log('userInfo', userInfo)
     // 若存在全仓持仓则弹出风险提示，提醒用户提现可能影响保证金
     useEffect(() => {
         stockMyAcctPos({})
@@ -322,15 +323,29 @@ export default function withdrawalScreen({ route, navigation }) {
     const onSubmit = useCallback(
         (formData) => {
             const { address, amount } = formData ?? getValues()
+            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isGreaterThanOrEqualTo(0.1)
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
                 amount: parseFloat(amount),
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
-            if (requires2FACode) {
+            // 这里判断 如果code2FA有值 则需要2FA校验  不在根据userType == 2 判断
+            // if (requires2FACode) {
+            //     params.twoFACode = code2FA
+            // }
+
+            if (code2FA) {
                 params.twoFACode = code2FA
             }
+
+            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
+                toast.show({
+                    message: t('withdrawal_min_net_amount'),
+                })
+                return
+            }
+            setStep2Loading(true)
             stockWithdraw(params)
                 .then((res) => {
                     console.log('[ 提现申请 ] >', res)
@@ -340,14 +355,8 @@ export default function withdrawalScreen({ route, navigation }) {
                         setCode2FA('')
                         setSuccessPage(true)
                     } else if (res.extra.code == 12005) {
-                        if (requires2FACode) {
+                        if (code2FA) {
                             setCodeError2FA(true)
-                        } else {
-                            toast.show({
-                                message: res.extra.msg,
-                                type: 'error',
-                                duration: 2000,
-                            })
                         }
                     } else {
                         toast.show({
@@ -360,6 +369,9 @@ export default function withdrawalScreen({ route, navigation }) {
                 .catch((error) => {
                     console.error('[ 提币失败 ] >', error)
                     setShow2FAModal(false)
+                })
+                .finally(() => {
+                    setStep2Loading(false)
                 })
             console.log('提交提现申请', { address, amount }, params)
         },
@@ -627,11 +639,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                         setShowRiskModal(true)
                                         return
                                     }
-                                    if (normalizedUserType === 1) {
+                                    // !userInfo.trade_pwd_enabled
+                                    if (normalizedUserType === 1 && !userInfo.trade_pwd_enabled) {
                                         handleSubmit(onSubmit)()
-                                        return
-                                    }
-                                    if (normalizedUserType === 2) {
+                                    } else {
                                         setCodeError2FA(false)
                                         setShow2FAModal(true)
                                     }
@@ -823,11 +834,13 @@ export default function withdrawalScreen({ route, navigation }) {
                 isOpen={show2FAModal}
                 onClose={() => {
                     setShow2FAModal(false)
+                    setCode2FA('')
+                    setCodeError2FA(false)
                 }}
                 size="md"
                 avoidKeyboard
             >
-                <ModalBackdrop className="bg-[#222]" />
+                <ModalBackdrop className="rgba(0, 0, 0, 0.6)" />
                 <ModalContent className="bg-[--bg-color] rounded-2xl border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
@@ -845,7 +858,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         <Text className="text-[--color-text]">
                             {t('input_verification_code_the_identity')}
                         </Text>
-                        <VerificationCodeInput getCodeValue={get2FACodeValue} />
+                        <VerificationCodeInput key={show2FAModal} getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
                             <Text
                                 className="text-[--color-text-error]"

@@ -883,5 +883,6 @@
     "stonks_share_modal_pnl": "Lucro/Prejuízo",
     "stonks_history_buy": "Compra",
     "stonks_history_sell": "Venda",
-    "stonks_profit_loss": "Lucros e perdas"
+    "stonks_profit_loss": "Lucros e perdas",
+    "withdrawal_min_net_amount": "O valor líquido mínimo de saque por transação é de 0,1 USDT"
 }

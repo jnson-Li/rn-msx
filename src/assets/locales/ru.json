@@ -879,5 +879,6 @@
     "stonks_share_modal_pnl": "Прибыль/убыток",
     "stonks_history_buy": "Покупка",
     "stonks_history_sell": "Продажа",
-    "stonks_profit_loss": "Прибыль и убытки"
+    "stonks_profit_loss": "Прибыль и убытки",
+    "withdrawal_min_net_amount": "Минимальная чистая сумма вывода за одну транзакцию составляет 0,1 USDT"
 }

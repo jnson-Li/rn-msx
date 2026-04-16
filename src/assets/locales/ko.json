@@ -887,5 +887,6 @@
     "stonks_share_modal_pnl": "손익",
     "stonks_history_buy": "매수",
     "stonks_history_sell": "매도",
-    "stonks_profit_loss": "손익"
+    "stonks_profit_loss": "손익",
+    "withdrawal_min_net_amount": "1회 출금 최소 순 수령 금액은 0.1 USDT 입니다"
 }

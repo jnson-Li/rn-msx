@@ -893,5 +893,6 @@
     "stonks_share_modal_pnl": "P&L",
     "stonks_history_buy": "Buy",
     "stonks_history_sell": "Sell",
-    "stonks_profit_loss": "P&L"
+    "stonks_profit_loss": "P&L",
+    "withdrawal_min_net_amount": "The minimum net withdrawal amount per transaction is 0.1 USDT"
 }

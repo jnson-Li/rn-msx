@@ -36,12 +36,14 @@ const VerificationCodeInput = ({ getCodeValue }) => {
             newCode[index] = numericText.slice(0, 1) // 只取第一个数字
             setCode(newCode)
 
-            // 自动跳转到下一个输入框
+            // 每次输入都通知父组件当前值
+            getCodeValue(newCode.join(''))
+
+            // 自动跳转到下一个输入框（defer 到下一帧，避免 ref 在 re-render 期间短暂为 null）
             if (index < 5) {
-                inputs.current[index + 1].focus()
-            }
-            if (index == 5) {
-                getCodeValue(newCode.join(''))
+                setTimeout(() => {
+                    inputs.current[index + 1]?.focus()
+                }, 0)
             }
         }
     }
@@ -61,7 +63,7 @@ const VerificationCodeInput = ({ getCodeValue }) => {
             else if (index > 0) {
                 newCode[index - 1] = ''
                 setCode(newCode)
-                inputs.current[index - 1].focus()
+                inputs.current[index - 1]?.focus()
             }
         }
     }
