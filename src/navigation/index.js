@@ -6,13 +6,14 @@ import { useMemo, useEffect, useRef } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
-import { BackHandler, Platform, ToastAndroid, View, TouchableOpacity } from 'react-native'
+import { BackHandler, Platform, ToastAndroid, View, Pressable, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { clearSessionAndLogout } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { preloadServiceToken } from '@/utils/intercom'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import BackIcon from '@/assets/icon/BackIcon'
 
@@ -34,6 +35,91 @@ function RouteContent({ router, props }) {
     const content = <router.component {...props} />
 
     return router.useLayout ? <SafeArealayout>{content}</SafeArealayout> : content
+}
+
+function CustomHeader({ back, navigation, options, themeVars }) {
+    const insets = useSafeAreaInsets()
+    const title = typeof options.title === 'string' ? options.title : ''
+    const headerLeft = options.headerLeft
+    const headerRight = options.headerRight
+    const backgroundColor = options.headerStyle?.backgroundColor ?? themeVars.bgColor
+    const leftContent = headerLeft ? (
+        headerLeft()
+    ) : back ? (
+        <Pressable
+            onPress={() => navigation.goBack()}
+            style={{
+                paddingTop: 5,
+                paddingRight: 8,
+                justifyContent: 'center',
+                alignItems: 'center',
+            }}
+        >
+            <BackIcon />
+        </Pressable>
+    ) : (
+        <View />
+    )
+    const rightContent = headerRight ? headerRight() : <View />
+
+    return (
+        <View
+            style={{
+                paddingTop: insets.top,
+                backgroundColor,
+                borderBottomWidth: 0,
+            }}
+        >
+            <View
+                style={{
+                    height: 44,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingHorizontal: 16,
+                }}
+            >
+                <View
+                    style={{
+                        minWidth: 48,
+                        alignItems: 'flex-start',
+                        justifyContent: 'center',
+                    }}
+                >
+                    {leftContent}
+                </View>
+                <View
+                    style={{
+                        flex: 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        paddingHorizontal: 12,
+                    }}
+                >
+                    <Text
+                        numberOfLines={1}
+                        style={{
+                            color: themeVars.colorText,
+                            fontSize: 20,
+                            fontWeight: '500',
+                            textAlign: 'center',
+                        }}
+                    >
+                        {title}
+                    </Text>
+                </View>
+                <View
+                    style={{
+                        minWidth: 48,
+                        alignItems: 'flex-end',
+                        justifyContent: 'center',
+                    }}
+                >
+                    {rightContent}
+                </View>
+            </View>
+        </View>
+    )
 }
 
 export default function RootRouter() {
@@ -130,6 +216,15 @@ export default function RootRouter() {
                         return (
                             <RootNavigator.Screen
                                 options={{
+                                    header: ({ navigation, options, back }) => (
+                                        <CustomHeader
+                                            navigation={navigation}
+                                            options={options}
+                                            back={back}
+                                            themeVars={themeVars}
+                                        />
+                                    ),
+                                    headerBackVisible: false,
                                     headerBackButtonMenuEnabled: false,
                                     headerShadowVisible: false,
                                     headerShown: router.headerShown,
@@ -145,18 +240,18 @@ export default function RootRouter() {
                                     headerLeft: router.headerLeft
                                         ? router.headerLeft
                                         : () => (
-                                              <TouchableOpacity
+                                              <Pressable
                                                   onPress={() => navigationRef.current.goBack()}
                                                   style={{
                                                       paddingTop: 5,
                                                       paddingRight: 8,
                                                       justifyContent: 'center',
                                                       alignItems: 'center',
-                                                      // backgroundColor: 'red'
+                                                      //   backgroundColor: 'red',
                                                   }}
                                               >
                                                   <BackIcon />
-                                              </TouchableOpacity>
+                                              </Pressable>
                                           ),
                                     headerTitleAlign: 'center',
                                     presentation: router.presentation,

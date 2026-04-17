@@ -261,12 +261,12 @@ const MarketRow = memo(function MarketRow({
                         <View
                             style={[
                                 styles.contractTag,
-                                { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
                             ]}
                         >
                             <Text
                                 style={styles.contractTagText}
-                                className="text-center font-[400] text-[#FEAE2B]"
+                                className="text-center font-[400] text-[#EC980E]"
                             >
                                 {t('trade_pricelist_subtab_perpetual')}
                             </Text>
@@ -283,12 +283,12 @@ const MarketRow = memo(function MarketRow({
                             <View
                                 style={[
                                     styles.contractTag,
-                                    { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                    { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
                                 ]}
                             >
                                 <Text
                                     style={styles.contractTagText}
-                                    className="text-center font-[400] text-[#FEAE2B]"
+                                    className="text-center font-[400] text-[#EC980E]"
                                 >
                                     {t('trade_pricelist_subtab_perpetual')}
                                 </Text>
@@ -299,12 +299,12 @@ const MarketRow = memo(function MarketRow({
                         <View
                             style={[
                                 styles.contractTag,
-                                { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
+                                { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
                             ]}
                         >
                             <Text
                                 style={styles.contractTagText}
-                                className="text-center font-[400] text-[#FEAE2B]"
+                                className="text-center font-[400] text-[#EC980E]"
                             >
                                 {t('trade_pricelist_subtab_perpetual')}
                             </Text>
