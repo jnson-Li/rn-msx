@@ -51,7 +51,8 @@ const ShareModal = ({}, ref) => {
     const lastDotPressTimeRef = useRef(0)
     const { t, i18n } = useTranslation()
     const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
-    const cardWidth = Dimensions.get('window').width - scale(24)
+    const bottomCardPadding = scale(20)
+    const cardWidth = Dimensions.get('window').width - bottomCardPadding * 2
     const items = [
         { label: t('stonks_share_modal_pnl'), value: 'profit' },
         { label: t('stonks_share_modal_rate'), value: 'profitRate' },
@@ -428,12 +429,12 @@ const ShareModal = ({}, ref) => {
             enableContentPanningGesture={false}
             enableDynamicSizing={false}
         >
-            <View className="px-3 pb-4">
+            <View style={{ paddingBottom: 16 }}>
                 <Text className="text-[16px] text-center font-[600] text-[--color-text]">
                     {t('stonks_share_modal_header')}
                 </Text>
             </View>
-            <View className="px-3 pt-4">
+            <View style={{ paddingTop: 16 }}>
                 <PagerView
                     ref={pagerRef}
                     initialPage={0}
@@ -442,13 +443,13 @@ const ShareModal = ({}, ref) => {
                         height: Platform.OS === 'ios' ? verticalScale(455) : pagerHeight,
                         backgroundColor: 'black',
                         borderRadius: 12,
+                        overflow: 'hidden',
                     }}
                     scrollEnabled={true}
                     onPageSelected={onPageSelected}
-                    className="bg-black border"
                 >
                     {imgList.map((item, index) => (
-                        <View key={index} style={{ width: cardWidth, alignSelf: 'flex-start' }}>
+                        <View key={index} collapsable={false}>
                             {renderH5InfoContent(item, index)}
                         </View>
                     ))}

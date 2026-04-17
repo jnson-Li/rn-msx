@@ -147,6 +147,13 @@ export const isTrade = () => {
         method: 'get',
     })
 }
+// 最新成交
+export const stockhomeTradesLatest = (symbol) => {
+    return service({
+        url: `/api/v1/stockhome/trades/latest?symbol=${encodeURIComponent(symbol)}`,
+        method: 'get',
+    })
+}
 // K线数据
 export const stockhomeKline = (data) => {
     return service({
