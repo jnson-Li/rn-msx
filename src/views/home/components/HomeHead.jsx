@@ -295,7 +295,7 @@ const HomeHead = ({ navigation }) => {
                                     style={styles.profitRightSpace}
                                 >
                                     {showBalance
-                                        ? '(******)'
+                                        ? '******'
                                         : `(${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
                                 </Text>
                             </Pressable>

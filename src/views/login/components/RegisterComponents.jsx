@@ -199,7 +199,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         watch,
         setValue,
         reset,
-        formState: { errors },
+        resetField,
+        formState: { errors, submitCount },
     } = useForm({
         defaultValues: {
             email: '',
@@ -333,7 +334,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 index: 0,
                 routes: [{ name: 'LoginSuccess' }],
             })
-            dispatch(setLoginOrRegister('login'))
         } catch (e) {
             console.error('保存token失败:', e)
         }
@@ -344,15 +344,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             if (timerRef.current) {
                 clearInterval(timerRef.current)
             }
-            if (type === 3) {
-                dispatch(setLoginOrRegister('login'))
-            }
         } catch (err) {
             console.error('[ initForm error ]', err)
         } finally {
             setCountdown(0)
             setFirstMAC(false)
             reset()
+            dispatch(setLoginOrRegister('login'))
         }
     }
     const handleFinalRegister = async (data) => {
@@ -406,15 +404,20 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         }
     }
     const getFieldError = (name, value) => {
-        if (!value?.trim()) return undefined
-
         const err = errors[name]
+
+        if (!err) return undefined
+        if (!value?.trim() && submitCount === 0) return undefined
+
         return err?.message ? String(err.message) : undefined
     }
     const handleClearEmail = () => {
-        handleFieldChange('email', '')
+        resetField('email', {
+            defaultValue: '',
+        })
         setSuggestions([])
         setShowSuggestions(false)
+        setIsFocused(false)
     }
     const handleEmailChange = (text) => {
         handleFieldChange('email', text)
@@ -504,11 +507,16 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 control={control}
                                 name="email"
                                 rules={{
+                                    required: t_local.stonks_valid_email,
                                     validate: (value) => {
+                                        if (!value?.trim()) {
+                                            return t_local.stonks_valid_email
+                                        }
+
                                         const num =
                                             /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
-                                                value || '',
-                                            ) && (value || '').split('@')[0].length
+                                                value,
+                                            ) && value.split('@')[0].length
 
                                         return num || t_local.stonks_valid_email
                                     },

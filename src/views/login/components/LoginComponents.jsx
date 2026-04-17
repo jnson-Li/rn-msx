@@ -207,7 +207,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
-            dispatch(setLoginOrRegister('login'))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
             await replayPendingAction()
