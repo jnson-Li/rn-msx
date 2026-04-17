@@ -427,6 +427,7 @@
     "stonks_withdraw_not_arrived_title": "¿Por qué mi retiro no ha llegado?",
     "commonall_enterfield_title_wallet": "Billetera",
     "commonall_modal_text_insufficient_balance": "Saldo insuficiente",
+    "account_asset_insufficient_available_balance": "Saldo disponible insuficiente",
     "stonks_account": "Cuenta",
     "tradechart_header_nav_btn_trade": "Operar",
     "stonks_withdraw_not_arrived_desc": "Normalmente, los retiros se procesarán en 30 minutos, y el sistema calculará y establecerá automáticamente la tarifa de gas en tiempo real. Si la actividad on-chain aumenta rápidamente en un período corto, puede causar que su envío falle, requiriendo que la plataforma reinicie la solicitud de envío, lo que resultará en que este retiro tome más tiempo. Si su retiro aún no ha llegado, contacte al servicio al cliente y proporcione su correo electrónico de inicio de sesión/UID, y la plataforma verificará y procesará inmediatamente. ¡Gracias por su comprensión!",

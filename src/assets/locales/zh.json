@@ -830,6 +830,7 @@
     "stonks_withdraw_not_arrived_title": "为什么我的提现未到账？",
     "commonall_enterfield_title_wallet": "钱包",
     "commonall_modal_text_insufficient_balance": "余额不足",
+    "account_asset_insufficient_available_balance": "可用余额不足",
     "stonks_account": "账户",
     "tradechart_header_nav_btn_trade": "交易",
     "account_asset_status": "状态",

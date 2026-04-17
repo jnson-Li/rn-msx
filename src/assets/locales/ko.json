@@ -812,6 +812,7 @@
     "stonks_withdraw_not_arrived_title": "왜 내 출금이 도착하지 않았나요?",
     "commonall_enterfield_title_wallet": "지갑",
     "commonall_modal_text_insufficient_balance": "잔액 부족",
+    "account_asset_insufficient_available_balance": "사용 가능 잔액 부족",
     "stonks_account": "계좌",
     "tradechart_header_nav_btn_trade": "거래",
     "account_asset_status": "상태",

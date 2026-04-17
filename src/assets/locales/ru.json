@@ -804,6 +804,7 @@
     "stonks_withdraw_not_arrived_title": "Почему мой вывод не поступил?",
     "commonall_enterfield_title_wallet": "Кошелек",
     "commonall_modal_text_insufficient_balance": "Недостаточный баланс",
+    "account_asset_insufficient_available_balance": "Недостаточно доступного баланса",
     "stonks_account": "Аккаунт",
     "tradechart_header_nav_btn_trade": "Торговля",
     "account_asset_status": "Статус",

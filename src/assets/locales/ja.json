@@ -818,6 +818,7 @@
     "stonks_withdraw_not_arrived_title": "なぜ出金が着金しないのですか？",
     "commonall_enterfield_title_wallet": "ウォレット",
     "commonall_modal_text_insufficient_balance": "残高不足",
+    "account_asset_insufficient_available_balance": "利用可能残高不足",
     "stonks_account": "アカウント",
     "tradechart_header_nav_btn_trade": "取引",
     "account_asset_status": "ステータス",

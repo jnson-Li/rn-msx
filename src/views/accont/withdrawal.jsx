@@ -66,6 +66,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [selectChain, setSelectChain] = useState(withdrawalInfo.name === 'USDT' ? 0 : 2) //设置选择的链;
     const selectNetworkCardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
+    const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
     // 新增风险提示弹窗
@@ -170,14 +171,40 @@ export default function withdrawalScreen({ route, navigation }) {
             })
     }, [])
 
+    // 页面重新获得焦点时（如从划转页返回）刷新可用余额
+    useEffect(() => {
+        if (!isFocused) return
+        stockMyAcctPos({})
+            .then((res) => {
+                const items = res?.data?.items
+                console.log('items', items)
+                if (Array.isArray(items)) {
+                    const current = items.find((item) => item.symbol === withdrawalInfo.name)
+                    if (current != null) {
+                        setLocalBalance(truncateDecimalTrimZero(current.balance, 2))
+                    }
+                }
+            })
+            .catch((err) => {
+                console.log('刷新余额失败', err)
+            })
+    }, [isFocused])
+
+    // localBalance 更新后，重新触发 amount 校验，清除"余额不足"提示
+    useEffect(() => {
+        if (getValues('amount')) {
+            trigger('amount')
+        }
+    }, [localBalance])
+
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
-        const raw = withdrawalInfo?.balance
+        const raw = localBalance
         if (raw === null || raw === undefined || raw === '') return NaN
         const n =
             typeof raw === 'number' ? raw : Number.parseFloat(String(raw).trim().replace(/,/g, ''))
         return Number.isFinite(n) ? n : NaN
-    }, [withdrawalInfo?.balance])
+    }, [localBalance])
 
     const hasWithdrawableBalance = withdrawableBalance > 0
 
@@ -430,6 +457,10 @@ export default function withdrawalScreen({ route, navigation }) {
         })
     }, [navigation])
 
+    const handleTransfer = useCallback(() => {
+        navigation.navigate('Transfer')
+    }, [navigation])
+
     if (successPage) {
         return (
             <View
@@ -562,9 +593,14 @@ export default function withdrawalScreen({ route, navigation }) {
                             control={control}
                             rules={{
                                 required: t('account_asset_enter_withdraw_amount'),
-                                validate: (value) =>
-                                    parseFloat(value) > 0 ||
-                                    t('account_asset_amount_greater_than_zero'),
+                                validate: {
+                                    greaterThanZero: (value) =>
+                                        parseFloat(value) > 0 ||
+                                        t('account_asset_amount_greater_than_zero'),
+                                    notExceedBalance: (value) =>
+                                        parseFloat(value) <= withdrawableBalance ||
+                                        t('account_asset_insufficient_available_balance'),
+                                },
                             }}
                             keyboardType="numeric"
                             placeholder={t('account_asset_enter_withdraw_amount')}
@@ -582,7 +618,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     </Text>
                                     <Pressable
                                         onPress={() => {
-                                            setValue('amount', withdrawalInfo?.balance, {
+                                            setValue('amount', localBalance, {
                                                 shouldValidate: true,
                                             })
                                         }}
@@ -600,25 +636,40 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </View>
                             }
                         />
+
                         <View className="flex-row justify-between">
-                            <Text
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs12}
-                            >
-                                {t('account_asset_equivalent')}:{' '}
-                                {'$ ' +
-                                    (truncateDecimalTrimZero(
-                                        Number(withdrawalInfo?.price) *
-                                            Number(withdrawalInfo?.balance),
-                                        2,
-                                    ) ?? '0')}
-                            </Text>
+                            <View className="flex-row items-center" style={proportStyles.gap12}>
+                                <Text
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('account_asset_equivalent')}:{' '}
+                                    {'$ ' +
+                                        (truncateDecimalTrimZero(
+                                            Number(withdrawalInfo?.price) * Number(localBalance),
+                                            2,
+                                        ) ?? '0')}
+                                </Text>
+                                {normalizedUserType === 2 &&
+                                    Number.isFinite(parseFloat(watch('amount'))) &&
+                                    parseFloat(watch('amount')) > withdrawableBalance && (
+                                        <Pressable onPress={handleTransfer}>
+                                            <Text
+                                                style={proportStyles.fs14}
+                                                className="text-[--color-text-green-deep] font-[500]"
+                                            >
+                                                {t('account_asset_transfer')}
+                                            </Text>
+                                        </Pressable>
+                                    )}
+                            </View>
+
                             <Text
                                 className="text-[--color-text-subtle] font-[500]"
                                 style={proportStyles.fs12}
                             >
                                 {t('account_asset_available')}:{' '}
-                                {truncateDecimalTrimZero(withdrawalInfo?.balance, 2) ?? '0'}
+                                {truncateDecimalTrimZero(localBalance, 2) ?? '0'}
                             </Text>
                         </View>
                     </View>
@@ -627,13 +678,12 @@ export default function withdrawalScreen({ route, navigation }) {
                             <View className="flex-row items-center justify-between">
                                 <Pressable onPress={handleNetworkFee}>
                                     <DottedUnderlineText
-                                        className="text-[--color-text] font-[600]"
+                                        dotColor={jsTheme[theme].colorText}
                                         style={[
                                             proportStyles.fs14,
                                             proportStyles.lh20,
                                             {
                                                 fontWeight: '600',
-                                                color: jsTheme[theme].colorText,
                                             },
                                         ]}
                                     >

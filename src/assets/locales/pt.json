@@ -380,6 +380,7 @@
     "stonks_submit_another": "Enviar Outra",
     "stonks_withdraw_not_arrived_title": "Por que meu saque não chegou?",
     "commonall_modal_text_insufficient_balance": "Saldo insuficiente",
+    "account_asset_insufficient_available_balance": "Saldo disponível insuficiente",
     "stonks_account": "Conta",
     "tradechart_header_nav_btn_trade": "Negociar",
     "account_asset_status": "Status",
