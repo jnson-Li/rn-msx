@@ -62,12 +62,14 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         minWidth: 0,
+        height: '100%',
         fontSize: proportionalScale(16),
     },
     inputSingleLine: {
         paddingTop: 0,
         paddingBottom: 0,
         paddingVertical: 0,
+        height: '100%',
         textAlignVertical: 'center',
         includeFontPadding: false,
     },
@@ -161,7 +163,6 @@ const FormInput = ({
             styles.input,
             styles.inputSingleLine,
             restInputStyle,
-            lineHeight != null ? { lineHeight } : null,
             height != null ? { height } : null,
             Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
         ]

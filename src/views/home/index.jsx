@@ -63,9 +63,8 @@ export default function HomePage() {
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
-            <View className="flex-row justify-between items-center" style={styles.header}>
+            <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable
-                    className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
@@ -81,7 +80,7 @@ export default function HomePage() {
                     className="flex h-[36px] flex-1 flex-row items-center rounded-full bg-[--color-background-primary50]"
                     style={{ paddingHorizontal: 12 }}
                 >
-                    <SearchIcon fill='#AFAFAF' />
+                    <SearchIcon fill="#AFAFAF" />
                     <AlignAndroidText
                         className="text-[14px] text-[--color-text-subtle-weak]"
                         style={{ marginLeft: 8, flex: 1 }}
