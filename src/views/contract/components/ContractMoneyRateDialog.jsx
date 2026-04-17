@@ -63,7 +63,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                             {t('stonks_funding_rate_cap_and_floor')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            0.3000%/-0.3000%
+                            0.3000% / -0.3000%
                         </Text>
                     </View>
 
