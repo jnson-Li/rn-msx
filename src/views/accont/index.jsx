@@ -1,5 +1,5 @@
 import { Text, View, ScrollView, Pressable } from 'react-native'
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import ModalAlert from '@/components/ModalAlert'
 import {
@@ -7,17 +7,13 @@ import {
     WithdrawalRecordIcon,
     TransferRecordIcon,
     HistoryIcon2,
-    GlobalRemitIcon,
 } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
-import { stockMyAcctPos, stockMySpotPos } from '@/api/us-trade'
-import { getStockContractPositions } from '@/api/contract'
-import { useTradingData } from '@/hooks/useTradingData'
-import { useFocusEffect, useIsFocused } from '@react-navigation/native'
+import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
 import TopTabs from '@/components/Toptabs'
 // import { useWalletH5Access } from '@/hooks/useWalletH5Access'
@@ -127,7 +123,6 @@ export default function AccountPage({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
     const [activeTab, setActiveTab] = useState(0)
     const [visible, setVisible] = useState(false)
-    const [changeListState, setChangeListState] = useState(0) // 切换持仓
     const userInfo = useSelector((state) => state.user.userInfo)
     const showBalance = useSelector((state) => state.user.showBalance)
     const dispatch = useDispatch()
@@ -138,9 +133,6 @@ export default function AccountPage({ route, navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-
-    const [currentMystockPosition, setCurrentMystockPosition] = useState([]) // 当前现货持仓
-    const [currentMyPosition, setCurrentMyPosition] = useState([]) // 我的持仓
 
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     // const { navigateToWalletH5 } = useWalletH5Access()
@@ -163,63 +155,9 @@ export default function AccountPage({ route, navigation }) {
 
     const topTab = useMemo(() => [t('account_investment')], [t]) // t('account_history')
 
-    // 数据来源
-    useTradingData(currentMyPosition?.posList)
-
     const handleBalanceTips = () => {
         dispatch(setShowBalance(!showBalance))
     }
-
-    const myStockList = useCallback(() => {
-        return stockMySpotPos({ page: 1, pageSize: 100 }).then((res) => {
-            const filtered = (Array.isArray(res?.data?.items) ? res.data.items : []).filter(
-                (item) => item?.symbol?.toUpperCase() !== 'USDT',
-            )
-            setCurrentMystockPosition(filtered)
-            return res
-        })
-    }, [])
-
-    const myPositionList = useCallback(() => {
-        return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
-            const positionData = {
-                AcctBalance: res?.data.AcctBalance,
-                balance: res?.data.balance,
-                pnlTotal: res?.data.pnlTotal,
-                posList: res?.data.posList || [],
-            }
-            setCurrentMyPosition(positionData)
-            // console.log('positionData', positionData);
-
-            // currentMyPositionRef.current = positionData // 更新当前持仓
-            return res
-        })
-    }, [])
-
-    useEffect(() => {
-        if (!isFocused) return
-
-        let pollFunction
-        let time
-
-        if (changeListState == 0) {
-            pollFunction = myStockList //myPositionList;
-            time = 8000
-            // pollFunction = () => { }
-        } else if (changeListState == 1) {
-            pollFunction = myPositionList
-            time = 4000
-        } else {
-            return // 其他 tab 不轮询
-        }
-
-        // 立即执行一次
-        pollFunction()
-
-        const interval = setInterval(pollFunction, time)
-
-        return () => clearInterval(interval)
-    }, [changeListState, isFocused])
 
     return (
         <View className="flex-1" style={proportStyles.ph20}>
@@ -402,12 +340,8 @@ export default function AccountPage({ route, navigation }) {
                         paddingBottom={1}
                     >
                         <View className="flex-1">
-                            <PortfolioScreen
-                                currentMyPosition={currentMyPosition}
-                                currentMystockPosition={currentMystockPosition}
-                                changeListState={changeListState}
-                                setChangeListState={setChangeListState}
-                            />
+                            {/* 持仓列表数据与轮询在 PortfolioScreen 内部完成 */}
+                            <PortfolioScreen />
                         </View>
                         <View className="flex-1">
                             <TradeHistoryScreen />
