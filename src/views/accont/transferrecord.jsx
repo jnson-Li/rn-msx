@@ -6,7 +6,7 @@ import { getTransferRecord } from '@/api/xcard.js'
 import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
-import { verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
@@ -97,37 +97,38 @@ export default function TransferRecord() {
         return t('okd_upload_list_failed')
     }
 
-    const renderItem = ({ item, index }) => {
+    const renderItem = ({ item }) => {
         return (
             <TouchableOpacity
                 activeOpacity={0.8}
-                className="mb-5 rounded-lg bg-[--color-background] flex flex-col gap-[8px]"
+                className="bg-[--color-background] flex flex-col"
+                style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
                 onPress={() => {
                     navigation.navigate('TransferState', item)
                 }}
             >
                 <View className="flex-row justify-between">
-                    <Text className="text-[14px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {t('account_asset_transfer') +
                             handleDirect(item.fromAcctType, item.toAcctType)}
                     </Text>
-                    <Text className="text-[14px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {item.toAmt + ' USD'}
                     </Text>
                 </View>
                 <View className="flex-row justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-weak]">
+                    <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
                         {dayjs(item.applyTime).format('YYYY/MM/DD HH:mm:ss')}
                     </Text>
-                    <Text className="text-[12px] font-[400] text-[--color-text]">
+                    <Text className="font-[400] text-[--color-text]" style={proportStyles.fs12}>
                         {renderState(item.status)}
                     </Text>
                 </View>
                 <View
                     style={{
-                        height: 1,
+                        ...proportStyles.h1,
                         backgroundColor: jsTheme[theme].colorBorderLine,
-                        marginTop: verticalScale(12),
+                        ...proportStyles.mt12,
                     }}
                 />
             </TouchableOpacity>
@@ -144,10 +145,10 @@ export default function TransferRecord() {
             >
                 <Image
                     source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    className="mb-3 h-[150px] w-[150px]"
+                    style={[styles.emptyImage, proportStyles.mb12]}
                     resizeMode="contain"
                 />
-                <Text className="text-sm text-[--color-text-subtle]">
+                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                     {t('swaptrade_history_text_no_record')}
                 </Text>
             </View>
@@ -155,18 +156,21 @@ export default function TransferRecord() {
     }
 
     return (
-        <View className="flex-1 bg-[--color-background] px-5 pb-4">
+        <View
+            className="flex-1 bg-[--color-background]"
+            style={[proportStyles.ph20, proportStyles.pb16]}
+        >
             <FlatList
                 data={recordList}
                 keyExtractor={(_, index) => `transfer-${index}`}
                 renderItem={renderItem}
-                contentContainerClassName="pb-4"
+                contentContainerStyle={proportStyles.pb16}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
                 ListFooterComponent={
                     loading && hasMore ? (
-                        <View className="items-center justify-center py-3">
+                        <View className="items-center justify-center" style={proportStyles.pv12}>
                             <ActivityIndicator size="small" color={colors.colorTextSubtle} />
                         </View>
                     ) : null
@@ -174,4 +178,11 @@ export default function TransferRecord() {
             />
         </View>
     )
+}
+
+const styles = {
+    emptyImage: {
+        width: proportStyles.w50.width * 3,
+        height: proportStyles.h50.height * 3,
+    },
 }

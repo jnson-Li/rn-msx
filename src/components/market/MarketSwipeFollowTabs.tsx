@@ -1,20 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-    PanResponder,
-    StyleSheet,
-    View,
-    type LayoutChangeEvent,
-    type PanResponderGestureState,
-} from 'react-native'
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
 import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager-view'
-import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 import CustomTabBar, { type CustomTabBarRoute, type CustomTabBarTheme } from './CustomTabBar'
-
-const DIRECTION_LOCK_DISTANCE = proportionalScale(6)
-const HORIZONTAL_CAPTURE_DISTANCE = proportionalScale(8)
-const VERTICAL_SCROLL_DISTANCE = proportionalVerticalScale(12)
-const HORIZONTAL_CAPTURE_RATIO = 1.08
-const CLEAR_VERTICAL_INTENT_RATIO = 1.35
 
 interface Props {
     index: number
@@ -41,10 +29,10 @@ export default function MarketSwipeFollowTabs({
     const pendingIndexRef = useRef<number | null>(null)
     const [containerWidth, setContainerWidth] = useState(0)
     const [renderedRouteKeys, setRenderedRouteKeys] = useState<string[]>([])
-    const gestureIntentRef = useRef<'idle' | 'horizontal' | 'vertical'>('idle')
 
     const activeRoute = routes[index]
     const pagerKey = useMemo(() => routes.map((route) => route.key).join(':'), [routes])
+    const pagerScrollEnabled = !shouldBlockSwipe?.()
 
     const ensureRouteRendered = useCallback(
         (routeIndex: number) => {
@@ -131,73 +119,6 @@ export default function MarketSwipeFollowTabs({
         [ensureRouteRendered, index, onIndexChange],
     )
 
-    const shouldCaptureBlockedSwipe = useCallback(
-        (gestureState: PanResponderGestureState) => {
-            if (!shouldBlockSwipe?.()) {
-                gestureIntentRef.current = 'idle'
-                return false
-            }
-
-            const absDx = Math.abs(gestureState.dx)
-            const absDy = Math.abs(gestureState.dy)
-
-            if (gestureIntentRef.current === 'horizontal') {
-                return true
-            }
-
-            if (gestureIntentRef.current === 'vertical') {
-                return false
-            }
-
-            if (absDx < DIRECTION_LOCK_DISTANCE && absDy < DIRECTION_LOCK_DISTANCE) {
-                return false
-            }
-
-            const hasClearVerticalIntent =
-                absDy > VERTICAL_SCROLL_DISTANCE && absDy > absDx * CLEAR_VERTICAL_INTENT_RATIO
-
-            if (hasClearVerticalIntent) {
-                gestureIntentRef.current = 'vertical'
-                return false
-            }
-
-            const hasClearHorizontalIntent =
-                absDx > HORIZONTAL_CAPTURE_DISTANCE && absDx > absDy * HORIZONTAL_CAPTURE_RATIO
-
-            if (hasClearHorizontalIntent) {
-                gestureIntentRef.current = 'horizontal'
-                return true
-            }
-
-            return false
-        },
-        [shouldBlockSwipe],
-    )
-
-    const swipeBlockerResponder = useMemo(
-        () =>
-            PanResponder.create({
-                onStartShouldSetPanResponderCapture: () => {
-                    gestureIntentRef.current = 'idle'
-                    return false
-                },
-                onStartShouldSetPanResponder: () => false,
-                onMoveShouldSetPanResponderCapture: (_, gestureState) =>
-                    shouldCaptureBlockedSwipe(gestureState),
-                onMoveShouldSetPanResponder: (_, gestureState) =>
-                    shouldCaptureBlockedSwipe(gestureState),
-                onPanResponderTerminationRequest: () => true,
-                onPanResponderRelease: () => {
-                    gestureIntentRef.current = 'idle'
-                },
-                onPanResponderTerminate: () => {
-                    gestureIntentRef.current = 'idle'
-                },
-                onShouldBlockNativeResponder: () => true,
-            }),
-        [shouldCaptureBlockedSwipe],
-    )
-
     if (!activeRoute) return null
 
     return (
@@ -213,7 +134,6 @@ export default function MarketSwipeFollowTabs({
             <View
                 onLayout={handleContainerLayout}
                 style={[styles.scenesViewport, fillHeight ? styles.fill : undefined, { minHeight }]}
-                {...swipeBlockerResponder.panHandlers}
             >
                 <PagerView
                     key={pagerKey}
@@ -222,6 +142,7 @@ export default function MarketSwipeFollowTabs({
                     initialPage={index}
                     offscreenPageLimit={1}
                     overdrag={false}
+                    scrollEnabled={pagerScrollEnabled}
                     onPageSelected={handlePageSelected}
                 >
                     {routes.map((route) => {

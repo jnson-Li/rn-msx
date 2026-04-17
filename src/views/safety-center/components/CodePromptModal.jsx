@@ -37,7 +37,7 @@ const CodePromptModal = ({ isOpen, onClose }) => {
         <Modal isOpen={isOpen} onClose={onClose}>
             <ModalBackdrop />
             <ModalContent>
-                <ModalBody>
+                <ModalBody className="px-6">
                     <Text
                         className="text-[--color-text] text-center text-[18px] font-medium"
                         style={styles.modalTitle}
@@ -61,16 +61,13 @@ const CodePromptModal = ({ isOpen, onClose }) => {
                         {t('login_not_code_tip4')}
                     </Text>
                 </ModalBody>
-                <ModalFooter>
+                <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                     <Button
-                        className="w-full h-11 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                        className="items-center justify-center w-full h-12 rounded-lg"
                         style={styles.modalButton}
                         onPress={onClose}
                     >
-                        <ButtonText
-                            className="text-[--color-text-high] text-lg"
-                            style={styles.modalButtonText}
-                        >
+                        <ButtonText className="text-[--color-text]" style={styles.modalButtonText}>
                             {t('login_not_code_affirm')}
                         </ButtonText>
                     </Button>

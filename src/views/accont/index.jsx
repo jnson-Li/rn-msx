@@ -1,27 +1,7 @@
-import {
-    Text,
-    TouchableOpacity,
-    Image,
-    View,
-    ScrollView,
-    StyleSheet,
-    FlatList,
-    Dimensions,
-    Platform,
-    Pressable,
-} from 'react-native'
-import { useState, useEffect, useRef, useCallback, useMemo, use } from 'react'
+import { Text, View, ScrollView, Pressable } from 'react-native'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-    Recharge,
-    Tips,
-    Withdrawal,
-    MarginBalance,
-    UnrealizedPnL,
-    WalletBalance,
-} from '@/assets/icon'
 import ModalAlert from '@/components/ModalAlert'
-import Icon from '@/components/Icon'
 import {
     RechargeRecordIcon,
     WithdrawalRecordIcon,
@@ -31,9 +11,7 @@ import {
 } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
-import TabView from '@/components/TabView'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import Button from '@/components/Button'
 import PortfolioScreen from './components/PortfolioScreen'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { stockMyAcctPos, stockMySpotPos } from '@/api/us-trade'
@@ -78,7 +56,7 @@ const MarginBalanceCard = ({ showBalance }) => {
     }
 
     return (
-        <View className="flex-col gap-[16px]">
+        <View className="flex-col" style={proportStyles.gap16}>
             <View className="flex-row justify-between">
                 <Text
                     className="text-[--color-text] font-[600] leading-normal"
@@ -91,7 +69,10 @@ const MarginBalanceCard = ({ showBalance }) => {
                 </Pressable> */}
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
-                <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
+                <View
+                    className="flex-1 flex-col bg-[--background-color-bg-rh]"
+                    style={[proportStyles.p12, proportStyles.br8]}
+                >
                     <Text
                         className="text-[--color-text-subtle] font-[400] leading-normal"
                         style={proportStyles.fontSize12}
@@ -113,7 +94,10 @@ const MarginBalanceCard = ({ showBalance }) => {
                     </Text>
                 </View>
 
-                <View className="flex-1 flex-col p-[12px] bg-[--background-color-bg-rh] rounded-[8px]">
+                <View
+                    className="flex-1 flex-col bg-[--background-color-bg-rh]"
+                    style={[proportStyles.p12, proportStyles.br8]}
+                >
                     <Text
                         className="text-[--color-text-subtle] font-[400] leading-normal"
                         style={proportStyles.fontSize12}
@@ -163,27 +147,6 @@ export default function AccountPage({ route, navigation }) {
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
-    const tabs = useMemo(
-        () => [
-            {
-                title: t('account_investment'),
-                component: () => (
-                    <PortfolioScreen
-                        currentMyPosition={currentMyPosition}
-                        currentMystockPosition={currentMystockPosition}
-                        changeListState={changeListState}
-                        setChangeListState={setChangeListState}
-                    />
-                ),
-            },
-            // {
-            //     title: t('account_history'),
-            //     component: () => <TradeHistoryScreen />,
-            // },
-        ],
-        [activeTab, changeListState, setChangeListState, currentMyPosition, currentMystockPosition],
-    )
-
     useEffect(() => {
         getUserType({ email: userInfo?.email })
             .then((res) => {
@@ -199,11 +162,6 @@ export default function AccountPage({ route, navigation }) {
     }, [isFocused, userInfo?.email])
 
     const topTab = useMemo(() => [t('account_investment')], [t]) // t('account_history')
-
-    const assetBalanceCard = useMemo(
-        () => <AssetBalanceCard onTipsPress={handleBalanceTips} onTodayEarningsPress={() => {}} />,
-        [],
-    )
 
     // 数据来源
     useTradingData(currentMyPosition?.posList)
@@ -264,18 +222,14 @@ export default function AccountPage({ route, navigation }) {
     }, [changeListState, isFocused])
 
     return (
-        <View className="flex-1 px-[20px]">
+        <View className="flex-1" style={proportStyles.ph20}>
             <ScrollView
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={proportStyles.pb20}
                 scrollEnabled={true}
             >
-                <View
-                    style={{
-                        paddingBottom: 20,
-                    }}
-                >
+                <View>
                     {/* 资产余额 */}
                     <AssetBalanceCard
                         onTipsPress={handleBalanceTips}
@@ -283,8 +237,8 @@ export default function AccountPage({ route, navigation }) {
                     />
                     {/* 充值提现 */}
                     <View
-                        className="flex-row items-center  px-[12px] justify-between"
-                        style={{ marginTop: 20, marginBottom: 35 }}
+                        className="flex-row items-center justify-between"
+                        style={[proportStyles.ph12, proportStyles.mt28, proportStyles.mb28]}
                     >
                         <Pressable
                             onPress={() => {
@@ -313,12 +267,19 @@ export default function AccountPage({ route, navigation }) {
                                     setBindCardPopVisible(true)
                                 }
                             }}
-                            className="flex-col items-center gap-[4px]"
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
                                 <RechargeRecordIcon width={24} height={24} fill="#000000" />
                             </View>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
                                 {t('ipo_subscribe_deposit')}
                             </Text>
                         </Pressable>
@@ -326,12 +287,19 @@ export default function AccountPage({ route, navigation }) {
                             onPress={() => {
                                 navigation.navigate('SelectAssetScreen', { type: 'send' })
                             }}
-                            className="flex-col items-center gap-[4px]"
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
                                 <WithdrawalRecordIcon width={24} height={24} fill="#000000" />
                             </View>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
                                 {t('account_asset_withdraw')}
                             </Text>
                         </Pressable>
@@ -348,20 +316,37 @@ export default function AccountPage({ route, navigation }) {
                                 }
                                 navigation.navigate('Transfer')
                             }}
-                            className="flex-col items-center gap-[4px]"
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
                                 <TransferRecordIcon width={24} height={24} fill="#000000" />
                             </View>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
                                 {t('account_asset_transfer')}
                             </Text>
                         </Pressable>
-                        <Pressable onPress={() => {}} className="flex-col items-center gap-[4px]">
-                            <View className="flex justify-center items-center bg-[--color-text-green] w-[44px] h-[44px] rounded-[16px]">
+                        <Pressable
+                            onPress={() => {}}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
+                        >
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
                                 <HistoryIcon2 width={24} height={24} fill="#000000" />
                             </View>
-                            <Text className="text-[--color-text] text-[12px] font-[400] leading-normal text-center">
+                            <Text
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
                                 {t('search_history')}
                             </Text>
                         </Pressable>
@@ -400,6 +385,11 @@ export default function AccountPage({ route, navigation }) {
                     {/* 保证金 */}
                     <MarginBalanceCard showBalance={showBalance} />
                 </View>
+                {/* 横线 */}
+                <View
+                    className="h-[1px] bg-[--color-border-line]"
+                    style={[proportStyles.mv20, { marginHorizontal: -20 }]}
+                />
                 {/* TabView  */}
                 <View className="flex-1">
                     {/* <TabView tabs={tabs} border="partial" initialTab={activeTab} onChange={setActiveTab} /> */}
@@ -430,17 +420,23 @@ export default function AccountPage({ route, navigation }) {
             <ModalAlert
                 visible={visible}
                 onClose={handleBalanceTips}
-                containerStyle={{ borderRadius: 20 }}
+                containerStyle={proportStyles.br20}
             >
-                <View className="px-6" style={{ paddingTop: 32 }}>
-                    <View className="flex-col" style={{ gap: 24 }}>
+                <View style={[proportStyles.ph24, proportStyles.pt32]}>
+                    <View className="flex-col" style={proportStyles.gap24}>
                         <View className="flex-row items-center justify-center">
-                            <Text className="text-[--color-text] text-[18px] font-[500] leading-[18px]">
+                            <Text
+                                className="text-[--color-text] font-[500]"
+                                style={[proportStyles.fs18, proportStyles.lh18]}
+                            >
                                 {t('stonks_stock_account_balance')}
                             </Text>
                         </View>
                         <View className="flex-row">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            <Text
+                                className="text-[--color-text] font-[400]"
+                                style={[proportStyles.fs14, proportStyles.lh20]}
+                            >
                                 {t('account_asset_platform_description')}
                             </Text>
                         </View>
@@ -449,8 +445,8 @@ export default function AccountPage({ route, navigation }) {
                             onPress={handleBalanceTips}
                         >
                             <Text
-                                className=" text-[--color-text] text-[16px] font-[500] leading-[17px]"
-                                style={{ padding: 15 }}
+                                className="text-[--color-text] font-[500]"
+                                style={[proportStyles.fs16, proportStyles.lh17, proportStyles.p15]}
                             >
                                 {t('account_asset_ok')}
                             </Text>
@@ -476,13 +472,3 @@ export default function AccountPage({ route, navigation }) {
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    dotted: {
-        height: 1,
-        marginTop: 2,
-        borderBottomWidth: 1,
-        borderBottomColor: '#383838',
-        borderStyle: 'dashed',
-    },
-})

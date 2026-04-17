@@ -651,7 +651,7 @@ const UnbindGoogleVerification = () => {
             <Modal isOpen={noticeOpen} onClose={() => setNoticeOpen(false)} size="md">
                 <ModalBackdrop />
                 <ModalContent>
-                    <ModalBody>
+                    <ModalBody className="px-6">
                         <Text
                             className="text-[--color-text] text-center text-[18px] font-medium"
                             style={styles.modalTitle}
@@ -662,9 +662,9 @@ const UnbindGoogleVerification = () => {
                             {t_local.google_unbind_tip}
                         </Text>
                     </ModalBody>
-                    <ModalFooter>
+                    <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button
-                            className="w-full h-11 rounded-lg px-4 bg-[--btn-bg-color] items-center justify-center"
+                            className="items-center justify-center w-full h-12 rounded-lg"
                             style={styles.modalButton}
                             onPress={() => {
                                 setNoticeOpen(false)
@@ -672,7 +672,7 @@ const UnbindGoogleVerification = () => {
                             }}
                         >
                             <ButtonText
-                                className="text-[--color-text-high] text-lg"
+                                className="text-[--color-text]"
                                 style={styles.modalButtonText}
                             >
                                 {t('login_not_code_affirm')}

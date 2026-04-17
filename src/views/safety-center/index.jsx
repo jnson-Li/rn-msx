@@ -45,7 +45,7 @@ const SafetyCenter = () => {
                         </Text>
                         <HStack className="items-center">
                             <AlignAndroidText className="text-[14px]  text-[--color-text-weak]">
-                                修改
+                                {t('commonall_action_modify')}
                             </AlignAndroidText>
                             <Icon size={20} className="text-[--color-text-weak]" icon="&#xe657;" />
                         </HStack>

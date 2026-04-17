@@ -13,15 +13,8 @@ import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 
 export default function ContractTrading({
-    stopProfitRef,
-    closeThePositionRef,
-    closeThePositionBuyRef,
-    closeThePositionSellRef,
-    adjustMarginRef,
-    orderCurrencyDialogRef,
     limitOrderChange,
     posListChange,
-    pnlTotal,
 }) {
     const [tabIndex, setTabIndex] = useState(1) // 默认市价
     const dispatch = useDispatch()
@@ -96,12 +89,6 @@ export default function ContractTrading({
             />
             <View className="mt-4">
                 <Order
-                    stopProfitRef={stopProfitRef}
-                    closeThePositionRef={closeThePositionRef}
-                    closeThePositionBuyRef={closeThePositionBuyRef}
-                    closeThePositionSellRef={closeThePositionSellRef}
-                    adjustMarginRef={adjustMarginRef}
-                    orderCurrencyDialogRef={orderCurrencyDialogRef}
                     limitOrderChange={limitOrderChange}
                     posListChange={posListChange}
                     orderInputInfo={orderInputInfo}

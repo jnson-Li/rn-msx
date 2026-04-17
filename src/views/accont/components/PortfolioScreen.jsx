@@ -434,7 +434,7 @@ const RWAContract = ({ item, handleShare }) => {
                                 width: 120,
                                 // fontSize: scale(18),
                                 fontWeight: '700',
-                                ...proportStyles.fontSize15,
+                                ...proportStyles.fontSize16,
                                 color:
                                     pnlDisplayValue > 0
                                         ? upColor
@@ -463,7 +463,7 @@ const RWAContract = ({ item, handleShare }) => {
                                 width: 120,
                                 textAlign: 'right',
                                 // fontSize: scale(18),
-                                ...proportStyles.fontSize15,
+                                ...proportStyles.fontSize16,
                                 fontWeight: '700',
                                 color:
                                     rateDisplayValue > 0
@@ -485,13 +485,13 @@ const RWAContract = ({ item, handleShare }) => {
                     <View className="flex-col gap-1">
                         <Text
                             style={proportStyles.fontSize13}
-                            className="font-[400] text-[--color-text-subtle]"
+                            className="font-[400]  text-[--color-text-subtle]"
                         >
                             {t('commonall_enterfield_text_amount_ccy')}
                         </Text>
                         <Text
                             style={proportStyles.fontSize15}
-                            className="font-[400] text-[--color-text]"
+                            className="font-[600] text-[--color-text]"
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>
@@ -509,7 +509,7 @@ const RWAContract = ({ item, handleShare }) => {
                         </Text>
                         <Text
                             style={proportStyles.fontSize15}
-                            className="font-[400] text-[--color-text]"
+                            className="font-[600] text-[--color-text]"
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>
@@ -530,7 +530,7 @@ const RWAContract = ({ item, handleShare }) => {
                         </Text>
                         <Text
                             style={proportStyles.fontSize15}
-                            className="font-[400] text-[--color-text]"
+                            className="font-[600] text-[--color-text]"
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>
@@ -549,13 +549,13 @@ const RWAContract = ({ item, handleShare }) => {
                         {showBalance ? (
                             <Text
                                 style={proportStyles.fontSize15}
-                                className="font-[400] text-[--color-text] text-right"
+                                className="font-[600] text-[--color-text] text-right"
                             >
                                 ***
                             </Text>
                         ) : (
                             <AnimatedTextInput
-                                className="text-[--color-text] text-[14px] font-bold"
+                                className="text-[--color-text] text-[14px] font-[600]"
                                 editable={false}
                                 style={{
                                     padding: 0,
@@ -579,7 +579,7 @@ const RWAContract = ({ item, handleShare }) => {
                         </Text>
                         <Text
                             style={proportStyles.fontSize15}
-                            className="font-[400] text-[--color-text]"
+                            className="font-[600] text-[--color-text]"
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>
@@ -598,7 +598,7 @@ const RWAContract = ({ item, handleShare }) => {
                         </Text>
                         <Text
                             style={proportStyles.fontSize15}
-                            className="font-[500] text-[--color-text]"
+                            className="font-[600] text-[--color-text]"
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>

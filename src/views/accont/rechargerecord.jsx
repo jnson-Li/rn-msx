@@ -1,17 +1,23 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator, StyleSheet } from 'react-native'
+import {
+    View,
+    Text,
+    Image,
+    TouchableOpacity,
+    FlatList,
+    ActivityIndicator,
+    StyleSheet,
+} from 'react-native'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { Tips, RightArrow, HistoryIcon } from '@/assets/icon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import BigNumber from 'bignumber.js'
-import { copyText } from '@/utils/utils.js'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
-import { useToast } from '@/hooks/useToast.jsx'
-import { scale, verticalScale } from '@/utils/size-matters'
+import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
+import { proportStyles } from '@/styles/proportStyles'
 
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
@@ -19,7 +25,6 @@ import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 export default function RechargeRecord() {
     const { t } = useTranslation()
     const navigation = useNavigation()
-    const toast = useToast()
     const { theme } = useSelector((state) => state.user)
     const [recodeList, setRecodeList] = useState([])
     const [loading, setLoading] = useState(false)
@@ -125,12 +130,12 @@ export default function RechargeRecord() {
     }
 
     const renderItem = ({ item }) => {
-        const colors = jsTheme[theme]
         const status = getStatusText(item.status)
 
         return (
             <TouchableOpacity
-                className="mb-5 rounded-lg bg-[--color-background] flex flex-col gap-[8px]"
+                className="bg-[--color-background] flex flex-col"
+                style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
                 activeOpacity={0.8}
                 onPress={() => {
                     // 这里后续可以接入具体的详情页路由
@@ -141,55 +146,75 @@ export default function RechargeRecord() {
                 }}
             >
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[16px] font-[500] text-[--color-text]">{item.coin}</Text>
-                    <Text className="text-[16px] font-[500] text-[--color-text-success]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
+                        {item.coin}
+                    </Text>
+                    <Text
+                        className="font-[500] text-[--color-text-success]"
+                        style={proportStyles.fs16}
+                    >
                         +{truncateDecimalTrimZero(Number(item.amount), 6, true)}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         {t('xcard_recharge_rate')}
                     </Text>
-                    <Text className="text-[12px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {formatFeeDisplay(item.feeRate, item.fixFee)}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         {t('xcard_actual_fee')}
                     </Text>
-                    <Text className="text-[12px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {truncateDecimalTrimZero(calcFee(item.fee, item.fixFee), 2)}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         {t('commonall_enterfield_title_type')}
                     </Text>
-                    <Text className="text-[12px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {item.memo ? item.memo : '--'}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         {t('commonall_text_title_time')}
                     </Text>
-                    <Text className="text-[12px] font-[500] text-[--color-text]">
+                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
                         {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
                     </Text>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <Text
+                        className="font-[400] text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         {t('account_asset_status')}
                     </Text>
                     <Text
-                        style={{ color: getStatusText(item.status).color }}
-                        className={`text-[12px] font-[500]`}
+                        style={[proportStyles.fs14, { color: getStatusText(item.status).color }]}
+                        className="font-[500]"
                     >
                         {status.text}
                     </Text>
@@ -226,10 +251,7 @@ export default function RechargeRecord() {
                 </View> */}
 
                 <View
-                    style={[
-                        styles.divider,
-                        { backgroundColor: jsTheme[theme].colorBorderLine },
-                    ]}
+                    style={[styles.divider, { backgroundColor: jsTheme[theme].colorBorderLine }]}
                 />
             </TouchableOpacity>
         )
@@ -245,10 +267,10 @@ export default function RechargeRecord() {
             >
                 <Image
                     source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    className="mb-3 h-[150px] w-[150px]"
+                    style={[styles.emptyImage, proportStyles.mb12]}
                     resizeMode="contain"
                 />
-                <Text className="text-sm text-[--color-text-subtle]">
+                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
                     {t('colisting_list_text_nodata')}
                 </Text>
             </View>
@@ -256,37 +278,30 @@ export default function RechargeRecord() {
     }
 
     return (
-        <View className={`flex-1 bg-[--color-background] px-5 pb-4`}>
-            <TouchableOpacity
-                activeOpacity={0.8}
-                className="mt-4 mb-6 flex-row items-center justify-between rounded-lg border border-[--color-border-line] bg-[--color-border-header] p-3"
-                onPress={() => {
-                    toast.show({
-                        message: t('stay_tuned'),
-                        type: 'info',
-                    })
+        <View
+            className="flex-1 bg-[--color-background]"
+            style={[proportStyles.ph20, proportStyles.pb16]}
+        >
+            <RechargeNotReceivedBanner
+                onRefresh={() => {
+                    setRecodeList([])
+                    setRecodeListPageData((prev) => ({ ...prev, pageIndex: 1 }))
+                    getRecodeList(1, recodeListPageData.pageSize)
                 }}
-            >
-                <View className="flex-row items-center" style={styles.noticeRow}>
-                    <Tips size={scale(13)} />
-                    <Text className="text-[12px] font-[500] leading-normal text-[--color-text]">
-                        {t('xcard_recharge_not_received')}
-                    </Text>
-                </View>
-                <RightArrow size={scale(22)} />
-            </TouchableOpacity>
+                refreshing={loading}
+            />
 
             <FlatList
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}
                 renderItem={renderItem}
-                contentContainerClassName="pb-4"
+                contentContainerStyle={proportStyles.pb16}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
                 ListFooterComponent={
                     loading && hasMore ? (
-                        <View className="items-center justify-center py-3">
+                        <View className="items-center justify-center" style={proportStyles.pv12}>
                             <ActivityIndicator size="small" color={colors.colorTextSubtle} />
                         </View>
                     ) : null
@@ -299,9 +314,10 @@ export default function RechargeRecord() {
 const styles = {
     divider: {
         height: StyleSheet.hairlineWidth,
-        marginTop: verticalScale(20),
+        ...proportStyles.mt20,
     },
-    noticeRow: {
-        gap: scale(5),
+    emptyImage: {
+        width: proportStyles.w50.width * 3,
+        height: proportStyles.h50.height * 3,
     },
 }

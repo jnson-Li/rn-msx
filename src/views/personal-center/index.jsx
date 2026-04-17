@@ -92,9 +92,9 @@ const styles = StyleSheet.create({
         paddingBottom: moderateVerticalScale(40, 0.9),
     },
     profileCard: {
-        paddingVertical: moderateVerticalScale(14, 0.9),
+        paddingTop: moderateVerticalScale(14),
         borderRadius: moderateScale(16, 0.9),
-        marginBottom: moderateVerticalScale(24, 0.9),
+        marginBottom: proportionalVerticalScale(32),
     },
     avatar: {
         width: moderateScale(60, 0.9),
@@ -121,17 +121,15 @@ const styles = StyleSheet.create({
         gap: moderateVerticalScale(8, 0.9),
     },
     authActions: {
-        marginBottom: moderateVerticalScale(32, 0.9),
+        marginBottom: proportionalVerticalScale(32),
+        gap: proportionalScale(24),
     },
     authButton: {
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(40),
     },
     authButtonText: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(14),
     },
-    // authButtonText: {
-    //     fontSize: adaptiveFont(14),
-    // },
     section: {
         marginBottom: moderateVerticalScale(40, 0.9),
     },
@@ -718,39 +716,35 @@ export default function PersonalCenter({ navigation }) {
 
                 {!isLogin && (
                     <View
-                        className="flex-row justify-between flex-shrink-0 flex-nowrap"
+                        className="flex-row items-center justify-between w-full"
                         style={styles.authActions}
                     >
-                        <View style={{ width: '46%' }}>
-                            <AppButton
-                                className="flex-1 rounded-full"
-                                style={styles.authButton}
-                                // textClassName="text-[14px]"
-                                onPress={() => {
-                                    dispatch(setLoginOrRegister('register'))
-                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
-                                }}
-                                textStyle={styles.authButtonText}
-                                type="green"
-                            >
-                                {t('commonall_modal_btn_sign_in')}
-                            </AppButton>
-                        </View>
-                        <View style={{ width: '46%' }}>
-                            <AppButton
-                                className="flex-1 rounded-full"
-                                style={styles.authButton}
-                                // textClassName="text-[14px]"
-                                onPress={() => {
-                                    dispatch(setLoginOrRegister('login'))
-                                    navigation.navigate('Login', { stack: 'PersonalCenter' })
-                                }}
-                                textStyle={styles.authButtonText}
-                                type="darkgray"
-                            >
-                                {t('commonall_modal_btn_log_in')}
-                            </AppButton>
-                        </View>
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('register'))
+                                navigation.navigate('Login')
+                            }}
+                            type="green"
+                        >
+                            {t('commonall_modal_btn_sign_in')}
+                        </AppButton>
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
+                            onPress={() => {
+                                dispatch(setLoginOrRegister('login'))
+                                navigation.navigate('Login')
+                            }}
+                            type="darkgray"
+                        >
+                            {t('commonall_modal_btn_log_in')}
+                        </AppButton>
                     </View>
                 )}
 
@@ -792,7 +786,7 @@ export default function PersonalCenter({ navigation }) {
                 }}
             >
                 <ModalBackdrop />
-                <ModalContent>
+                <ModalContent className="p-5">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('log_out')}

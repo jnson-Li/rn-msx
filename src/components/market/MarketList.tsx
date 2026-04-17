@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
     noDataText2: {
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
+        width: scaleUp(200),
     },
     moreButton: {
         height: proportionalVerticalScale(40),
@@ -449,10 +450,10 @@ export default function MarketList({
                     className="text-[16px] font-[400] text-center text-[--color-text] mt-[20px]"
                     style={styles.noDataText}
                 >
-                    {t('colisting_list_text_nodata')}
+                    {t('market_empty_title')}
                 </Text>
                 <Text
-                    className="text-[12px] font-[400] text-center text-[--color-text-subtle-weak] mt-[8px]"
+                    className="text-[12px] font-[400] text-center  text-[--color-text-subtle-weak] mt-[8px]"
                     style={styles.noDataText2}
                 >
                     {t('market_empty_no_pairs')}
@@ -465,7 +466,7 @@ export default function MarketList({
                         onPress={onPressMore}
                         type="gray"
                     >
-                        {t('stonks_add_to_favorites')}
+                        {t('market_empty_add_to_favorites')}
                     </AppButton>
                 ) : null}
             </View>

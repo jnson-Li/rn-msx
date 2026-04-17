@@ -115,7 +115,8 @@ function MarketFilterTabs({
     return (
         <ScrollView
             horizontal
-            bounces={false}
+            bounces={!isSecondary}
+            alwaysBounceHorizontal={!isSecondary}
             nestedScrollEnabled
             showsHorizontalScrollIndicator={false}
             style={isSecondary ? styles.secondaryTabsContainer : styles.tertiaryTabsContainer}

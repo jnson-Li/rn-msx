@@ -17,6 +17,7 @@ import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { truncateDecimals, formatTimestamp } from '@/utils/utils.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { scale, verticalScale } from '@/utils/size-matters'
+import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
 
 const PositionHistoryItem = ({ item, t, onShare }) => {
     const isLong = item.longFlag === 1
@@ -176,7 +177,8 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
     )
 }
 
-function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
+function ContractHoldingHistory({ loadingMoreState }, ref) {
+    const shareDialogRef = useRef(null)
     const toast = useToast()
     const { t } = useTranslation()
     const [isFirstLoad, setIsFirstLoad] = useState(true)
@@ -230,6 +232,7 @@ function ContractHoldingHistory({ loadingMoreState, shareDialogRef }, ref) {
                         onShare={handleShare}
                     />
                 ))}
+            <ContractShareDialog ref={shareDialogRef} />
         </>
     )
 }
