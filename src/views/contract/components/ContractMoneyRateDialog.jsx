@@ -96,7 +96,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     style={proportStyles.mv22}
                 />
                 <Text className="text-[--color-text] font-[400]" style={proportStyles.fs14}>
-                    {t('stonks_desc_text').replace('8', moneyRate?.period)}
+                    {t('stonks_desc_text').replaceAll('8', moneyRate?.period)}
                 </Text>
             </View>
             <View

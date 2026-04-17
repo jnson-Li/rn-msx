@@ -156,8 +156,9 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [isFocused, userInfo?.email])
 
     // console.log('userInfo', userInfo)
-    // 若存在全仓持仓则弹出风险提示，提醒用户提现可能影响保证金
+    // 初始加载及页面重新获得焦点时：检查持仓风险提示 + 刷新可用余额
     useEffect(() => {
+        if (!isFocused) return
         stockMyAcctPos({})
             .then((res) => {
                 const positionExists = !!res?.data?.hasPosition
@@ -165,19 +166,8 @@ export default function withdrawalScreen({ route, navigation }) {
                 if (positionExists) {
                     setShowRiskModal(true)
                 }
-            })
-            .catch((err) => {
-                console.log('获取美股账户持仓失败', err)
-            })
-    }, [])
-
-    // 页面重新获得焦点时（如从划转页返回）刷新可用余额
-    useEffect(() => {
-        if (!isFocused) return
-        stockMyAcctPos({})
-            .then((res) => {
                 const items = res?.data?.items
-                console.log('items', items)
+                // console.log('items', items)
                 if (Array.isArray(items)) {
                     const current = items.find((item) => item.symbol === withdrawalInfo.name)
                     if (current != null) {
@@ -186,7 +176,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 }
             })
             .catch((err) => {
-                console.log('刷新余额失败', err)
+                console.log('获取美股账户持仓失败', err)
             })
     }, [isFocused])
 
