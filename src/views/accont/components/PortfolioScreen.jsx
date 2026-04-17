@@ -24,11 +24,15 @@ import Animated, {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import navigation from '@/navigation/navigation'
+import { stockMySpotPos } from '@/api/us-trade'
+import { getStockContractPositions } from '@/api/contract'
+import { useIsFocused } from '@react-navigation/native'
+import { useTradingData } from '@/hooks/useTradingData'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import {
@@ -613,14 +617,67 @@ const RWAContract = ({ item, handleShare }) => {
     )
 }
 
-export default function PortfolioScreen({
-    currentMyPosition,
-    currentMystockPosition,
-    changeListState,
-    setChangeListState,
-    handleShare,
-}) {
+export default function PortfolioScreen({ handleShare = () => {} }) {
     const { t } = useTranslation()
+    const isFocused = useIsFocused()
+
+    // 现货持仓列表：仅在本组件内维护与轮询，避免抬高账户页（index）状态导致无关区域重渲染
+    const [currentMystockPosition, setCurrentMystockPosition] = useState([])
+    // 合约持仓：与原先 index 一致，接口返回对象（含 posList / AcctBalance 等）
+    const [currentMyPosition, setCurrentMyPosition] = useState([])
+    // 0 = 现货列表 / 1 = 合约列表；决定展示哪一段列表以及轮询哪一个接口
+    const [changeListState, setChangeListState] = useState(0)
+
+    /** 拉取现货持仓（过滤 USDT），写入本地 state */
+    const fetchSpotPositions = useCallback(() => {
+        return stockMySpotPos({ page: 1, pageSize: 100 }).then((res) => {
+            const filtered = (Array.isArray(res?.data?.items) ? res.data.items : []).filter(
+                (item) => item?.symbol?.toUpperCase() !== 'USDT',
+            )
+            setCurrentMystockPosition(filtered)
+            return res
+        })
+    }, [])
+
+    /** 拉取合约持仓汇总，写入本地 state */
+    const fetchContractPositions = useCallback(() => {
+        return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
+            const positionData = {
+                AcctBalance: res?.data.AcctBalance,
+                balance: res?.data.balance,
+                pnlTotal: res?.data.pnlTotal,
+                posList: res?.data.posList || [],
+            }
+            setCurrentMyPosition(positionData)
+            return res
+        })
+    }, [])
+
+    // 与原先 index 一致：页面聚焦时按当前 tab 轮询（现货 8s / 合约 4s），切换 tab 时切换轮询目标
+    useEffect(() => {
+        if (!isFocused) return
+
+        let pollFunction
+        let time
+
+        if (changeListState == 0) {
+            pollFunction = fetchSpotPositions
+            time = 8000
+        } else if (changeListState == 1) {
+            pollFunction = fetchContractPositions
+            time = 4000
+        } else {
+            return
+        }
+
+        pollFunction()
+        const interval = setInterval(pollFunction, time)
+        return () => clearInterval(interval)
+    }, [changeListState, isFocused])
+
+    // 与原先 Account 页一致：根据当前合约持仓的 symbol 列表订阅行情（供列表内 pubSub 等使用）
+    useTradingData(currentMyPosition?.posList)
+
     const headersTitle = [t('dela_spot'), t('tab_bar_text_contract')]
 
     // 安全处理

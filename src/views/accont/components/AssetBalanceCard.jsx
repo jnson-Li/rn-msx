@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View, StyleSheet, Pressable } from 'react-native'
-import { memo, useState, useMemo, useEffect, use } from 'react'
+import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
@@ -36,8 +36,14 @@ const styles = StyleSheet.create({
     titleRow: {
         gap: scale(4),
     },
+    // 固定槽高：单行大字 + adjustsFontSizeToFit 在槽内缩放，避免整块卡片高度随测量飘动
     balanceRow: {
-        height: verticalScale(32),
+        height: verticalScale(40),
+        alignSelf: 'stretch',
+        justifyContent: 'center',
+    },
+    balanceTextFill: {
+        flex: 1,
     },
     balanceText: {
         fontSize: scale(30),
@@ -62,8 +68,10 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
     },
+    // 无图表时也占位，避免图表显隐导致整卡高度突变、下面入口行「整体上移」
     chartWrap: {
         width: ps(120),
+        minHeight: verticalScale(100),
         alignSelf: 'stretch',
     },
     chartInner: {
@@ -80,26 +88,42 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     const [chartData, setChartData] = useState([])
     const isFocused = useIsFocused()
     const originalEarnings = useSharedValue({ amount: 0, percent: 0 })
+    /** 接口返回的最新总资产字符串，供松手恢复使用；避免 useAnimatedReaction 闭包里的 displayValue 过期 */
+    const balanceFromApiRef = useRef('0.00')
+    /** 与图表 isActive 同步，fetch 时若正在 scrub 则只更新 ref，不覆盖屏幕上的数 */
+    const isChartPressActiveRef = useRef(false)
+    const prevIsActiveRef = useRef(false)
+    /** UI 线程可读，避免 worklet 内读到过期的 isActive（布局变化时误把余额写成曲线上的数） */
+    const isChartActiveSV = useSharedValue(false)
     const { state, isActive } = useChartPressState({ x: 0, y: { amount: 0 } })
     const { t } = useTranslation()
 
+    useEffect(() => {
+        isChartPressActiveRef.current = isActive
+        isChartActiveSV.value = isActive
+    }, [isActive])
+
+    // 仅在按压图表时跟随 Y；用 SharedValue 判断按压态，避免闭包/重绘不同步
     useAnimatedReaction(
         () => state.y.amount.value.value,
         (currentValue) => {
-            if (isActive) {
-                scheduleOnRN(setTodayEarnings, '--')
-                scheduleOnRN(setTodayEarningsPercent, '--')
-                scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
-            } else {
-                const amount = originalEarnings.value.amount
-                const percent = originalEarnings.value.percent
-                scheduleOnRN(setTodayEarnings, amount)
-                scheduleOnRN(setTodayEarningsPercent, percent)
-                scheduleOnRN(setDisplayValue, displayValue)
-            }
+            if (!isChartActiveSV.value) return
+            if (!Number.isFinite(currentValue)) return
+            scheduleOnRN(setTodayEarnings, '--')
+            scheduleOnRN(setTodayEarningsPercent, '--')
+            scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
         },
-        [isActive],
     )
+
+    // 仅在「按压中 → 松手」时恢复，避免挂载时误写今日收益；数据来自 ref / originalEarnings，无闭包过期问题
+    useEffect(() => {
+        if (prevIsActiveRef.current && !isActive) {
+            setDisplayValue(balanceFromApiRef.current)
+            setTodayEarnings(originalEarnings.value.amount)
+            setTodayEarningsPercent(originalEarnings.value.percent)
+        }
+        prevIsActiveRef.current = isActive
+    }, [isActive])
 
     const fetchSnapshot = async () => {
         try {
@@ -119,13 +143,22 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 }))
 
                 setChartData(formattedChartData)
-                setDisplayValue(total_asset)
-                setTodayEarnings(parseFloat(daily_change_amount).toFixed(2))
-                setTodayEarningsPercent(daily_change_percent)
 
+                const totalStr =
+                    total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
+                balanceFromApiRef.current = totalStr
+
+                const amountStr = parseFloat(daily_change_amount).toFixed(2)
                 originalEarnings.value = {
-                    amount: parseFloat(daily_change_amount).toFixed(2),
+                    amount: amountStr,
                     percent: daily_change_percent,
+                }
+
+                // 正在滑动看曲线时只更新 ref，避免与 scrub 抢显示；松手后 isActive 变 false 会 effect 恢复
+                if (!isChartPressActiveRef.current) {
+                    setDisplayValue(totalStr)
+                    setTodayEarnings(amountStr)
+                    setTodayEarningsPercent(daily_change_percent)
                 }
             }
         } catch (err) {
@@ -183,13 +216,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     }, [todayEarnings, todayEarningsPercent, theme])
 
     const formatBalance = (value, maxLen = 11) => {
-        if (value.length <= maxLen) return value
-        return value.slice(0, maxLen) + '...'
+        const s = String(value ?? '')
+        if (s.length <= maxLen) return s
+        return s.slice(0, maxLen) + '...'
     }
 
     return (
         <View className="flex-row" style={styles.container}>
-            <View className="flex-col justify-between" style={[styles.leftColumn, styles.leftWrap]}>
+            <View className="flex-col" style={[styles.leftColumn, styles.leftWrap]}>
                 <View className="flex-row items-center" style={styles.titleRow}>
                     <AlignAndroidText
                         className="text-[--color-text-weak] font-[400]"
@@ -209,12 +243,16 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         )}
                     </Pressable>
                 </View>
-                <View className="flex-row items-center flex-1" style={styles.balanceRow}>
+                <View className="flex-row items-center" style={styles.balanceRow}>
                     <Text
                         className="text-[--color-text] font-[700] leading-normal"
-                        style={[styles.balanceText, proportStyles.fontSize32]}
+                        style={[
+                            styles.balanceText,
+                            proportStyles.fontSize32,
+                            styles.balanceTextFill,
+                        ]}
                         numberOfLines={1}
-                        adjustsFontSizeToFit={true}
+                        adjustsFontSizeToFit
                         minimumFontScale={0.4}
                     >
                         {showBalance ? (
@@ -233,9 +271,9 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     <View style={styles.earningsValueWrap}>
                         <AlignAndroidText
                             className={`${displayConfig.colorClass} font-[400] text-[14px]`}
-                            // numberOfLines={1}
-                            adjustsFontSizeToFit={true}
-                            // minimumFontScale={0.9}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.85}
                         >
                             {showBalance ? (
                                 <Text className="text-[--color-text-subtle]">**********</Text>

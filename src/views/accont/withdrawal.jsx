@@ -48,6 +48,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
+import { FontWeight } from '@shopify/react-native-skia'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -325,7 +326,6 @@ export default function withdrawalScreen({ route, navigation }) {
     const onSubmit = useCallback(
         (formData) => {
             const { address, amount } = formData ?? getValues()
-            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
@@ -333,12 +333,6 @@ export default function withdrawalScreen({ route, navigation }) {
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
 
-            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
-                toast.show({
-                    message: t('withdrawal_min_net_amount'),
-                })
-                return
-            }
             // 这里判断 如果code2FA有值 则需要2FA校验  不在根据userType == 2 判断
             // if (requires2FACode) {
             //     params.twoFACode = code2FA
@@ -388,6 +382,41 @@ export default function withdrawalScreen({ route, navigation }) {
             toast,
         ],
     )
+
+    const handleWithdrawPress = useCallback(() => {
+        if (!hasResolvedUserType) return
+        if (hasPosition && !riskConfirmed) {
+            setShowRiskModal(true)
+            return
+        }
+        const amount = getValues('amount')
+        const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
+        if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
+            toast.show({
+                message: t('withdrawal_min_net_amount'),
+            })
+            return
+        }
+        if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
+            handleSubmit(onSubmit)()
+        } else {
+            setCodeError2FA(false)
+            setShow2FAModal(true)
+        }
+    }, [
+        hasResolvedUserType,
+        hasPosition,
+        riskConfirmed,
+        getValues,
+        FIX_FEE,
+        withdrawalInfo.name,
+        toast,
+        t,
+        normalizedUserType,
+        userInfo.two_fa_enabled,
+        handleSubmit,
+        onSubmit,
+    ])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -597,14 +626,19 @@ export default function withdrawalScreen({ route, navigation }) {
                         <View className="flex-col w-full" style={proportStyles.gap20}>
                             <View className="flex-row items-center justify-between">
                                 <Pressable onPress={handleNetworkFee}>
-                                    <Text
+                                    <DottedUnderlineText
                                         className="text-[--color-text] font-[600]"
-                                        style={[proportStyles.fs14, proportStyles.lh20]}
+                                        style={[
+                                            proportStyles.fs14,
+                                            proportStyles.lh20,
+                                            {
+                                                fontWeight: '600',
+                                                color: jsTheme[theme].colorText,
+                                            },
+                                        ]}
                                     >
-                                        {' '}
                                         {t('commonall_column_tab_network_fee')}
-                                    </Text>
-                                    <View style={[styles.dotted]} />
+                                    </DottedUnderlineText>
                                 </Pressable>
                                 <Text
                                     className="text-[--color-text] font-[500]"
@@ -619,7 +653,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.lh20]}
                                     >
-                                        {' '}
+                                        {/* {' '} */}
                                         {t('account_asset_expected_arrival')}
                                     </Text>
                                 </View>
@@ -636,24 +670,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 // type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
-                                onPress={() => {
-                                    if (!hasResolvedUserType) return
-                                    if (hasPosition && !riskConfirmed) {
-                                        setShowRiskModal(true)
-                                        return
-                                    }
-                                    // console.log(
-                                    //     'userInfo.trade_pwd_enabled',
-                                    //     userInfo.trade_pwd_enabled,
-                                    // )
-                                    // !userInfo.trade_pwd_enabled
-                                    if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
-                                        handleSubmit(onSubmit)()
-                                    } else {
-                                        setCodeError2FA(false)
-                                        setShow2FAModal(true)
-                                    }
-                                }}
+                                onPress={handleWithdrawPress}
                                 style={{
                                     backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
