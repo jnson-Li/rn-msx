@@ -50,7 +50,7 @@ function ContractLeverageDialog(props, ref) {
             .then((res) => {
                 toast.show({
                     message: t('stonks_adjust_leverage_success'),
-                    // type: 'success',
+                    type: 'success',
                     // duration: 2000,
                     // position: 'top',
                     // offset: -80,

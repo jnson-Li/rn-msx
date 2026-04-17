@@ -93,7 +93,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     if (contract.contractOrderType === 'limit') {
                         toast.show({
                             message: t('stonks_order_placed'),
-                            // type: 'success',
+                            type: 'success',
                             // duration: 2000,
                             // position: 'top',
                             // offset: -80,
@@ -101,7 +101,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     } else {
                         toast.show({
                             message: t('stonks_contract_trade_successful'),
-                            // type: 'success',
+                            type: 'success',
                             // duration: 2000,
                             // position: 'top',
                             // offset: -80,
@@ -154,10 +154,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
     return (
         <BottomCard ref={bottomSheetRef}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
-                <Text
-                    className="text-[--color-text] font-[600]"
-                    style={proportStyles.fs16}
-                >
+                <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
                     {contract.contractOrderType === 'limit' ? '限价单买入' : '市价单买入'}
                 </Text>
                 <View className="flex-row items-center" style={proportStyles.gap8}>
@@ -209,10 +206,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         >
                             {t('investment_price')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.price + ' USDT'
                                 : t('swaptrade_modal_dialog_option_market')}
@@ -227,10 +221,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                                 ? t('swaptrade_input_placeholder_label_total')
                                 : t('swaptrade_input_placeholder_label_amount')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {(contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.number
                                 : contract.contractMarketOrderInfo?.number) +
@@ -246,10 +237,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                         >
                             {t('stonks_margin')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {calculateActualMargin(
                                 Number(showdata.totalAmount),
                                 Number(leverage) || 1,
