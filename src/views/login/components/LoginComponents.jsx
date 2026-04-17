@@ -289,10 +289,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
 
                 setFirstMAC(true)
@@ -301,10 +297,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 toast.show({
                     message: response.extra.msg || t('change_email_error_send_failed'),
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
@@ -313,10 +305,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             toast.show({
                 message: t('change_email_error_send_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setCodeLoading(false)
@@ -353,10 +341,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: t_local.stonks_account_not_registered_autoregister,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     initForm(3)
@@ -375,10 +359,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else if (step === 3) {
@@ -399,10 +379,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                     storeData(res.data?.token)
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
@@ -410,10 +386,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else if (step === 4) {
@@ -433,10 +405,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                     storeData(res.data?.token)
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
@@ -444,10 +412,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             }

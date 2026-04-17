@@ -26,6 +26,8 @@ import {
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
+import { useDispatch } from 'react-redux'
+import { setStonk100ListStore } from '@/store/slices/dealslices'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
@@ -162,6 +164,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
     const tickerRef = useRef({})
+    const dispatch = useDispatch()
 
     useEffect(() => {
         const onKline = (message) => {
@@ -247,9 +250,20 @@ const Stonks100ChartDetails = ({ route }) => {
 
         await getStock()
     }
-
+    const warmStonksListCache = useCallback(async () => {
+        try {
+            const res = await queryUsStocksList({
+                page: 1,
+                pageSize: 500,
+            })
+            dispatch(setStonk100ListStore(res?.data?.data ?? []))
+        } catch (error) {
+            console.error('Error warming stonks list cache:', error)
+        }
+    }, [dispatch])
     useEffect(() => {
         fetchData()
+        warmStonksListCache()
     }, [detailInfo?.symbol, i18n.language])
 
     return (
@@ -290,8 +304,8 @@ const Stonks100ChartDetails = ({ route }) => {
             </View>
             {activeTab === CHART_TABS.QUOTE ? (
                 <>
-                    <View style={styles.tickerContainer} className='items-start'>
-                        <VStack style={styles.tickerLeft} >
+                    <View style={styles.tickerContainer} className="items-start">
+                        <VStack style={styles.tickerLeft}>
                             <Text
                                 className="text-[--color-text] font-[700]"
                                 style={styles.tickerPrice}
@@ -390,7 +404,7 @@ const Stonks100ChartDetails = ({ route }) => {
             ) : (
                 <View
                     style={styles.emptyStateWrap}
-                    className="flex-col justify-center items-center"
+                    className="flex-col items-center justify-center"
                 >
                     <NoDataIcon size={108} fill={''} />
                     <Text
@@ -416,7 +430,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="justify-between items-center w-full">
+                        <HStack className="items-center justify-between w-full">
                             <Text
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}

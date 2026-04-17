@@ -206,9 +206,6 @@ const UnbindGoogleVerification = () => {
         toast.show({
             message,
             type,
-            duration: 2000,
-            position: 'top',
-            offset: -20,
         })
     }
 

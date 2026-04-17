@@ -259,10 +259,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 setFirstMAC(true)
                 startCountdown()
@@ -270,30 +266,18 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t_local.stonks_account_exists_autologin,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 initForm(3)
             } else {
                 toast.show({
                     message: response.extra.msg,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
             toast.show({
                 message: t('send_code_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
             console.error('发送验证码失败:', error)
         } finally {
@@ -372,10 +356,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t_local.stonks_register_success,
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 await storeData(res.data?.token)
                 initForm()
@@ -383,10 +363,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: res.extra.msg || t_local.stonks_register_failed_retr,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (e) {
@@ -394,10 +370,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             toast.show({
                 message: t_local.stonks_register_failed_retr,
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setLoginLoading(false)

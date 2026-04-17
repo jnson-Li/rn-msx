@@ -266,7 +266,7 @@
     "stonks_opening_time": "Open.Time",
     "stonks_closing_time": "Close.Time",
     "stonks_contract_asset_overview": "Contract Asset Overview",
-    "stonks_add_to_favorites": "Agregar a favoritos",
+    "stonks_add_to_favorites": "Agregar to favoritos",
     "market_empty_add_to_favorites": "Add Favorites",
     "stonks_margin_mode_changed_successfully": "Margin mode changed successfully",
     "stonks_adjusting_margin_applies_current_contract": "Adjusting the margin mode applies only to the current contract",

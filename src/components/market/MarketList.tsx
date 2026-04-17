@@ -195,7 +195,7 @@ const MarketRow = memo(function MarketRow({
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
-    const priceText = `$${truncateDecimals2(price, 2)}`
+    const priceText = `$${price}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
 
     return (
@@ -245,7 +245,7 @@ const MarketRow = memo(function MarketRow({
                                 style={styles.contractTagText}
                                 className="text-center font-[500] ml-1 text-[--color-text-subtle]"
                             >
-                                /USDT
+                                / USDT
                             </Text>
                         </View>
                     )}
@@ -254,7 +254,7 @@ const MarketRow = memo(function MarketRow({
                             style={styles.contractTagText}
                             className="text-center font-[500] ml-1 text-[--color-text-subtle]"
                         >
-                            /USDT
+                            / USDT
                         </Text>
                     )}
                     {item.product === 3 && activeCategoryKey === 'all' && (

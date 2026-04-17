@@ -343,10 +343,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: t_local.stonks_valid_email,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 return
             }
@@ -360,10 +356,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 setFirstMAC(true)
                 startCountdown()
@@ -371,10 +363,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: response.extra.msg || t('change_email_error_send_failed'),
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
@@ -382,10 +370,6 @@ const VerificationCode = () => {
             toast.show({
                 message: t('change_email_error_send_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setCodeLoading(false)
@@ -472,10 +456,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: t_local.security_change_login_pwd_success,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     if (navigation.canGoBack()) {
@@ -487,10 +467,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: res.extra.msg || t_local.security_change_login_pwd,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else {
@@ -508,10 +484,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: t_local.security_reset_login_pwd_success,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     if (navigation.canGoBack()) {
@@ -523,10 +495,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: res.extra.msg || t_local.security_reset_login_pwd,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             }
