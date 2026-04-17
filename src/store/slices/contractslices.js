@@ -68,7 +68,7 @@ const contractslices = createSlice({
         contractMarginMode: 1, // 已舍弃
         contractUserConfig: {
             coType: null,
-            leverage: null,
+            leverage: 1,
             marginMode: 1, // 1 全仓 2 逐仓
         }, // 用户配置
         contractPublicInfo: {

@@ -13,6 +13,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 
 const ContractConfigBar = ({ isShow = true }) => {
     const { t } = useTranslation()
@@ -20,6 +21,7 @@ const ContractConfigBar = ({ isShow = true }) => {
     const userConfig = useSelector((state) => state.contract.contractUserConfig)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const isFocused = useIsFocused()
+    const { requireLogin } = useRequireLogin()
 
     const moneyRateRef = useRef(null)
     const switchMarginRef = useRef(null)
@@ -113,7 +115,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                     </Pressable>
 
                     <Pressable
-                        onPress={() => leverageRef?.current?.open()}
+                        onPress={() => requireLogin(() => leverageRef?.current?.open())}
                         style={[
                             { width: '40%' },
                             proportStyles.h38,
@@ -138,7 +140,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                 </View>
 
                 <Pressable
-                    onPress={() => moneyRateRef?.current?.open(moneyRate ?? {})}
+                    onPress={() => requireLogin(() => moneyRateRef?.current?.open(moneyRate ?? {}))}
                     className="flex-col items-end flex-1 flex-nowrap"
                 >
                     <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
