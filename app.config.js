@@ -156,12 +156,15 @@ export default ({ config }) => {
                 'expo-splash-screen',
                 {
                     backgroundColor: '#ffffff',
-                    image: './assets/launchLightSmall.png',
+                    android: {
+                        drawable: {
+                            icon: './assets/splash-transparent.xml',
+                            darkIcon: './assets/splash-transparent.xml',
+                        },
+                    },
                     dark: {
-                        image: './assets/launchDarkSmall.png',
                         backgroundColor: '#000000',
                     },
-                    imageWidth: 150,
                 },
             ],
 
@@ -215,7 +218,7 @@ export default ({ config }) => {
                     photosPermission:
                         'MSX accesses your photo library so you can select existing images or save generated share images when you choose to.',
                     savePhotosPermission:
-                    'MSX uses your photo library permission to save generated share images when you choose to.',
+                        'MSX uses your photo library permission to save generated share images when you choose to.',
                     isAccessMediaLocationEnabled: true,
                     granularPermissions: [], // 不添加任何 READ_MEDIA_* 权限
                 },

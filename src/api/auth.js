@@ -138,7 +138,7 @@ export const xcardUserLoginV2 = (data) => {
 // 登陆验证密码
 export const xcardUserLoginV2VerifyPassword = (data) => {
     return service({
-        url: `/api/v1/xcard/user/v2/check-pwd`,
+        url: `/api/v1/xcard/user/v3/check-pwd`,
         method: 'post',
         data,
     })

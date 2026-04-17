@@ -132,10 +132,12 @@ const Login = ({ route }) => {
             </KeyboardAvoidingView>
             <HStack
                 className="flex-wrap items-center justify-center w-full"
-                style={[styles.footer, { bottom: proportionalVerticalScale(44) + insets.bottom }]}
+                style={[styles.footer, { bottom: proportionalVerticalScale(20) + insets.bottom }]}
             >
                 <Text className="text-[--color-text-weak] text-[12px]" style={styles.footerText}>
-                    {t('login_foot_tip1')}
+                    {loginOrRegister === 'login'
+                        ? t('login_agree_terms_login')
+                        : t('login_foot_tip1')}
                 </Text>
                 <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
                     <Text className="text-[--color-text] text-[12px]" style={styles.footerText}>

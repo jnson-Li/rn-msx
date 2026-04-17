@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
         gap: proportionalScale(24),
     },
     cardTitle: {
-        fontSize: proportionalFontScale(15),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(20),
     },
     cardDesc: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(12),
+        fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(18),
     },
     cardMedia: {

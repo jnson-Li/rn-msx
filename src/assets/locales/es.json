@@ -800,6 +800,7 @@
     "login_welcome_MSX": "Welcome to MSX!",
     "login_code_time": "Remaining",
     "login_code_check": "Please enter a valid 6-digit verification code",
+    "login_agree_terms_login": "Al iniciar sesión, usted acepta",
     "login_foot_tip1": "Registration implies consent.",
     "login_foot_tip2": "《Terms of Service》",
     "login_foot_tip3": "And",

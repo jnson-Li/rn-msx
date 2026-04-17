@@ -426,6 +426,7 @@
     "login_welcome_MSX": "欢迎来到 MSX！",
     "login_code_time": "剩余",
     "login_code_check": "请填写6位数有效验证码",
+    "login_agree_terms_login": "登录即代表同意",
     "login_foot_tip1": "注册即代表同意",
     "login_foot_tip2": "《服务条款》",
     "login_foot_tip3": "及",

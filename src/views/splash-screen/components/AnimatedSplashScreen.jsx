@@ -1,17 +1,16 @@
-import React, { useEffect, useCallback, useRef, useMemo, useState } from 'react'
+import React, { useEffect, useCallback, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import LottieView from 'lottie-react-native'
 import launchDark from '@/assets/images/homeImgs/launchDark.json'
 import launchLight from '@/assets/images/homeImgs/launchLight.json'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
+
 const SPLASH_DELAY_MS = 2000
-const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
 const SPLASH_READY_FALLBACK_MS = 1500
 
 function AnimatedSplashScreen() {
@@ -19,11 +18,9 @@ function AnimatedSplashScreen() {
     const [isSplashImageReady, setIsSplashImageReady] = useState(false)
     const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
-    const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
 
     const { theme, isFirstLaunch } = useSelector((state) => state.user)
-    const { splashDelayLastShownAt } = useSelector((state) => state.appFlags)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
@@ -34,10 +31,6 @@ function AnimatedSplashScreen() {
         TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn-Bold.otf'),
     })
     const { t } = useTranslation()
-    const shouldShowAnimatedSplash = useMemo(() => {
-        if (!splashDelayLastShownAt) return true
-        return Date.now() - splashDelayLastShownAt >= SPLASH_DELAY_COOLDOWN_MS
-    }, [splashDelayLastShownAt])
 
     const onImageLoaded = useCallback(async () => {
         try {
@@ -87,22 +80,11 @@ function AnimatedSplashScreen() {
     }, [adConfig, isFirstLaunch, navigation])
 
     useEffect(() => {
-        if (!shouldShowAnimatedSplash) {
-            setIsSplashImageReady(true)
-        }
-    }, [shouldShowAnimatedSplash])
-
-    useEffect(() => {
         async function prepare() {
             try {
                 if ((loaded || error) && isSplashImageReady && !hasPreparedRef.current) {
                     hasPreparedRef.current = true
-
-                    if (shouldShowAnimatedSplash) {
-                        await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
-                        dispatch(setSplashDelayLastShownAt(Date.now()))
-                    }
-
+                    await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
                     launch()
                 }
             } catch (e) {
@@ -111,11 +93,7 @@ function AnimatedSplashScreen() {
             }
         }
         prepare()
-    }, [dispatch, error, isSplashImageReady, launch, loaded, shouldShowAnimatedSplash])
-
-    if (!shouldShowAnimatedSplash) {
-        return null
-    }
+    }, [error, isSplashImageReady, launch, loaded])
 
     return (
         <View className="relative flex-1">

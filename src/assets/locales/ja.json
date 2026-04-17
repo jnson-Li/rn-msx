@@ -423,6 +423,7 @@
     "login_welme_MSX": " MSXへようこそ! ",
     "login_code_time": "残り",
     "login_code_check": "6桁の有効な認証コードを記入してください",
+    "login_agree_terms_login": "ログインすることで、同意したものとみなされます",
     "login_foot_tip1": "登録は同意を表します",
     "login_foot_tip2": "《利用規約》",
     "login_foot_tip3": "および",

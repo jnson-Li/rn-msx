@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.msx.dev'
+    namespace 'com.msx.pre'
     defaultConfig {
-        applicationId 'com.msx.dev'
+        applicationId 'com.msx.pre'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 100145

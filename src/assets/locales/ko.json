@@ -414,6 +414,7 @@
     "login_welcome_msx": "msx에 오신걸 환영합니다!",
     "login_code_time": "잉여",
     "login_code_check": "유효성 검사 코드 6자리를 입력하십시오.",
+    "login_agree_terms_login": "로그인 시 약관에 동의한 것으로 간주됩니다",
     "login_foot_tip1": "등록은 동의를 의미합니다.",
     "login_foot_tip2": "《서비스 이용약관》",
     "login_foot_tip3": "및",

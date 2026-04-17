@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(24),
     },
     infoCard: {
-        marginBottom: proportionalVerticalScale(24),
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(12),
         paddingVertical: proportionalVerticalScale(12),
@@ -545,7 +544,7 @@ const VerificationCode = () => {
     }, [])
 
     const renderForgetStepOne = () => (
-        <>
+        <View className="pt-6">
             <Controller
                 control={control}
                 name="email"
@@ -582,7 +581,6 @@ const VerificationCode = () => {
                             ) : null
                         }
                         onPressRightIcon={email ? handleClearEmail : undefined}
-                        containerStyle={styles.inputTopSpacing}
                         labelStyle={styles.label}
                         inputWrapperStyle={styles.inputWrapper}
                         inputStyle={styles.inputText}
@@ -699,11 +697,11 @@ const VerificationCode = () => {
                     {t_local.stonks_code_not_received}
                 </AlignAndroidText>
             </Pressable>
-        </>
+        </View>
     )
 
     const renderForgetStepTwo = () => (
-        <>
+        <View className="pt-6">
             <Controller
                 control={control}
                 name="password"
@@ -727,7 +725,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password', value)}
                         rightIcon={
-                            passwordVisible ? (
+                            !passwordVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -771,7 +769,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password2', value)}
                         rightIcon={
-                            password2Visible ? (
+                            !password2Visible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -795,7 +793,7 @@ const VerificationCode = () => {
                     />
                 )}
             />
-        </>
+        </View>
     )
 
     const renderChangeStepOne = () => (
@@ -1115,12 +1113,12 @@ const VerificationCode = () => {
                                     >
                                         <Icon
                                             size={proportionalScale(13)}
-                                            className="ml-2 text-[--color-text-green-deep]"
+                                            className="ml-2 text-[--color-text]"
                                             style={styles.helperIcon}
                                             icon="&#xe6b9;"
                                         />
                                         <Text
-                                            className="text-[13px] font-medium text-[--color-text-green-deep]"
+                                            className="text-[13px] font-medium text-[--color-text]"
                                             style={styles.infoText}
                                         >
                                             {bannerText}

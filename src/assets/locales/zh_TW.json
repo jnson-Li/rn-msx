@@ -413,6 +413,7 @@
     "login_welcome_MSX": "歡迎來到 MSX！",
     "login_code_time": "剩餘",
     "login_code_check": "請填寫6位數有效驗證碼",
+    "login_agree_terms_login": "登入即代表同意",
     "login_foot_tip1": "註冊即代表同意",
     "login_foot_tip2": "《服務條款》",
     "login_foot_tip3": "及",
