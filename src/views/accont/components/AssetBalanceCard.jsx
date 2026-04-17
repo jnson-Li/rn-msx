@@ -14,8 +14,9 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { proportStyles } from '@/styles/proportStyles'
+import { setShowBalance } from '@/store/slices/userslices'
 import { ps } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
@@ -87,6 +88,9 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     const showBalance = useSelector((state) => state.user.showBalance)
     const [chartData, setChartData] = useState([])
     const isFocused = useIsFocused()
+
+    const dispatch = useDispatch()
+
     const originalEarnings = useSharedValue({ amount: 0, percent: 0 })
     /** 接口返回的最新总资产字符串，供松手恢复使用；避免 useAnimatedReaction 闭包里的 displayValue 过期 */
     const balanceFromApiRef = useRef('0.00')
@@ -114,6 +118,10 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
         },
     )
+
+    const handleShowBalance = () => {
+        dispatch(setShowBalance(!showBalance))
+    }
 
     // 仅在「按压中 → 松手」时恢复，避免挂载时误写今日收益；数据来自 ref / originalEarnings，无闭包过期问题
     useEffect(() => {
@@ -231,7 +239,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     >
                         {t('stonks_stock_account_balance')}
                     </AlignAndroidText>
-                    <Pressable onPress={onTipsPress} hitSlop={10}>
+                    <Pressable onPress={handleShowBalance} hitSlop={10}>
                         {showBalance ? (
                             <Icon
                                 size={proportionalScale(16)}
