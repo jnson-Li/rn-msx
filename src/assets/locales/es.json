@@ -921,5 +921,7 @@
     "stonks_set_tp_sl_success": "Toma de ganancias/stop loss configurado con éxito",
     "stonks_set_failed_retry": "Error al configurar, inténtelo de nuevo",
     "stonks_set_failed": "Error al configurar",
-    "stonks_setting_loading": "Configurando..."
+    "stonks_setting_loading": "Configurando...",
+    "contract_valid_price": "Por favor ingrese un precio de contrato válido",
+    "contract_valid_amount": "Por favor ingrese una cantidad de contrato válida"
 }

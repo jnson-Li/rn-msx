@@ -506,7 +506,7 @@ const Order = ({
         if (!priceValue || priceValue <= 0) {
             if (orderType === 'limit') {
                 toast.show({
-                    message: '请输入有效合约价格',
+                    message: t('contract_valid_price'),
                     type: 'warning',
                     // position: 'top',
                     // offset: -80,
@@ -517,7 +517,7 @@ const Order = ({
 
         if (!number || number <= 0) {
             toast.show({
-                message: '请输入有效合约数量',
+                message: t('contract_valid_amount'),
                 type: 'warning',
                 // position: 'top',
                 // offset: -80,

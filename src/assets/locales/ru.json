@@ -906,5 +906,7 @@
     "stonks_set_tp_sl_success": "Тейк-профит/стоп-лосс успешно установлен",
     "stonks_set_failed_retry": "Ошибка настройки, попробуйте снова",
     "stonks_set_failed": "Ошибка настройки",
-    "stonks_setting_loading": "Настройка..."
+    "stonks_setting_loading": "Настройка...",
+    "contract_valid_price": "Пожалуйста, введите действительную цену контракта",
+    "contract_valid_amount": "Пожалуйста, введите действительное количество контракта"
 }

@@ -920,5 +920,7 @@
     "stonks_set_tp_sl_success": "Take profit/stop loss set successfully",
     "stonks_set_failed_retry": "Setting failed, please try again",
     "stonks_set_failed": "Setting failed",
-    "stonks_setting_loading": "Setting..."
+    "stonks_setting_loading": "Setting...",
+    "contract_valid_price": "Please enter a valid contract price",
+    "contract_valid_amount": "Please enter a valid contract quantity"
 }

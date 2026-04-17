@@ -215,7 +215,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         }
     }, [todayEarnings, todayEarningsPercent, theme])
 
-    const formatBalance = (value, maxLen = 11) => {
+    const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')
         if (s.length <= maxLen) return s
         return s.slice(0, maxLen) + '...'
@@ -245,10 +245,11 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
                 <View className="flex-row items-center" style={styles.balanceRow}>
                     <Text
-                        className="text-[--color-text] font-[700] leading-normal"
+                        className="text-[--color-text] font-[600]"
                         style={[
                             styles.balanceText,
                             proportStyles.fontSize32,
+                            proportStyles.lineHeight38,
                             styles.balanceTextFill,
                         ]}
                         numberOfLines={1}
@@ -258,7 +259,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         {showBalance ? (
                             <Text className="text-[--color-text]">*****</Text>
                         ) : (
-                            '$' + formatBalance(displayValue)
+                            '$' + formatBalance(truncateDecimalTrimZero(displayValue, 2, true))
                         )}
                     </Text>
                 </View>

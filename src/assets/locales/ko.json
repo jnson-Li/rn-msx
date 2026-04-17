@@ -914,5 +914,7 @@
     "stonks_set_tp_sl_success": "이익 실현/손절 설정 성공",
     "stonks_set_failed_retry": "설정 실패, 다시 시도해 주세요",
     "stonks_set_failed": "설정 실패",
-    "stonks_setting_loading": "설정 중..."
+    "stonks_setting_loading": "설정 중...",
+    "contract_valid_price": "유효한 계약 가격을 입력해 주세요",
+    "contract_valid_amount": "유효한 계약 수량을 입력해 주세요"
 }

@@ -920,5 +920,7 @@
     "stonks_set_tp_sl_success": "设置止盈止损成功",
     "stonks_set_failed_retry": "设置失败，请重试",
     "stonks_set_failed": "设置失败",
-    "stonks_setting_loading": "设置中..."
+    "stonks_setting_loading": "设置中...",
+    "contract_valid_price": "请输入有效合约价格",
+    "contract_valid_amount": "请输入有效合约数量"
 }
