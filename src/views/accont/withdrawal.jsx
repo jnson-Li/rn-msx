@@ -49,6 +49,7 @@ import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import { FontWeight } from '@shopify/react-native-skia'
+import { ms, pfs, ps } from '@/utils/size-matters'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -852,7 +853,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                 {t('account_asset_withdraw_risk_content')}
                             </Text>
                         </View>
-                        <View className="flex-row border-[--color-background-primary100] border-t">
+                        <View
+                            style={{ marginHorizontal: -ps(24) }}
+                            className="flex-row border-[--color-background-primary100] border-t"
+                        >
                             <Pressable
                                 className="flex-1 flex-row justify-center"
                                 onPress={() => setShowRiskModal(false)}

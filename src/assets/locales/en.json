@@ -823,6 +823,7 @@
     "tradechart_header_nav_btn_trade": "Trade",
     "account_asset_status": "Status",
     "account_asset_records": "Records",
+    "account_asset_recharge_records": "Deposit Records",
     "swaptrade_order_status_succeed": "Complete",
     "stonks_network_fee": "Network Fee",
     "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!",

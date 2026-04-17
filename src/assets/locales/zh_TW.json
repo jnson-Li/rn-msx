@@ -816,6 +816,7 @@
     "tradechart_header_nav_btn_trade": "交易",
     "account_asset_status": "狀態",
     "account_asset_records": "記錄",
+    "account_asset_recharge_records": "儲值紀錄",
     "swaptrade_order_status_succeed": "已完成",
     "stonks_network_fee": "網絡手續費",
     "stonks_withdraw_not_arrived_desc": "通常情況下，提現將會在30分鐘內處理完畢，系統會實時測算並自動設置gas費；若短時間段內鏈上活躍度迅速升高，可能會導致您的發送失敗，需要平台再次發起發送請求，所以導致此筆提現將花費較長時間，若您的提現尚未到賬，請您主動聯繫客服並提供登錄郵箱/UID，平台將會立即為您核查處理，感謝您的理解！",
