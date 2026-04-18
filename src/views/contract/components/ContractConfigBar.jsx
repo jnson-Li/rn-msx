@@ -80,10 +80,7 @@ const ContractConfigBar = ({ isShow = true }) => {
 
     return (
         <>
-            <HStack
-                className="items-center justify-between w-full"
-                style={proportStyles.gap12}
-            >
+            <HStack className="items-center justify-between w-full" style={proportStyles.gap12}>
                 <View
                     className="flex-row items-center"
                     style={[proportStyles.gap8, { width: '60%' }]}
@@ -99,10 +96,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text
-                            className="text-[--color-text] font-[500]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
                             {userConfig?.marginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
@@ -125,10 +119,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text
-                            className="text-[--color-text] font-[500]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
                             {userConfig?.leverage || 1}X
                         </Text>
                         <Icon
@@ -156,7 +147,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                         className="text-[--color-text] font-[500] truncate"
                         style={proportStyles.fs12}
                     >
-                        {(moneyRate?.fundingRate || 0) + '%'}/{hours}:{minutes}:{seconds}
+                        {(moneyRate?.fundingRate || 0) + '%'} / {hours}:{minutes}:{seconds}
                     </Text>
                 </Pressable>
             </HStack>

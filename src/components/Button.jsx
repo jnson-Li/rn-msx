@@ -96,7 +96,7 @@ export default function Button({
                 {title && (
                     <Text
                         className={`text-[${textColor}] font-[500]`}
-                        style={{ lineHeight: height, ...proportStyles.fontSize16 }}
+                        style={{ lineHeight: ps(height), ...proportStyles.fontSize16 }}
                     >
                         {title}
                     </Text>
