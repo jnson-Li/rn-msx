@@ -1250,7 +1250,7 @@ const styles = StyleSheet.create({
         gap: scaleUp(6),
     },
     panelNew: {
-        width: scaleUp(224),
+        width: scaleUp(214),
         paddingBottom: scaleUpVertical(8),
     },
     buySellRow: {
