@@ -105,7 +105,7 @@
     "swaptrade_pricechart_price_tooltip_desc": "价格",
     "swaptrade_selecttoken_toast_connect_wallet": "请先登录后再添加至列表",
     "swaptrade_share_header_share": "分享",
-    "swaptrade_share_text_save_image": "保存图片",
+    "swaptrade_share_text_save_image": "保存",
     "swaptrade_token_detail_dialog_title_add_address": "添加收藏地址",
     "swaptrade_token_detail_item_balance": "当前持仓",
     "swaptrade_token_detail_label_pnl": "收益",

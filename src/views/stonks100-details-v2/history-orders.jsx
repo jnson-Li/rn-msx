@@ -27,6 +27,7 @@ import {
     proportionalScale,
 } from '@/utils/size-matters'
 import HistoryDownload from '@/assets/icon/trade/HistoryDownload'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -172,6 +173,7 @@ const Stonks100HistoryOrdersV2 = () => {
     const { i18n, t } = useTranslation()
     const navigation = useNavigation()
     const toast = useToast()
+    const { requireLogin } = useRequireLogin()
     const [showDownloadSheet, setShowDownloadSheet] = useState(false)
     const [downloadLang, setDownloadLang] = useState(DEFAULT_DOWNLOAD_LANG)
     const [downloading, setDownloading] = useState(false)
@@ -273,7 +275,7 @@ const Stonks100HistoryOrdersV2 = () => {
                 {activeTab === TABS.TRADE_HISTORY && (
                     <Pressable
                         style={styles.downloadBtn}
-                        onPress={() => setShowDownloadSheet(true)}
+                        onPress={() => requireLogin(() => setShowDownloadSheet(true))}
                     >
                         <HistoryDownload size={22} />
                     </Pressable>
