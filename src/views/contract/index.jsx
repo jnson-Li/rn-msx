@@ -73,14 +73,14 @@ export default function ContractPage({ route, navigation }) {
     }, [navigation])
 
     // 重点
-    const initialSymbolRef = useRef(currentContract?.symbol)
-
     useEffect(() => {
-        const symbol = route.params?.symbol || initialSymbolRef.current || 'BTCUSDT'
+        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
+
+        // console.log('initialSymbolRef', symbol, currentContract?.symbol)
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol])
+    }, [fetchContractDetail, route.params?.symbol, currentContract?.symbol])
 
     // 实时获取合约持仓信息
     // useEffect(() => {
