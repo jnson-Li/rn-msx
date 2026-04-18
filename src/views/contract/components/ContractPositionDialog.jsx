@@ -47,7 +47,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
     const [positionNumber, setPositionNumber] = useState(0)
     const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发
-    const [subscribed, setSubscribed] = useState(null)
+    const subscribedRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const isManualInputRef = useRef(false)
     const bottomSheetRef = useRef(null)
@@ -252,13 +252,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         setPositionNumber(100)
     }
 
+    // 组件卸载时清理订阅
+    useEffect(() => {
+        return () => {
+            subscribedRef.current?.()
+            subscribedRef.current = null
+        }
+    }, [])
+
     const handleBottomChanges = useCallback((visible) => {
         if (visible) {
             // 更新价格，保留已有数量
-            // setClosePositionData((prev) => ({
-            //     closePrice: currentPosition.markPrice || '',
-            //     closeQuantity: prev.closeQuantity || '',
-            // }))
         } else {
             // 重置所有状态
             setClosePositionData({
@@ -269,7 +273,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             setInputSource('manual') // 重置输入来源
             setEntrustType(options[0]) // 重置委托类型
             setRealTimeMarkPrice(0) // 重置实时标记价格
-            subscribed && subscribed() // 取消订阅
+            subscribedRef.current?.() // 取消订阅
+            subscribedRef.current = null
         }
     }, [])
 
@@ -348,15 +353,16 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             // 初始化实时价格
             setRealTimeMarkPrice(parseFloat(data.markPrice) || 0)
 
+            // 先取消上一次订阅，避免重复订阅叠加
+            subscribedRef.current?.()
             const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                 if (realTimeData && realTimeData.mark_prices[data.symbol]) {
                     const newMarkPrice = parseFloat(realTimeData.mark_prices[data.symbol])
-                    // console.log('newMarkPrice', newMarkPrice)
                     // 只更新实时标记价格
                     setRealTimeMarkPrice(newMarkPrice)
                 }
             })
-            setSubscribed(() => unsubscribe)
+            subscribedRef.current = unsubscribe
             bottomSheetRef.current?.open()
         },
     }))

@@ -55,10 +55,10 @@ const VerificationCodeInput = ({ getCodeValue }) => {
                         className="bg-[--color-background-primary100]"
                         style={[
                             styles.inputContainer,
-                            index === activeIndex && {
-                                borderWidth: 1,
-                                borderColor: jsTheme[theme].colorTextGreen,
-                            },
+                            // index === activeIndex && {
+                            //     borderWidth: 1,
+                            //     borderColor: jsTheme[theme].colorTextGreen,
+                            // },
                         ]}
                     >
                         <Text className="text-[--color-text]" style={styles.digitText}>
@@ -74,7 +74,7 @@ const VerificationCodeInput = ({ getCodeValue }) => {
 const styles = StyleSheet.create({
     container: {
         width: '100%',
-        height: 35,
+        height: 42,
         marginVertical: 20,
     },
     // 铺满容器、透明，接收所有触摸与键盘输入
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     },
     inputContainer: {
         flex: 1,
-        height: 35,
-        borderRadius: 10,
+        height: 42,
+        borderRadius: 6,
         justifyContent: 'center',
         alignItems: 'center',
     },
