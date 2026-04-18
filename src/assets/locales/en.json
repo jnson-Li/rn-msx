@@ -149,7 +149,7 @@
     "stonks_from": "From",
     "stonks_my_token": "My Holdings",
     "stonks_unrealized_profit_loss": "PNL",
-    "stonks_stock_account_balance": "Asset Valuation",
+    "stonks_stock_account_balance": "Est total value",
     "stonks_available_balance": "Available Balance",
     "stonks_average_fill_price": "Average Fill Price",
     "stonks_cancelled_order": "Cancel Order",
