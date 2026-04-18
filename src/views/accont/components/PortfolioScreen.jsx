@@ -475,7 +475,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             {showBalance ? (
                                 <Text className="text-[--color-text]">***</Text>
                             ) : (
-                                truncateDecimals(item.nowAmtTotal, 2) + ' USD'
+                                truncateDecimals(item.nowAmtTotal, 2) + ' USDT'
                             )}
                         </Text>
                     </View>

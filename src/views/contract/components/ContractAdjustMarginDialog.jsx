@@ -182,7 +182,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         changeSelected.label +
                         t('stonks_margin') +
                         marginNumber +
-                        'USD',
+                        'USDT',
                     type: 'success',
                     // duration: 2000,
                     // position: 'top',
@@ -197,7 +197,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         changeSelected.label +
                         t('stonks_margin') +
                         marginNumber +
-                        'USD',
+                        'USDT',
                     // type: 'error',
                     // duration: 2000,
                     // position: 'top',
@@ -321,7 +321,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             {t('stonks_current_position_margin')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
-                            {currentPosition.posMargin + ' USD'}
+                            {currentPosition.posMargin + ' USDT'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between py-3">
@@ -332,7 +332,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             {t('commonall_enterfield_btn_max') + changeSelected.label}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
-                            {getMaxAdjustableMargin() + ' USD'}
+                            {getMaxAdjustableMargin() + ' USDT'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between py-1">
@@ -343,7 +343,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             {t('stonks_est_liq_price_after_adjustment')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
-                            {calculateLiquidationPrice(marginNumber) + ' USD'}
+                            {calculateLiquidationPrice(marginNumber) + ' USDT'}
                         </Text>
                     </View>
                 </View>

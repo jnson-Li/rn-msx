@@ -398,7 +398,7 @@ export default function Transfer({ route, navigation }) {
                                                 className="font-[500] text-[--color-text]"
                                                 style={proportStyles.fs14}
                                             >
-                                                USD
+                                                USDT
                                             </Text>
                                             <Text
                                                 className="font-[400] text-[--color-text-green]"
@@ -428,7 +428,7 @@ export default function Transfer({ route, navigation }) {
                                 className="font-[400] text-[--color-text-weak]"
                                 style={proportStyles.fs12}
                             >
-                                {t('available')}: {showBanlance} USD
+                                {t('available')}: {showBanlance} USDT
                             </Text>
 
                             {/* 免费额度 */}
@@ -447,7 +447,7 @@ export default function Transfer({ route, navigation }) {
                                         transferInfo?.freeTransferQuota || 0,
                                         2,
                                     )}{' '}
-                                    USD
+                                    USDT
                                 </Text>
                             </View>
 
@@ -463,7 +463,7 @@ export default function Transfer({ route, navigation }) {
                                     className="font-[500] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
                                 >
-                                    {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USD
+                                    {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USDT
                                 </Text>
                             </View>
 
@@ -479,7 +479,7 @@ export default function Transfer({ route, navigation }) {
                                     className="font-[500] text-[--color-text]"
                                     style={proportStyles.fs14}
                                 >
-                                    {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USD
+                                    {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USDT
                                 </Text>
                             </View>
                         </View>
