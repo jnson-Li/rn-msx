@@ -265,7 +265,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         minimumFontScale={0.4}
                     >
                         {showBalance ? (
-                            <Text className="text-[--color-text]">*****</Text>
+                            <Text className="text-[--color-text]">******</Text>
                         ) : (
                             '$' + formatBalance(truncateDecimalTrimZero(displayValue, 2, true))
                         )}

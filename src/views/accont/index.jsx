@@ -484,7 +484,7 @@ export default function AccountPage({ route, navigation }) {
                 renderItem={renderItem}
                 ListHeaderComponent={renderListHeader}
                 // data[0]（tabBar）吸顶；index 不计入 ListHeaderComponent
-                stickyHeaderIndices={[0]}
+                // stickyHeaderIndices={[0]}
                 showsVerticalScrollIndicator={false}
                 scrollEventThrottle={16}
                 contentContainerStyle={flatListContentStyle}

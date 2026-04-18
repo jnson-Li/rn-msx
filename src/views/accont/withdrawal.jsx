@@ -8,6 +8,7 @@ import {
     Image,
     StyleSheet,
     Pressable,
+    ActivityIndicator,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
@@ -25,25 +26,7 @@ import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalCloseButton,
-    ModalHeader,
-    ModalBody,
-    ModalFooter,
-} from '@/components/ui/modal'
-import {
-    Button as GUIButton,
-    ButtonText,
-    ButtonSpinner,
-    ButtonIcon,
-    ButtonGroup,
-} from '@/components/ui/button'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
-import { Heading } from '@/components/ui/heading'
-import { Icon as GUIcon } from '@/components/ui/icon'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
@@ -467,7 +450,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     style={proportStyles.gap24}
                 >
                     <View
-                        className="bg-[--color-text-green] justify-center items-center"
+                        className="bg-[--color-text-green-deep] justify-center items-center"
                         style={[
                             styles.roundFull,
                             proportStyles.mb24,
@@ -900,65 +883,58 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            <Modal
-                isOpen={show2FAModal}
+            {/* 2fa模态框 */}
+            <ModalAlert
+                visible={show2FAModal}
                 onClose={() => {
                     setShow2FAModal(false)
                     setCode2FA('')
                     setCodeError2FA(false)
                 }}
-                size="md"
-                avoidKeyboard
+                containerStyle={styles.modalContainer}
             >
-                <ModalBackdrop className="rgba(0, 0, 0, 0.6)" />
-                <ModalContent
-                    className="bg-[--bg-color] rounded-2xl border-0"
-                    style={[proportStyles.ph32, proportStyles.pv24]}
-                >
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('verification_bind_the_identity')}
-                        </Heading>
-                        <ModalCloseButton>
-                            <GUIcon
-                                as={CloseIcon}
-                                size="md"
-                                className="stroke-background-400 group-[:hover]/modal-close-button:stroke-background-700 group-[:active]/modal-close-button:stroke-background-900 group-[:focus-visible]/modal-close-button:stroke-background-900"
-                            />
-                        </ModalCloseButton>
-                    </ModalHeader>
-                    <ModalBody>
-                        <Text className="text-[--color-text]">
+                <View style={[proportStyles.ph16, proportStyles.pv24]}>
+                    <View className="flex-col">
+                        <View className="flex-row items-center justify-between">
+                            <Text
+                                className="flex-1 text-[--color-text] font-[600] text-center leading-normal"
+                                style={[proportStyles.fs16]}
+                            >
+                                {t('verification_bind_the_identity')}
+                            </Text>
+                        </View>
+                        <Text
+                            className="text-[--color-text-weak] text-center leading-normal"
+                            style={[proportStyles.fs14, proportStyles.pt4]}
+                        >
                             {t('input_verification_code_the_identity')}
                         </Text>
                         <VerificationCodeInput key={show2FAModal} getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
                             <Text
                                 className="text-[--color-text-error]"
-                                style={[proportStyles.mt8, proportStyles.fs12]}
+                                style={[proportStyles.pb20, proportStyles.fs12]}
                             >
                                 {t('verification_code_error')}
                             </Text>
                         )}
-                    </ModalBody>
-                    <ModalFooter>
-                        <GUIButton
+                        <Pressable
                             className="w-full rounded-full bg-[--color-text] items-center justify-center"
                             style={[proportStyles.h48, proportStyles.ph16]}
                             onPress={handleSubmit(onSubmit)}
                             disabled={step2Loading}
                         >
                             {step2Loading ? (
-                                <ButtonSpinner color={'#d9d9d9'} />
+                                <ActivityIndicator color="#d9d9d9" />
                             ) : (
-                                <ButtonText className="text-[--color-text-high] text-lg">
+                                <Text className="text-[--color-text-high] text-lg font-[500]">
                                     {t('ok_component_okline_common_confirm')}
-                                </ButtonText>
+                                </Text>
                             )}
-                        </GUIButton>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
+                        </Pressable>
+                    </View>
+                </View>
+            </ModalAlert>
         </>
     )
 }
