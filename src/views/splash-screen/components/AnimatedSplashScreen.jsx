@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
 import { jsTheme } from '@/theme/jstheme'
 
-const SPLASH_DELAY_MS = 1500
+const SPLASH_DELAY_MS = 1000
 const SPLASH_READY_FALLBACK_MS = 1500
 
 function AnimatedSplashScreen() {
@@ -106,7 +106,7 @@ function AnimatedSplashScreen() {
                     }}
                     resizeMode="contain"
                     autoPlay
-                    loop={false}
+                    loop
                     onAnimationLoaded={onImageLoaded}
                 />
                 <Text
