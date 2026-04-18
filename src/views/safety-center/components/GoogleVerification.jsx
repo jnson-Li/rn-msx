@@ -417,10 +417,6 @@ const GoogleVerification = () => {
 
                 {step === 2 ? (
                     <View>
-                        <Text className="text-[--color-text]" style={styles.paragraph}>
-                            {t_local.stonks_input_email_2} {userInfo?.email || '--'}
-                        </Text>
-
                         <Controller
                             control={control}
                             name="code"

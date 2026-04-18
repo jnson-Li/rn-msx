@@ -1,17 +1,42 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { View, TextInput, Text, StyleSheet, TouchableWithoutFeedback } from 'react-native'
+import {
+    View,
+    TextInput,
+    Text,
+    StyleSheet,
+    TouchableWithoutFeedback,
+    InteractionManager,
+    Platform,
+} from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 const VerificationCodeInput = ({ getCodeValue }) => {
     const [code, setCode] = useState('')
     const inputRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
-    // 组件挂载后自动聚焦（Modal 有动画，稍微延迟）
+
+    const focusInput = () => {
+        inputRef.current?.focus()
+    }
+
+    // iOS Modal 展示动画期间，首次 focus 很容易被系统吞掉，所以在交互结束后重试几次
     useEffect(() => {
-        const timer = setTimeout(() => {
-            inputRef.current?.focus()
-        }, 300)
-        return () => clearTimeout(timer)
+        const timers = []
+        const interactionTask = InteractionManager.runAfterInteractions(() => {
+            focusInput()
+
+            timers.push(setTimeout(focusInput, 100))
+
+            if (Platform.OS === 'ios') {
+                timers.push(setTimeout(focusInput, 300))
+                timers.push(setTimeout(focusInput, 600))
+            }
+        })
+
+        return () => {
+            interactionTask.cancel?.()
+            timers.forEach(clearTimeout)
+        }
     }, [])
 
     const handleChangeText = (text) => {
@@ -37,6 +62,7 @@ const VerificationCodeInput = ({ getCodeValue }) => {
                     keyboardType="numeric"
                     maxLength={6}
                     style={styles.hiddenInput}
+                    autoFocus
                     caretHidden
                     autoCorrect={false}
                     submitBehavior="blurAndSubmit"
