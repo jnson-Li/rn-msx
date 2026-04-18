@@ -18,6 +18,7 @@ import { truncateDecimals, formatTimestamp } from '@/utils/utils.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { scale, verticalScale } from '@/utils/size-matters'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
+import { proportStyles } from '@/styles/proportStyles'
 
 const PositionHistoryItem = ({ item, t, onShare }) => {
     const isLong = item.longFlag === 1
@@ -72,7 +73,21 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                     </Text>
 
                     {/* 保证金模式 */}
-                    <Text
+                    <View
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                    >
+                        <Text
+                            style={proportStyles.fontSize12}
+                            className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                        >
+                            {item.marginMode === 1
+                                ? t('trade_charts_subtitle_riskreward_crossposition')
+                                : t('trade_charts_subtitle_riskreward_isoposition')}
+                            {item.leverage + 'X'}
+                        </Text>
+                    </View>
+                    {/* <Text
                         className={`text-[${
                             isLong ? '--color-text-up' : '--color-text-down'
                         }] text-[14px] font-[500]`}
@@ -80,7 +95,7 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                         {isCrossMargin
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
-                    </Text>
+                    </Text> */}
                 </View>
 
                 {/* 分享按钮 */}

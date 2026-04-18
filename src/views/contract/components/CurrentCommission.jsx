@@ -17,6 +17,7 @@ import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 // 当前委托
 function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
@@ -164,10 +165,24 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                                 {t('trade_pricelist_subtab_perpetual')}
                             </Text>
 
-                            <Text className={`text-[${getLeverageColor()}] text-[14px] font-[500]`}>
+                            <View
+                                style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                                className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                            >
+                                <Text
+                                    style={proportStyles.fontSize12}
+                                    className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                                >
+                                    {item.marginMode === 1
+                                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                                        : t('trade_charts_subtitle_riskreward_isoposition')}
+                                    {item.leverage + 'X'}
+                                </Text>
+                            </View>
+                            {/* <Text className={`text-[${getLeverageColor()}] text-[14px] font-[500]`}>
                                 {getMarginModeText()}
                                 {item.leverage}X
-                            </Text>
+                            </Text> */}
                         </View>
 
                         <TouchableOpacity onPress={() => cancelOrder(item.id)} activeOpacity={0.7}>

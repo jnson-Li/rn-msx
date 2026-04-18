@@ -74,6 +74,7 @@ const MarginBalanceCard = ({}) => {
 
     // 页面聚焦时重新拉取划转信息
     useEffect(() => {
+        if (!isFocused) return
         getTransferInfo()
             .then((res) => {
                 console.log('res.data>>>>>>>>>>>>', res.data)
@@ -183,6 +184,7 @@ export default function AccountPage({ route, navigation }) {
 
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
     useEffect(() => {
+        if (!isFocused) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
                 console.log('[ getUserType ] >', res)
@@ -438,7 +440,7 @@ export default function AccountPage({ route, navigation }) {
                     </Pressable>
 
                     {/* 历史记录 */}
-                    <Pressable
+                    {/* <Pressable
                         onPress={() => {}}
                         className="flex-col items-center"
                         style={proportStyles.gap4}
@@ -455,7 +457,7 @@ export default function AccountPage({ route, navigation }) {
                         >
                             {t('search_history')}
                         </Text>
-                    </Pressable>
+                    </Pressable> */}
 
                     {/* 全球速汇暂时不加 */}
                 </View>

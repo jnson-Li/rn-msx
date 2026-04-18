@@ -472,7 +472,21 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text
+                    <View
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`${currentPosition.longFlag === POSITION_TYPE.LONG ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                    >
+                        <Text
+                            style={proportStyles.fontSize12}
+                            className={`text-[${currentPosition.longFlag === POSITION_TYPE.LONG ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                        >
+                            {currentPosition.marginMode === 1
+                                ? t('trade_charts_subtitle_riskreward_crossposition')
+                                : t('trade_charts_subtitle_riskreward_isoposition')}
+                            {currentPosition.leverage + 'X'}
+                        </Text>
+                    </View>
+                    {/* <Text
                         className={`text-[${
                             currentPosition.longFlag === POSITION_TYPE.LONG
                                 ? '--color-text-up'
@@ -484,7 +498,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {currentPosition.leverage}X
-                    </Text>
+                    </Text> */}
                 </View>
 
                 {/* 价格信息 */}

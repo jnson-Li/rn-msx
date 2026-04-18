@@ -406,12 +406,8 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                         {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                     </Text>
                     <View
-                        style={[
-                            proportStyles.paddingVertica2,
-                            proportStyles.paddingHorizonta4,
-                            // { backgroundColor: 'red' },
-                        ]}
-                        className="rounded-[4px]"
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                     >
                         <Text
                             style={proportStyles.fontSize12}

@@ -188,7 +188,22 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text
+
+                    <View
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`bg-[--color-bg-green-t12]`}
+                    >
+                        <Text
+                            style={proportStyles.fontSize12}
+                            className={`text-[--color-text-up] font-[500]`}
+                        >
+                            {contract.contractUserConfig?.marginMode === 1
+                                ? t('trade_charts_subtitle_riskreward_crossposition')
+                                : t('trade_charts_subtitle_riskreward_isoposition')}
+                            {leverage + 'X'}
+                        </Text>
+                    </View>
+                    {/* <Text
                         className="text-[--color-text-up] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
@@ -196,7 +211,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {leverage + 'X'}
-                    </Text>
+                    </Text> */}
                 </View>
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">

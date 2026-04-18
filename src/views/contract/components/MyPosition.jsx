@@ -157,7 +157,22 @@ const PositionListItem = React.memo(
                         <Text className="text-[--color-text] font-[400]" style={proportStyles.fs12}>
                             {t('commonall_filter_dropdown_perpetual')}
                         </Text>
-                        <Text
+
+                        <View
+                            style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                            className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                        >
+                            <Text
+                                style={proportStyles.fontSize12}
+                                className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                            >
+                                {item.marginMode === 1
+                                    ? t('trade_charts_subtitle_riskreward_crossposition')
+                                    : t('trade_charts_subtitle_riskreward_isoposition')}
+                                {item.leverage + 'X'}
+                            </Text>
+                        </View>
+                        {/* <Text
                             className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                             style={proportStyles.fs14}
                         >
@@ -165,7 +180,7 @@ const PositionListItem = React.memo(
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                             {item.leverage + 'X'}
-                        </Text>
+                        </Text> */}
                     </Pressable>
                     {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
