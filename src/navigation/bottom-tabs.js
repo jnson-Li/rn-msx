@@ -48,7 +48,6 @@ function createTabStack(MainComponent) {
                             {...props}
                             route={{
                                 ...props.route,
-                                params: { ...route?.params, ...props.route?.params },
                             }}
                         />
                     )}
