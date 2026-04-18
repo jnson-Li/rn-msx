@@ -474,7 +474,7 @@ const ContractShareDialog = ({}, ref) => {
             >
                 <View
                     className="relative rounded-[12px] bg-black pb-4 "
-                    style={{ width: cardWidth, overflow: 'hidden' }}
+                    style={{ width: '100%', overflow: 'hidden' }}
                     onLayout={(e) => {
                         // iOS 上保持固定高度，避免频繁更新影响滑动 & 稳定性
                         if (Platform.OS === 'ios') return
@@ -583,7 +583,7 @@ const ContractShareDialog = ({}, ref) => {
 
     return (
         <BottomCard ref={bottomSheetRef} scrollEnabled={false} enableContentPanningGesture={false}>
-            <View className="px-3 pb-4 border-b border-[--color-background-primary100]">
+            <View className="pb-4 border-b border-[--color-background-primary100]">
                 <SettingRow
                     leftContent={{
                         value: t('swaptrade_share_header_share'),
@@ -599,12 +599,12 @@ const ContractShareDialog = ({}, ref) => {
                     }}
                 />
             </View>
-            <View className="px-3  pt-4">
+            <View className="pt-4">
                 <PagerView
                     ref={pagerRef}
                     initialPage={0}
                     style={{
-                        width: cardWidth,
+                        width: '100%',
                         height: Platform.OS === 'ios' ? verticalScale(320) : pagerHeight,
                         // backgroundColor: 'red',
                     }}
@@ -612,7 +612,7 @@ const ContractShareDialog = ({}, ref) => {
                     onPageSelected={onPageSelected}
                 >
                     {imgList.map((item, index) => (
-                        <View key={index} style={{ width: cardWidth, alignSelf: 'flex-start' }}>
+                        <View key={index} style={{ width: '100%', alignSelf: 'flex-start' }}>
                             {renderH5InfoContent(item, index)}
                         </View>
                     ))}
@@ -671,7 +671,7 @@ const ContractShareDialog = ({}, ref) => {
                             <Pressable
                                 className="flex items-center justify-center w-[44px] h-[44px] border rounded-full cursor-pointer"
                                 onPress={() => {
-                                    checkHandle()
+                                    onSaveImageAsync()
                                 }}
                             >
                                 <Icon
