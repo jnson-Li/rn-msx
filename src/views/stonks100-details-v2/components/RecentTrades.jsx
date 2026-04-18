@@ -14,7 +14,7 @@ const scaleUp = (n) => proportionalScale(n)
 const scaleUpVertical = (n) => proportionalVerticalScale(n)
 const scaleUpFont = (n) => proportionalFontScale(n)
 
-const MAX_TRADES = 50
+const MAX_TRADES = 100
 
 const formatTime = (ts) => {
     if (!ts) return '--'
@@ -27,8 +27,8 @@ const formatTime = (ts) => {
 const formatVolume = (vol) => {
     const n = Number(vol)
     if (!n || n <= 0) return '0'
-    if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`
-    if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`
+    if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`
+    if (n >= 1e3) return `${(n / 1e3).toFixed(2)}K`
     return String(Number(n.toFixed(2)))
 }
 
@@ -68,17 +68,18 @@ const RecentTrades = memo(({ symbol, height }) => {
                     const tv = item.trade_volume ?? item.volume
                     if (!tp || Number(tp) === 0) continue
                     if (!tv || Number(tv) === 0) continue
-                    if (seen.has(tt)) continue
-                    seen.add(tt)
+                    const dedupeKey = `${tt}_${tp}_${tv}`
+                    if (seen.has(dedupeKey)) continue
+                    seen.add(dedupeKey)
                     list.push({
                         time: formatTime(tt),
                         price: tp,
                         volume: formatVolume(item.trade_volume ?? item.volume ?? 0),
                         ts: tt,
                     })
-                    if (list.length >= MAX_TRADES) break
                 }
                 list.sort((a, b) => Number(b.ts) - Number(a.ts))
+                list.length = Math.min(list.length, MAX_TRADES)
                 tradesRef.current = list
                 setTrades(list)
             }

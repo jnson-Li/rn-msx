@@ -107,7 +107,7 @@ const SearchPanel = ({
                 message,
                 type: 'success',
                 duration: 2000,
-                position: 'top',
+                position: 'center',
                 offset: -20,
             })
         },
