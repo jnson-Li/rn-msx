@@ -133,6 +133,7 @@
     "account_asset_status": "Estado",
     "login_not_code_affirm": "Entendido",
     "account_asset_records": "Registros",
+    "account_asset_recharge_records": "Registros de depósito",
     "account_asset_my_earnings": "Mis Ganancias",
     "account_asset_my_assets": "Mis Activos",
     "account_asset_invite_friends": "Invitar Amigos a MSX",
@@ -427,6 +428,7 @@
     "stonks_withdraw_not_arrived_title": "¿Por qué mi retiro no ha llegado?",
     "commonall_enterfield_title_wallet": "Billetera",
     "commonall_modal_text_insufficient_balance": "Saldo insuficiente",
+    "account_asset_insufficient_available_balance": "Saldo disponible insuficiente",
     "stonks_account": "Cuenta",
     "tradechart_header_nav_btn_trade": "Operar",
     "stonks_withdraw_not_arrived_desc": "Normalmente, los retiros se procesarán en 30 minutos, y el sistema calculará y establecerá automáticamente la tarifa de gas en tiempo real. Si la actividad on-chain aumenta rápidamente en un período corto, puede causar que su envío falle, requiriendo que la plataforma reinicie la solicitud de envío, lo que resultará en que este retiro tome más tiempo. Si su retiro aún no ha llegado, contacte al servicio al cliente y proporcione su correo electrónico de inicio de sesión/UID, y la plataforma verificará y procesará inmediatamente. ¡Gracias por su comprensión!",
@@ -921,5 +923,7 @@
     "stonks_set_tp_sl_success": "Toma de ganancias/stop loss configurado con éxito",
     "stonks_set_failed_retry": "Error al configurar, inténtelo de nuevo",
     "stonks_set_failed": "Error al configurar",
-    "stonks_setting_loading": "Configurando..."
+    "stonks_setting_loading": "Configurando...",
+    "contract_valid_price": "Por favor ingrese un precio de contrato válido",
+    "contract_valid_amount": "Por favor ingrese una cantidad de contrato válida"
 }

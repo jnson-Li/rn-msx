@@ -829,10 +829,12 @@
     "stonks_withdraw_not_arrived_title": "Why hasn't my withdrawal arrived?",
     "commonall_enterfield_title_wallet": "Wallet",
     "commonall_modal_text_insufficient_balance": "Insufficient balance",
+    "account_asset_insufficient_available_balance": "Insufficient available balance",
     "stonks_account": "Account",
     "tradechart_header_nav_btn_trade": "Trade",
     "account_asset_status": "Status",
     "account_asset_records": "Records",
+    "account_asset_recharge_records": "Deposit Records",
     "swaptrade_order_status_succeed": "Complete",
     "stonks_network_fee": "Network Fee",
     "stonks_withdraw_not_arrived_desc": "Typically, withdrawals will be processed within 30 minutes, and the system will calculate and automatically set the gas fee in real-time. If on-chain activity increases rapidly in a short period, it may cause your send to fail, requiring the platform to reinitiate the send request, which will result in this withdrawal taking longer. If your withdrawal has not arrived yet, please contact customer service and provide your login email/UID, and the platform will immediately verify and process it. Thank you for your understanding!",
@@ -930,5 +932,7 @@
     "stonks_set_tp_sl_success": "Take profit/stop loss set successfully",
     "stonks_set_failed_retry": "Setting failed, please try again",
     "stonks_set_failed": "Setting failed",
-    "stonks_setting_loading": "Setting..."
+    "stonks_setting_loading": "Setting...",
+    "contract_valid_price": "Please enter a valid contract price",
+    "contract_valid_amount": "Please enter a valid contract quantity"
 }

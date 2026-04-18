@@ -24,11 +24,15 @@ import Animated, {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import navigation from '@/navigation/navigation'
+import { stockMySpotPos } from '@/api/us-trade'
+import { getStockContractPositions } from '@/api/contract'
+import { useIsFocused } from '@react-navigation/native'
+import { useTradingData } from '@/hooks/useTradingData'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import {
@@ -81,7 +85,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const RWAStock = ({ item }) => {
+export const RWAStock = ({ item, isLast = false }) => {
     const { t } = useTranslation()
     const showBalance = useSelector((state) => state.user.showBalance)
     const handleClickSymbol = (symbol, type) => {
@@ -91,7 +95,7 @@ const RWAStock = ({ item }) => {
     }
     return (
         <View
-            className={`flex-col pb-[20px]  border-b border-[--color-border-line]`}
+            className={`flex-col`}
             // style={[{ backgroundColor: 'red' }]}
         >
             {/* 头部 */}
@@ -238,7 +242,7 @@ const RWAStock = ({ item }) => {
                             ) : (
                                 '$' + item.price
                             )}
-                            <Text
+                            {/* <Text
                                 className={`${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                             >
                                 {showBalance ? (
@@ -252,7 +256,7 @@ const RWAStock = ({ item }) => {
                                               : '0%'
                                     })`
                                 )}
-                            </Text>
+                            </Text> */}
                         </Text>
                     </View>
                     <View className="flex-col items-end gap-1">
@@ -277,12 +281,14 @@ const RWAStock = ({ item }) => {
                     </View>
                 </View>
             </View>
-            {/* <View className='p'></View> */}
+            {!isLast && (
+                <View className="h-[1px] bg-[--color-border-line]" style={[proportStyles.mv20]} />
+            )}
         </View>
     )
 }
 
-const RWAContract = ({ item, handleShare }) => {
+export const RWAContract = ({ item, handleShare, isLast = false }) => {
     const { t } = useTranslation()
     const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
     const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
@@ -380,7 +386,7 @@ const RWAContract = ({ item, handleShare }) => {
 
     return (
         <View
-            className="flex-col pb-[20px] border-b border-[--color-border-line]"
+            className="flex-col "
             // style={styles.cardBox}
         >
             {/* 头部 */}
@@ -400,12 +406,8 @@ const RWAContract = ({ item, handleShare }) => {
                         {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                     </Text>
                     <View
-                        style={[
-                            proportStyles.paddingVertica2,
-                            proportStyles.paddingHorizonta4,
-                            // { backgroundColor: 'red' },
-                        ]}
-                        className="rounded-[4px]"
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                     >
                         <Text
                             style={proportStyles.fontSize12}
@@ -455,7 +457,7 @@ const RWAContract = ({ item, handleShare }) => {
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
-                            {t('stonks_return_rate')}
+                            {t('stonks_share_modal_rate')}
                         </Text>
                         <Text
                             style={{
@@ -609,88 +611,145 @@ const RWAContract = ({ item, handleShare }) => {
                     </View>
                 </View>
             </View>
+            {/* 分隔线 */}
+            {!isLast && (
+                <View className="h-[1px] bg-[--color-border-line]" style={[proportStyles.mv20]} />
+            )}
         </View>
     )
 }
 
-export default function PortfolioScreen({
-    currentMyPosition,
-    currentMystockPosition,
-    changeListState,
-    setChangeListState,
-    handleShare,
-}) {
-    const { t } = useTranslation()
-    const headersTitle = [t('dela_spot'), t('tab_bar_text_contract')]
+// export default function PortfolioScreen({ handleShare = () => {} }) {
+//     const { t } = useTranslation()
+//     const isFocused = useIsFocused()
 
-    // 安全处理
-    const positionList = Array.isArray(currentMyPosition)
-        ? currentMyPosition
-        : currentMyPosition?.posList || []
-    const myStockList = Array.isArray(currentMystockPosition)
-        ? currentMystockPosition
-        : currentMystockPosition || []
+//     // 现货持仓列表：仅在本组件内维护与轮询，避免抬高账户页（index）状态导致无关区域重渲染
+//     const [currentMystockPosition, setCurrentMystockPosition] = useState([])
+//     // 合约持仓：与原先 index 一致，接口返回对象（含 posList / AcctBalance 等）
+//     const [currentMyPosition, setCurrentMyPosition] = useState([])
+//     // 0 = 现货列表 / 1 = 合约列表；决定展示哪一段列表以及轮询哪一个接口
+//     const [changeListState, setChangeListState] = useState(0)
 
-    return (
-        <View className="flex-1 gap-[20px]">
-            <View className="flex-row gap-[10px]">
-                {headersTitle.map((item, index) => (
-                    <Pressable
-                        key={`header-${index}`}
-                        onPress={() => setChangeListState(index)}
-                        style={[styles.tabChip]}
-                        className={`${changeListState === index ? 'bg-[--color-background-primary100]' : ''} px-[12px] h-[30px]  items-center justify-center`}
-                    >
-                        <Text
-                            style={proportStyles.fontSize13}
-                            className="font-[500] text-[--color-text] text-center"
-                        >
-                            {item}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
-            {changeListState === 0 ? (
-                myStockList && myStockList.length > 0 ? (
-                    myStockList.map((item, index) => (
-                        <RWAStock key={`RWAStock-${index}`} item={item} handleShare={handleShare} />
-                    ))
-                ) : (
-                    <View
-                        className="items-center justify-center"
-                        // style={{ height: '30%' }}
-                    >
-                        <EmptyDataComponent
-                            showEmpty={true}
-                            customText={t('common_no_related_data')}
-                        />
-                    </View>
-                )
-            ) : null}
+//     /** 拉取现货持仓（过滤 USDT），写入本地 state */
+//     const fetchSpotPositions = useCallback(() => {
+//         return stockMySpotPos({ page: 1, pageSize: 100 }).then((res) => {
+//             const filtered = (Array.isArray(res?.data?.items) ? res.data.items : []).filter(
+//                 (item) => item?.symbol?.toUpperCase() !== 'USDT',
+//             )
+//             setCurrentMystockPosition(filtered)
+//             return res
+//         })
+//     }, [])
 
-            {changeListState === 1 ? (
-                positionList && positionList.length > 0 ? (
-                    positionList.map((item, index) => (
-                        <RWAContract
-                            key={`RWAContract-${index}`}
-                            item={item}
-                            handleShare={handleShare}
-                            t={t}
-                        />
-                    ))
-                ) : (
-                    <View
-                        className="items-center justify-center"
-                        // style={{ height: '30%' }}
-                    >
-                        <EmptyDataComponent
-                            showEmpty={true}
-                            t={t}
-                            customText={t('common_no_related_data')}
-                        />
-                    </View>
-                )
-            ) : null}
-        </View>
-    )
-}
+//     /** 拉取合约持仓汇总，写入本地 state */
+//     const fetchContractPositions = useCallback(() => {
+//         return getStockContractPositions({ page: 1, pageSize: 100 }).then((res) => {
+//             const positionData = {
+//                 AcctBalance: res?.data.AcctBalance,
+//                 balance: res?.data.balance,
+//                 pnlTotal: res?.data.pnlTotal,
+//                 posList: res?.data.posList || [],
+//             }
+//             setCurrentMyPosition(positionData)
+//             return res
+//         })
+//     }, [])
+
+//     // 与原先 index 一致：页面聚焦时按当前 tab 轮询（现货 8s / 合约 4s），切换 tab 时切换轮询目标
+//     useEffect(() => {
+//         if (!isFocused) return
+
+//         let pollFunction
+//         let time
+
+//         if (changeListState == 0) {
+//             pollFunction = fetchSpotPositions
+//             time = 8000
+//         } else if (changeListState == 1) {
+//             pollFunction = fetchContractPositions
+//             time = 4000
+//         } else {
+//             return
+//         }
+
+//         pollFunction()
+//         const interval = setInterval(pollFunction, time)
+//         return () => clearInterval(interval)
+//     }, [changeListState, isFocused])
+
+//     // 与原先 Account 页一致：根据当前合约持仓的 symbol 列表订阅行情（供列表内 pubSub 等使用）
+//     useTradingData(currentMyPosition?.posList)
+
+//     const headersTitle = [t('dela_spot'), t('tab_bar_text_contract')]
+
+//     // 安全处理
+//     const positionList = Array.isArray(currentMyPosition)
+//         ? currentMyPosition
+//         : currentMyPosition?.posList || []
+//     const myStockList = Array.isArray(currentMystockPosition)
+//         ? currentMystockPosition
+//         : currentMystockPosition || []
+
+//     return (
+//         <View className="flex-1 gap-[20px]">
+//             <View className="flex-row gap-[10px]">
+//                 {headersTitle.map((item, index) => (
+//                     <Pressable
+//                         key={`header-${index}`}
+//                         onPress={() => setChangeListState(index)}
+//                         style={[styles.tabChip]}
+//                         className={`${changeListState === index ? 'bg-[--color-background-primary100]' : ''} px-[12px] h-[30px]  items-center justify-center`}
+//                     >
+//                         <Text
+//                             style={proportStyles.fontSize13}
+//                             className="font-[500] text-[--color-text] text-center"
+//                         >
+//                             {item}
+//                         </Text>
+//                     </Pressable>
+//                 ))}
+//             </View>
+//             {changeListState === 0 ? (
+//                 myStockList && myStockList.length > 0 ? (
+//                     myStockList.map((item, index) => (
+//                         <RWAStock key={`RWAStock-${index}`} item={item} handleShare={handleShare} />
+//                     ))
+//                 ) : (
+//                     <View
+//                         className="items-center justify-center"
+//                         // style={{ height: '30%' }}
+//                     >
+//                         <EmptyDataComponent
+//                             showEmpty={true}
+//                             customText={t('common_no_related_data')}
+//                         />
+//                     </View>
+//                 )
+//             ) : null}
+
+//             {changeListState === 1 ? (
+//                 positionList && positionList.length > 0 ? (
+//                     positionList.map((item, index) => (
+//                         <RWAContract
+//                             key={`RWAContract-${index}`}
+//                             item={item}
+//                             handleShare={handleShare}
+//                             t={t}
+//                         />
+//                     ))
+//                 ) : (
+//                     <View
+//                         className="items-center justify-center"
+//                         // style={{ height: '30%' }}
+//                     >
+//                         <EmptyDataComponent
+//                             showEmpty={true}
+//                             t={t}
+//                             customText={t('common_no_related_data')}
+//                         />
+//                     </View>
+//                 )
+//             ) : null}
+//         </View>
+//     )
+// }

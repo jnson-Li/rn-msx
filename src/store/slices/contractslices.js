@@ -68,7 +68,7 @@ const contractslices = createSlice({
         contractMarginMode: 1, // 已舍弃
         contractUserConfig: {
             coType: null,
-            leverage: null,
+            leverage: 1,
             marginMode: 1, // 1 全仓 2 逐仓
         }, // 用户配置
         contractPublicInfo: {
@@ -91,6 +91,12 @@ const contractslices = createSlice({
             if (typeof action.payload === 'function') {
                 state.currentContract = action.payload(state.currentContract)
             } else {
+                // 如果携带 _fetchedAt 时间戳，只接受比当前更新的请求结果，防止旧请求覆盖新结果
+                const incoming = action.payload._fetchedAt
+                const current = state.currentContract?._fetchedAt
+                if (incoming !== undefined && current !== undefined && current > incoming) {
+                    return // 这是一个更早发起的请求，结果已过期，丢弃
+                }
                 state.currentContract = action.payload
             }
         },

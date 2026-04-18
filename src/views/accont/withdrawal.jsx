@@ -48,6 +48,8 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
+import { FontWeight } from '@shopify/react-native-skia'
+import { ms, pfs, ps } from '@/utils/size-matters'
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -65,6 +67,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [selectChain, setSelectChain] = useState(withdrawalInfo.name === 'USDT' ? 0 : 2) //设置选择的链;
     const selectNetworkCardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
+    const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
     // 新增风险提示弹窗
@@ -154,8 +157,9 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [isFocused, userInfo?.email])
 
     // console.log('userInfo', userInfo)
-    // 若存在全仓持仓则弹出风险提示，提醒用户提现可能影响保证金
+    // 初始加载及页面重新获得焦点时：检查持仓风险提示 + 刷新可用余额
     useEffect(() => {
+        if (!isFocused) return
         stockMyAcctPos({})
             .then((res) => {
                 const positionExists = !!res?.data?.hasPosition
@@ -163,20 +167,35 @@ export default function withdrawalScreen({ route, navigation }) {
                 if (positionExists) {
                     setShowRiskModal(true)
                 }
+                const items = res?.data?.items
+                // console.log('items', items)
+                if (Array.isArray(items)) {
+                    const current = items.find((item) => item.symbol === withdrawalInfo.name)
+                    if (current != null) {
+                        setLocalBalance(truncateDecimalTrimZero(current.balance, 2))
+                    }
+                }
             })
             .catch((err) => {
                 console.log('获取美股账户持仓失败', err)
             })
-    }, [])
+    }, [isFocused])
+
+    // localBalance 更新后，重新触发 amount 校验，清除"余额不足"提示
+    useEffect(() => {
+        if (getValues('amount')) {
+            trigger('amount')
+        }
+    }, [localBalance])
 
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
-        const raw = withdrawalInfo?.balance
+        const raw = localBalance
         if (raw === null || raw === undefined || raw === '') return NaN
         const n =
             typeof raw === 'number' ? raw : Number.parseFloat(String(raw).trim().replace(/,/g, ''))
         return Number.isFinite(n) ? n : NaN
-    }, [withdrawalInfo?.balance])
+    }, [localBalance])
 
     const hasWithdrawableBalance = withdrawableBalance > 0
 
@@ -325,7 +344,6 @@ export default function withdrawalScreen({ route, navigation }) {
     const onSubmit = useCallback(
         (formData) => {
             const { address, amount } = formData ?? getValues()
-            const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
             const params = {
                 coin: symboyType(withdrawalInfo.name).symbol,
                 addressTo: address,
@@ -333,12 +351,6 @@ export default function withdrawalScreen({ route, navigation }) {
                 chainType: Number(selectNetwork[selectChain].ChainId),
             }
 
-            if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
-                toast.show({
-                    message: t('withdrawal_min_net_amount'),
-                })
-                return
-            }
             // 这里判断 如果code2FA有值 则需要2FA校验  不在根据userType == 2 判断
             // if (requires2FACode) {
             //     params.twoFACode = code2FA
@@ -389,6 +401,41 @@ export default function withdrawalScreen({ route, navigation }) {
         ],
     )
 
+    const handleWithdrawPress = useCallback(() => {
+        if (!hasResolvedUserType) return
+        if (hasPosition && !riskConfirmed) {
+            setShowRiskModal(true)
+            return
+        }
+        const amount = getValues('amount')
+        const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
+        if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
+            toast.show({
+                message: t('withdrawal_min_net_amount'),
+            })
+            return
+        }
+        if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
+            handleSubmit(onSubmit)()
+        } else {
+            setCodeError2FA(false)
+            setShow2FAModal(true)
+        }
+    }, [
+        hasResolvedUserType,
+        hasPosition,
+        riskConfirmed,
+        getValues,
+        FIX_FEE,
+        withdrawalInfo.name,
+        toast,
+        t,
+        normalizedUserType,
+        userInfo.two_fa_enabled,
+        handleSubmit,
+        onSubmit,
+    ])
+
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
     }, [navigation])
@@ -399,6 +446,10 @@ export default function withdrawalScreen({ route, navigation }) {
                 setValue('address', result)
             },
         })
+    }, [navigation])
+
+    const handleTransfer = useCallback(() => {
+        navigation.navigate('Transfer')
     }, [navigation])
 
     if (successPage) {
@@ -418,10 +469,12 @@ export default function withdrawalScreen({ route, navigation }) {
                     <View
                         className="bg-[--color-text-green] justify-center items-center"
                         style={[
-                            proportStyles.w100,
-                            proportStyles.h100,
                             styles.roundFull,
                             proportStyles.mb24,
+                            {
+                                width: ps(100),
+                                height: ps(100),
+                            },
                         ]}
                     >
                         <SuccessIcon2 size={proportStyles.w48.width} />
@@ -533,9 +586,14 @@ export default function withdrawalScreen({ route, navigation }) {
                             control={control}
                             rules={{
                                 required: t('account_asset_enter_withdraw_amount'),
-                                validate: (value) =>
-                                    parseFloat(value) > 0 ||
-                                    t('account_asset_amount_greater_than_zero'),
+                                validate: {
+                                    greaterThanZero: (value) =>
+                                        parseFloat(value) > 0 ||
+                                        t('account_asset_amount_greater_than_zero'),
+                                    notExceedBalance: (value) =>
+                                        parseFloat(value) <= withdrawableBalance ||
+                                        t('account_asset_insufficient_available_balance'),
+                                },
                             }}
                             keyboardType="numeric"
                             placeholder={t('account_asset_enter_withdraw_amount')}
@@ -553,7 +611,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     </Text>
                                     <Pressable
                                         onPress={() => {
-                                            setValue('amount', withdrawalInfo?.balance, {
+                                            setValue('amount', localBalance, {
                                                 shouldValidate: true,
                                             })
                                         }}
@@ -571,25 +629,40 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </View>
                             }
                         />
+
                         <View className="flex-row justify-between">
-                            <Text
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs12}
-                            >
-                                {t('account_asset_equivalent')}:{' '}
-                                {'$ ' +
-                                    (truncateDecimalTrimZero(
-                                        Number(withdrawalInfo?.price) *
-                                            Number(withdrawalInfo?.balance),
-                                        2,
-                                    ) ?? '0')}
-                            </Text>
+                            <View className="flex-row items-center" style={proportStyles.gap12}>
+                                <Text
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('account_asset_equivalent')}:{' '}
+                                    {'$ ' +
+                                        (truncateDecimalTrimZero(
+                                            Number(withdrawalInfo?.price) * Number(localBalance),
+                                            2,
+                                        ) ?? '0')}
+                                </Text>
+                                {normalizedUserType === 2 &&
+                                    Number.isFinite(parseFloat(watch('amount'))) &&
+                                    parseFloat(watch('amount')) > withdrawableBalance && (
+                                        <Pressable onPress={handleTransfer}>
+                                            <Text
+                                                style={proportStyles.fs14}
+                                                className="text-[--color-text-green-deep] font-[500]"
+                                            >
+                                                {t('account_asset_transfer')}
+                                            </Text>
+                                        </Pressable>
+                                    )}
+                            </View>
+
                             <Text
                                 className="text-[--color-text-subtle] font-[500]"
                                 style={proportStyles.fs12}
                             >
                                 {t('account_asset_available')}:{' '}
-                                {truncateDecimalTrimZero(withdrawalInfo?.balance, 2) ?? '0'}
+                                {truncateDecimalTrimZero(localBalance, 2) ?? '0'}
                             </Text>
                         </View>
                     </View>
@@ -597,14 +670,18 @@ export default function withdrawalScreen({ route, navigation }) {
                         <View className="flex-col w-full" style={proportStyles.gap20}>
                             <View className="flex-row items-center justify-between">
                                 <Pressable onPress={handleNetworkFee}>
-                                    <Text
-                                        className="text-[--color-text] font-[600]"
-                                        style={[proportStyles.fs14, proportStyles.lh20]}
+                                    <DottedUnderlineText
+                                        dotColor={jsTheme[theme].colorText}
+                                        style={[
+                                            proportStyles.fs14,
+                                            proportStyles.lh20,
+                                            {
+                                                fontWeight: '600',
+                                            },
+                                        ]}
                                     >
-                                        {' '}
                                         {t('commonall_column_tab_network_fee')}
-                                    </Text>
-                                    <View style={[styles.dotted]} />
+                                    </DottedUnderlineText>
                                 </Pressable>
                                 <Text
                                     className="text-[--color-text] font-[500]"
@@ -619,7 +696,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.lh20]}
                                     >
-                                        {' '}
+                                        {/* {' '} */}
                                         {t('account_asset_expected_arrival')}
                                     </Text>
                                 </View>
@@ -636,24 +713,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 // type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
-                                onPress={() => {
-                                    if (!hasResolvedUserType) return
-                                    if (hasPosition && !riskConfirmed) {
-                                        setShowRiskModal(true)
-                                        return
-                                    }
-                                    // console.log(
-                                    //     'userInfo.trade_pwd_enabled',
-                                    //     userInfo.trade_pwd_enabled,
-                                    // )
-                                    // !userInfo.trade_pwd_enabled
-                                    if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
-                                        handleSubmit(onSubmit)()
-                                    } else {
-                                        setCodeError2FA(false)
-                                        setShow2FAModal(true)
-                                    }
-                                }}
+                                onPress={handleWithdrawPress}
                                 style={{
                                     backgroundColor: jsTheme[theme].btnBgColor,
                                 }}
@@ -795,7 +855,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                 {t('account_asset_withdraw_risk_content')}
                             </Text>
                         </View>
-                        <View className="flex-row border-[--color-background-primary100] border-t">
+                        <View
+                            style={{ marginHorizontal: -ps(24) }}
+                            className="flex-row border-[--color-background-primary100] border-t"
+                        >
                             <Pressable
                                 className="flex-1 flex-row justify-center"
                                 onPress={() => setShowRiskModal(false)}

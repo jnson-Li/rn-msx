@@ -6,15 +6,23 @@ import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
+import { jsTheme } from '@/theme/jstheme'
 
 export default function SelectAssetScreen({ route, navigation }) {
-    const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
+    const { theme } = useSelector((state) => state.user)
+    const fillColor = theme === 'light' ? '#ffffff' : '#000000'
     const { type } = route.params
     const { t } = useTranslation()
     const [options, setOptions] = useState(
         type === 'send'
             ? []
-            : [{ name: 'USDT', subtitle: 'Tether', logo: require('@/assets/images/chain-logo/USDT.png') }],
+            : [
+                  {
+                      name: 'USDT',
+                      subtitle: 'Tether',
+                      logo: require('@/assets/images/chain-logo/USDT.png'),
+                  },
+              ],
     )
     const [loading, setLoading] = useState(type === 'send')
 
@@ -208,12 +216,16 @@ export default function SelectAssetScreen({ route, navigation }) {
     if (loading) {
         return (
             <View className="flex-1 items-center justify-center">
-                <ActivityIndicator />
+                <ActivityIndicator color={jsTheme[theme].colorTextSubtle} />
             </View>
         )
     }
 
-    return <ScrollView style={proportStyles.ph20}>{renderItems(type, options)}</ScrollView>
+    return (
+        <ScrollView style={[proportStyles.mt10, proportStyles.pb20, proportStyles.ph20]}>
+            {renderItems(type, options)}
+        </ScrollView>
+    )
 }
 
 const styles = {

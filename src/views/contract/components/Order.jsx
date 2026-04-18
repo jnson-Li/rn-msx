@@ -255,14 +255,14 @@ const Order = ({
     const [showIdVerification, setShowIdVerification] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const handleBtnClickRef = useRef(0)
-
+    // console.log('contractData', contractData)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
             { key: 'amount', label: 'USDT' },
-            { key: 'number', label: symbol || '' },
+            { key: 'number', label: currentContract?.type === 1 ? symbol + '.M' : symbol },
         ],
-        [symbol],
+        [symbol, currentContract?.type],
     )
 
     const dispatch = useDispatch()
@@ -506,7 +506,7 @@ const Order = ({
         if (!priceValue || priceValue <= 0) {
             if (orderType === 'limit') {
                 toast.show({
-                    message: '请输入有效合约价格',
+                    message: t('contract_valid_price'),
                     type: 'warning',
                     // position: 'top',
                     // offset: -80,
@@ -517,7 +517,7 @@ const Order = ({
 
         if (!number || number <= 0) {
             toast.show({
-                message: '请输入有效合约数量',
+                message: t('contract_valid_amount'),
                 type: 'warning',
                 // position: 'top',
                 // offset: -80,

@@ -325,7 +325,7 @@ export const publicRoutes = [
         component: RechargeRecord,
         headerShown: true,
         presentation: 'card',
-        title: 'commonall_column_tab_receive',
+        title: 'account_asset_recharge_records',
     },
 
     {

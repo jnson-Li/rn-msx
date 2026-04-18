@@ -79,6 +79,10 @@ export const jsTheme = {
         modalBgColor: '#ffffff',
         toastErrorBgColor: 'rgba(227, 73, 73, 0.08)',
         toastSuccessBgColor: 'rgba(46, 175, 112, 0.08)',
+        colorBgGreenT12: 'rgba(0, 200, 5, 0.12)',
+        colorBgOrangeT12: 'rgba(255, 80, 0, 0.12)',
+        colorTextPerpetual: '#EC980E',
+        colorBgPerpetualT16: 'rgba(254, 174, 43, 0.16)',
     },
     dark: {
         bgColor: '#000000',
@@ -159,5 +163,9 @@ export const jsTheme = {
         modalBgColor: '#1D1D1D',
         toastErrorBgColor: 'rgba(240, 97, 109, 0.12)',
         toastSuccessBgColor: 'rgba(39, 173, 117, 0.12)',
+        colorBgGreenT12: 'rgba(0, 200, 5, 0.16)',
+        colorBgOrangeT12: 'rgba(255, 80, 0, 0.20)',
+        colorTextPerpetual: '#FEAE2B',
+        colorBgPerpetualT16: 'rgba(254, 174, 43, 0.20)',
     },
 }

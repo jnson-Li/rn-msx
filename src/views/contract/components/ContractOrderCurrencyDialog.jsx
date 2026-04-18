@@ -32,7 +32,7 @@ const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
             bottomSheetRef.current?.close()
         },
     }))
-    console.log('dialogData', dialogData)
+    // console.log('dialogData', dialogData)
     return (
         <BottomCard
             ref={bottomSheetRef}

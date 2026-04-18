@@ -4,10 +4,11 @@ import ContractTabsContent from '@/views/contract/components/ContractTabsContent
 import { useDispatch, useSelector } from 'react-redux'
 import {
     setCurrentContract,
+    setContractUserConfig,
     startPollingContractInfo,
     stopPollingContractInfo,
 } from '@/store/slices/contractslices.js'
-import { getStockContractDetailBySymbol } from '@/api/contract'
+import { getStockContractDetailBySymbol, getStockContractUserConfig } from '@/api/contract'
 import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 
@@ -17,6 +18,30 @@ export default function ContractPage({ route }) {
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
+
+    const fetchUserConfig = useCallback(async () => {
+        if (!isFocused) return
+        if (!currentContract?.symbol || !currentContract?.type) return
+
+        try {
+            const res = await getStockContractUserConfig({
+                coType: currentContract.type,
+                symbol: String(currentContract.symbol),
+            })
+            if (res?.data) {
+                dispatch(setContractUserConfig(res.data))
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('fetchUserConfig error:', err)
+            }
+        }
+    }, [currentContract?.symbol, currentContract?.type, isFocused])
+
+    useEffect(() => {
+        fetchUserConfig()
+    }, [fetchUserConfig])
+
     // 注意：不要在页面级手动 connect/disconnect 单例 websocket。
     // 页面切换（合约页 -> 详情页）时，前一个页面的 disconnect 可能会把后一个页面刚建立的连接断掉，导致“详情页订阅不上”。
     // 这里改为完全交给 useTradingData 的 subscribe/unsubscribe 去驱动连接生命周期（需要时才连接，不需要时自动退订）。
@@ -26,10 +51,10 @@ export default function ContractPage({ route }) {
     const fetchContractDetail = useCallback(
         async (symbol) => {
             if (!symbol) return
-
+            const _fetchedAt = Date.now()
             try {
                 const res = await getStockContractDetailBySymbol(symbol)
-                dispatch(setCurrentContract({ ...res.data }))
+                dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
             } catch (err) {
                 console.log('setCurrentContract>>>>>>>>>>>>>>', err)
             }
@@ -37,13 +62,18 @@ export default function ContractPage({ route }) {
         [dispatch],
     )
 
+    // 用 ref 记录初始的 currentContract?.symbol，避免 useEffect 依赖 currentContract?.symbol
+    // 导致用户在弹窗选了新币种后，因 currentContract 变化重新触发此 effect，
+    // 而 route.params?.symbol 优先级更高又把合约重置回旧币种
+    const initialSymbolRef = useRef(currentContract?.symbol)
+
     useEffect(() => {
-        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
+        const symbol = route.params?.symbol || initialSymbolRef.current || 'BTCUSDT'
 
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol, isFocused])
+    }, [fetchContractDetail, route.params?.symbol])
 
     // 实时获取合约持仓信息
     // useEffect(() => {

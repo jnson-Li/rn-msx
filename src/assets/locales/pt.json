@@ -380,10 +380,12 @@
     "stonks_submit_another": "Enviar Outra",
     "stonks_withdraw_not_arrived_title": "Por que meu saque não chegou?",
     "commonall_modal_text_insufficient_balance": "Saldo insuficiente",
+    "account_asset_insufficient_available_balance": "Saldo disponível insuficiente",
     "stonks_account": "Conta",
     "tradechart_header_nav_btn_trade": "Negociar",
     "account_asset_status": "Status",
     "account_asset_records": "Registros",
+    "account_asset_recharge_records": "Registros de depósito",
     "swaptrade_order_status_succeed": "Concluído",
     "stonks_network_fee": "Taxa de rede",
     "stonks_withdraw_not_arrived_desc": "Normalmente, os saques serão processados em 30 minutos, e o sistema calculará e definirá automaticamente a taxa de gas em tempo real. Se a atividade on-chain aumentar rapidamente em um curto período, pode causar falha no envio, exigindo que a plataforma reinicie a solicitação de envio, o que resultará em um tempo de processamento mais longo para este saque. Se seu saque ainda não chegou, entre em contato com o atendimento ao cliente e forneça seu e-mail de login/UID, e a plataforma verificará e processará imediatamente. Obrigado pela compreensão!",
@@ -913,5 +915,7 @@
     "stonks_set_tp_sl_success": "Take profit/stop loss definido com sucesso",
     "stonks_set_failed_retry": "Falha na configuração, tente novamente",
     "stonks_set_failed": "Falha na configuração",
-    "stonks_setting_loading": "Configurando..."
+    "stonks_setting_loading": "Configurando...",
+    "contract_valid_price": "Por favor insira um preço de contrato válido",
+    "contract_valid_amount": "Por favor insira uma quantidade de contrato válida"
 }

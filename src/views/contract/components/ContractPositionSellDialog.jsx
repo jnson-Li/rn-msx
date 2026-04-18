@@ -143,10 +143,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         <BottomCard ref={bottomSheetRef}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <Text
-                        className="text-[--color-text] font-[600]"
-                        style={proportStyles.fs16}
-                    >
+                    <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
                         {contract.contractOrderType === 'limit' ? '限价单卖出' : '市价单卖出'}
                     </Text>
                     <Pressable onPress={() => bottomSheetRef.current?.close()}>
@@ -182,7 +179,21 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     >
                         {t('commonall_filter_dropdown_perpetual')}
                     </Text>
-                    <Text
+                    <View
+                        style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                        className={`bg-[--color-bg-orange-t12]`}
+                    >
+                        <Text
+                            style={proportStyles.fontSize12}
+                            className={`text-[--color-text-down] font-[500]`}
+                        >
+                            {contract.contractUserConfig?.marginMode === 1
+                                ? t('trade_charts_subtitle_riskreward_crossposition')
+                                : t('trade_charts_subtitle_riskreward_isoposition')}
+                            {leverage + 'X'}
+                        </Text>
+                    </View>
+                    {/* <Text
                         className="text-[--color-text-up] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
@@ -190,7 +201,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {leverage + 'X'}
-                    </Text>
+                    </Text> */}
                 </View>
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
@@ -200,10 +211,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         >
                             {t('commonall_enterfield_title_price')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.price + 'USD'
                                 : t('swaptrade_modal_dialog_option_market')}
@@ -218,10 +226,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                                 ? t('commonall_enterfield_text_amount_ccy')
                                 : t('commonall_enterfield_text_quantity')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {(contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.number
                                 : contract.contractMarketOrderInfo?.number) +
@@ -237,10 +242,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         >
                             {t('stonks_margin')}
                         </Text>
-                        <Text
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs14}
-                        >
+                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {calculateActualMargin(
                                 Number(showdata.totalAmount),
                                 Number(leverage) || 1,

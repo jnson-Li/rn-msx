@@ -822,10 +822,12 @@
     "stonks_withdraw_not_arrived_title": "為什麼我的提現未到賬？",
     "commonall_enterfield_title_wallet": "錢包",
     "commonall_modal_text_insufficient_balance": "餘額不足",
+    "account_asset_insufficient_available_balance": "可用餘額不足",
     "stonks_account": "帳戶",
     "tradechart_header_nav_btn_trade": "交易",
     "account_asset_status": "狀態",
     "account_asset_records": "記錄",
+    "account_asset_recharge_records": "儲值紀錄",
     "swaptrade_order_status_succeed": "已完成",
     "stonks_network_fee": "網絡手續費",
     "stonks_withdraw_not_arrived_desc": "通常情況下，提現將會在30分鐘內處理完畢，系統會實時測算並自動設置gas費；若短時間段內鏈上活躍度迅速升高，可能會導致您的發送失敗，需要平台再次發起發送請求，所以導致此筆提現將花費較長時間，若您的提現尚未到賬，請您主動聯繫客服並提供登錄郵箱/UID，平台將會立即為您核查處理，感謝您的理解！",
@@ -925,5 +927,7 @@
     "stonks_set_tp_sl_success": "設置止盈止損成功",
     "stonks_set_failed_retry": "設置失敗，請重試",
     "stonks_set_failed": "設置失敗",
-    "stonks_setting_loading": "設置中..."
+    "stonks_setting_loading": "設置中...",
+    "contract_valid_price": "請輸入有效合約價格",
+    "contract_valid_amount": "請輸入有效合約數量"
 }

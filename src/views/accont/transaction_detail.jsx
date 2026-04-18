@@ -346,7 +346,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
     },
-    coinIcon: { ...proportStyles.w48, ...proportStyles.h48 },
+    coinIcon: { ...proportStyles.w50, ...proportStyles.h50, ...proportStyles.br48 },
     amountBlockGap: { ...proportStyles.gap6 },
     bottomCardContent: { ...proportStyles.gap16, ...proportStyles.pt10 },
 }
