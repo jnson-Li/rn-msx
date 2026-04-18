@@ -33,6 +33,7 @@ import {
 import { Button, ButtonText } from '@/components/ui/button'
 import { Heading } from '@/components/ui/heading'
 import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
@@ -359,7 +360,7 @@ const ShareModal = ({}, ref) => {
                     <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
                     <View className="relative px-4">
                         <HStack className="justify-between items-center mt-[12px]">
-                            <View className="flex justify-start items-center">
+                            <View className="flex items-center justify-start">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
@@ -383,7 +384,7 @@ const ShareModal = ({}, ref) => {
                             <View
                                 className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
                             ></View>
-                            <View className="flex-row justify-between items-center">
+                            <View className="flex-row items-center justify-between">
                                 <View className="flex-col gap-[4px] flex-1">
                                     {i18n.language === 'zh' ? (
                                         <>
@@ -424,7 +425,7 @@ const ShareModal = ({}, ref) => {
     return (
         <BottomCard
             ref={bottomSheetRef}
-            snapPoints={[Platform.OS === 'ios' ? '85%' : '85%']}
+            snapPoints={['90%']}
             scrollEnabled={false}
             enableContentPanningGesture={false}
             enableDynamicSizing={false}
@@ -434,7 +435,7 @@ const ShareModal = ({}, ref) => {
                     {t('stonks_share_modal_header')}
                 </Text>
             </View>
-            <View style={{ paddingTop: 16 }}>
+            <View>
                 <PagerView
                     ref={pagerRef}
                     initialPage={0}
