@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(32),
     },
     formSection: {
-        marginTop: proportionalVerticalScale(24),
+        // marginTop: proportionalVerticalScale(24),
     },
     label: {
         fontSize: proportionalFontScale(14),
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
         marginLeft: proportionalScale(4),
     },
     descriptionText: {
-        paddingBottom: proportionalVerticalScale(32),
+        // paddingBottom: proportionalVerticalScale(32),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
@@ -500,7 +500,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         onFocus={() => setIsFocused(true)}
                                         onBlur={() => setIsFocused(false)}
                                         onChangeText={handleEmailChange}
-                                        placeholder={t_local.stonks_input_email}
+                                        placeholder={t_local.stonks_input_email_suggestion}
                                         autoCapitalize="none"
                                         keyboardType="email-address"
                                         error={getFieldError('email', value)}
@@ -654,11 +654,12 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     {step === 2 && (
                         <>
                             <Text
-                                className="pb-8 text-[14px] text-[--color-text-weak] leading-5"
+                                className=" text-[14px] text-[--color-text-weak] leading-5"
                                 style={styles.descriptionText}
                             >
                                 {t_local.stonks_input_email_2} {formData.email}{' '}
                                 {t_local.stonks_received_verification_code}
+                                {t_local.stonks_input_within_10_minutes}
                             </Text>
                             <Controller
                                 control={control}
@@ -684,6 +685,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         error={errors.code?.message}
                                         labelStyle={styles.label}
                                         inputWrapperStyle={styles.inputWrapper}
+                                        containerStyle={styles.inputTopSpacing}
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
@@ -778,7 +780,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"

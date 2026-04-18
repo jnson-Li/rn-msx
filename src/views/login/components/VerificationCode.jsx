@@ -65,11 +65,16 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(24),
     },
     infoCard: {
+        width: '100%',
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(12),
         paddingVertical: proportionalVerticalScale(12),
+        alignItems: 'flex-start',
     },
     infoText: {
+        flex: 1,
+        flexShrink: 1,
+        minWidth: 0,
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalVerticalScale(18),
     },
@@ -170,6 +175,8 @@ const styles = StyleSheet.create({
     },
     helperIcon: {
         marginLeft: proportionalScale(8),
+        marginTop: proportionalVerticalScale(2),
+        flexShrink: 0,
     },
 })
 
@@ -821,7 +828,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('passwordOld', value)}
                         rightIcon={
-                            passwordOldVisible ? (
+                            !passwordOldVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -869,7 +876,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password', value)}
                         rightIcon={
-                            passwordVisible ? (
+                            !passwordVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -914,7 +921,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password2', value)}
                         rightIcon={
-                            password2Visible ? (
+                            !password2Visible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -1108,12 +1115,12 @@ const VerificationCode = () => {
                             <View className="w-full" style={styles.formSection}>
                                 {bannerText ? (
                                     <View
-                                        className="flex-row items-center gap-1 border border-[--color-border-line] bg-[--color-border-header]"
+                                        className="flex-row items-start gap-1 border border-[--color-border-line] bg-[--color-border-header]"
                                         style={styles.infoCard}
                                     >
                                         <Icon
                                             size={proportionalScale(13)}
-                                            className="ml-2 text-[--color-text]"
+                                            className="text-[--color-text]"
                                             style={styles.helperIcon}
                                             icon="&#xe6b9;"
                                         />

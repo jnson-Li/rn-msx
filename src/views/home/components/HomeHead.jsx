@@ -286,7 +286,7 @@ const HomeHead = ({ navigation }) => {
                                             : '$' + Number(currentAmount?.daily_change_amount)}
                                 </Text>
                                 <Text
-                                    className={`ml-1 ${
+                                    className={`${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
                                             : Number(currentAmount?.daily_change_percent) < 0
@@ -299,7 +299,7 @@ const HomeHead = ({ navigation }) => {
                                 >
                                     {showBalance
                                         ? '******'
-                                        : `(${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
+                                        : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
                                 </Text>
                             </Pressable>
                         </VStack>

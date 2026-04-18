@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     },
     formSection: {
         width: '100%',
-        marginTop: proportionalVerticalScale(24),
+        // marginTop: proportionalVerticalScale(24),
     },
     label: {
         fontSize: proportionalFontScale(14),
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(20),
     },
     descriptionText: {
-        paddingBottom: proportionalVerticalScale(32),
+        paddingTop: proportionalVerticalScale(8),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
@@ -660,7 +660,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     {step === 2 && (
                         <>
                             <Text
-                                className="pb-8 text-[14px] text-[--color-text-weak]"
+                                className=" text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
                             >
                                 {maskEmail(formData.email || getValues('email'))}
@@ -691,7 +691,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         autoCapitalize="none"
                                         error={getFieldError('password', value)}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
@@ -708,6 +708,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         onPressRightIcon={() =>
                                             setPasswordVisible(!passwordVisible)
                                         }
+                                        containerStyle={styles.inputTopSpacing}
                                         labelStyle={styles.label}
                                         inputWrapperStyle={styles.inputWrapper}
                                         inputStyle={styles.inputText}
@@ -836,7 +837,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
