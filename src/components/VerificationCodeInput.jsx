@@ -1,139 +1,112 @@
 import React, { useState, useRef, useEffect } from 'react'
-import {
-    View,
-    TextInput,
-    Text,
-    StyleSheet,
-    TouchableWithoutFeedback,
-    Keyboard,
-    Alert,
-    Platform,
-} from 'react-native'
+import { View, TextInput, Text, StyleSheet } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
-
+import { useSelector } from 'react-redux'
 const VerificationCodeInput = ({ getCodeValue }) => {
-    const [code, setCode] = useState(['', '', '', '', '', ''])
-    const inputs = useRef([])
-    const { theme, userInfo } = useSelector((state) => state.user)
-    // 组件挂载后自动聚焦
+    const [code, setCode] = useState('')
+    const inputRef = useRef(null)
+    const theme = useSelector((state) => state.user.theme)
+    // 组件挂载后自动聚焦（Modal 有动画，稍微延迟）
     useEffect(() => {
         const timer = setTimeout(() => {
-            if (inputs.current[0] && inputs.current[0].focus) {
-                inputs.current[0].focus()
-            }
-        }, 150)
-
+            inputRef.current?.focus()
+        }, 300)
         return () => clearTimeout(timer)
     }, [])
-    // 处理文本变化
-    const handleChangeText = (text, index) => {
-        // 只允许数字输入
-        const numericText = text.replace(/[^0-9]/g, '')
 
-        if (numericText) {
-            const newCode = [...code]
-            newCode[index] = numericText.slice(0, 1) // 只取第一个数字
-            setCode(newCode)
-
-            // 每次输入都通知父组件当前值
-            getCodeValue(newCode.join(''))
-
-            // 自动跳转到下一个输入框（defer 到下一帧，避免 ref 在 re-render 期间短暂为 null）
-            if (index < 5) {
-                setTimeout(() => {
-                    inputs.current[index + 1]?.focus()
-                }, 0)
-            }
-        }
-    }
-    console.log('验证码', code)
-
-    // 处理键盘按键事件（主要用于处理删除键）
-    const handleKeyPress = (e, index) => {
-        if (e.nativeEvent.key === 'Backspace') {
-            const newCode = [...code]
-
-            // 如果当前输入框有内容，删除内容但保持焦点
-            if (newCode[index]) {
-                newCode[index] = ''
-                setCode(newCode)
-            }
-            // 如果当前输入框为空，则删除前一个输入框的内容并聚焦
-            else if (index > 0) {
-                newCode[index - 1] = ''
-                setCode(newCode)
-                inputs.current[index - 1]?.focus()
-            }
-        }
+    const handleChangeText = (text) => {
+        const numericText = text.replace(/[^0-9]/g, '').slice(0, 6)
+        setCode(numericText)
+        getCodeValue(numericText)
     }
 
-    // 渲染输入框
-    const renderInputs = () => {
-        return code.map((digit, index) => (
-            <View key={index} style={styles.inputContainer}>
-                <TextInput
-                    className="bg-[--color-background-primary100] text-[--color-text]"
-                    ref={(ref) => (inputs.current[index] = ref)}
-                    style={styles.input}
-                    value={digit}
-                    onChangeText={(text) => handleChangeText(text, index)}
-                    onKeyPress={(e) => handleKeyPress(e, index)}
-                    keyboardType="numeric"
-                    maxLength={1}
-                    selectTextOnFocus
-                    textContentType="oneTimeCode"
-                />
-            </View>
-        ))
-    }
+    const digits = Array.from({ length: 6 }, (_, i) => code[i] || '')
+    const activeIndex = code.length < 6 ? code.length : 5
 
     return (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={styles.container}>
-                <View style={styles.inputsContainer}>{renderInputs()}</View>
+        <View style={styles.container}>
+            {/*
+             * 真实输入框：铺满整个容器、完全透明。
+             * 用户点击区域内任意位置 → 直接触发此 TextInput 获焦 → 键盘弹出。
+             * 不使用 left:-9999，避免 Android 拒绝对边界外控件弹键盘。
+             */}
+            <TextInput
+                ref={inputRef}
+                value={code}
+                onChangeText={handleChangeText}
+                keyboardType="numeric"
+                maxLength={6}
+                style={styles.hiddenInput}
+                caretHidden
+                autoCorrect={false}
+                submitBehavior="blurAndSubmit"
+                showSoftInputOnFocus
+                textContentType="oneTimeCode"
+            />
+
+            {/*
+             * 展示层：pointerEvents="none" 让触摸事件穿透到下方的 TextInput，
+             * 纯粹用于视觉展示，不拦截任何手势。
+             */}
+            <View style={styles.inputsContainer} pointerEvents="none">
+                {digits.map((digit, index) => (
+                    <View
+                        key={index}
+                        className="bg-[--color-background-primary100]"
+                        style={[
+                            styles.inputContainer,
+                            index === activeIndex && {
+                                borderWidth: 1,
+                                borderColor: jsTheme[theme].colorTextGreen,
+                            },
+                        ]}
+                    >
+                        <Text className="text-[--color-text]" style={styles.digitText}>
+                            {digit}
+                        </Text>
+                    </View>
+                ))}
             </View>
-        </TouchableWithoutFeedback>
+        </View>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
+        width: '100%',
+        height: 35,
         marginVertical: 20,
     },
-
+    // 铺满容器、透明，接收所有触摸与键盘输入
+    hiddenInput: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        opacity: 0,
+        color: 'transparent',
+    },
+    // 展示层铺满容器
     inputsContainer: {
-        display: 'flex',
-        gap: 10,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         flexDirection: 'row',
-        justifyContent: 'space-around',
-        width: '100%',
+        gap: 10,
     },
     inputContainer: {
         flex: 1,
-        height: 60,
+        height: 35,
+        borderRadius: 10,
         justifyContent: 'center',
         alignItems: 'center',
     },
-    input: {
-        width: '100%',
-        height: 45,
-        borderRadius: 10,
-        textAlign: 'center',
+    digitText: {
         fontSize: 18,
-    },
-    cursor: {
-        width: 2,
-        height: 20,
-        backgroundColor: '#007AFF',
-        marginTop: 5,
-    },
-    note: {
-        fontSize: 14,
-        color: '#888',
+        textAlign: 'center',
     },
 })
 

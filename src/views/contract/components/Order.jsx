@@ -255,14 +255,14 @@ const Order = ({
     const [showIdVerification, setShowIdVerification] = useState(false)
     const theme = useSelector((state) => state.user.theme)
     const handleBtnClickRef = useRef(0)
-
+    // console.log('contractData', contractData)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [
             { key: 'amount', label: 'USDT' },
-            { key: 'number', label: symbol || '' },
+            { key: 'number', label: currentContract?.type === 1 ? symbol + '.M' : symbol },
         ],
-        [symbol],
+        [symbol, currentContract?.type],
     )
 
     const dispatch = useDispatch()

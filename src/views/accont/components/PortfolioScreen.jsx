@@ -242,7 +242,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                             ) : (
                                 '$' + item.price
                             )}
-                            <Text
+                            {/* <Text
                                 className={`${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                             >
                                 {showBalance ? (
@@ -256,7 +256,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                                               : '0%'
                                     })`
                                 )}
-                            </Text>
+                            </Text> */}
                         </Text>
                     </View>
                     <View className="flex-col items-end gap-1">
@@ -457,7 +457,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
-                            {t('stonks_return_rate')}
+                            {t('stonks_share_modal_rate')}
                         </Text>
                         <Text
                             style={{

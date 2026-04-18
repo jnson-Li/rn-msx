@@ -324,7 +324,7 @@ export default function rechargeScreen({ route, navigation }) {
                         >
                             <Text
                                 className="font-[500] text-[--color-text]"
-                                style={[proportStyles.fs14, proportStyles.lh16, proportStyles.mb4]}
+                                style={[proportStyles.fs14, proportStyles.lh16]}
                             >
                                 {t('stonks_minimum_receiving_amount')}
                             </Text>
@@ -350,11 +350,7 @@ export default function rechargeScreen({ route, navigation }) {
                             >
                                 <Text
                                     className="font-[500] text-[--color-text]"
-                                    style={[
-                                        proportStyles.fs14,
-                                        proportStyles.lh16,
-                                        proportStyles.mb4,
-                                    ]}
+                                    style={[proportStyles.fs14, proportStyles.lh16]}
                                 >
                                     {t('xcard_recharge_rate')}
                                 </Text>
@@ -380,7 +376,7 @@ export default function rechargeScreen({ route, navigation }) {
                         >
                             <Text
                                 className="font-[500] text-[--color-text]"
-                                style={[proportStyles.fs14, proportStyles.mb4, proportStyles.lh16]}
+                                style={[proportStyles.fs14, proportStyles.lh16]}
                             >
                                 {t('account_asset_estimated_arrival_time')}
                             </Text>

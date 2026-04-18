@@ -202,7 +202,7 @@ const PositionListItem = React.memo(
                         size: 'sm',
                     }}
                     rightContent={{
-                        value: t('stonks_return_rate'),
+                        value: t('stonks_share_modal_rate'),
                         color: 'grey',
                         size: 'sm',
                     }}

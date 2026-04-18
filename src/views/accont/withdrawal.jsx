@@ -469,10 +469,12 @@ export default function withdrawalScreen({ route, navigation }) {
                     <View
                         className="bg-[--color-text-green] justify-center items-center"
                         style={[
-                            proportStyles.w100,
-                            proportStyles.h100,
                             styles.roundFull,
                             proportStyles.mb24,
+                            {
+                                width: ps(100),
+                                height: ps(100),
+                            },
                         ]}
                     >
                         <SuccessIcon2 size={proportStyles.w48.width} />
