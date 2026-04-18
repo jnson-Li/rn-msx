@@ -1,6 +1,5 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
@@ -14,7 +13,6 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import {
     proportionalFontScale,
@@ -30,39 +28,9 @@ import {
     MarketInActiveIcon,
     IntegralActiveIcon,
     IntegralInActiveIcon,
-    NewsActiveIcon,
-    NewsInActiveIcon,
     DealActiveIcon,
     DealInActiveIcon,
-    SpotIconActive,
-    SpotIconInActive,
 } from '../assets/icon/tabs-icon'
-function createTabStack(MainComponent) {
-    const InnerStack = createNativeStackNavigator()
-    return function TabStackScreen({ route }) {
-        return (
-            <InnerStack.Navigator screenOptions={{ headerShown: false }}>
-                <InnerStack.Screen name="Main" initialParams={route?.params}>
-                    {(props) => (
-                        <MainComponent
-                            {...props}
-                            route={{
-                                ...props.route,
-                                params: { ...route?.params, ...props.route?.params },
-                            }}
-                        />
-                    )}
-                </InnerStack.Screen>
-            </InnerStack.Navigator>
-        )
-    }
-}
-
-const HomePageStack = createTabStack(HomePage)
-const MarketPageStack = createTabStack(MarketPage)
-const ContractPageStack = createTabStack(ContractPage)
-const WalletStack = createTabStack(Wallet)
-const AccontPageStack = createTabStack(AccontPage)
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
@@ -71,7 +39,6 @@ export default function BottomTabs() {
     const theme = useSelector((state) => state.user.theme)
     const walletH5TabBarHidden = useSelector((state) => state.globle.walletH5TabBarHidden)
     const { requireLogin } = useRequireLogin()
-    const { withWalletH5Access } = useWalletH5Access()
     console.log('是否有虚拟导航栏:', insets.bottom)
 
     const tabLabelFontSize = proportionalFontScale(11)
@@ -85,7 +52,7 @@ export default function BottomTabs() {
     const getTabs = (t) => [
         {
             routename: 'HomePage',
-            component: HomePageStack,
+            component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
             activeIcon: HomeIconActive,
@@ -94,7 +61,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'MarketPage',
-            component: MarketPageStack,
+            component: MarketPage,
             title: t('tab_bar_text_market'),
             headerShown: false,
             activeIcon: MarketActiveIcon,
@@ -112,7 +79,7 @@ export default function BottomTabs() {
         // },
         {
             routename: 'ContractPage',
-            component: ContractPageStack,
+            component: ContractPage,
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
             activeIcon: DealActiveIcon,
@@ -121,7 +88,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'Wallet',
-            component: WalletStack,
+            component: Wallet,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
             activeIcon: IntegralActiveIcon,
@@ -130,7 +97,7 @@ export default function BottomTabs() {
         },
         {
             routename: 'AccontPage',
-            component: AccontPageStack,
+            component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
             activeIcon: AssetActiveIcon,
