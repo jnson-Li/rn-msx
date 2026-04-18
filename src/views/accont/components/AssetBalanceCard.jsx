@@ -257,11 +257,10 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         style={[
                             styles.balanceText,
                             proportStyles.fontSize32,
-                            proportStyles.lineHeight38,
+                            proportStyles.lh38,
                             styles.balanceTextFill,
                         ]}
                         numberOfLines={1}
-                        adjustsFontSizeToFit
                         minimumFontScale={0.4}
                     >
                         {showBalance ? (
