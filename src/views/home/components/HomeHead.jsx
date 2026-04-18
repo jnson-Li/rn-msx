@@ -29,12 +29,12 @@ const styles = StyleSheet.create({
         height: proportionalVerticalScale(228),
     },
     guestTitle1: {
-        fontSize: proportionalFontScale(24),
+        fontSize: proportionalFontScale(26),
         lineHeight: proportionalFontScale(30),
     },
     guestTitle2: {
         fontSize: proportionalFontScale(20),
-        lineHeight: proportionalFontScale(26),
+        lineHeight: proportionalFontScale(36),
     },
     authActions: {
         marginTop: proportionalVerticalScale(22),
@@ -164,17 +164,20 @@ const HomeHead = ({ navigation }) => {
                     />
                     {i18n.language == 'en' && (
                         <Text
-                            className="text-[--color-text] text-center font-[600] text-[26px]"
+                            className="text-[--color-text] text-center font-[500] text-[26px]"
                             style={[{ fontFamily: 'TestMartinaPlantijn' }, styles.guestTitle1]}
                         >
                             {t_local.stonks_decentralized_rwa_trading}
                         </Text>
                     )}
                     <Text
-                        className="text-[--color-text] text-center font-[600]"
+                        className="text-[--color-text] text-center font-[500]"
                         style={[
                             styles.guestTitle2,
-                            { fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' },
+                            {
+                                fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '',
+                                fontSize: proportionalFontScale(i18n.language == 'en' ? 20 : 24),
+                            },
                         ]}
                     >
                         {t_local.stonks_quality_assets_flow}
