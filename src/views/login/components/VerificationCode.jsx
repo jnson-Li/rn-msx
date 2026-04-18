@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(12),
         paddingVertical: proportionalVerticalScale(12),
-        alignItems: 'flex-start',
     },
     infoText: {
         flex: 1,
@@ -175,7 +174,6 @@ const styles = StyleSheet.create({
     },
     helperIcon: {
         marginLeft: proportionalScale(8),
-        marginTop: proportionalVerticalScale(2),
         flexShrink: 0,
     },
 })
@@ -1115,7 +1113,7 @@ const VerificationCode = () => {
                             <View className="w-full" style={styles.formSection}>
                                 {bannerText ? (
                                     <View
-                                        className="flex-row items-start gap-1 border border-[--color-border-line] bg-[--color-border-header]"
+                                        className="flex-row items-center gap-1 border border-[--color-border-line] bg-[--color-border-header]"
                                         style={styles.infoCard}
                                     >
                                         <Icon
