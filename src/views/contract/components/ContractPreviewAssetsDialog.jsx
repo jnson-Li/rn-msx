@@ -54,7 +54,7 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                             {t('stonks_stock_account_balance')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            {assetData?.accountBalance + ' USD'}
+                            {assetData?.accountBalance ? assetData?.accountBalance : '0' + ' USD'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
