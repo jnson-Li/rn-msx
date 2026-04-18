@@ -80,6 +80,8 @@ export const themes = {
         '--toast-success-bg-color': jsTheme.light.toastSuccessBgColor,
         '--background-color-bg-rh': '#F8F8F8',
         '--background-color-avatar': '#F6F6F6',
+        '--color-bg-green-t12': jsTheme.light.colorBgGreenT12,
+        '--color-bg-orange-t12': jsTheme.light.colorBgOrangeT12,
     }),
     dark: vars({
         '--bg-color': jsTheme.dark.bgColor,
@@ -159,5 +161,7 @@ export const themes = {
         '--toast-success-bg-color': jsTheme.dark.toastSuccessBgColor,
         '--background-color-bg-rh': 'rgba(255, 255, 255, 0.08)',
         '--background-color-avatar': 'rgba(255, 255, 255, 0.08)',
+        '--color-bg-green-t12': jsTheme.dark.colorBgGreenT12,
+        '--color-bg-orange-t12': jsTheme.dark.colorBgOrangeT12,
     }),
 }
