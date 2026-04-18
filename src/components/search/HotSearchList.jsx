@@ -82,7 +82,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                         alignItems: 'center',
                     }}
                 >
-                    <Text>{item.symbol}</Text>
+                    <Text className="font-medium text-[--color-text]">{item.symbol}</Text>
                     <Text
                         style={{ fontSize: scaleUpFont(12), fontWeight: '400', color: colors.colorTextSubtle }}
                     >

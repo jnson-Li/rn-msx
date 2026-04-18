@@ -32,15 +32,15 @@ const formatVolume = (vol) => {
     return String(Number(n.toFixed(2)))
 }
 
-const TradeRow = memo(({ time, price, volume }) => (
+const TradeRow = memo(({ time, price, volume, hasLargePrice }) => (
     <View style={styles.row}>
         <Text className="text-[--color-text]" style={styles.cellTime}>
             {time}
         </Text>
-        <Text className="text-[--color-text]" style={styles.cellPrice}>
+        <Text className="text-[--color-text]" style={hasLargePrice ? styles.cellPriceWide : styles.cellPrice} numberOfLines={1}>
             {price}
         </Text>
-        <Text className="text-[--color-text]" style={styles.cellVolume}>
+        <Text className="text-[--color-text]" style={hasLargePrice ? styles.cellVolumeNarrow : styles.cellVolume}>
             {volume}
         </Text>
     </View>
@@ -129,6 +129,10 @@ const RecentTrades = memo(({ symbol, height }) => {
         return () => emitter.off('kline', handler)
     }, [symbol, isFocused])
 
+    const hasLargeTradePrice = trades.some(
+        (item) => Math.abs(Number(item.price) || 0) >= 1000
+    )
+
     return (
         <View style={[styles.container, height > 0 && { height }]}>
             <View style={styles.header}>
@@ -158,6 +162,7 @@ const RecentTrades = memo(({ symbol, height }) => {
                             time={item.time}
                             price={item.price.toFixed(2)}
                             volume={item.volume}
+                            hasLargePrice={hasLargeTradePrice}
                         />
                     ))}
                 </ScrollView>
@@ -208,8 +213,18 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(11),
         textAlign: 'center',
     },
+    cellPriceWide: {
+        flex: 4,
+        fontSize: scaleUpFont(11),
+        textAlign: 'center',
+    },
     cellVolume: {
         flex: 3,
+        fontSize: scaleUpFont(11),
+        textAlign: 'right',
+    },
+    cellVolumeNarrow: {
+        flex: 2,
         fontSize: scaleUpFont(11),
         textAlign: 'right',
     },
