@@ -49,7 +49,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     const [stopProfitNumber, setStopProfitNumber] = useState('')
     const [stopLossNumber, setStopLossNumber] = useState('')
     const [isLoading, setIsLoading] = useState(false)
-    const [subscribed, setSubscribed] = useState(null)
+    const subscribedRef = useRef(null)
     const [profitPL, setStopProfitPL] = useState('')
     const [lossPL, setStopLossPL] = useState('')
 
@@ -290,6 +290,14 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
         [currentPosition.id, showSuccessToast, showErrorToast],
     )
 
+    // 组件卸载时清理订阅
+    useEffect(() => {
+        return () => {
+            subscribedRef.current?.()
+            subscribedRef.current = null
+        }
+    }, [])
+
     const handleBottomChanges = useCallback(
         (visible) => {
             if (visible) {
@@ -311,7 +319,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 setProfitInputMode('price')
                 setLossInputMode('price')
                 setIsLoading(false)
-                subscribed && subscribed() // 取消订阅
+                subscribedRef.current?.() // 取消订阅
+                subscribedRef.current = null
             }
         },
         [currentPosition.profitPrice, currentPosition.lossPrice],
@@ -403,6 +412,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                 setPositionId(data.id)
                 setCurrentPosition({ ...data, stopProfitOnChange: stopProfitOnChange })
 
+                // 先取消上一次订阅，避免重复订阅叠加
+                subscribedRef.current?.()
                 const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                     const nextMark = realTimeData?.mark_prices?.[data.symbol]
                     if (nextMark == null || nextMark === '') return
@@ -413,7 +424,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         markPrice: nextMark,
                     })
                 })
-                setSubscribed(() => unsubscribe)
+                subscribedRef.current = unsubscribe
                 bottomSheetRef.current?.open()
             },
         }),

@@ -246,10 +246,10 @@ export default function Transfer({ route, navigation }) {
             // setTransferState(true)
             submitTransferInfo(params)
                 .then((res) => {
-                    console.log('划转》》》》》》》》》》[ res ] >', res)
+                    // console.log('划转》》》》》》》》》》[ res ] >', res)
                     if (res.extra.code == 0) {
                         // setTransferState(true)
-                        console.log('222222222222222222222')
+                        // console.log('222222222222222222222')
                         let param = {
                             applyTime: dayjs().valueOf(),
                             fromAcctType: fromAccount.value,
@@ -281,169 +281,223 @@ export default function Transfer({ route, navigation }) {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-            <View className="flex-1 flex-col justify-between" style={proportStyles.ph20}>
+            <View
+                className="flex-1 flex-col justify-between"
+                style={[proportStyles.ph20, proportStyles.pt10]}
+            >
                 <View className="flex flex-col" style={proportStyles.gap20}>
-                <View className="relative flex w-full flex-col" style={proportStyles.gap12}>
-                    <View
-                        className="select-none border border-[--color-border-line]"
-                        style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
-                    >
+                    <View className="relative flex w-full flex-col" style={proportStyles.gap12}>
                         <View
-                            className="flex flex-row items-center justify-between"
-                            // onPress={() => setShowFromAccount(true)}
+                            className="select-none border border-[--color-border-line]"
+                            style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
                         >
-                            <View>
-                                <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                    {t('account_asset_from')}
-                                </Text>
-                                <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
-                                    {fromAccount.label}
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
-
-                    <View
-                        className="select-none border border-[--color-border-line] bg-[--color-bg]"
-                        style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
-                    >
-                        <View
-                            className="flex flex-row items-center justify-between"
-                            // onPress={() => setShowToAccount(true)}
-                        >
-                            <View>
-                                <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                    {t('account_asset_to')}
-                                </Text>
-                                <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
-                                    {toAccount.label}
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
-                    <Pressable
-                        onPress={() => {
-                            setFromAccount(toAccount)
-                            setToAccount(fromAccount)
-                        }}
-                        style={[proportStyles.w36, proportStyles.h36]}
-                        className="absolute left-1/2 top-[50%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[--color-text]"
-                    >
-                        <Icon
-                            icon="&#xe605;"
-                            style={{
-                                transform: [{ rotate: '90deg' }],
-                                color: jsTheme[theme].bgColor,
-                            }}
-                            size={proportStyles.w24.width}
-                            // className="text-[--bg-color]"
-                        ></Icon>
-                    </Pressable>
-                </View>
-
-                <View className="flex flex-col" style={proportStyles.gap8}>
-                    <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                        {t('account_asset_transfer') + t('commonall_enterfield_text_amount_ccy')}
-                    </Text>
-
-                    <View className="flex flex-col" style={proportStyles.gap12}>
-                        <View>
-                            <FormField
-                                name="transferAmount"
-                                control={control}
-                                rules={{
-                                    validate: (value) =>
-                                        !value ||
-                                        /^\d{0,12}(\.\d{0,2})?$/.test(value) ||
-                                        t('account_asset_enter_transfer_amount').replace(
-                                            '{num}',
-                                            5,
-                                        ),
-                                }}
-                                placeholder={t('account_asset_enter_transfer_amount').replace(
-                                    '{num}',
-                                    5,
-                                )}
-                                keyboardType="numeric"
-                                errors={errors}
-                                focusedField={amountInputFocused}
-                                onFocus={setAmountInputFocused}
-                                onBlur={() => setAmountInputFocused(null)}
-                                rightSlot={
-                                    <Pressable
-                                        className="flex flex-row items-center"
-                                        style={proportStyles.gap8}
-                                        onPress={onClickAll}
+                            <View
+                                className="flex flex-row items-center justify-between"
+                                // onPress={() => setShowFromAccount(true)}
+                            >
+                                <View>
+                                    <Text
+                                        className="font-[400] text-[--color-text-weak]"
+                                        style={proportStyles.fs12}
                                     >
-                                        <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                                            USD
-                                        </Text>
-                                        <Text
-                                            className="font-[400] text-[--color-text-green]"
-                                            style={[proportStyles.fs14, { color: jsTheme[theme].colorTextGreen }]}
-                                        >
-                                            {t('commonall_column_tab_all')}
-                                        </Text>
-                                    </Pressable>
-                                }
-                            />
-                            {/* 错误提示（余额、最小金额等） */}
-                            {watchState().show && (
-                                <Text className="font-[400] text-[--color-text-error]" style={proportStyles.fs12}>
-                                    {watchState().message}
-                                </Text>
-                            )}
+                                        {t('account_asset_from')}
+                                    </Text>
+                                    <Text
+                                        className="font-[500] text-[--color-text]"
+                                        style={proportStyles.fs16}
+                                    >
+                                        {fromAccount.label}
+                                    </Text>
+                                </View>
+                            </View>
                         </View>
 
-                        {/* 余额 */}
-                        <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                            {t('available')}: {showBanlance} USD
+                        <View
+                            className="select-none border border-[--color-border-line] bg-[--color-bg]"
+                            style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
+                        >
+                            <View
+                                className="flex flex-row items-center justify-between"
+                                // onPress={() => setShowToAccount(true)}
+                            >
+                                <View>
+                                    <Text
+                                        className="font-[400] text-[--color-text-weak]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {t('account_asset_to')}
+                                    </Text>
+                                    <Text
+                                        className="font-[500] text-[--color-text]"
+                                        style={proportStyles.fs16}
+                                    >
+                                        {toAccount.label}
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+                        <Pressable
+                            onPress={() => {
+                                setFromAccount(toAccount)
+                                setToAccount(fromAccount)
+                            }}
+                            style={[proportStyles.w36, proportStyles.h36]}
+                            className="absolute left-1/2 top-[50%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[--color-text]"
+                        >
+                            <Icon
+                                icon="&#xe605;"
+                                style={{
+                                    transform: [{ rotate: '90deg' }],
+                                    color: jsTheme[theme].bgColor,
+                                }}
+                                size={proportStyles.w24.width}
+                                // className="text-[--bg-color]"
+                            ></Icon>
+                        </Pressable>
+                    </View>
+
+                    <View className="flex flex-col" style={proportStyles.gap8}>
+                        <Text
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('account_asset_transfer') +
+                                t('commonall_enterfield_text_amount_ccy')}
                         </Text>
 
-                        {/* 免费额度 */}
-                        <View className="flex flex-row items-center justify-between">
-                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                {t('fee_free_quota')}
-                            </Text>
-                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                {truncateDecimalTrimZero(transferInfo?.freeTransferQuota || 0, 2)}{' '}
-                                USD
-                            </Text>
-                        </View>
+                        <View className="flex flex-col" style={proportStyles.gap12}>
+                            <View>
+                                <FormField
+                                    name="transferAmount"
+                                    control={control}
+                                    rules={{
+                                        validate: (value) =>
+                                            !value ||
+                                            /^\d{0,12}(\.\d{0,2})?$/.test(value) ||
+                                            t('account_asset_enter_transfer_amount').replace(
+                                                '{num}',
+                                                5,
+                                            ),
+                                    }}
+                                    placeholder={t('account_asset_enter_transfer_amount').replace(
+                                        '{num}',
+                                        5,
+                                    )}
+                                    keyboardType="numeric"
+                                    errors={errors}
+                                    focusedField={amountInputFocused}
+                                    onFocus={setAmountInputFocused}
+                                    onBlur={() => setAmountInputFocused(null)}
+                                    rightSlot={
+                                        <Pressable
+                                            className="flex flex-row items-center"
+                                            style={proportStyles.gap8}
+                                            onPress={onClickAll}
+                                        >
+                                            <Text
+                                                className="font-[500] text-[--color-text]"
+                                                style={proportStyles.fs14}
+                                            >
+                                                USD
+                                            </Text>
+                                            <Text
+                                                className="font-[400] text-[--color-text-green]"
+                                                style={[
+                                                    proportStyles.fs14,
+                                                    { color: jsTheme[theme].colorTextGreen },
+                                                ]}
+                                            >
+                                                {t('commonall_column_tab_all')}
+                                            </Text>
+                                        </Pressable>
+                                    }
+                                />
+                                {/* 错误提示（余额、最小金额等） */}
+                                {watchState().show && (
+                                    <Text
+                                        className="font-[400] text-[--color-text-error]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {watchState().message}
+                                    </Text>
+                                )}
+                            </View>
 
-                        {/* 手续费 */}
-                        <View className="flex flex-row items-center justify-between">
-                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                {t('account_asset_estimated_fee')}
+                            {/* 余额 */}
+                            <Text
+                                className="font-[400] text-[--color-text-weak]"
+                                style={proportStyles.fs12}
+                            >
+                                {t('available')}: {showBanlance} USD
                             </Text>
-                            <Text className="font-[500] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USD
-                            </Text>
-                        </View>
 
-                        {/* 实际到账 */}
-                        <View className="flex flex-row items-center justify-between">
-                            <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
-                                {t('account_asset_actual_arrival')}
-                            </Text>
-                            <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                                {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USD
-                            </Text>
+                            {/* 免费额度 */}
+                            <View className="flex flex-row items-center justify-between">
+                                <Text
+                                    className="font-[400] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('fee_free_quota')}
+                                </Text>
+                                <Text
+                                    className="font-[400] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {truncateDecimalTrimZero(
+                                        transferInfo?.freeTransferQuota || 0,
+                                        2,
+                                    )}{' '}
+                                    USD
+                                </Text>
+                            </View>
+
+                            {/* 手续费 */}
+                            <View className="flex flex-row items-center justify-between">
+                                <Text
+                                    className="font-[400] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('account_asset_estimated_fee')}
+                                </Text>
+                                <Text
+                                    className="font-[500] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USD
+                                </Text>
+                            </View>
+
+                            {/* 实际到账 */}
+                            <View className="flex flex-row items-center justify-between">
+                                <Text
+                                    className="font-[400] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('account_asset_actual_arrival')}
+                                </Text>
+                                <Text
+                                    className="font-[500] text-[--color-text]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USD
+                                </Text>
+                            </View>
                         </View>
                     </View>
                 </View>
-            </View>
-            <View style={{ paddingBottom: proportStyles.pb30.paddingBottom + insets.bottom }}>
-                <Button
-                    // onClick={() => setIsPayPassword(true)}
-                    onPress={onSubmit}
-                    isDisabled={!transferAmount || watchState().show}
-                    borderRadius={proportStyles.br8.borderRadius}
-                    style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
-                    fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
-                    title={t('ok_component_okline_common_confirm') + t('account_asset_transfer')}
-                ></Button>
-            </View>
+                <View style={{ paddingBottom: proportStyles.pb30.paddingBottom + insets.bottom }}>
+                    <Button
+                        // onClick={() => setIsPayPassword(true)}
+                        onPress={onSubmit}
+                        isDisabled={!transferAmount || watchState().show}
+                        borderRadius={proportStyles.br8.borderRadius}
+                        style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
+                        fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
+                        title={
+                            t('ok_component_okline_common_confirm') + t('account_asset_transfer')
+                        }
+                    ></Button>
+                </View>
             </View>
         </TouchableWithoutFeedback>
     )

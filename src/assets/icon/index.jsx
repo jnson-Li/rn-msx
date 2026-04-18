@@ -40,6 +40,7 @@ import CopyIcon, { CopyIcon2 } from './CopyIcon'
 import SelectIcon from './SelectIcon'
 import NoDataIcon from './NoDataIcon'
 import ComingSoonIcon from './ComingSoonIcon'
+import LightningIcon from './LightningIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -88,4 +89,5 @@ export {
     SelectIcon,
     NoDataIcon,
     ComingSoonIcon,
+    LightningIcon,
 }

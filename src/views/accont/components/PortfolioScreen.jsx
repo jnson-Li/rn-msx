@@ -1,86 +1,43 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import {
-    View,
-    Text,
-    FlatList,
-    StyleSheet,
-    Dimensions,
-    TouchableOpacity,
-    TextInput,
-    Platform,
-    Pressable,
-} from 'react-native'
-import { Share } from '@/assets/icon'
+import { View, Text, StyleSheet, Dimensions, TextInput, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withSpring,
-    useDerivedValue,
-    useAnimatedProps,
-    useAnimatedScrollHandler,
-    useAnimatedRef,
-    scrollTo,
-} from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector } from 'react-redux'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
-import EmptyDataComponent from '@/components/EmptyDataComponent'
 import navigation from '@/navigation/navigation'
-import { stockMySpotPos } from '@/api/us-trade'
-import { getStockContractPositions } from '@/api/contract'
-import { useIsFocused } from '@react-navigation/native'
-import { useTradingData } from '@/hooks/useTradingData'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
-import {
-    scale,
-    moderateScale,
-    verticalScale,
-    proportionalScale,
-    proportionalVerticalScale,
-    proportionalFontScale,
-} from '@/utils/size-matters'
-
-const scaleUp = (size) => proportionalScale(size)
-const scaleUpVertical = (size) => proportionalVerticalScale(size)
-const scaleUpFont = (size) => proportionalFontScale(size)
 import { proportStyles } from '@/styles/proportStyles'
 const screenHeight = Dimensions.get('window').height
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
+const getScaledSize = (size) => proportStyles.w1.width * size
+const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
 const styles = StyleSheet.create({
-    cardBox: {
-        paddingHorizontal: scale(14),
-    },
     animatedPriceText: {
         padding: 0,
-        fontSize: Math.max(12, moderateScale(14, 0.2)),
+        fontSize: Math.max(12, getScaledFontSize(14)),
         fontWeight: '500',
     },
     animatedPnlText: {
         padding: 0,
-        fontSize: Math.max(12, moderateScale(14, 0.2)),
+        fontSize: Math.max(12, getScaledFontSize(14)),
         fontWeight: '500',
         textAlign: 'right',
     },
     animatedRateText: {
         padding: 0,
-        fontSize: Math.max(11, moderateScale(12, 0.2)),
+        fontSize: Math.max(11, getScaledFontSize(12)),
         fontWeight: '500',
         textAlign: 'right',
     },
-    tabChip: {
-        borderRadius: scale(100),
-        minHeight: verticalScale(30),
-        paddingHorizontal: scale(12),
-    },
     iconWrapper: {
-        width: scaleUp(38),
-        height: scaleUp(38),
-        marginRight: scaleUp(8),
-        borderRadius: scaleUp(999),
+        width: getScaledSize(38),
+        height: getScaledSize(38),
+        marginRight: getScaledSize(8),
+        borderRadius: getScaledSize(50),
         overflow: 'visible',
     },
 })
@@ -101,10 +58,11 @@ export const RWAStock = ({ item, isLast = false }) => {
             {/* 头部 */}
             <Pressable
                 onPress={() => handleClickSymbol(item.symbol, item.type)}
-                className="flex-row pb-[12px]"
+                className="flex-row"
+                style={proportStyles.pb12}
             >
                 {/* left */}
-                <View className="flex-row items-center flex-1 gap-3">
+                <View className="flex-row items-center flex-1" style={proportStyles.gap12}>
                     {/* <View
                         className="bg-[--color-text]"
                         style={{
@@ -127,12 +85,12 @@ export const RWAStock = ({ item, isLast = false }) => {
                             src={item.symbol == 'USDT' ? USDTICON : item.icon}
                             symbol={item.symbol}
                             product={item.product}
-                            containerSize={scaleUp(30)}
-                            size={scaleUp(22)}
+                            containerSize={getScaledSize(30)}
+                            size={getScaledSize(22)}
                         />
                     </View>
 
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <View className="flex flex-row items-center">
                             <Text
                                 style={proportStyles.fontSize15}
@@ -140,7 +98,10 @@ export const RWAStock = ({ item, isLast = false }) => {
                             >
                                 {item.symbol + '.M'}
                             </Text>
-                            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                            <Text
+                                style={proportStyles.fontSize12}
+                                className="font-[500] text-[--color-text-subtle]"
+                            >
                                 {' '}
                                 /USDT
                             </Text>
@@ -158,9 +119,9 @@ export const RWAStock = ({ item, isLast = false }) => {
                     <Share size={20} />
                 </TouchableOpacity> */}
             </Pressable>
-            <View className="flex-col gap-3 mt-2">
+            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
@@ -188,7 +149,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                             )}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
@@ -226,7 +187,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                     </View>
                 </View>
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
@@ -259,7 +220,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                             </Text> */}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
@@ -282,7 +243,10 @@ export const RWAStock = ({ item, isLast = false }) => {
                 </View>
             </View>
             {!isLast && (
-                <View className="h-[1px] bg-[--color-border-line]" style={[proportStyles.mv20]} />
+                <View
+                    className="bg-[--color-border-line]"
+                    style={[proportStyles.h1, proportStyles.mv20]}
+                />
             )}
         </View>
     )
@@ -393,16 +357,29 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
             <View className="flex-row items-center justify-between">
                 <Pressable
                     onPress={() => handleClickSymbol(item.symbol, item.coType)}
-                    className="flex-row items-center gap-[8px] mb-[10px]"
+                    className="flex-row items-center"
+                    style={[proportStyles.gap8, proportStyles.mb10]}
                 >
                     <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] rounded-[4px]`}
+                        className={`bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
+                        style={[
+                            proportStyles.pb2,
+                            // proportStyles.pt0,
+                            proportStyles.ph4,
+                            proportStyles.br4,
+                        ]}
                     >
-                        <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                        <Text
+                            style={proportStyles.fontSize12}
+                            className="text-[#fff] text-center font-[600] leading-normal"
+                        >
                             {item.longFlag == 1 ? t('stonks_open_long') : t('stonks_open_short')}
                         </Text>
                     </View>
-                    <Text className="text-[--color-text] text-[14px] font-[500]">
+                    <Text
+                        style={proportStyles.fontSize14}
+                        className="text-[--color-text] font-[500] leading-normal"
+                    >
                         {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                     </Text>
                     <View
@@ -421,9 +398,9 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                     </View>
                 </Pressable>
             </View>
-            <View className="flex-col gap-[12px] mt-2">
+            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -433,7 +410,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                         <Text
                             style={{
                                 padding: 0,
-                                width: 120,
+                                width: getScaledSize(120),
                                 // fontSize: scale(18),
                                 fontWeight: '700',
                                 ...proportStyles.fontSize16,
@@ -452,7 +429,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             )}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
@@ -462,7 +439,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                         <Text
                             style={{
                                 padding: 0,
-                                width: 120,
+                                width: getScaledSize(120),
                                 textAlign: 'right',
                                 // fontSize: scale(18),
                                 ...proportStyles.fontSize16,
@@ -484,7 +461,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                     </View>
                 </View>
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400]  text-[--color-text-subtle]"
@@ -502,7 +479,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             )}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -523,7 +500,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                 </View>
 
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -541,7 +518,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             )}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -557,11 +534,11 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             </Text>
                         ) : (
                             <AnimatedTextInput
-                                className="text-[--color-text] text-[14px] font-[600]"
+                                className="text-[--color-text] font-[600]"
                                 editable={false}
                                 style={{
                                     padding: 0,
-                                    width: 120,
+                                    width: getScaledSize(120),
                                     textAlign: 'right',
                                     ...proportStyles.fontSize15,
                                 }}
@@ -572,7 +549,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                     </View>
                 </View>
                 <View className="flex-row justify-between">
-                    <View className="flex-col gap-1">
+                    <View className="flex-col" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -590,7 +567,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             )}
                         </Text>
                     </View>
-                    <View className="flex-col items-end gap-1">
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
                         <Text
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
@@ -613,7 +590,10 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
             </View>
             {/* 分隔线 */}
             {!isLast && (
-                <View className="h-[1px] bg-[--color-border-line]" style={[proportStyles.mv20]} />
+                <View
+                    className="bg-[--color-border-line]"
+                    style={[proportStyles.h1, proportStyles.mv20]}
+                />
             )}
         </View>
     )

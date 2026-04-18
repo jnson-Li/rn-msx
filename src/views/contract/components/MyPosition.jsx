@@ -137,7 +137,7 @@ const PositionListItem = React.memo(
                             className={`bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
                             style={[
                                 proportStyles.pb2,
-                                proportStyles.pt1,
+                                // proportStyles.pt0,
                                 proportStyles.ph4,
                                 proportStyles.br4,
                             ]}
