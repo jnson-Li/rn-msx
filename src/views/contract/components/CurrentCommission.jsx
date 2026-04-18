@@ -20,7 +20,7 @@ import { scale, verticalScale } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
 
 // 当前委托
-function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
+function CurrentCommission({ loadingMoreState, currentCommissionList = [], cancleOrderOnChange }, ref) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const toast = useToast()

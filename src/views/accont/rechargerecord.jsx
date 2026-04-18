@@ -27,7 +27,7 @@ export default function RechargeRecord() {
     const navigation = useNavigation()
     const { theme } = useSelector((state) => state.user)
     const [recodeList, setRecodeList] = useState([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [hasMore, setHasMore] = useState(true)
     const [recodeListPageData, setRecodeListPageData] = useState({
         pageIndex: 1,

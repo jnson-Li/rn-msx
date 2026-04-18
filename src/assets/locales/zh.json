@@ -30,6 +30,7 @@
     "stonks_next_step": "下一步",
     "login_failed": "登录失败",
     "no_permission": "没有权限",
+    "no_permission_yet": "暂无权限",
     "webview_xcard_load_failed": "页面加载失败，请检查网络后重试",
     "webview_xcard_tap_refresh": "点击刷新",
     "recharge_refresh": "刷新",
