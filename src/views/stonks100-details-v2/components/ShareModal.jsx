@@ -17,7 +17,7 @@ import * as Linking from 'expo-linking'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import PagerView from 'react-native-pager-view'
@@ -33,6 +33,7 @@ import {
 import { Button, ButtonText } from '@/components/ui/button'
 import { Heading } from '@/components/ui/heading'
 import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
@@ -356,10 +357,10 @@ const ShareModal = ({}, ref) => {
                         setPagerHeight((prev) => (maxH > prev ? maxH : prev))
                     }}
                 >
-                    <Image source={bgImage} style={styles.bgImage} contentFit="cover" />
+                    <Image source={bgImage} style={styles.bgImage} contentFit="contain" />
                     <View className="relative px-4">
                         <HStack className="justify-between items-center mt-[12px]">
-                            <View className="flex justify-start items-center">
+                            <View className="flex items-center justify-start">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
@@ -383,7 +384,7 @@ const ShareModal = ({}, ref) => {
                             <View
                                 className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
                             ></View>
-                            <View className="flex-row justify-between items-center">
+                            <View className="flex-row items-center justify-between">
                                 <View className="flex-col gap-[4px] flex-1">
                                     {i18n.language === 'zh' ? (
                                         <>
@@ -424,7 +425,7 @@ const ShareModal = ({}, ref) => {
     return (
         <BottomCard
             ref={bottomSheetRef}
-            snapPoints={[Platform.OS === 'ios' ? '85%' : '85%']}
+            snapPoints={['94%']}
             scrollEnabled={false}
             enableContentPanningGesture={false}
             enableDynamicSizing={false}
@@ -434,27 +435,26 @@ const ShareModal = ({}, ref) => {
                     {t('stonks_share_modal_header')}
                 </Text>
             </View>
-            <View style={{ paddingTop: 16 }}>
-                <PagerView
-                    ref={pagerRef}
-                    initialPage={0}
-                    style={{
-                        width: cardWidth,
-                        height: Platform.OS === 'ios' ? verticalScale(455) : pagerHeight,
-                        backgroundColor: 'black',
-                        borderRadius: 12,
-                        overflow: 'hidden',
-                    }}
-                    scrollEnabled={true}
-                    onPageSelected={onPageSelected}
-                >
-                    {imgList.map((item, index) => (
-                        <View key={index} collapsable={false}>
-                            {renderH5InfoContent(item, index)}
-                        </View>
-                    ))}
-                </PagerView>
-
+            <View style={{ flex: 1 }}>
+                <View style={{ borderRadius: proportionalScale(12), overflow: 'hidden' }}>
+                    <PagerView
+                        ref={pagerRef}
+                        initialPage={0}
+                        style={{
+                            width: cardWidth,
+                            height: Platform.OS === 'ios' ? verticalScale(455) : pagerHeight,
+                            backgroundColor: 'black',
+                        }}
+                        scrollEnabled={true}
+                        onPageSelected={onPageSelected}
+                    >
+                        {imgList.map((item, index) => (
+                            <View key={index} collapsable={false}>
+                                {renderH5InfoContent(item, index)}
+                            </View>
+                        ))}
+                    </PagerView>
+                </View>
                 <HStack className="items-center justify-center gap-[8px]">
                     {imgList.map((_, index) => (
                         <Pressable
@@ -474,7 +474,7 @@ const ShareModal = ({}, ref) => {
                     ))}
                 </HStack>
 
-                <View className="mt-5 flex-col gap-[24px]">
+                <View className="mt-3 flex-col gap-[24px]">
                     <VStack className="gap-[8px]">
                         <Text className="text-[--color-text-subtle]">{t('share_select_info')}</Text>
                         <HStack className="flex-wrap gap-[16px]">

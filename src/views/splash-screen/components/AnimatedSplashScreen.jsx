@@ -28,6 +28,9 @@ function AnimatedSplashScreen() {
         androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
         androidFontMedium: require('@/assets/fonts/NotoSansSCVariableFontwght.ttf'),
         TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn.otf'),
+        MaisonNeueMedium: require('@/assets/fonts/MaisonNeueMedium.otf'),
+        MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
+        MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
     })
     const { t } = useTranslation()
 

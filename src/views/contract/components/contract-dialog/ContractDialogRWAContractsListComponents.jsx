@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import useDebounce from '@/hooks/useDebounce.js'
@@ -39,6 +39,7 @@ const RWAContractsListComponents = React.memo(
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
 
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const { t } = useTranslation()
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
@@ -201,12 +202,18 @@ const RWAContractsListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
+                                //
                                 console.warn('取消收藏失败:', err)
                             })
                     } else {
@@ -218,10 +225,15 @@ const RWAContractsListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_add_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 1,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('添加收藏失败:', err)

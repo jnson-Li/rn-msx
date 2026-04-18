@@ -7,7 +7,8 @@ import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { setCurrentContract } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
@@ -33,6 +34,7 @@ const ContractHeader = ({
     const { t } = useTranslation()
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
+    const dispatch = useDispatch()
 
     const RealTimeDataRef = useRef(null)
     const lastHeaderCloseRef = useRef(null)
@@ -93,6 +95,8 @@ const ContractHeader = ({
                     type: 'success',
                 })
 
+                const newFavorite = isCollection ? 0 : 1
+                dispatch(setCurrentContract((prev) => ({ ...prev, is_favorite: newFavorite })))
                 setIsCollection(!isCollection)
             } catch (error) {
                 console.error('Toggle favorite error:', error)
@@ -101,7 +105,7 @@ const ContractHeader = ({
                 })
             }
         })
-    }, [requireLogin, currentContract, isCollection, toast, t])
+    }, [requireLogin, currentContract, isCollection, toast, t, dispatch])
 
     useEffect(() => {
         setIsCollection(currentContract?.is_favorite === 1)

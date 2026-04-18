@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -39,6 +39,7 @@ const CryptoCurrencyListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
@@ -169,10 +170,15 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('取消收藏失败:', err)
@@ -186,10 +192,15 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_add_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 1,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('添加收藏失败:', err)
