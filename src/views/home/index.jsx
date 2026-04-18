@@ -18,6 +18,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
+import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 
 const styles = StyleSheet.create({
     page: {
@@ -63,6 +64,7 @@ export default function HomePage() {
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
+            <EasUpdateBootstrap />
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable
                     style={styles.avatarButton}

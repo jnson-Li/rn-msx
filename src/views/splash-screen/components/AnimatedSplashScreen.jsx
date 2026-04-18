@@ -1,16 +1,16 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Text, View, useColorScheme } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
-import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import LottieView from 'lottie-react-native'
 import launchDark from '@/assets/images/homeImgs/launchDark.json'
 import launchLight from '@/assets/images/homeImgs/launchLight.json'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
+import { jsTheme } from '@/theme/jstheme'
 
-const SPLASH_DELAY_MS = 2000
+const SPLASH_DELAY_MS = 1000
 const SPLASH_READY_FALLBACK_MS = 1500
 
 function AnimatedSplashScreen() {
@@ -19,8 +19,10 @@ function AnimatedSplashScreen() {
     const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
     const insets = useSafeAreaInsets()
+    const colorScheme = useColorScheme()
+    const theme = colorScheme === 'dark' ? 'dark' : 'light'
+    const palette = jsTheme[theme]
 
-    const { theme, isFirstLaunch } = useSelector((state) => state.user)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
@@ -54,15 +56,6 @@ function AnimatedSplashScreen() {
     }, [isSplashImageReady])
 
     const launch = useCallback(() => {
-        // 暂时关闭首次启动引导页
-        // if (isFirstLaunch) {
-        //     navigation.reset({
-        //         index: 0,
-        //         routes: [{ name: 'Guide' }],
-        //     })
-        //     return
-        // }
-
         if (adConfig) {
             navigation.reset({
                 index: 0,
@@ -74,7 +67,7 @@ function AnimatedSplashScreen() {
                 routes: [{ name: 'BottomTabs' }],
             })
         }
-    }, [adConfig, isFirstLaunch, navigation])
+    }, [adConfig, navigation])
 
     useEffect(() => {
         async function prepare() {
@@ -102,8 +95,8 @@ function AnimatedSplashScreen() {
                     bottom: 0,
                     left: 0,
                     zIndex: 999,
+                    backgroundColor: palette.bgColor,
                 }}
-                className=" bg-[--bg-color]"
             >
                 <LottieView
                     source={theme === 'dark' ? launchDark : launchLight}
@@ -113,12 +106,12 @@ function AnimatedSplashScreen() {
                     }}
                     resizeMode="contain"
                     autoPlay
-                    loop
+                    loop={false}
                     onAnimationLoaded={onImageLoaded}
                 />
                 <Text
-                    className="text-[--color-text]"
                     style={{
+                        color: palette.colorText,
                         fontSize: 14,
                         position: 'absolute',
                         bottom: 44 + insets.bottom,
