@@ -113,7 +113,7 @@ export default function TransferRecord() {
                             handleDirect(item.fromAcctType, item.toAcctType)}
                     </Text>
                     <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                        {item.toAmt + ' USD'}
+                        {item.toAmt + ' USDT'}
                     </Text>
                 </View>
                 <View className="flex-row justify-between">
