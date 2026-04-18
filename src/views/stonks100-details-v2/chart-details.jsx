@@ -39,8 +39,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     tabScrollContainer: {
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#F2F2F2',
         marginBottom: proportionalVerticalScale(16),
     },
     tabRow: {
@@ -273,7 +271,10 @@ const Stonks100ChartDetails = ({ route }) => {
             style={styles.safeArea}
         >
             <DetailHeader currentUS={currentUS} showChartButton={false} />
-            <View style={styles.tabScrollContainer}>
+            <View
+                style={styles.tabScrollContainer}
+                className="border-b border-[--color-border-line]"
+            >
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
