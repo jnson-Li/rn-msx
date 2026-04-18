@@ -39,7 +39,11 @@ import systemColorBlackSelectNo from '@/assets/images/theme/system_color/system_
 import systemColorBlackSelectYes from '@/assets/images/theme/system_color/system_color_black_select_yes.png'
 import systemColorWhiteSelectNo from '@/assets/images/theme/system_color/system_color_white_select_no.png'
 import systemColorWhiteSelectYes from '@/assets/images/theme/system_color/system_color_white_select_yes.png'
-
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 const wait = (timeout) => new Promise((resolve) => setTimeout(resolve, timeout))
 const { width } = Dimensions.get('window')
 const adaptiveFont = (size) => {
@@ -54,7 +58,7 @@ const SETTING_VALUE_FONT_SIZE = adaptiveFont(15)
 
 const styles = StyleSheet.create({
     content: {
-        paddingHorizontal: moderateScale(20, 0.9),
+        paddingHorizontal: proportionalVerticalScale(16),
         paddingTop: moderateVerticalScale(8, 0.9),
     },
     settingRow: {
@@ -101,6 +105,11 @@ const styles = StyleSheet.create({
     themeText: {
         fontSize: adaptiveFont(15),
     },
+    loadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
 
 export default function PreferenceSettings() {
@@ -120,6 +129,7 @@ export default function PreferenceSettings() {
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
     const [loading, setLoading] = useState(false)
+    const [activeSheet, setActiveSheet] = useState(null)
 
     const themeOptions = useMemo(
         () => [
@@ -217,24 +227,36 @@ export default function PreferenceSettings() {
         [dispatch, theme, toast],
     )
     const handleFollow = async () => {
+        if (activeSheet) return
         themeCardRef.current?.open()
     }
+
+    const openLanguageSheet = useCallback(() => {
+        if (activeSheet) return
+        langCardRef.current?.open()
+    }, [activeSheet])
+
+    const openThemeSheet = useCallback(() => {
+        if (activeSheet) return
+        themeCardRef.current?.open()
+    }, [activeSheet])
+
     const settingsRows = useMemo(
         () => [
             {
                 key: 'language',
                 label: t('commonall_title_tab_language'),
                 value: language?.title ?? '',
-                onPress: () => langCardRef.current?.open(),
+                onPress: openLanguageSheet,
             },
             {
                 key: 'theme',
                 label: t('account_asset_theme'),
                 value: themeDisplayLabel,
-                onPress: () => handleFollow(),
+                onPress: openThemeSheet,
             },
         ],
-        [t, language?.title, themeDisplayLabel],
+        [t, language?.title, themeDisplayLabel, openLanguageSheet, openThemeSheet],
     )
 
     return (
@@ -247,6 +269,7 @@ export default function PreferenceSettings() {
                         className="flex flex-row items-center justify-between"
                         style={styles.settingRow}
                         onPress={item.onPress}
+                        disabled={loading || activeSheet !== null}
                     >
                         <Text
                             className="font-[500] leading-normal"
@@ -269,7 +292,14 @@ export default function PreferenceSettings() {
                 ))}
             </VStack>
 
-            <BottomCard ref={langCardRef}>
+            <BottomCard
+                ref={langCardRef}
+                handleChanges={(isOpen) => {
+                    setActiveSheet((prev) =>
+                        isOpen ? 'language' : prev === 'language' ? null : prev,
+                    )
+                }}
+            >
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"
@@ -300,7 +330,12 @@ export default function PreferenceSettings() {
                 </View>
             </BottomCard>
 
-            <BottomCard ref={themeCardRef}>
+            <BottomCard
+                ref={themeCardRef}
+                handleChanges={(isOpen) => {
+                    setActiveSheet((prev) => (isOpen ? 'theme' : prev === 'theme' ? null : prev))
+                }}
+            >
                 <View style={styles.bottomCardContent}>
                     <Text
                         className="font-[500] leading-normal text-center text-[--color-text]"
@@ -344,7 +379,11 @@ export default function PreferenceSettings() {
                 </View>
             </BottomCard>
 
-            {loading && <Spinner size="large" color="grey" className="absolute top-1/3 left-1/2" />}
+            {loading && (
+                <View pointerEvents="none" style={styles.loadingOverlay}>
+                    <Spinner size="large" color="grey" />
+                </View>
+            )}
         </View>
     )
 }

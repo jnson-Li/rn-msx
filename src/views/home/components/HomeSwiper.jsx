@@ -275,7 +275,12 @@ const HomeSwiper = ({ navigation }) => {
                             {currentCopy.title1}
                         </Text>
 
-                        <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
+                        <Text
+                            className="text-[--color-text-weak]"
+                            style={styles.cardDesc}
+                            numberOfLines={2}
+                            ellipsizeMode="tail"
+                        >
                             {currentCopy.desc1}
                         </Text>
                     </VStack>
@@ -297,7 +302,12 @@ const HomeSwiper = ({ navigation }) => {
                         <Text className="text-[--color-text] font-medium" style={styles.cardTitle}>
                             {currentCopy.title2}
                         </Text>
-                        <Text className="text-[--color-text-weak]" style={styles.cardDesc}>
+                        <Text
+                            className="text-[--color-text-weak]"
+                            style={styles.cardDesc}
+                            numberOfLines={2}
+                            ellipsizeMode="tail"
+                        >
                             {currentCopy.desc2}
                         </Text>
                     </VStack>

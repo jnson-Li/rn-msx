@@ -201,6 +201,18 @@ const GoogleVerification = () => {
         })
     }
 
+    const handleCopySecret = async () => {
+        const secret = googleSecret?.secret || ''
+        if (!secret) return
+
+        try {
+            await Clipboard.setStringAsync(secret)
+            showToast(t('commonall_toast_text_copied'), 'success')
+        } catch (err) {
+            console.error('无法复制密钥内容：', err)
+        }
+    }
+
     const openStore = async (iosUrl, androidUrl, fallbackUrl) => {
         try {
             const url =
@@ -526,7 +538,7 @@ const GoogleVerification = () => {
                             <Text className="text-[--color-text]" style={styles.secretText}>
                                 {googleSecret?.secret || '--'}
                             </Text>
-                            <Pressable onPress={() => copyToClipboard(googleSecret?.secret || '')}>
+                            <Pressable onPress={handleCopySecret}>
                                 <Text className="text-[--color-text-green-deep]">
                                     {t('colisting_share_btn_copy_link')}
                                 </Text>

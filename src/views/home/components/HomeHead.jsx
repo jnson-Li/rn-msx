@@ -164,14 +164,14 @@ const HomeHead = ({ navigation }) => {
                     />
                     {i18n.language == 'en' && (
                         <Text
-                            className="text-[--color-text] text-center font-[500] text-[26px]"
+                            className="text-[--color-text] text-center text-[26px]"
                             style={[{ fontFamily: 'TestMartinaPlantijn' }, styles.guestTitle1]}
                         >
                             {t_local.stonks_decentralized_rwa_trading}
                         </Text>
                     )}
                     <Text
-                        className="text-[--color-text] text-center font-[500]"
+                        className="text-[--color-text] font-normal text-center"
                         style={[
                             styles.guestTitle2,
                             {

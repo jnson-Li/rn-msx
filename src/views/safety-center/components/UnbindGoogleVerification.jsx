@@ -209,6 +209,18 @@ const UnbindGoogleVerification = () => {
         })
     }
 
+    const handleCopySecret = async () => {
+        const secret = googleSecret?.secret || ''
+        if (!secret) return
+
+        try {
+            await Clipboard.setStringAsync(secret)
+            showToast(t('commonall_toast_text_copied'), 'success')
+        } catch (err) {
+            console.error('无法复制密钥内容：', err)
+        }
+    }
+
     const startCountdown = () => {
         setCountdown(60)
         if (timerRef.current) {
@@ -590,7 +602,7 @@ const UnbindGoogleVerification = () => {
                             <Text className="text-[--color-text]" style={styles.secretText}>
                                 {googleSecret?.secret || '--'}
                             </Text>
-                            <Pressable onPress={() => copyToClipboard(googleSecret?.secret || '')}>
+                            <Pressable onPress={handleCopySecret}>
                                 <Text className="text-[--color-text-green-deep]">
                                     {t('colisting_share_btn_copy_link')}
                                 </Text>

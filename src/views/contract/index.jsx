@@ -66,10 +66,10 @@ export default function ContractPage({ route }) {
     // 导致用户在弹窗选了新币种后，因 currentContract 变化重新触发此 effect，
     // 而 route.params?.symbol 优先级更高又把合约重置回旧币种
     const initialSymbolRef = useRef(currentContract?.symbol)
-
+    console.log('[ route.params?.symbol ] >', route.params?.symbol)
     useEffect(() => {
         const symbol = route.params?.symbol || initialSymbolRef.current || 'BTCUSDT'
-
+        console.log('[ ContractPage ] >', symbol)
         if (symbol) {
             fetchContractDetail(symbol)
         }
