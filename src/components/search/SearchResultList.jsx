@@ -10,6 +10,11 @@ import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import SearchResultEmpty from '@/assets/icon/search/SearchResultEmpty'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const TABS = [
     { key: 'all', labelKey: 'search_tab_all' },
@@ -27,6 +32,10 @@ const SECTION_TITLE_KEY = {
     m_point: 'search_tab_m_point',
     notice: 'search_tab_notice',
 }
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
 
 const HighlightText = ({ text, keyword, style, highlightColor }) => {
     if (!keyword || !text) return <Text style={style}>{text}</Text>
@@ -66,7 +75,7 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                     return (
                         <View key={tab.key} style={{ marginRight: 24, alignItems: 'center' }}>
                             <Pressable
-            onPress={() => onTabChange(tab.key)}
+                                onPress={() => onTabChange(tab.key)}
                                 style={{ paddingTop: 12, paddingBottom: 12, alignItems: 'center' }}
                             >
                                 <Text
@@ -137,7 +146,6 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
 
     return (
         <Pressable
-
             onPress={() => onPress?.(item)}
             style={{
                 flexDirection: 'row',
@@ -178,18 +186,25 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                         <HighlightText
                             text={item.symbol}
                             keyword={keyword}
-                            style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}
+                            style={{
+                                fontSize: 14,
+                                fontWeight: '600',
+                                color: colors.colorText,
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                            }}
                             highlightColor={colors.colorTextGreenDeep}
                         />
                         <Text
                             style={{
-                                fontSize: 12,
+                                fontSize: scaleUpFont(13),
                                 fontWeight: '400',
                                 color: colors.colorTextSubtle,
-                                marginLeft: 2,
                             }}
                         >
-                            /{quote}
+                            {' '}
+                            / {quote}
                         </Text>
                     </>
                 )}
@@ -203,7 +218,7 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
             {showFavorite && (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
                     {item.is_collect === 1 ? (
-                        <FavoriteCheck size={18}  />
+                        <FavoriteCheck size={18} />
                     ) : (
                         <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
                     )}
@@ -220,7 +235,6 @@ const InfoItem = ({ item, keyword, onPress }) => {
 
     return (
         <Pressable
-
             onPress={() => onPress?.(item)}
             style={{ paddingHorizontal: 16, paddingVertical: 10 }}
         >
@@ -285,7 +299,9 @@ const buildFavoriteSymbol = (item, type) => {
     if (!normalized) return ''
     if (type !== 3) return normalized
 
-    const quote = String(item?.sub_symbol || 'USDT').replace('/', '').toUpperCase()
+    const quote = String(item?.sub_symbol || 'USDT')
+        .replace('/', '')
+        .toUpperCase()
     const upper = normalized.toUpperCase()
     if (upper.endsWith(quote)) return normalized
     return `${normalized}${quote}`
@@ -298,7 +314,8 @@ const resolveFavoriteType = (item, category) => {
 
     if (category === 'rwa') return 1
     if (category === 'contract') {
-        const isRwaContract = item?.type == 1 || item?.coType == 1 || /\.M$/i.test(item?.symbol || '')
+        const isRwaContract =
+            item?.type == 1 || item?.coType == 1 || /\.M$/i.test(item?.symbol || '')
         return isRwaContract ? 2 : 3
     }
     return null

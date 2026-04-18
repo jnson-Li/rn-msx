@@ -6,6 +6,11 @@ import { jsTheme } from '@/theme/jstheme'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
 
@@ -22,6 +27,9 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
     const quote = item.sub_symbol || 'USDT'
     const product = item.product ?? 1
 
+    const scaleUp = (size) => proportionalScale(size)
+    const scaleUpVertical = (size) => proportionalVerticalScale(size)
+    const scaleUpFont = (size) => proportionalFontScale(size)
     return (
         <Pressable
             onPress={() => onPress?.(item)}
@@ -64,15 +72,24 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
             </View>
 
             <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.colorText }}>
-                    {item.symbol}
+                <View
+                    style={{
+                        fontSize: 14,
+                        fontWeight: '600',
+                        color: colors.colorText,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                    }}
+                >
+                    <Text>{item.symbol}</Text>
                     <Text
-                        style={{ fontSize: 12, fontWeight: '400', color: colors.colorTextSubtle }}
+                        style={{ fontSize: scaleUpFont(12), fontWeight: '400', color: colors.colorTextSubtle }}
                     >
                         {' '}
-                        /{quote}
+                        / {quote}
                     </Text>
-                </Text>
+                </View>
             </View>
 
             <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
