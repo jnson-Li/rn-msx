@@ -527,7 +527,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
-                            {`${t('stonks_opening_prices')} (USD)`}
+                            {`${t('stonks_opening_prices')} (USDT)`}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {truncateDecimals(
@@ -541,7 +541,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
-                            {`${t('swaptrade_modal_dialog_option_market')} (USD)`}
+                            {`${t('swaptrade_modal_dialog_option_market')} (USDT)`}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {truncateDecimals(
@@ -628,7 +628,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className={`text-[${getProfitLossColor(stopProfitPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >
-                            {stopProfitPL} USD
+                            {stopProfitPL} USDT
                         </Text>
                     </Text>
                 </View>
@@ -709,7 +709,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             className={`text-[${getProfitLossColor(stopLossPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >
-                            {stopLossPL} USD
+                            {stopLossPL} USDT
                         </Text>
                     </Text>
                 </View>

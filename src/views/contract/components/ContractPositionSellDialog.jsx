@@ -213,7 +213,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
                             {contract.contractOrderType === 'limit'
-                                ? contract.contractLimitOrderInfo?.price + 'USD'
+                                ? contract.contractLimitOrderInfo?.price + 'USDT'
                                 : t('swaptrade_modal_dialog_option_market')}
                         </Text>
                     </View>

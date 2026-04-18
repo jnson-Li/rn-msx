@@ -54,7 +54,7 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                             {t('stonks_stock_account_balance')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            {assetData?.accountBalance ? assetData?.accountBalance : '0' + ' USD'}
+                            {assetData?.accountBalance ? assetData?.accountBalance : '0' + ' USDT'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
@@ -62,7 +62,7 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                             {t('stonks_available_balance')}
                         </Text>
                         <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            {truncateDecimals(assetData?.availableBalance, 2) + ' USD'}
+                            {truncateDecimals(assetData?.availableBalance, 2) + ' USDT'}
                         </Text>
                     </View>
                     <View className="flex-row items-center justify-between">
@@ -74,8 +74,8 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                             style={proportStyles.fs14}
                         >
                             {assetData?.unrealizedPnL
-                                ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USD'
-                                : '0 USD'}
+                                ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USDT'
+                                : '0 USDT'}
                         </Text>
                     </View>
                 </View>

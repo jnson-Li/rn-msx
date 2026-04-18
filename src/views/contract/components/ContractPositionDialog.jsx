@@ -479,7 +479,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     className="text-[--color-text-subtle] font-[500]"
                                     style={proportStyles.fs14}
                                 >
-                                    {t('investment_price')}(USD)
+                                    {t('investment_price')}(USDT)
                                 </Text>
 
                                 <View
@@ -589,7 +589,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                     </Text> */}
                         <HStack className="justify-between">
                             <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
-                                {t('swaptrade_input_placeholder_label_amount')} (USD)
+                                {t('swaptrade_input_placeholder_label_amount')} (USDT)
                             </Text>
                             <VStack className="flex-row items-center">
                                 <Icon size={14} color="--color-text" icon="&#xe653;" />
@@ -665,7 +665,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 style={proportStyles.fs14}
                             >
                                 {calculateExpectedPnL.pnl > 0 ? '+' : ''}
-                                {calculateExpectedPnL.pnl} USD
+                                {calculateExpectedPnL.pnl} USDT
                             </Text>
                         </View>
                     </View>
