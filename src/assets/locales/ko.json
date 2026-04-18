@@ -2,6 +2,7 @@
     "stonks_next_step": "다음",
     "login_failed": "로그인 실패",
     "no_permission": "권한 없음",
+    "no_permission_yet": "현재 권한 없음",
     "webview_xcard_load_failed": "페이지를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요",
     "webview_xcard_tap_refresh": "탭하여 새로고침",
     "recharge_refresh": "새로고침",

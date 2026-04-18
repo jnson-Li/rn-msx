@@ -18,6 +18,7 @@
     "stonks_next_step": "Next",
     "login_failed": "Login failed",
     "no_permission": "No permission",
+    "no_permission_yet": "No permission for now",
     "webview_xcard_load_failed": "This page failed to load. Check your network and try again.",
     "webview_xcard_tap_refresh": "Tap to refresh",
     "recharge_refresh": "Refresh",
