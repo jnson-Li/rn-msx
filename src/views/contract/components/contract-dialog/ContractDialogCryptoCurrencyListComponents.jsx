@@ -206,9 +206,10 @@ const CryptoCurrencyListComponents = React.memo(
         const handleSelectContract = useCallback(
             async (symbol) => {
                 dispatch(setContractSelected(symbol))
+                const _fetchedAt = Date.now()
                 try {
                     const res = await getStockContractDetailBySymbol(symbol)
-                    dispatch(setCurrentContract({ ...res.data }))
+                    dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
                 } catch (error) {
                     console.warn('获取合约详情失败:', error)
                 } finally {

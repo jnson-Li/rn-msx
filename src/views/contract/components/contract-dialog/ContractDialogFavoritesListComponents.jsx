@@ -286,9 +286,10 @@ const FavoritesListComponents = React.memo(
                     filterSymbol = String(symbol).replace('USDT', '')
                 }
                 dispatch(setContractSelected(filterSymbol))
+                const _fetchedAt = Date.now()
                 try {
                     const res = await getStockContractDetailBySymbol(filterSymbol)
-                    dispatch(setCurrentContract({ ...res.data }))
+                    dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
                 } catch (error) {
                     console.warn('获取合约详情失败:', error)
                 } finally {

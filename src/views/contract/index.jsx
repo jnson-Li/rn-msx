@@ -51,10 +51,10 @@ export default function ContractPage({ route }) {
     const fetchContractDetail = useCallback(
         async (symbol) => {
             if (!symbol) return
-
+            const _fetchedAt = Date.now()
             try {
                 const res = await getStockContractDetailBySymbol(symbol)
-                dispatch(setCurrentContract({ ...res.data }))
+                dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
             } catch (err) {
                 console.log('setCurrentContract>>>>>>>>>>>>>>', err)
             }
@@ -62,8 +62,13 @@ export default function ContractPage({ route }) {
         [dispatch],
     )
 
+    // 用 ref 记录初始的 currentContract?.symbol，避免 useEffect 依赖 currentContract?.symbol
+    // 导致用户在弹窗选了新币种后，因 currentContract 变化重新触发此 effect，
+    // 而 route.params?.symbol 优先级更高又把合约重置回旧币种
+    const initialSymbolRef = useRef(currentContract?.symbol)
+
     useEffect(() => {
-        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
+        const symbol = route.params?.symbol || initialSymbolRef.current || 'BTCUSDT'
 
         if (symbol) {
             fetchContractDetail(symbol)
