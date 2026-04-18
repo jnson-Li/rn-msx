@@ -86,17 +86,19 @@ const ContractConfigBar = ({ isShow = true }) => {
                     style={[proportStyles.gap8, { width: '60%' }]}
                 >
                     <Pressable
-                        onPress={() => switchMarginRef?.current?.open()}
+                        onPress={() => requireLogin(() => switchMarginRef?.current?.open())}
                         style={[
                             { width: '50%' },
                             proportStyles.h38,
                             proportStyles.br8,
-                            proportStyles.pv10,
                             proportStyles.ph16,
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
+                        <Text
+                            className="text-[--color-text] font-[500]"
+                            style={[proportStyles.fs14, { includeFontPadding: false }]}
+                        >
                             {userConfig?.marginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
@@ -105,6 +107,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                             size={proportStyles.h16.height}
                             color="--color-text"
                             icon="&#xe638;"
+                            style={proportStyles.mt1}
                         />
                     </Pressable>
 
@@ -114,18 +117,22 @@ const ContractConfigBar = ({ isShow = true }) => {
                             { width: '40%' },
                             proportStyles.h38,
                             proportStyles.br8,
-                            proportStyles.pv10,
                             proportStyles.ph16,
+                            { includeFontPadding: false },
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
+                        <Text
+                            className="text-[--color-text] font-[500]"
+                            style={[proportStyles.fs14, { includeFontPadding: false }]}
+                        >
                             {userConfig?.leverage || 1}X
                         </Text>
                         <Icon
                             size={proportStyles.h16.height}
                             color="--color-text"
                             icon="&#xe638;"
+                            style={proportStyles.mt1}
                         />
                     </Pressable>
                 </View>
@@ -134,7 +141,7 @@ const ContractConfigBar = ({ isShow = true }) => {
                     onPress={() => requireLogin(() => moneyRateRef?.current?.open(moneyRate ?? {}))}
                     className="flex-col items-end flex-1 flex-nowrap"
                 >
-                    <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                    <DottedUnderlineText dotColor={jsTheme[theme].colorTextSubtle}>
                         <Text
                             className="text-[--color-text-subtle] whitespace-nowrap"
                             style={proportStyles.fs12}

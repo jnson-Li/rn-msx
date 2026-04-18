@@ -5,7 +5,7 @@ const Icon = ({ className = 'text-[--color-text]', style, icon, size = 14 }) => 
     return (
         <Text
             className={`iconfont ${className}`}
-            style={{ fontFamily: 'iconfont', fontSize: size, ...style }}
+            style={{ fontFamily: 'iconfont', fontSize: size, includeFontPadding: false, ...style }}
         >
             {icon}
         </Text>

@@ -124,7 +124,7 @@ const ContractShareDialog = ({}, ref) => {
         }
 
         toast.show({
-            message: t('commonall_no_permission_toast'),
+            message: t('no_permission_yet'),
             // type: 'error',
             // duration: 2000,
             // position: 'top',
