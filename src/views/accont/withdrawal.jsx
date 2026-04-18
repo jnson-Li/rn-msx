@@ -450,7 +450,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     style={proportStyles.gap24}
                 >
                     <View
-                        className="bg-[--color-text-green] justify-center items-center"
+                        className="bg-[--color-text-green-deep] justify-center items-center"
                         style={[
                             styles.roundFull,
                             proportStyles.mb24,

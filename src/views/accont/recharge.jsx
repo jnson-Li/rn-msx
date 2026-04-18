@@ -26,7 +26,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
-
+import { LightningIcon } from '@/assets/icon'
 export default function rechargeScreen({ route, navigation }) {
     const iconSize14 = proportStyles.w14.width
     const iconSize16 = proportStyles.w16.width
@@ -386,19 +386,14 @@ export default function rechargeScreen({ route, navigation }) {
                             {/* 根据选择的链不同  到账时间不同 */}
                             {rechargeInfo.netWork === 'SOL'
                                 ? Array.from({ length: 4 }).map((_, index) => (
-                                      <Image
-                                          key={'SOL' + index}
-                                          source={Lightning}
-                                          style={styles.lightningIcon}
-                                      />
+                                      //   <Image
+                                      //       key={'SOL' + index}
+                                      //       source={Lightning}
+                                      //       style={styles.lightningIcon}
+                                      //   />
+                                      <LightningIcon />
                                   ))
-                                : Array.from({ length: 2 }).map((_, index) => (
-                                      <Image
-                                          key={'Other' + index}
-                                          source={Lightning}
-                                          style={styles.lightningIcon}
-                                      />
-                                  ))}
+                                : Array.from({ length: 2 }).map((_, index) => <LightningIcon />)}
                         </View>
                     </View>
                     <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>

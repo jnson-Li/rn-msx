@@ -8,6 +8,8 @@ import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
+import { ms, pfs, ps } from '@/utils/size-matters'
 
 const success = require('@/assets/images/assetselector/success.png')
 const other = require('@/assets/images/assetselector/other.png')
@@ -56,19 +58,17 @@ export default function TransferState({ route, navigation }) {
             >
                 <View className="flex flex-col items-center">
                     <View
+                        className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
                         style={[
-                            proportStyles.w70,
-                            proportStyles.h70,
+                            styles.roundFull,
                             proportStyles.mb24,
-                            styles.statusIconWrap,
+                            {
+                                width: ps(100),
+                                height: ps(100),
+                            },
                         ]}
-                        className="flex items-center justify-center bg-[--color-text-green-deep]"
                     >
-                        <Image
-                            source={record.status == '1' || record.status == '2' ? success : other}
-                            // className="h-full w-full"
-                            resizeMode="contain"
-                        />
+                        <SuccessIcon2 size={proportStyles.w48.width} />
                     </View>
 
                     <Text
