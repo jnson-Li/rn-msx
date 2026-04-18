@@ -117,7 +117,10 @@ export default function TransferRecord() {
                     </Text>
                 </View>
                 <View className="flex-row justify-between">
-                    <Text className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                    <Text
+                        className="font-[400] text-[--color-text-weak]"
+                        style={proportStyles.fs12}
+                    >
                         {dayjs(item.applyTime).format('YYYY/MM/DD HH:mm:ss')}
                     </Text>
                     <Text className="font-[400] text-[--color-text]" style={proportStyles.fs12}>
@@ -149,7 +152,7 @@ export default function TransferRecord() {
                     resizeMode="contain"
                 />
                 <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
-                    {t('swaptrade_history_text_no_record')}
+                    {t('common_no_related_data')}
                 </Text>
             </View>
         )

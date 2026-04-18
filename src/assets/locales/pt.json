@@ -2,6 +2,7 @@
     "stonks_next_step": "Próximo",
     "login_failed": "Falha no login",
     "no_permission": "Sem permissão",
+    "no_permission_yet": "Sem permissão por enquanto",
     "market_list_error_title": "Falha ao carregar",
     "market_list_error_network_retry": "Falha de rede, tente novamente mais tarde",
     "ranking_screen_title": "Classificação",
