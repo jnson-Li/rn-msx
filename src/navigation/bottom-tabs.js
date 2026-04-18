@@ -48,6 +48,8 @@ function createTabStack(MainComponent) {
                             {...props}
                             route={{
                                 ...props.route,
+                                // 每次切 tab 传入的新 params 要覆盖旧的 inner params
+                                params: { ...props.route?.params, ...route?.params },
                             }}
                         />
                     )}

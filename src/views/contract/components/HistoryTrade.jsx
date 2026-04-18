@@ -149,7 +149,7 @@ const HistoryTradeItem = ({ item, t }) => {
                     color: 'weak',
                 }}
                 rightContent={{
-                    value: `${item.realPnl} USD`,
+                    value: `${item.realPnl} USDT`,
                     color: getPnlColor(item.realPnl),
                     size: 'sm',
                     weight: 'bold',
