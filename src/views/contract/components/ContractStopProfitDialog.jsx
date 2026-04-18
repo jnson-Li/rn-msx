@@ -466,12 +466,17 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             ? currentPosition?.symbol + 'USDT'
                             : currentPosition?.symbol}
                     </Text>
-                    <Text
-                        className="text-[--color-text] font-[400]"
-                        style={[proportStyles.fs12, proportStyles.lh20]}
+                    <View
+                        style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                        className="bg-[--color-bg-perpetual-t16]"
                     >
-                        {t('commonall_filter_dropdown_perpetual')}
-                    </Text>
+                        <Text
+                            className="text-[--color-text-perpetual] text-center font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('trade_pricelist_subtab_perpetual')}
+                        </Text>
+                    </View>
                     <View
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`${currentPosition.longFlag === POSITION_TYPE.LONG ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}

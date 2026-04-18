@@ -68,9 +68,17 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                     </Text>
 
                     {/* 永续标签 */}
-                    <Text className="text-[--color-text] text-[12px] font-[400]">
-                        {t('commonall_filter_dropdown_perpetual')}
-                    </Text>
+                    <View
+                        style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                        className="bg-[--color-bg-perpetual-t16]"
+                    >
+                        <Text
+                            className="text-[--color-text-perpetual] text-center font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('trade_pricelist_subtab_perpetual')}
+                        </Text>
+                    </View>
 
                     {/* 保证金模式 */}
                     <View

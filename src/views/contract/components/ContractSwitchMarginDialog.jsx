@@ -87,17 +87,11 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                             : currentContract?.symbol}
                     </Text>
                     <View
-                        className="rounded-[4px]"
-                        style={[
-                            proportStyles.pb2,
-                            proportStyles.pt1,
-                            proportStyles.ph4,
-                            proportStyles.br4,
-                            { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
-                        ]}
+                        style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                        className="bg-[--color-bg-perpetual-t16]"
                     >
                         <Text
-                            className="text-[#FEAE2B] text-center font-[400]"
+                            className="text-[--color-text-perpetual] text-center font-[400]"
                             style={proportStyles.fs12}
                         >
                             {t('trade_pricelist_subtab_perpetual')}

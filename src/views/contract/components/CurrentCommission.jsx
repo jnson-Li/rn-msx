@@ -6,7 +6,7 @@ import React, {
     forwardRef,
     useMemo,
 } from 'react'
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
 import { useSelector } from 'react-redux'
@@ -148,7 +148,7 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     style={styles.commissionItemContainer}
                 >
                     <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center flex-1 flex-wrap gap-[8px] mb-[10px]">
+                        <View className="flex-row items-center flex-1 flex-wrap gap-[8px] ">
                             <View
                                 className={`pb-[2px] pt-[1px] px-[4px] bg-[${getPositionBgColor()}] rounded-[4px]`}
                             >
@@ -161,10 +161,20 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                                 {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                             </Text>
 
-                            <Text className="text-[--color-text] text-[12px] font-[400]">
+                            {/* <Text className="text-[--color-text] text-[12px] font-[400]">
                                 {t('trade_pricelist_subtab_perpetual')}
-                            </Text>
-
+                            </Text> */}
+                            <View
+                                style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                                className="bg-[--color-bg-perpetual-t16]"
+                            >
+                                <Text
+                                    className="text-[--color-text-perpetual] text-center font-[400]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('trade_pricelist_subtab_perpetual')}
+                                </Text>
+                            </View>
                             <View
                                 style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                                 className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
@@ -185,13 +195,13 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                             </Text> */}
                         </View>
 
-                        <TouchableOpacity onPress={() => cancelOrder(item.id)} activeOpacity={0.7}>
+                        <Pressable onPress={() => cancelOrder(item.id)}>
                             <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
                                 <Text className="text-[--color-text] text-[14px] font-[500] text-center">
                                     {t('stonks_cancelled_order')}
                                 </Text>
                             </View>
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
 
                     <SettingRow

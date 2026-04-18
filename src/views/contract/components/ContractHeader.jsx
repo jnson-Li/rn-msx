@@ -3,10 +3,7 @@ import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import navigation from '@/navigation/navigation'
-import {
-    favoriteAdd,
-    favoriteDelete,
-} from '@/api/contract'
+import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import SkeletonLoading from 'expo-skeleton-loading'
@@ -213,17 +210,18 @@ const ContractHeader = ({
                                     >
                                         {displaySymbol}
                                     </Text>
+                                    {/* '--color-text-perpetual': jsTheme.dark.colorTextPerpetual,
+                                            '--color-bg-perpetual-t16': jsTheme.dark.colorBgPerpetualT16, */}
                                     <View
                                         style={[
-                                            proportStyles.pb2,
-                                            proportStyles.pt1,
-                                            proportStyles.ph4,
+                                            proportStyles.pv2,
+                                            proportStyles.ph6,
                                             proportStyles.br4,
-                                            { backgroundColor: 'rgba(254, 174, 43, 0.20)' },
                                         ]}
+                                        className="bg-[--color-bg-perpetual-t16]"
                                     >
                                         <Text
-                                            className="text-[#FEAE2B] text-center font-[400]"
+                                            className="text-[--color-text-perpetual] text-center font-[400]"
                                             style={proportStyles.fs12}
                                         >
                                             {t('trade_pricelist_subtab_perpetual')}
@@ -303,7 +301,6 @@ const ContractHeader = ({
                         </View>
                     </View>
                 </HStack>
-
             </View>
             <ContractPreviewAssetsDialog ref={previewContractAssetsRef} />
         </>

@@ -65,10 +65,20 @@ const HistoryTradeItem = ({ item, t }) => {
                     {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                 </Text>
 
-                <Text className="text-[--color-text] text-[12px] font-[400]">
+                {/* <Text className="text-[--color-text] text-[12px] font-[400]">
                     {t('trade_pricelist_subtab_perpetual')}
-                </Text>
-
+                </Text> */}
+                <View
+                    style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                    className="bg-[--color-bg-perpetual-t16]"
+                >
+                    <Text
+                        className="text-[--color-text-perpetual] text-center font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('trade_pricelist_subtab_perpetual')}
+                    </Text>
+                </View>
                 <View
                     style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                     className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}

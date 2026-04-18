@@ -154,9 +154,17 @@ const PositionListItem = React.memo(
                         <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
                             {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
                         </Text>
-                        <Text className="text-[--color-text] font-[400]" style={proportStyles.fs12}>
-                            {t('commonall_filter_dropdown_perpetual')}
-                        </Text>
+                        <View
+                            style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                            className="bg-[--color-bg-perpetual-t16]"
+                        >
+                            <Text
+                                className="text-[--color-text-perpetual] text-center font-[400]"
+                                style={proportStyles.fs12}
+                            >
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </Text>
+                        </View>
 
                         <View
                             style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}

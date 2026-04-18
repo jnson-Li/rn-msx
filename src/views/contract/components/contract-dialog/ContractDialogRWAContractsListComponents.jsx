@@ -22,6 +22,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
+import { proportStyles } from '@/styles/proportStyles'
 
 const RWAContractsListComponents = React.memo(
     ({
@@ -260,10 +261,17 @@ const RWAContractsListComponents = React.memo(
                                         {item.symbol}
                                     </Text>
                                     <View
-                                        className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                                        style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                        style={[
+                                            proportStyles.pv2,
+                                            proportStyles.ph6,
+                                            proportStyles.br4,
+                                        ]}
+                                        className="bg-[--color-bg-perpetual-t16]"
                                     >
-                                        <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                        <Text
+                                            className="text-[--color-text-perpetual] text-center font-[400]"
+                                            style={proportStyles.fs12}
+                                        >
                                             {t('trade_pricelist_subtab_perpetual')}
                                         </Text>
                                     </View>
