@@ -133,7 +133,7 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
         <VStack className="flex-row items-center">
             <Icon size={scale(12)} color="--color-text" icon="&#xe653;" />
             <Text className="text-[--color-text] ml-2 font-[500] text-[12px]">
-                {availableBalance} USD
+                {availableBalance} USDT
             </Text>
         </VStack>
     )
@@ -142,7 +142,7 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
 const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPrice, t }) => (
     <>
         <Text className="text-[--color-text-primary] text-[14px] font-[500]">
-            {t('investment_price')} (USD)
+            {t('investment_price')} (USDT)
         </Text>
         {orderType === 'limit' && (
             <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
@@ -196,7 +196,7 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
                 size: 'sm',
             }}
             rightContent={{
-                value: (openingPrice || '--') + ' USD',
+                value: (openingPrice || '--') + ' USDT',
                 size: 'sm',
                 weight: 'bold',
             }}
@@ -208,7 +208,7 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
                 size: 'sm',
             }}
             rightContent={{
-                value: truncateDecimals(Number(liquidationPrice), 2) + ' USD',
+                value: truncateDecimals(Number(liquidationPrice), 2) + ' USDT',
                 size: 'sm',
                 weight: 'bold',
             }}
@@ -221,7 +221,7 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
                 size: 'sm',
             }}
             rightContent={{
-                value: marginValue + ' USD',
+                value: marginValue + ' USDT',
                 size: 'sm',
                 weight: 'bold',
             }}

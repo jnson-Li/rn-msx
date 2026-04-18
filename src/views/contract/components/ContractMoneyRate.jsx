@@ -31,7 +31,7 @@ const MoneyRateItem = ({ item, t }) => {
         <View className="bg-[--color-background-primary50]" style={styles.moneyRateItemContainer}>
             <SettingRow
                 leftContent={{
-                    value: 'USD',
+                    value: 'USDT',
                     color: 'black',
                     size: 'lg',
                 }}
