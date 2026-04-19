@@ -135,7 +135,11 @@ const AppButton = ({
             {loading ? (
                 <ActivityIndicator />
             ) : typeof children === 'string' || typeof children === 'number' ? (
-                <AppText style={[textStyle]} className={` ${textColorClass} ${textClassName}`}>
+                <AppText
+                    style={[textStyle]}
+                    className={` ${textColorClass} ${textClassName}`}
+                    fontFamily="medium"
+                >
                     {children}
                 </AppText>
             ) : (

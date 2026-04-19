@@ -192,7 +192,7 @@ const HomeHead = ({ navigation }) => {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('register'))
                                 navigation.navigate('Login')
@@ -205,7 +205,7 @@ const HomeHead = ({ navigation }) => {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('login'))
                                 navigation.navigate('Login')
@@ -251,7 +251,7 @@ const HomeHead = ({ navigation }) => {
                             <AppText
                                 className="text-[--color-text] font-semibold"
                                 style={styles.balanceValue}
-                                fontFamily="medium"
+                                fontFamily="semibold"
                                 useFontForAllLanguages
                             >
                                 {showBalance ? '******' : '$' + formatNumberMany(displayValue)}

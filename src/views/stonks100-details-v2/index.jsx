@@ -196,7 +196,8 @@ const Stonks100Details = ({ route }) => {
                                                 : 'text-[--color-text-subtle]'
                                         }
                                         style={styles.bottomTabText}
-                                        fontFamily={bottomTab === 0 ? 'semibold' : 'regular'}
+                                        fontFamily={'medium'}
+                                        useFontForAllLanguages
                                     >
                                         {t('ok_component_okline_trade_settings_show_order_line')} (
                                         {orderCount})
@@ -213,7 +214,8 @@ const Stonks100Details = ({ route }) => {
                                                 : 'text-[--color-text-subtle]'
                                         }
                                         style={styles.bottomTabText}
-                                        fontFamily={bottomTab === 1 ? 'semibold' : 'regular'}
+                                        fontFamily={'medium'}
+                                        useFontForAllLanguages
                                     >
                                         {t('stonks_assets_tab_title')} ({assetCount})
                                     </AppText>

@@ -17,6 +17,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
+import { useAppFontStyle } from '@/components/AppText'
 
 const SEARCH_DELAY = 400
 const HISTORY_STORAGE_KEY = 'search_history'
@@ -270,7 +271,10 @@ const SearchPanel = ({
         },
         [requireLogin, doHotToggleFavorite, onClose],
     )
-
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     const handleCancel = useCallback(() => {
         Keyboard.dismiss()
         setSearchText('')
@@ -322,18 +326,21 @@ const SearchPanel = ({
                         placeholder={hintText || t('toptabs_search')}
                         placeholderTextColor={colors.colorTextSubtleWeak}
                         autoFocus
-                        style={{
-                            flex: 1,
-                            height: 36,
-                            marginLeft: 8,
-                            fontSize: 14,
-                            lineHeight: 18,
-                            color: colors.colorText,
-                            padding: 0,
-                            margin: 0,
-                            textAlignVertical: 'center',
-                            includeFontPadding: false,
-                        }}
+                        style={[
+                            inputFontStyle,
+                            {
+                                flex: 1,
+                                height: 36,
+                                marginLeft: 8,
+                                fontSize: 14,
+                                lineHeight: 18,
+                                color: colors.colorText,
+                                padding: 0,
+                                margin: 0,
+                                textAlignVertical: 'center',
+                                includeFontPadding: false,
+                            },
+                        ]}
                         returnKeyType="search"
                     />
                     {hasInput && (
@@ -343,10 +350,7 @@ const SearchPanel = ({
                     )}
                 </View>
                 <Pressable onPress={handleCancel} style={{ marginLeft: 12 }}>
-                    <AppText
-                        style={{ fontSize: 15, color: colors.colorText }}
-                        fontFamily="regular"
-                    >
+                    <AppText style={{ fontSize: 15, color: colors.colorText }} fontFamily="regular">
                         {t('colisting_general_btn_cancel')}
                     </AppText>
                 </Pressable>

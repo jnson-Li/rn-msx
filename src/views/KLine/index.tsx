@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { ActivityIndicator, StyleSheet, View, Text, Platform } from 'react-native'
+import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import { KLinePeriod } from './components/KLinePeriod'
 import { KLineLocale } from './components/KLineLocale'
 import { dateTimeFormatter } from './config'
@@ -291,15 +292,17 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <Text style={{ fontSize: 13, color: '#FF5000' }}>{goodsRWA?.ask}</Text>
-                        <Text
+                        <AppText style={{ fontSize: 13, color: '#FF5000' }} useFontForAllLanguages>
+                            {goodsRWA?.ask}
+                        </AppText>
+                        <AppText
                             style={{
                                 fontSize: 12,
                                 color: '#FF5000',
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
-                        </Text>
+                        </AppText>
                     </View>
                     <View
                         style={{
@@ -310,15 +313,17 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <Text style={{ fontSize: 13, color: '#00C805' }}>{goodsRWA?.bid}</Text>
-                        <Text
+                        <AppText style={{ fontSize: 13, color: '#00C805' }} useFontForAllLanguages>
+                            {goodsRWA?.bid}
+                        </AppText>
+                        <AppText
                             style={{
                                 fontSize: 12,
                                 color: '#00C805',
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             )}

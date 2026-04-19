@@ -21,6 +21,8 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { useAppFontStyle } from '@/components/AppText'
+
 const ITEM_HEIGHT = 80
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -58,7 +60,10 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
     const theme = useSelector((state) => state.user.theme)
     const [isFocus, setIsFocus] = useState(false)
     const isFirstRun = useRef(true)
-
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     const fetchResults = useCallback(
         (keyword = '', shouldRefresh = true) => {
             if (shouldRefresh) {
@@ -135,6 +140,7 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
             >
                 <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                 <InputField
+                    style={inputFontStyle}
                     className="text-[--color-text-subtle]"
                     placeholderTextColor={
                         theme == 'dark'

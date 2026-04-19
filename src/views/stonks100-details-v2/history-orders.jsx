@@ -221,7 +221,9 @@ const Stonks100HistoryOrdersV2 = () => {
                         throw new Error(json.msg || t('stonks_history_download_failed'))
                     }
                 } catch (e) {
-                    if (e instanceof SyntaxError) { /* not JSON, is valid file data */ } else throw e
+                    if (e instanceof SyntaxError) {
+                        /* not JSON, is valid file data */
+                    } else throw e
                 }
             }
 
@@ -297,6 +299,7 @@ const Stonks100HistoryOrdersV2 = () => {
                         }
                         style={styles.tabText}
                         fontFamily="medium"
+                        useFontForAllLanguages
                     >
                         {t('ok_component_okline_trade_settings_show_order_line')} ({orderCount})
                     </AppText>
@@ -313,6 +316,7 @@ const Stonks100HistoryOrdersV2 = () => {
                         }
                         style={styles.tabText}
                         fontFamily="medium"
+                        useFontForAllLanguages
                     >
                         {t('stonks_new_trade_history_orders')}
                     </AppText>
@@ -329,6 +333,7 @@ const Stonks100HistoryOrdersV2 = () => {
                         }
                         style={styles.tabText}
                         fontFamily="medium"
+                        useFontForAllLanguages
                     >
                         {t('stonks_new_trade_history')}
                     </AppText>

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { LayoutChangeEvent, StyleSheet, Text, View, ViewStyle, PixelRatio } from 'react-native'
+import { LayoutChangeEvent, StyleSheet, View, ViewStyle, PixelRatio } from 'react-native'
 import Animated, {
     Extrapolate,
     interpolate,
@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
+import AppText from './AppText'
 
 type Props = {
     stages?: number
@@ -323,9 +324,12 @@ const StageSliderReanimated: React.FC<Props> = ({
                                 tooltipStyle,
                             ]}
                         >
-                            <Text style={{ color: tooltipTextColor, fontSize: 12 }}>
+                            <AppText
+                                style={{ color: tooltipTextColor, fontSize: 12 }}
+                                useFontForAllLanguages
+                            >
                                 {percentState}%
-                            </Text>
+                            </AppText>
                         </Animated.View>
                     </Animated.View>
                 </View>

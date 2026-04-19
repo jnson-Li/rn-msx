@@ -743,7 +743,7 @@ export default function PersonalCenter({ navigation }) {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('register'))
                                 navigation.navigate('Login')
@@ -756,7 +756,7 @@ export default function PersonalCenter({ navigation }) {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('login'))
                                 navigation.navigate('Login')
