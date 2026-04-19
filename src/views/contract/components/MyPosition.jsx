@@ -228,7 +228,7 @@ const PositionListItem = React.memo(
                             padding: 0,
                             width: 120,
                             ...proportStyles.fs16,
-                            fontWeight: '700',
+                            fontWeight: '600',
                             color:
                                 pnlDisplayValue > 0
                                     ? upColor
@@ -247,7 +247,7 @@ const PositionListItem = React.memo(
                             width: 120,
                             textAlign: 'right',
                             ...proportStyles.fs16,
-                            fontWeight: '700',
+                            fontWeight: '600',
                             color:
                                 rateDisplayValue > 0
                                     ? upColor

@@ -253,7 +253,8 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </Pressable>
                 </View>
                 <View className="flex-row items-center" style={styles.balanceRow}>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text] font-[600]"
                         style={[
                             styles.balanceText,
@@ -263,9 +264,12 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         ]}
                         numberOfLines={1}
                         minimumFontScale={0.4}
-                     useFontForAllLanguages>
+                        useFontForAllLanguages
+                    >
                         {showBalance ? (
-                            <AppText fontFamily="medium" className="text-[--color-text]">******</AppText>
+                            <AppText fontFamily="medium" className="text-[--color-text]">
+                                ******
+                            </AppText>
                         ) : (
                             '$' + formatBalance(truncateDecimalTrimZero(displayValue, 2, true))
                         )}
@@ -278,18 +282,20 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         </DottedUnderlineText>
                     </Pressable>
                     <View style={styles.earningsValueWrap}>
-                        <AlignAndroidText
-                            className={`${displayConfig.colorClass} font-[400] text-[14px]`}
+                        <AppText
+                            className={`${displayConfig.colorClass} font-[500] text-[14px]`}
                             numberOfLines={1}
                             adjustsFontSizeToFit
                             minimumFontScale={0.85}
                         >
                             {showBalance ? (
-                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">**********</AppText>
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
+                                    **********
+                                </AppText>
                             ) : (
                                 `${displayConfig.earnings} (${displayConfig.percent})`
                             )}
-                        </AlignAndroidText>
+                        </AppText>
                     </View>
                 </View>
             </View>
