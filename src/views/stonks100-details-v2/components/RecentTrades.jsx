@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
+import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
 import { useState, useEffect, useRef, useCallback, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -9,6 +9,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 
 const scaleUp = (n) => proportionalScale(n)
 const scaleUpVertical = (n) => proportionalVerticalScale(n)
@@ -34,15 +35,31 @@ const formatVolume = (vol) => {
 
 const TradeRow = memo(({ time, price, volume, hasLargePrice }) => (
     <View style={styles.row}>
-        <Text className="text-[--color-text]" style={styles.cellTime}>
+        <AppText
+            className="text-[--color-text]"
+            style={styles.cellTime}
+            fontFamily="regular"
+            useFontForAllLanguages
+        >
             {time}
-        </Text>
-        <Text className="text-[--color-text]" style={hasLargePrice ? styles.cellPriceWide : styles.cellPrice} numberOfLines={1}>
+        </AppText>
+        <AppText
+            className="text-[--color-text]"
+            style={hasLargePrice ? styles.cellPriceWide : styles.cellPrice}
+            numberOfLines={1}
+            fontFamily="regular"
+            useFontForAllLanguages
+        >
             {price}
-        </Text>
-        <Text className="text-[--color-text]" style={hasLargePrice ? styles.cellVolumeNarrow : styles.cellVolume}>
+        </AppText>
+        <AppText
+            className="text-[--color-text]"
+            style={hasLargePrice ? styles.cellVolumeNarrow : styles.cellVolume}
+            fontFamily="regular"
+            useFontForAllLanguages
+        >
             {volume}
-        </Text>
+        </AppText>
     </View>
 ))
 
@@ -129,22 +146,25 @@ const RecentTrades = memo(({ symbol, height }) => {
         return () => emitter.off('kline', handler)
     }, [symbol, isFocused])
 
-    const hasLargeTradePrice = trades.some(
-        (item) => Math.abs(Number(item.price) || 0) >= 1000
-    )
+    const hasLargeTradePrice = trades.some((item) => Math.abs(Number(item.price) || 0) >= 1000)
 
     return (
         <View style={[styles.container, height > 0 && { height }]}>
             <View style={styles.header}>
-                <Text className="text-[--color-text-subtle]" style={styles.headerText}>
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={styles.headerText}
+                    fontFamily="medium"
+                >
                     {t('commonall_text_title_time')}
-                </Text>
-                <Text
+                </AppText>
+                <AppText
                     className="text-[--color-text-subtle]"
                     style={[styles.headerText, styles.headerRight]}
+                    fontFamily="medium"
                 >
                     {t('rwa_price_label')}/{t('rwa_currency_unit_qty')}
-                </Text>
+                </AppText>
             </View>
             {loading ? (
                 <View style={styles.loadingWrap}>

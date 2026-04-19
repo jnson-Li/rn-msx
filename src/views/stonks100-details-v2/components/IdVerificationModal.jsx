@@ -1,5 +1,4 @@
 import {
-    Text,
     View,
     TouchableWithoutFeedback,
     Pressable,
@@ -35,6 +34,7 @@ import unpassWhite from '@/assets/images/us-trade/unpass_white.png'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import AppText from '@/components/AppText'
 
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 
@@ -190,14 +190,18 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             {statusKYC === 'home' && (
                 <View className="w-full h-full">
                     <View className="flex flex-col gap-[8px]">
-                        <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
-                            'stonks_confirm_your_identity',
-                        )}`}</Text>
-                        <Text className="text-[--color-text-weak]">{`${t(
+                        <AppText
+                            className="font-[500] text-[16px] text-[--color-text]"
+                            fontFamily="medium"
+                        >{`${t('stonks_confirm_your_identity')}`}</AppText>
+                        <AppText className="text-[--color-text-weak]" fontFamily="regular">{`${t(
                             'stonks_infor_verify_your_identity',
-                        )}`}</Text>
+                        )}`}</AppText>
                     </View>
-                    <Text className="mt-[32px] mb-[16px]">{`${t('stonks_choose_following_options')}`}</Text>
+                    <AppText
+                        className="mt-[32px] mb-[16px]"
+                        fontFamily="regular"
+                    >{`${t('stonks_choose_following_options')}`}</AppText>
                     <VStack>
                         <Pressable
                             onPress={() => setType('driving_license')}
@@ -211,7 +215,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                         icon="&#xe659;"
                                     />
                                 </View>
-                                <Text className="text-[--color-text]">{`${t('stonks_upload_your_license')}`}</Text>
+                                <AppText className="text-[--color-text]" fontFamily="regular">{`${t('stonks_upload_your_license')}`}</AppText>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </Pressable>
@@ -227,7 +231,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                         icon="&#xe659;"
                                     />
                                 </View>
-                                <Text className="text-[--color-text]">{`${t('stonks_id_card')}`}</Text>
+                                <AppText className="text-[--color-text]" fontFamily="regular">{`${t('stonks_id_card')}`}</AppText>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </Pressable>
@@ -243,7 +247,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                         icon="&#xe659;"
                                     />
                                 </View>
-                                <Text className="text-[--color-text]">{`${t('stonks_permanent_residence_card')}`}</Text>
+                                <AppText className="text-[--color-text]" fontFamily="regular">{`${t('stonks_permanent_residence_card')}`}</AppText>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </Pressable>
@@ -259,7 +263,7 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                                         icon="&#xe659;"
                                     />
                                 </View>
-                                <Text className="text-[--color-text]">{`${t('stonks_upload_your_passport')}`}</Text>
+                                <AppText className="text-[--color-text]" fontFamily="regular">{`${t('stonks_upload_your_passport')}`}</AppText>
                             </HStack>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe657;" />
                         </Pressable>
@@ -269,12 +273,16 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
 
             {statusKYC != 'home' && statusKYC != 'pending' && statusKYC != 'unpass' && (
                 <VStack className="w-full h-full">
-                    <Text className="font-[500] text-[16px] text-[--color-text]">{`${t(
-                        'stonks_upload_your_document',
-                    )}`}</Text>
-                    <Text className="text-[--color-text-weak] mt-4 mb-8">
+                    <AppText
+                        className="font-[500] text-[16px] text-[--color-text]"
+                        fontFamily="medium"
+                    >{`${t('stonks_upload_your_document')}`}</AppText>
+                    <AppText
+                        className="text-[--color-text-weak] mt-4 mb-8"
+                        fontFamily="regular"
+                    >
                         {tipConfigs[statusKYC]}
-                    </Text>
+                    </AppText>
                     <VStack className="w-full h-60">
                         {images.length > 0 ? (
                             <View className="flex-row items-center justify-evenly">
@@ -361,12 +369,13 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             {statusKYC == 'unpass' && (
                 <VStack className="w-full h-full">
                     <VStack className=" gap-[8px]">
-                        <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
-                            'stonks_unable_verify_photo',
-                        )}`}</Text>
-                        <Text className="text-[--color-text-weak]">
+                        <AppText
+                            className="text-[16px] font-[500] text-[--color-text]"
+                            fontFamily="medium"
+                        >{`${t('stonks_unable_verify_photo')}`}</AppText>
+                        <AppText className="text-[--color-text-weak]" fontFamily="regular">
                             {`${t('stonks_please_follow_verify_identity')}`}
-                        </Text>
+                        </AppText>
                     </VStack>
                     <VStack className=" gap-[16px] justify-center items-center mt-auto mb-auto">
                         <Image
@@ -377,9 +386,9 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                             }}
                             contentFit="contain"
                         />
-                        <Text className="text-[--color-text-weak]">
+                        <AppText className="text-[--color-text-weak]" fontFamily="regular">
                             {`${t('stonks_make_encoded_bottom_accurate')}`}
-                        </Text>
+                        </AppText>
                     </VStack>
 
                     <Button
@@ -396,12 +405,18 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             {statusKYC == 'pending' && (
                 <VStack className="items-start w-full h-full">
                     <VStack>
-                        <Text className="text-[16px] font-[500] text-[--color-text]">
+                        <AppText
+                            className="text-[16px] font-[500] text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t('stonks_verifying_document')}
-                        </Text>
-                        <Text className="text-[--color-text-weak] mt-4">
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-weak] mt-4"
+                            fontFamily="regular"
+                        >
                             {t('stonks_please_may_minutes')}
-                        </Text>
+                        </AppText>
                     </VStack>
 
                     <Button
@@ -418,12 +433,13 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             {statusKYC == 'pass' && (
                 <VStack className="w-full h-full">
                     <VStack className=" gap-[8px]">
-                        <Text className="text-[16px] font-[500] text-[--color-text]">{`${t(
-                            'stonks_verification_successful',
-                        )}`}</Text>
-                        <Text className="text-[--color-text-weak]">{`${t(
+                        <AppText
+                            className="text-[16px] font-[500] text-[--color-text]"
+                            fontFamily="medium"
+                        >{`${t('stonks_verification_successful')}`}</AppText>
+                        <AppText className="text-[--color-text-weak]" fontFamily="regular">{`${t(
                             'stonks_uploaded_information_verified',
-                        )}`}</Text>
+                        )}`}</AppText>
                     </VStack>
                     <View className="flex items-center justify-center mt-auto mb-auto">
                         <Image
@@ -472,9 +488,9 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                         </ModalCloseButton>
                     </ModalHeader>
                     <ModalBody>
-                        <Text className="text-[--color-text]">
+                        <AppText className="text-[--color-text]" fontFamily="regular">
                             {t('common_permission_photograph')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter>
                         <Button

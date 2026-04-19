@@ -1,10 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { View, TextInput, Text, Pressable, Keyboard } from 'react-native'
+import { View, TextInput, Pressable, Keyboard } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { jsTheme } from '@/theme/jstheme'
+import AppText from '@/components/AppText'
 import SearchHistory from './SearchHistory'
 import HotSearchList from './HotSearchList'
 import SearchResultList from './SearchResultList'
@@ -342,9 +343,12 @@ const SearchPanel = ({
                     )}
                 </View>
                 <Pressable onPress={handleCancel} style={{ marginLeft: 12 }}>
-                    <Text style={{ fontSize: 15, color: colors.colorText }}>
+                    <AppText
+                        style={{ fontSize: 15, color: colors.colorText }}
+                        fontFamily="regular"
+                    >
                         {t('colisting_general_btn_cancel')}
-                    </Text>
+                    </AppText>
                 </Pressable>
             </View>
 

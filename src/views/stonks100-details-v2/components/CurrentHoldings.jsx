@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
+import { View, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigation } from '@react-navigation/native'
 import { HStack, VStack } from '@/components/ui'
@@ -16,11 +16,9 @@ import {
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import AppText from '@/components/AppText'
 import BigNumber from 'bignumber.js'
-import {
-    canNavigateRwaSpotChart,
-    navigateToStonks100Chart,
-} from '@/utils/rwaSpotChartNav.js'
+import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -143,7 +141,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                 renderItem={({ item, index }) => (
                     <View key={index} style={styles.assetCard}>
                         <HStack
-                            className="justify-between items-center"
+                            className="items-center justify-between"
                             style={styles.assetHeaderRow}
                         >
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
@@ -164,26 +162,30 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         onPress={() => navigateToStonks100Chart(navigation, item)}
                                         hitSlop={6}
                                     >
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text] font-[500]"
                                             style={styles.assetSymbol}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {formatDisplaySymbol(item?.symbol)}
                                             {item?.symbol === 'USDT' || item?.symbol === 'USD'
                                                 ? ''
                                                 : '/USDT'}
-                                        </Text>
+                                        </AppText>
                                     </Pressable>
                                 ) : (
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.assetSymbol}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {formatDisplaySymbol(item?.symbol)}
                                         {item?.symbol === 'USDT' || item?.symbol === 'USD'
                                             ? ''
                                             : '/USDT'}
-                                    </Text>
+                                    </AppText>
                                 )}
                             </HStack>
                             <Pressable onPress={() => openShareModal(item)}>
@@ -194,93 +196,112 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                         {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
                             <HStack className="justify-between" style={styles.assetUsdtRow}>
                                 <VStack style={styles.assetUsdtCol}>
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.assetLabel}
+                                        fontFamily="regular"
                                     >
                                         {t('commonall_enterfield_title_balance')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.assetMainValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {item?.balance ?? '0.00'}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.assetSubValue}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         ${item?.balance ?? '0.00'}
-                                    </Text>
+                                    </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.assetLabel}
+                                        fontFamily="regular"
                                     >
                                         {t('stonks_unavailable_label')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.assetMainValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {formatStableUnavailable(item)}
-                                    </Text>
+                                    </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColRight}>
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.assetLabel}
+                                        fontFamily="regular"
                                     >
                                         {t('account_asset_available')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.assetMainValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {item?.useBalance ?? '0.00'}
-                                    </Text>
+                                    </AppText>
                                 </VStack>
                             </HStack>
                         ) : (
                             <View>
                                 <HStack className="justify-between" style={styles.assetInfoRow}>
                                     <VStack style={styles.assetInfoCol}>
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text-subtle]"
                                             style={styles.assetLabel}
+                                            fontFamily="regular"
                                         >
                                             {t('commonall_enterfield_title_balance')}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="text-[--color-text] font-[500]"
                                             style={styles.assetMainValue}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {item?.balance ?? '0.00'}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="text-[--color-text-subtle]"
                                             style={styles.assetSubValue}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             ${item?.amtTotal ?? '0.00'}
-                                        </Text>
+                                        </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text-subtle]"
                                             style={styles.assetLabel}
+                                            fontFamily="regular"
                                         >
                                             {t('stonks_unrealized_profit_loss')}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className={`font-[500] text-[--color-text]`}
                                             style={styles.assetMainValue}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {Number(item?.pnlRatio) > 0
                                                 ? `+${Number(item?.pnlRatio).toFixed(2)}%`
                                                 : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className={`font-[500] ${
                                                 Number(item?.pnlAmt) > 0
                                                     ? 'text-[#00C805]'
@@ -289,13 +310,15 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                                       : 'text-[--color-text]'
                                             }`}
                                             style={styles.assetSubValueStrong}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {Number(item?.pnlAmt) > 0
                                                 ? `+$${Number(item?.pnlAmt).toFixed(2)}`
                                                 : Number(item?.pnlAmt) < 0
                                                   ? `-$${Math.abs(Number(item?.pnlAmt)).toFixed(2)}`
                                                   : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
-                                        </Text>
+                                        </AppText>
                                     </VStack>
                                 </HStack>
                                 <HStack
@@ -303,32 +326,38 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                     style={styles.assetInfoRowBottom}
                                 >
                                     <VStack style={styles.assetInfoCol}>
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text-subtle]"
                                             style={styles.assetLabel}
+                                            fontFamily="regular"
                                         >
                                             {t('stonks_latest_price')}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="text-[--color-text] font-[500]"
                                             style={styles.assetMainValue}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             ${item?.price ?? '0.00'}
-                                        </Text>
+                                        </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text-subtle]"
                                             style={styles.assetLabel}
+                                            fontFamily="regular"
                                         >
                                             {t('stonks_cost_price')}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="text-[--color-text] font-[500]"
                                             style={styles.assetMainValue}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             ${item?.costPrice ?? '0.00'}
-                                        </Text>
+                                        </AppText>
                                     </VStack>
                                 </HStack>
                             </View>
@@ -338,15 +367,16 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                 ListEmptyComponent={
                     <View
                         style={styles.emptyStateWrap}
-                        className="flex-col justify-center items-center"
+                        className="flex-col items-center justify-center"
                     >
                         <NoDataIcon size={108} fill={''} />
-                        <Text
+                        <AppText
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                             style={styles.noDataText}
+                            fontFamily="regular"
                         >
                             {t('stonks_no_assets')}
-                        </Text>
+                        </AppText>
                     </View>
                 }
                 keyExtractor={(item, index) => index.toString()}

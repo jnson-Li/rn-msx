@@ -1,5 +1,5 @@
 import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
-import { Dimensions, InteractionManager, Platform, Pressable, Text, View } from 'react-native'
+import { Dimensions, InteractionManager, Platform, Pressable, View } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
 import Icon from '@/components/Icon'
@@ -34,6 +34,7 @@ import { Button, ButtonText } from '@/components/ui/button'
 import { Heading } from '@/components/ui/heading'
 import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import AppText from '@/components/AppText'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 
@@ -208,45 +209,57 @@ const ShareModal = ({}, ref) => {
             <>
                 {(selectValue === 'profit' || selectValue === 'profitAndRate') && (
                     <View>
-                        <Text className="text-[12px] text-[--color-text-subtle]">
+                        <AppText
+                            className="text-[12px] text-[--color-text-subtle]"
+                            fontFamily="regular"
+                        >
                             {selectValue === 'profit'
                                 ? t('stonks_share_modal_pnl')
                                 : t('share_pnl_and_rate')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                             className={`text-[20px] font-[600] ${getValueClass(
                                 currentPosition?.pnlAmt,
                             )}`}
+                            fontFamily="semibold"
+                            useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlAmt) > 0
                                 ? `+${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
                                 : Number(currentPosition?.pnlAmt) < 0
                                   ? `-${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
                                   : '0 '}
-                            <Text
+                            <AppText
                                 className={`text-[14px] ml-[4px] ${getValueClass(currentPosition?.pnlAmt)}`}
+                                fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 USDT
-                            </Text>
-                        </Text>
+                            </AppText>
+                        </AppText>
                     </View>
                 )}
                 {(selectValue === 'profitRate' || selectValue === 'profitAndRate') && (
                     <View>
-                        <Text className="text-[12px] text-[--color-text-subtle]">
+                        <AppText
+                            className="text-[12px] text-[--color-text-subtle]"
+                            fontFamily="regular"
+                        >
                             {selectValue === 'profitRate' && t('stonks_share_modal_rate')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                             className={`${
                                 selectValue !== 'profitAndRate' ? 'text-[20px]' : 'text-[16px]'
                             } font-[600] ${getValueClass(currentPosition?.pnlRatio)}`}
+                            fontFamily="semibold"
+                            useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlRatio) > 0
                                 ? `+${currentPosition?.pnlRatio}%`
                                 : Number(currentPosition?.pnlRatio) < 0
                                   ? `-${Math.abs(currentPosition?.pnlRatio)}%`
                                   : `${currentPosition?.pnlRatio || 0}%`}
-                        </Text>
+                        </AppText>
                     </View>
                 )}
             </>
@@ -257,24 +270,38 @@ const ShareModal = ({}, ref) => {
         return (
             <View className="flex flex-col gap-[12px]">
                 <View className="flex flex-col gap-[4px]">
-                    <Text className="text-[12px] text-[--color-text-subtle]">
+                    <AppText
+                        className="text-[12px] text-[--color-text-subtle]"
+                        fontFamily="regular"
+                    >
                         {t('stonks_cost_price')}
-                    </Text>
-                    <Text className="text-[14px] font-[500] text-[#fff]">
+                    </AppText>
+                    <AppText
+                        className="text-[14px] font-[500] text-[#fff]"
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
                         ${currentPosition?.costPrice ?? '--'}
-                    </Text>
+                    </AppText>
                 </View>
                 <View className="flex flex-col gap-[4px]">
-                    <Text className="text-[12px] text-[--color-text-subtle]">
+                    <AppText
+                        className="text-[12px] text-[--color-text-subtle]"
+                        fontFamily="regular"
+                    >
                         {t('stonks_latest_price')}
-                    </Text>
-                    <Text className="text-[14px] font-[500] text-[#fff]">
+                    </AppText>
+                    <AppText
+                        className="text-[14px] font-[500] text-[#fff]"
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
                         $
                         {truncateDecimalTrimZero(
                             currentPosition?.price,
                             currentPosition?.pricePrecision || 2,
                         )}
-                    </Text>
+                    </AppText>
                 </View>
             </View>
         )
@@ -363,19 +390,26 @@ const ShareModal = ({}, ref) => {
                             <View className="flex items-center justify-start">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
-                            {/* <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                            {/* <AppText className="text-[12px] font-[500] text-[--color-text-subtle]" fontFamily="medium">
                                 {tokenAddress ? addressAbbreviationOther(tokenAddress, 6, 4) : ''}
-                            </Text> */}
+                            </AppText> */}
                         </HStack>
 
                         <View className="mt-[40px] flex flex-col gap-[24px]">
                             <View className="flex flex-col gap-[4px]">
-                                <Text className="text-[16px] font-[600] text-white">
+                                <AppText
+                                    className="text-[16px] font-[600] text-white"
+                                    fontFamily="semibold"
+                                    useFontForAllLanguages
+                                >
                                     {currentPosition?.tokenKey}
-                                </Text>
-                                <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                </AppText>
+                                <AppText
+                                    className="text-[12px] font-[500] text-[--color-text-subtle]"
+                                    fontFamily="medium"
+                                >
                                     {t('dela_spot')}
-                                </Text>
+                                </AppText>
                             </View>
 
                             <View>{renderProfitSection()}</View>
@@ -388,19 +422,28 @@ const ShareModal = ({}, ref) => {
                                 <View className="flex-col gap-[4px] flex-1">
                                     {i18n.language === 'zh' ? (
                                         <>
-                                            <Text className="text-[12px] text-[--color-text-subtle]">
+                                            <AppText
+                                                className="text-[12px] text-[--color-text-subtle]"
+                                                fontFamily="regular"
+                                            >
                                                 扫码加入MSX
-                                            </Text>
-                                            <Text className="font-[500] text-[14px] text-[#fff]">
+                                            </AppText>
+                                            <AppText
+                                                className="font-[500] text-[14px] text-[#fff]"
+                                                fontFamily="medium"
+                                            >
                                                 让优质资产自由流通
-                                            </Text>
+                                            </AppText>
                                         </>
                                     ) : (
                                         <>
-                                            <Text className="text-[12px] text-white font-[400]">
+                                            <AppText
+                                                className="text-[12px] text-white font-[400]"
+                                                fontFamily="regular"
+                                            >
                                                 Real Value On-Chain from{'\n'}
                                                 Wall Street to Your Wallet
-                                            </Text>
+                                            </AppText>
                                         </>
                                     )}
                                 </View>
@@ -431,9 +474,12 @@ const ShareModal = ({}, ref) => {
             enableDynamicSizing={false}
         >
             <View style={{ paddingBottom: 16 }}>
-                <Text className="text-[16px] text-center font-[600] text-[--color-text]">
+                <AppText
+                    className="text-[16px] text-center font-[600] text-[--color-text]"
+                    fontFamily="semibold"
+                >
                     {t('stonks_share_modal_header')}
-                </Text>
+                </AppText>
             </View>
             <View style={{ flex: 1 }}>
                 <View style={{ borderRadius: proportionalScale(12), overflow: 'hidden' }}>
@@ -476,7 +522,9 @@ const ShareModal = ({}, ref) => {
 
                 <View className="mt-3 flex-col gap-[24px]">
                     <VStack className="gap-[8px]">
-                        <Text className="text-[--color-text-subtle]">{t('share_select_info')}</Text>
+                        <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                            {t('share_select_info')}
+                        </AppText>
                         <HStack className="flex-wrap gap-[16px]">
                             {items.map((item) => (
                                 <Pressable
@@ -495,9 +543,12 @@ const ShareModal = ({}, ref) => {
                                             <View className="h-[8px] w-[8px] rounded-full bg-[--color-text]" />
                                         )} */}
                                     </View>
-                                    <Text className="text-[14px] text-[--color-text-subtle]">
+                                    <AppText
+                                        className="text-[14px] text-[--color-text-subtle]"
+                                        fontFamily="regular"
+                                    >
                                         {item.label}
-                                    </Text>
+                                    </AppText>
                                 </Pressable>
                             ))}
                         </HStack>
@@ -511,9 +562,12 @@ const ShareModal = ({}, ref) => {
                             >
                                 <ShareSaveIcon className="text-white" size={scale(24)} />
                             </Pressable>
-                            <Text className="text-[--color-text] text-[14px] text-nowrap">
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                            >
                                 {t('swaptrade_share_text_save_image')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
@@ -522,9 +576,12 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
                             </Pressable>
-                            <Text className="text-[--color-text] text-[14px] text-nowrap">
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                            >
                                 {t('commonall_enterfield_btn_copy_link')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
@@ -533,7 +590,13 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(24)} icon="&#xe64f;" />
                             </Pressable>
-                            <Text className="text-[--color-text] text-[14px] text-nowrap">X</Text>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
+                                X
+                            </AppText>
                         </View>
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
@@ -542,9 +605,13 @@ const ShareModal = ({}, ref) => {
                             >
                                 <Icon className="text-white" size={scale(20)} icon="&#xe650;" />
                             </Pressable>
-                            <Text className="text-[--color-text] text-[14px] text-nowrap">
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 Telegram
-                            </Text>
+                            </AppText>
                         </View>
                     </HStack>
                 </View>
@@ -563,9 +630,9 @@ const ShareModal = ({}, ref) => {
                         </Heading>
                     </ModalHeader>
                     <ModalBody>
-                        <Text className="text-[--color-text]">
+                        <AppText className="text-[--color-text]" fontFamily="regular">
                             {t('common_permission_photograph')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter>
                         <Button

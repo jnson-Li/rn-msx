@@ -4,10 +4,11 @@ import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/co
 import { Input, InputField, HStack, VStack } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { sendEmailCode, emailLogin } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
+import AppText from '@/components/AppText'
 
 const ChangeEmail = () => {
     // If null, no SMS has been sent
@@ -154,7 +155,9 @@ const ChangeEmail = () => {
     return (
         <View className="w-full">
             <VStack>
-                <Text className="text-[--color-text-subtle]">New Email</Text>
+                <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                    New Email
+                </AppText>
                 <Input
                     className={`mb-4 rounded-sm h-12 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
                     variant="outline"
@@ -215,7 +218,9 @@ const ChangeEmail = () => {
                     </Button>
                 </HStack>
                 <VStack>
-                    <Text className="text-[--color-text-subtle]">Old Email</Text>
+                    <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                        Old Email
+                    </AppText>
                     <Input
                         className={`mb-4 rounded-sm h-12 bg-[--color-background-primary100] mt-2 ${isFocus ? '' : 'border-0'} `}
                         variant="outline"

@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { getMointClassifyPosition } from '@/api/news.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { Text, View, TouchableOpacity, ScrollView, Platform, FlatList, StyleSheet } from 'react-native'
+import { View, TouchableOpacity, ScrollView, Platform, FlatList, StyleSheet } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
@@ -10,6 +10,7 @@ import { useNavigation } from '@react-navigation/core'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -183,12 +184,13 @@ const News = () => {
                         return (
                             <VStack key={index} style={styles.section}>
                                 <HStack className="">
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text] font-medium"
                                         style={styles.sectionTitle}
+                                        fontFamily="medium"
                                     >
                                         {item?.langs[0]?.content}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
                                 {item?.article_list.map((items, index) => {
                                     return (
@@ -203,30 +205,33 @@ const News = () => {
                                                 contentFit="cover"
                                             />
                                             <VStack className="justify-between flex-1">
-                                                <Text
+                                                <AppText
                                                     className="text-[--color-text] font-medium"
                                                     style={styles.articleTitle}
                                                     numberOfLines={1}
                                                     ellipsizeMode="tail"
+                                                    fontFamily="medium"
                                                 >
                                                     {items?.title}
-                                                </Text>
+                                                </AppText>
 
-                                                <Text
+                                                <AppText
                                                     className="text-[--color-text-weak]"
                                                     style={styles.articleAbstract}
                                                     numberOfLines={2}
                                                     ellipsizeMode="tail"
+                                                    fontFamily="regular"
                                                 >
                                                     {items?.abstract}
-                                                </Text>
+                                                </AppText>
 
-                                                <Text
+                                                <AppText
                                                     className="text-[--color-text-subtle]"
                                                     style={styles.articleTime}
+                                                    fontFamily="regular"
                                                 >
                                                     {formatArticleTime(items?.ctime)}
-                                                </Text>
+                                                </AppText>
                                             </VStack>
                                         </TouchableOpacity>
                                     )

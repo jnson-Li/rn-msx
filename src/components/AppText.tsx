@@ -2,7 +2,7 @@ import React from 'react'
 import { Text as RNText, TextProps as RNTextProps, TextStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-type FontFamily = 'regular' | 'medium' | 'semibold' | 'bold'
+export type FontFamily = 'regular' | 'medium' | 'semibold' | 'bold'
 
 interface AppTextProps extends RNTextProps {
     children: React.ReactNode
@@ -25,6 +25,37 @@ const defaultFontWeightMap: Record<FontFamily, TextStyle> = {
     bold: { fontWeight: '700' },
 }
 
+export const getAppFontStyle = ({
+    fontFamily = 'regular',
+    useFontForAllLanguages = false,
+    isEnglish = false,
+}: {
+    fontFamily?: FontFamily
+    useFontForAllLanguages?: boolean
+    isEnglish?: boolean
+} = {}): TextStyle => {
+    const shouldUseCustomFont = useFontForAllLanguages || isEnglish
+
+    return shouldUseCustomFont ? enFontFamilyMap[fontFamily] : defaultFontWeightMap[fontFamily]
+}
+
+export const useAppFontStyle = ({
+    fontFamily = 'regular',
+    useFontForAllLanguages = false,
+}: {
+    fontFamily?: FontFamily
+    useFontForAllLanguages?: boolean
+} = {}): TextStyle => {
+    const { i18n } = useTranslation()
+    const isEnglish = i18n.resolvedLanguage?.startsWith('en') || i18n.language?.startsWith('en')
+
+    return getAppFontStyle({
+        fontFamily,
+        useFontForAllLanguages,
+        isEnglish,
+    })
+}
+
 const AppText = ({
     children,
     className = '',
@@ -33,15 +64,17 @@ const AppText = ({
     style,
     ...props
 }: AppTextProps) => {
-    const { i18n } = useTranslation()
-    const isEnglish = i18n.resolvedLanguage?.startsWith('en') || i18n.language?.startsWith('en')
-    const shouldUseCustomFont = useFontForAllLanguages || isEnglish
-    const textStyle = shouldUseCustomFont
-        ? enFontFamilyMap[fontFamily]
-        : defaultFontWeightMap[fontFamily]
+    const textStyle = useAppFontStyle({
+        fontFamily,
+        useFontForAllLanguages,
+    })
 
     return (
-        <RNText className={className} style={[textStyle, style]} {...props}>
+        <RNText
+            className={className}
+            style={[textStyle, style, { includeFontPadding: false }]}
+            {...props}
+        >
             {children}
         </RNText>
     )

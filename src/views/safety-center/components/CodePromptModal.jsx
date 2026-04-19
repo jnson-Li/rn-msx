@@ -1,8 +1,9 @@
-import { StyleSheet, Text } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import { Button, ButtonText } from '@/components/ui/button'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
+import AppText from '@/components/AppText'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -38,28 +39,49 @@ const CodePromptModal = ({ isOpen, onClose }) => {
             <ModalBackdrop />
             <ModalContent>
                 <ModalBody className="px-6">
-                    <Text
+                    <AppText
                         className="text-[--color-text] text-center text-[18px] font-medium"
                         style={styles.modalTitle}
+                        fontFamily="medium"
                     >
                         {t('login_not_code_title')}
-                    </Text>
-                    <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text] mt-4"
+                        style={styles.modalParagraph}
+                        fontFamily="regular"
+                    >
                         {' '}
                         {t('login_not_code_title2')}
-                    </Text>
-                    <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text] mt-4"
+                        style={styles.modalParagraph}
+                        fontFamily="regular"
+                    >
                         {t('login_not_code_tip1')}
-                    </Text>
-                    <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text] mt-4"
+                        style={styles.modalParagraph}
+                        fontFamily="regular"
+                    >
                         {t('login_not_code_tip2')}
-                    </Text>
-                    <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text] mt-4"
+                        style={styles.modalParagraph}
+                        fontFamily="regular"
+                    >
                         {t('login_not_code_tip3')}
-                    </Text>
-                    <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text] mt-4"
+                        style={styles.modalParagraph}
+                        fontFamily="regular"
+                    >
                         {t('login_not_code_tip4')}
-                    </Text>
+                    </AppText>
                 </ModalBody>
                 <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                     <Button

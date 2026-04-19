@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useCallback } from 'react'
-import { View, Text, Pressable, ScrollView } from 'react-native'
+import { View, Pressable, ScrollView, Text } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
@@ -38,22 +39,33 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 const HighlightText = ({ text, keyword, style, highlightColor }) => {
-    if (!keyword || !text) return <Text style={style}>{text}</Text>
+    if (!keyword || !text) {
+        return (
+            <AppText style={style} fontFamily="regular" useFontForAllLanguages>
+                {text}
+            </AppText>
+        )
+    }
     const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const regex = new RegExp(`(${escaped})`, 'gi')
     const parts = String(text).split(regex)
     return (
-        <Text style={style}>
+        <AppText style={style} fontFamily="regular" useFontForAllLanguages>
             {parts.map((part, i) =>
                 regex.test(part) ? (
-                    <Text key={i} style={{ color: highlightColor }}>
+                    <AppText
+                        key={i}
+                        style={{ color: highlightColor }}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
                         {part}
-                    </Text>
+                    </AppText>
                 ) : (
                     part
                 ),
             )}
-        </Text>
+        </AppText>
     )
 }
 
@@ -81,9 +93,10 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                                 <Text
                                     style={{
                                         fontSize: 16,
-                                        fontWeight: isActive ? '600' : '400',
+                                        fontWeight: '600',
                                         color: isActive ? colors.colorText : colors.colorTextSubtle,
                                     }}
+                                    // fontFamily={isActive ? 'semibold' : 'regular'}
                                 >
                                     {t(tab.labelKey)}
                                 </Text>
@@ -124,9 +137,12 @@ const ContractTag = () => {
                 backgroundColor: theme === 'dark' ? 'rgba(255,165,0,0.15)' : 'rgba(255,165,0,0.12)',
             }}
         >
-            <Text style={{ fontSize: 10, fontWeight: '500', color: '#FF8C00' }}>
+            <AppText
+                style={{ fontSize: 10, fontWeight: '500', color: '#FF8C00' }}
+                fontFamily="medium"
+            >
                 {t('search_contract_perp')}
-            </Text>
+            </AppText>
         </View>
     )
 }
@@ -196,24 +212,36 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                             }}
                             highlightColor={colors.colorTextGreenDeep}
                         />
-                        <Text
+                        <AppText
                             style={{
                                 fontSize: scaleUpFont(13),
                                 fontWeight: '400',
                                 color: colors.colorTextSubtle,
                             }}
+                            fontFamily="regular"
+                            useFontForAllLanguages
                         >
                             {' '}
                             / {quote}
-                        </Text>
+                        </AppText>
                     </>
                 )}
             </View>
             <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
-                <Text style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}>
+                <AppText
+                    style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
                     ${item.price}
-                </Text>
-                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
+                </AppText>
+                <AppText
+                    style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                >
+                    {changeText}
+                </AppText>
             </View>
             {showFavorite && (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
@@ -245,9 +273,13 @@ const InfoItem = ({ item, keyword, onPress }) => {
                 highlightColor={colors.colorTextGreenDeep}
             />
             {timeStr ? (
-                <Text style={{ fontSize: 12, color: colors.colorTextSubtle, marginTop: 4 }}>
+                <AppText
+                    style={{ fontSize: 12, color: colors.colorTextSubtle, marginTop: 4 }}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                >
                     {timeStr}
-                </Text>
+                </AppText>
             ) : null}
         </Pressable>
     )
@@ -260,7 +292,7 @@ const CategorySection = ({ title, children, onViewMore, showViewMore }) => {
 
     return (
         <View style={{ marginBottom: 8 }}>
-            <Text
+            <AppText
                 style={{
                     fontSize: 16,
                     fontWeight: '500',
@@ -269,9 +301,10 @@ const CategorySection = ({ title, children, onViewMore, showViewMore }) => {
                     paddingTop: 12,
                     paddingBottom: 8,
                 }}
+                fontFamily="medium"
             >
                 {title}
-            </Text>
+            </AppText>
             {children}
             {showViewMore && (
                 <AppButton
@@ -423,9 +456,12 @@ const SearchResultList = ({
             {isEmpty ? (
                 <View style={{ flex: 1, alignItems: 'center', paddingTop: 150 }}>
                     <SearchResultEmpty />
-                    <Text style={{ fontSize: 14, color: colors.colorTextSubtle, marginTop: 22 }}>
+                    <AppText
+                        style={{ fontSize: 14, color: colors.colorTextSubtle, marginTop: 22 }}
+                        fontFamily="regular"
+                    >
                         {t('search_no_results')}
-                    </Text>
+                    </AppText>
                 </View>
             ) : (
                 <ScrollView

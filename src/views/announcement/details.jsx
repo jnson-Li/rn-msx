@@ -1,12 +1,13 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
-import { Text, View, ScrollView, useWindowDimensions } from 'react-native'
+import { View, ScrollView, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
 import { getAnnouncementDetail } from '@/api/announcement'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import AppText from '@/components/AppText'
 
 const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
@@ -95,16 +96,25 @@ const AnnouncementDetails = ({ route }) => {
                 </SkeletonLoading>
             ) : (
                 <ScrollView showsVerticalScrollIndicator={false}>
-                    <Text className="text-[--color-text] text-[20px] font-medium">
+                    <AppText
+                        className="text-[--color-text] text-[20px] font-medium"
+                        fontFamily="medium"
+                    >
                         {announcementDetails?.actualTitle ?? ''}
-                    </Text>
-                    <Text className="text-[--color-text-weak] mt-6 text-[14px]">
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text-weak] mt-6 text-[14px]"
+                        fontFamily="regular"
+                    >
                         {formatAnnouncementTime(announcementDetails?.ctime)}
-                    </Text>
+                    </AppText>
                     {!!announcementDetails?.actualSmallTitle && (
-                        <Text className="text-[--color-text] text-[16px] my-10">
+                        <AppText
+                            className="text-[--color-text] text-[16px] my-10"
+                            fontFamily="regular"
+                        >
                             {announcementDetails.actualSmallTitle}
-                        </Text>
+                        </AppText>
                     )}
                     <RenderHTML
                         contentWidth={width}

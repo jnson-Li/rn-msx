@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import LoginBack from '@/assets/icon/LoginBack'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import {
@@ -569,22 +570,24 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 </Pressable>
                 {step === 1 && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('register'))}>
-                        <Text
+                        <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
+                            fontFamily="medium"
                         >
                             {t_local.register}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 )}
             </HStack>
             <View className="flex-1">
-                <Text
+                <AppText
                     className="pt-6 text-[24px] font-semibold text-[--color-text]"
                     style={styles.title}
+                    fontFamily="semibold"
                 >
                     {titleText}
-                </Text>
+                </AppText>
 
                 <View className="w-full" style={styles.formSection}>
                     {step === 1 && (
@@ -644,12 +647,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                             style={styles.suggestionItem}
                                             onPress={() => handleSuggestionPress(item)}
                                         >
-                                            <Text
+                                            <AppText
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
+                                                fontFamily="regular"
                                             >
                                                 {item}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     ))}
                                 </View>
@@ -659,12 +663,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 2 && (
                         <>
-                            <Text
+                            <AppText
                                 className=" text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
                             >
                                 {maskEmail(formData.email || getValues('email'))}
-                            </Text>
+                            </AppText>
 
                             <Controller
                                 control={control}
@@ -722,16 +727,17 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 3 && (
                         <>
-                            <Text
+                            <AppText
                                 className="pb-8 text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
                             >
                                 {t_local.stonks_input_email_2 +
                                     ' ' +
                                     maskEmail(formData.email || getValues('email')) +
                                     ' ' +
                                     t_local.stonks_received_verification_code}
-                            </Text>
+                            </AppText>
 
                             <Controller
                                 control={control}
@@ -798,24 +804,27 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     {step === 4 && (
                         <>
                             <VStack className="mb-6" style={styles.passwordTipList}>
-                                <Text
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_length}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_number}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_letter}
-                                </Text>
+                                </AppText>
                             </VStack>
                             <Controller
                                 control={control}
@@ -881,9 +890,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                     })
                                 }
                             >
-                                <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
+                                <AppText
+                                    className="text-[14px] font-medium text-[--color-text-green-deep]"
+                                    fontFamily="medium"
+                                >
                                     {t_local.login_forgot_password}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </View>
                     )}

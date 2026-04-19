@@ -1,23 +1,15 @@
 import React from 'react'
 import {
-    Text,
     View,
-    TouchableWithoutFeedback,
     Pressable,
-    StyleSheet,
-    FlatList,
-    Dimensions,
 } from 'react-native'
-import { Image } from 'expo-image'
-import avatar from '@/assets/images/avatar.png'
-import SOL from '@/assets/images/chain-logo/SOL.png'
-import { useEffect, useState, useRef } from 'react'
-import { HStack, VStack } from '@/components/ui'
+import { useState } from 'react'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import AppText from '@/components/AppText'
 
 const SearchList = (props) => {
     const { t, i18n } = useTranslation()
@@ -62,7 +54,9 @@ const SearchList = (props) => {
                 />
             </Input>
             {filteredData.length === 0 ? (
-                <Text className="text-[--color-text-weak] text-center py-4">没有搜索到</Text>
+                <AppText className="text-[--color-text-weak] text-center py-4" fontFamily="regular">
+                    没有搜索到
+                </AppText>
             ) : (
                 filteredData.map((item, index) => (
                     <Pressable
@@ -73,10 +67,12 @@ const SearchList = (props) => {
                             props.handlePressclose()
                         }}
                     >
-                        <Text className="text-[--color-text] font-[500]">{item.symbol + '.M'}</Text>
-                        <Text className="text-[--color-text-weak] text-[14px]">
+                        <AppText className="text-[--color-text] font-[500]" fontFamily="medium">
+                            {item.symbol + '.M'}
+                        </AppText>
+                        <AppText className="text-[--color-text-weak] text-[14px]" fontFamily="regular">
                             {item.name + '- MSX'}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 ))
             )}

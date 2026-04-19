@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     View,
-    Text,
     Pressable,
     ActivityIndicator,
     Keyboard,
@@ -23,6 +22,7 @@ import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack } from '@/components/ui'
 import { Button, ButtonText } from '@/components/ui/button'
@@ -607,12 +607,13 @@ const VerificationCode = () => {
                             style={styles.suggestionItem}
                             onPress={() => handleSuggestionPress(item)}
                         >
-                            <Text
+                            <AppText
                                 className="text-[14px] text-[--color-text]"
                                 style={styles.suggestionText}
+                                fontFamily="regular"
                             >
                                 {item}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     ))}
                 </View>
@@ -948,13 +949,14 @@ const VerificationCode = () => {
 
     const renderChangeStepTwo = () => (
         <>
-            <Text
+            <AppText
                 className="pb-6 text-[14px] text-[--color-text-weak]"
                 style={styles.descriptionText}
+                fontFamily="regular"
             >
                 {t_local.stonks_input_email_2} {maskEmail(userInfo?.email || '')}{' '}
                 {t_local.stonks_received_verification_code}
-            </Text>
+            </AppText>
 
             <Controller
                 control={control}
@@ -1100,12 +1102,13 @@ const VerificationCode = () => {
                             <Pressable onPress={stepBack}>
                                 <LoginBack size={proportionalScale(26)} />
                             </Pressable>
-                            <Text
+                            <AppText
                                 className=" text-[20px] font-medium text-[--color-text]"
                                 style={styles.title}
+                                fontFamily="medium"
                             >
                                 {titleText}
-                            </Text>
+                            </AppText>
                             <View style={styles.rightSlotSmall} />
                         </HStack>
 
@@ -1122,12 +1125,13 @@ const VerificationCode = () => {
                                             style={styles.helperIcon}
                                             icon="&#xe6b9;"
                                         />
-                                        <Text
+                                        <AppText
                                             className="text-[13px] font-medium text-[--color-text]"
                                             style={styles.infoText}
+                                            fontFamily="medium"
                                         >
                                             {bannerText}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 ) : null}
 
@@ -1162,27 +1166,48 @@ const VerificationCode = () => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium"
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t('login_not_code_title')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_title2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip1')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip3')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip4')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button

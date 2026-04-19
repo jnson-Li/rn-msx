@@ -5,9 +5,9 @@ import { Button, ButtonText } from '@/components/ui/button'
 import { HStack } from '@/components/ui'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { useSelector } from 'react-redux'
+import AppText from '@/components/AppText'
 import {
     View,
-    Text,
     TouchableOpacity,
     Platform,
     ScrollView,
@@ -120,12 +120,12 @@ const Login = ({ route }) => {
                             style={styles.debugButton}
                             onPress={() => persistor.purge()}
                         >
-                            <Text
+                            <AppText
                                 className="text-[--color-text] text-center text-[12px]"
                                 style={styles.debugText}
                             >
                                 测试环境清除缓存
-                            </Text>
+                            </AppText>
                         </TouchableOpacity>
                     )}
                 </ScrollView>
@@ -134,23 +134,39 @@ const Login = ({ route }) => {
                 className="flex-wrap items-center justify-center w-full"
                 style={[styles.footer, { bottom: proportionalVerticalScale(20) + insets.bottom }]}
             >
-                <Text className="text-[--color-text-weak] text-[12px]" style={styles.footerText}>
+                <AppText
+                    className="text-[--color-text-weak] text-[12px]"
+                    style={styles.footerText}
+                    fontFamily="regular"
+                >
                     {loginOrRegister === 'login'
                         ? t('login_agree_terms_login')
                         : t('login_foot_tip1')}
-                </Text>
+                </AppText>
                 <TouchableOpacity onPress={() => setConfirmSendModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]" style={styles.footerText}>
+                    <AppText
+                        className="text-[--color-text] text-[12px]"
+                        style={styles.footerText}
+                        fontFamily="regular"
+                    >
                         {t('login_foot_tip2')}
-                    </Text>
+                    </AppText>
                 </TouchableOpacity>
-                <Text className="text-[--color-text-weak] text-[12px]" style={styles.footerText}>
+                <AppText
+                    className="text-[--color-text-weak] text-[12px]"
+                    style={styles.footerText}
+                    fontFamily="regular"
+                >
                     {t('login_foot_tip3')}
-                </Text>
+                </AppText>
                 <TouchableOpacity onPress={() => setPrivacyProtectionModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]" style={styles.footerText}>
+                    <AppText
+                        className="text-[--color-text] text-[12px]"
+                        style={styles.footerText}
+                        fontFamily="regular"
+                    >
                         {t('login_foot_tip4')}
-                    </Text>
+                    </AppText>
                 </TouchableOpacity>
             </HStack>
 
@@ -164,28 +180,49 @@ const Login = ({ route }) => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium "
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t('login_not_code_title')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {' '}
                             {t('login_not_code_title2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip1')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip3')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip4')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button

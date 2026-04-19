@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { useAppFontStyle } from '@/components/AppText'
 
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import {
@@ -48,6 +49,10 @@ function FloatingTextInput({
     const [isFocused, setIsFocused] = useState(false)
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
 
     return (
         <HStack
@@ -72,7 +77,10 @@ function FloatingTextInput({
                             {label}
                         </Text>
                         <Input
-                            style={[styles.input, { height: proportionalVerticalScale(inputHeight) }]}
+                            style={[
+                                styles.input,
+                                { height: proportionalVerticalScale(inputHeight) },
+                            ]}
                             variant="outline"
                             size="md"
                             isDisabled={false}
@@ -85,7 +93,7 @@ function FloatingTextInput({
                             <InputField
                                 autoFocus={isFocused}
                                 className="text-[--color-text] px-0"
-                                style={styles.inputField}
+                                style={[styles.inputField, inputFontStyle]}
                                 placeholderTextColor="#afafaf"
                                 placeholder="0.0"
                                 keyboardType="numeric"

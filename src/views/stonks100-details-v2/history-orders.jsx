@@ -1,4 +1,4 @@
-import { View, StyleSheet, Text, Pressable } from 'react-native'
+import { View, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +28,7 @@ import {
 } from '@/utils/size-matters'
 import HistoryDownload from '@/assets/icon/trade/HistoryDownload'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import AppText from '@/components/AppText'
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -265,12 +266,16 @@ const Stonks100HistoryOrdersV2 = () => {
                     <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
                 <View style={styles.topTitleWrap}>
-                    <Text className="text-[--color-text]" style={styles.topTitle}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.topTitle}
+                        fontFamily="medium"
+                    >
                         {`${t('commonall_enterfield_btn_trade')}(${t(CURRENT_MARKET_TYPE_KEY)})`}
-                    </Text>
-                    {/* <Text className="text-[--color-text-subtle]" style={styles.topTitleArrow}>
+                    </AppText>
+                    {/* <AppText className="text-[--color-text-subtle]" style={styles.topTitleArrow} fontFamily="regular">
                         ▼
-                    </Text> */}
+                    </AppText> */}
                 </View>
                 {activeTab === TABS.TRADE_HISTORY && (
                     <Pressable
@@ -284,46 +289,49 @@ const Stonks100HistoryOrdersV2 = () => {
 
             <View style={styles.tabRow} className="border-b border-[--color-border-line]">
                 <Pressable onPress={() => setActiveTab(TABS.CURRENT)} style={styles.tabItem}>
-                    <Text
+                    <AppText
                         className={
                             activeTab === TABS.CURRENT
                                 ? 'text-[--color-text]'
                                 : 'text-[--color-text-subtle]'
                         }
                         style={styles.tabText}
+                        fontFamily="medium"
                     >
                         {t('ok_component_okline_trade_settings_show_order_line')} ({orderCount})
-                    </Text>
+                    </AppText>
                     {activeTab === TABS.CURRENT && (
                         <View style={styles.tabActiveDash} className="bg-[--color-text]" />
                     )}
                 </Pressable>
                 <Pressable onPress={() => setActiveTab(TABS.HISTORY_ORDER)} style={styles.tabItem}>
-                    <Text
+                    <AppText
                         className={
                             activeTab === TABS.HISTORY_ORDER
                                 ? 'text-[--color-text]'
                                 : 'text-[--color-text-subtle]'
                         }
                         style={styles.tabText}
+                        fontFamily="medium"
                     >
                         {t('stonks_new_trade_history_orders')}
-                    </Text>
+                    </AppText>
                     {activeTab === TABS.HISTORY_ORDER && (
                         <View style={styles.tabActiveDash} className="bg-[--color-text]" />
                     )}
                 </Pressable>
                 <Pressable onPress={() => setActiveTab(TABS.TRADE_HISTORY)} style={styles.tabItem}>
-                    <Text
+                    <AppText
                         className={
                             activeTab === TABS.TRADE_HISTORY
                                 ? 'text-[--color-text]'
                                 : 'text-[--color-text-subtle]'
                         }
                         style={styles.tabText}
+                        fontFamily="medium"
                     >
                         {t('stonks_new_trade_history')}
-                    </Text>
+                    </AppText>
                     {activeTab === TABS.TRADE_HISTORY && (
                         <View style={styles.tabActiveDash} className="bg-[--color-text]" />
                     )}
@@ -357,19 +365,31 @@ const Stonks100HistoryOrdersV2 = () => {
                             style={styles.dragIndicator}
                         />
                     </ActionsheetDragIndicatorWrapper>
-                    <Text className="text-[--color-text]" style={styles.sheetTitle}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetTitle}
+                        fontFamily="medium"
+                    >
                         {t('stonks_history_download_title')}
-                    </Text>
+                    </AppText>
                     <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('zh')}>
-                        <Text className="text-[--color-text]" style={styles.sheetOptionText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.sheetOptionText}
+                            fontFamily="medium"
+                        >
                             {t('stonks_history_download_lang_zh')}
-                        </Text>
+                        </AppText>
                         {downloadLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
                     </Pressable>
                     <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('en')}>
-                        <Text className="text-[--color-text]" style={styles.sheetOptionText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.sheetOptionText}
+                            fontFamily="medium"
+                        >
                             {t('stonks_history_download_lang_en')}
-                        </Text>
+                        </AppText>
                         {downloadLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
                     </Pressable>
                     <Pressable
@@ -380,18 +400,19 @@ const Stonks100HistoryOrdersV2 = () => {
                         }
                         style={styles.sheetDownloadBtn}
                     >
-                        <Text
+                        <AppText
                             className={
                                 downloading
                                     ? 'text-[--color-text-subtle]'
                                     : 'text-[--color-text-dark]'
                             }
                             style={styles.sheetDownloadBtnText}
+                            fontFamily="semibold"
                         >
                             {downloading
                                 ? t('stonks_history_downloading')
                                 : t('stonks_history_download_btn')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 </ActionsheetContent>
             </Actionsheet>

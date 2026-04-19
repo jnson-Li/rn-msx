@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +28,7 @@ import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
+import AppText from '@/components/AppText'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
@@ -286,16 +287,17 @@ const Stonks100ChartDetails = ({ route }) => {
                             onPress={() => setActiveTab(tab.key)}
                             style={styles.tabItem}
                         >
-                            <Text
+                            <AppText
                                 className={
                                     activeTab === tab.key
                                         ? 'text-[--color-text]'
                                         : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.tabText}
+                                fontFamily="medium"
                             >
                                 {t(tab.labelKey)}
-                            </Text>
+                            </AppText>
                             {activeTab === tab.key ? (
                                 <View style={styles.tabActiveDash} className="bg-[--color-text]" />
                             ) : null}
@@ -307,81 +309,113 @@ const Stonks100ChartDetails = ({ route }) => {
                 <>
                     <View style={styles.tickerContainer} className="items-start">
                         <VStack style={styles.tickerLeft}>
-                            <Text
-                                className="text-[--color-text] font-[700]"
+                            <AppText
+                                className="text-[--color-text] font-[500]"
                                 style={styles.tickerPrice}
+                                fontFamily="medium"
+                                useFontForAllLanguages
                             >
                                 {displayPrice ?? '--'}
-                            </Text>
+                            </AppText>
                             <HStack style={styles.tickerSubRow}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerSubText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
                                 >
                                     ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
-                                </Text>
+                                </AppText>
                                 {displayChangePrec !== undefined && (
-                                    <Text
+                                    <AppText
                                         className={
                                             isNegative
                                                 ? 'text-[--color-text-down]'
                                                 : 'text-[--color-text-up]'
                                         }
                                         style={styles.tickerSubText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {Number(displayChangePrec) > 0 ? '+' : ''}
                                         {truncateDecimals(displayChangePrec, 2)}%
-                                    </Text>
+                                    </AppText>
                                 )}
                             </HStack>
                         </VStack>
                         <VStack style={styles.tickerRight}>
                             <HStack style={styles.tickerRow}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
+                                    fontFamily="regular"
                                 >
                                     {t('stonks_24h_high')}
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.tickerValue}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
                                     ${tickerData.high ?? '--'}
-                                </Text>
+                                </AppText>
                             </HStack>
                             <HStack style={styles.tickerRow}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
                                 >
                                     {t('stonks_24h_low')}
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.tickerValue}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
                                     ${tickerData.low ?? '--'}
-                                </Text>
+                                </AppText>
                             </HStack>
                             <HStack style={styles.tickerRow}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
                                 >
                                     {t('stonks_24h_vol')} (
                                     {currentUS?.symbol ? `${currentUS.symbol}.M` : '--'})
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.tickerValue}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
                                     {tickerData.volume
                                         ? `$${formatNumber(tickerData.volume)}`
                                         : '--'}
-                                </Text>
+                                </AppText>
                             </HStack>
                             <HStack style={styles.tickerRow}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
+                                    fontFamily="regular"
                                 >
                                     {t('stonks_24h_turnover')} (USDT)
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.tickerValue}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
                                     {currentUS?.volume ? formatNumber(currentUS.volume) : '--'}
-                                </Text>
+                                </AppText>
                             </HStack>
                         </VStack>
                     </View>
@@ -408,12 +442,13 @@ const Stonks100ChartDetails = ({ route }) => {
                     className="flex-col items-center justify-center"
                 >
                     <NoDataIcon size={108} fill={''} />
-                    <Text
+                    <AppText
                         className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                         style={styles.noDataText}
+                        fontFamily="regular"
                     >
                         {t('colisting_list_text_nodata')}
-                    </Text>
+                    </AppText>
                 </View>
             )}
 
@@ -432,12 +467,14 @@ const Stonks100ChartDetails = ({ route }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
+                                fontFamily="medium"
+                                useFontForAllLanguages
                             >
                                 RWA
-                            </Text>
+                            </AppText>
                         </HStack>
                         <Separator />
                         <SearchStonksList

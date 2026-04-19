@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react'
 import {
     View,
     TextInput,
-    Text,
     StyleSheet,
     TouchableWithoutFeedback,
     InteractionManager,
@@ -10,6 +9,7 @@ import {
 } from 'react-native'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
+import AppText from '@/components/AppText'
 const VerificationCodeInput = ({ getCodeValue }) => {
     const [code, setCode] = useState('')
     const inputRef = useRef(null)
@@ -87,9 +87,13 @@ const VerificationCodeInput = ({ getCodeValue }) => {
                                 // },
                             ]}
                         >
-                            <Text className="text-[--color-text]" style={styles.digitText}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.digitText}
+                                fontFamily="regular"
+                            >
                                 {digit}
-                            </Text>
+                            </AppText>
                         </View>
                     ))}
                 </View>

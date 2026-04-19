@@ -6,7 +6,6 @@ import {
     Platform,
     Pressable,
     StyleSheet,
-    Text,
     View,
 } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
@@ -19,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector, useDispatch } from 'react-redux'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import { HStack } from '@/components/ui'
@@ -470,20 +470,21 @@ const GoogleVerification = () => {
                                                         handleSendCode()
                                                     }}
                                                 >
-                                                    <Text
+                                                    <AppText
                                                         className={`${
                                                             countdown > 0
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
                                                         style={styles.helperButtonText}
+                                                        fontFamily="regular"
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </Text>
+                                                    </AppText>
                                                 </Pressable>
                                             )}
                                             <Pressable onPress={() => setMACCodeModal(true)}>
@@ -518,30 +519,45 @@ const GoogleVerification = () => {
                             style={styles.tipCard}
                         >
                             <Icon size={14} className="text-[--color-text]" icon="&#xe6b9;" />
-                            <Text className="text-[--color-text]" style={styles.tipText}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.tipText}
+                                fontFamily="regular"
+                            >
                                 {t_local.google_save_key_tip}
-                            </Text>
+                            </AppText>
                         </HStack>
 
                         <View style={styles.qrWrapper}>
                             <QRCode value={googleSecret?.qr_code || ''} size={150} level="M" />
                         </View>
 
-                        <Text className="text-[--color-text] text-center" style={styles.paragraph}>
+                        <AppText
+                            className="text-[--color-text] text-center"
+                            style={styles.paragraph}
+                            fontFamily="regular"
+                        >
                             {t_local.stonks_authenticator_app_scan_qr_or_key}
-                        </Text>
+                        </AppText>
 
                         <HStack
                             className="items-center gap-3 bg-[--color-border-header]"
                             style={styles.secretCard}
                         >
-                            <Text className="text-[--color-text]" style={styles.secretText}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.secretText}
+                                fontFamily="regular"
+                            >
                                 {googleSecret?.secret || '--'}
-                            </Text>
+                            </AppText>
                             <Pressable onPress={handleCopySecret}>
-                                <Text className="text-[--color-text-green-deep]">
+                                <AppText
+                                    className="text-[--color-text-green-deep]"
+                                    fontFamily="medium"
+                                >
                                     {t('colisting_share_btn_copy_link')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </HStack>
 
@@ -571,9 +587,12 @@ const GoogleVerification = () => {
                                     errorStyle={styles.errorText}
                                     rightIcon={
                                         <Pressable onPress={handlePasteClick}>
-                                            <Text className="text-[--color-text-green-deep]">
+                                            <AppText
+                                                className="text-[--color-text-green-deep]"
+                                                fontFamily="medium"
+                                            >
                                                 {t_local.security_paste}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     }
                                 />

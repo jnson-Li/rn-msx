@@ -291,17 +291,15 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#FF5000' }}>
-                            {goodsRWA?.ask}
-                        </AlignAndroidText>
-                        <AlignAndroidText
+                        <Text style={{ fontSize: 13, color: '#FF5000' }}>{goodsRWA?.ask}</Text>
+                        <Text
                             style={{
                                 fontSize: 12,
                                 color: '#FF5000',
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
-                        </AlignAndroidText>
+                        </Text>
                     </View>
                     <View
                         style={{
@@ -312,17 +310,15 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#00C805' }}>
-                            {goodsRWA?.bid}
-                        </AlignAndroidText>
-                        <AlignAndroidText
+                        <Text style={{ fontSize: 13, color: '#00C805' }}>{goodsRWA?.bid}</Text>
+                        <Text
                             style={{
                                 fontSize: 12,
                                 color: '#00C805',
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
-                        </AlignAndroidText>
+                        </Text>
                     </View>
                 </View>
             )}

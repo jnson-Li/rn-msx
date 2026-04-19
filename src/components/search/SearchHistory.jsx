@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, Text, Pressable, ScrollView } from 'react-native'
+import { View, Pressable, ScrollView } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
+import AppText from '@/components/AppText'
 
 import SearchHistoryDelete from '@/assets/icon/search/SearchHistoryDelete'
 const SearchHistory = ({ history, onSelect, onClear }) => {
@@ -15,9 +16,12 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
     return (
         <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.colorText }}>
+                <AppText
+                    style={{ fontSize: 16, fontWeight: '600', color: colors.colorText }}
+                    fontFamily="semibold"
+                >
                     {t('search_history')}
-                </Text>
+                </AppText>
                 <Pressable hitSlop={8} onPress={onClear}>
                     <SearchHistoryDelete />
                 </Pressable>
@@ -34,7 +38,12 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                             backgroundColor: colors.colorBackgroundPrimary50,
                         }}
                     >
-                        <Text style={{ fontSize: 13, color: colors.colorText }}>{keyword}</Text>
+                        <AppText
+                            style={{ fontSize: 13, color: colors.colorText }}
+                            fontFamily="regular"
+                        >
+                            {keyword}
+                        </AppText>
                     </Pressable>
                 ))}
             </View>

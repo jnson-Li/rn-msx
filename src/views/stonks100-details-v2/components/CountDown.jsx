@@ -1,6 +1,7 @@
 import React from 'react'
-import { View, Text, ScrollView } from 'react-native'
+import { View } from 'react-native'
 import { useCountDown } from '@/hooks/useCountDown'
+import AppText from '@/components/AppText'
 
 const CountDown = ({ times }) => {
     const { days, hours, minutes, seconds } = useCountDown(times * 1000 || 0)
@@ -8,21 +9,34 @@ const CountDown = ({ times }) => {
     return (
         <View className="flex-row items-center gap-[4px] text-[14px] ">
             <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                <Text className="text-[--bg-color] ">{displayHours}</Text>
+                <AppText className="text-[--bg-color] " fontFamily="regular" useFontForAllLanguages>
+                    {displayHours}
+                </AppText>
             </View>
 
-            <Text className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]">
+            <AppText
+                className="text-[18px] font-[600] text-[--color-text] relative -top-[1px]"
+                fontFamily="semibold"
+            >
                 :
-            </Text>
+            </AppText>
             <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                <Text className=" text-[--bg-color]">{minutes || 0}</Text>
+                <AppText className=" text-[--bg-color]" fontFamily="regular" useFontForAllLanguages>
+                    {minutes || 0}
+                </AppText>
             </View>
 
-            <Text className="text-[18px] font-[600]  text-[--color-text] relative -top-[1px]">
+            <AppText
+                className="text-[18px] font-[600]  text-[--color-text] relative -top-[1px]"
+                fontFamily="semibold"
+                useFontForAllLanguages
+            >
                 :
-            </Text>
+            </AppText>
             <View className="bg-[--color-text] rounded-[6px] w-[26px] h-[20px] items-center justify-center ">
-                <Text className=" text-[--bg-color]">{seconds || 0}</Text>
+                <AppText className=" text-[--bg-color]" fontFamily="regular" useFontForAllLanguages>
+                    {seconds || 0}
+                </AppText>
             </View>
         </View>
     )

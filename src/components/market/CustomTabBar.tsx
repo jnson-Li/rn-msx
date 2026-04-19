@@ -4,13 +4,13 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
     View,
     type LayoutChangeEvent,
     type TextStyle,
     type ViewStyle,
 } from 'react-native'
 import { type NavigationState, type Route, type SceneRendererProps } from 'react-native-tab-view'
+import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -233,7 +233,7 @@ export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) 
                                 mergedTheme.tabStyle,
                             ]}
                         >
-                            <Text
+                            <AppText
                                 className={
                                     focused
                                         ? 'text-[--color-text] '
@@ -245,9 +245,10 @@ export default function CustomTabBar({ navigationState, jumpTo, theme }: Props) 
                                         ? mergedTheme.activeTextStyle
                                         : mergedTheme.inactiveTextStyle,
                                 ]}
+                                fontFamily="semibold"
                             >
                                 {route.title}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     )
                 })}

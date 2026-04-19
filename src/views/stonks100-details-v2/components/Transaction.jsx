@@ -1,4 +1,4 @@
-import { View, Text, Pressable, Platform, StyleSheet } from 'react-native'
+import { View, Pressable, Platform, StyleSheet } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -43,6 +43,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
@@ -68,12 +69,13 @@ const MarketAmountInput = memo(
             className="!bg-[--background-color-bg-rh]"
             rightElement={
                 <Pressable onPress={onOpenCurrency} style={styles.currencySelector}>
-                    <Text
+                    <AppText
                         className="text-[--color-text] font-[400]"
                         style={styles.currencySelectorText}
+                        fontFamily="regular"
                     >
                         {currencyText}
-                    </Text>
+                    </AppText>
                     <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                 </Pressable>
             }
@@ -702,14 +704,14 @@ const Transaction = memo(({ currentUS }) => {
     return (
         <View style={styles.root} className="bg-[--bg-color] text-[--color-text]">
             <View style={styles.columnsRow}>
-            <VStack
-                style={styles.panelNew}
-                onLayout={(e) => {
-                    const h = Math.ceil(e.nativeEvent.layout.height)
-                    if (h > 0) setLeftPanelHeight(h)
-                }}
-            >
-                {/* 买入/卖出 */}
+                <VStack
+                    style={styles.panelNew}
+                    onLayout={(e) => {
+                        const h = Math.ceil(e.nativeEvent.layout.height)
+                        if (h > 0) setLeftPanelHeight(h)
+                    }}
+                >
+                    {/* 买入/卖出 */}
                     <View style={styles.buySellRow} className="bg-[--background-color-bg-rh]">
                         <Pressable
                             onPress={() => {
@@ -727,16 +729,17 @@ const Transaction = memo(({ currentUS }) => {
                             }
                             style={styles.buySellSide}
                         >
-                            <Text
+                            <AppText
                                 className={
                                     !isSwapped
                                         ? 'text-[--color-text]'
                                         : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.buySellSideText}
+                                fontFamily="regular"
                             >
                                 {t('swaptrade_home_txs_buy')}
-                            </Text>
+                            </AppText>
                         </Pressable>
                         <Pressable
                             onPress={() => {
@@ -754,14 +757,15 @@ const Transaction = memo(({ currentUS }) => {
                             }
                             style={styles.buySellSide}
                         >
-                            <Text
+                            <AppText
                                 className={
                                     isSwapped ? 'text-[--color-text]' : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.buySellSideText}
+                                fontFamily="regular"
                             >
                                 {t('swaptrade_home_txs_sell')}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     </View>
 
@@ -771,9 +775,13 @@ const Transaction = memo(({ currentUS }) => {
                         style={styles.fieldCard}
                         className="bg-[--color-background-primary50]"
                     >
-                        <Text className="text-[--color-text]" style={styles.fieldCardMainText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.fieldCardMainText}
+                            fontFamily="regular"
+                        >
                             {priceType === 0 ? t('stonks_market_order') : t('stonks_limit_order')}
-                        </Text>
+                        </AppText>
                         <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                     </Pressable>
 
@@ -788,12 +796,13 @@ const Transaction = memo(({ currentUS }) => {
                                         : 'bg-[--color-background-primary50]'
                                 }
                             >
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.marketPricePlaceholder}
+                                    fontFamily="regular"
                                 >
                                     {t('swaptrade_modal_dialog_option_market')}
-                                </Text>
+                                </AppText>
                             </View>
                             {/* 成交金额/数量 */}
                             <FloatingTextInput
@@ -821,12 +830,14 @@ const Transaction = memo(({ currentUS }) => {
                                         onPress={() => setShowCurrencySheet(true)}
                                         style={styles.currencySelector}
                                     >
-                                        <Text
+                                        <AppText
                                             className="text-[--color-text] font-[400]"
                                             style={styles.currencySelectorText}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             {marketInputMode === 'amount' ? 'USDT' : symbolLabel}
-                                        </Text>
+                                        </AppText>
                                         <Icon
                                             size={scaleUp(18)}
                                             className="text-[--color-text]"
@@ -854,12 +865,14 @@ const Transaction = memo(({ currentUS }) => {
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
                                 rightElement={
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.currencySelectorText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {symbolLabel}
-                                    </Text>
+                                    </AppText>
                                 }
                             />
                         </>
@@ -891,36 +904,47 @@ const Transaction = memo(({ currentUS }) => {
                             onChangeText={(text) => handleLegalTenderInput(text)}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
-                                <Text
+                                <AppText
                                     className="text-[--color-text] font-[500]"
                                     style={styles.currencySelectorText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
                                 >
                                     USDT
-                                </Text>
+                                </AppText>
                             }
                         />
                     )}
 
                     {/* 可用 */}
-                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
-                        <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
+                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.metaLabel}
+                            fontFamily="regular"
+                        >
                             {t('account_asset_available')}
-                        </Text>
+                        </AppText>
                         <HStack className="items-center" style={styles.availableRight}>
-                            <Text className="text-[--color-text]" style={styles.infoValue}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.infoValue}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 {isSwapped
                                     ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
                                     : formatNumberMany(buyAvailable) || '0'}
                                 {isSwapped && usSharesObj.symbol
                                     ? ` ${usSharesObj.symbol}.M`
                                     : ' USDT'}
-                            </Text>
+                            </AppText>
                             {!isSwapped && (
                                 <Pressable
                                     hitSlop={8}
                                     onPress={handleDeposit}
                                     style={styles.plusBtn}
-                                    className="justify-center items-center"
+                                    className="items-center justify-center"
                                 >
                                     <DepositIcon size={scaleUp(16)} />
                                 </Pressable>
@@ -929,13 +953,22 @@ const Transaction = memo(({ currentUS }) => {
                     </HStack>
 
                     {/* 可买/可卖 */}
-                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
-                        <Text className="text-[--color-text-subtle]" style={styles.metaLabel}>
+                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.metaLabel}
+                            fontFamily="regular"
+                        >
                             {isSwapped ? t('xcard_sellable') : t('xcard_buyable')}
-                        </Text>
-                        <Text className="text-[--color-text]" style={styles.infoValue}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.infoValue}
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                        >
                             {isSwapped ? sellQuoteText : buyableQtyText}
-                        </Text>
+                        </AppText>
                     </HStack>
 
                     {/* 非交易时段提示 */}
@@ -944,35 +977,40 @@ const Transaction = memo(({ currentUS }) => {
                             className=" bg-[--background-color-bg-tip]"
                             style={styles.tradeTimeBanner}
                         >
-                            <View className="flex-row gap-2 items-center">
+                            <View className="flex-row items-center gap-2">
                                 <Icon
                                     size={scaleUp(16)}
                                     className="text-[#FDBE54]"
                                     icon="&#xe601;"
                                 />
-                                <Text className="text-[--color-text] font-[500]">
+                                <AppText
+                                    className="text-[--color-text] font-[500]"
+                                    fontFamily="medium"
+                                >
                                     {t('stonks_market_closed_short')}
-                                </Text>
+                                </AppText>
                             </View>
                             <View className="flex flex-col" style={styles.tradeTimeTextGroup}>
                                 <View
                                     className="font-[500] flex-row flex-wrap items-center"
                                     style={styles.flexShrink}
                                 >
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text]"
                                         style={styles.countdownLabel}
+                                        fontFamily="regular"
                                     >
                                         {t('stonks_market_countdown_open')}:
-                                    </Text>
+                                    </AppText>
                                     <CountDown times={countdown} />
                                 </View>
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.tradeTimeText}
+                                    fontFamily="regular"
                                 >
                                     {t('stonks_next_trading_session')}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )}
@@ -993,7 +1031,7 @@ const Transaction = memo(({ currentUS }) => {
                         onPress={handlePlaceOrder}
                         disabled={isOrderDisabled}
                     >
-                        <Text
+                        <AppText
                             style={[
                                 styles.orderButtonText,
                                 isSwapped && styles.orderButtonTextSell,
@@ -1003,9 +1041,10 @@ const Transaction = memo(({ currentUS }) => {
                                     ? 'text-[--color-text-white]'
                                     : 'text-[--color-text-dark]'
                             }
+                            fontFamily="medium"
                         >
                             {orderButtonLabel}
-                        </Text>
+                        </AppText>
                     </AppButton>
                     {/* <HStack className="items-center" style={styles.termsRow}>
                     <Checkbox
@@ -1022,9 +1061,9 @@ const Transaction = memo(({ currentUS }) => {
                         </CheckboxIndicator>
                     </Checkbox>
                     <Pressable onPress={termsOfUsModelOpen} style={styles.flexShrink}>
-                        <Text className="text-[--color-text]">
+                        <AppText className="text-[--color-text]" fontFamily="regular">
                             {t('stonks_terms_confirmation')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 </HStack> */}
                 </VStack>
@@ -1046,12 +1085,13 @@ const Transaction = memo(({ currentUS }) => {
                             style={styles.dragIndicator}
                         />
                     </ActionsheetDragIndicatorWrapper>
-                    <Text
+                    <AppText
                         className="text-[--color-text] font-[600]"
                         style={styles.sheetCenterTitle}
+                        fontFamily="semibold"
                     >
                         {t('rwa_order_type_title')}
-                    </Text>
+                    </AppText>
                     <Pressable
                         onPress={() => {
                             setPriceType(1)
@@ -1061,18 +1101,20 @@ const Transaction = memo(({ currentUS }) => {
                         style={styles.sheetOptionRow}
                     >
                         <View style={styles.sheetOptionLeft}>
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetOptionTitle}
+                                fontFamily="medium"
                             >
                                 {t('stonks_limit_order')}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText
                                 className="text-[--color-text-subtle]"
                                 style={styles.sheetOptionDesc}
+                                fontFamily="regular"
                             >
                                 {t('rwa_limit_order_desc')}
-                            </Text>
+                            </AppText>
                         </View>
                         {priceType === 1 && <ChooseIcon size={scaleUp(16)} />}
                     </Pressable>
@@ -1085,18 +1127,20 @@ const Transaction = memo(({ currentUS }) => {
                         style={styles.sheetOptionRow}
                     >
                         <View style={styles.sheetOptionLeft}>
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetOptionTitle}
+                                fontFamily="medium"
                             >
                                 {t('stonks_market_order')}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText
                                 className="text-[--color-text-subtle]"
                                 style={styles.sheetOptionDesc}
+                                fontFamily="regular"
                             >
                                 {t('rwa_market_order_desc')}
-                            </Text>
+                            </AppText>
                         </View>
                         {priceType === 0 && <ChooseIcon size={scaleUp(16)} />}
                     </Pressable>
@@ -1117,12 +1161,13 @@ const Transaction = memo(({ currentUS }) => {
                             style={styles.dragIndicator}
                         />
                     </ActionsheetDragIndicatorWrapper>
-                    <Text
+                    <AppText
                         className="text-[--color-text] font-[600]"
                         style={styles.sheetCenterTitle}
+                        fontFamily="semibold"
                     >
                         {t('rwa_currency_unit_title')}
-                    </Text>
+                    </AppText>
                     <Pressable
                         onPress={() => {
                             setMarketInputMode('quantity')
@@ -1133,9 +1178,13 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         style={styles.sheetOptionRow}
                     >
-                        <Text className="text-[--color-text]" style={styles.sheetOptionTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.sheetOptionTitle}
+                            fontFamily="regular"
+                        >
                             {t('rwa_currency_unit_qty')} ({symbolLabel})
-                        </Text>
+                        </AppText>
                         {marketInputMode === 'quantity' && <ChooseIcon size={scaleUp(16)} />}
                     </Pressable>
                     <Pressable
@@ -1148,9 +1197,13 @@ const Transaction = memo(({ currentUS }) => {
                         }}
                         style={styles.sheetOptionRow}
                     >
-                        <Text className="text-[--color-text]" style={styles.sheetOptionTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.sheetOptionTitle}
+                            fontFamily="regular"
+                        >
                             {t('rwa_currency_unit_amt')} (USDT)
-                        </Text>
+                        </AppText>
                         {marketInputMode === 'amount' && <ChooseIcon size={scaleUp(16)} />}
                     </Pressable>
                 </ActionsheetContent>
@@ -1169,13 +1222,14 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="justify-between items-center w-full">
-                            <Text
+                        <HStack className="items-center justify-between w-full">
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
+                                fontFamily="medium"
                             >
                                 RAW
-                            </Text>
+                            </AppText>
                         </HStack>
 
                         <Separator />
@@ -1203,15 +1257,16 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="justify-between items-center w-full"
+                            className="items-center justify-between w-full"
                             style={styles.sheetHeader}
                         >
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
+                                fontFamily="medium"
                             >
                                 {t('stonks_terms_title')}
-                            </Text>
+                            </AppText>
                             {/* <Pressable onPress={() => termsOfUsRefClose()}>
                                     <Icon
                                         size={20}

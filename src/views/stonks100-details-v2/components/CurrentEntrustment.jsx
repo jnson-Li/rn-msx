@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
+import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
@@ -25,6 +25,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -201,11 +202,7 @@ const CurrentEntrustment = ({
     return (
         <View
             className={nestedInScrollView ? 'bg-[--bg-color]' : 'flex-1 bg-[--bg-color]'}
-            style={[
-                styles.root,
-                fillStyle,
-                removeBottomPadding && styles.rootNoBottomPadding,
-            ]}
+            style={[styles.root, fillStyle, removeBottomPadding && styles.rootNoBottomPadding]}
         >
             <FlatList
                 data={currentOrderList}
@@ -220,7 +217,7 @@ const CurrentEntrustment = ({
                         className="border-b border-[--color-border-line]"
                         style={styles.card}
                     >
-                        <HStack className="justify-between items-center">
+                        <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
@@ -228,27 +225,35 @@ const CurrentEntrustment = ({
                                     }`}
                                     style={styles.sideBadge}
                                 >
-                                    <Text className="text-[#fff]" style={styles.sideBadgeText}>
+                                    <AppText
+                                        className="text-[#fff]"
+                                        style={styles.sideBadgeText}
+                                        fontFamily="regular"
+                                    >
                                         {getSideLabel(item.side)}
-                                    </Text>
+                                    </AppText>
                                 </View>
                                 <Pressable
                                     onPress={() => navigateToStonks100Chart(navigation, item)}
                                     hitSlop={6}
                                 >
                                     <HStack className="items-center">
-                                        <Text
+                                        <AppText
                                             className="font-[500] text-[--color-text]"
                                             style={styles.symbolText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {item.symbol}.M
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="text-[--color-text]"
                                             style={styles.symbolText}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             /USDT
-                                        </Text>
+                                        </AppText>
                                     </HStack>
                                 </Pressable>
                             </HStack>
@@ -257,64 +262,96 @@ const CurrentEntrustment = ({
                                 onPress={() => handleCancelOrder(item)}
                                 style={styles.cancelButton}
                             >
-                                <Text
+                                <AppText
                                     className="text-[--color-text]"
                                     style={styles.cancelButtonText}
+                                    fontFamily="regular"
                                 >
                                     {t('stonks_cancelled_order')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </HStack>
-                        <HStack className="justify-between items-center">
-                            <HStack>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center">
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                >
                                     {`${t('rwa_price_label')}`}
-                                </Text>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
                                     (USDT)
-                                </Text>
+                                </AppText>
                             </HStack>
                             <HStack className="items-center" style={styles.valueWithMarker}>
-                                <Text
+                                <AppText
                                     className="font-[500] text-[--color-text]"
                                     style={styles.valueText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
                                 >
                                     {item.price}
-                                </Text>
+                                </AppText>
                                 {/* <Pressable
                                     activeOpacity={0.8}
                                     onPress={() => openModifyOrderSheet(item)}
                                     style={styles.markerButton}
                                 >
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.valueMarker}
+                                        fontFamily="regular"
                                     >
                                         ✎
-                                    </Text>
+                                    </AppText>
                                 </Pressable> */}
                             </HStack>
                         </HStack>
-                        <HStack className="justify-between items-center">
-                            <HStack>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center">
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                >
                                     {t('ok_component_okline_onchart_tooltip_order_quantity')}
-                                </Text>
-                                <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
                                     ({item.symbol}.M)
-                                </Text>
+                                </AppText>
                             </HStack>
-                            <Text className="text-[--color-text]" style={styles.valueText}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.valueText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 {item.volume}
-                            </Text>
+                            </AppText>
                         </HStack>
-                        {/* <HStack className="justify-between items-center">
-                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                        {/* <HStack className="items-center justify-between">
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.metaText}
+                                fontFamily="regular"
+                            >
                                 {t('stonks_fill_rate')}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText
                                 className="font-[500] text-[--color-text]"
                                 style={styles.valueText}
+                                fontFamily="medium"
                             >
                                 {Number(item.volume || 0) > 0
                                     ? `${(
@@ -328,30 +365,40 @@ const CurrentEntrustment = ({
                                           100
                                       ).toFixed(2)}%`
                                     : '0.00%'}
-                            </Text>
+                            </AppText>
                         </HStack> */}
-                        <HStack className="justify-between items-center">
-                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                        <HStack className="items-center justify-between">
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.metaText}
+                                fontFamily="regular"
+                            >
                                 {`${t('swaptrade_home_txs_time')}`}
-                            </Text>
-                            <Text className="text-[--color-text]" style={styles.valueText}>
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.valueText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 {getFormatTimeStr(item.createTime)}
-                            </Text>
+                            </AppText>
                         </HStack>
                     </View>
                 )}
                 ListEmptyComponent={
                     <View
                         style={styles.emptyStateWrap}
-                        className="flex-col flex-1 justify-center items-center"
+                        className="flex-col items-center justify-center flex-1"
                     >
                         <NoDataIcon size={108} fill={''} />
-                        <Text
+                        <AppText
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                             style={styles.noDataText}
+                            fontFamily="regular"
                         >
                             {t('stonks_new_rwa_no_commission_order')}
-                        </Text>
+                        </AppText>
                     </View>
                 }
                 keyExtractor={(item, index) => index.toString()}
@@ -382,9 +429,13 @@ const CurrentEntrustment = ({
                             style={styles.dragIndicator}
                         />
                     </ActionsheetDragIndicatorWrapper>
-                    <Text className="text-[--color-text]" style={styles.modifyTitle}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.modifyTitle}
+                        fontFamily="semibold"
+                    >
                         修改订单
-                    </Text>
+                    </AppText>
 
                     {editingOrder && (
                         <>
@@ -397,26 +448,32 @@ const CurrentEntrustment = ({
                                     }`}
                                     style={styles.modifySideTag}
                                 >
-                                    <Text style={styles.modifySideTagText}>
+                                    <AppText style={styles.modifySideTagText} fontFamily="regular">
                                         {getSideLabel(editingOrder.side)}
-                                    </Text>
+                                    </AppText>
                                 </View>
-                                <Text className="text-[--color-text]" style={styles.modifyPairText}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.modifyPairText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
                                     {editingOrder.symbol}.M/USDT
-                                </Text>
+                                </AppText>
                             </HStack>
 
                             <View
                                 className="bg-[--color-background-primary50]"
                                 style={styles.modifyFieldWrap}
                             >
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.modifyFieldLabel}
+                                    fontFamily="regular"
                                 >
                                     {t('ok_component_okline_depth_entrust_price')}
-                                </Text>
-                                <HStack className="justify-between items-center">
+                                </AppText>
+                                <HStack className="items-center justify-between">
                                     <Input
                                         className="border-0 bg-[transparent] flex-1"
                                         variant="outline"
@@ -433,12 +490,14 @@ const CurrentEntrustment = ({
                                             }
                                         />
                                     </Input>
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text]"
                                         style={styles.modifyUnitText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         USDT
-                                    </Text>
+                                    </AppText>
                                 </HStack>
                             </View>
 
@@ -446,13 +505,14 @@ const CurrentEntrustment = ({
                                 className="bg-[--color-background-primary50]"
                                 style={styles.modifyFieldWrap}
                             >
-                                <Text
+                                <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.modifyFieldLabel}
+                                    fontFamily="regular"
                                 >
                                     {t('ok_component_okline_onchart_tooltip_order_quantity')}
-                                </Text>
-                                <HStack className="justify-between items-center">
+                                </AppText>
+                                <HStack className="items-center justify-between">
                                     <Input
                                         className="border-0 bg-[transparent] flex-1"
                                         variant="outline"
@@ -469,12 +529,14 @@ const CurrentEntrustment = ({
                                             }
                                         />
                                     </Input>
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text]"
                                         style={styles.modifyUnitText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {editingOrder.symbol}.M
-                                    </Text>
+                                    </AppText>
                                 </HStack>
                             </View>
 
@@ -501,9 +563,9 @@ const CurrentEntrustment = ({
                                 style={styles.modifyConfirmButton}
                                 onPress={handleModifyOrder}
                             >
-                                <Text style={styles.modifyConfirmText}>
+                                <AppText style={styles.modifyConfirmText} fontFamily="semibold">
                                     {editLoading ? '...' : t('commonall_filter_btn_apply')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </>
                     )}

@@ -12,6 +12,7 @@ import {
     TextStyle,
 } from 'react-native'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { useAppFontStyle } from '@/components/AppText'
 
 type FormInputProps = TextInputProps & {
     label?: string
@@ -119,6 +120,10 @@ const FormInput = ({
 }: FormInputProps) => {
     const [focused, setFocused] = useState(false)
     const isMultiline = !!inputProps.multiline
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
 
     const borderClassName = useMemo(() => {
         if (error) return 'border-red-500'
@@ -148,6 +153,7 @@ const FormInput = ({
             return [
                 styles.input,
                 styles.inputMultiline,
+                inputFontStyle,
                 restInputStyle,
                 lineHeight != null ? { lineHeight } : null,
                 paddingTop != null ? { paddingTop } : null,
@@ -162,11 +168,12 @@ const FormInput = ({
         return [
             styles.input,
             styles.inputSingleLine,
+            inputFontStyle,
             restInputStyle,
             height != null ? { height } : null,
             Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
         ]
-    }, [flattenedInputStyle, isMultiline])
+    }, [flattenedInputStyle, inputFontStyle, isMultiline])
 
     return (
         <View className={containerClassName} style={containerStyle}>

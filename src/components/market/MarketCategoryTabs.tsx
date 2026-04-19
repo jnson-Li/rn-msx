@@ -1,6 +1,7 @@
 import React from 'react'
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native'
+import { Pressable, ScrollView, StyleSheet } from 'react-native'
 import type { LocalizedMarketCategoryItem } from '@/types/market'
+import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -64,14 +65,15 @@ export default function MarketCategoryTabs({
                         style={styles.tab}
                         className={`${active ? 'bg-[--color-border-line]' : 'bg-transparent'}`}
                     >
-                        <Text
+                        <AppText
                             style={styles.label}
                             className={`font-medium ${
                                 active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'
                             }`}
+                            fontFamily="medium"
                         >
                             {item.label}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 )
             })}

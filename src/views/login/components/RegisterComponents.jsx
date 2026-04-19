@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import translations from './code-info'
 
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
@@ -454,23 +455,25 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 </Pressable>
                 {step === 1 && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('login'))}>
-                        <Text
+                        <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
+                            fontFamily="medium"
                         >
                             {t_local.login}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 )}
             </HStack>
 
             <View className="flex-1">
-                <Text
+                <AppText
                     className="pt-6 text-[24px] font-semibold text-[--color-text]"
                     style={styles.title}
+                    fontFamily="semibold"
                 >
                     {titleText}
-                </Text>
+                </AppText>
 
                 <View style={styles.formSection}>
                     {step === 1 && (
@@ -535,12 +538,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                 setShowSuggestions(false)
                                             }}
                                         >
-                                            <Text
+                                            <AppText
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
+                                                fontFamily="regular"
                                             >
                                                 {item}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     ))}
                                 </View>
@@ -653,14 +657,15 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
                     {step === 2 && (
                         <>
-                            <Text
+                            <AppText
                                 className=" text-[14px] text-[--color-text-weak] leading-5"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
                             >
                                 {t_local.stonks_input_email_2} {formData.email}{' '}
                                 {t_local.stonks_received_verification_code}
                                 {t_local.stonks_input_within_10_minutes}
-                            </Text>
+                            </AppText>
                             <Controller
                                 control={control}
                                 name="code"
@@ -741,24 +746,27 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     {step === 3 && (
                         <>
                             <VStack className="mb-6" style={styles.passwordTipList}>
-                                <Text
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_length}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_number}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_letter}
-                                </Text>
+                                </AppText>
                             </VStack>
                             <Controller
                                 control={control}
@@ -824,15 +832,20 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody>
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium "
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t('common_notice')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t_local.stonks_xcard_card_number_required_tip}
-                        </Text>
+                        </AppText>
                     </ModalBody>
 
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">

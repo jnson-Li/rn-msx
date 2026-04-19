@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, Text, Pressable, FlatList } from 'react-native'
+import { View, Pressable, FlatList } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
+import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
@@ -40,7 +41,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                 paddingHorizontal: 16,
             }}
         >
-            <Text
+            <AppText
                 style={{
                     width: 24,
                     fontSize: 14,
@@ -48,9 +49,10 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                     color: rankColor,
                     textAlign: 'center',
                 }}
+                fontFamily={index < 3 ? 'bold' : 'regular'}
             >
                 {rankNum}
-            </Text>
+            </AppText>
 
             <View
                 className="items-center justify-center bg-[--color-background-primary100]"
@@ -82,21 +84,43 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                         alignItems: 'center',
                     }}
                 >
-                    <Text className="font-medium text-[--color-text]">{item.symbol}</Text>
-                    <Text
-                        style={{ fontSize: scaleUpFont(12), fontWeight: '400', color: colors.colorTextSubtle }}
+                    <AppText
+                        className="font-medium text-[--color-text]"
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        {item.symbol}
+                    </AppText>
+                    <AppText
+                        style={{
+                            fontSize: scaleUpFont(12),
+                            fontWeight: '400',
+                            color: colors.colorTextSubtle,
+                        }}
+                        fontFamily="regular"
+                        useFontForAllLanguages
                     >
                         {' '}
                         / {quote}
-                    </Text>
+                    </AppText>
                 </View>
             </View>
 
             <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
-                <Text style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}>
+                <AppText
+                    style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
                     ${item.price}
-                </Text>
-                <Text style={{ fontSize: 12, color: changeColor, marginTop: 2 }}>{changeText}</Text>
+                </AppText>
+                <AppText
+                    style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                >
+                    {changeText}
+                </AppText>
             </View>
 
             {showFavorite ? (
@@ -132,7 +156,7 @@ const HotSearchList = ({
             ListHeaderComponent={
                 <>
                     {ListHeaderComponent}
-                    <Text
+                    <AppText
                         style={{
                             fontSize: 16,
                             fontWeight: '600',
@@ -141,9 +165,10 @@ const HotSearchList = ({
                             paddingTop: 20,
                             paddingBottom: 12,
                         }}
+                        fontFamily="semibold"
                     >
                         {t('search_hot_search')}
-                    </Text>
+                    </AppText>
                 </>
             }
             renderItem={({ item, index }) => (
