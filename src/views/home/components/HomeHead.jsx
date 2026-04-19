@@ -5,9 +5,10 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { StyleSheet, Text, View, Pressable } from 'react-native'
+import { StyleSheet, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import DottedUnderlineText from './DottedUnderlineTextNew'
 import homeLogin from '@/assets/images/homeImgs/homeLogin.json'
 import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
@@ -163,14 +164,14 @@ const HomeHead = ({ navigation }) => {
                         loop
                     />
                     {i18n.language == 'en' && (
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[26px]"
                             style={[{ fontFamily: 'TestMartinaPlantijn' }, styles.guestTitle1]}
                         >
                             {t_local.stonks_decentralized_rwa_trading}
-                        </Text>
+                        </AppText>
                     )}
-                    <Text
+                    <AppText
                         className="text-[--color-text] font-normal text-center"
                         style={[
                             styles.guestTitle2,
@@ -181,7 +182,7 @@ const HomeHead = ({ navigation }) => {
                         ]}
                     >
                         {t_local.stonks_quality_assets_flow}
-                    </Text>
+                    </AppText>
 
                     <View
                         className="flex-row items-center justify-between w-full"
@@ -247,12 +248,13 @@ const HomeHead = ({ navigation }) => {
                         style={styles.balanceRow}
                     >
                         <VStack>
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-semibold"
                                 style={styles.balanceValue}
+                                useFontForAllLanguages
                             >
                                 {showBalance ? '******' : '$' + formatNumberMany(displayValue)}
-                            </Text>
+                            </AppText>
 
                             <Pressable
                                 className="flex-row items-center w-full"
@@ -262,7 +264,7 @@ const HomeHead = ({ navigation }) => {
                                 <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                     {t('stonks_assets_today_earnings')}
                                 </DottedUnderlineText>
-                                <Text
+                                <AppText
                                     className={`ml-2 ${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
@@ -272,6 +274,7 @@ const HomeHead = ({ navigation }) => {
                                                 ? 'text-[#00C805]'
                                                 : 'text-[--color-text-weak]'
                                     }`}
+                                    useFontForAllLanguages
                                 >
                                     {showBalance
                                         ? '******'
@@ -284,8 +287,8 @@ const HomeHead = ({ navigation }) => {
                                             ? '+$' +
                                               (Number(currentAmount?.daily_change_amount) || 0)
                                             : '$' + Number(currentAmount?.daily_change_amount)}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className={`${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
@@ -296,11 +299,12 @@ const HomeHead = ({ navigation }) => {
                                                 : 'text-[--color-text-weak]'
                                     }`}
                                     style={styles.profitRightSpace}
+                                    useFontForAllLanguages
                                 >
                                     {showBalance
                                         ? '******'
                                         : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </VStack>
                         <HStack className="items-center">
@@ -313,9 +317,9 @@ const HomeHead = ({ navigation }) => {
                                     })
                                 }
                             >
-                                <Text style={styles.receiveButtonText}>
+                                <AppText style={styles.receiveButtonText}>
                                     {t('commonall_column_tab_receive')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </HStack>
                     </View>
