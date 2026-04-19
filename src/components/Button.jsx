@@ -35,7 +35,7 @@ export default function Button({
     title,
     isRounded = false,
     isOutline = false, // 新增：镂空按钮
-    height = 48,
+    height = 44,
     borderRadius = 0,
     fontColor = '--color-text',
     icon = null, // 新增：图标组件
