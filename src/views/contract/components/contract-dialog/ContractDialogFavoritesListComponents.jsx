@@ -34,6 +34,7 @@ const FavoritesListComponents = React.memo(
         onSortChange,
         onCloseDialog,
         theme,
+        onSelect,
         hideRwaForRegion = false,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -293,22 +294,26 @@ const FavoritesListComponents = React.memo(
                     return
                 }
                 let filterSymbol = symbol
-                // console.log("symbol", symbol)
                 if (coType === 1) {
                     filterSymbol = String(symbol).replace('USDT', '')
                 }
-                dispatch(setContractSelected(filterSymbol))
-                const _fetchedAt = Date.now()
-                try {
-                    const res = await getStockContractDetailBySymbol(filterSymbol)
-                    dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
+                if (onSelect) {
+                    onSelect(filterSymbol)
                     onCloseDialog?.()
+                } else {
+                    dispatch(setContractSelected(filterSymbol))
+                    const _fetchedAt = Date.now()
+                    try {
+                        const res = await getStockContractDetailBySymbol(filterSymbol)
+                        dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
+                    } catch (error) {
+                        console.warn('获取合约详情失败:', error)
+                    } finally {
+                        onCloseDialog?.()
+                    }
                 }
             },
-            [dispatch, coType, onCloseDialog],
+            [dispatch, coType, onCloseDialog, onSelect],
         )
 
         const renderPageHeader = useCallback(
@@ -317,7 +322,10 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
-                                <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                >
                                     {item.symbol}
                                 </AppText>
                                 <View
@@ -328,7 +336,8 @@ const FavoritesListComponents = React.memo(
                                     ]}
                                     className="bg-[--color-bg-perpetual-t16]"
                                 >
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text-perpetual] text-center font-[400]"
                                         style={proportStyles.fs12}
                                     >
@@ -337,13 +346,15 @@ const FavoritesListComponents = React.memo(
                                 </View>
                             </View>
                             <View className="flex flex-col items-end">
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[14px] font-[600] text-[--color-text]"
                                     useFontForAllLanguages
                                 >
                                     {'$' + truncateDecimalTrimZero(item.price, 2)}
                                 </AppText>
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
@@ -360,7 +371,8 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className=" flex-1 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[14px] font-[600] text-[--color-text]"
                                     useFontForAllLanguages
                                 >
@@ -374,7 +386,8 @@ const FavoritesListComponents = React.memo(
                                     ]}
                                     className="bg-[--color-bg-perpetual-t16]"
                                 >
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text-perpetual] text-center font-[400]"
                                         style={proportStyles.fs12}
                                     >
@@ -383,13 +396,15 @@ const FavoritesListComponents = React.memo(
                                 </View>
                             </View>
                             <View className="flex flex-col items-end">
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[14px] font-[600] text-[--color-text]"
                                     useFontForAllLanguages
                                 >
                                     {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
                                 </AppText>
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
@@ -406,22 +421,30 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
                             <View className="flex flex-row items-center">
-                                <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                >
                                     {item.symbol}
                                 </AppText>
-                                <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[12px] font-[500] text-[--color-text-subtle]"
+                                >
                                     {' '}
                                     /USDT
                                 </AppText>
                             </View>
                             <View className="flex flex-col items-end">
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[14px] font-[600] text-[--color-text]"
                                     useFontForAllLanguages
                                 >
                                     {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
                                 </AppText>
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
@@ -478,7 +501,10 @@ const FavoritesListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
                                             </AppText>
                                         </View>

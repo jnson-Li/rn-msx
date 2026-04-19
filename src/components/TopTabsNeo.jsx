@@ -8,7 +8,8 @@ import Animated, {
     useAnimatedRef,
     scrollTo,
 } from 'react-native-reanimated'
-
+import { useTranslation } from 'react-i18next'
+import { getAppFontStyle } from './AppText'
 const UNDERLINE_DURATION_MS = 200
 const TEXT_DURATION_MS = 50
 
@@ -28,6 +29,16 @@ const TabItem = React.memo(
         onContainerLayout,
         onTextLayout,
     }) => {
+        const { i18n } = useTranslation()
+        const lang = i18n.resolvedLanguage || i18n.language || ''
+        const isChinese = lang.startsWith('zh')
+        const isEnglish = lang.startsWith('en')
+        const TabStyle = getAppFontStyle({
+            fontFamily: 'bold',
+            useFontForAllLanguages: isChinese && /\d/.test(tab),
+            isEnglish,
+        })
+
         const animatedTextStyle = useAnimatedStyle(() => {
             const isActive = activeIndexSV.value === index
             return {
@@ -50,7 +61,7 @@ const TabItem = React.memo(
                 }}
             >
                 <View collapsable={false} onLayout={onTextLayout}>
-                    <Animated.Text className={`font-bold ${topTabsText}`} style={animatedTextStyle}>
+                    <Animated.Text className={topTabsText} style={[TabStyle, animatedTextStyle]}>
                         {tab}
                     </Animated.Text>
                 </View>
@@ -146,7 +157,8 @@ export const TopTabsNeoBar = ({
         bottom: 0,
         left: underlineLeft.value,
         width: underlineWidth.value,
-        height: 2,
+        fontWeight: '600',
+        height: 1.8,
     }))
 
     const underlineColor = theme === 'light' ? '#000' : '#fff'

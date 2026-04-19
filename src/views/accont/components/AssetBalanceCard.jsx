@@ -287,6 +287,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                             numberOfLines={1}
                             adjustsFontSizeToFit
                             minimumFontScale={0.85}
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
                                 <AppText fontFamily="medium" className="text-[--color-text-subtle]">

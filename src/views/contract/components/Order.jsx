@@ -21,15 +21,7 @@ import { queryKycStatus } from '@/api/us-trade'
 import Separator from '@/components/Separator'
 import IdVerificationModal from '@/views/stonks100-details/components/IdVerificationModal'
 import { scale } from '@/utils/size-matters'
-import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetItem,
-    ActionsheetItemText,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
+import { useAppFontStyle } from '@/components/AppText'
 import AppText from '@/components/AppText'
 const selectContractData = (state) => ({
     symbol: state.contract.currentContract?.symbol,
@@ -133,7 +125,8 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
     return (
         <VStack className="flex-row items-center">
             <Icon size={scale(12)} color="--color-text" icon="&#xe653;" />
-            <AppText fontFamily="medium"
+            <AppText
+                fontFamily="medium"
                 className="text-[--color-text] ml-2 font-[500] text-[12px]"
                 useFontForAllLanguages
             >
@@ -143,61 +136,82 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
     )
 })
 // 价格输入组件 - 抽离出来避免重渲染
-const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPrice, t }) => (
-    <>
-        <AppText fontFamily="medium" className="text-[--color-text-primary] text-[14px] font-[500]">
-            {t('investment_price')} (USDT)
-        </AppText>
-        {orderType === 'limit' && (
-            <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
-                <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
-                    <Input
-                        variant="outline"
-                        isDisabled={false}
-                        isInvalid={false}
-                        isReadOnly={false}
-                        className="w-full border-0 h-[25px] ml-[-10px] flex-1"
-                    >
-                        <InputField
-                            placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
-                            keyboardType="numeric"
-                            maxLength={15}
-                            value={price}
-                            placeholderTextColor="#afafaf"
-                            onChangeText={onPriceChange}
-                            className="text-[--color-text]"
-                        />
-                    </Input>
-                </View>
-                <Pressable onPress={onSetLatestPrice}>
-                    <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
-                        <AppText fontFamily="medium" className="text-[--color-text] text-[14px] px-[16px] py-[12px]">
-                            {t('chart_tooltip_triggerprice_lastprice')}
-                        </AppText>
-                    </View>
-                </Pressable>
-            </VStack>
-        )}
-        {orderType === 'market' && (
-            <View
-                key="market-order"
-                className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
+const PriceInput = React.memo(({ orderType, price, onPriceChange, onSetLatestPrice, t }) => {
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
+    return (
+        <>
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text-primary] text-[14px] font-[500]"
             >
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[14px] font-[500]">
-                    {t('swaptrade_modal_dialog_option_market')}
-                </AppText>
-            </View>
-        )}
-    </>
-))
+                {t('investment_price')} (USDT)
+            </AppText>
+            {orderType === 'limit' && (
+                <VStack key="limit-order" space="md" className="flex-row justify-between pt-3">
+                    <View className="bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex-1">
+                        <Input
+                            variant="outline"
+                            isDisabled={false}
+                            isInvalid={false}
+                            isReadOnly={false}
+                            className="w-full border-0 h-[25px] ml-[-10px] flex-1"
+                        >
+                            <InputField
+                                placeholder={t('swaptrade_pricechart_price_tooltip_desc')}
+                                keyboardType="numeric"
+                                maxLength={15}
+                                style={[inputFontStyle]}
+                                value={price}
+                                placeholderTextColor="#afafaf"
+                                onChangeText={onPriceChange}
+                                className="text-[--color-text]"
+                            />
+                        </Input>
+                    </View>
+                    <Pressable onPress={onSetLatestPrice}>
+                        <View className="bg-[--color-background-primary100] h-[44] rounded-[6]">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] text-[14px] px-[16px] py-[12px]"
+                            >
+                                {t('chart_tooltip_triggerprice_lastprice')}
+                            </AppText>
+                        </View>
+                    </Pressable>
+                </VStack>
+            )}
+            {orderType === 'market' && (
+                <View
+                    key="market-order"
+                    className="mt-3 h-[44] items-center justify-center bg-[--color-background-primary100] px-[16px] py-[8px] rounded-[6] flex "
+                >
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] text-[14px] font-[500]"
+                    >
+                        {t('swaptrade_modal_dialog_option_market')}
+                    </AppText>
+                </View>
+            )}
+        </>
+    )
+})
 // 交易信息组件
 const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }) => (
     <View className="py-4">
         <View className="flex-row items-center justify-between">
-            <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text-subtle] font-[400]"
+                style={proportStyles.fs12}
+            >
                 {t('stonks_opening_prices')}
             </AppText>
-            <AppText fontFamily="medium"
+            <AppText
+                fontFamily="medium"
                 useFontForAllLanguages
                 className="text-[--color-text] font-[600]"
                 style={proportStyles.fs12}
@@ -206,10 +220,15 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
             </AppText>
         </View>
         <View className="flex-row items-center justify-between py-3">
-            <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text-subtle] font-[400]"
+                style={proportStyles.fs12}
+            >
                 {t('stonks_liquidation_price')}
             </AppText>
-            <AppText fontFamily="medium"
+            <AppText
+                fontFamily="medium"
                 useFontForAllLanguages
                 className="text-[--color-text] font-[600]"
                 style={proportStyles.fs12}
@@ -218,10 +237,15 @@ const TradeInfo = React.memo(({ openingPrice, liquidationPrice, marginValue, t }
             </AppText>
         </View>
         <View className="flex-row items-center justify-between">
-            <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text-subtle] font-[400]"
+                style={proportStyles.fs12}
+            >
                 {t('stonks_margin')}
             </AppText>
-            <AppText fontFamily="medium"
+            <AppText
+                fontFamily="medium"
                 useFontForAllLanguages
                 className="text-[--color-text] font-[600]"
                 style={proportStyles.fs12}
@@ -257,7 +281,10 @@ const Order = ({
     const userId = useSelector((state) => state.user.userInfo?.id)
     const [showIdVerification, setShowIdVerification] = useState(false)
     const theme = useSelector((state) => state.user.theme)
-    const handleBtnClickRef = useRef(0)
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     // console.log('contractData', contractData)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
@@ -532,6 +559,7 @@ const Order = ({
 
     const validatePayment = useCallback(
         (mode) => {
+            if (!isLoggedIn) return false
             if (mode === 'amount') {
                 return (
                     calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
@@ -546,7 +574,7 @@ const Order = ({
                 )
             }
         },
-        [userInputInfo.number, userInputInfo.price, leverage, balance],
+        [isLoggedIn, userInputInfo.number, userInputInfo.price, leverage, balance],
     )
 
     const handleBuyClick = useCallback(() => {
@@ -665,7 +693,11 @@ const Order = ({
             />
 
             <HStack className="justify-between pt-5 pb-3">
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[12px]" useFontForAllLanguages>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle] text-[12px]"
+                    useFontForAllLanguages
+                >
                     {currencyTypeSelect.key === 'amount'
                         ? t('swaptrade_input_placeholder_label_total')
                         : t('swaptrade_input_placeholder_label_amount')}{' '}
@@ -687,6 +719,7 @@ const Order = ({
                             <InputField
                                 placeholder={t('swaptrade_input_placeholder_label_amount')}
                                 keyboardType="numeric"
+                                style={[inputFontStyle]}
                                 value={userInputInfo.number}
                                 placeholderTextColor="#afafaf"
                                 onChangeText={handleInputChange}
@@ -698,13 +731,18 @@ const Order = ({
                             onPress={openCurrencyTypeSelector}
                             className="flex-row gap-[4px] items-center"
                         >
-                            <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[500]">
+                            <AppText
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                className="text-[--color-text] text-[14px] font-[500]"
+                            >
                                 {currencyTypeSelect?.label}
                             </AppText>
                             <Icon size={scale(16)} color="--color-text" icon="&#xe638;" />
                         </Pressable>
                     </View>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] text-[12px] font-[400]"
                         style={[!totalAmount && { height: 0, paddingVertical: 0 }]}
                     >

@@ -282,7 +282,7 @@ const PositionListItem = React.memo(
                         className="text-[--color-text] font-[600]"
                         useFontForAllLanguages
                     >
-                        {truncateDecimals(item.nowAmtTotal, 2) + ' USD'}
+                        {truncateDecimals(item.nowAmtTotal, 2) + ' USDT'}
                     </AppText>
                     <View className="flex-row items-center gap-1">
                         <AppText

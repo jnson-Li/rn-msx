@@ -13,7 +13,8 @@ import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { useTranslation } from 'react-i18next'
 import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
-import AppText from '@/components/AppText'
+import AppText, { useAppFontStyle } from '@/components/AppText'
+
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
@@ -28,6 +29,10 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
     const unsubscribeRef = useRef(null)
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     const toast = useToast()
     // 计算最大可调整保证金金额
     const getMaxAdjustableMargin = useCallback(() => {
@@ -86,7 +91,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
      * - 减少保证金: currentPosition.posMargin - 用户输入的值
      */
     const calculateLiquidationPrice = (adjustedAmount) => {
-        console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount)
+        // console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount)
 
         if (!currentPosition || !contractDetail || adjustedAmount === '') {
             return currentPosition.liqPrice || '--'
@@ -217,13 +222,18 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <View>
                 <View className="flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        style={proportStyles.fs16}
+                    >
                         {t('stonks_adjust_margin')}
                     </AppText>
                 </View>
             </View>
             <View style={proportStyles.mt20}>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[400]"
                     style={[proportStyles.fs14, proportStyles.mb9]}
                 >
@@ -240,7 +250,8 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                                     className="flex-row items-center justify-between bg-[--color-background-primary50]"
                                     style={proportStyles.br5}
                                 >
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text] font-[500]"
                                         style={[proportStyles.fs14, proportStyles.lh16]}
                                     >
@@ -255,7 +266,8 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                                 className="w-full flex-row justify-center items-center"
                                 style={[proportStyles.ph8, proportStyles.pv8]}
                             >
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[400]"
                                     style={proportStyles.fs14}
                                 >
@@ -289,6 +301,7 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             placeholder="0"
                             keyboardType="numeric"
                             maxLength={11}
+                            style={[inputFontStyle]}
                             value={marginNumber}
                             placeholderTextColor="#afafaf"
                             onChangeText={(number) => {
@@ -308,20 +321,26 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                             handleAllBtn()
                         }}
                     >
-                        <AppText fontFamily="medium" className="text-[#4A99E9] font-[400]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[#4A99E9] font-[400]"
+                            style={proportStyles.fs14}
+                        >
                             {t('commonall_column_tab_all')}
                         </AppText>
                     </Pressable>
                 </View>
                 <View style={proportStyles.mt20}>
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
                             {t('stonks_current_position_margin')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
@@ -330,13 +349,15 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between py-3">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
                             {t('commonall_enterfield_btn_max') + changeSelected.label}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
@@ -345,13 +366,15 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
                             {t('stonks_est_liq_price_after_adjustment')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
                             useFontForAllLanguages

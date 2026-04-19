@@ -31,6 +31,7 @@ const RwaMarketBoardListComponents = React.memo(
         activeIndex,
         onSortChange,
         onCloseDialog,
+        onSelect,
         theme,
         hideRwaForRegion = false,
     }) => {
@@ -289,16 +290,23 @@ const RwaMarketBoardListComponents = React.memo(
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex flex-row items-center">
-                                    <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                    >
                                         {item.symbol}
                                     </AppText>
-                                    <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[12px] font-[500] text-[--color-text-subtle]"
+                                    >
                                         {' '}
                                         / USDT
                                     </AppText>
                                 </View>
                                 <View className="flex flex-col items-end">
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[14px] font-[600] text-[--color-text]"
                                         useFontForAllLanguages
                                     >
@@ -308,7 +316,8 @@ const RwaMarketBoardListComponents = React.memo(
                                                 item.pricePrecision,
                                             )}
                                     </AppText>
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                         className={
                                             item.upDownsScope > 0
@@ -335,7 +344,10 @@ const RwaMarketBoardListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
                                             </AppText>
                                         </View>

@@ -7,7 +7,7 @@ import React, {
     useState,
     useImperativeHandle,
 } from 'react'
-import AppText from '@/components/AppText'
+import AppText, { useAppFontStyle } from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { View } from 'react-native'
@@ -62,6 +62,10 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
     const toast = useToast()
 
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     // const currentPositionData = useMemo(() => {
     //     if (!positionId || !computedPositions.length) return currentPosition
 
@@ -437,7 +441,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
             <View>
                 <View style={proportStyles.pb20}>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs16}
                         >
@@ -464,7 +469,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                             proportStyles.br4,
                         ]}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[#fff] text-center font-[600]"
                             style={proportStyles.fs12}
                         >
@@ -473,7 +479,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                 : t('stonks_open_short')}
                         </AppText>
                     </View>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
@@ -485,7 +492,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                         className="bg-[--color-bg-perpetual-t16]"
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-perpetual] text-center font-[400]"
                             style={proportStyles.fs12}
                         >
@@ -496,7 +504,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`${currentPosition.longFlag === POSITION_TYPE.LONG ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize12}
                             useFontForAllLanguages
                             className={`text-[${currentPosition.longFlag === POSITION_TYPE.LONG ? '--color-text-up' : '--color-text-down'}] font-[500]`}
@@ -528,13 +537,15 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                     style={[proportStyles.gap8, proportStyles.pb20]}
                 >
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {`${t('stonks_opening_prices')} (USDT)`}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -546,13 +557,15 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {`${t('swaptrade_modal_dialog_option_market')} (USDT)`}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -582,6 +595,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_tp')} ${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
+                                    style={[inputFontStyle]}
                                     value={stopProfitNumber}
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopProfitChange}
@@ -604,6 +618,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     placeholder={t('stonks_profit_loss')}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
+                                    style={[inputFontStyle]}
                                     value={
                                         profitInputMode === 'pl'
                                             ? profitPL
@@ -616,7 +631,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     className="text-[--color-text]"
                                 />
                             </Input>
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={proportStyles.fs14}
                             >
@@ -625,19 +641,22 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         </View>
                     </View>
 
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={[proportStyles.fs12, proportStyles.mt8]}
                     >
                         {t('stonks_price_reaches')}
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className={stopProfitNumber ? 'text-[--color-text] font-[500]' : ''}
                             style={proportStyles.fs12}
                         >
                             {` ${stopProfitNumber || '--'}`}
                         </AppText>
                         {t('stonks_take_profit_text')}
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className={`text-[${getProfitLossColor(stopProfitPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >
@@ -663,6 +682,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     placeholder={`${t('trade_stop_order_chart_tp_sl_quick_add_sl')} ${t('ok_component_okline_onchart_tooltip_trigger_price')}`}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
+                                    style={[inputFontStyle]}
                                     value={stopLossNumber}
                                     placeholderTextColor="#afafaf"
                                     onChangeText={handleStopLossChange}
@@ -685,6 +705,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     placeholder={t('stonks_profit_loss')}
                                     keyboardType="decimal-pad"
                                     maxLength={15}
+                                    style={[inputFontStyle]}
                                     value={
                                         lossInputMode === 'pl'
                                             ? lossPL
@@ -697,7 +718,8 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                                     className="text-[--color-text]"
                                 />
                             </Input>
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={proportStyles.fs14}
                             >
@@ -706,19 +728,22 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         </View>
                     </View>
 
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={[proportStyles.fs12, proportStyles.mt8]}
                     >
                         {t('stonks_price_reaches')}
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className={stopLossNumber ? 'text-[--color-text] font-[500]' : ''}
                             style={proportStyles.fs12}
                         >
                             {` ${stopLossNumber || '--'}`}
                         </AppText>
                         {t('stonks_stop_loss_text')}
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className={`text-[${getProfitLossColor(stopLossPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >
