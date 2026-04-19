@@ -454,7 +454,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                 padding: 0,
                                 width: getScaledSize(120),
                                 // fontSize: scale(18),
-                                fontWeight: '700',
+                                fontWeight: '600',
                                 ...proportStyles.fontSize16,
                                 color:
                                     pnlDisplayValue > 0
@@ -490,7 +490,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                 textAlign: 'right',
                                 // fontSize: scale(18),
                                 ...proportStyles.fontSize16,
-                                fontWeight: '700',
+                                fontWeight: '600',
                                 color:
                                     rateDisplayValue > 0
                                         ? upColor
