@@ -103,7 +103,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                                 className="font-[500] text-[--color-text-subtle]"
                             >
                                 {' '}
-                                /USDT
+                                / USDT
                             </Text>
                         </View>
                         {/* <View className="flex-row gap-1">
@@ -143,7 +143,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                             className=" font-[500] text-[--color-text-subtle]"
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <Text className="text-[--color-text-subtle]">***</Text>
                             ) : (
                                 '$' + item.amtTotal
                             )}
@@ -175,7 +175,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                             className={` font-[500] ${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <Text className="text-[--color-text-subtle]">***</Text>
                             ) : item?.pnlRatio > 0 ? (
                                 `+${item?.pnlRatio}%`
                             ) : item?.pnlRatio < 0 ? (
