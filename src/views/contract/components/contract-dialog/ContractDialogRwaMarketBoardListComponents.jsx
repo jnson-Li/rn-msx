@@ -293,7 +293,7 @@ const RwaMarketBoardListComponents = React.memo(
                                     </Text>
                                     <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
                                         {' '}
-                                        /USDT
+                                        / USDT
                                     </Text>
                                 </View>
                                 <View className="flex flex-col items-end">
