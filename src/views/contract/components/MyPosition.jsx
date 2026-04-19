@@ -152,12 +152,7 @@ const PositionListItem = React.memo(
                             width: 120,
                             ...proportStyles.fs16,
                             fontWeight: '600',
-                            color:
-                                pnlVal > 0
-                                    ? upColor
-                                    : pnlVal < 0
-                                      ? downColor
-                                      : neutralColor,
+                            color: pnlVal > 0 ? upColor : pnlVal < 0 ? downColor : neutralColor,
                         }}
                     >
                         {formatPnl(pnlVal)}
@@ -171,12 +166,7 @@ const PositionListItem = React.memo(
                             textAlign: 'right',
                             ...proportStyles.fs16,
                             fontWeight: '600',
-                            color:
-                                rateVal > 0
-                                    ? upColor
-                                    : rateVal < 0
-                                      ? downColor
-                                      : neutralColor,
+                            color: rateVal > 0 ? upColor : rateVal < 0 ? downColor : neutralColor,
                         }}
                     >
                         {formatRate(rateVal)}
@@ -254,10 +244,7 @@ const PositionListItem = React.memo(
                     </AppText>
                     <AppText
                         fontFamily="medium"
-                        style={[
-                            proportStyles.fs14,
-                            { width: 120, textAlign: 'right' },
-                        ]}
+                        style={[proportStyles.fs14, { width: 120, textAlign: 'right' }]}
                         className="text-[--color-text] font-[600]"
                         useFontForAllLanguages
                     >
@@ -420,6 +407,7 @@ export default function MyPosition({
                         rate: returnRate,
                         markPrice: newMarkPrice,
                     }
+                    realtimeDataRef.current._lastUpdated = Date.now()
 
                     // 全仓模式累计盈亏，用于更新账户余额显示
                     if (item.marginMode === 1) {
@@ -432,9 +420,12 @@ export default function MyPosition({
             { immediate: false },
         )
 
-        // 每 500ms 把 ref 里的数据刷新到 state，触发子组件渲染
-        // 频率从"每次 WS 推送 × N持仓"降为"最多 2次/秒"
+        // 只有ws 推送时才会更新 每 500ms 把 ref 里的数据刷新到 state，触发子组件渲染
+        let lastFlushTime = 0
         const batchTimer = setInterval(() => {
+            const lastUpdate = realtimeDataRef.current?._lastUpdated ?? 0
+            if (lastUpdate <= lastFlushTime) return
+            lastFlushTime = lastUpdate
             setRealtimeSnapshot({ ...realtimeDataRef.current })
         }, 500)
 
@@ -505,15 +496,12 @@ export default function MyPosition({
         [toast, myPositionList, t],
     )
 
-    const handleShare = useCallback(
-        (item) => {
-            shareDialogRef.current?.open({
-                ...item,
-                entrance: 'myPosition',
-            })
-        },
-        [],
-    )
+    const handleShare = useCallback((item) => {
+        shareDialogRef.current?.open({
+            ...item,
+            entrance: 'myPosition',
+        })
+    }, [])
 
     if (positions.length === 0)
         return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
