@@ -424,13 +424,13 @@ export default function AccountPage({ route, navigation }) {
                         onPress={() => {
                             console.log('[ userType ] >', userType)
                             // 老用户暂未开放划转
-                            // if (userType && userType === 1) {
-                            //     setNotYetOpenSheet((s) => ({
-                            //         visible: true,
-                            //         presentKey: s.presentKey + 1,
-                            //     }))
-                            //     return
-                            // }
+                            if (userType && userType === 1) {
+                                setNotYetOpenSheet((s) => ({
+                                    visible: true,
+                                    presentKey: s.presentKey + 1,
+                                }))
+                                return
+                            }
                             navigation.navigate('Transfer')
                         }}
                         className="flex-col items-center"
