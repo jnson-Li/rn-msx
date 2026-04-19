@@ -241,6 +241,8 @@ export default ({ config }) => {
                 },
             ],
             ['expo-localization'],
+            // 关闭系统导航对比度
+            ['expo-navigation-bar', { enforceContrast: false }],
             [
                 './plugins/withSumsub',
                 {
