@@ -559,6 +559,7 @@ const Order = ({
 
     const validatePayment = useCallback(
         (mode) => {
+            if (!isLoggedIn) return false
             if (mode === 'amount') {
                 return (
                     calculateActualMargin(Number(userInputInfo.number), Number(leverage) || 1)
@@ -573,7 +574,7 @@ const Order = ({
                 )
             }
         },
-        [userInputInfo.number, userInputInfo.price, leverage, balance],
+        [isLoggedIn, userInputInfo.number, userInputInfo.price, leverage, balance],
     )
 
     const handleBuyClick = useCallback(() => {
