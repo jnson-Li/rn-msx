@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, TouchableOpacity, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
@@ -233,20 +234,20 @@ const HKStockContractsListComponents = React.memo(
                                 >
                                     {item.is_favorite ? (
                                         // 收藏图标
-                                        <Text
+                                        <AppText fontFamily="medium"
                                             className="iconfont text-[--color-text-warning]"
                                             style={styles.favoriteIcon}
                                         >
                                             &#xe604;
-                                        </Text>
+                                        </AppText>
                                     ) : (
                                         // 未收藏图标
-                                        <Text
+                                        <AppText fontFamily="medium"
                                             className="iconfont text-[--color-text]"
                                             style={styles.favoriteIcon}
                                         >
                                             &#xe603;
-                                        </Text>
+                                        </AppText>
                                     )}
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -279,7 +280,7 @@ const HKStockContractsListComponents = React.memo(
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]" useFontForAllLanguages>
                                     {isLoading ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -291,12 +292,12 @@ const HKStockContractsListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                     />

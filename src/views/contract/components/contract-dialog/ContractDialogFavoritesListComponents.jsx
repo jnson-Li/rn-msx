@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -40,6 +41,7 @@ const FavoritesListComponents = React.memo(
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
         const { t } = useTranslation()
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
 
@@ -255,6 +257,15 @@ const FavoritesListComponents = React.memo(
                                 setContractList((prevList) =>
                                     prevList.filter((contract) => contract.id !== itemId),
                                 )
+                                // 同步更新 Redux store 中的收藏状态
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('取消收藏失败:', err)
@@ -267,7 +278,7 @@ const FavoritesListComponents = React.memo(
                     },
                 )
             },
-            [coType, onCloseDialog, requireLogin],
+            [coType, onCloseDialog, requireLogin, currentContract, dispatch],
         )
 
         // console.log('coType>>>>>>>>>>>>', coType)
@@ -306,9 +317,9 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
                                     {item.symbol}
-                                </Text>
+                                </AppText>
                                 <View
                                     style={[
                                         proportStyles.pv2,
@@ -317,19 +328,23 @@ const FavoritesListComponents = React.memo(
                                     ]}
                                     className="bg-[--color-bg-perpetual-t16]"
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         className="text-[--color-text-perpetual] text-center font-[400]"
                                         style={proportStyles.fs12}
                                     >
                                         {t('trade_pricelist_subtab_perpetual')}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </View>
                             <View className="flex flex-col items-end">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                    useFontForAllLanguages
+                                >
                                     {'$' + truncateDecimalTrimZero(item.price, 2)}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText fontFamily="medium"
+                                    useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
                                             ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -337,7 +352,7 @@ const FavoritesListComponents = React.memo(
                                     }
                                 >
                                     {item.upDownsScope + '%'}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )
@@ -345,9 +360,12 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className=" flex-1 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                    useFontForAllLanguages
+                                >
                                     {item.symbol}
-                                </Text>
+                                </AppText>
                                 <View
                                     style={[
                                         proportStyles.pv2,
@@ -356,19 +374,23 @@ const FavoritesListComponents = React.memo(
                                     ]}
                                     className="bg-[--color-bg-perpetual-t16]"
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         className="text-[--color-text-perpetual] text-center font-[400]"
                                         style={proportStyles.fs12}
                                     >
                                         {t('trade_pricelist_subtab_perpetual')}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </View>
                             <View className="flex flex-col items-end">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                    useFontForAllLanguages
+                                >
                                     {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText fontFamily="medium"
+                                    useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
                                             ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -376,7 +398,7 @@ const FavoritesListComponents = React.memo(
                                     }
                                 >
                                     {item.upDownsScope + '%'}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )
@@ -384,19 +406,23 @@ const FavoritesListComponents = React.memo(
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
                             <View className="flex flex-row items-center">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
                                     {item.symbol}
-                                </Text>
-                                <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                </AppText>
+                                <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
                                     {' '}
                                     /USDT
-                                </Text>
+                                </AppText>
                             </View>
                             <View className="flex flex-col items-end">
-                                <Text className="text-[14px] font-[600] text-[--color-text]">
+                                <AppText fontFamily="medium"
+                                    className="text-[14px] font-[600] text-[--color-text]"
+                                    useFontForAllLanguages
+                                >
                                     {'$' + truncateDecimalTrimZero(item.price, item.pricePrecision)}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText fontFamily="medium"
+                                    useFontForAllLanguages
                                     className={
                                         item.upDownsScope > 0
                                             ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -404,7 +430,7 @@ const FavoritesListComponents = React.memo(
                                     }
                                 >
                                     {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )
@@ -440,7 +466,7 @@ const FavoritesListComponents = React.memo(
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
                                     {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -452,12 +478,12 @@ const FavoritesListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                         // refreshing={isLoading}

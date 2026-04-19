@@ -15,7 +15,8 @@
  *  3. minHeight 保证内容不足一屏时依然可以滚动触发吸顶
  */
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { Text, View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
+import { View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
+import AppText from '@/components/AppText'
 import PagerView from 'react-native-pager-view'
 import { useTranslation } from 'react-i18next'
 import ModalAlert from '@/components/ModalAlert'
@@ -89,12 +90,12 @@ const MarginBalanceCard = ({}) => {
     return (
         <View className="flex-col" style={proportStyles.gap16}>
             <View className="flex-row justify-between">
-                <Text
+                <AppText fontFamily="medium"
                     className="text-[--color-text] font-[600] leading-normal"
                     style={proportStyles.fontSize17}
                 >
                     {t('account_asset_account_distribution')}
-                </Text>
+                </AppText>
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
                 {/* 资金账户余额 */}
@@ -102,50 +103,50 @@ const MarginBalanceCard = ({}) => {
                     className="flex-1 flex-col bg-[--background-color-bg-rh]"
                     style={[proportStyles.p12, proportStyles.br8]}
                 >
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400] leading-normal"
                         style={proportStyles.fontSize12}
                     >
                         {t('xcard_funding_account')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText fontFamily="medium"
                         className="text-[--color-text] font-[500] leading-normal"
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
                         style={proportStyles.fontSize22}
-                    >
+                     useFontForAllLanguages>
                         {showBalance
                             ? '***'
                             : '$' + Number.isFinite(Number(transferInfo?.fundAcctBal))
                               ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
                               : '--'}
-                    </Text>
+                    </AppText>
                 </View>
                 {/* 交易账户余额 */}
                 <View
                     className="flex-1 flex-col bg-[--background-color-bg-rh]"
                     style={[proportStyles.p12, proportStyles.br8]}
                 >
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400] leading-normal"
                         style={proportStyles.fontSize12}
                     >
                         {t('account_asset_trading_account')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText fontFamily="medium"
                         className="text-[--color-text] font-[500] leading-normal"
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
                         style={proportStyles.fontSize22}
-                    >
+                     useFontForAllLanguages>
                         {showBalance
                             ? '***'
                             : '$' + Number.isFinite(Number(transferInfo?.tradeAcctBal))
                               ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
                               : '--'}
-                    </Text>
+                    </AppText>
                 </View>
             </View>
         </View>
@@ -286,12 +287,12 @@ export default function AccountPage({ route, navigation }) {
                                             : ''
                                     } items-center justify-center`}
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         style={proportStyles.fontSize13}
                                         className="font-[500] text-[--color-text] text-center"
-                                    >
+                                     useFontForAllLanguages>
                                         {label}
-                                    </Text>
+                                    </AppText>
                                 </Pressable>
                             ))}
                         </View>
@@ -464,12 +465,12 @@ export default function AccountPage({ route, navigation }) {
                         >
                             <RechargeRecordIcon width={24} height={24} fill="#000000" />
                         </View>
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[400] leading-normal text-center"
                             style={proportStyles.fs12}
                         >
                             {t('ipo_subscribe_deposit')}
-                        </Text>
+                        </AppText>
                     </Pressable>
 
                     {/* 提现 */}
@@ -486,12 +487,12 @@ export default function AccountPage({ route, navigation }) {
                         >
                             <WithdrawalRecordIcon width={24} height={24} fill="#000000" />
                         </View>
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[400] leading-normal text-center"
                             style={proportStyles.fs12}
                         >
                             {t('account_asset_withdraw')}
-                        </Text>
+                        </AppText>
                     </Pressable>
 
                     {/* 划转 */}
@@ -517,12 +518,12 @@ export default function AccountPage({ route, navigation }) {
                         >
                             <TransferRecordIcon width={24} height={24} fill="#000000" />
                         </View>
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[400] leading-normal text-center"
                             style={proportStyles.fs12}
                         >
                             {t('account_asset_transfer')}
-                        </Text>
+                        </AppText>
                     </Pressable>
 
                     {/* 历史记录 */}
@@ -537,12 +538,12 @@ export default function AccountPage({ route, navigation }) {
                         >
                             <HistoryIcon2 width={24} height={24} fill="#000000" />
                         </View>
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[400] leading-normal text-center"
                             style={proportStyles.fs12}
                         >
                             {t('search_history')}
-                        </Text>
+                        </AppText>
                     </Pressable> */}
 
                     {/* 全球速汇暂时不加 */}
@@ -589,31 +590,31 @@ export default function AccountPage({ route, navigation }) {
                 <View style={[proportStyles.ph24, proportStyles.pt32]}>
                     <View className="flex-col" style={proportStyles.gap24}>
                         <View className="flex-row items-center justify-center">
-                            <Text
+                            <AppText fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={[proportStyles.fs18, proportStyles.lh18]}
                             >
                                 {t('stonks_stock_account_balance')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-row">
-                            <Text
+                            <AppText fontFamily="medium"
                                 className="text-[--color-text] font-[400]"
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
                                 {t('account_asset_platform_description')}
-                            </Text>
+                            </AppText>
                         </View>
                         <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handleBalanceTips}
                         >
-                            <Text
+                            <AppText fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={[proportStyles.fs16, proportStyles.lh17, proportStyles.p15]}
                             >
                                 {t('account_asset_ok')}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     </View>
                 </View>

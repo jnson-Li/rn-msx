@@ -12,7 +12,7 @@ import { getStockContractDetailBySymbol, getStockContractUserConfig } from '@/ap
 import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 
-export default function ContractPage({ route }) {
+export default function ContractPage({ route, navigation }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     const bottomCardRef = useRef(null)
     const isFocused = useIsFocused()
@@ -52,9 +52,11 @@ export default function ContractPage({ route }) {
         async (symbol) => {
             if (!symbol) return
             const _fetchedAt = Date.now()
+            console.log('symbol1111111111111111', symbol)
             try {
                 const res = await getStockContractDetailBySymbol(symbol)
                 dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
+                // console.log('setCurrentContract>>>>>>>>>>>>>>', res.data)
             } catch (err) {
                 console.log('setCurrentContract>>>>>>>>>>>>>>', err)
             }
@@ -62,18 +64,23 @@ export default function ContractPage({ route }) {
         [dispatch],
     )
 
-    // 用 ref 记录初始的 currentContract?.symbol，避免 useEffect 依赖 currentContract?.symbol
-    // 导致用户在弹窗选了新币种后，因 currentContract 变化重新触发此 effect，
-    // 而 route.params?.symbol 优先级更高又把合约重置回旧币种
-    const initialSymbolRef = useRef(currentContract?.symbol)
-    console.log('[ route.params?.symbol ] >', route.params?.symbol)
+    // 重点  清空路由参数
     useEffect(() => {
-        const symbol = route.params?.symbol || initialSymbolRef.current || 'BTCUSDT'
-        console.log('[ ContractPage ] >', symbol)
+        const unsubscribe = navigation.addListener('blur', () => {
+            navigation.setParams({ symbol: undefined })
+        })
+        return unsubscribe
+    }, [navigation])
+
+    // 重点
+    useEffect(() => {
+        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
+
+        // console.log('initialSymbolRef', symbol, currentContract?.symbol)
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol])
+    }, [fetchContractDetail, route.params?.symbol, currentContract?.symbol])
 
     // 实时获取合约持仓信息
     // useEffect(() => {

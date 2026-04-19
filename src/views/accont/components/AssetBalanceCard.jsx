@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View, StyleSheet, Pressable } from 'react-native'
+import { TouchableOpacity, View, StyleSheet, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
@@ -252,7 +253,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     </Pressable>
                 </View>
                 <View className="flex-row items-center" style={styles.balanceRow}>
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text] font-[600]"
                         style={[
                             styles.balanceText,
@@ -262,13 +263,13 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         ]}
                         numberOfLines={1}
                         minimumFontScale={0.4}
-                    >
+                     useFontForAllLanguages>
                         {showBalance ? (
-                            <Text className="text-[--color-text]">******</Text>
+                            <AppText fontFamily="medium" className="text-[--color-text]">******</AppText>
                         ) : (
                             '$' + formatBalance(truncateDecimalTrimZero(displayValue, 2, true))
                         )}
-                    </Text>
+                    </AppText>
                 </View>
                 <View style={styles.earningsRow}>
                     <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
@@ -284,7 +285,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                             minimumFontScale={0.85}
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text-subtle]">**********</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">**********</AppText>
                             ) : (
                                 `${displayConfig.earnings} (${displayConfig.percent})`
                             )}

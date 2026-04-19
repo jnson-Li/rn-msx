@@ -4,7 +4,6 @@ import ContractStopProfitDialog from '@/views/contract/components/ContractStopPr
 import ContractPositionDialog from '@/views/contract/components/ContractPositionDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useSelector, useDispatch } from 'react-redux'
@@ -21,6 +20,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
 import { proportStyles } from '@/styles/proportStyles'
 import navigation from '@/navigation/navigation'
+import AppText from '@/components/AppText'
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 
@@ -142,35 +142,43 @@ const PositionListItem = React.memo(
                                 proportStyles.br4,
                             ]}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[#fff] text-center font-[600]"
                                 style={proportStyles.fs12}
                             >
                                 {item.longFlag == 1
                                     ? t('stonks_open_long')
                                     : t('stonks_open_short')}
-                            </Text>
+                            </AppText>
                         </View>
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[500]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
                             {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
-                        </Text>
+                        </AppText>
                         <View
                             style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                             className="bg-[--color-bg-perpetual-t16]"
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-perpetual] text-center font-[400]"
                                 style={proportStyles.fs12}
                             >
                                 {t('trade_pricelist_subtab_perpetual')}
-                            </Text>
+                            </AppText>
                         </View>
 
                         <View
                             style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                             className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 style={proportStyles.fontSize12}
                                 className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                             >
@@ -178,9 +186,9 @@ const PositionListItem = React.memo(
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                                 {item.leverage + 'X'}
-                            </Text>
+                            </AppText>
                         </View>
-                        {/* <Text
+                        {/* <AppText fontFamily="medium"
                             className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                             style={proportStyles.fs14}
                         >
@@ -188,29 +196,34 @@ const PositionListItem = React.memo(
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                             {item.leverage + 'X'}
-                        </Text> */}
+                        </AppText> */}
                     </Pressable>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <Pressable hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </Pressable> */}
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_unrealized_pnl'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_share_modal_rate'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_unrealized_pnl')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_share_modal_rate')}
+                    </AppText>
+                </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
                         style={{
                             padding: 0,
                             width: 120,
@@ -225,8 +238,10 @@ const PositionListItem = React.memo(
                         }}
                     >
                         {formatPnl(pnlDisplayValue)}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
                         style={{
                             padding: 0,
                             width: 120,
@@ -242,31 +257,42 @@ const PositionListItem = React.memo(
                         }}
                     >
                         {formatRate(rateDisplayValue)}
-                    </Text>
+                    </AppText>
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('commonall_enterfield_text_amount_ccy'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_margin'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: truncateDecimals(item.nowAmtTotal, 2) + ' USD',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: item.posMargin,
-                        weight: 'bold',
-                        icon: item.marginMode === 2 && (
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('commonall_enterfield_text_amount_ccy')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_margin')}
+                    </AppText>
+                </View>
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
+                        {truncateDecimals(item.nowAmtTotal, 2) + ' USD'}
+                    </AppText>
+                    <View className="flex-row items-center gap-1">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            useFontForAllLanguages
+                        >
+                            {item.posMargin}
+                        </AppText>
+                        {item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
                                 <Icon
                                     size={proportStyles.w24.width}
@@ -274,110 +300,132 @@ const PositionListItem = React.memo(
                                     icon="&#xe602;"
                                 />
                             </Pressable>
-                        ),
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_opening_prices'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_mark_price'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
+                        )}
+                    </View>
+                </View>
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_opening_prices')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_mark_price')}
+                    </AppText>
+                </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Text style={[proportStyles.fs14]} className="text-[--color-text] font-[600]">
-                        {item.avgPrice}
-                    </Text>
-                    <AnimatedTextInput
+                    <AppText
+                        fontFamily="medium"
+                        style={[proportStyles.fs14]}
                         className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
+                        {item.avgPrice}
+                    </AppText>
+                    <AnimatedTextInput
+                        className="text-[--color-text]"
                         editable={false}
-                        style={[proportStyles.fs14, { padding: 0, width: 120, textAlign: 'right' }]}
+                        style={[
+                            proportStyles.fs14,
+                            {
+                                padding: 0,
+                                width: 120,
+                                textAlign: 'right',
+                                fontFamily: 'MaisonNeueDemi',
+                            },
+                        ]}
                         animatedProps={markPriceAnimatedProps}
                         defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
                     ></AnimatedTextInput>
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_liquidation_price'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value:
-                            t('trade_stop_order_chart_tp_sl_quick_add_tp') +
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_liquidation_price')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('trade_stop_order_chart_tp_sl_quick_add_tp') +
                             '/' +
-                            t('trade_stop_order_chart_tp_sl_quick_add_sl'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
+                            t('trade_stop_order_chart_tp_sl_quick_add_sl')}
+                    </AppText>
+                </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: item.liqPrice,
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value:
-                            (item.profitPrice == 0 ? '--' : item.profitPrice) +
-                            ' / ' +
-                            (item.lossPrice == 0 ? '--' : item.lossPrice),
-                        weight: 'bold',
-                        color: 'grey',
-                        icon: (
-                            <Pressable
-                                hitSlop={{
-                                    top: proportStyles.mt30.marginTop,
-                                    bottom: proportStyles.mb30.marginBottom,
-                                    left: proportStyles.ml30.marginLeft,
-                                    right: proportStyles.mr30.marginRight,
-                                }}
-                                onPress={() => handleClose(item, 'setStopProfit')}
-                            >
-                                <Icon
-                                    size={proportStyles.w24.width}
-                                    color="--color-text"
-                                    icon="&#xe630;"
-                                />
-                            </Pressable>
-                        ),
-                    }}
-                    className="py-1"
-                />
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        className="text-[--color-text] font-[600]"
+                    >
+                        {item.liqPrice}
+                    </AppText>
+                    <View className="flex-row items-center gap-1">
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                            className="text-[--color-text-subtle] font-[600]"
+                        >
+                            {(item.profitPrice == 0 ? '--' : item.profitPrice) +
+                                ' / ' +
+                                (item.lossPrice == 0 ? '--' : item.lossPrice)}
+                        </AppText>
+                        <Pressable
+                            hitSlop={{
+                                top: proportStyles.mt30.marginTop,
+                                bottom: proportStyles.mb30.marginBottom,
+                                left: proportStyles.ml30.marginLeft,
+                                right: proportStyles.mr30.marginRight,
+                            }}
+                            onPress={() => handleClose(item, 'setStopProfit')}
+                        >
+                            <Icon
+                                size={proportStyles.w24.width}
+                                color="--color-text"
+                                icon="&#xe630;"
+                            />
+                        </Pressable>
+                    </View>
+                </View>
                 <HStack className="items-center justify-between pt-2">
                     <Pressable
                         onPress={() => handleClosePosition(item)}
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
                             {t('stonks_oneClick_close')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                     <Pressable
                         onPress={() => handleClose(item, 'stopLoss')}
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 </HStack>
             </View>

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
-import { View, Text, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
+import { View, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
+import AppText from '@/components/AppText'
 import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
@@ -128,15 +129,20 @@ export default function SelectAssetScreen({ route, navigation }) {
                 >
                     <Image source={item.logo} style={styles.assetIcon} />
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs16}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[500]"
+                            style={proportStyles.fs16}
+                        >
                             {item.name}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
                             {item.subtitle}
-                        </Text>
+                        </AppText>
                     </View>
                 </TouchableOpacity>
             ))
@@ -170,41 +176,47 @@ export default function SelectAssetScreen({ route, navigation }) {
                     )}
                     <View className="flex-row items-center justify-between flex-1">
                         <View className="flex-col items-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={proportStyles.fs16}
                             >
                                 {item.name}
-                            </Text>
+                            </AppText>
                             {item.subtitle && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text-subtle] font-[400]"
                                     style={proportStyles.fs12}
                                 >
                                     {item.subtitle}
-                                </Text>
+                                </AppText>
                             )}
                         </View>
                         <View className="flex-col items-end justify-center">
                             {item.balance && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[proportStyles.fs14, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
                                 >
                                     {truncateDecimalTrimZero(
                                         Number(item.price) * Number(item.balance),
                                         2,
                                     ) ?? '0'}
-                                </Text>
+                                </AppText>
                             )}
 
                             {item.price && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text-weak] font-[400]"
                                     style={[proportStyles.fs12, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
                                 >
                                     {'$' + item.price}
-                                </Text>
+                                </AppText>
                             )}
                         </View>
                     </View>

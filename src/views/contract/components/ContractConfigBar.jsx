@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useEffect, useCallback, useRef, useState } from 'react'
@@ -14,6 +14,7 @@ import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRa
 import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
 import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
+import AppText from '@/components/AppText'
 
 const ContractConfigBar = ({ isShow = true }) => {
     const { t } = useTranslation()
@@ -95,14 +96,14 @@ const ContractConfigBar = ({ isShow = true }) => {
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[500]"
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
                             {userConfig?.marginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
-                        </Text>
+                        </AppText>
                         <Icon
                             size={proportStyles.h16.height}
                             color="--color-text"
@@ -122,12 +123,13 @@ const ContractConfigBar = ({ isShow = true }) => {
                         ]}
                         className="flex-row items-center justify-between bg-[--color-background-primary100]"
                     >
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text] font-[500]"
+                            useFontForAllLanguages
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
                             {userConfig?.leverage || 1}X
-                        </Text>
+                        </AppText>
                         <Icon
                             size={proportStyles.h16.height}
                             color="--color-text"
@@ -142,20 +144,21 @@ const ContractConfigBar = ({ isShow = true }) => {
                     className="flex-col items-end flex-1 flex-nowrap"
                 >
                     <DottedUnderlineText dotColor={jsTheme[theme].colorTextSubtle}>
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text-subtle] whitespace-nowrap"
                             style={proportStyles.fs12}
                         >
                             {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
-                        </Text>
+                        </AppText>
                     </DottedUnderlineText>
 
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text] font-[500] truncate"
+                        useFontForAllLanguages
                         style={proportStyles.fs12}
                     >
                         {(moneyRate?.fundingRate || 0) + '%'} / {hours}:{minutes}:{seconds}
-                    </Text>
+                    </AppText>
                 </Pressable>
             </HStack>
 

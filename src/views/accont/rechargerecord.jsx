@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import {
     View,
-    Text,
     Image,
     TouchableOpacity,
     FlatList,
     ActivityIndicator,
     StyleSheet,
 } from 'react-native'
+import AppText from '@/components/AppText'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
@@ -146,93 +146,126 @@ export default function RechargeRecord() {
                 }}
             >
                 <View className="flex-row items-center justify-between">
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs16}
+                        useFontForAllLanguages
+                    >
                         {item.coin}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         className="font-[500] text-[--color-text-success]"
                         style={proportStyles.fs16}
+                        useFontForAllLanguages
                     >
                         +{truncateDecimalTrimZero(Number(item.amount), 6, true)}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
                         {t('xcard_recharge_rate')}
-                    </Text>
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
                         {formatFeeDisplay(item.feeRate, item.fixFee)}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
                         {t('xcard_actual_fee')}
-                    </Text>
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
                         {truncateDecimalTrimZero(calcFee(item.fee, item.fixFee), 2)}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
                         {t('commonall_enterfield_title_type')}
-                    </Text>
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                    >
                         {item.memo ? item.memo : '--'}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
                         {t('commonall_text_title_time')}
-                    </Text>
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
                         {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
                         {t('account_asset_status')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         style={[proportStyles.fs14, { color: getStatusText(item.status).color }]}
                         className="font-[500]"
+                        useFontForAllLanguages
                     >
                         {status.text}
-                    </Text>
+                    </AppText>
                 </View>
 
                 {/* 交易哈希（可选） */}
                 {/* <View className="mb-2 flex-row items-center justify-between">
-                    <Text className="text-[12px] font-[400] text-[--color-text-subtle]">
+                    <AppText fontFamily="medium" className="text-[12px] font-[400] text-[--color-text-subtle]" useFontForAllLanguages>
                         {t('blockchain_transaction_id')}
-                    </Text>
+                    </AppText>
                     <View className="flex-row items-center">
-                        <Text className="mr-2 text-sm font-medium text-[--color-text]">
+                        <AppText fontFamily="medium" className="mr-2 text-sm font-medium text-[--color-text]" useFontForAllLanguages>
                             {item.tx_hash
                                 ? `${item.tx_hash.substring(0, 5)}...${item.tx_hash.substring(
                                       item.tx_hash.length - 5,
                                   )}`
                                 : '--'}
-                        </Text>
+                        </AppText>
                         <TouchableOpacity
                             className="rounded border border-[--color-border-line] px-2 py-1"
                             onPress={() => {
@@ -245,7 +278,7 @@ export default function RechargeRecord() {
                                 })
                             }}
                         >
-                            <Text className="text-[--color-text-weak]">Copy</Text>
+                            <AppText fontFamily="medium" className="text-[--color-text-weak]">Copy</AppText>
                         </TouchableOpacity>
                     </View>
                 </View> */}
@@ -259,38 +292,11 @@ export default function RechargeRecord() {
 
     const colors = jsTheme[theme]
 
-    if (Array.isArray(recodeList) && recodeList.length === 0 && !loading) {
-        return (
-            <View
-                style={{ height: '80%' }}
-                className={` items-center justify-center bg-[--color-background]`}
-            >
-                <Image
-                    source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    style={[styles.emptyImage, proportStyles.mb12]}
-                    resizeMode="contain"
-                />
-                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
-                    {t('colisting_list_text_nodata')}
-                </Text>
-            </View>
-        )
-    }
-
     return (
         <View
             className="flex-1 bg-[--color-background]"
             style={[proportStyles.ph20, proportStyles.pb16]}
         >
-            <RechargeNotReceivedBanner
-                onRefresh={() => {
-                    setRecodeList([])
-                    setRecodeListPageData((prev) => ({ ...prev, pageIndex: 1 }))
-                    getRecodeList(1, recodeListPageData.pageSize)
-                }}
-                refreshing={loading}
-            />
-
             <FlatList
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}
@@ -299,6 +305,34 @@ export default function RechargeRecord() {
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
+                ListHeaderComponent={
+                    <RechargeNotReceivedBanner
+                        onRefresh={() => {
+                            setRecodeList([])
+                            setRecodeListPageData((prev) => ({ ...prev, pageIndex: 1 }))
+                            getRecodeList(1, recodeListPageData.pageSize)
+                        }}
+                        refreshing={loading}
+                    />
+                }
+                ListEmptyComponent={
+                    !loading ? (
+                        <View style={{ height: 400 }} className="items-center justify-center">
+                            <Image
+                                source={theme === 'dark' ? EmptyDark : EmptyLight}
+                                style={[styles.emptyImage, proportStyles.mb12]}
+                                resizeMode="contain"
+                            />
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-subtle]"
+                                style={proportStyles.fs14}
+                            >
+                                {t('colisting_list_text_nodata')}
+                            </AppText>
+                        </View>
+                    ) : null
+                }
                 ListFooterComponent={
                     loading && hasMore ? (
                         <View className="items-center justify-center" style={proportStyles.pv12}>

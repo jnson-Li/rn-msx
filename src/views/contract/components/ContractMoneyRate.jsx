@@ -6,14 +6,15 @@ import React, {
     useMemo,
     useCallback,
 } from 'react'
-import { View, Text, FlatList, ActivityIndicator } from 'react-native'
-import SettingRow from '@/components/SettingRow'
+import { View } from 'react-native'
+import AppText from '@/components/AppText'
 import { getUserFundingRateRecords } from '@/api/contract'
 import { formatTimestamp } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { useLoadMore } from '@/hooks/useLoadMore.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 const MoneyRateItem = ({ item, t }) => {
     const formatAmount = (amount) => {
@@ -29,47 +30,41 @@ const MoneyRateItem = ({ item, t }) => {
 
     return (
         <View className="bg-[--color-background-primary50]" style={styles.moneyRateItemContainer}>
-            <SettingRow
-                leftContent={{
-                    value: 'USDT',
-                    color: 'black',
-                    size: 'lg',
-                }}
-                rightContent={{
-                    value: formatTimestamp(item.settleTime, 'YYYY-MM-DD HH:mm:ss'),
-                    size: 'sm',
-                    color: 'grey',
-                }}
-                className="py-2"
-            />
+            <View className="flex-row items-center justify-between py-2">
+                <AppText fontFamily="medium" className="text-[--color-text] font-[400]" style={proportStyles.fs16}>
+                    USDT
+                </AppText>
+                <AppText fontFamily="medium"
+                    useFontForAllLanguages
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={proportStyles.fs12}
+                >
+                    {formatTimestamp(item.settleTime, 'YYYY-MM-DD HH:mm:ss')}
+                </AppText>
+            </View>
 
-            <SettingRow
-                leftContent={{
-                    value: t('trade_chart_function_filter_options_futures'),
-                    color: 'weak',
-                }}
-                rightContent={{
-                    // value: `${item.symbol}.M-${item.settleCoin}`,
-                    value: item.symbol,
-                    size: 'sm',
-                    weight: 'bold',
-                }}
-                className="py-2"
-            />
+            <View className="flex-row items-center justify-between py-2">
+                <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                    {t('trade_chart_function_filter_options_futures')}
+                </AppText>
+                <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
+                    {/* value: `${item.symbol}.M-${item.settleCoin}`, */}
+                    {item.symbol}
+                </AppText>
+            </View>
 
-            <SettingRow
-                leftContent={{
-                    value: t('stonks_total_amount'),
-                    color: 'weak',
-                }}
-                rightContent={{
-                    value: formatAmount(item.fundAmt),
-                    size: 'sm',
-                    weight: 'bold',
-                    color: getAmountColor(item.fundAmt),
-                }}
-                className="py-1"
-            />
+            <View className="flex-row items-center justify-between py-1">
+                <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                    {t('stonks_total_amount')}
+                </AppText>
+                <AppText fontFamily="medium"
+                    useFontForAllLanguages
+                    className={`text-[${getAmountColor(item.fundAmt) === 'green' ? '--color-text-up' : '--color-text-down'}] font-[600]`}
+                    style={proportStyles.fs12}
+                >
+                    {formatAmount(item.fundAmt)}
+                </AppText>
+            </View>
         </View>
     )
 }

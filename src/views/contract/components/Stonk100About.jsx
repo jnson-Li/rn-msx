@@ -1,16 +1,20 @@
 import React from 'react'
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
 import Button from '@/components/Button'
 import { useTranslation } from 'react-i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 export default function Stonk100About({ handleTradePress, detailinfo = '5555555' }) {
     const { t } = useTranslation()
     return (
         <View className="flex flex-col justify-between flex-1">
             <View className="px-4 ">
-                <Text className="text-[--color-text-weak] text-[16px] font-[400] leading-[26px]">
+                <AppText fontFamily="medium"
+                    className="text-[--color-text-weak] text-[16px] font-[400] leading-[26px]"
+                    useFontForAllLanguages
+                >
                     {detailinfo && detailinfo}
-                </Text>
+                </AppText>
             </View>
 
             <View

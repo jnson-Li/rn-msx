@@ -2,13 +2,14 @@ import React, { forwardRef, useRef, useState, useImperativeHandle } from 'react'
 import Icon from '@/components/Icon'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import { createStockContractOrder } from '@/api/contract.js'
 import { calculateActualMargin } from '@/views/contract/utils'
 import { useTranslation } from 'react-i18next'
 import { proportStyles } from '@/styles/proportStyles'
+import AppText from '@/components/AppText'
 
 const ContractPositionSellDialog = forwardRef((props, ref) => {
     const contract = useSelector((state) => state.contract)
@@ -143,12 +144,14 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         <BottomCard ref={bottomSheetRef}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
-                        {contract.contractOrderType === 'limit' ? '限价单卖出' : '市价单卖出'}
-                    </Text>
-                    <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                    <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                        {contract.contractOrderType === 'limit'
+                            ? t('stonks_limit_order_sell')
+                            : t('stonks_market_order_sell')}
+                    </AppText>
+                    {/* <Pressable onPress={() => bottomSheetRef.current?.close()}>
                         <Icon size={22} color="--color-text" icon="&#xe63e;" />
-                    </Pressable>
+                    </Pressable> */}
                 </View>
                 <View className="flex-row items-center" style={proportStyles.gap8}>
                     <View
@@ -160,30 +163,37 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             proportStyles.br4,
                         ]}
                     >
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[#fff] text-center font-[600]"
                             style={proportStyles.fs12}
                         >
                             {t('stonks_open_short')}
-                        </Text>
+                        </AppText>
                     </View>
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
                         {currentContract?.symbol}
-                    </Text>
-                    <Text
-                        className="text-[--color-text] font-[400]"
-                        style={[proportStyles.fs12, proportStyles.lh20]}
+                    </AppText>
+
+                    <View
+                        style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                        className="bg-[--color-bg-perpetual-t16]"
                     >
-                        {t('commonall_filter_dropdown_perpetual')}
-                    </Text>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text-perpetual] text-center font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('trade_pricelist_subtab_perpetual')}
+                        </AppText>
+                    </View>
+
                     <View
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`bg-[--color-bg-orange-t12]`}
                     >
-                        <Text
+                        <AppText fontFamily="medium"
                             style={proportStyles.fontSize12}
                             className={`text-[--color-text-down] font-[500]`}
                         >
@@ -191,9 +201,9 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                             {leverage + 'X'}
-                        </Text>
+                        </AppText>
                     </View>
-                    {/* <Text
+                    {/* <AppText fontFamily="medium"
                         className="text-[--color-text-up] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
@@ -201,53 +211,65 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             ? t('trade_charts_subtitle_riskreward_crossposition')
                             : t('trade_charts_subtitle_riskreward_isoposition')}
                         {leverage + 'X'}
-                    </Text> */}
+                    </AppText> */}
                 </View>
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {t('commonall_enterfield_title_price')}
-                        </Text>
-                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
                             {contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.price + 'USDT'
                                 : t('swaptrade_modal_dialog_option_market')}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {showdata.mode === 'amount'
                                 ? t('commonall_enterfield_text_amount_ccy')
                                 : t('commonall_enterfield_text_quantity')}
-                        </Text>
-                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
                             {(contract.contractOrderType === 'limit'
                                 ? contract.contractLimitOrderInfo?.number
                                 : contract.contractMarketOrderInfo?.number) +
                                 (showdata.mode === 'amount'
                                     ? ' USDT'
                                     : ' ' + currentContract?.symbol.replace('USDT', ''))}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {t('stonks_margin')}
-                        </Text>
-                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
                             {calculateActualMargin(
                                 Number(showdata.totalAmount),
                                 Number(leverage) || 1,
                             ).actualMargin + ' USDT'}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </View>

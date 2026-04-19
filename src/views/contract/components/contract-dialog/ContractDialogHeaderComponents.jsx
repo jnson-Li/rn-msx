@@ -1,8 +1,9 @@
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { TouchableOpacity, View, Pressable } from 'react-native'
 import SettingRow from '@/components/SettingRow'
 import { t } from 'i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 
 // 头部排序组件
 const HeaderComponents = React.memo(
@@ -64,7 +65,7 @@ const HeaderComponents = React.memo(
             <View className="w-full ">
                 <View className="flex-row">
                     {header.map((item, index) => (
-                        <TouchableOpacity
+                        <Pressable
                             key={index}
                             style={{
                                 paddingHorizontal: scale(10),
@@ -74,12 +75,12 @@ const HeaderComponents = React.memo(
                             hitSlop={styles.tabHitSlop}
                             onPress={() => handleSort(index)}
                         >
-                            <Text
+                            <AppText fontFamily="medium"
                                 className={`text-[${activeIndex === index ? '--color-text' : '--color-text-subtle'}] text-[14px]`}
                             >
                                 {item}
-                            </Text>
-                        </TouchableOpacity>
+                            </AppText>
+                        </Pressable>
                     ))}
                 </View>
                 <View style={styles.rowBottomSpace}>
