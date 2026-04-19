@@ -142,7 +142,8 @@ const PositionListItem = React.memo(
                                 proportStyles.br4,
                             ]}
                         >
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[#fff] text-center font-[600]"
                                 style={proportStyles.fs12}
                             >
@@ -151,7 +152,8 @@ const PositionListItem = React.memo(
                                     : t('stonks_open_short')}
                             </AppText>
                         </View>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[500]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -162,7 +164,8 @@ const PositionListItem = React.memo(
                             style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                             className="bg-[--color-bg-perpetual-t16]"
                         >
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-perpetual] text-center font-[400]"
                                 style={proportStyles.fs12}
                             >
@@ -174,7 +177,8 @@ const PositionListItem = React.memo(
                             style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                             className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                         >
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 style={proportStyles.fontSize12}
                                 className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                             >
@@ -194,19 +198,21 @@ const PositionListItem = React.memo(
                             {item.leverage + 'X'}
                         </AppText> */}
                     </Pressable>
-                    <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
+                    {/* <Pressable hitSlop={50} onPress={handleSharePress}>
                         <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity>
+                    </Pressable> */}
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('stonks_unrealized_pnl')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
@@ -215,7 +221,8 @@ const PositionListItem = React.memo(
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         useFontForAllLanguages
                         style={{
                             padding: 0,
@@ -232,7 +239,8 @@ const PositionListItem = React.memo(
                     >
                         {formatPnl(pnlDisplayValue)}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         useFontForAllLanguages
                         style={{
                             padding: 0,
@@ -253,13 +261,15 @@ const PositionListItem = React.memo(
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('commonall_enterfield_text_amount_ccy')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
@@ -267,11 +277,19 @@ const PositionListItem = React.memo(
                     </AppText>
                 </View>
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium" className="text-[--color-text] font-[600]" useFontForAllLanguages>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
                         {truncateDecimals(item.nowAmtTotal, 2) + ' USD'}
                     </AppText>
                     <View className="flex-row items-center gap-1">
-                        <AppText fontFamily="medium" className="text-[--color-text] font-[600]" useFontForAllLanguages>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            useFontForAllLanguages
+                        >
                             {item.posMargin}
                         </AppText>
                         {item.marginMode === 2 && (
@@ -286,13 +304,15 @@ const PositionListItem = React.memo(
                     </View>
                 </View>
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('stonks_opening_prices')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
@@ -301,7 +321,8 @@ const PositionListItem = React.memo(
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         style={[proportStyles.fs14]}
                         className="text-[--color-text] font-[600]"
                         useFontForAllLanguages
@@ -326,13 +347,15 @@ const PositionListItem = React.memo(
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('stonks_liquidation_price')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle] font-[400]"
                         style={proportStyles.fs12}
                     >
@@ -343,11 +366,16 @@ const PositionListItem = React.memo(
                 </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <AppText fontFamily="medium" useFontForAllLanguages className="text-[--color-text] font-[600]">
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        className="text-[--color-text] font-[600]"
+                    >
                         {item.liqPrice}
                     </AppText>
                     <View className="flex-row items-center gap-1">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text-subtle] font-[600]"
                         >
@@ -378,7 +406,8 @@ const PositionListItem = React.memo(
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
@@ -390,7 +419,8 @@ const PositionListItem = React.memo(
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
