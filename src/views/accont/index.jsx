@@ -263,78 +263,83 @@ export default function AccountPage({ route, navigation }) {
      */
     const renderItem = useCallback(
         ({ item }) => {
-            switch (item.type) {
-                // ── Tab 条（吸顶行）
-                case 'tabBar':
-                    return (
-                        // bg 颜色覆盖：滚动时遮住下方内容，保持视觉干净
-                        <View className="bg-[--bg-color]">
-                            <TopTabsBar
-                                tabs={topTab}
-                                activeIndex={activeTab}
-                                onChange={setActiveTab}
-                                underLine={false}
-                                paddingBottom={1}
-                            />
-                        </View>
-                    )
+            const content = (() => {
+                switch (item.type) {
+                    // ── Tab 条（吸顶行）
+                    case 'tabBar':
+                        return (
+                            // bg 颜色覆盖：滚动时遮住下方内容，保持视觉干净
+                            <View className="bg-[--bg-color]">
+                                <TopTabsBar
+                                    tabs={topTab}
+                                    activeIndex={activeTab}
+                                    onChange={setActiveTab}
+                                    underLine={false}
+                                    paddingBottom={1}
+                                />
+                            </View>
+                        )
 
-                // ── 现货 / 合约 切换芯片
-                case 'subTabs':
-                    return (
-                        <View
-                            className="flex-row gap-[10px]"
-                            style={[proportStyles.mt16, proportStyles.mb20]}
-                        >
-                            {subTabLabels.map((label, index) => (
-                                <Pressable
-                                    key={index}
-                                    onPress={() => setActiveSubTab(index)}
-                                    style={styles.tabChip}
-                                    className={`${
-                                        activeSubTab === index
-                                            ? 'bg-[--color-background-primary100]'
-                                            : ''
-                                    } items-center justify-center`}
-                                >
-                                    <AppText
-                                        fontFamily="medium"
-                                        style={proportStyles.fontSize13}
-                                        className="font-[500] text-[--color-text] text-center"
+                    // ── 现货 / 合约 切换芯片
+                    case 'subTabs':
+                        return (
+                            <View
+                                className="flex-row gap-[10px]"
+                                style={[proportStyles.mt16, proportStyles.mb20]}
+                            >
+                                {subTabLabels.map((label, index) => (
+                                    <Pressable
+                                        key={index}
+                                        onPress={() => setActiveSubTab(index)}
+                                        style={styles.tabChip}
+                                        className={`${
+                                            activeSubTab === index
+                                                ? 'bg-[--color-background-primary100]'
+                                                : ''
+                                        } items-center justify-center`}
                                     >
-                                        {label}
-                                    </AppText>
-                                </Pressable>
-                            ))}
-                        </View>
-                    )
+                                        <AppText
+                                            fontFamily="medium"
+                                            style={proportStyles.fontSize13}
+                                            className="font-[500] text-[--color-text] text-center"
+                                        >
+                                            {label}
+                                        </AppText>
+                                    </Pressable>
+                                ))}
+                            </View>
+                        )
 
-                // ── 现货持仓卡片
-                case 'spot':
-                    return <RWAStock item={item.data} isLast={item.isLast} />
+                    // ── 现货持仓卡片
+                    case 'spot':
+                        return <RWAStock item={item.data} isLast={item.isLast} />
 
-                // ── 合约持仓卡片
-                case 'contract':
-                    return <RWAContract item={item.data} handleShare={noop} isLast={item.isLast} />
+                    // ── 合约持仓卡片
+                    case 'contract':
+                        return (
+                            <RWAContract item={item.data} handleShare={noop} isLast={item.isLast} />
+                        )
 
-                // ── 空状态（持仓列表为空时）
-                case 'empty':
-                    return (
-                        <View className="items-center justify-center">
-                            <EmptyDataComponent
-                                showEmpty={true}
-                                customText={t('common_no_related_data')}
-                            />
-                        </View>
-                    )
+                    // ── 空状态（持仓列表为空时）
+                    case 'empty':
+                        return (
+                            <View className="items-center justify-center">
+                                <EmptyDataComponent
+                                    showEmpty={true}
+                                    customText={t('common_no_related_data')}
+                                />
+                            </View>
+                        )
 
-                // ── 交易历史（整块独立组件）
-                case 'tradeHistory':
-                    return <TradeHistoryScreen />
+                    // ── 交易历史（整块独立组件）
+                    case 'tradeHistory':
+                        return <TradeHistoryScreen />
 
-                default:
-                    return null
-            }
+                    default:
+                        return null
+                }
+            })()
+            return <View style={proportStyles.ph20}>{content}</View>
         },
         [activeTab, activeSubTab, topTab, subTabLabels, t, setActiveTab, setActiveSubTab],
     )
@@ -351,108 +356,109 @@ export default function AccountPage({ route, navigation }) {
     const renderListHeader = useCallback(
         () => (
             <View>
-                {/* 资产余额卡片 onTipsPress={handleBalanceTips} */}
-                <AssetBalanceCard onTodayEarningsPress={noop} />
+                <View style={proportStyles.ph20}>
+                    {/* 资产余额卡片 onTipsPress={handleBalanceTips} */}
+                    <AssetBalanceCard onTodayEarningsPress={noop} />
 
-                {/* 充值 / 提现 / 划转 / 历史 操作按钮区 */}
-                <View
-                    className="flex-row items-center justify-between"
-                    style={[proportStyles.ph12, proportStyles.mt28, proportStyles.mb28]}
-                >
-                    {/* 充值 */}
-                    <Pressable
-                        onPress={() => {
-                            if (!userType) return
-                            // userType 1=老用户（走旧充值流程）2=xcard用户（需判断是否绑卡）
-                            if (userType === 1) {
-                                navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                                return
-                            }
-                            if (isUserRechageRef.current === null) return
-                            if (isUserRechageRef.current) {
-                                navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                            } else {
-                                // 未绑卡，弹出绑卡引导
-                                setBindcardcontent('xcard_bind_card_before_recharge')
-                                setBindCardPresentKey((k) => k + 1)
-                                setBindCardPopVisible(true)
-                            }
-                        }}
-                        className="flex-col items-center"
-                        style={proportStyles.gap4}
+                    {/* 充值 / 提现 / 划转 / 历史 操作按钮区 */}
+                    <View
+                        className="flex-row items-center justify-between"
+                        style={[proportStyles.ph12, proportStyles.mt28, proportStyles.mb28]}
                     >
-                        <View
-                            className="flex justify-center items-center bg-[--color-text-green]"
-                            style={[proportStyles.wh44, proportStyles.br16]}
+                        {/* 充值 */}
+                        <Pressable
+                            onPress={() => {
+                                if (!userType) return
+                                // userType 1=老用户（走旧充值流程）2=xcard用户（需判断是否绑卡）
+                                if (userType === 1) {
+                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                    return
+                                }
+                                if (isUserRechageRef.current === null) return
+                                if (isUserRechageRef.current) {
+                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                } else {
+                                    // 未绑卡，弹出绑卡引导
+                                    setBindcardcontent('xcard_bind_card_before_recharge')
+                                    setBindCardPresentKey((k) => k + 1)
+                                    setBindCardPopVisible(true)
+                                }
+                            }}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <RechargeRecordIcon width={24} height={24} fill="#000000" />
-                        </View>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[400] leading-normal text-center"
-                            style={proportStyles.fs12}
-                        >
-                            {t('ipo_subscribe_deposit')}
-                        </AppText>
-                    </Pressable>
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
+                                <RechargeRecordIcon width={24} height={24} fill="#000000" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
+                                {t('ipo_subscribe_deposit')}
+                            </AppText>
+                        </Pressable>
 
-                    {/* 提现 */}
-                    <Pressable
-                        onPress={() => {
-                            navigation.navigate('SelectAssetScreen', { type: 'send' })
-                        }}
-                        className="flex-col items-center"
-                        style={proportStyles.gap4}
-                    >
-                        <View
-                            className="flex justify-center items-center bg-[--color-text-green]"
-                            style={[proportStyles.wh44, proportStyles.br16]}
+                        {/* 提现 */}
+                        <Pressable
+                            onPress={() => {
+                                navigation.navigate('SelectAssetScreen', { type: 'send' })
+                            }}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <WithdrawalRecordIcon width={24} height={24} fill="#000000" />
-                        </View>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[400] leading-normal text-center"
-                            style={proportStyles.fs12}
-                        >
-                            {t('account_asset_withdraw')}
-                        </AppText>
-                    </Pressable>
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
+                                <WithdrawalRecordIcon width={24} height={24} fill="#000000" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
+                                {t('account_asset_withdraw')}
+                            </AppText>
+                        </Pressable>
 
-                    {/* 划转 */}
-                    <Pressable
-                        onPress={() => {
-                            console.log('[ userType ] >', userType)
-                            // 老用户暂未开放划转
-                            if (userType && userType === 1) {
-                                setNotYetOpenSheet((s) => ({
-                                    visible: true,
-                                    presentKey: s.presentKey + 1,
-                                }))
-                                return
-                            }
-                            navigation.navigate('Transfer')
-                        }}
-                        className="flex-col items-center"
-                        style={proportStyles.gap4}
-                    >
-                        <View
-                            className="flex justify-center items-center bg-[--color-text-green]"
-                            style={[proportStyles.wh44, proportStyles.br16]}
+                        {/* 划转 */}
+                        <Pressable
+                            onPress={() => {
+                                console.log('[ userType ] >', userType)
+                                // 老用户暂未开放划转
+                                if (userType && userType === 1) {
+                                    setNotYetOpenSheet((s) => ({
+                                        visible: true,
+                                        presentKey: s.presentKey + 1,
+                                    }))
+                                    return
+                                }
+                                navigation.navigate('Transfer')
+                            }}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <TransferRecordIcon width={24} height={24} fill="#000000" />
-                        </View>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[400] leading-normal text-center"
-                            style={proportStyles.fs12}
-                        >
-                            {t('account_asset_transfer')}
-                        </AppText>
-                    </Pressable>
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
+                                <TransferRecordIcon width={24} height={24} fill="#000000" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
+                                {t('account_asset_transfer')}
+                            </AppText>
+                        </Pressable>
 
-                    {/* 历史记录 */}
-                    {/* <Pressable
+                        {/* 历史记录 */}
+                        {/* <Pressable
                         onPress={() => {}}
                         className="flex-col items-center"
                         style={proportStyles.gap4}
@@ -471,17 +477,15 @@ export default function AccountPage({ route, navigation }) {
                         </AppText>
                     </Pressable> */}
 
-                    {/* 全球速汇暂时不加 */}
+                        {/* 全球速汇暂时不加 */}
+                    </View>
+
+                    {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
+                    <MarginBalanceCard />
+
+                    {/* 分割线 */}
                 </View>
-
-                {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
-                <MarginBalanceCard />
-
-                {/* 分割线 */}
-                <View
-                    className="h-[1px] bg-[--color-border-header]"
-                    style={[proportStyles.mv20, { marginHorizontal: -ps(20) }]}
-                />
+                <View className="h-[1px] bg-[--color-border-header]" style={[proportStyles.mv20]} />
             </View>
         ),
         // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑
@@ -489,7 +493,7 @@ export default function AccountPage({ route, navigation }) {
     )
 
     return (
-        <View className="flex-1" style={proportStyles.ph20}>
+        <View className="flex-1">
             <FlatList
                 data={flatListData}
                 keyExtractor={keyExtractor}
