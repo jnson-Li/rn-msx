@@ -23,6 +23,7 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
+import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 
 const RWAContractsListComponents = React.memo(
@@ -33,6 +34,7 @@ const RWAContractsListComponents = React.memo(
         activeIndex,
         onSortChange,
         onCloseDialog,
+        onSelect,
         theme,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -161,19 +163,11 @@ const RWAContractsListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleSelectContract = useCallback(
-            async (symbol) => {
-                dispatch(setContractSelected(symbol))
-                const _fetchedAt = Date.now()
-                try {
-                    const res = await getStockContractDetailBySymbol(symbol)
-                    dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
-                    onCloseDialog?.()
-                }
+            (symbol) => {
+                onSelect && onSelect(symbol)
+                onCloseDialog?.()
             },
-            [dispatch, onCloseDialog],
+            [onCloseDialog, onSelect],
         )
 
         const handleAddFavoriteOrCancel = (item) => {
@@ -270,7 +264,10 @@ const RWAContractsListComponents = React.memo(
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex-row items-center gap-2">
-                                    <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                    >
                                         {item.symbol}
                                     </AppText>
                                     <View
@@ -281,7 +278,8 @@ const RWAContractsListComponents = React.memo(
                                         ]}
                                         className="bg-[--color-bg-perpetual-t16]"
                                     >
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             className="text-[--color-text-perpetual] text-center font-[400]"
                                             style={proportStyles.fs12}
                                         >
@@ -290,13 +288,15 @@ const RWAContractsListComponents = React.memo(
                                     </View>
                                 </View>
                                 <View className="flex flex-col items-end">
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[14px] font-[600] text-[--color-text]"
                                         useFontForAllLanguages
                                     >
                                         {'$' + truncateDecimalTrimZero(item.price, 2)}
                                     </AppText>
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                         className={
                                             item.upDownsScope > 0
@@ -326,7 +326,10 @@ const RWAContractsListComponents = React.memo(
                                                 }}
                                                 contentFit="contain"
                                             />
-                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
                                             </AppText>
                                         </View>

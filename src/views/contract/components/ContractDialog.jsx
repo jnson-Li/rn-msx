@@ -33,7 +33,7 @@ function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
     return 0
 }
 
-const ContractDialog = forwardRef((_props, ref) => {
+const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
@@ -113,6 +113,7 @@ const ContractDialog = forwardRef((_props, ref) => {
                             onSortChange={createSortChangeHandler(0)}
                             onCloseDialog={handleCloseDialog}
                             theme={theme}
+                            onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
                     ) : null,
@@ -130,6 +131,7 @@ const ContractDialog = forwardRef((_props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(1)}
                             theme={theme}
+                            onSelect={onSelect}
                         />
                     ) : null,
             },
@@ -146,6 +148,7 @@ const ContractDialog = forwardRef((_props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(3)}
                             theme={theme}
+                            onSelect={onSelect}
                         />
                     ) : null,
             },
@@ -162,6 +165,7 @@ const ContractDialog = forwardRef((_props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(4)}
                             theme={theme}
+                            onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
                     ) : null,

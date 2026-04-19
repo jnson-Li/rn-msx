@@ -8,13 +8,9 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import {
-    favoriteAdd,
-    favoriteDelete,
-    getStockContractDetailBySymbol,
-    getStockContractProducts,
-} from '@/api/contract.js'
-import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
+import { favoriteAdd, favoriteDelete, getStockContractProducts } from '@/api/contract.js'
+import { setCurrentContract } from '@/store/slices/contractslices.js'
+import navigation from '@/navigation/navigation'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
@@ -31,6 +27,7 @@ const CryptoCurrencyListComponents = React.memo(
         activeIndex,
         onSortChange,
         onCloseDialog,
+        onSelect,
         theme,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -217,19 +214,18 @@ const CryptoCurrencyListComponents = React.memo(
         }
 
         const handleSelectContract = useCallback(
-            async (symbol) => {
-                dispatch(setContractSelected(symbol))
-                const _fetchedAt = Date.now()
-                try {
-                    const res = await getStockContractDetailBySymbol(symbol)
-                    dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
-                    onCloseDialog?.()
-                }
+            (symbol) => {
+                // navigation.navigate('ContractPage', { symbol })
+                // navigation.navigate('BottomTabs', {
+                //     screen: 'ContractPage',
+                //     params: {
+                //         symbol: symbol,
+                //     },
+                // })
+                onSelect && onSelect(symbol)
+                onCloseDialog?.()
             },
-            [dispatch, onCloseDialog],
+            [onCloseDialog, onSelect],
         )
 
         return (
@@ -251,7 +247,10 @@ const CryptoCurrencyListComponents = React.memo(
                             >
                                 <View className=" flex-1 flex-row items-center justify-between">
                                     <View className="flex-row items-center gap-2">
-                                        <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[14px] font-[600] text-[--color-text]"
+                                        >
                                             {item.symbol}
                                         </AppText>
                                         <View
@@ -262,7 +261,8 @@ const CryptoCurrencyListComponents = React.memo(
                                             ]}
                                             className="bg-[--color-bg-perpetual-t16]"
                                         >
-                                            <AppText fontFamily="medium"
+                                            <AppText
+                                                fontFamily="medium"
                                                 className="text-[--color-text-perpetual] text-center font-[400]"
                                                 style={proportStyles.fs12}
                                             >
@@ -271,7 +271,8 @@ const CryptoCurrencyListComponents = React.memo(
                                         </View>
                                     </View>
                                     <View className="flex flex-col items-end">
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             className="text-[14px] font-[600] text-[--color-text]"
                                             useFontForAllLanguages
                                         >
@@ -281,7 +282,8 @@ const CryptoCurrencyListComponents = React.memo(
                                                     item.pricePrecision,
                                                 )}
                                         </AppText>
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             useFontForAllLanguages
                                             className={
                                                 item.upDownsScope > 0
@@ -309,7 +311,10 @@ const CryptoCurrencyListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
                                             </AppText>
                                         </View>

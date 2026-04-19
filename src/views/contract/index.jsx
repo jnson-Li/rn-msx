@@ -52,7 +52,7 @@ export default function ContractPage({ route, navigation }) {
         async (symbol) => {
             if (!symbol) return
             const _fetchedAt = Date.now()
-            console.log('symbol1111111111111111', symbol)
+            // console.log('symbol1111111111111111', symbol)
             try {
                 const res = await getStockContractDetailBySymbol(symbol)
                 dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
@@ -102,7 +102,17 @@ export default function ContractPage({ route, navigation }) {
                     bottomCardRef.current?.present()
                 }}
             />
-            <ContractDialog ref={bottomCardRef} />
+            <ContractDialog
+                ref={bottomCardRef}
+                onSelect={(symbol) => {
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: {
+                            symbol: symbol,
+                        },
+                    })
+                }}
+            />
         </>
     )
 }
