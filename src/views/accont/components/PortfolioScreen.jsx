@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import { View, Text, StyleSheet, Dimensions, TextInput, Pressable } from 'react-native'
+import { View, StyleSheet, Dimensions, TextInput, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
@@ -73,9 +74,9 @@ export const RWAStock = ({ item, isLast = false }) => {
                             justifyContent: 'center',
                         }}
                     >
-                        <Text className="text-[14px] font-[500] text-[--bg-color] text-center">
+                        <AppText fontFamily="medium" className="text-[14px] font-[500] text-[--bg-color] text-center" useFontForAllLanguages>
                             {String(item.symbol).slice(0, 1)}
-                        </Text>                 
+                        </AppText>                 
                     </View> */}
                     <View
                         className="items-center justify-center bg-[--color-background-primary100]"
@@ -92,25 +93,29 @@ export const RWAStock = ({ item, isLast = false }) => {
 
                     <View className="flex-col" style={proportStyles.gap4}>
                         <View className="flex flex-row items-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 style={proportStyles.fontSize15}
                                 className="font-[600] text-[--color-text]"
+                                useFontForAllLanguages
                             >
                                 {item.symbol + '.M'}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
                                 style={proportStyles.fontSize12}
                                 className="font-[500] text-[--color-text-subtle]"
+                                useFontForAllLanguages
                             >
                                 {' '}
                                 / USDT
-                            </Text>
+                            </AppText>
                         </View>
                         {/* <View className="flex-row gap-1">
-                            <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                            <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
                                 买入/做多{' '}
-                            </Text>
-                            <Text className="text-[12px] font-[500] text-[--color-text]">10X</Text>
+                            </AppText>
+                            <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text]" useFontForAllLanguages>10X</AppText>
                         </View> */}
                     </View>
                 </View>
@@ -122,46 +127,60 @@ export const RWAStock = ({ item, isLast = false }) => {
             <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
                             {t('investment_balance')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className=" font-[500] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 item.balance
                             )}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[500] text-[--color-text-subtle]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text-subtle]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
+                                    ***
+                                </AppText>
                             ) : (
                                 '$' + item.amtTotal
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_unrealized_profit_loss')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="text-[14px] font-[500] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : item?.pnlAmt > 0 ? (
                                 item?.pnlAmt
                             ) : item?.pnlAmt < 0 ? (
@@ -169,13 +188,17 @@ export const RWAStock = ({ item, isLast = false }) => {
                             ) : (
                                 '0.00'
                             )}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
+                            useFontForAllLanguages
                             className={` font-[500] ${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text-subtle]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
+                                    ***
+                                </AppText>
                             ) : item?.pnlRatio > 0 ? (
                                 `+${item?.pnlRatio}%`
                             ) : item?.pnlRatio < 0 ? (
@@ -183,31 +206,36 @@ export const RWAStock = ({ item, isLast = false }) => {
                             ) : (
                                 '0%'
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_latest_price')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="text-[14px] font-[500] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 '$' + item.price
                             )}
-                            {/* <Text
+                            {/* <AppText fontFamily="medium"
                                 className={`${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                             >
                                 {showBalance ? (
-                                    <Text className="text-[--color-text]">***</Text>
+                                    <AppText fontFamily="medium" className="text-[--color-text]">***</AppText>
                                 ) : (
                                     `(${
                                         item?.pnlRatio > 0
@@ -217,28 +245,33 @@ export const RWAStock = ({ item, isLast = false }) => {
                                               : '0%'
                                     })`
                                 )}
-                            </Text> */}
-                        </Text>
+                            </AppText> */}
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_cost_price')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[500] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : item?.costPrice == 0 || item?.costPrice ? (
                                 `$${item?.costPrice}`
                             ) : (
                                 '--'
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </View>
@@ -369,45 +402,54 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             proportStyles.br4,
                         ]}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize12}
                             className="text-[#fff] text-center font-[600] leading-normal"
+                            useFontForAllLanguages
                         >
                             {item.longFlag == 1 ? t('stonks_open_long') : t('stonks_open_short')}
-                        </Text>
+                        </AppText>
                     </View>
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         style={proportStyles.fontSize14}
                         className="text-[--color-text] font-[500] leading-normal"
+                        useFontForAllLanguages
                     >
                         {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
-                    </Text>
+                    </AppText>
                     <View
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize12}
                             className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                            useFontForAllLanguages
                         >
                             {item.marginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                             {item.leverage + 'X'}
-                        </Text>
+                        </AppText>
                     </View>
                 </Pressable>
             </View>
             <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_unrealized_pnl')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
                             style={{
                                 padding: 0,
                                 width: getScaledSize(120),
@@ -423,20 +465,25 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             }}
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 formatPnl(pnlDisplayValue)
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className=" font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_share_modal_rate')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
                             style={{
                                 padding: 0,
                                 width: getScaledSize(120),
@@ -453,85 +500,104 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             }}
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 formatRate(rateDisplayValue)
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400]  text-[--color-text-subtle]"
                         >
                             {t('commonall_enterfield_text_amount_ccy')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 truncateDecimals(item.nowAmtTotal, 2) + ' USDT'
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_margin')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 item.posMargin
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
 
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_opening_prices')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 item.avgPrice
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_mark_price')}
-                        </Text>
+                        </AppText>
                         {showBalance ? (
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 style={proportStyles.fontSize15}
                                 className="font-[600] text-[--color-text] text-right"
                             >
                                 ***
-                            </Text>
+                            </AppText>
                         ) : (
                             <AnimatedTextInput
                                 className="text-[--color-text] font-[600]"
@@ -540,6 +606,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                     padding: 0,
                                     width: getScaledSize(120),
                                     textAlign: 'right',
+                                    fontFamily: 'MaisonNeueDemi',
                                     ...proportStyles.fontSize15,
                                 }}
                                 animatedProps={markPriceAnimatedProps}
@@ -550,41 +617,51 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                 </View>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('stonks_liquidation_price')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 item.liqPrice
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize13}
                             className="font-[400] text-[--color-text-subtle]"
                         >
                             {t('trade_stop_order_chart_tp_sl_quick_add_tp')}/
                             {t('trade_stop_order_chart_tp_sl_quick_add_sl')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize15}
                             className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
                         >
                             {showBalance ? (
-                                <Text className="text-[--color-text]">***</Text>
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
                             ) : (
                                 `${item.profitPrice == 0 ? '--' : item.profitPrice} / ${item.lossPrice == 0 ? '--' : item.lossPrice}`
                             )}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </View>
@@ -680,12 +757,12 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
 //                         style={[styles.tabChip]}
 //                         className={`${changeListState === index ? 'bg-[--color-background-primary100]' : ''} px-[12px] h-[30px]  items-center justify-center`}
 //                     >
-//                         <Text
+//                         <AppText fontFamily="medium"
 //                             style={proportStyles.fontSize13}
 //                             className="font-[500] text-[--color-text] text-center"
 //                         >
 //                             {item}
-//                         </Text>
+//                         </AppText>
 //                     </Pressable>
 //                 ))}
 //             </View>

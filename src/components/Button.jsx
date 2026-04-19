@@ -24,7 +24,8 @@
  * />
  */
 import React from 'react'
-import { TouchableOpacity, Text, View, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { ps } from '@/utils/size-matters'
 export default function Button({
@@ -94,12 +95,14 @@ export default function Button({
                 )}
 
                 {title && (
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className={`text-[${textColor}] font-[500]`}
                         style={{ lineHeight: ps(height), ...proportStyles.fontSize16 }}
+                        useFontForAllLanguages={/\d/.test(String(title))}
                     >
                         {title}
-                    </Text>
+                    </AppText>
                 )}
 
                 {icon && iconPosition === 'right' && (

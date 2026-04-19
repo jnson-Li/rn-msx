@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import AppText from '@/components/AppText'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
@@ -109,27 +110,40 @@ export default function WithdrawalRecord() {
                 }}
             >
                 <View className="flex-row items-center justify-between">
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs16}
+                        useFontForAllLanguages
+                    >
                         {item.coin}
-                    </Text>
-                    <Text className="font-[500]" style={[proportStyles.fs16, { color: '#FF5000' }]}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500]"
+                        style={[proportStyles.fs16, { color: '#FF5000' }]}
+                        useFontForAllLanguages
+                    >
                         -{truncateDecimalTrimZero(Number(item.amount), 6, true)}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs12}
+                        useFontForAllLanguages
                     >
                         {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         style={[proportStyles.fs12, { color: status.color }]}
                         className="font-[400]"
                     >
                         {status.text}
-                    </Text>
+                    </AppText>
                 </View>
             </TouchableOpacity>
         )
@@ -148,9 +162,13 @@ export default function WithdrawalRecord() {
                     style={[styles.emptyImage, proportStyles.mb12]}
                     resizeMode="contain"
                 />
-                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle]"
+                    style={proportStyles.fs14}
+                >
                     {t('colisting_list_text_nodata')}
-                </Text>
+                </AppText>
             </View>
         )
     }

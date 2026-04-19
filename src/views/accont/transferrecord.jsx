@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { getTransferRecord } from '@/api/xcard.js'
@@ -108,24 +109,39 @@ export default function TransferRecord() {
                 }}
             >
                 <View className="flex-row justify-between">
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                    >
                         {t('account_asset_transfer') +
                             handleDirect(item.fromAcctType, item.toAcctType)}
-                    </Text>
-                    <Text className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
                         {item.toAmt + ' USDT'}
-                    </Text>
+                    </AppText>
                 </View>
                 <View className="flex-row justify-between">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text-weak]"
                         style={proportStyles.fs12}
+                        useFontForAllLanguages
                     >
                         {dayjs(item.applyTime).format('YYYY/MM/DD HH:mm:ss')}
-                    </Text>
-                    <Text className="font-[400] text-[--color-text]" style={proportStyles.fs12}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[400] text-[--color-text]"
+                        style={proportStyles.fs12}
+                    >
                         {renderState(item.status)}
-                    </Text>
+                    </AppText>
                 </View>
                 <View
                     style={{
@@ -151,9 +167,13 @@ export default function TransferRecord() {
                     style={[styles.emptyImage, proportStyles.mb12]}
                     resizeMode="contain"
                 />
-                <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle]"
+                    style={proportStyles.fs14}
+                >
                     {t('common_no_related_data')}
-                </Text>
+                </AppText>
             </View>
         )
     }

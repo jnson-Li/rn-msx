@@ -1,7 +1,6 @@
 import React, { useState, useLayoutEffect, useCallback, useRef, useMemo, useEffect } from 'react'
 import {
     View,
-    Text,
     TouchableOpacity,
     TouchableWithoutFeedback,
     Keyboard,
@@ -10,6 +9,7 @@ import {
     Pressable,
     ActivityIndicator,
 } from 'react-native'
+import AppText from '@/components/AppText'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
@@ -444,7 +444,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     { paddingBottom: insets.bottom + proportStyles.pb32.paddingBottom },
                 ]}
             >
-                {/* <Text className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</Text> */}
+                {/* <AppText fontFamily="medium" className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</AppText> */}
                 <View
                     className="flex-col items-center justify-center flex-1"
                     style={proportStyles.gap24}
@@ -462,18 +462,20 @@ export default function withdrawalScreen({ route, navigation }) {
                     >
                         <SuccessIcon2 size={proportStyles.w48.width} />
                     </View>
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text] font-[600]"
                         style={[proportStyles.fs18, proportStyles.lh20]}
                     >
                         {t('account_asset_withdraw_submitted')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-weak] font-[400] text-center"
                         style={[proportStyles.fs14, proportStyles.lh16]}
                     >
                         {t('account_asset_withdraw_confirmation')}
-                    </Text>
+                    </AppText>
                 </View>
                 <View className="w-full">
                     <Button
@@ -586,12 +588,13 @@ export default function withdrawalScreen({ route, navigation }) {
                             focusedField={amountInputFocused}
                             rightSlot={
                                 <View className="flex-row items-center">
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.pr12]}
                                     >
                                         USDT
-                                    </Text>
+                                    </AppText>
                                     <Pressable
                                         onPress={() => {
                                             setValue('amount', localBalance, {
@@ -599,7 +602,8 @@ export default function withdrawalScreen({ route, navigation }) {
                                             })
                                         }}
                                     >
-                                        <Text
+                                        <AppText
+                                            fontFamily="medium"
                                             className="font-[500]"
                                             style={[
                                                 proportStyles.fs14,
@@ -607,7 +611,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                             ]}
                                         >
                                             {t('commonall_column_tab_all')}
-                                        </Text>
+                                        </AppText>
                                     </Pressable>
                                 </View>
                             }
@@ -615,9 +619,11 @@ export default function withdrawalScreen({ route, navigation }) {
 
                         <View className="flex-row justify-between">
                             <View className="flex-row items-center" style={proportStyles.gap12}>
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text-subtle] font-[500]"
                                     style={proportStyles.fs12}
+                                    useFontForAllLanguages
                                 >
                                     {t('account_asset_equivalent')}:{' '}
                                     {'$ ' +
@@ -625,28 +631,31 @@ export default function withdrawalScreen({ route, navigation }) {
                                             Number(withdrawalInfo?.price) * Number(localBalance),
                                             2,
                                         ) ?? '0')}
-                                </Text>
+                                </AppText>
                                 {normalizedUserType === 2 &&
                                     Number.isFinite(parseFloat(watch('amount'))) &&
                                     parseFloat(watch('amount')) > withdrawableBalance && (
                                         <Pressable onPress={handleTransfer}>
-                                            <Text
+                                            <AppText
+                                                fontFamily="medium"
                                                 style={proportStyles.fs14}
                                                 className="text-[--color-text-green-deep] font-[500]"
                                             >
                                                 {t('account_asset_transfer')}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     )}
                             </View>
 
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-subtle] font-[500]"
                                 style={proportStyles.fs12}
+                                useFontForAllLanguages
                             >
                                 {t('account_asset_available')}:{' '}
                                 {truncateDecimalTrimZero(localBalance, 2) ?? '0'}
-                            </Text>
+                            </AppText>
                         </View>
                     </View>
                     <View className="flex-col items-center">
@@ -666,29 +675,34 @@ export default function withdrawalScreen({ route, navigation }) {
                                         {t('commonall_column_tab_network_fee')}
                                     </DottedUnderlineText>
                                 </Pressable>
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[proportStyles.fs14, proportStyles.lh20]}
+                                    useFontForAllLanguages
                                 >
                                     {FIX_FEE} USDT
-                                </Text>
+                                </AppText>
                             </View>
                             <View className="flex-row items-center justify-between">
                                 <View>
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.lh20]}
                                     >
                                         {/* {' '} */}
                                         {t('account_asset_expected_arrival')}
-                                    </Text>
+                                    </AppText>
                                 </View>
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[600]"
                                     style={[proportStyles.fs18, proportStyles.lh20]}
+                                    useFontForAllLanguages
                                 >
                                     {Math.max(Number(watch('amount')) - FIX_FEE, 0).toFixed(2)} USDT
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                         <View className="w-full" style={proportStyles.mt32}>
@@ -710,12 +724,13 @@ export default function withdrawalScreen({ route, navigation }) {
             <BottomCard ref={selectNetworkCardRef}>
                 <View style={[proportStyles.gap24]}>
                     <View className="flex-col" style={[proportStyles.gap24]}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={[proportStyles.fs18, proportStyles.lh20]}
                         >
                             {t('receive_network')}
-                        </Text>
+                        </AppText>
                     </View>
                     <View
                         className="flex-row items-center bg-[--color-background-primary100] border border-[--color-border-line]"
@@ -727,12 +742,13 @@ export default function withdrawalScreen({ route, navigation }) {
                         ]}
                     >
                         <Tips size={proportStyles.w14.width} />
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs12, proportStyles.lh20]}
                         >
                             {t('account_asset_withdraw_network_warning')}
-                        </Text>
+                        </AppText>
                     </View>
                     {selectNetwork.map((item, index) => (
                         <Pressable
@@ -750,23 +766,26 @@ export default function withdrawalScreen({ route, navigation }) {
                                     source={item.icon}
                                     style={[proportStyles.w16, proportStyles.h16]}
                                 />
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[proportStyles.fs16, proportStyles.mb4]}
                                 >
                                     {item.name}
-                                </Text>
+                                </AppText>
                             </View>
                             {/* 去除手续费 */}
-                            {/* <Text className="text-[--color-text-weak] font-[400] text-[12px]">
+                            {/* <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400] text-[12px]">
                                 {t('commonall_column_tab_fees')}：{item.handlingfee}
-                            </Text> */}
-                            <Text
+                            </AppText> */}
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-weak] font-[400]"
                                 style={proportStyles.fs12}
+                                useFontForAllLanguages
                             >
                                 {t('account_asset_arrival_time')}：{item.moneytime}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     ))}
                 </View>
@@ -780,26 +799,29 @@ export default function withdrawalScreen({ route, navigation }) {
                 <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                     <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
                                 style={[proportStyles.fs18, proportStyles.lh18]}
                             >
                                 {t('account_asset_withdraw_fee_title')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-row">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[400]"
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
                                 {t('account_asset_withdraw_fee_content')}
-                            </Text>
+                            </AppText>
                         </View>
                         <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handleNetworkFee}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className=" text-[--color-text] font-[500]"
                                 style={[
                                     proportStyles.fs16,
@@ -808,7 +830,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 ]}
                             >
                                 {t('account_asset_ok')}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     </View>
                 </View>
@@ -823,20 +845,22 @@ export default function withdrawalScreen({ route, navigation }) {
                 <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                     <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
                                 style={[proportStyles.fs18]}
                             >
                                 {t('account_asset_withdraw_risk_title')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-row">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[400] leading-normal"
                                 style={[proportStyles.fs14]}
                             >
                                 {t('account_asset_withdraw_risk_content')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View
                             style={{ marginHorizontal: -ps(24) }}
@@ -846,7 +870,8 @@ export default function withdrawalScreen({ route, navigation }) {
                                 className="flex-1 flex-row justify-center"
                                 onPress={() => setShowRiskModal(false)}
                             >
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[
                                         proportStyles.fs16,
@@ -855,7 +880,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     ]}
                                 >
                                     {t('colisting_general_btn_cancel')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                             <View
                                 className="bg-[--color-background-primary100]"
@@ -868,7 +893,8 @@ export default function withdrawalScreen({ route, navigation }) {
                                     setShowRiskModal(false)
                                 }}
                             >
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[600] text-[--color-text-down]"
                                     style={[
                                         proportStyles.fs16,
@@ -877,7 +903,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     ]}
                                 >
                                     {t('account_asset_withdraw_risk_continue')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </View>
                     </View>
@@ -896,27 +922,30 @@ export default function withdrawalScreen({ route, navigation }) {
                 <View style={[proportStyles.ph16, proportStyles.pv24]}>
                     <View className="flex-col">
                         <View className="flex-row items-center justify-between">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="flex-1 text-[--color-text] font-[600] text-center leading-normal"
                                 style={[proportStyles.fs16]}
                             >
                                 {t('verification_bind_the_identity')}
-                            </Text>
+                            </AppText>
                         </View>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-weak] text-center leading-normal"
                             style={[proportStyles.fs14, proportStyles.pt4]}
                         >
                             {t('input_verification_code_the_identity')}
-                        </Text>
+                        </AppText>
                         <VerificationCodeInput key={show2FAModal} getCodeValue={get2FACodeValue} />
                         {codeError2FA && (
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-error]"
                                 style={[proportStyles.pb20, proportStyles.fs12]}
                             >
                                 {t('verification_code_error')}
-                            </Text>
+                            </AppText>
                         )}
                         <Pressable
                             className="w-full rounded-full bg-[--color-text] items-center justify-center"
@@ -927,9 +956,12 @@ export default function withdrawalScreen({ route, navigation }) {
                             {step2Loading ? (
                                 <ActivityIndicator color="#d9d9d9" />
                             ) : (
-                                <Text className="text-[--color-text-high] text-lg font-[500]">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-high] text-lg font-[500]"
+                                >
                                     {t('ok_component_okline_common_confirm')}
-                                </Text>
+                                </AppText>
                             )}
                         </Pressable>
                     </View>

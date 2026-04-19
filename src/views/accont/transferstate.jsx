@@ -1,5 +1,6 @@
 import React from 'react'
-import { View, Text, Image } from 'react-native'
+import { View, Image } from 'react-native'
+import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals2 } from '@/utils/utils'
@@ -71,33 +72,38 @@ export default function TransferState({ route, navigation }) {
                         <SuccessIcon2 size={proportStyles.w48.width} />
                     </View>
 
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[500] text-[--color-text]"
                         style={[proportStyles.mb16, proportStyles.fs18, proportStyles.lh20]}
+                        useFontForAllLanguages
                     >
                         {t('account_asset_transferred') +
                             ' ' +
                             truncateDecimals2(record?.toAmt, 2) +
                             ' USDT'}
-                    </Text>
+                    </AppText>
 
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="text-center font-[400] leading-normal text-[--color-text-weak]"
                         style={[proportStyles.fs16]}
                     >
                         {handleDirect(record?.fromAcctType, record?.toAcctType)}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex w-full flex-col" style={proportStyles.gap16}>
                     <View className="flex-row justify-between">
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] leading-normal text-[--color-text]"
                             style={proportStyles.fs16}
                         >
                             {t('account_asset_status')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className={`font-[500] leading-normal ${
                                 record.status == '1'
                                     ? 'text-[--color-text-warning]'
@@ -108,22 +114,25 @@ export default function TransferState({ route, navigation }) {
                             style={proportStyles.fs16}
                         >
                             {renderState(record?.status)}
-                        </Text>
+                        </AppText>
                     </View>
 
                     <View className="flex-row flex justify-between">
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] text-[--color-text] leading-normal"
                             style={proportStyles.fs16}
                         >
                             {t('commonall_text_title_time')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="font-[500] text-[--color-text] leading-normal"
                             style={proportStyles.fs16}
+                            useFontForAllLanguages
                         >
                             {dayjs(record?.applyTime).format('YYYY/MM/DD HH:mm:ss')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </View>

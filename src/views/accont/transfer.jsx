@@ -1,7 +1,6 @@
 import React, { useState, useLayoutEffect, useCallback, useRef, useMemo, useEffect } from 'react'
 import {
     View,
-    Text,
     TouchableOpacity,
     TouchableWithoutFeedback,
     Keyboard,
@@ -9,6 +8,7 @@ import {
     StyleSheet,
     Pressable,
 } from 'react-native'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import {
     submitTransferInfo,
@@ -296,18 +296,20 @@ export default function Transfer({ route, navigation }) {
                                 // onPress={() => setShowFromAccount(true)}
                             >
                                 <View>
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-[400] text-[--color-text-weak]"
                                         style={proportStyles.fs12}
                                     >
                                         {t('account_asset_from')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-[500] text-[--color-text]"
                                         style={proportStyles.fs16}
                                     >
                                         {fromAccount.label}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </View>
                         </View>
@@ -321,18 +323,20 @@ export default function Transfer({ route, navigation }) {
                                 // onPress={() => setShowToAccount(true)}
                             >
                                 <View>
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-[400] text-[--color-text-weak]"
                                         style={proportStyles.fs12}
                                     >
                                         {t('account_asset_to')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-[500] text-[--color-text]"
                                         style={proportStyles.fs16}
                                     >
                                         {toAccount.label}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </View>
                         </View>
@@ -357,13 +361,14 @@ export default function Transfer({ route, navigation }) {
                     </View>
 
                     <View className="flex flex-col" style={proportStyles.gap8}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] text-[--color-text-weak]"
                             style={proportStyles.fs12}
                         >
                             {t('account_asset_transfer') +
                                 t('commonall_enterfield_text_amount_ccy')}
-                        </Text>
+                        </AppText>
 
                         <View className="flex flex-col" style={proportStyles.gap12}>
                             <View>
@@ -394,13 +399,15 @@ export default function Transfer({ route, navigation }) {
                                             style={proportStyles.gap8}
                                             onPress={onClickAll}
                                         >
-                                            <Text
+                                            <AppText
+                                                fontFamily="medium"
                                                 className="font-[500] text-[--color-text]"
                                                 style={proportStyles.fs14}
                                             >
                                                 USDT
-                                            </Text>
-                                            <Text
+                                            </AppText>
+                                            <AppText
+                                                fontFamily="medium"
                                                 className="font-[400] text-[--color-text-green]"
                                                 style={[
                                                     proportStyles.fs14,
@@ -408,79 +415,92 @@ export default function Transfer({ route, navigation }) {
                                                 ]}
                                             >
                                                 {t('commonall_column_tab_all')}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     }
                                 />
                                 {/* 错误提示（余额、最小金额等） */}
                                 {watchState().show && (
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-[400] text-[--color-text-error]"
                                         style={proportStyles.fs12}
                                     >
                                         {watchState().message}
-                                    </Text>
+                                    </AppText>
                                 )}
                             </View>
 
                             {/* 余额 */}
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[400] text-[--color-text-weak]"
                                 style={proportStyles.fs12}
+                                useFontForAllLanguages
                             >
                                 {t('available')}: {showBanlance} USDT
-                            </Text>
+                            </AppText>
 
                             {/* 免费额度 */}
                             <View className="flex flex-row items-center justify-between">
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[400] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
+                                    useFontForAllLanguages
                                 >
                                     {t('fee_free_quota')}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[400] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
+                                    useFontForAllLanguages
                                 >
                                     {truncateDecimalTrimZero(
                                         transferInfo?.freeTransferQuota || 0,
                                         2,
                                     )}{' '}
                                     USDT
-                                </Text>
+                                </AppText>
                             </View>
 
                             {/* 手续费 */}
                             <View className="flex flex-row items-center justify-between">
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[400] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
                                 >
                                     {t('account_asset_estimated_fee')}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[500] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
+                                    useFontForAllLanguages
                                 >
                                     {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USDT
-                                </Text>
+                                </AppText>
                             </View>
 
                             {/* 实际到账 */}
                             <View className="flex flex-row items-center justify-between">
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[400] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
                                 >
                                     {t('account_asset_actual_arrival')}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[500] text-[--color-text]"
                                     style={proportStyles.fs14}
+                                    useFontForAllLanguages
                                 >
                                     {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USDT
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     </View>
