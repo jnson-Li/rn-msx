@@ -105,6 +105,7 @@ const AnnouncementDetails = ({ route }) => {
                     <AppText
                         className="text-[--color-text-weak] mt-6 text-[14px]"
                         fontFamily="regular"
+                        useFontForAllLanguages
                     >
                         {formatAnnouncementTime(announcementDetails?.ctime)}
                     </AppText>

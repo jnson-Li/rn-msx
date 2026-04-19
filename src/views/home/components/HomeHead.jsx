@@ -251,6 +251,7 @@ const HomeHead = ({ navigation }) => {
                             <AppText
                                 className="text-[--color-text] font-semibold"
                                 style={styles.balanceValue}
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {showBalance ? '******' : '$' + formatNumberMany(displayValue)}

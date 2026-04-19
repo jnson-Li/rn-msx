@@ -258,6 +258,7 @@ const Announcement = () => {
                         <AppText
                             className="text-[--color-text-weak] text-[12px] mt-3"
                             fontFamily="regular"
+                            useFontForAllLanguages
                         >
                             {formatAnnouncementTime(item.ctime)}
                         </AppText>

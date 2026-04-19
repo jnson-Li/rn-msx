@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react'
 import {
     View,
-    Text,
     TouchableOpacity,
     ScrollView,
     Image,
@@ -21,6 +20,7 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import {
     Button as UIButton,
     ButtonText,
@@ -509,13 +509,14 @@ export default function PersonalCenter({ navigation }) {
                 <View className="items-center justify-center " style={styles.gridIconWrap}>
                     {item.icon}
                 </View>
-                <Text
+                <AppText
                     numberOfLines={1}
                     className="font-[400] leading-normal text-center text-[--color-text]"
                     style={[styles.gridText, { color: colors.colorText }]}
+                    fontFamily="regular"
                 >
                     {item.labelKey ? t(item.labelKey) : item.label}
-                </Text>
+                </AppText>
             </Pressable>
         )
     }
@@ -533,12 +534,13 @@ export default function PersonalCenter({ navigation }) {
 
         return (
             <View style={styles.section}>
-                <Text
+                <AppText
                     className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
+                    fontFamily="medium"
                 >
                     {t('personal_center_common_functions')}
-                </Text>
+                </AppText>
                 <View className="flex-row flex-wrap">
                     {NEED_RENDER.map((item) => renderGridItem(item, handleQuickItemPress))}
                 </View>
@@ -559,12 +561,13 @@ export default function PersonalCenter({ navigation }) {
 
         return (
             <View style={styles.section}>
-                <Text
+                <AppText
                     className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
+                    fontFamily="medium"
                 >
                     {t('personal_center_trading')}
-                </Text>
+                </AppText>
                 <View className="flex-row flex-wrap">
                     {NEED_RENDER.map((item) => renderGridItem(item, handlePopularItemPress))}
                 </View>
@@ -585,12 +588,13 @@ export default function PersonalCenter({ navigation }) {
 
         return (
             <View style={styles.section}>
-                <Text
+                <AppText
                     className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
+                    fontFamily="medium"
                 >
                     {t('personal_center_more')}
-                </Text>
+                </AppText>
                 <View className="flex-row flex-wrap">
                     {NEED_RENDER.map((item) => renderGridItem(item, handleMoreItemPress))}
                 </View>
@@ -611,12 +615,13 @@ export default function PersonalCenter({ navigation }) {
 
         return (
             <View style={styles.section}>
-                <Text
+                <AppText
                     className="font-medium leading-normal"
                     style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
+                    fontFamily="medium"
                 >
                     {t('personal_center_help')}
-                </Text>
+                </AppText>
                 <View className="flex-row flex-wrap">
                     {NEED_RENDER.map((item) => renderGridItem(item, handleHelpItemPress))}
                 </View>
@@ -644,29 +649,33 @@ export default function PersonalCenter({ navigation }) {
                     />
                     {isLogin ? (
                         <View className="flex-col flex-1" style={[proportStyles.gap8]}>
-                            <Text
+                            <AppText
                                 className="font-[600] leading-normal"
                                 style={[styles.userName, { color: colors.colorTextPrimary }]}
                                 numberOfLines={1}
+                                fontFamily="semibold"
+                                useFontForAllLanguages
                             >
                                 {obfuscateEmail(userInfo.email)}
-                            </Text>
+                            </AppText>
                             {/* <CopyIcon size={16}  /> */}
                             <Pressable
                                 activeOpacity={0.8}
                                 className="flex-row items-start gap-[4px]"
                                 onPress={() => handleCopyUid(userInfo.id)}
                             >
-                                <Text
+                                <AppText
                                     className="font-[400] leading-normal text-[--color-text-weak]"
                                     style={[
                                         proportStyles.fs14,
                                         proportStyles.lh16,
                                         { includeFontPadding: false },
                                     ]}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
                                 >
                                     UID: {userInfo.id}
-                                </Text>
+                                </AppText>
                                 <View style={{ marginTop: -2 }}>
                                     <CopyIcon size={20} />
                                 </View>
@@ -682,12 +691,13 @@ export default function PersonalCenter({ navigation }) {
                                     alignSelf: 'flex-start',
                                 }}
                             >
-                                <Text
+                                <AppText
                                     className="text-[10px] font-[400] leading-normal"
                                     style={{ color: colors.colorTextGreenDeep }}
+                                    fontFamily="regular"
                                 >
                                     {userInfo.email_verified ? '已认证' : '未认证'}
-                                </Text>
+                                </AppText>
                             </View> */}
                         </View>
                     ) : (
@@ -697,24 +707,26 @@ export default function PersonalCenter({ navigation }) {
                             // style={{ backgroundColor: 'green', width: 30 }}
                         >
                             <View style={{ width: '65%' }}>
-                                <Text
+                                <AppText
                                     className="text-[--color-text] font-[600] leading-normal"
                                     style={styles.guestTitle}
+                                    fontFamily="semibold"
                                 >
                                     {t('stonks_welcome')} MSX
-                                </Text>
+                                </AppText>
                             </View>
                             <View style={{ width: '65%' }}>
-                                <Text
+                                <AppText
                                     className="text-wrap  font-[400] text-[--color-text-weak] leading-normal"
                                     style={[
                                         proportStyles.fs14,
                                         proportStyles.lh16,
                                         { includeFontPadding: false },
                                     ]}
+                                    fontFamily="regular"
                                 >
                                     {t('stonks_brand_slogan').replace(/\n/g, '\n')}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )}
@@ -801,9 +813,13 @@ export default function PersonalCenter({ navigation }) {
                         </Heading>
                     </ModalHeader>
                     <ModalBody className="py-6">
-                        <Text className="text-[--color-text] font-bold" style={styles.logoutTip}>
+                        <AppText
+                            className="text-[--color-text] font-bold"
+                            style={styles.logoutTip}
+                            fontFamily="bold"
+                        >
                             {t('log_out_tip')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter>
                         <UIButton

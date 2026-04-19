@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { HStack, VStack } from '@/components/ui'
-import { Text, Pressable, View, StyleSheet } from 'react-native'
+import { Pressable, View, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
 import iconbg from '../../../../assets/iconbg.png'
@@ -118,33 +119,42 @@ const About = () => {
                 className="items-center justify-center w-full border-b border-[--color-border-line]"
                 style={styles.headerSection}
             >
-                <Image
-                    source={iconbg}
-                    style={styles.logo}
-                    contentFit="contain"
-                />
-                <Text className="text-[--color-text]" style={styles.appName}>
+                <Image source={iconbg} style={styles.logo} contentFit="contain" />
+                <AppText className="text-[--color-text]" style={styles.appName} fontFamily="medium">
                     MSX
-                </Text>
-                <Text className="text-[--color-text]" style={styles.versionText}>
+                </AppText>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.versionText}
+                    fontFamily="regular"
+                >
                     {t('about_version', { version: pkg.version })}
-                </Text>
+                </AppText>
                 {shouldShowEasUpdateIndicator && (
                     <>
-                        <Text
+                        <AppText
                             className="text-[--color-text-subtle]"
                             style={[styles.updateMetaText, styles.updateMetaFirstText]}
+                            fontFamily="regular"
                         >
                             {t('about_update', {
                                 label: formatUpdateDisplayLabel(updateInfo.current),
                             })}
-                        </Text>
-                        <Text className="text-[--color-text-subtle]" style={styles.updateMetaText}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.updateMetaText}
+                            fontFamily="regular"
+                        >
                             {t('about_channel', {
                                 channel: updateInfo.current.channel || 'default',
                             })}
-                        </Text>
-                        <Text className="text-[--color-text-subtle]" style={styles.updateMetaText}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.updateMetaText}
+                            fontFamily="regular"
+                        >
                             {updateInfo.lastApplied?.applied
                                 ? t('about_last_applied', {
                                       label: formatUpdateDisplayLabel(
@@ -152,18 +162,25 @@ const About = () => {
                                       ),
                                   })
                                 : t('about_last_applied_none')}
-                        </Text>
+                        </AppText>
                     </>
                 )}
             </VStack>
             <VStack style={styles.cardSection}>
                 <Pressable>
                     <HStack className="items-center justify-between" style={styles.row}>
-                        <Text className="text-[--color-text]" style={styles.rowTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
                             {t('about_check_updates')}
-                        </Text>
+                        </AppText>
                         <HStack className="items-center">
-                            <AlignAndroidText className="text-[--color-text]" style={styles.rowValue}>
+                            <AlignAndroidText
+                                className="text-[--color-text]"
+                                style={styles.rowValue}
+                            >
                                 v{pkg.version}
                             </AlignAndroidText>
                             <Icon
@@ -176,12 +193,21 @@ const About = () => {
                     </HStack>
                 </Pressable>
                 <HStack className="items-center justify-between" style={styles.row}>
-                    <Text className="text-[--color-text]" style={styles.rowTitle}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.rowTitle}
+                        fontFamily="medium"
+                    >
                         {t('about_email')}
-                    </Text>
-                    <Text className="text-[--color-text]" style={styles.rowValue}>
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.rowValue}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
                         info@msx.com
-                    </Text>
+                    </AppText>
                 </HStack>
 
                 <Pressable
@@ -190,9 +216,13 @@ const About = () => {
                     }}
                 >
                     <HStack className="items-center justify-between" style={styles.row}>
-                        <Text className="text-[--color-text]" style={styles.rowTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
                             {t('about_official_website')}
-                        </Text>
+                        </AppText>
 
                         <Icon
                             size={proportionalScale(20)}
@@ -204,9 +234,13 @@ const About = () => {
                 </Pressable>
                 <Pressable onPress={() => setPrivacyProtectionModule(true)}>
                     <HStack className="items-center justify-between" style={styles.row}>
-                        <Text className="text-[--color-text]" style={styles.rowTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
                             {t('about_privacy_policy')}
-                        </Text>
+                        </AppText>
 
                         <Icon
                             size={proportionalScale(20)}
@@ -218,9 +252,13 @@ const About = () => {
                 </Pressable>
                 <Pressable onPress={() => setConfirmSendModule(true)}>
                     <HStack className="items-center justify-between" style={styles.row}>
-                        <Text className="text-[--color-text]" style={styles.rowTitle}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
                             {t('about_terms_of_service')}
-                        </Text>
+                        </AppText>
 
                         <Icon
                             size={proportionalScale(20)}

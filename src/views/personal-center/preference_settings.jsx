@@ -4,7 +4,6 @@ import {
     Platform,
     Pressable,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
     useColorScheme,
@@ -15,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { VStack } from '@/components/ui'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import BottomCard from '@/components/BottomCard'
 import { languageList } from '@/assets/locales/language'
@@ -271,21 +271,23 @@ export default function PreferenceSettings() {
                         onPress={item.onPress}
                         disabled={loading || activeSheet !== null}
                     >
-                        <Text
+                        <AppText
                             className="font-[500] leading-normal"
                             style={[styles.settingLabel, { color: colors.colorText }]}
+                            fontFamily="medium"
                         >
                             {item.label}
-                        </Text>
+                        </AppText>
 
                         <View style={styles.rowRight}>
-                            <Text
+                            <AppText
                                 className={`${i18n.language === 'en' ? 'font-[500]' : 'font-[400]'} leading-normal`}
                                 style={[styles.settingValue, { color: colors.colorTextPrimary }]}
                                 numberOfLines={1}
+                                fontFamily={i18n.language === 'en' ? 'medium' : 'regular'}
                             >
                                 {item.value}
-                            </Text>
+                            </AppText>
                             <RightArrow3 size={16} fill={colors.colorTextSubtleWeak} />
                         </View>
                     </TouchableOpacity>
@@ -301,12 +303,13 @@ export default function PreferenceSettings() {
                 }}
             >
                 <View style={styles.bottomCardContent}>
-                    <Text
+                    <AppText
                         className="font-[500] leading-normal text-center text-[--color-text]"
                         style={styles.bottomCardTitle}
+                        fontFamily="medium"
                     >
                         {t('account_asset_select_language')}
-                    </Text>
+                    </AppText>
                     <VStack className="gap-[0]">
                         {languageList.map((item) => (
                             <Pressable
@@ -316,12 +319,13 @@ export default function PreferenceSettings() {
                                 onPress={() => changeLanguageHandler(item)}
                                 disabled={loading}
                             >
-                                <Text
+                                <AppText
                                     className={`font-[400] leading-normal ${language?.id === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                     style={styles.languageText}
+                                    fontFamily="regular"
                                 >
                                     {item.title}
-                                </Text>
+                                </AppText>
 
                                 {language?.id === item.id && <SelectIcon size={14} />}
                             </Pressable>
@@ -337,12 +341,13 @@ export default function PreferenceSettings() {
                 }}
             >
                 <View style={styles.bottomCardContent}>
-                    <Text
+                    <AppText
                         className="font-[500] leading-normal text-center text-[--color-text]"
                         style={styles.bottomCardTitle}
+                        fontFamily="medium"
                     >
                         {t('account_asset_select_theme')}
-                    </Text>
+                    </AppText>
                     <VStack
                         className="flex flex-row justify-between"
                         // style={{ backgroundColor: 'red' }}
@@ -367,12 +372,13 @@ export default function PreferenceSettings() {
                                     }
                                     style={{ width: 80, height: 140 }}
                                 />
-                                <Text
+                                <AppText
                                     className={`font-[500] ${followTheSystem === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                     style={styles.themeText}
+                                    fontFamily="medium"
                                 >
                                     {item.title}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         ))}
                     </VStack>

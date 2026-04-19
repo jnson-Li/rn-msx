@@ -78,7 +78,11 @@ export default function HomeAnnouncementSection({
 
     return (
         <View>
-            <AppText style={styles.title} className="font-medium text-[--color-text]" fontFamily="medium">
+            <AppText
+                style={styles.title}
+                className="font-medium text-[--color-text]"
+                fontFamily="medium"
+            >
                 {resolvedTitle}
             </AppText>
 
@@ -112,6 +116,7 @@ export default function HomeAnnouncementSection({
                               style={styles.itemTime}
                               className="text-[--color-text-weak]"
                               fontFamily="regular"
+                              useFontForAllLanguages
                           >
                               {item.time}
                           </AppText>
