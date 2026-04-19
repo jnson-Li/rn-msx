@@ -32,22 +32,22 @@ export default function ContractDetails({ route }) {
     // 这里依赖 useTradingData 内部的 subscribe/unsubscribe 去触发连接与退订。
     useTradingData([])
 
-    useEffect(() => {
-        const symbolFromRoute = route?.params?.symbol
-        const typeFromRoute = route?.params?.type
+    // useEffect(() => {
+    //     const symbolFromRoute = route?.params?.symbol
+    //     const typeFromRoute = route?.params?.type
 
-        // 从合约页跳详情时携带 symbol/type，用于确保 useTradingData 订阅条件满足（symbol + type + resolution + isFocused）。
-        // 如果只依赖 redux 的 currentContract，某些情况下 type 可能缺失，导致详情页不订阅。
-        if (symbolFromRoute || typeFromRoute) {
-            dispatch(
-                setCurrentContract((prev) => ({
-                    ...(prev || {}),
-                    ...(symbolFromRoute ? { symbol: symbolFromRoute } : {}),
-                    ...(typeFromRoute ? { type: typeFromRoute } : {}),
-                })),
-            )
-        }
-    }, [dispatch, route?.params?.symbol, route?.params?.type])
+    //     // 从合约页跳详情时携带 symbol/type，用于确保 useTradingData 订阅条件满足（symbol + type + resolution + isFocused）。
+    //     // 如果只依赖 redux 的 currentContract，某些情况下 type 可能缺失，导致详情页不订阅。
+    //     if (symbolFromRoute || typeFromRoute) {
+    //         dispatch(
+    //             setCurrentContract((prev) => ({
+    //                 ...(prev || {}),
+    //                 ...(symbolFromRoute ? { symbol: symbolFromRoute } : {}),
+    //                 ...(typeFromRoute ? { type: typeFromRoute } : {}),
+    //             })),
+    //         )
+    //     }
+    // }, [dispatch, route?.params?.symbol, route?.params?.type])
 
     const handleTradePress = () => {
         navigation.goBack()

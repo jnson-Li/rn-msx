@@ -39,10 +39,10 @@ import NotYetOpen from '@/components/NotYetOpen'
 import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { usePortfolioData } from './hooks/usePortfolioData'
-import { scale, verticalScale } from '@/utils/size-matters'
+import { scale, verticalScale, ps } from '@/utils/size-matters'
 
 // 屏幕高度：用于 contentContainerStyle minHeight，保证内容不足时可滚动
-const { height: SCREEN_HEIGHT } = Dimensions.get('window')
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
 // 子 Tab 芯片样式（与 PortfolioScreen 保持一致）
 const styles = StyleSheet.create({
@@ -467,8 +467,8 @@ export default function AccountPage({ route, navigation }) {
 
                 {/* 分割线 */}
                 <View
-                    className="h-[1px] bg-[--color-border-line]"
-                    style={[proportStyles.mv20, { marginHorizontal: -20 }]}
+                    className="h-[1px] bg-[--color-border-header]"
+                    style={[proportStyles.mv20, { marginHorizontal: -ps(20) }]}
                 />
             </View>
         ),

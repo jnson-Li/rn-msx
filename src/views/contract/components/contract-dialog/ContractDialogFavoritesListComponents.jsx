@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -40,6 +40,7 @@ const FavoritesListComponents = React.memo(
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
         const { t } = useTranslation()
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
 
@@ -255,6 +256,15 @@ const FavoritesListComponents = React.memo(
                                 setContractList((prevList) =>
                                     prevList.filter((contract) => contract.id !== itemId),
                                 )
+                                // 同步更新 Redux store 中的收藏状态
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('取消收藏失败:', err)
@@ -267,7 +277,7 @@ const FavoritesListComponents = React.memo(
                     },
                 )
             },
-            [coType, onCloseDialog, requireLogin],
+            [coType, onCloseDialog, requireLogin, currentContract, dispatch],
         )
 
         // console.log('coType>>>>>>>>>>>>', coType)

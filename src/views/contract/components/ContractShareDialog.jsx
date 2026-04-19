@@ -590,13 +590,13 @@ const ContractShareDialog = ({}, ref) => {
                         size: 'lg',
                         weight: 'bold',
                     }}
-                    rightContent={{
-                        icon: (
-                            <Pressable onPress={() => bottomSheetRef.current?.close()}>
-                                <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
-                            </Pressable>
-                        ),
-                    }}
+                    // rightContent={{
+                    //     icon: (
+                    //         <Pressable onPress={() => bottomSheetRef.current?.close()}>
+                    //             <Icon size={scale(22)} color="--color-text" icon="&#xe63e;" />
+                    //         </Pressable>
+                    //     ),
+                    // }}
                 />
             </View>
             <View className="pt-4">
