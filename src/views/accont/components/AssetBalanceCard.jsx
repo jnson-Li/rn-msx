@@ -293,7 +293,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                     **********
                                 </AppText>
                             ) : (
-                                `${displayConfig.earnings} (${displayConfig.percent})`
+                                ` ${displayConfig.earnings} (${displayConfig.percent})`
                             )}
                         </AppText>
                     </View>
