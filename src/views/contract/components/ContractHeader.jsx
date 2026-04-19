@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
@@ -15,6 +15,7 @@ import { truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
+import AppText from '@/components/AppText'
 
 const ContractHeader = ({
     onPressOpen,
@@ -208,12 +209,13 @@ const ContractHeader = ({
                         <View className="flex-row items-center justify-between w-full">
                             <Pressable onPress={onPressOpen}>
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         className="font-bold text-[--color-text]"
                                         style={proportStyles.fs20}
+                                        useFontForAllLanguages
                                     >
                                         {displaySymbol}
-                                    </Text>
+                                    </AppText>
                                     {/* '--color-text-perpetual': jsTheme.dark.colorTextPerpetual,
                                             '--color-bg-perpetual-t16': jsTheme.dark.colorBgPerpetualT16, */}
                                     <View
@@ -224,12 +226,12 @@ const ContractHeader = ({
                                         ]}
                                         className="bg-[--color-bg-perpetual-t16]"
                                     >
-                                        <Text
+                                        <AppText fontFamily="medium"
                                             className="text-[--color-text-perpetual] text-center font-[400]"
                                             style={proportStyles.fs12}
                                         >
                                             {t('trade_pricelist_subtab_perpetual')}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                     <Icon
                                         size={proportStyles.h16.height}
@@ -280,12 +282,12 @@ const ContractHeader = ({
                                                 })
                                             }}
                                         >
-                                            <Text
+                                            <AppText fontFamily="medium"
                                                 className="iconfont text-[--color-text]"
                                                 style={proportStyles.fs22}
                                             >
                                                 &#xe671;
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     </>
                                 )}
@@ -293,15 +295,20 @@ const ContractHeader = ({
                         </View>
 
                         <View className="flex-row items-center" style={proportStyles.gap4}>
-                            <Text className="text-[--color-text]" style={proportStyles.fs14}>
+                            <AppText fontFamily="medium"
+                                className="text-[--color-text]"
+                                style={proportStyles.fs14}
+                                useFontForAllLanguages
+                            >
                                 {priceDisplay}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText fontFamily="medium"
                                 className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}]`}
                                 style={proportStyles.fs12}
+                                useFontForAllLanguages
                             >
                                 {changeDisplay}
-                            </Text>
+                            </AppText>
                         </View>
                     </View>
                 </HStack>

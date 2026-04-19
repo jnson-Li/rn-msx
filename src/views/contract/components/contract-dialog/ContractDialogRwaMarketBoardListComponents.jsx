@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, TouchableOpacity, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, TouchableOpacity, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch } from 'react-redux'
@@ -288,23 +289,27 @@ const RwaMarketBoardListComponents = React.memo(
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex flex-row items-center">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
                                         {item.symbol}
-                                    </Text>
-                                    <Text className="text-[12px] font-[500] text-[--color-text-subtle]">
+                                    </AppText>
+                                    <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
                                         {' '}
                                         / USDT
-                                    </Text>
+                                    </AppText>
                                 </View>
                                 <View className="flex flex-col items-end">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                        useFontForAllLanguages
+                                    >
                                         {'$' +
                                             truncateDecimalTrimZero(
                                                 item.price,
                                                 item.pricePrecision,
                                             )}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText fontFamily="medium"
+                                        useFontForAllLanguages
                                         className={
                                             item.upDownsScope > 0
                                                 ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -312,13 +317,13 @@ const RwaMarketBoardListComponents = React.memo(
                                         }
                                     >
                                         {truncateDecimalTrimZero(item.upDownsScope, 2) + '%'}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
                                     {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -330,12 +335,12 @@ const RwaMarketBoardListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                     />

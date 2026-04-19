@@ -1,5 +1,5 @@
 import React, { useState, forwardRef, useEffect } from 'react'
-import { View, Text, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
 import StepSelector from '@/components/StepSelector'
 import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +9,7 @@ import { setContractUserConfig } from '@/store/slices/contractslices.js'
 import { updateStockContractUserLeverage } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
 import { proportStyles } from '@/styles/proportStyles'
+import AppText from '@/components/AppText'
 function ContractLeverageDialog(props, ref) {
     const [leverage, setLeverage] = useState(1)
     const contractLeverage = useSelector((state) => state.contract.contractUserConfig?.leverage)
@@ -144,42 +145,43 @@ function ContractLeverageDialog(props, ref) {
 
     return (
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
-            <Text
+            <AppText fontFamily="medium"
                 className="text-[--color-text]"
                 style={[proportStyles.fs16, { fontWeight: '600' }]}
             >
                 {t('stonks_adjust_leverage')}
-            </Text>
+            </AppText>
             <View className="flex-row items-center justify-between" style={proportStyles.mt20}>
                 <Pressable
                     className="flex items-center justify-center"
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageReduce}
                 >
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text-subtle]"
                         style={[proportStyles.fs30, { fontWeight: '400' }]}
                     >
                         -
-                    </Text>
+                    </AppText>
                 </Pressable>
-                <Text
+                <AppText fontFamily="medium"
+                    useFontForAllLanguages
                     className="text-[--color-text]"
                     style={[proportStyles.fs20, proportStyles.mb9, { fontWeight: '400' }]}
                 >
                     {leverage}X
-                </Text>
+                </AppText>
                 <Pressable
                     className="flex items-center justify-center"
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageAdd}
                 >
-                    <Text
+                    <AppText fontFamily="medium"
                         className="text-[--color-text-subtle]"
                         style={[proportStyles.fs30, { fontWeight: '400' }]}
                     >
                         +
-                    </Text>
+                    </AppText>
                 </Pressable>
             </View>
             <View className="">
@@ -195,27 +197,29 @@ function ContractLeverageDialog(props, ref) {
             </View>
             <View style={proportStyles.mt20}>
                 <View className="flex-row justify-between items-center" style={proportStyles.pt10}>
-                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
                         {t('stonks_leverage_set_to')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText fontFamily="medium"
+                        useFontForAllLanguages
                         className="text-[--color-text]"
                         style={[proportStyles.fs12, { fontWeight: 'bold' }]}
-                    >{`${leverage}X`}</Text>
+                    >{`${leverage}X`}</AppText>
                 </View>
                 <View className="flex-row justify-between items-center" style={proportStyles.pv16}>
-                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
                         {t('stonks_current_leverage')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText fontFamily="medium"
+                        useFontForAllLanguages
                         className="text-[--color-text]"
                         style={[proportStyles.fs12, { fontWeight: 'bold' }]}
-                    >{`${contractLeverage}X`}</Text>
+                    >{`${contractLeverage}X`}</AppText>
                 </View>
                 <View className="flex-row justify-between items-center" style={proportStyles.pb10}>
-                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
                         {t('stonks_adjusting_leverage_orders')}
-                    </Text>
+                    </AppText>
                 </View>
             </View>
             <View style={proportStyles.pt20}>

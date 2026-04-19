@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
-import { View, TextInput, Pressable, Text } from 'react-native'
-
+import { View, TextInput, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 // import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
 import TradingViewWebView from '@/views/tradingview/index'
 
@@ -20,7 +20,7 @@ export default function TestComponents() {
                     onPress={() => inputRef.current?.focus()}
                     className="bg-[--primary-color] py-3 rounded-lg items-center active:opacity-80"
                 >
-                    <Text className="text-white font-medium">聚焦输入框</Text>
+                    <AppText fontFamily="medium" className="text-white font-medium">聚焦输入框</AppText>
                 </Pressable>
             </View>
 

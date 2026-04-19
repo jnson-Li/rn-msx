@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react'
-import { View, Text, FlatList, ActivityIndicator, Image } from 'react-native'
+import { View, FlatList, ActivityIndicator, Image } from 'react-native'
 import TopTabs from '@/components/Toptabs'
 import MyPosition from '@/views/contract/components/MyPosition'
 import CurrentCommission from '@/views/contract/components/CurrentCommission'

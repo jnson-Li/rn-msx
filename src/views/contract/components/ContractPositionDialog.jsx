@@ -7,18 +7,12 @@ import React, {
     useCallback,
     useImperativeHandle,
 } from 'react'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import {
-    Pressable,
-    Text,
-    View,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    Keyboard,
-} from 'react-native'
+import { Pressable, View, TouchableOpacity, TouchableWithoutFeedback, Keyboard } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import DropdownSelector from '@/components/DropdownSelector'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -376,17 +370,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View>
-                    {/* <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">{pnlInfo?.pnl} {pnlInfo?.rateReturn}</Text> */}
+                    {/* <AppText fontFamily="medium" className="text-[--color-text] text-[12px] font-[400] leading-[20px] " useFontForAllLanguages>{pnlInfo?.pnl} {pnlInfo?.rateReturn}</AppText> */}
                     <View
                         className="border-b border-[--color-background-primary100]"
                         style={proportStyles.pb12}
                     >
-                        <Text
+                        <AppText fontFamily="medium"
                             className="text-[--color-text]"
                             style={[proportStyles.fs16, { fontWeight: '600' }]}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
-                        </Text>
+                        </AppText>
                     </View>
 
                     <View className="flex-col" style={[proportStyles.mt20, proportStyles.gap8]}>
@@ -401,23 +395,23 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                         proportStyles.br4,
                                     ]}
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         className="text-[#fff] text-center font-[600]"
                                         style={proportStyles.fs12}
                                     >
                                         {currentPosition.longFlag == 1
                                             ? `${t('stonks_open_long')}`
                                             : `${t('stonks_open_short')}`}
-                                    </Text>
+                                    </AppText>
                                 </View>
-                                <Text
+                                <AppText fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[proportStyles.fs14, proportStyles.lh20]}
                                 >
                                     {currentPosition.coType === 1
                                         ? currentPosition.symbol + 'USDT'
                                         : currentPosition.symbol}
-                                </Text>
+                                </AppText>
                                 <View
                                     style={[
                                         proportStyles.pv2,
@@ -426,12 +420,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     ]}
                                     className="bg-[--color-bg-perpetual-t16]"
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
                                         className="text-[--color-text-perpetual] text-center font-[400]"
                                         style={proportStyles.fs12}
                                     >
                                         {t('trade_pricelist_subtab_perpetual')}
-                                    </Text>
+                                    </AppText>
                                 </View>
                                 <View
                                     style={[
@@ -441,7 +435,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     ]}
                                     className={`${currentPosition.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                                 >
-                                    <Text
+                                    <AppText fontFamily="medium"
+                                        useFontForAllLanguages
                                         style={proportStyles.fontSize12}
                                         className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                                     >
@@ -449,9 +444,9 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                             ? t('trade_charts_subtitle_riskreward_crossposition')
                                             : t('trade_charts_subtitle_riskreward_isoposition')}
                                         {currentPosition.leverage + 'X'}
-                                    </Text>
+                                    </AppText>
                                 </View>
-                                {/* <Text
+                                {/* <AppText fontFamily="medium"
                                 className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
@@ -459,10 +454,11 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                                 {currentPosition.leverage + 'X'}
-                            </Text> */}
+                            </AppText> */}
                             </View>
                             {/* ✅ 显示预期回报率 */}
-                            <Text
+                            <AppText fontFamily="medium"
+                                useFontForAllLanguages
                                 className={`text-[${calculateExpectedPnL.rateReturn > 0 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                                 style={[proportStyles.fs16, proportStyles.lh20]}
                             >
@@ -471,16 +467,16 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     : calculateExpectedPnL.rateReturn > 0
                                       ? '+' + calculateExpectedPnL.rateReturn + '%'
                                       : '0%'}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-row items-center justify-between">
                             <View className="flex-col w-[65%]" style={proportStyles.gap8}>
-                                <Text
+                                <AppText fontFamily="medium"
                                     className="text-[--color-text-subtle] font-[500]"
                                     style={proportStyles.fs14}
                                 >
                                     {t('investment_price')}(USDT)
-                                </Text>
+                                </AppText>
 
                                 <View
                                     className="bg-[--color-background-primary50]"
@@ -521,22 +517,22 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     )}
 
                                     {entrustType.key === 'marketPrice' && (
-                                        <Text
+                                        <AppText fontFamily="medium"
                                             className="text-[--color-text-subtle] font-[400] text-center"
                                             style={proportStyles.fs14}
                                         >
                                             {t('swaptrade_modal_dialog_option_market')}
-                                        </Text>
+                                        </AppText>
                                     )}
                                 </View>
                             </View>
                             <View className="flex-col w-[30%]" style={proportStyles.gap8}>
-                                <Text
+                                <AppText fontFamily="medium"
                                     className="text-[--color-text-subtle] font-[500]"
                                     style={proportStyles.fs14}
                                 >
                                     {t('stonks_order_type')}
-                                </Text>
+                                </AppText>
                                 <DropdownSelector
                                     renderTrigger={() => (
                                         <View
@@ -547,12 +543,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                                 proportStyles.h48,
                                             ]}
                                         >
-                                            <Text
+                                            <AppText fontFamily="medium"
                                                 className="text-[--color-text] font-[500]"
                                                 style={[proportStyles.fs14, proportStyles.lh16]}
                                             >
                                                 {entrustType.label}
-                                            </Text>
+                                            </AppText>
                                             <Icon size={16} color="--color-text" icon="&#xe638;" />
                                         </View>
                                     )}
@@ -561,12 +557,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                             className="w-[100%] flex-row justify-center items-center"
                                             style={[proportStyles.ph8, proportStyles.pv8]}
                                         >
-                                            <Text
+                                            <AppText fontFamily="medium"
                                                 className="text-[--color-text] font-[400]"
                                                 style={proportStyles.fs14}
                                             >
                                                 {item.label}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
                                     dropdownStyle={{
@@ -584,16 +580,20 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             </View>
                         </View>
 
-                        {/* <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
+                        {/* <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[14px] font-[500]">
                         数量(USD)
-                    </Text> */}
+                    </AppText> */}
                         <HStack className="justify-between">
-                            <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                            <AppText fontFamily="medium"
+                                className="text-[--color-text-subtle]"
+                                style={proportStyles.fs14}
+                            >
                                 {t('swaptrade_input_placeholder_label_amount')} (USDT)
-                            </Text>
+                            </AppText>
                             <VStack className="flex-row items-center">
                                 <Icon size={14} color="--color-text" icon="&#xe653;" />
-                                <Text
+                                <AppText fontFamily="medium"
+                                    useFontForAllLanguages
                                     className="text-[--color-text] font-[500]"
                                     style={[
                                         proportStyles.ml4,
@@ -603,7 +603,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 >
                                     {truncateDecimals(currentPosition.nowAmtTotal, 4)}{' '}
                                     {t('commonall_enterfield_btn_max')}
-                                </Text>
+                                </AppText>
                             </VStack>
                         </HStack>
                         <View
@@ -631,13 +631,13 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                 />
                             </Input>
                             <Pressable onPress={handleMaxAmount}>
-                                <Text
+                                <AppText fontFamily="medium"
                                     className="text-[#4A99E9] font-[400]"
                                     style={proportStyles.fs14}
                                 >
                                     {' '}
                                     {t('commonall_column_tab_all')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </View>
                     </View>
@@ -654,19 +654,20 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             className="flex-row items-center justify-between"
                             style={proportStyles.pt12}
                         >
-                            <Text
+                            <AppText fontFamily="medium"
                                 className="text-[--color-text-subtle] font-[400]"
                                 style={proportStyles.fs14}
                             >
                                 {t('stonks_pnL_estimated')}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText fontFamily="medium"
+                                useFontForAllLanguages
                                 className={`text-[${calculateExpectedPnL.pnl > 0 ? '--color-text-up' : calculateExpectedPnL.pnl === 0 ? '--color-text-subtle' : '--color-text-down'}] font-[600]`}
                                 style={proportStyles.fs14}
                             >
                                 {calculateExpectedPnL.pnl > 0 ? '+' : ''}
                                 {calculateExpectedPnL.pnl} USDT
-                            </Text>
+                            </AppText>
                         </View>
                     </View>
                     <View

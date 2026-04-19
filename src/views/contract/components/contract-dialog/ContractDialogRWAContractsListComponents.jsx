@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -269,9 +270,9 @@ const RWAContractsListComponents = React.memo(
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex-row items-center gap-2">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]">
                                         {item.symbol}
-                                    </Text>
+                                    </AppText>
                                     <View
                                         style={[
                                             proportStyles.pv2,
@@ -280,19 +281,23 @@ const RWAContractsListComponents = React.memo(
                                         ]}
                                         className="bg-[--color-bg-perpetual-t16]"
                                     >
-                                        <Text
+                                        <AppText fontFamily="medium"
                                             className="text-[--color-text-perpetual] text-center font-[400]"
                                             style={proportStyles.fs12}
                                         >
                                             {t('trade_pricelist_subtab_perpetual')}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 </View>
                                 <View className="flex flex-col items-end">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                        useFontForAllLanguages
+                                    >
                                         {'$' + truncateDecimalTrimZero(item.price, 2)}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText fontFamily="medium"
+                                        useFontForAllLanguages
                                         className={
                                             item.upDownsScope > 0
                                                 ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -300,13 +305,13 @@ const RWAContractsListComponents = React.memo(
                                         }
                                     >
                                         {item.upDownsScope + '%'}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
                                     {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -321,12 +326,12 @@ const RWAContractsListComponents = React.memo(
                                                 }}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText fontFamily="medium" className="text-[16px] font-medium text-center text-[--color-text]">
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                     />
