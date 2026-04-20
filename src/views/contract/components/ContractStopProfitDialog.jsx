@@ -649,6 +649,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('stonks_price_reaches')}
                         <AppText
                             fontFamily="medium"
+                            useFontForAllLanguages
                             className={stopProfitNumber ? 'text-[--color-text] font-[500]' : ''}
                             style={proportStyles.fs12}
                         >
@@ -657,6 +658,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('stonks_take_profit_text')}
                         <AppText
                             fontFamily="medium"
+                            useFontForAllLanguages
                             className={`text-[${getProfitLossColor(stopProfitPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >
@@ -736,6 +738,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('stonks_price_reaches')}
                         <AppText
                             fontFamily="medium"
+                            useFontForAllLanguages
                             className={stopLossNumber ? 'text-[--color-text] font-[500]' : ''}
                             style={proportStyles.fs12}
                         >
@@ -744,6 +747,7 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
                         {t('stonks_stop_loss_text')}
                         <AppText
                             fontFamily="medium"
+                            useFontForAllLanguages
                             className={`text-[${getProfitLossColor(stopLossPL)}] font-[500]`}
                             style={proportStyles.fs12}
                         >

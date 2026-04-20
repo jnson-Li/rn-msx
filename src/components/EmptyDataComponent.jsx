@@ -35,7 +35,7 @@ const EmptyDataComponent = ({
                 className="text-[12px] font-[400] text-center text-[--color-text-subtle] mt-[20px]"
                 style={textStyle}
             >
-                {customText || t('colisting_list_text_nodata')}
+                {customText || t('common_no_related_data')}
             </Text>
         </View>
     )

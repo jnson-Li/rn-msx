@@ -715,7 +715,7 @@
     "xcard_calculation_example": "计算示例：\n 充值100USDT：手续费${num}USDT，到账${100 - num}USDT。\n 充值1000USDT：手续费${num2}USDT，到账${1000 - num2}USDT。\n 充值5000USDT到交易账户：手续费0，到账5000USDT。",
     "xcard_fee_notice": "手续费自动扣除，到账为净额。详情查看账户明细。如有疑问，联系客服。",
     "xcard_actual_fee": "实际手续费",
-    "xcard_recharge_not_received": "充值还未到账？点击此处进行反馈",
+    "xcard_recharge_not_received": "充值还未到账？点击此处进行刷新",
     "xcard_bind_card_before_recharge": "要继续充值，请先完成绑卡操作",
     "xcard_bind_card_before_transfer": "要继续转汇，请先完成绑卡操作",
     "xcard_input_card_number": "请输入卡号",
