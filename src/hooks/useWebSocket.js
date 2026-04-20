@@ -54,7 +54,7 @@ export const useWebSocket = (options = {}) => {
             }
 
             ws.current.onerror = (error) => {
-                console.error('WebSocket error:', error)
+                console.error('useWebSocket error:', error)
                 setError(error)
                 if (options.onError) options.onError(error)
             }

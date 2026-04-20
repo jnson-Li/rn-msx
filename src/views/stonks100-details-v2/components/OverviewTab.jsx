@@ -95,13 +95,22 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
     const renderMetricItem = (label, value) => (
         <VStack style={styles.metricItem}>
-            <AppText className="text-[--color-text-subtle]" style={styles.metricLabel} fontFamily="regular">
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.metricLabel}
+                fontFamily="regular"
+            >
                 {label}
             </AppText>
             {loading ? (
                 renderSkeleton(ps(70))
             ) : (
-                <AppText className="text-[--color-text] font-[600]" style={styles.metricValue} fontFamily="semibold">
+                <AppText
+                    className="text-[--color-text] font-[600]"
+                    style={styles.metricValue}
+                    fontFamily="semibold"
+                    useFontForAllLanguages
+                >
                     {value ?? '--'}
                 </AppText>
             )}
@@ -113,13 +122,22 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             className={`justify-between items-center ${isLast ? '' : 'border-b border-[--color-border-line]'}`}
             style={styles.infoRow}
         >
-            <AppText className="text-[--color-text-subtle]" style={styles.infoLabel} fontFamily="regular">
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.infoLabel}
+                fontFamily="regular"
+            >
                 {label}
             </AppText>
             {loading ? (
                 renderSkeleton(ps(80))
             ) : (
-                <AppText className="text-[--color-text] font-[500]" style={styles.infoValue} fontFamily="medium">
+                <AppText
+                    className="text-[--color-text] font-[500]"
+                    style={styles.infoValue}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
                     {value ?? '--'}
                 </AppText>
             )}
@@ -134,7 +152,11 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             >
                 {/* 简介 */}
                 <VStack style={styles.section}>
-                    <AppText className="text-[--color-text] font-[600]" style={styles.sectionTitle} fontFamily="semibold">
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_intro')}
                     </AppText>
                     {loading ? (
@@ -153,6 +175,7 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
                                 }
                                 onTextLayout={onIntroTextLayout}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {displayIntro}
                             </AppText>
@@ -179,7 +202,11 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
                 {/* 关键指标 */}
                 <VStack style={styles.section}>
-                    <AppText className="text-[--color-text] font-[600]" style={styles.sectionTitle} fontFamily="semibold">
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_key_metrics')}
                     </AppText>
                     <View style={styles.metricsGrid}>
@@ -220,7 +247,11 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
                 {/* 基本资料 */}
                 <VStack style={styles.section}>
-                    <AppText className="text-[--color-text] font-[600]" style={styles.sectionTitle} fontFamily="semibold">
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_basic_info')}
                     </AppText>
                     <VStack

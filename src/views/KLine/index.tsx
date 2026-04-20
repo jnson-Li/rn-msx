@@ -293,7 +293,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         }}
                     >
                         <AppText style={{ fontSize: 13, color: '#FF5000' }} useFontForAllLanguages>
-                            {goodsRWA?.ask}
+                            {goodsRWA?.ask ?? '--'}
                         </AppText>
                         <AppText
                             style={{
@@ -314,7 +314,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         }}
                     >
                         <AppText style={{ fontSize: 13, color: '#00C805' }} useFontForAllLanguages>
-                            {goodsRWA?.bid}
+                            {goodsRWA?.bid ?? '--'}
                         </AppText>
                         <AppText
                             style={{
