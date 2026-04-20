@@ -30,9 +30,9 @@ const resolveMaintenanceMargin = (position, positionValue) => {
 }
 
 const formatDisplayLiq = (raw) => {
-    if (raw == null || raw === '') return '--'
+    if (raw == null || raw === '') return '0'
     const n = Number(raw)
-    if (!Number.isFinite(n) || n === 0) return '--'
+    if (!Number.isFinite(n) || n === 0) return '0'
     return truncateDecimals(n, 2)
 }
 
