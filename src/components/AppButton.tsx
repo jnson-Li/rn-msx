@@ -2,7 +2,7 @@ import React, { ReactNode, useMemo } from 'react'
 import { Pressable, ActivityIndicator, ViewStyle, StyleProp, Text, TextStyle } from 'react-native'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
-type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'deal' | 'text'
+type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'deal' | 'withdraw'
 
 interface AppButtonProps {
     children: ReactNode
@@ -51,11 +51,11 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#F8F8F8]',
             disabledText: 'text-[#999999]',
         },
-        text: {
-            bg: 'bg-transparent',
-            text: 'text-[--color-text-green-deep]',
-            disabledBg: 'bg-transparent',
-            disabledText: 'text-[#999999]',
+        withdraw: {
+            bg: 'bg-[#000000]',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#AFAFAF]',
+            disabledText: 'text-[#FFFFFF]',
         },
     },
     dark: {
@@ -89,11 +89,11 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#ffffff14]',
             disabledText: 'text-[#999999]',
         },
-        text: {
-            bg: 'bg-transparent',
-            text: 'text-[--color-text-green-deep]',
-            disabledBg: 'bg-transparent',
-            disabledText: 'text-[#777777]',
+        withdraw: {
+            bg: 'bg-[#BCFF2F]',
+            text: 'text-[#000000]',
+            disabledBg: 'bg-[--color-text-subtle-weak]',
+            disabledText: 'text-[#FFFFFF]',
         },
     },
 } as const

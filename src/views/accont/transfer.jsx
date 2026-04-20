@@ -27,6 +27,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useFocusEffect } from '@react-navigation/core'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
+import AppButton from '@/components/AppButton'
+import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -408,10 +410,10 @@ export default function Transfer({ route, navigation }) {
                                             </AppText>
                                             <AppText
                                                 fontFamily="medium"
-                                                className="font-[400] text-[--color-text-green-deep]"
+                                                className="font-[400] text-[--color-text-green-rn]"
                                                 style={[
                                                     proportStyles.fs14,
-                                                    { color: jsTheme[theme].colorTextGreen },
+                                                    // { color: jsTheme[theme].colorTextGreen },
                                                 ]}
                                             >
                                                 {t('commonall_column_tab_all')}
@@ -506,7 +508,7 @@ export default function Transfer({ route, navigation }) {
                     </View>
                 </View>
                 <View style={{ paddingBottom: proportStyles.pb30.paddingBottom + insets.bottom }}>
-                    <Button
+                    {/* <Button
                         // onClick={() => setIsPayPassword(true)}
                         onPress={onSubmit}
                         isDisabled={!transferAmount || watchState().show}
@@ -519,9 +521,30 @@ export default function Transfer({ route, navigation }) {
                         title={
                             t('ok_component_okline_common_confirm') + t('account_asset_transfer')
                         }
-                    ></Button>
+                    ></Button> */}
+
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-semibold"
+                        disabled={!transferAmount || watchState().show}
+                        onPress={onSubmit}
+                        type="withdraw"
+                    >
+                        {t('ok_component_okline_common_confirm') + t('account_asset_transfer')}
+                    </AppButton>
                 </View>
             </View>
         </TouchableWithoutFeedback>
     )
 }
+
+const styles = StyleSheet.create({
+    authButton: {
+        height: proportionalVerticalScale(44),
+    },
+    authButtonText: {
+        fontSize: proportionalFontScale(16),
+    },
+})

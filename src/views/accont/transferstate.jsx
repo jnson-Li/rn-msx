@@ -52,10 +52,10 @@ export default function TransferState({ route, navigation }) {
     }
 
     return (
-        <View className="flex-1 flex-col justify-between" style={proportStyles.ph20}>
+        <View className="flex-col justify-between flex-1" style={proportStyles.ph20}>
             <View
                 style={[proportStyles.gap32, { height: '60%' }]}
-                className="flex w-full flex-col items-center justify-center"
+                className="flex flex-col items-center justify-center w-full"
             >
                 <View className="flex flex-col items-center">
                     <View
@@ -93,7 +93,7 @@ export default function TransferState({ route, navigation }) {
                     </AppText>
                 </View>
 
-                <View className="flex w-full flex-col" style={proportStyles.gap16}>
+                <View className="flex flex-col w-full" style={proportStyles.gap16}>
                     <View className="flex-row justify-between">
                         <AppText
                             fontFamily="medium"
@@ -117,7 +117,7 @@ export default function TransferState({ route, navigation }) {
                         </AppText>
                     </View>
 
-                    <View className="flex-row flex justify-between">
+                    <View className="flex flex-row justify-between">
                         <AppText
                             fontFamily="medium"
                             className="font-[400] text-[--color-text] leading-normal"
@@ -145,7 +145,7 @@ export default function TransferState({ route, navigation }) {
                         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
                     }}
                     title={t('stonks_asset')}
-                    borderRadius={proportStyles.br8.borderRadius}
+                    borderRadius={proportStyles.br22.borderRadius}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                 ></Button>

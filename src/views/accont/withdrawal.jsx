@@ -32,8 +32,8 @@ import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import { FontWeight } from '@shopify/react-native-skia'
-import { ms, pfs, ps } from '@/utils/size-matters'
-
+import AppButton from '@/components/AppButton'
+import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
@@ -706,7 +706,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             </View>
                         </View>
                         <View className="w-full" style={proportStyles.mt32}>
-                            <Button
+                            {/* <Button
                                 // type="black"
                                 title={t('account_asset_withdraw')}
                                 isDisabled={buttonIsDisabled()}
@@ -717,7 +717,19 @@ export default function withdrawalScreen({ route, navigation }) {
                                 }}
                                 fontColor="--bg-color"
                                 borderRadius={proportStyles.br8.borderRadius}
-                            />
+                            /> */}
+
+                            <AppButton
+                                className="rounded-full"
+                                style={styles.authButton}
+                                textStyle={styles.authButtonText}
+                                textClassName="font-semibold"
+                                disabled={buttonIsDisabled()}
+                                onPress={handleWithdrawPress}
+                                type="withdraw"
+                            >
+                                {t('account_asset_withdraw')}
+                            </AppButton>
                         </View>
                     </View>
                 </View>
@@ -1013,5 +1025,11 @@ const styles = StyleSheet.create({
     modalButtonText: {
         ...proportStyles.pv15,
         ...proportStyles.ph15,
+    },
+    authButton: {
+        height: proportionalVerticalScale(44),
+    },
+    authButtonText: {
+        fontSize: proportionalFontScale(16),
     },
 })
