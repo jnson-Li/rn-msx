@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -17,7 +17,12 @@ import {
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/userslices'
+import {
+    setUserInfo,
+    setIsLoggedIn,
+    setLoginOrRegister,
+    setUserType,
+} from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import LoginBack from '@/assets/icon/LoginBack'
@@ -149,12 +154,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const [countdown, setCountdown] = useState(0)
     const [firstMAC, setFirstMAC] = useState(false)
     const [passwordVisible, setPasswordVisible] = useState(false)
-    const [userType, setUserType] = useState({})
     const [suggestions, setSuggestions] = useState([])
     const [showSuggestions, setShowSuggestions] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState({})
+    const userType = useSelector((state) => state.user.userType || {})
 
     const timerRef = useRef(null)
 
@@ -331,7 +336,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 })
                 console.log('[ 邮箱类型 ] >', res)
                 if (res.extra.code === 0 && res.data.exists) {
-                    setUserType(res.data)
+                    dispatch(setUserType(res.data))
 
                     if (res.data?.isPasswordSet) {
                         setStep(2)
