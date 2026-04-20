@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     },
 })
 
-export const RWAStock = ({ item, isLast = false }) => {
+export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
     const { t } = useTranslation()
     const showBalance = useSelector((state) => state.user.showBalance)
     const handleClickSymbol = (symbol, type) => {
@@ -280,9 +280,9 @@ export const RWAStock = ({ item, isLast = false }) => {
             )}
         </View>
     )
-}
+})
 
-export const RWAContract = ({ item, handleShare, isLast = false }) => {
+export const RWAContract = React.memo(function RWAContract({ item, handleShare, isLast = false }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
@@ -606,7 +606,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
             )}
         </View>
     )
-}
+})
 
 // export default function PortfolioScreen({ handleShare = () => {} }) {
 //     const { t } = useTranslation()
