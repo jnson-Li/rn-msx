@@ -17,7 +17,14 @@
  *
  */
 
-import React, { useCallback, useRef, useMemo, forwardRef, useImperativeHandle, useEffect } from 'react'
+import React, {
+    useCallback,
+    useRef,
+    useMemo,
+    forwardRef,
+    useImperativeHandle,
+    useEffect,
+} from 'react'
 import Animated, { useSharedValue, withTiming, useAnimatedStyle } from 'react-native-reanimated'
 import {
     BottomSheetModal,
@@ -161,18 +168,18 @@ const BottomCard = forwardRef(
                 {finalSnapPoints.length > 0 && scrollEnabled ? (
                     // 固定高度 + 可滚动
                     <BottomSheetScrollView contentContainerStyle={{ paddingBottom: bottomPadding }}>
-                        <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
+                        <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
                     </BottomSheetScrollView>
                 ) : finalSnapPoints.length > 0 ? (
                     // 固定高度 + 不可滚动
                     <BottomSheetView style={{ paddingBottom: bottomPadding }}>
-                        <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
+                        <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
                     </BottomSheetView>
                 ) : (
                     // 动态高度：底部 padding 跟随键盘实时变化，弹窗自动上移
                     <BottomSheetView>
                         <Animated.View style={keyboardPaddingStyle}>
-                            <View style={[proportStyles.ph20, proportStyles.pt10]}>{children}</View>
+                            <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
                         </Animated.View>
                     </BottomSheetView>
                 )}

@@ -44,29 +44,44 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        style={proportStyles.fs16}
+                    >
                         {t('stonks_contract_asset_overview')}
                     </AppText>
                 </View>
 
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_stock_account_balance')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {assetData?.accountBalance ? assetData?.accountBalance : '0' + ' USDT'}
+                            {(assetData?.accountBalance ? assetData?.accountBalance : '0') +
+                                ' USDT'}
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_available_balance')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -75,10 +90,15 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_unrealized_pnl')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className={`font-[600] ${unrealizedPnlClass}`}
                             style={proportStyles.fs14}

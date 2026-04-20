@@ -177,11 +177,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
 
     useEffect(() => {
         if (!isFocused) return
-        const timer = setInterval(() => {
-            fetchSnapshot()
-        }, 4000)
         fetchSnapshot()
-        return () => clearInterval(timer)
     }, [isFocused])
 
     const displayConfig = useMemo(() => {

@@ -7,13 +7,34 @@ import { Input, InputField } from '@/components/ui'
 import Button from '@/components/Button'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useSelector } from 'react-redux'
 import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { useTranslation } from 'react-i18next'
 import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
 import AppText, { useAppFontStyle } from '@/components/AppText'
+
+/** 维持保证金：优先用持仓里的维持保证金率，其次接口字段名 holdMarginRate，最后用 maintMargin */
+const resolveMaintenanceMargin = (position, positionValue) => {
+    const ratioRaw = Number(position?.holdMarginRatio)
+    const ratioAlt = Number(position?.holdMarginRate)
+    const ratio = Number.isFinite(ratioRaw) && ratioRaw > 0 ? ratioRaw : ratioAlt
+    if (Number.isFinite(ratio) && ratio > 0) {
+        return positionValue * ratio
+    }
+    const mm = Number(position?.maintMargin)
+    if (Number.isFinite(mm) && mm > 0) {
+        return mm
+    }
+    return null
+}
+
+const formatDisplayLiq = (raw) => {
+    if (raw == null || raw === '') return '0'
+    const n = Number(raw)
+    if (!Number.isFinite(n) || n === 0) return '0'
+    return truncateDecimals(n, 2)
+}
 
 const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
@@ -24,8 +45,6 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
     ]
     const [changeSelected, setChangeSelected] = useState(adjustOpctions[0])
     const [maxAdjustableMargin, setMaxAdjustableMargin] = useState(0)
-    const stonkList = useSelector((state) => state.contract.stonkList)
-    const [contractDetail, setContractDetail] = useState({})
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
     const unsubscribeRef = useRef(null)
@@ -82,24 +101,22 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
      * - 空仓强平价格 = 开仓价 * (1 + (总保证金-维持保证金)/开仓价值)
      *
      * 其中：
-     * - 维持保证金 = 持仓总价值 * 维持保证金率
+     * - 维持保证金 = 持仓总价值 * holdMarginRatio（或 holdMarginRate）；若无比率则用 maintMargin
      * - 持仓总价值 = currentPosition.nowAmtTotal
-     * - 维持保证金率 = contractDetail.holdMarginRate
      *
      * 总保证金会根据用户的操作动态变化：
      * - 增加保证金: currentPosition.posMargin + 用户输入的值
      * - 减少保证金: currentPosition.posMargin - 用户输入的值
      */
     const calculateLiquidationPrice = (adjustedAmount) => {
-        // console.log('adjustedAmount', currentPosition, contractDetail, adjustedAmount)
-
-        if (!currentPosition || !contractDetail || adjustedAmount === '') {
-            return currentPosition.liqPrice || '--'
+        const fallbackLiq = formatDisplayLiq(currentPosition?.liqPrice)
+        if (!currentPosition?.symbol || adjustedAmount === '') {
+            return fallbackLiq
         }
 
         const amount = Number(adjustedAmount) || 0
         if (amount === 0) {
-            return currentPosition.liqPrice || '--'
+            return fallbackLiq
         }
 
         let totalMargin
@@ -117,49 +134,46 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             }
         }
 
-        // 持仓总价值
+        // 持仓总价值（作公式分母，须为有限正数）
         const positionValue = Number(currentPosition.nowAmtTotal)
-        // 维持保证金 = 持仓总价值 * 维持保证金率
-        const maintenanceMargin = positionValue * Number(contractDetail.holdMarginRate)
+        if (!Number.isFinite(positionValue) || positionValue <= 0) {
+            return fallbackLiq
+        }
+
+        const maintenanceMargin = resolveMaintenanceMargin(currentPosition, positionValue)
+        if (maintenanceMargin == null) {
+            return fallbackLiq
+        }
 
         // 可用保证金余额（总保证金-维持保证金）
         const availableMargin = totalMargin - maintenanceMargin
+
+        const avgPrice = Number(currentPosition.avgPrice)
+        if (!Number.isFinite(avgPrice) || avgPrice <= 0) {
+            return fallbackLiq
+        }
 
         let liquidationPrice
 
         if (Number(currentPosition.longFlag) === 1) {
             // 多仓
             // 多仓强平价格 = 开仓价 * (1 - (总保证金-维持保证金)/开仓价值)
-            liquidationPrice =
-                Number(currentPosition.avgPrice) * (1 - availableMargin / positionValue)
+            liquidationPrice = avgPrice * (1 - availableMargin / positionValue)
         } else {
             // 空仓
             // 空仓强平价格 = 开仓价 * (1 + (总保证金-维持保证金)/开仓价值)
-            liquidationPrice =
-                Number(currentPosition.avgPrice) * (1 + availableMargin / positionValue)
+            liquidationPrice = avgPrice * (1 + availableMargin / positionValue)
         }
 
-        // 处理极端情况和格式化结果
-        if (isNaN(liquidationPrice) || !isFinite(liquidationPrice) || liquidationPrice < 0) {
-            return '0'
+        // 无法得到有限非负强平价时，与列表展示一致退回服务端强平价或占位
+        if (!Number.isFinite(liquidationPrice) || liquidationPrice < 0) {
+            return fallbackLiq
         }
-
-        // 如果输入金额大于0（不管是增加还是减少保证金），都使用 truncateDecimals 格式化为两位小数
-        if (amount > 0) {
-            return truncateDecimals(liquidationPrice, 2)
-        } else {
-            // 其他情况保持原样
-            return liquidationPrice.toString()
-        }
+        return truncateDecimals(liquidationPrice, 2)
     }
 
     const handleBottomChanges = (visible) => {
         if (visible) {
-            stonkList.map((item) => {
-                if (item.symbol === currentPosition.symbol) {
-                    setContractDetail(item)
-                }
-            })
             setChangeSelected(adjustOpctions[0])
 
             unsubscribeRef.current = pubSub.subscribe('balanceData', (data) => {

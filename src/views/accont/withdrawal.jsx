@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import AppText from '@/components/AppText'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -450,17 +450,17 @@ export default function withdrawalScreen({ route, navigation }) {
                     style={proportStyles.gap24}
                 >
                     <View
-                        className="bg-[--color-text-green-deep] justify-center items-center"
+                        className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
                         style={[
                             styles.roundFull,
                             proportStyles.mb24,
                             {
-                                width: ps(100),
-                                height: ps(100),
+                                width: ps(72),
+                                height: ps(72),
                             },
                         ]}
                     >
-                        <SuccessIcon2 size={proportStyles.w48.width} />
+                        <SuccessIcon3 />
                     </View>
                     <AppText
                         fontFamily="medium"
@@ -813,7 +813,23 @@ export default function withdrawalScreen({ route, navigation }) {
                                 className="text-[--color-text] font-[400]"
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
-                                {t('account_asset_withdraw_fee_content')}
+                                {t('account_asset_withdraw_fee_content')
+                                    .split(/(\d+\.?\d*)/)
+                                    .map((part, index) =>
+                                        /^\d+\.?\d*$/.test(part) ? (
+                                            <AppText
+                                                key={index}
+                                                fontFamily="medium"
+                                                className="text-[--color-text] font-[400]"
+                                                useFontForAllLanguages
+                                                style={[proportStyles.fs14, proportStyles.lh20]}
+                                            >
+                                                {part}
+                                            </AppText>
+                                        ) : (
+                                            part
+                                        ),
+                                    )}
                             </AppText>
                         </View>
                         <Pressable
@@ -949,7 +965,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         )}
                         <Pressable
                             className="w-full rounded-full bg-[--color-text] items-center justify-center"
-                            style={[proportStyles.h48, proportStyles.ph16]}
+                            style={[proportStyles.h44]}
                             onPress={handleSubmit(onSubmit)}
                             disabled={step2Loading}
                         >
@@ -958,7 +974,8 @@ export default function withdrawalScreen({ route, navigation }) {
                             ) : (
                                 <AppText
                                     fontFamily="medium"
-                                    className="text-[--color-text-high] text-lg font-[500]"
+                                    style={proportStyles.fs16}
+                                    className="text-[--color-text-high] font-[500]"
                                 >
                                     {t('ok_component_okline_common_confirm')}
                                 </AppText>

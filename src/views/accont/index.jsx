@@ -502,7 +502,7 @@ export default function AccountPage({ route, navigation }) {
                 // data[0]（tabBar）吸顶；index 不计入 ListHeaderComponent
                 // stickyHeaderIndices={[0]}
                 showsVerticalScrollIndicator={false}
-                scrollEventThrottle={16}
+                scrollEventThrottle={100}
                 contentContainerStyle={flatListContentStyle}
                 // Android 上关闭裁剪优化，避免干扰 stickyHeaderIndices 渲染
                 removeClippedSubviews={false}
