@@ -282,11 +282,11 @@ export default function Transfer({ route, navigation }) {
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
             <View
-                className="flex-1 flex-col justify-between"
+                className="flex-col justify-between flex-1"
                 style={[proportStyles.ph20, proportStyles.pt10]}
             >
                 <View className="flex flex-col" style={proportStyles.gap20}>
-                    <View className="relative flex w-full flex-col" style={proportStyles.gap12}>
+                    <View className="relative flex flex-col w-full" style={proportStyles.gap12}>
                         <View
                             className="select-none border border-[--color-border-line]"
                             style={[proportStyles.br8, proportStyles.ph16, proportStyles.pv12]}
@@ -408,7 +408,7 @@ export default function Transfer({ route, navigation }) {
                                             </AppText>
                                             <AppText
                                                 fontFamily="medium"
-                                                className="font-[400] text-[--color-text-green]"
+                                                className="font-[400] text-[--color-text-green-deep]"
                                                 style={[
                                                     proportStyles.fs14,
                                                     { color: jsTheme[theme].colorTextGreen },
@@ -511,7 +511,10 @@ export default function Transfer({ route, navigation }) {
                         onPress={onSubmit}
                         isDisabled={!transferAmount || watchState().show}
                         borderRadius={proportStyles.br8.borderRadius}
-                        style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
+                        style={{
+                            backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}`,
+                            borderRadius: 22,
+                        }}
                         fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                         title={
                             t('ok_component_okline_common_confirm') + t('account_asset_transfer')

@@ -60,7 +60,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                 style={proportStyles.pb12}
             >
                 {/* left */}
-                <View className="flex-row items-center flex-1" style={proportStyles.gap12}>
+                <View className="flex-row items-center flex-1" style={proportStyles.gap2}>
                     {/* <View
                         className="bg-[--color-text]"
                         style={{

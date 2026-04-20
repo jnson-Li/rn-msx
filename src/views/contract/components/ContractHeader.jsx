@@ -16,6 +16,8 @@ import { proportStyles } from '@/styles/proportStyles'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
 import AppText from '@/components/AppText'
+import KLineIcon from '@/assets/icon/share/KLineIcon'
+import FundIcon from '@/assets/icon/share/FundIcon'
 
 const ContractHeader = ({
     onPressOpen,
@@ -209,7 +211,8 @@ const ContractHeader = ({
                         <View className="flex-row items-center justify-between w-full">
                             <Pressable onPress={onPressOpen}>
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
-                                    <AppText fontFamily="medium"
+                                    <AppText
+                                        fontFamily="medium"
                                         className="font-bold text-[--color-text]"
                                         style={proportStyles.fs20}
                                         useFontForAllLanguages
@@ -226,7 +229,8 @@ const ContractHeader = ({
                                         ]}
                                         className="bg-[--color-bg-perpetual-t16]"
                                     >
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             className="text-[--color-text-perpetual] text-center font-[400]"
                                             style={proportStyles.fs12}
                                         >
@@ -246,17 +250,7 @@ const ContractHeader = ({
                                         hitSlop={styles.favoriteHitSlop}
                                         onPress={handleToggleFavorite}
                                     >
-                                        <FavoriteIcon
-                                            borderColor={isCollection ? '#FEAE2B' : '#afafaf'}
-                                            fill={
-                                                isCollection
-                                                    ? '#FEAE2B'
-                                                    : theme === 'dark'
-                                                      ? '#000'
-                                                      : '#fff'
-                                            }
-                                            size={proportStyles.h22.height}
-                                        />
+                                        <FavoriteIcon isCheck={isCollection} />
                                     </Pressable>
                                 )}
 
@@ -267,11 +261,7 @@ const ContractHeader = ({
                                                 previewContractAssetsRef?.current?.open()
                                             }
                                         >
-                                            <Icon
-                                                size={proportStyles.h22.height}
-                                                color="--color-text"
-                                                icon="&#xe670;"
-                                            />
+                                            <FundIcon size={18} />
                                         </Pressable>
                                         <Pressable
                                             onPress={() => {
@@ -282,12 +272,7 @@ const ContractHeader = ({
                                                 })
                                             }}
                                         >
-                                            <AppText fontFamily="medium"
-                                                className="iconfont text-[--color-text]"
-                                                style={proportStyles.fs22}
-                                            >
-                                                &#xe671;
-                                            </AppText>
+                                            <KLineIcon size={20} />
                                         </Pressable>
                                     </>
                                 )}
@@ -295,14 +280,16 @@ const ContractHeader = ({
                         </View>
 
                         <View className="flex-row items-center" style={proportStyles.gap4}>
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text]"
                                 style={proportStyles.fs14}
                                 useFontForAllLanguages
                             >
                                 {priceDisplay}
                             </AppText>
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}]`}
                                 style={proportStyles.fs12}
                                 useFontForAllLanguages

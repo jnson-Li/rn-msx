@@ -1,25 +1,34 @@
 import React from 'react'
 import { Path, Svg } from 'react-native-svg'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 
-const FavoriteIcon = ({ borderColor, fill, size = 18 }) => {
+const STAR_PATH =
+    'M14.4263 6.82009L21.0827 8.26715L16.5453 13.3635L17.2312 20.1641L10.9993 17.4076L4.76747 20.1641L5.45339 13.3635L0.916016 8.26715L7.57238 6.82009L10.9993 0.914062L14.4263 6.82009Z'
+
+const FavoriteIcon = ({ isCheck, size = 18, fill, fillColor, borderColor, ...props }) => {
     const theme = useSelector((state) => state.user.theme)
-    const fillColor = fill || (theme === 'dark' ? '#000' : '#fff')
+
+    const checked =
+        typeof isCheck === 'boolean'
+            ? isCheck
+            : fillColor === '#FEAE2B' || fill === '#FEAE2B' || borderColor === '#FEAE2B'
+
+    const resolvedFill = checked
+        ? (fillColor ?? fill ?? '#FEAE2B')
+        : (fillColor ?? fill ?? (theme === 'dark' ? '#000000' : '#FFFFFF'))
+
+    const resolvedStroke = checked
+        ? (borderColor ?? resolvedFill)
+        : (borderColor ?? (theme === 'dark' ? '#fff' : '#000'))
+
     return (
-        <Svg
-            xmlns="http://www.w3.org/2000/svg"
-            width={size}
-            height={size}
-            viewBox="0 0 16 17"
-            fill="none"
-        >
+        <Svg width={size} height={size} viewBox="0 0 22 22" fill="none" {...props}>
             <Path
-                d="M7.9998 1.84355C8.20814 1.84355 8.35397 1.9373 8.4373 2.1248L10.2186 5.71855L14.2186 6.3123C14.4269 6.33314 14.5623 6.44251 14.6248 6.64043C14.6873 6.83835 14.6456 7.01022 14.4998 7.15605L11.5936 9.96855L12.2811 13.9373C12.3227 14.1248 12.2602 14.2811 12.0936 14.4061C11.9269 14.5311 11.7498 14.5519 11.5623 14.4686L7.9998 12.5936L4.4373 14.4686C4.2498 14.5519 4.07272 14.5311 3.90605 14.4061C3.73939 14.2811 3.67689 14.1248 3.71855 13.9373L4.40605 9.96855L1.4998 7.15605C1.35397 7.01022 1.3123 6.83835 1.3748 6.64043C1.4373 6.44251 1.57272 6.33314 1.78105 6.3123L5.78105 5.71855L7.5623 2.1248C7.64564 1.9373 7.79147 1.84355 7.9998 1.84355ZM7.9998 3.46855L6.5623 6.40605C6.47897 6.55189 6.35397 6.64564 6.1873 6.6873L2.9373 7.15605L5.28105 9.4373C5.40605 9.5623 5.45814 9.70814 5.4373 9.8748L4.8748 13.0936L7.78105 11.5623C7.92689 11.479 8.07272 11.479 8.21855 11.5623L11.1248 13.0936L10.5623 9.8748C10.5415 9.70814 10.5936 9.5623 10.7186 9.4373L13.0623 7.15605L9.8123 6.6873C9.64564 6.64564 9.52064 6.55189 9.4373 6.40605L7.9998 3.46855Z"
-                fill={borderColor}
-            />
-            <Path
-                d="M7.9998 3.46855L6.5623 6.40605C6.47897 6.55189 6.35397 6.64564 6.1873 6.6873L2.9373 7.15605L5.28105 9.4373C5.40605 9.5623 5.45814 9.70814 5.4373 9.8748L4.8748 13.0936L7.78105 11.5623C7.92689 11.479 8.07272 11.479 8.21855 11.5623L11.1248 13.0936L10.5623 9.8748C10.5415 9.70814 10.5936 9.5623 10.7186 9.4373L13.0623 7.15605L9.8123 6.6873C9.64564 6.64564 9.52064 6.55189 9.4373 6.40605L7.9998 3.46855Z"
-                fill={fill}
+                d={STAR_PATH}
+                fill={resolvedFill}
+                stroke={resolvedStroke}
+                strokeWidth={2}
+                strokeLinejoin="round"
             />
         </Svg>
     )

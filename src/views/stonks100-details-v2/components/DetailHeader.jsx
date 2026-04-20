@@ -318,11 +318,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                         className="flex-row items-center justify-center"
                         style={styles.favoriteButton}
                     >
-                        <FavoriteIcon
-                            size={22}
-                            borderColor={isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon}
-                            fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
-                        />
+                        <FavoriteIcon isCheck={isFavorite} />
                     </Pressable>
                 </HStack>
             </HStack>

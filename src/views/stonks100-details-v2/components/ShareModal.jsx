@@ -40,6 +40,8 @@ import { Button, ButtonText } from '@/components/ui/button'
 import { Heading } from '@/components/ui/heading'
 import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
 import AppText from '@/components/AppText'
+import XIcon from '@/assets/icon/share/XIcon'
+import TgIcon from '@/assets/icon/share/TgIcon'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
 const SHARE_PAGER_HEIGHT = Platform.OS === 'ios' ? 440 : 450
@@ -468,7 +470,7 @@ const ShareModal = ({}, ref) => {
             <ActionsheetBackdrop className="bg-black/60" />
             <ActionsheetContent className="rounded-t-[28px] border-0 bg-[--color-background-window] px-0">
                 <ActionsheetDragIndicatorWrapper className="pt-2">
-                    <ActionsheetDragIndicator className="mb-4 h-1.5 w-12 rounded-full bg-[--color-text-subtle]" />
+                    <ActionsheetDragIndicator className="mb-4 h-1 w-12 rounded-full bg-[--color-icon-weak]" />
                 </ActionsheetDragIndicatorWrapper>
 
                 <View className="px-5 pt-1 " style={{ maxHeight: 700 }}>
@@ -500,12 +502,12 @@ const ShareModal = ({}, ref) => {
                                 ))}
                             </PagerView>
                         </View>
-                        <HStack className="items-center justify-center mt-3 gap-[12px]">
+                        <HStack className="items-center justify-center mt-2 py-[4px] gap-[12px]">
                             {imgList.map((_, index) => (
                                 <Pressable
                                     key={index}
                                     hitSlop={8}
-                                    className="h-[16px] items-center justify-center"
+                                    className="items-center justify-center py-[5px]"
                                     onPress={() => handleDotPress(index)}
                                 >
                                     <View
@@ -573,11 +575,7 @@ const ShareModal = ({}, ref) => {
                                         className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
                                         onPress={() => handleNavigate('X')}
                                     >
-                                        <Icon
-                                            className="text-white"
-                                            size={scale(24)}
-                                            icon="&#xe64f;"
-                                        />
+                                        <XIcon size={20} />
                                     </Pressable>
                                     <AppText
                                         className="text-[--color-text] text-[14px] text-nowrap"
@@ -592,11 +590,7 @@ const ShareModal = ({}, ref) => {
                                         className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
                                         onPress={() => handleNavigate('Telegram')}
                                     >
-                                        <Icon
-                                            className="text-white"
-                                            size={scale(20)}
-                                            icon="&#xe650;"
-                                        />
+                                        <TgIcon size={22} />
                                     </Pressable>
                                     <AppText
                                         className="text-[--color-text] text-[14px] text-nowrap"

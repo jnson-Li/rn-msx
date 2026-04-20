@@ -713,6 +713,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 onPress={handleWithdrawPress}
                                 style={{
                                     backgroundColor: jsTheme[theme].btnBgColor,
+                                    borderRadius: 22,
                                 }}
                                 fontColor="--bg-color"
                                 borderRadius={proportStyles.br8.borderRadius}
@@ -883,7 +884,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             className="flex-row border-[--color-background-primary100] border-t"
                         >
                             <Pressable
-                                className="flex-1 flex-row justify-center"
+                                className="flex-row justify-center flex-1"
                                 onPress={() => setShowRiskModal(false)}
                             >
                                 <AppText
@@ -903,7 +904,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 style={proportStyles.w1}
                             />
                             <Pressable
-                                className="flex-1 flex-row justify-center"
+                                className="flex-row justify-center flex-1"
                                 onPress={() => {
                                     setRiskConfirmed(true)
                                     setShowRiskModal(false)

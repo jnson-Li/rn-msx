@@ -1217,7 +1217,7 @@ const Transaction = memo(({ currentUS }) => {
                 <ActionsheetContent className="bg-[--bg-color] border-0">
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
+                            className="bg-[--color-icon-weak]"
                             style={styles.dragIndicator}
                         />
                     </ActionsheetDragIndicatorWrapper>

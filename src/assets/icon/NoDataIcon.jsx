@@ -6,7 +6,7 @@ import { jsTheme } from '@/theme/jstheme'
 const NoDataIcon = ({ size = 92, fill }) => {
     const theme = useSelector((state) => state.user.theme)
     const isDark = theme === 'dark'
-    const defaultColor = isDark ? '#ffffff' : '#AFAFAF'
+    const defaultColor = isDark ? 'rgba(255, 255, 255, 0.40)' : '#AFAFAF'
     const fillColor = fill || defaultColor
 
     return (

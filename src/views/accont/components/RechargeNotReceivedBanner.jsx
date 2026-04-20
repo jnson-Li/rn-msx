@@ -19,6 +19,7 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
     const theme = useSelector((state) => state.user.theme)
     const iconSize14 = proportStyles.w14.width
     const indicatorColor = jsTheme[theme]?.bgColor ?? '#ffffff'
+    const fillColor = theme === 'light' ? '#000' : '#fff'
 
     const handleRefresh = () => {
         refreshLoginTime({}).catch((err) => {
@@ -38,8 +39,9 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
                 className="flex-row items-center flex-1"
                 style={[proportStyles.gap4, { marginRight: 8 }]}
             >
-                <Tips size={iconSize14} />
-                <AppText fontFamily="medium"
+                <Tips size={proportStyles.w14.width} fill={fillColor} />
+                <AppText
+                    fontFamily="medium"
                     style={[proportStyles.fs12, { flexShrink: 1 }]}
                     className="font-[500] leading-normal text-[--color-text]"
                 >
@@ -60,7 +62,8 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
                 {refreshing ? (
                     <ActivityIndicator size={12} color={indicatorColor} />
                 ) : (
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         style={[proportStyles.fs12]}
                         className="font-[600] leading-normal text-[--bg-color]"
                     >
