@@ -58,7 +58,7 @@ const ShareModal = ({}, ref) => {
     const { t, i18n } = useTranslation()
     const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
     const bottomCardPadding = scale(20)
-    const cardWidth = Dimensions.get('window').width - bottomCardPadding * 2
+    const cardWidth = Math.round(Dimensions.get('window').width - bottomCardPadding * 2)
     const items = [
         { label: t('stonks_share_modal_pnl'), value: 'profit' },
         { label: t('stonks_share_modal_rate'), value: 'profitRate' },
@@ -94,7 +94,7 @@ const ShareModal = ({}, ref) => {
 
             const localUri = await Promise.race([
                 captureRef(targetRef, {
-                    format: 'jpg',
+                    format: 'png',
                     quality: 0.95,
                     result: 'tmpfile',
                 }),
@@ -362,7 +362,12 @@ const ShareModal = ({}, ref) => {
                         imageRef.current = node
                     }
                 }}
-                options={{ format: 'jpg', quality: 0.95 }}
+                style={{
+                    width: cardWidth,
+                    height: SHARE_PAGER_HEIGHT,
+                    backgroundColor: '#000000',
+                }}
+                options={{ format: 'png', quality: 0.95 }}
                 collapsable={false}
             >
                 <View
@@ -409,7 +414,7 @@ const ShareModal = ({}, ref) => {
                             </View>
 
                             <View className="flex flex-col gap-[18px]">
-                                <View className="flex-row justify-between items-center border-b border-white/20" />
+                                <View className="flex-row items-center justify-between border-b border-white/20" />
                                 <View className="flex-row items-center justify-between">
                                     <View className="flex-col gap-[4px] flex-1">
                                         {i18n.language === 'zh' ? (
@@ -459,14 +464,14 @@ const ShareModal = ({}, ref) => {
     }
 
     return (
-        <Actionsheet isOpen={isOpen} snapPoints={[90]} onClose={() => setIsOpen(false)}>
+        <Actionsheet isOpen={isOpen} onClose={() => setIsOpen(false)}>
             <ActionsheetBackdrop className="bg-black/60" />
-            <ActionsheetContent className="flex-1 rounded-t-[28px] border-0 bg-[--bg-color] px-0">
+            <ActionsheetContent className="rounded-t-[28px] border-0 bg-[--color-background-window] px-0">
                 <ActionsheetDragIndicatorWrapper className="pt-2">
                     <ActionsheetDragIndicator className="mb-4 h-1.5 w-12 rounded-full bg-[--color-text-subtle]" />
                 </ActionsheetDragIndicatorWrapper>
 
-                <View className="flex-1 px-5 pt-1">
+                <View className="px-5 pt-1 " style={{ maxHeight: 700 }}>
                     <View style={{ paddingBottom: 16 }}>
                         <AppText
                             className="text-[16px] text-center font-[600] text-[--color-text]"
@@ -516,7 +521,10 @@ const ShareModal = ({}, ref) => {
 
                         <View className="mt-3 flex-col gap-[32px]">
                             <VStack className="gap-[12px]">
-                                <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    fontFamily="regular"
+                                >
                                     {t('share_select_info')}
                                 </AppText>
                                 <HStack className="flex-wrap gap-[16px]">
@@ -565,7 +573,11 @@ const ShareModal = ({}, ref) => {
                                         className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
                                         onPress={() => handleNavigate('X')}
                                     >
-                                        <Icon className="text-white" size={scale(24)} icon="&#xe64f;" />
+                                        <Icon
+                                            className="text-white"
+                                            size={scale(24)}
+                                            icon="&#xe64f;"
+                                        />
                                     </Pressable>
                                     <AppText
                                         className="text-[--color-text] text-[14px] text-nowrap"
@@ -580,7 +592,11 @@ const ShareModal = ({}, ref) => {
                                         className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
                                         onPress={() => handleNavigate('Telegram')}
                                     >
-                                        <Icon className="text-white" size={scale(20)} icon="&#xe650;" />
+                                        <Icon
+                                            className="text-white"
+                                            size={scale(20)}
+                                            icon="&#xe650;"
+                                        />
                                     </Pressable>
                                     <AppText
                                         className="text-[--color-text] text-[14px] text-nowrap"
@@ -595,7 +611,11 @@ const ShareModal = ({}, ref) => {
                                         className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
                                         onPress={handleCopyLink}
                                     >
-                                        <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
+                                        <Icon
+                                            className="text-white"
+                                            size={scale(24)}
+                                            icon="&#xe64d;"
+                                        />
                                     </Pressable>
                                     <AppText
                                         className="text-[--color-text] text-[14px] text-nowrap"
@@ -634,7 +654,9 @@ const ShareModal = ({}, ref) => {
                                 setShowModal(false)
                             }}
                         >
-                            <ButtonText>{t('colisting_general_btn_cancel')}</ButtonText>
+                            <ButtonText className="text-[--color-text]">
+                                {t('colisting_general_btn_cancel')}
+                            </ButtonText>
                         </Button>
                         <Button
                             onPress={() => {
@@ -642,7 +664,9 @@ const ShareModal = ({}, ref) => {
                                 Linking.openSettings()
                             }}
                         >
-                            <ButtonText>{t('trade_banner_btn_go_to_settings')}</ButtonText>
+                            <ButtonText className="text-[--color-text]">
+                                {t('trade_banner_btn_go_to_settings')}
+                            </ButtonText>
                         </Button>
                     </ModalFooter>
                 </ModalContent>

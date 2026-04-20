@@ -343,13 +343,18 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     } else {
                         setStep(3)
                     }
-                } else {
+                } else if (res.extra.code === 0 && !res.data.exists) {
                     toast.show({
                         message: t_local.stonks_account_not_registered_autoregister,
                         type: 'error',
                     })
 
                     initForm(3)
+                } else {
+                    toast.show({
+                        message: res.extra.msg || t_local.stonks_login_failed_retry,
+                        type: 'error',
+                    })
                 }
             } else if (step === 2) {
                 const allData = { ...formData, ...normalizedValues }

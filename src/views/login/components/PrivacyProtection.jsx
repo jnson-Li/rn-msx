@@ -1159,6 +1159,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                         className="text-[28px] font-bold text-[--color-text] leading-normal"
                                         style={styles.mainTitle}
                                         fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.mainTitle}
                                     </AppText>
@@ -1174,6 +1175,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                         className="mt-[40px] text-[--color-text-subtle] leading-normal"
                                         style={styles.subTitle}
                                         fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.subTitle}
                                     </AppText>

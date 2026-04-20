@@ -766,6 +766,7 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                         className="text-[28px] font-bold text-[--color-text]"
                                         style={styles.mainTitle}
                                         fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.mainTitle}
                                     </AppText>
