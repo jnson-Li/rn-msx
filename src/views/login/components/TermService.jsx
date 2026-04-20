@@ -773,6 +773,7 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                         className="text-[--color-text-subtle]"
                                         style={styles.updateTime}
                                         fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.updateTime}
                                     </AppText>
@@ -797,6 +798,7 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                                 !text.includes('•') && styles.bodyParagraph,
                                             ]}
                                             fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             {text}
                                         </AppText>

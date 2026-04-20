@@ -497,7 +497,7 @@ export default function MarketList({
                     {t('market_empty_title')}
                 </AppText>
                 <AppText
-                    className="text-[12px] font-[400] text-center  text-[--color-text-subtle-weak] mt-[8px]"
+                    className="text-[12px] font-[400] text-center  text-[--color-text-subtle] mt-[8px]"
                     style={styles.noDataText2}
                     fontFamily="regular"
                 >

@@ -1166,6 +1166,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                         className="text-[--color-text-subtle] leading-normal"
                                         style={styles.updateTime}
                                         fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.updateTime}
                                     </AppText>
@@ -1197,6 +1198,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                                 !text.includes('•') && styles.bodyParagraph,
                                             ]}
                                             fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             {text}
                                         </AppText>

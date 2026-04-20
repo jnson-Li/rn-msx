@@ -2,13 +2,7 @@ import { getMointArticleDetail, getMointArticleRelated } from '@/api/news.js'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import {
-    View,
-    TouchableOpacity,
-    ScrollView,
-    FlatList,
-    useWindowDimensions,
-} from 'react-native'
+import { View, TouchableOpacity, ScrollView, FlatList, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
@@ -125,13 +119,11 @@ const NewsDetails = ({ route }) => {
                     <AppText
                         className="text-[--color-text-weak] mt-6 text-[14px]"
                         fontFamily="regular"
+                        useFontForAllLanguages
                     >
                         {formatArticleTime(newsDetails?.ctime)}
                     </AppText>
-                    <AppText
-                        className="text-[--color-text] text-[16px] my-10"
-                        fontFamily="regular"
-                    >
+                    <AppText className="text-[--color-text] text-[16px] my-10" fontFamily="regular">
                         {t('stonks_summary')}: {newsDetails?.abstract?.[0]?.content ?? ''}
                     </AppText>
                     <RenderHTML

@@ -254,7 +254,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
                 <View className="flex-row items-center" style={styles.balanceRow}>
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="semibold"
                         className="text-[--color-text] font-[600]"
                         style={[
                             styles.balanceText,

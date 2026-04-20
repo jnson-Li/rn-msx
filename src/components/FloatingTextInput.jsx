@@ -11,7 +11,7 @@ import {
 
 const styles = StyleSheet.create({
     container: {
-        height: proportionalVerticalScale(56),
+        height: proportionalVerticalScale(50),
         marginTop: proportionalVerticalScale(16),
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(16),

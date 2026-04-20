@@ -105,7 +105,7 @@ const About = () => {
         }
     }, [])
     const goMSX = async () => {
-        await Linking.openURL(`https://x.msx.com/`)
+        await Linking.openURL(`https://msx.com/`)
     }
     const confirmSendModuleClose = () => {
         setConfirmSendModule(false)
@@ -120,13 +120,19 @@ const About = () => {
                 style={styles.headerSection}
             >
                 <Image source={iconbg} style={styles.logo} contentFit="contain" />
-                <AppText className="text-[--color-text]" style={styles.appName} fontFamily="medium">
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.appName}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
                     MSX
                 </AppText>
                 <AppText
                     className="text-[--color-text]"
                     style={styles.versionText}
                     fontFamily="regular"
+                    useFontForAllLanguages
                 >
                     {t('about_version', { version: pkg.version })}
                 </AppText>
@@ -177,12 +183,14 @@ const About = () => {
                             {t('about_check_updates')}
                         </AppText>
                         <HStack className="items-center">
-                            <AlignAndroidText
+                            <AppText
                                 className="text-[--color-text]"
                                 style={styles.rowValue}
+                                useFontForAllLanguages
+                                fontFamily="medium"
                             >
                                 v{pkg.version}
-                            </AlignAndroidText>
+                            </AppText>
                             <Icon
                                 size={proportionalScale(20)}
                                 className="text-[--color-text-weak]"

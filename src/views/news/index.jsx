@@ -142,7 +142,10 @@ const News = () => {
 
     return (
         <View
-            style={[styles.container, { paddingBottom: insets.bottom + proportionalVerticalScale(16) }]}
+            style={[
+                styles.container,
+                { paddingBottom: insets.bottom + proportionalVerticalScale(16) },
+            ]}
         >
             {loading ? (
                 <FlatList
@@ -229,6 +232,7 @@ const News = () => {
                                                     className="text-[--color-text-subtle]"
                                                     style={styles.articleTime}
                                                     fontFamily="regular"
+                                                    useFontForAllLanguages
                                                 >
                                                     {formatArticleTime(items?.ctime)}
                                                 </AppText>

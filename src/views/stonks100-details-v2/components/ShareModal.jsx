@@ -1,4 +1,4 @@
-import React, { useRef, forwardRef, useImperativeHandle, useState, useEffect } from 'react'
+import React, { useRef, forwardRef, useImperativeHandle, useState } from 'react'
 import { Dimensions, InteractionManager, Platform, Pressable, View } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import SettingRow from '@/components/SettingRow'
@@ -37,19 +37,18 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import AppText from '@/components/AppText'
 
 const imgList = [bgPicOne, bgPicTwo, bgPicThird]
+const SHARE_PAGER_HEIGHT = Platform.OS === 'ios' ? 440 : 450
 
 const ShareModal = ({}, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const [url, setUrl] = useState('')
     const [selectValue, setSelectValue] = useState('profit')
     const [currentIndex, setCurrentIndex] = useState(0)
-    const [pagerHeight, setPagerHeight] = useState(() => verticalScale(420))
     const toast = useToast()
     const bottomSheetRef = useRef(null)
     const imageRefList = useRef({})
     const imageRef = useRef(null)
     const pagerRef = useRef(null)
-    const sharePageHeightsRef = useRef({})
     const lastDotPressTimeRef = useRef(0)
     const { t, i18n } = useTranslation()
     const tokenAddress = useSelector((state) => state?.auth?.tokenAddress)
@@ -307,17 +306,11 @@ const ShareModal = ({}, ref) => {
         )
     }
 
-    useEffect(() => {
-        sharePageHeightsRef.current = {}
-    }, [selectValue])
-
     useImperativeHandle(ref, () => ({
         open: (data) => {
             setCurrentPosition(data)
             setSelectValue('profit')
             setCurrentIndex(0)
-            sharePageHeightsRef.current = {}
-            setPagerHeight(verticalScale(420))
             getUsTradeCode()
             setTimeout(() => {
                 bottomSheetRef.current?.open()
@@ -370,19 +363,8 @@ const ShareModal = ({}, ref) => {
             >
                 <View
                     collapsable={false}
-                    className="relative rounded-[12px] bg-black pb-4"
+                    className="relative bg-black pb-4"
                     style={{ width: cardWidth, overflow: 'hidden' }}
-                    onLayout={(e) => {
-                        if (Platform.OS === 'ios') return
-                        const h = Math.ceil(e.nativeEvent.layout.height)
-                        if (h <= 0) return
-                        sharePageHeightsRef.current[index] = h
-                        const maxH = Math.max(
-                            ...Object.values(sharePageHeightsRef.current),
-                            verticalScale(200),
-                        )
-                        setPagerHeight((prev) => (maxH > prev ? maxH : prev))
-                    }}
                 >
                     <Image source={bgImage} style={styles.bgImage} contentFit="contain" />
                     <View className="relative px-4">
@@ -416,7 +398,7 @@ const ShareModal = ({}, ref) => {
 
                             {renderPriceSection()}
                             <View
-                                className={`flex-row justify-between items-center border-b ${selectValue === 'profitAndRate' ? 'mt-[26px]' : 'mt-[60px]'} border-white/20`}
+                                className={`flex-row justify-between items-center border-b ${'mt-[22px]'} border-white/20`}
                             ></View>
                             <View className="flex-row items-center justify-between">
                                 <View className="flex-col gap-[4px] flex-1">
@@ -488,7 +470,7 @@ const ShareModal = ({}, ref) => {
                         initialPage={0}
                         style={{
                             width: cardWidth,
-                            height: Platform.OS === 'ios' ? verticalScale(455) : pagerHeight,
+                            height: SHARE_PAGER_HEIGHT,
                             backgroundColor: 'black',
                         }}
                         scrollEnabled={true}
@@ -501,7 +483,7 @@ const ShareModal = ({}, ref) => {
                         ))}
                     </PagerView>
                 </View>
-                <HStack className="items-center justify-center gap-[8px]">
+                <HStack className="items-center justify-center mt-3 gap-[12px]">
                     {imgList.map((_, index) => (
                         <Pressable
                             key={index}
@@ -520,8 +502,8 @@ const ShareModal = ({}, ref) => {
                     ))}
                 </HStack>
 
-                <View className="mt-3 flex-col gap-[24px]">
-                    <VStack className="gap-[8px]">
+                <View className="mt-3 flex-col gap-[32px]">
+                    <VStack className="gap-[12px]">
                         <AppText className="text-[--color-text-subtle]" fontFamily="regular">
                             {t('share_select_info')}
                         </AppText>
@@ -554,7 +536,7 @@ const ShareModal = ({}, ref) => {
                         </HStack>
                     </VStack>
 
-                    <HStack className="items-start justify-between px-[10px] gap-[16px] pb-[28px]">
+                    <HStack className="items-start justify-between px-[10px] gap-[16px]">
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
                                 className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full cursor-pointer ${theme === 'light' ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
@@ -569,20 +551,7 @@ const ShareModal = ({}, ref) => {
                                 {t('swaptrade_share_text_save_image')}
                             </AppText>
                         </View>
-                        <View className="flex flex-col gap-[4px] items-center">
-                            <Pressable
-                                className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
-                                onPress={handleCopyLink}
-                            >
-                                <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
-                            </Pressable>
-                            <AppText
-                                className="text-[--color-text] text-[14px] text-nowrap"
-                                fontFamily="regular"
-                            >
-                                {t('commonall_enterfield_btn_copy_link')}
-                            </AppText>
-                        </View>
+
                         <View className="flex flex-col gap-[4px] items-center">
                             <Pressable
                                 className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
@@ -613,6 +582,20 @@ const ShareModal = ({}, ref) => {
                                 Telegram
                             </AppText>
                         </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px]  rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={handleCopyLink}
+                            >
+                                <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
+                            </Pressable>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                            >
+                                {t('commonall_enterfield_btn_copy_link')}
+                            </AppText>
+                        </View>
                     </HStack>
                 </View>
             </View>
@@ -623,7 +606,7 @@ const ShareModal = ({}, ref) => {
                 }}
             >
                 <ModalBackdrop />
-                <ModalContent className="bg-[--bg-color] border-0">
+                <ModalContent className="bg-[--bg-color] p-6 border-0">
                     <ModalHeader>
                         <Heading size="md" className="text-[--color-text]">
                             {t('no_permission')}
@@ -636,8 +619,6 @@ const ShareModal = ({}, ref) => {
                     </ModalBody>
                     <ModalFooter>
                         <Button
-                            variant="outline"
-                            action="secondary"
                             onPress={() => {
                                 setShowModal(false)
                             }}

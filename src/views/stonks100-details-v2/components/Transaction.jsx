@@ -736,7 +736,7 @@ const Transaction = memo(({ currentUS }) => {
                                         : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.buySellSideText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                             >
                                 {t('swaptrade_home_txs_buy')}
                             </AppText>
@@ -762,7 +762,7 @@ const Transaction = memo(({ currentUS }) => {
                                     isSwapped ? 'text-[--color-text]' : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.buySellSideText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                             >
                                 {t('swaptrade_home_txs_sell')}
                             </AppText>
@@ -821,7 +821,7 @@ const Transaction = memo(({ currentUS }) => {
                                         handleUsSharesInput(text)
                                     }
                                 }}
-                                className="!bg-[--background-color-bg-rh]"
+                                className="bg-[--background-color-bg-rh]"
                                 style={{
                                     marginBottom: priceType !== 1 ? scaleUpVertical(8) : 0,
                                 }}
@@ -1315,14 +1315,14 @@ const styles = StyleSheet.create({
     },
     buySellSide: {
         flex: 1,
-        paddingVertical: scaleUpVertical(10),
+        height: scaleUpVertical(36),
         borderRadius: scaleUp(6),
         alignItems: 'center',
         justifyContent: 'center',
     },
     buySellSideText: {
-        fontSize: scaleUpFont(15),
-        fontWeight: '600',
+        fontSize: scaleUpFont(14),
+        fontWeight: '500',
     },
     fieldCard: {
         flexDirection: 'row',
@@ -1432,9 +1432,8 @@ const styles = StyleSheet.create({
     },
     orderButton: {
         width: '100%',
-        height: scaleUpVertical(48),
+        height: scaleUpVertical(40),
         marginTop: scaleUpVertical(14),
-        marginBottom: scaleUpVertical(4),
         borderRadius: scaleUp(999),
         alignItems: 'center',
         justifyContent: 'center',
@@ -1443,7 +1442,7 @@ const styles = StyleSheet.create({
         opacity: 0.5,
     },
     orderButtonText: {
-        fontSize: scaleUpFont(16),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(24),
         fontWeight: '500',
     },

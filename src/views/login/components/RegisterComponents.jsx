@@ -661,6 +661,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 className=" text-[14px] text-[--color-text-weak] leading-5"
                                 style={styles.descriptionText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {t_local.stonks_input_email_2} {formData.email}{' '}
                                 {t_local.stonks_received_verification_code}
@@ -702,21 +703,21 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                     style={styles.sendCodeButton}
                                                     onPress={() => {
                                                         if (countdown === 0) {
-                                                            // 【待标注】此处原 Web 版调用了 showCaptcha()，RN 需确认验证码方案
                                                             handleSendCode()
                                                         }
                                                     }}
                                                 >
-                                                    <AlignAndroidText
+                                                    <AppText
                                                         className={`text-[12px] ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
                                                         style={styles.sendCodeText}
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </AlignAndroidText>
+                                                    </AppText>
                                                 </Pressable>
                                             )
                                         }

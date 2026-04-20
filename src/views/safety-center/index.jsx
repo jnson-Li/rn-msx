@@ -27,10 +27,17 @@ const SafetyCenter = () => {
         <View className="flex-1 bg-[--bg-color] pt-4">
             <VStack className="rounded-2xl">
                 <HStack className="items-center justify-between px-4 h-14">
-                    <AppText className="text-[14px] font-medium text-[--color-text]" fontFamily="medium">
+                    <AppText
+                        className="text-[14px] font-medium text-[--color-text]"
+                        fontFamily="medium"
+                    >
                         {t('commonall_enterfield_title_email')}
                     </AppText>
-                    <AppText className="text-[14px] font-normal text-[--color-text-weak]" fontFamily="regular">
+                    <AppText
+                        className="text-[14px] font-normal text-[--color-text-weak]"
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
                         {userInfo?.email || '--'}
                     </AppText>
                 </HStack>
@@ -41,7 +48,10 @@ const SafetyCenter = () => {
                     }}
                 >
                     <HStack className="items-center justify-between px-4 h-14">
-                        <AppText className="text-[14px] font-medium text-[--color-text]" fontFamily="medium">
+                        <AppText
+                            className="text-[14px] font-medium text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t_local.security_login_password}
                         </AppText>
                         <HStack className="items-center">
@@ -55,7 +65,10 @@ const SafetyCenter = () => {
 
                 <Pressable onPress={googleverificationHandler}>
                     <HStack className="items-center justify-between px-4 h-14">
-                        <AppText className="text-[14px] font-medium text-[--color-text]" fontFamily="medium">
+                        <AppText
+                            className="text-[14px] font-medium text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t_local.stonks_authenticator_app}
                         </AppText>
                         <HStack className="items-center">

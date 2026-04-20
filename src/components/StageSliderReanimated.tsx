@@ -11,6 +11,7 @@ import Animated, {
     withTiming,
     withDelay,
     withSequence,
+    type SharedValue,
 } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
@@ -46,7 +47,7 @@ const Segment: React.FC<{
     thickness: number
     inactiveColor: string
     activeColor: string
-    progressX: Animated.SharedValue<number>
+    progressX: SharedValue<number>
 }> = ({ startX, endX, centerY, thickness, inactiveColor, activeColor, progressX }) => {
     const segWidth = Math.max(0, endX - startX)
     const activeStyle = useAnimatedStyle(() => {
@@ -89,7 +90,7 @@ const Dot: React.FC<{
     centerY: number
     r: number
     borderWidth: number
-    progress: Animated.SharedValue<number>
+    progress: SharedValue<number>
     stages: number
     activeColor: string
     inactiveColor: string
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     },
     tooltip: {
         position: 'absolute',
-        width: 30,
+        width: 36,
         height: 24,
         justifyContent: 'center',
         alignItems: 'center',

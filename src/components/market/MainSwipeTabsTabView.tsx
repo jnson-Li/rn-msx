@@ -411,10 +411,9 @@ const styles = StyleSheet.create({
     indicator: {
         position: 'absolute',
         left: 0,
-        bottom: 0,
+        bottom: 1,
         backgroundColor: '#B7F51D',
-        height: proportionalVerticalScale(3),
-        borderRadius: proportionalScale(999),
+        height: proportionalVerticalScale(2),
     },
     indicatorTrack: {
         position: 'absolute',

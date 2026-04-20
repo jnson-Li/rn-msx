@@ -507,6 +507,7 @@ const UnbindGoogleVerification = () => {
                                                         }`}
                                                         style={styles.helperButtonText}
                                                         fontFamily="regular"
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`
@@ -625,6 +626,7 @@ const UnbindGoogleVerification = () => {
                                 className="text-[--color-text]"
                                 style={styles.secretText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {googleSecret?.secret || '--'}
                             </AppText>

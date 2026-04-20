@@ -15,7 +15,14 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
 
     return (
         <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <View
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: 12,
+                }}
+            >
                 <AppText
                     style={{ fontSize: 16, fontWeight: '600', color: colors.colorText }}
                     fontFamily="semibold"
@@ -26,7 +33,15 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                     <SearchHistoryDelete />
                 </Pressable>
             </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, maxHeight: 68, overflow: 'hidden' }}>
+            <View
+                style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    maxHeight: 68,
+                    overflow: 'hidden',
+                }}
+            >
                 {history.map((keyword, index) => (
                     <Pressable
                         key={`${keyword}-${index}`}
@@ -41,6 +56,7 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                         <AppText
                             style={{ fontSize: 13, color: colors.colorText }}
                             fontFamily="regular"
+                            useFontForAllLanguages
                         >
                             {keyword}
                         </AppText>

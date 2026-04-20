@@ -78,7 +78,8 @@ const styles = StyleSheet.create({
         borderRadius: proportionalVerticalScale(22),
     },
     authButtonText: {
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
     },
     dragIndicator: {
         width: proportionalScale(40),
@@ -349,6 +350,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
                                     fontFamily="regular"
+                                    useFontForAllLanguages
                                 >
                                     {t('stonks_24h_high')}
                                 </AppText>
@@ -405,6 +407,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     className="text-[--color-text-subtle]"
                                     style={styles.tickerLabel}
                                     fontFamily="regular"
+                                    useFontForAllLanguages
                                 >
                                     {t('stonks_24h_turnover')} (USDT)
                                 </AppText>

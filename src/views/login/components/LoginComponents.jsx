@@ -667,6 +667,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                 className=" text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {maskEmail(formData.email || getValues('email'))}
                             </AppText>
@@ -731,6 +732,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                 className="pb-8 text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {t_local.stonks_input_email_2 +
                                     ' ' +
@@ -775,20 +777,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                         handleSendCode()
                                                     }}
                                                 >
-                                                    <AlignAndroidText
+                                                    <AppText
                                                         className={`text-[12px] ${
                                                             countdown > 0
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
                                                         style={styles.sendCodeText}
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time + countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </AlignAndroidText>
+                                                    </AppText>
                                                 </Pressable>
                                             )
                                         }

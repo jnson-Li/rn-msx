@@ -318,7 +318,7 @@ const HomeHead = ({ navigation }) => {
                                     })
                                 }
                             >
-                                <AppText style={styles.receiveButtonText}>
+                                <AppText style={styles.receiveButtonText} fontFamily="semibold">
                                     {t('commonall_column_tab_receive')}
                                 </AppText>
                             </Pressable>
