@@ -14,7 +14,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { stockMySpotPos } from '@/api/us-trade'
 import { getStockContractPositions } from '@/api/contract'
-import { useTradingData } from '@/hooks/useTradingData'
+// import { useTradingData } from '@/hooks/useTradingData' // RWAContract 已移除 pubSub 订阅，不再需要实时行情推送
 
 /**
  * @param {boolean} isActive - 当前主 Tab 是否为持仓 Tab（false 时暂停轮询，节省请求）
@@ -69,8 +69,8 @@ export function usePortfolioData(isActive = true) {
         return () => clearInterval(timer)
     }, [activeSubTab, isFocused, isActive, fetchSpotPositions, fetchContractPositions])
 
-    // 订阅合约实时行情，供列表内 RWAContract 通过 pubSub 消费
-    useTradingData(contractPositions)
+    // 已移除：RWAContract 不再通过 pubSub 消费实时行情，外层 4s 轮询直接刷新 item prop 即可
+    // useTradingData(contractPositions)
 
     return {
         spotPositions,

@@ -245,7 +245,7 @@
     "xcard_calculation_example": "Exemplo de cálculo:\n Recarga de 100USDT: taxa ${num}USDT, creditado ${100 - num}USDT.\n Recarga de 1000USDT: taxa ${num2}USDT, creditado ${1000 - num2}USDT.\n Recarga de 5000USDT para conta de negociação: taxa 0, creditado 5000USDT.",
     "xcard_fee_notice": "As taxas são deduzidas automaticamente e o valor líquido é creditado. Veja os detalhes da conta para mais informações. Entre em contato com o atendimento ao cliente se tiver dúvidas.",
     "xcard_actual_fee": "Taxa Real",
-    "xcard_recharge_not_received": "Recarga ainda não recebida? Clique aqui para fornecer feedback",
+    "xcard_recharge_not_received": "Recarga ainda não recebida? Clique aqui para atualizar",
     "xcard_bind_card_before_recharge": "Para continuar recarregando, complete primeiro a vinculação do cartão",
     "xcard_bind_card_before_transfer": "Para continuar transferindo, complete primeiro a vinculação do cartão",
     "xcard_input_card_number": "Por favor, insira o número do cartão",

@@ -72,7 +72,8 @@ export default function ContractPage({ route, navigation }) {
         return unsubscribe
     }, [navigation])
 
-    // 重点
+    // 重点：只依赖路由参数变化，不依赖 currentContract?.symbol
+    // 否则 fetchContractDetail 更新 Redux 后 currentContract.symbol 变化会再次触发本 effect
     useEffect(() => {
         const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
 
@@ -80,7 +81,7 @@ export default function ContractPage({ route, navigation }) {
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol, currentContract?.symbol])
+    }, [fetchContractDetail, route.params?.symbol])
 
     // 实时获取合约持仓信息
     // useEffect(() => {

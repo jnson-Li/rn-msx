@@ -206,7 +206,7 @@ export default function ContractTabsContent({ onPressOpen, props }) {
                 paddingBottom: verticalScale(20),
             }}
             onScroll={handleScroll}
-            scrollEventThrottle={16} // 控制滚动事件触发频率
+            scrollEventThrottle={200} // 控制滚动事件触发频率
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'on-drag' : 'none'}
             directionalLockEnabled={Platform.OS === 'ios'}

@@ -9,7 +9,7 @@ import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
-import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon2, ScanIcon } from '@/assets/icon'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
 import { ms, pfs, ps } from '@/utils/size-matters'
 
 const success = require('@/assets/images/assetselector/success.png')
@@ -64,12 +64,12 @@ export default function TransferState({ route, navigation }) {
                             styles.roundFull,
                             proportStyles.mb24,
                             {
-                                width: ps(100),
-                                height: ps(100),
+                                width: ps(72),
+                                height: ps(72),
                             },
                         ]}
                     >
-                        <SuccessIcon2 size={proportStyles.w48.width} />
+                        <SuccessIcon3 />
                     </View>
 
                     <AppText

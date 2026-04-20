@@ -1,19 +1,16 @@
-import React, { useEffect, useState, useCallback } from 'react'
-import { View, StyleSheet, Dimensions, TextInput, Pressable } from 'react-native'
+import React from 'react'
+import { View, StyleSheet, Dimensions, Pressable } from 'react-native'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
-import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector } from 'react-redux'
-import { pubSub } from '@/views/contract/utils/pubsub'
 import { jsTheme } from '@/theme/jstheme'
 import navigation from '@/navigation/navigation'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
 const screenHeight = Dimensions.get('window').height
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
 const styles = StyleSheet.create({
@@ -287,78 +284,16 @@ export const RWAStock = ({ item, isLast = false }) => {
 
 export const RWAContract = ({ item, handleShare, isLast = false }) => {
     const { t } = useTranslation()
-    const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
-    const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
-    const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
-    const [pnlDisplayValue, setPnlDisplayValue] = useState(parseFloat(item.pnl || 0))
-    const [rateDisplayValue, setRateDisplayValue] = useState(parseFloat(item.rateReturn || 0))
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
 
-    const formatPnl = (value) => {
-        'worklet'
-        const absValue = Math.abs(value)
-        if (value === 0) return '$0'
-        return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
-    }
-
-    const formatRate = (value) => {
-        'worklet'
-        const absValue = Math.abs(value)
-        if (value === 0) return '0%'
-        return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
-    }
-
     const formatPrice = (value) => {
-        'worklet'
         return value.toFixed(item?.pricePrecision)
     }
-
-    // 监听实时数据更新
-    useEffect(() => {
-        const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
-            if (!realTimeData?.mark_prices?.[item.symbol]) return
-
-            const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
-
-            const avgPrice = parseFloat(item.avgPrice)
-            const quantity = parseFloat(item.nowVolTotal)
-            const usedMargin = parseFloat(item.posMargin)
-            const isLong = item.longFlag === 1
-
-            // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
-
-            // 计算价格差
-            const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
-            // 计算未实现盈亏
-            const unrealizedPnL = priceDiff * quantity
-            // 计算回报率
-            const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-
-            markPriceValue.value = newMarkPrice
-            pnlValue.value = unrealizedPnL
-            rateValue.value = returnRate
-            setPnlDisplayValue(unrealizedPnL)
-            setRateDisplayValue(returnRate)
-        })
-
-        return () => unsubscribe()
-    }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
-
-    useEffect(() => {
-        setPnlDisplayValue(parseFloat(item.pnl || 0))
-        setRateDisplayValue(parseFloat(item.rateReturn || 0))
-        pnlValue.value = parseFloat(item.pnl || 0)
-        rateValue.value = parseFloat(item.rateReturn || 0)
-    }, [item.pnl, item.rateReturn, pnlValue, rateValue])
 
     const upColor = jsTheme[theme].colorTextUp
     const downColor = jsTheme[theme].colorTextDown
     const neutralColor = jsTheme[theme].colorText
-
-    const markPriceAnimatedProps = useAnimatedProps(() => ({
-        text: formatPrice(markPriceValue.value),
-    }))
 
     const handleSharePress = () => {
         'worklet'
@@ -453,13 +388,12 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                             style={{
                                 padding: 0,
                                 width: getScaledSize(120),
-                                // fontSize: scale(18),
                                 fontWeight: '600',
                                 ...proportStyles.fontSize16,
                                 color:
-                                    pnlDisplayValue > 0
+                                    parseFloat(item.pnl || 0) > 0
                                         ? upColor
-                                        : pnlDisplayValue < 0
+                                        : parseFloat(item.pnl || 0) < 0
                                           ? downColor
                                           : neutralColor,
                             }}
@@ -469,7 +403,9 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                     ***
                                 </AppText>
                             ) : (
-                                formatPnl(pnlDisplayValue)
+                                parseFloat(item.pnl || 0) >= 0
+                                    ? `$${item.pnl}`
+                                    : `-$${String(item.pnl).slice(1)}`
                             )}
                         </AppText>
                     </View>
@@ -488,13 +424,12 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                 padding: 0,
                                 width: getScaledSize(120),
                                 textAlign: 'right',
-                                // fontSize: scale(18),
                                 ...proportStyles.fontSize16,
                                 fontWeight: '600',
                                 color:
-                                    rateDisplayValue > 0
+                                    parseFloat(item.rateReturn || 0) > 0
                                         ? upColor
-                                        : rateDisplayValue < 0
+                                        : parseFloat(item.rateReturn || 0) < 0
                                           ? downColor
                                           : neutralColor,
                             }}
@@ -504,7 +439,7 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                     ***
                                 </AppText>
                             ) : (
-                                formatRate(rateDisplayValue)
+                                `${item.rateReturn}%`
                             )}
                         </AppText>
                     </View>
@@ -599,19 +534,14 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                 ***
                             </AppText>
                         ) : (
-                            <AnimatedTextInput
-                                className="text-[--color-text] font-[600]"
-                                editable={false}
-                                style={{
-                                    padding: 0,
-                                    width: getScaledSize(120),
-                                    textAlign: 'right',
-                                    fontFamily: 'MaisonNeueDemi',
-                                    ...proportStyles.fontSize15,
-                                }}
-                                animatedProps={markPriceAnimatedProps}
-                                defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
-                            ></AnimatedTextInput>
+                            <AppText
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                style={proportStyles.fontSize15}
+                                className="text-[--color-text] font-[600] text-right"
+                            >
+                                {formatPrice(parseFloat(item.markPrice || 0))}
+                            </AppText>
                         )}
                     </View>
                 </View>

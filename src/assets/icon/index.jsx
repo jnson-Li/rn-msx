@@ -1,7 +1,7 @@
 import FavoriteIcon from './FavoriteIcon'
 import InfoLogin from './InfoLogin'
 import SortIcon from './SortIcon'
-import { SuccessIcon, SuccessIcon2 } from './SuccessIcon'
+import { SuccessIcon, SuccessIcon2, SuccessIcon3 } from './SuccessIcon'
 import WarningLogin from './WarningLogin'
 import RightIcon from './RightIcon'
 import Tips from './Tips'
@@ -47,6 +47,7 @@ export {
     SortIcon,
     SuccessIcon,
     SuccessIcon2,
+    SuccessIcon3,
     WarningLogin,
     RightIcon,
     Tips,

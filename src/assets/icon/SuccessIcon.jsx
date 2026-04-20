@@ -41,7 +41,9 @@ const SuccessIcon = ({ size }) => {
 }
 
 const SuccessIcon2 = ({ size = 24, fill }) => {
-    const fillColor = fill ? fill : useSelector((state) => state.user.theme === 'light' ? '#fff' : '#000')
+    const fillColor = fill
+        ? fill
+        : useSelector((state) => (state.user.theme === 'light' ? '#fff' : '#000'))
     return (
         <Svg
             width={size}
@@ -57,4 +59,23 @@ const SuccessIcon2 = ({ size = 24, fill }) => {
         </Svg>
     )
 }
-export { SuccessIcon, SuccessIcon2 }
+const SuccessIcon3 = ({ size = 24, fill }) => {
+    const fillColor = fill
+        ? fill
+        : useSelector((state) => (state.user.theme === 'light' ? '#fff' : '#000'))
+    return (
+        <Svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="72"
+            height="72"
+            viewBox="0 0 72 72"
+            fill="none"
+        >
+            <Path
+                d="M31.8158 52.5L18 38.5812L22.6049 33.942L31.8158 43.2216L50.8951 24L55.5 28.6392L31.8158 52.5Z"
+                fill={fillColor}
+            />
+        </Svg>
+    )
+}
+export { SuccessIcon, SuccessIcon2, SuccessIcon3 }
