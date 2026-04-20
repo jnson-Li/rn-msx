@@ -1,13 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import {
-    Dimensions,
-    Platform,
-    Pressable,
-    StyleSheet,
-    TouchableOpacity,
-    View,
-    useColorScheme,
-} from 'react-native'
+import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +17,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
 import { RightArrow3, SelectIcon } from '@/assets/icon'
+import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
 import darkNightWhiteSelectNo from '@/assets/images/theme/dark_night/dark_night_white_select_no.png'
@@ -82,7 +75,7 @@ const styles = StyleSheet.create({
     },
     bottomCardContent: {
         // paddingHorizontal: moderateScale(20, 0.9),
-        paddingTop: moderateVerticalScale(8, 0.9),
+        paddingTop: proportionalVerticalScale(4),
     },
     bottomCardTitle: {
         fontSize: adaptiveFont(18),
@@ -263,7 +256,7 @@ export default function PreferenceSettings() {
         <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
             <VStack className="flex-1" style={styles.content}>
                 {settingsRows.map((item) => (
-                    <TouchableOpacity
+                    <Pressable
                         key={item.key}
                         activeOpacity={0.8}
                         className="flex flex-row items-center justify-between"
@@ -290,7 +283,7 @@ export default function PreferenceSettings() {
                             </AppText>
                             <RightArrow3 size={16} fill={colors.colorTextSubtleWeak} />
                         </View>
-                    </TouchableOpacity>
+                    </Pressable>
                 ))}
             </VStack>
 
@@ -327,7 +320,9 @@ export default function PreferenceSettings() {
                                     {item.title}
                                 </AppText>
 
-                                {language?.id === item.id && <SelectIcon size={14} />}
+                                {language?.id === item.id && (
+                                    <FavoriteCheck size={proportionalScale(16)} />
+                                )}
                             </Pressable>
                         ))}
                     </VStack>
