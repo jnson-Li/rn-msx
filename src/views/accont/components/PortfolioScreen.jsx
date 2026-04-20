@@ -402,10 +402,12 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
                                 <AppText fontFamily="medium" className="text-[--color-text]">
                                     ***
                                 </AppText>
+                            ) : parseFloat(item.pnl || 0) >= 0 ? (
+                                `$${parseFloat(item.pnl || 0).toFixed(2)}`
                             ) : (
-                                parseFloat(item.pnl || 0) >= 0
-                                    ? `$${item.pnl}`
-                                    : `-$${String(item.pnl).slice(1)}`
+                                `-$${parseFloat(item.pnl || 0)
+                                    .toFixed(2)
+                                    .slice(1)}`
                             )}
                         </AppText>
                     </View>
