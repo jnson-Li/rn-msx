@@ -292,7 +292,7 @@
     "xcard_calculation_example": "Ejemplo de cálculo:\n Recarga de 100USDT: tarifa ${num}USDT, acreditado ${100 - num}USDT.\n Recarga de 1000USDT: tarifa ${num2}USDT, acreditado ${1000 - num2}USDT.\n Recarga de 5000USDT a cuenta de trading: tarifa 0, acreditado 5000USDT.",
     "xcard_fee_notice": "Las tarifas se deducen automáticamente y se acredita el monto neto. Consulte los detalles de la cuenta para obtener más información. Contacte al servicio al cliente si tiene preguntas.",
     "xcard_actual_fee": "Tarifa Real",
-    "xcard_recharge_not_received": "¿Recarga aún no recibida? Haga clic aquí para proporcionar comentarios",
+    "xcard_recharge_not_received": "¿Recarga aún no recibida? Haga clic aquí para actualizar",
     "xcard_bind_card_before_recharge": "Para continuar recargando, complete primero la vinculación de la tarjeta",
     "xcard_bind_card_before_transfer": "Para continuar transfiriendo, complete primero la vinculación de la tarjeta",
     "xcard_input_card_number": "Por favor ingrese el número de tarjeta",

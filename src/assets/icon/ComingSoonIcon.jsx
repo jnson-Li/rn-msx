@@ -6,12 +6,12 @@ import { jsTheme } from '@/theme/jstheme'
 const ComingSoonIcon = ({ size = 115, fill }) => {
     const theme = useSelector((state) => state.user.theme)
     const fillColor = fill ?? jsTheme[theme].colorTextSubtleWeak
-    const aspectRatio = 74 / 68
+    // const aspectRatio = 74 / 68
     return (
         <Svg
             xmlns="http://www.w3.org/2000/svg"
-            width={size}
-            height={size * aspectRatio}
+            width="68"
+            height="74"
             viewBox="0 0 68 74"
             fill="none"
         >

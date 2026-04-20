@@ -692,7 +692,7 @@
     "xcard_calculation_example": "계산 예시：\n 100USDT 충전：수수료 ${num}USDT, 입금액 ${100 - num}USDT.\n 1000USDT 충전：수수료 ${num2}USDT, 입금액 ${1000 - num2}USDT.\n 거래 계정에 5000USDT 충전：수수료 0, 입금액 5000USDT.",
     "xcard_fee_notice": "수수료는 자동으로 차감되며, 순액이 입금됩니다. 자세한 내용은 계정 명세서를 확인하세요. 문의사항이 있으시면 고객센터에 연락하세요.",
     "xcard_actual_fee": "실제 수수료",
-    "xcard_recharge_not_received": "충전이 아직 입금되지 않았나요? 여기를 클릭하여 피드백 제공",
+    "xcard_recharge_not_received": "충전이 아직 입금되지 않았나요? 여기를 클릭하여 새로 고침",
     "xcard_bind_card_before_recharge": "충전을 계속하려면 먼저 카드 연결을 완료하세요",
     "xcard_bind_card_before_transfer": "송금을 계속하려면 먼저 카드 연결을 완료하세요",
     "xcard_input_card_number": "카드 번호를 입력하세요",

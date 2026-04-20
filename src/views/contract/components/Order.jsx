@@ -733,7 +733,7 @@ const Order = ({
                         >
                             <AppText
                                 fontFamily="medium"
-                                useFontForAllLanguages
+                                // useFontForAllLanguages
                                 className="text-[--color-text] text-[14px] font-[500]"
                             >
                                 {currencyTypeSelect?.label}
@@ -743,6 +743,7 @@ const Order = ({
                     </View>
                     <AppText
                         fontFamily="medium"
+                        useFontForAllLanguages
                         className="text-[--color-text-subtle] text-[12px] font-[400]"
                         style={[!totalAmount && { height: 0, paddingVertical: 0 }]}
                     >
