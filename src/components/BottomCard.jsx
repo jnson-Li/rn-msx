@@ -53,7 +53,12 @@ const BottomCard = forwardRef(
     ) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
+        // 标记当前弹窗是否处于打开状态（index >= 0）
+        const isOpenRef = useRef(false)
+        // 标记当前是否在执行 present/dismiss 过渡动画
         const isAnimatingRef = useRef(false)
+        // 过渡期间缓存“下一步动作”，避免快速点击导致请求被吞
+        const pendingActionRef = useRef(null)
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
@@ -101,32 +106,71 @@ const BottomCard = forwardRef(
             })
         }, [snapPoints, keyboardHeight, maxHeight])
 
-        useImperativeHandle(ref, () => ({
-            open: () => {
-                if (isAnimatingRef.current) return
-                isAnimatingRef.current = true
-                bottomSheetRef.current?.present()
-                setTimeout(() => {
-                    isAnimatingRef.current = false
-                }, 300)
-            },
-            close: () => {
-                if (isAnimatingRef.current) return
+        const runPendingAction = useCallback(() => {
+            const action = pendingActionRef.current
+            if (!action) return
+            pendingActionRef.current = null
+
+            if (action === 'open') {
+                // 关闭完成后再打开，保证“先关后开”
+                if (!isOpenRef.current) {
+                    isAnimatingRef.current = true
+                    bottomSheetRef.current?.present()
+                }
+                return
+            }
+
+            if (action === 'close' && isOpenRef.current) {
                 isAnimatingRef.current = true
                 bottomSheetRef.current?.dismiss()
-                setTimeout(() => {
-                    isAnimatingRef.current = false
-                }, 300)
+            }
+        }, [])
+
+        useImperativeHandle(ref, () => ({
+            open: () => {
+                // 动画中先排队，等状态稳定后再执行
+                if (isAnimatingRef.current) {
+                    pendingActionRef.current = 'open'
+                    return
+                }
+
+                // 已打开时，先关闭再打开，
+                if (isOpenRef.current) {
+                    pendingActionRef.current = 'open'
+                    isAnimatingRef.current = true
+                    bottomSheetRef.current?.dismiss()
+                    return
+                }
+
+                isAnimatingRef.current = true
+                bottomSheetRef.current?.present()
+            },
+            close: () => {
+                // 动画中先排队，等状态稳定后再执行
+                if (isAnimatingRef.current) {
+                    pendingActionRef.current = 'close'
+                    return
+                }
+
+                if (!isOpenRef.current) return
+
+                isAnimatingRef.current = true
+                bottomSheetRef.current?.dismiss()
             },
         }))
 
         const handleSheetChanges = useCallback(
             (index) => {
+                isOpenRef.current = index >= 0
+                // 以 BottomSheet 实际状态作为动画完成信号，避免固定 300ms 带来的时序问题
+                isAnimatingRef.current = false
+                runPendingAction()
+
                 if (handleChanges) {
                     handleChanges(index >= 0, index)
                 }
             },
-            [handleChanges],
+            [handleChanges, runPendingAction],
         )
 
         const renderBackdrop = useCallback(
@@ -164,6 +208,12 @@ const BottomCard = forwardRef(
                     borderRadius: 25,
                 }}
                 backdropComponent={renderBackdrop}
+                onDismiss={() => {
+                    // 某些关闭路径可能不会走到期望的 index 变化，这里兜底释放动画锁并补执行排队动作
+                    isOpenRef.current = false
+                    isAnimatingRef.current = false
+                    runPendingAction()
+                }}
             >
                 {finalSnapPoints.length > 0 && scrollEnabled ? (
                     // 固定高度 + 可滚动
