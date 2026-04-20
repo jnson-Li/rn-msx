@@ -9,8 +9,13 @@ import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/co
 import { Button, ButtonText } from '@/components/ui/button'
 
 // 业务 API
-import { sendEmailCode, xcardUserRegisterV2, getUserProfile } from '@/api/auth'
-import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/userslices'
+import { sendEmailCode, xcardUserRegisterV2, getUserProfile, getUserType } from '@/api/auth'
+import {
+    setUserInfo,
+    setIsLoggedIn,
+    setLoginOrRegister,
+    setUserType,
+} from '@/store/slices/userslices'
 
 import { md5Password } from '@/utils/crypto'
 import translations from './code-info'
@@ -307,12 +312,18 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             handleFinalRegister(currentData)
         }
     }
-    const storeData = async (value) => {
+    const storeData = async (value, email) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            if (email) {
+                const userTypeRes = await getUserType({ email })
+                if (userTypeRes?.extra?.code === 0) {
+                    dispatch(setUserType(userTypeRes.data))
+                }
+            }
             await replayPendingAction()
 
             navigation.reset({
@@ -358,7 +369,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     message: t_local.stonks_register_success,
                     type: 'success',
                 })
-                await storeData(res.data?.token)
+                await storeData(res.data?.token, data.email)
                 initForm()
             } else {
                 toast.show({

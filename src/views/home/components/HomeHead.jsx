@@ -23,6 +23,8 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
+
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 const styles = StyleSheet.create({
     guestImage: {
@@ -91,11 +93,15 @@ const HomeHead = ({ navigation }) => {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const timerAccectRef = useRef(null) // 定时器引用
+    const isMountedRef = useRef(true)
     const { t, i18n } = useTranslation()
 
-    const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
+    const { theme, showBalance, isLoggedIn, userType } = useSelector((state) => state.user)
     const [displayValue, setDisplayValue] = useState('0.00')
     const [visible, setVisible] = useState(false)
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
 
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
@@ -104,6 +110,15 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+
+    useEffect(() => {
+        isMountedRef.current = true
+
+        return () => {
+            isMountedRef.current = false
+        }
+    }, [])
+
     useEffect(() => {
         if (!isLoggedIn) {
             return
@@ -152,6 +167,16 @@ const HomeHead = ({ navigation }) => {
         }
     }, [setCurrentAmount])
 
+    const handleDeposit = useCallback(() => {
+        if (userType?.userType === 1) {
+            navigation.navigate('SelectAssetScreen', { type: 'receive' })
+            return
+        }
+
+        setBindCardContentKey('xcard_bind_card_before_recharge')
+        setBindCardPresentKey((k) => k + 1)
+        setBindCardPopVisible(true)
+    }, [navigation, userType?.userType])
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -312,11 +337,7 @@ const HomeHead = ({ navigation }) => {
                             <Pressable
                                 className="flex-row items-center bg-[#BCFF2F]"
                                 style={styles.receiveButton}
-                                onPress={() =>
-                                    navigation.navigate('SelectAssetScreen', {
-                                        type: 'receive',
-                                    })
-                                }
+                                onPress={handleDeposit}
                             >
                                 <AppText style={styles.receiveButtonText} fontFamily="semibold">
                                     {t('commonall_column_tab_receive')}
@@ -326,6 +347,17 @@ const HomeHead = ({ navigation }) => {
                     </View>
                 </View>
             )}
+
+            <CardBindingPop
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
+                onConfirm={() => {
+                    setBindCardPopVisible(false)
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                }}
+                content={t(bindCardContentKey)}
+            />
             <DailyProfitSheet
                 isOpen={visible}
                 onClose={() => setVisible(false)}
