@@ -1,0 +1,79 @@
+import React from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+
+import AppText from '@/components/AppText'
+import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
+
+export default function TradeBottomTabs({ tabs, activeKey, onChange, renderContent, rightAction }) {
+    const activeTab = tabs.find((item) => item.key === activeKey) || tabs[0]
+
+    return (
+        <View style={styles.container} className="border-t border-[--color-border-line]">
+            <View style={styles.header}>
+                <View style={styles.tabList}>
+                    {tabs.map((item) => {
+                        const isActive = item.key === activeTab?.key
+
+                        return (
+                            <Pressable
+                                key={item.key}
+                                onPress={() => onChange?.(item.key)}
+                                style={styles.tabItem}
+                            >
+                                <AppText
+                                    className={
+                                        isActive
+                                            ? 'text-[--color-text]'
+                                            : 'text-[--color-text-subtle]'
+                                    }
+                                    style={styles.tabText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    {item.label}
+                                </AppText>
+                            </Pressable>
+                        )
+                    })}
+                </View>
+
+                {rightAction ? <View style={styles.rightAction}>{rightAction}</View> : null}
+            </View>
+
+            <View style={styles.content}>{renderContent?.(activeTab?.key)}</View>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        marginTop: proportionalScale(15),
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalScale(12),
+        paddingBottom: proportionalScale(6),
+    },
+    tabList: {
+        flexDirection: 'row',
+        gap: proportionalScale(24),
+    },
+    tabItem: {
+        paddingBottom: proportionalScale(6),
+    },
+    tabText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+        includeFontPadding: false,
+    },
+    rightAction: {
+        minWidth: proportionalScale(24),
+        alignItems: 'flex-end',
+    },
+    content: {
+        minHeight: proportionalScale(300),
+    },
+})
