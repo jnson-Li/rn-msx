@@ -4,19 +4,19 @@ import { useSelector } from 'react-redux'
 import IpRestrictionModal from '@/components/IpRestrictionModal'
 
 const IP_RESTRICTED_COUNTRY_CODES = ['US', 'HK']
+const SESSION_STARTED_AT = Date.now()
 
-export default function GlobalIpRestrictionGuard() {
-    const sessionStartedAtRef = useRef(Date.now())
-    const hasShownThisSessionRef = useRef(false)
+let hasShownThisSession = false
+
+export default function GlobalIpRestrictionGuard({ enabled = true }) {
+    const hasShownThisMountRef = useRef(false)
     const [isOpen, setIsOpen] = useState(false)
     const { regionLocationDetail, regionLocationFetchedAt } = useSelector((state) => state.appFlags)
 
     useEffect(() => {
-        if (hasShownThisSessionRef.current) return
-        if (
-            regionLocationFetchedAt == null ||
-            regionLocationFetchedAt < sessionStartedAtRef.current
-        ) {
+        if (!enabled) return
+        if (hasShownThisSession || hasShownThisMountRef.current) return
+        if (regionLocationFetchedAt == null || regionLocationFetchedAt < SESSION_STARTED_AT) {
             return
         }
 
@@ -29,9 +29,10 @@ export default function GlobalIpRestrictionGuard() {
 
         if (!shouldBlockByIpRestriction) return
 
-        hasShownThisSessionRef.current = true
+        hasShownThisMountRef.current = true
+        hasShownThisSession = true
         setIsOpen(true)
-    }, [regionLocationDetail, regionLocationFetchedAt])
+    }, [enabled, regionLocationDetail, regionLocationFetchedAt])
 
     return (
         <IpRestrictionModal

@@ -159,7 +159,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const [isFocused, setIsFocused] = useState(false)
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState({})
-    const userType = useSelector((state) => state.user.userType || {})
+    const userType = useSelector((state) => state.user.userType)
 
     const timerRef = useRef(null)
 
@@ -536,7 +536,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
         if (step === 3) {
             const ok = await trigger('code')
-            if (!userType.isPasswordSet) {
+            if (!userType?.isPasswordSet) {
                 setStep(4)
                 return
             }
@@ -559,7 +559,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             if (step == 4) {
                 setStep(step - 1)
             } else if (step == 3) {
-                if (userType.isPasswordSet) {
+                if (userType?.isPasswordSet) {
                     setStep(step - 1)
                 } else {
                     setStep(step - 2)

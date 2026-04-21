@@ -39,6 +39,13 @@ const styles = StyleSheet.create({
     chartContainer: {
         flex: 1,
     },
+    tabPanel: {
+        flex: 1,
+    },
+    hiddenTabPanel: {
+        flex: 1,
+        display: 'none',
+    },
     tabScrollContainer: {
         marginBottom: proportionalVerticalScale(16),
     },
@@ -163,6 +170,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
+    const [detailLoading, setDetailLoading] = useState(true)
     const tickerRef = useRef({})
     const dispatch = useDispatch()
 
@@ -208,48 +216,6 @@ const Stonks100ChartDetails = ({ route }) => {
         }
     }, [searchListModelOpen, isFocused])
 
-    const getStockDetail = async () => {
-        try {
-            const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
-            if (res.extra.code == 0) {
-                setCurrentUS(res.data)
-                return true
-            }
-            return false
-        } catch (error) {
-            console.error('Error fetching stock details:', error)
-            return false
-        }
-    }
-
-    const getStock = async () => {
-        queryUsStocksList({
-            page: 1,
-            pageSize: 2,
-        }).then((res) => {
-            if (res.data.data) {
-                setCurrentUS(res.data.data[0])
-            } else {
-                setCurrentUS({ symbol: 'AAPL' })
-            }
-        })
-    }
-
-    const fetchData = async () => {
-        if (detailInfo && typeof detailInfo === 'object') {
-            if (Object.keys(detailInfo)?.length > 1) {
-                setCurrentUS(detailInfo)
-                return
-            }
-
-            if (Object.keys(detailInfo)?.length === 1 && detailInfo.symbol) {
-                const res = await getStockDetail()
-                if (res) return
-            }
-        }
-
-        await getStock()
-    }
     const warmStonksListCache = useCallback(async () => {
         try {
             const res = await queryUsStocksList({
@@ -261,10 +227,69 @@ const Stonks100ChartDetails = ({ route }) => {
             console.error('Error warming stonks list cache:', error)
         }
     }, [dispatch])
+
     useEffect(() => {
-        fetchData()
+        let cancelled = false
+
+        const fetchCurrentStock = async () => {
+            setDetailLoading(true)
+
+            try {
+                let baseData = {}
+                let symbol = detailInfo?.symbol
+
+                if (detailInfo && typeof detailInfo === 'object' && Object.keys(detailInfo).length > 1) {
+                    baseData = detailInfo
+                    if (!cancelled) {
+                        setCurrentUS(detailInfo)
+                    }
+                }
+
+                if (!symbol) {
+                    const listRes = await queryUsStocksList({
+                        page: 1,
+                        pageSize: 2,
+                    })
+                    const fallbackStock = listRes?.data?.data?.[0]
+
+                    if (fallbackStock) {
+                        baseData = fallbackStock
+                        symbol = fallbackStock.symbol
+                        if (!cancelled) {
+                            setCurrentUS(fallbackStock)
+                        }
+                    } else if (!cancelled) {
+                        setCurrentUS({ symbol: 'AAPL' })
+                        symbol = 'AAPL'
+                    }
+                }
+
+                if (!symbol) return
+
+                const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
+                if (!cancelled && detailRes?.extra?.code == 0) {
+                    setCurrentUS((prev) => ({
+                        ...(prev?.symbol === symbol ? prev : {}),
+                        ...baseData,
+                        ...detailRes.data,
+                    }))
+                }
+            } catch (error) {
+                console.error('Error fetching stock details:', error)
+            } finally {
+                if (!cancelled) {
+                    setDetailLoading(false)
+                }
+            }
+        }
+
+        fetchCurrentStock()
         warmStonksListCache()
-    }, [detailInfo?.symbol, i18n.language])
+
+        return () => {
+            cancelled = true
+        }
+    }, [detailInfo?.symbol, i18n.language, warmStonksListCache])
 
     return (
         <SafeAreaView
@@ -306,7 +331,9 @@ const Stonks100ChartDetails = ({ route }) => {
                     ))}
                 </ScrollView>
             </View>
-            {activeTab === CHART_TABS.QUOTE ? (
+            <View
+                style={activeTab === CHART_TABS.QUOTE ? styles.tabPanel : styles.hiddenTabPanel}
+            >
                 <>
                     <View style={styles.tickerContainer} className="items-start">
                         <VStack style={styles.tickerLeft}>
@@ -437,9 +464,25 @@ const Stonks100ChartDetails = ({ route }) => {
                         {t('commonall_enterfield_btn_trade')}
                     </AppButton>
                 </>
-            ) : activeTab === CHART_TABS.OVERVIEW ? (
-                <OverviewTab symbol={currentUS?.symbol} currentUS={currentUS} />
-            ) : (
+            </View>
+
+            <View
+                style={activeTab === CHART_TABS.OVERVIEW ? styles.tabPanel : styles.hiddenTabPanel}
+            >
+                <OverviewTab
+                    symbol={currentUS?.symbol}
+                    currentUS={currentUS}
+                    loading={detailLoading}
+                />
+            </View>
+
+            <View
+                style={
+                    activeTab !== CHART_TABS.QUOTE && activeTab !== CHART_TABS.OVERVIEW
+                        ? styles.tabPanel
+                        : styles.hiddenTabPanel
+                }
+            >
                 <View
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
@@ -453,7 +496,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         {t('colisting_list_text_nodata')}
                     </AppText>
                 </View>
-            )}
+            </View>
 
             <Actionsheet
                 isOpen={searchListModel}

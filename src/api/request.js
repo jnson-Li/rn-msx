@@ -56,16 +56,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            // console.log(
-            //     [
-            //         '[HTTP Request]',
-            //         `method: ${(config.method || 'get').toUpperCase()}`,
-            //         `url: ${buildFullUrl(config)}`,
-            //         `params: ${safeStringify(config.params ?? null)}`,
-            //         `data: ${safeStringify(config.data ?? null)}`,
-            //         `headers: ${safeStringify(config.headers ?? null)}`,
-            //     ].join('\n'),
-            // )
+            console.log(
+                [
+                    '[HTTP Request]',
+                    `method: ${(config.method || 'get').toUpperCase()}`,
+                    `url: ${buildFullUrl(config)}`,
+                    `params: ${safeStringify(config.params ?? null)}`,
+                    `data: ${safeStringify(config.data ?? null)}`,
+                    `headers: ${safeStringify(config.headers ?? null)}`,
+                ].join('\n'),
+            )
             PendingQueen.addPending(config)
 
             return config
@@ -83,15 +83,15 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        // console.log(
-        //     [
-        //         '[HTTP Response]',
-        //         `status: ${status}`,
-        //         `method: ${(response.config.method || 'get').toUpperCase()}`,
-        //         `url: ${buildFullUrl(response.config)}`,
-        //         `data: ${safeStringify(data?.data ?? null)}`,
-        //     ].join('\n'),
-        // )
+        console.log(
+            [
+                '[HTTP Response]',
+                `status: ${status}`,
+                `method: ${(response.config.method || 'get').toUpperCase()}`,
+                `url: ${buildFullUrl(response.config)}`,
+                `data: ${safeStringify(data?.data ?? null)}`,
+            ].join('\n'),
+        )
         // httpMetric.setHttpResponseCode(response.status)
         // httpMetric.setResponseContentType(response.headers['content-type'])
         // await httpMetric.stop()

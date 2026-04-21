@@ -2,7 +2,6 @@ import { View, ScrollView, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useRef, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
-import { queryUsStocksDetail } from '@/api/us-trade.js'
 import { formatNumber } from '@/utils/utils.js'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppButton from '@/components/AppButton'
@@ -20,14 +19,13 @@ const pf = (n) => proportionalFontScale(n)
 
 const isZhLang = (lang) => lang === 'zh' || lang === 'zh_TW'
 
-const OverviewTab = memo(({ symbol, currentUS }) => {
+const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const [detail, setDetail] = useState(null)
     const [introExpanded, setIntroExpanded] = useState(false)
     const [introNeedsTruncation, setIntroNeedsTruncation] = useState(false)
     const introMeasuredRef = useRef(false)
-    const loading = !detail
+    const detail = currentUS || {}
 
     useEffect(() => {
         introMeasuredRef.current = false
@@ -43,24 +41,6 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             setIntroNeedsTruncation(true)
         }
     }
-
-    useEffect(() => {
-        if (!symbol) return
-        let cancelled = false
-        ;(async () => {
-            try {
-                const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
-                if (!cancelled && res?.extra?.code == 0) {
-                    setDetail(res.data)
-                }
-            } catch (e) {
-                console.error('OverviewTab fetch error:', e)
-            }
-        })()
-        return () => {
-            cancelled = true
-        }
-    }, [symbol, i18n.language])
 
     const formatMarketCap = (value) => {
         if (value === undefined || value === null) return '--'
