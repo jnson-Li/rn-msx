@@ -1,5 +1,5 @@
 import React from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
 import {
@@ -9,6 +9,7 @@ import {
     ActionsheetDragIndicator,
     ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet'
+
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -21,9 +22,25 @@ export default function AppActionSheet({ isOpen, title, snapPoints, children, on
             onClose={onClose}
             {...(snapPoints != null ? { snapPoints } : {})}
         >
-            <ActionsheetBackdrop style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }} />
-            <ActionsheetContent className="bg-[--color-background-window] border-0">
-                <ActionsheetDragIndicatorWrapper>
+            <ActionsheetBackdrop
+                style={{
+                    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                }}
+            />
+            <ActionsheetContent
+                style={{
+                    borderTopLeftRadius: scaleUp(20),
+                    borderTopRightRadius: scaleUp(20),
+                    paddingHorizontal: scaleUp(20),
+                    paddingBottom: scaleUp(20),
+                    paddingTop: scaleUp(0),
+                }}
+                className="bg-[--color-background-window] border-0"
+            >
+                <ActionsheetDragIndicatorWrapper
+                    className="flex justify-center items-center"
+                    style={{ height: scaleUp(35) }}
+                >
                     <ActionsheetDragIndicator
                         className="bg-[--color-text]"
                         style={styles.dragIndicator}
@@ -40,7 +57,7 @@ export default function AppActionSheet({ isOpen, title, snapPoints, children, on
                     </AppText>
                 ) : null}
 
-                {children}
+                <View style={{}}>{children}</View>
             </ActionsheetContent>
         </Actionsheet>
     )
@@ -48,8 +65,9 @@ export default function AppActionSheet({ isOpen, title, snapPoints, children, on
 
 const styles = StyleSheet.create({
     dragIndicator: {
-        width: scaleUp(40),
-        marginBottom: scaleUp(12),
+        width: scaleUp(30),
+        height: scaleUp(3),
+        borderRadius: scaleUp(30),
     },
     title: {
         fontSize: scaleUpFont(16),
