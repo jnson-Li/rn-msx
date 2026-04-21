@@ -75,7 +75,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         if (p === '30m') return 1800
 
         if (p === '1h') return 3600
-        if (p === '2h') return 7200
         if (p === '4h') return 14400
 
         if (p === '1d') return 86400
@@ -105,7 +104,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 pageIndex: 1,
                 pageSize: 600,
             })
-            // console.log('[ k线数据res ] >', res.data)
+            console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }

@@ -777,7 +777,7 @@
     "kline_period_15min": "15m",
     "kline_period_30min": "30m",
     "kline_period_1h": "1h",
-    "kline_period_2h": "2h",
+    "kline_period_4h": "4h",
     "kline_period_1day": "1d",
     "kline_period_1week": "1w",
     "kline_period_1mon": "1m",

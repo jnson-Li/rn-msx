@@ -12,6 +12,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { useSelector } from 'react-redux'
 
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
@@ -26,7 +27,10 @@ const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
     const [introNeedsTruncation, setIntroNeedsTruncation] = useState(false)
     const introMeasuredRef = useRef(false)
     const detail = currentUS || {}
+    const { theme } = useSelector((state) => state.user)
 
+    const skeletonBackground = theme === 'light' ? '#FFFFFF' : '#000000'
+    const skeletonHighlight = theme === 'light' ? '#EAEAEA' : '#191919'
     useEffect(() => {
         introMeasuredRef.current = false
         setIntroNeedsTruncation(false)
@@ -65,7 +69,7 @@ const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
     const displayIntro = detail?.description || detail?.intro || '--'
 
     const renderSkeleton = (width = ps(80)) => (
-        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+        <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
             <View
                 className="bg-[--color-background-primary100]"
                 style={{ width, height: pv(16), borderRadius: ps(4) }}

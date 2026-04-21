@@ -418,7 +418,7 @@
     "kline_period_15min": "15分",
     "kline_period_30min": "30分",
     "kline_period_1h": "1小时",
-    "kline_period_2h": "2小时",
+    "kline_period_4h": "4小时",
     "kline_period_1day": "1日",
     "kline_period_1week": "1周",
     "kline_period_1mon": "1月",

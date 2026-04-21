@@ -400,7 +400,7 @@
     "kline_period_15min": "15분",
     "kline_period_30min": "30분",
     "kline_period_1h": "1시간",
-    "kline_period_2h": "2시간",
+    "kline_period_4h": "4시간",
     "kline_period_1day": "1일",
     "kline_period_1week": "1주일",
     "kline_period_1mon": "1월",
