@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
 import { Controller, useForm } from 'react-hook-form'
 import { Image } from 'expo-image'
@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector, useDispatch } from 'react-redux'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import { HStack } from '@/components/ui'
@@ -206,10 +207,19 @@ const UnbindGoogleVerification = () => {
         toast.show({
             message,
             type,
-            duration: 2000,
-            position: 'top',
-            offset: -20,
         })
+    }
+
+    const handleCopySecret = async () => {
+        const secret = googleSecret?.secret || ''
+        if (!secret) return
+
+        try {
+            await Clipboard.setStringAsync(secret)
+            showToast(t('commonall_toast_text_copied'), 'success')
+        } catch (err) {
+            console.error('无法复制密钥内容：', err)
+        }
     }
 
     const startCountdown = () => {
@@ -396,21 +406,26 @@ const UnbindGoogleVerification = () => {
                             />
                         </HStack>
 
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center font-medium"
                             style={styles.paragraph}
+                            fontFamily="medium"
                         >
                             {t_local.google_2fa_protection_tip}
-                        </Text>
+                        </AppText>
 
                         <Pressable className="mt-10" onPress={replaceVerificationHandler}>
                             <HStack
                                 className="items-center justify-between"
                                 style={styles.optionRow}
                             >
-                                <Text className="text-[--color-text]" style={styles.sectionTitle}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.sectionTitle}
+                                    fontFamily="regular"
+                                >
                                     {t_local.stonks_authenticator_app_change}
-                                </Text>
+                                </AppText>
                                 <Icon
                                     size={20}
                                     className="text-[--color-icon-weak]"
@@ -424,9 +439,13 @@ const UnbindGoogleVerification = () => {
                                 className="items-center justify-between"
                                 style={styles.optionRow}
                             >
-                                <Text className="text-[--color-text]" style={styles.sectionTitle}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.sectionTitle}
+                                    fontFamily="regular"
+                                >
                                     {t_local.stonks_authenticator_app_unbind}
-                                </Text>
+                                </AppText>
                                 <Icon
                                     size={20}
                                     className="text-[--color-icon-weak]"
@@ -480,20 +499,22 @@ const UnbindGoogleVerification = () => {
                                                         handleSendCode()
                                                     }}
                                                 >
-                                                    <Text
+                                                    <AppText
                                                         className={`${
                                                             countdown > 0
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
                                                         style={styles.helperButtonText}
+                                                        fontFamily="regular"
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </Text>
+                                                    </AppText>
                                                 </Pressable>
                                             )}
                                             <Pressable onPress={() => setMACCodeModal(true)}>
@@ -539,9 +560,12 @@ const UnbindGoogleVerification = () => {
                                     errorStyle={styles.errorText}
                                     rightIcon={
                                         <Pressable onPress={handlePasteClick}>
-                                            <Text className="text-[--color-text-green-deep]">
+                                            <AppText
+                                                className="text-[--color-text-green-deep]"
+                                                fontFamily="medium"
+                                            >
                                                 {t_local.security_paste}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     }
                                 />
@@ -579,24 +603,40 @@ const UnbindGoogleVerification = () => {
                             <QRCode value={googleSecret?.qr_code || ''} size={150} level="M" />
                         </View>
 
-                        <Text className="text-[--color-text]" style={styles.paragraph}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.paragraph}
+                            fontFamily="regular"
+                        >
                             {t_local.google_replace_notice_1}
-                        </Text>
-                        <Text className="text-[--color-text]" style={styles.paragraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.paragraph}
+                            fontFamily="regular"
+                        >
                             {t_local.stonks_authenticator_app_key_backup_tip}
-                        </Text>
+                        </AppText>
 
                         <HStack
                             className="items-center gap-3 bg-[--color-border-header]"
                             style={styles.secretCard}
                         >
-                            <Text className="text-[--color-text]" style={styles.secretText}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.secretText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 {googleSecret?.secret || '--'}
-                            </Text>
-                            <Pressable onPress={() => copyToClipboard(googleSecret?.secret || '')}>
-                                <Text className="text-[--color-text-green-deep]">
+                            </AppText>
+                            <Pressable onPress={handleCopySecret}>
+                                <AppText
+                                    className="text-[--color-text-green-deep]"
+                                    fontFamily="medium"
+                                >
                                     {t('colisting_share_btn_copy_link')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </HStack>
 
@@ -626,9 +666,12 @@ const UnbindGoogleVerification = () => {
                                     errorStyle={styles.errorText}
                                     rightIcon={
                                         <Pressable onPress={handlePasteClick}>
-                                            <Text className="text-[--color-text-green-deep]">
+                                            <AppText
+                                                className="text-[--color-text-green-deep]"
+                                                fontFamily="medium"
+                                            >
                                                 {t_local.security_paste}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     }
                                 />
@@ -652,15 +695,20 @@ const UnbindGoogleVerification = () => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium"
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t_local.google_unbind_notice}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t_local.google_unbind_tip}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button

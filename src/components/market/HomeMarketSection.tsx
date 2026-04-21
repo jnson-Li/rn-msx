@@ -76,9 +76,9 @@ export default function HomeMarketSection({
             [
                 { key: 'favorites', title: t('swaptrade_market_item_favorites') },
                 { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
+                { key: 'new', title: t('stonks_new_coin_ranking') },
                 { key: 'gainers', title: t('stonks_top_gainers') },
                 { key: 'losers', title: t('stonks_top_losers') },
-                { key: 'new', title: t('stonks_new_coin_ranking') },
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
     )

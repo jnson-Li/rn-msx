@@ -7,6 +7,7 @@ import Stonk100About from '@/views/contract/components/Stonk100About'
 import { useSelector, useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo } from 'react'
 import navigation from '@/navigation/navigation'
+import { getStockContractDetailBySymbol } from '@/api/contract'
 import { queryContractDetail } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +17,7 @@ import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import { scale, verticalScale } from '@/utils/size-matters'
 import BackIcon from '@/assets/icon/BackIcon'
+
 export default function ContractDetails({ route }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
     // const resolution = useSelector((state) => state.contract.resolution || '15m')
@@ -33,21 +35,23 @@ export default function ContractDetails({ route }) {
     useTradingData([])
 
     useEffect(() => {
-        const symbolFromRoute = route?.params?.symbol
-        const typeFromRoute = route?.params?.type
+        const symbol = route.params?.symbol || currentContract?.symbol
 
-        // 从合约页跳详情时携带 symbol/type，用于确保 useTradingData 订阅条件满足（symbol + type + resolution + isFocused）。
-        // 如果只依赖 redux 的 currentContract，某些情况下 type 可能缺失，导致详情页不订阅。
-        if (symbolFromRoute || typeFromRoute) {
-            dispatch(
-                setCurrentContract((prev) => ({
-                    ...(prev || {}),
-                    ...(symbolFromRoute ? { symbol: symbolFromRoute } : {}),
-                    ...(typeFromRoute ? { type: typeFromRoute } : {}),
-                })),
-            )
-        }
-    }, [dispatch, route?.params?.symbol, route?.params?.type])
+        getStockContractDetailBySymbol(symbol)
+            .then((res) => {
+                dispatch(setCurrentContract({ ...res.data }))
+            })
+            .catch((err) => {
+                console.log('获取币种详情接口失败', err)
+            })
+        // try {
+        //                const res = await getStockContractDetailBySymbol(symbol)
+        //                dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
+        //                // console.log('setCurrentContract>>>>>>>>>>>>>>', res.data)
+        //            } catch (err) {
+        //                console.log('setCurrentContract>>>>>>>>>>>>>>', err)
+        //            }
+    }, [dispatch, route?.params?.symbol, currentContract?.symbol])
 
     const handleTradePress = () => {
         navigation.goBack()
@@ -117,7 +121,12 @@ export default function ContractDetails({ route }) {
                     )} */}
                 </TabView>
             </ScrollView>
-            <ContractDialog ref={bottomCardRef} />
+            <ContractDialog
+                ref={bottomCardRef}
+                onSelect={(symbol) => {
+                    navigation.navigate('ContractDetails', { symbol: symbol })
+                }}
+            />
         </>
     )
 }

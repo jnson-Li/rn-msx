@@ -23,6 +23,7 @@ const userSlice = createSlice({
         contractHeaderActiveTab: 0,
         showBalance: false,
         appType: '',
+        userType: null,
     },
     reducers: {
         setToken: (state, action) => {
@@ -68,6 +69,7 @@ const userSlice = createSlice({
             state.userInfo = {}
             state.token = ''
             state.isLoggedIn = false
+            state.userType = null
         },
         setContractHeaderActiveTab: (state, action) => {
             state.contractHeaderActiveTab = action.payload
@@ -80,6 +82,9 @@ const userSlice = createSlice({
         },
         setAppType: (state, action) => {
             state.appType = action.payload
+        },
+        setUserType: (state, action) => {
+            state.userType = action.payload
         },
     },
 })
@@ -103,5 +108,6 @@ export const {
     setFirstLaunch,
     setLoginOrRegister,
     setAppType,
+    setUserType,
 } = userSlice.actions
 export default userSlice.reducer

@@ -1,5 +1,6 @@
 import { memo } from 'react'
-import { View, Text, Pressable, ActivityIndicator } from 'react-native'
+import { View, Pressable, ActivityIndicator } from 'react-native'
+import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { Tips } from '@/assets/icon'
@@ -18,6 +19,7 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
     const theme = useSelector((state) => state.user.theme)
     const iconSize14 = proportStyles.w14.width
     const indicatorColor = jsTheme[theme]?.bgColor ?? '#ffffff'
+    const fillColor = theme === 'light' ? '#000' : '#fff'
 
     const handleRefresh = () => {
         refreshLoginTime({}).catch((err) => {
@@ -37,13 +39,14 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
                 className="flex-row items-center flex-1"
                 style={[proportStyles.gap4, { marginRight: 8 }]}
             >
-                <Tips size={iconSize14} />
-                <Text
+                <Tips size={proportStyles.w14.width} fill={fillColor} />
+                <AppText
+                    fontFamily="medium"
                     style={[proportStyles.fs12, { flexShrink: 1 }]}
                     className="font-[500] leading-normal text-[--color-text]"
                 >
                     {t('xcard_recharge_not_received')}
-                </Text>
+                </AppText>
             </View>
             <Pressable
                 style={[
@@ -59,12 +62,13 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
                 {refreshing ? (
                     <ActivityIndicator size={12} color={indicatorColor} />
                 ) : (
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         style={[proportStyles.fs12]}
                         className="font-[600] leading-normal text-[--bg-color]"
                     >
                         {t('recharge_refresh')}
-                    </Text>
+                    </AppText>
                 )}
             </Pressable>
         </View>

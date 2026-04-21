@@ -1,9 +1,10 @@
 import React from 'react'
-import { Text, View, Pressable, FlatList, StyleSheet } from 'react-native'
+import { View, Pressable, FlatList, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { VStack } from '@/components/ui'
 import { Input, InputField } from '@/components/ui'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
@@ -20,6 +21,8 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { useAppFontStyle } from '@/components/AppText'
+
 const ITEM_HEIGHT = 80
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -57,7 +60,10 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
     const theme = useSelector((state) => state.user.theme)
     const [isFocus, setIsFocus] = useState(false)
     const isFirstRun = useRef(true)
-
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     const fetchResults = useCallback(
         (keyword = '', shouldRefresh = true) => {
             if (shouldRefresh) {
@@ -134,6 +140,7 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
             >
                 <Icon size={20} className="ml-4 text-[--color-text]" icon="&#xe620;" />
                 <InputField
+                    style={inputFontStyle}
                     className="text-[--color-text-subtle]"
                     placeholderTextColor={
                         theme == 'dark'
@@ -171,44 +178,56 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
                                 />
                             </View>
                             <View className="flex flex-row items-center justify-center">
-                                <Text
+                                <AppText
                                     style={styles.symbolText}
                                     className="font-medium text-[--color-text]"
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
                                 >
                                     {item.symbol}.M
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     style={styles.contractTagText}
                                     className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
                                 >
-                                    /USDT
-                                </Text>
+                                    / USDT
+                                </AppText>
                             </View>
                         </View>
                         <VStack className="items-end justify-center gap-2 ">
-                            <Text className="text-[14px] font-medium  text-[--color-text]">
+                            <AppText
+                                className="text-[14px] font-medium  text-[--color-text]"
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
                                 {'$' + item.price}
-                            </Text>
-                            <Text
+                            </AppText>
+                            <AppText
                                 className={`font-medium  ${
                                     item.todaysChange < 0
                                         ? 'text-[--color-text-down] text-[12px]'
                                         : 'text-[--color-text-up] text-[12px]'
                                 }`}
+                                fontFamily="medium"
+                                useFontForAllLanguages
                             >
                                 {`${
                                     item.todaysChange < 0
                                         ? '-$' + formatNumber(Math.abs(item.todaysChange))
                                         : '+$' + formatNumber(item.todaysChange)
                                 } (${formatNumber(item.todaysChangePerc, 2) + '%'})`}
-                            </Text>
+                            </AppText>
                         </VStack>
                     </Pressable>
                 )}
                 ListFooterComponent={
                     <View className="items-center justify-center w-full h-24">
                         {data.length > 0 && (
-                            <Text className="text-[--color-text-subtle]">{t('no_more_data')}</Text>
+                            <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                                {t('no_more_data')}
+                            </AppText>
                         )}
                     </View>
                 }
@@ -222,9 +241,12 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
                             }}
                             contentFit="contain"
                         />
-                        <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                        <AppText
+                            className="text-[16px] font-medium text-center text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t('colisting_list_text_nodata')}
-                        </Text>
+                        </AppText>
                     </View>
                 }
                 keyExtractor={(item) => item?.symbol}

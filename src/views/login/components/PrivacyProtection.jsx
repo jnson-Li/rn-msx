@@ -7,7 +7,8 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-import { Text, View, StyleSheet, ScrollView } from 'react-native'
+import { View, StyleSheet, ScrollView } from 'react-native'
+import AppText from '@/components/AppText'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -1154,35 +1155,43 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                         <View key={index}>
                             {section.isMainTitle ? (
                                 <View>
-                                    <Text
+                                    <AppText
                                         className="text-[28px] font-bold text-[--color-text] leading-normal"
                                         style={styles.mainTitle}
+                                        fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.mainTitle}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text-subtle] leading-normal"
                                         style={styles.updateTime}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.updateTime}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="mt-[40px] text-[--color-text-subtle] leading-normal"
                                         style={styles.subTitle}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.subTitle}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             ) : (
                                 <View>
-                                    <Text
+                                    <AppText
                                         className="mb-[12px] mt-[20px] leading-normal text-[16px] font-bold text-[--color-text]"
                                         style={styles.sectionTitle}
+                                        fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.title}
-                                    </Text>
+                                    </AppText>
                                     {section.content.map((text, idx) => (
-                                        <Text
+                                        <AppText
                                             key={idx}
                                             className={`text-[--color-text-weak] leading-normal ${
                                                 text.includes('•') ? '' : 'mb-[20px]'
@@ -1191,9 +1200,11 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                                 styles.bodyText,
                                                 !text.includes('•') && styles.bodyParagraph,
                                             ]}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             {text}
-                                        </Text>
+                                        </AppText>
                                     ))}
                                 </View>
                             )}

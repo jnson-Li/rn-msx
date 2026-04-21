@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { ActivityIndicator, StyleSheet, View, Text, Platform } from 'react-native'
+import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import { KLinePeriod } from './components/KLinePeriod'
 import { KLineLocale } from './components/KLineLocale'
 import { dateTimeFormatter } from './config'
@@ -74,7 +75,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         if (p === '30m') return 1800
 
         if (p === '1h') return 3600
-        if (p === '2h') return 7200
         if (p === '4h') return 14400
 
         if (p === '1d') return 86400
@@ -104,7 +104,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 pageIndex: 1,
                 pageSize: 600,
             })
-            // console.log('[ k线数据res ] >', res.data)
+            console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }
@@ -291,17 +291,17 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#FF5000' }}>
-                            {goodsRWA?.ask}
-                        </AlignAndroidText>
-                        <AlignAndroidText
+                        <AppText style={{ fontSize: 13, color: '#FF5000' }} useFontForAllLanguages>
+                            {goodsRWA?.ask ?? '--'}
+                        </AppText>
+                        <AppText
                             style={{
                                 fontSize: 12,
                                 color: '#FF5000',
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
-                        </AlignAndroidText>
+                        </AppText>
                     </View>
                     <View
                         style={{
@@ -312,17 +312,17 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AlignAndroidText style={{ fontSize: 12, color: '#00C805' }}>
-                            {goodsRWA?.bid}
-                        </AlignAndroidText>
-                        <AlignAndroidText
+                        <AppText style={{ fontSize: 13, color: '#00C805' }} useFontForAllLanguages>
+                            {goodsRWA?.bid ?? '--'}
+                        </AppText>
+                        <AppText
                             style={{
                                 fontSize: 12,
                                 color: '#00C805',
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
-                        </AlignAndroidText>
+                        </AppText>
                     </View>
                 </View>
             )}

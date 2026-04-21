@@ -1,6 +1,7 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import {
     proportionalFontScale,
@@ -77,9 +78,13 @@ export default function HomeAnnouncementSection({
 
     return (
         <View>
-            <Text style={styles.title} className="font-medium text-[--color-text]">
+            <AppText
+                style={styles.title}
+                className="font-medium text-[--color-text]"
+                fontFamily="medium"
+            >
                 {resolvedTitle}
-            </Text>
+            </AppText>
 
             {loading
                 ? [0, 1, 2].map((item) => (
@@ -100,15 +105,21 @@ export default function HomeAnnouncementSection({
                           onPress={() => onPressItem?.(item)}
                           style={styles.listItem}
                       >
-                          <Text
+                          <AppText
                               style={styles.itemTitle}
                               className="font-medium text-[--color-text]"
+                              fontFamily="medium"
                           >
                               {item.title}
-                          </Text>
-                          <Text style={styles.itemTime} className="text-[--color-text-weak]">
+                          </AppText>
+                          <AppText
+                              style={styles.itemTime}
+                              className="text-[--color-text-weak]"
+                              fontFamily="regular"
+                              useFontForAllLanguages
+                          >
                               {item.time}
-                          </Text>
+                          </AppText>
                       </Pressable>
                   ))}
 

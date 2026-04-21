@@ -1,10 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { View, TextInput, Text, Pressable, Keyboard } from 'react-native'
+import { View, TextInput, Pressable, Keyboard } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { jsTheme } from '@/theme/jstheme'
+import AppText from '@/components/AppText'
 import SearchHistory from './SearchHistory'
 import HotSearchList from './HotSearchList'
 import SearchResultList from './SearchResultList'
@@ -16,6 +17,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
+import { useAppFontStyle } from '@/components/AppText'
 
 const SEARCH_DELAY = 400
 const HISTORY_STORAGE_KEY = 'search_history'
@@ -107,7 +109,7 @@ const SearchPanel = ({
                 message,
                 type: 'success',
                 duration: 2000,
-                position: 'top',
+                position: 'center',
                 offset: -20,
             })
         },
@@ -269,7 +271,10 @@ const SearchPanel = ({
         },
         [requireLogin, doHotToggleFavorite, onClose],
     )
-
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     const handleCancel = useCallback(() => {
         Keyboard.dismiss()
         setSearchText('')
@@ -321,18 +326,21 @@ const SearchPanel = ({
                         placeholder={hintText || t('toptabs_search')}
                         placeholderTextColor={colors.colorTextSubtleWeak}
                         autoFocus
-                        style={{
-                            flex: 1,
-                            height: 36,
-                            marginLeft: 8,
-                            fontSize: 14,
-                            lineHeight: 18,
-                            color: colors.colorText,
-                            padding: 0,
-                            margin: 0,
-                            textAlignVertical: 'center',
-                            includeFontPadding: false,
-                        }}
+                        style={[
+                            inputFontStyle,
+                            {
+                                flex: 1,
+                                height: 36,
+                                marginLeft: 8,
+                                fontSize: 14,
+                                lineHeight: 18,
+                                color: colors.colorText,
+                                padding: 0,
+                                margin: 0,
+                                textAlignVertical: 'center',
+                                includeFontPadding: false,
+                            },
+                        ]}
                         returnKeyType="search"
                     />
                     {hasInput && (
@@ -342,9 +350,9 @@ const SearchPanel = ({
                     )}
                 </View>
                 <Pressable onPress={handleCancel} style={{ marginLeft: 12 }}>
-                    <Text style={{ fontSize: 15, color: colors.colorText }}>
+                    <AppText style={{ fontSize: 15, color: colors.colorText }} fontFamily="regular">
                         {t('colisting_general_btn_cancel')}
-                    </Text>
+                    </AppText>
                 </Pressable>
             </View>
 

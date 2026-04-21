@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -17,11 +17,17 @@ import {
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/userslices'
+import {
+    setUserInfo,
+    setIsLoggedIn,
+    setLoginOrRegister,
+    setUserType,
+} from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import LoginBack from '@/assets/icon/LoginBack'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import {
@@ -53,7 +59,7 @@ const styles = StyleSheet.create({
     },
     formSection: {
         width: '100%',
-        marginTop: proportionalVerticalScale(24),
+        // marginTop: proportionalVerticalScale(24),
     },
     label: {
         fontSize: proportionalFontScale(14),
@@ -89,7 +95,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(20),
     },
     descriptionText: {
-        paddingBottom: proportionalVerticalScale(32),
+        paddingTop: proportionalVerticalScale(8),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
@@ -148,12 +154,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const [countdown, setCountdown] = useState(0)
     const [firstMAC, setFirstMAC] = useState(false)
     const [passwordVisible, setPasswordVisible] = useState(false)
-    const [userType, setUserType] = useState({})
     const [suggestions, setSuggestions] = useState([])
     const [showSuggestions, setShowSuggestions] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState({})
+    const userType = useSelector((state) => state.user.userType)
 
     const timerRef = useRef(null)
 
@@ -207,7 +213,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
-            dispatch(setLoginOrRegister('login'))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
             await replayPendingAction()
@@ -290,10 +295,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
 
                 setFirstMAC(true)
@@ -302,10 +303,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 toast.show({
                     message: response.extra.msg || t('change_email_error_send_failed'),
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
@@ -314,10 +311,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             toast.show({
                 message: t('change_email_error_send_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setCodeLoading(false)
@@ -343,24 +336,25 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 })
                 console.log('[ 邮箱类型 ] >', res)
                 if (res.extra.code === 0 && res.data.exists) {
-                    setUserType(res.data)
+                    dispatch(setUserType(res.data))
 
                     if (res.data?.isPasswordSet) {
                         setStep(2)
                     } else {
                         setStep(3)
                     }
-                } else {
+                } else if (res.extra.code === 0 && !res.data.exists) {
                     toast.show({
                         message: t_local.stonks_account_not_registered_autoregister,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     initForm(3)
+                } else {
+                    toast.show({
+                        message: res.extra.msg || t_local.stonks_login_failed_retry,
+                        type: 'error',
+                    })
                 }
             } else if (step === 2) {
                 const allData = { ...formData, ...normalizedValues }
@@ -376,10 +370,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else if (step === 3) {
@@ -400,10 +390,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                     storeData(res.data?.token)
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
@@ -411,10 +397,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else if (step === 4) {
@@ -434,10 +416,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                     storeData(res.data?.token)
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
@@ -445,10 +423,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             }
@@ -562,7 +536,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
         if (step === 3) {
             const ok = await trigger('code')
-            if (!userType.isPasswordSet) {
+            if (!userType?.isPasswordSet) {
                 setStep(4)
                 return
             }
@@ -585,7 +559,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             if (step == 4) {
                 setStep(step - 1)
             } else if (step == 3) {
-                if (userType.isPasswordSet) {
+                if (userType?.isPasswordSet) {
                     setStep(step - 1)
                 } else {
                     setStep(step - 2)
@@ -606,22 +580,24 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 </Pressable>
                 {step === 1 && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('register'))}>
-                        <Text
+                        <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
+                            fontFamily="medium"
                         >
                             {t_local.register}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 )}
             </HStack>
             <View className="flex-1">
-                <Text
+                <AppText
                     className="pt-6 text-[24px] font-semibold text-[--color-text]"
                     style={styles.title}
+                    fontFamily="semibold"
                 >
                     {titleText}
-                </Text>
+                </AppText>
 
                 <View className="w-full" style={styles.formSection}>
                     {step === 1 && (
@@ -681,12 +657,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                             style={styles.suggestionItem}
                                             onPress={() => handleSuggestionPress(item)}
                                         >
-                                            <Text
+                                            <AppText
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
+                                                fontFamily="regular"
                                             >
                                                 {item}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     ))}
                                 </View>
@@ -696,12 +673,14 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 2 && (
                         <>
-                            <Text
-                                className="pb-8 text-[14px] text-[--color-text-weak]"
+                            <AppText
+                                className=" text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {maskEmail(formData.email || getValues('email'))}
-                            </Text>
+                            </AppText>
 
                             <Controller
                                 control={control}
@@ -728,7 +707,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         autoCapitalize="none"
                                         error={getFieldError('password', value)}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
@@ -745,6 +724,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         onPressRightIcon={() =>
                                             setPasswordVisible(!passwordVisible)
                                         }
+                                        containerStyle={styles.inputTopSpacing}
                                         labelStyle={styles.label}
                                         inputWrapperStyle={styles.inputWrapper}
                                         inputStyle={styles.inputText}
@@ -758,16 +738,18 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                     {step === 3 && (
                         <>
-                            <Text
+                            <AppText
                                 className="pb-8 text-[14px] text-[--color-text-weak]"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {t_local.stonks_input_email_2 +
                                     ' ' +
                                     maskEmail(formData.email || getValues('email')) +
                                     ' ' +
                                     t_local.stonks_received_verification_code}
-                            </Text>
+                            </AppText>
 
                             <Controller
                                 control={control}
@@ -805,20 +787,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                         handleSendCode()
                                                     }}
                                                 >
-                                                    <AlignAndroidText
+                                                    <AppText
                                                         className={`text-[12px] ${
                                                             countdown > 0
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
                                                         style={styles.sendCodeText}
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time + countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </AlignAndroidText>
+                                                    </AppText>
                                                 </Pressable>
                                             )
                                         }
@@ -834,24 +817,27 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     {step === 4 && (
                         <>
                             <VStack className="mb-6" style={styles.passwordTipList}>
-                                <Text
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_length}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_number}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_letter}
-                                </Text>
+                                </AppText>
                             </VStack>
                             <Controller
                                 control={control}
@@ -873,7 +859,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
@@ -917,9 +903,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                     })
                                 }
                             >
-                                <Text className="text-[14px] font-medium text-[--color-text-green-deep]">
+                                <AppText
+                                    className="text-[14px] font-medium text-[--color-text-green-deep]"
+                                    fontFamily="medium"
+                                >
                                     {t_local.login_forgot_password}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </View>
                     )}

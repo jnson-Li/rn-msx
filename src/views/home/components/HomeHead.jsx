@@ -5,9 +5,10 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { StyleSheet, Text, View, Pressable } from 'react-native'
+import { StyleSheet, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import DottedUnderlineText from './DottedUnderlineTextNew'
 import homeLogin from '@/assets/images/homeImgs/homeLogin.json'
 import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
@@ -22,6 +23,8 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
+
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 const styles = StyleSheet.create({
     guestImage: {
@@ -29,12 +32,12 @@ const styles = StyleSheet.create({
         height: proportionalVerticalScale(228),
     },
     guestTitle1: {
-        fontSize: proportionalFontScale(24),
+        fontSize: proportionalFontScale(26),
         lineHeight: proportionalFontScale(30),
     },
     guestTitle2: {
         fontSize: proportionalFontScale(20),
-        lineHeight: proportionalFontScale(26),
+        lineHeight: proportionalFontScale(36),
     },
     authActions: {
         marginTop: proportionalVerticalScale(22),
@@ -90,11 +93,15 @@ const HomeHead = ({ navigation }) => {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const timerAccectRef = useRef(null) // 定时器引用
+    const isMountedRef = useRef(true)
     const { t, i18n } = useTranslation()
 
-    const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
+    const { theme, showBalance, isLoggedIn, userType } = useSelector((state) => state.user)
     const [displayValue, setDisplayValue] = useState('0.00')
     const [visible, setVisible] = useState(false)
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
 
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
@@ -103,6 +110,15 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+
+    useEffect(() => {
+        isMountedRef.current = true
+
+        return () => {
+            isMountedRef.current = false
+        }
+    }, [])
+
     useEffect(() => {
         if (!isLoggedIn) {
             return
@@ -151,6 +167,16 @@ const HomeHead = ({ navigation }) => {
         }
     }, [setCurrentAmount])
 
+    const handleDeposit = useCallback(() => {
+        if (userType?.userType === 1) {
+            navigation.navigate('SelectAssetScreen', { type: 'receive' })
+            return
+        }
+
+        setBindCardContentKey('xcard_bind_card_before_recharge')
+        setBindCardPresentKey((k) => k + 1)
+        setBindCardPopVisible(true)
+    }, [navigation, userType?.userType])
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -163,22 +189,25 @@ const HomeHead = ({ navigation }) => {
                         loop
                     />
                     {i18n.language == 'en' && (
-                        <Text
-                            className="text-[--color-text] text-center font-[600] text-[26px]"
+                        <AppText
+                            className="text-[--color-text] text-center text-[26px]"
                             style={[{ fontFamily: 'TestMartinaPlantijn' }, styles.guestTitle1]}
                         >
                             {t_local.stonks_decentralized_rwa_trading}
-                        </Text>
+                        </AppText>
                     )}
-                    <Text
-                        className="text-[--color-text] text-center font-[600]"
+                    <AppText
+                        className="text-[--color-text] font-normal text-center"
                         style={[
                             styles.guestTitle2,
-                            { fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '' },
+                            {
+                                fontFamily: i18n.language == 'en' ? 'TestMartinaPlantijn' : '',
+                                fontSize: proportionalFontScale(i18n.language == 'en' ? 20 : 24),
+                            },
                         ]}
                     >
                         {t_local.stonks_quality_assets_flow}
-                    </Text>
+                    </AppText>
 
                     <View
                         className="flex-row items-center justify-between w-full"
@@ -188,7 +217,7 @@ const HomeHead = ({ navigation }) => {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('register'))
                                 navigation.navigate('Login')
@@ -201,7 +230,7 @@ const HomeHead = ({ navigation }) => {
                             className="flex-1 rounded-full"
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
-                            textClassName=""
+                            textClassName="font-semibold"
                             onPress={() => {
                                 dispatch(setLoginOrRegister('login'))
                                 navigation.navigate('Login')
@@ -244,12 +273,14 @@ const HomeHead = ({ navigation }) => {
                         style={styles.balanceRow}
                     >
                         <VStack>
-                            <Text
+                            <AppText
                                 className="text-[--color-text] font-semibold"
                                 style={styles.balanceValue}
+                                fontFamily="semibold"
+                                useFontForAllLanguages
                             >
                                 {showBalance ? '******' : '$' + formatNumberMany(displayValue)}
-                            </Text>
+                            </AppText>
 
                             <Pressable
                                 className="flex-row items-center w-full"
@@ -259,7 +290,7 @@ const HomeHead = ({ navigation }) => {
                                 <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
                                     {t('stonks_assets_today_earnings')}
                                 </DottedUnderlineText>
-                                <Text
+                                <AppText
                                     className={`ml-2 ${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
@@ -269,6 +300,7 @@ const HomeHead = ({ navigation }) => {
                                                 ? 'text-[#00C805]'
                                                 : 'text-[--color-text-weak]'
                                     }`}
+                                    useFontForAllLanguages
                                 >
                                     {showBalance
                                         ? '******'
@@ -281,9 +313,9 @@ const HomeHead = ({ navigation }) => {
                                             ? '+$' +
                                               (Number(currentAmount?.daily_change_amount) || 0)
                                             : '$' + Number(currentAmount?.daily_change_amount)}
-                                </Text>
-                                <Text
-                                    className={`ml-1 ${
+                                </AppText>
+                                <AppText
+                                    className={`${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
                                             : Number(currentAmount?.daily_change_percent) < 0
@@ -293,31 +325,39 @@ const HomeHead = ({ navigation }) => {
                                                 : 'text-[--color-text-weak]'
                                     }`}
                                     style={styles.profitRightSpace}
+                                    useFontForAllLanguages
                                 >
                                     {showBalance
-                                        ? '(******)'
-                                        : `(${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
-                                </Text>
+                                        ? '******'
+                                        : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
+                                </AppText>
                             </Pressable>
                         </VStack>
                         <HStack className="items-center">
                             <Pressable
                                 className="flex-row items-center bg-[#BCFF2F]"
                                 style={styles.receiveButton}
-                                onPress={() =>
-                                    navigation.navigate('SelectAssetScreen', {
-                                        type: 'receive',
-                                    })
-                                }
+                                onPress={handleDeposit}
                             >
-                                <Text style={styles.receiveButtonText}>
+                                <AppText style={styles.receiveButtonText} fontFamily="semibold">
                                     {t('commonall_column_tab_receive')}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         </HStack>
                     </View>
                 </View>
             )}
+
+            <CardBindingPop
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
+                onConfirm={() => {
+                    setBindCardPopVisible(false)
+                    navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                }}
+                content={t(bindCardContentKey)}
+            />
             <DailyProfitSheet
                 isOpen={visible}
                 onClose={() => setVisible(false)}

@@ -6,8 +6,6 @@ import Icon from '@/components/Icon'
 import TabView from '@/components/TabView'
 import { useDispatch, useSelector } from 'react-redux'
 import { setContractHeaderActiveTab } from '@/store/slices/userslices.js'
-import { setCurrentContract } from '@/store/slices/contractslices.js'
-import { getStockContractDetailBySymbol } from '@/api/contract.js'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
@@ -35,14 +33,11 @@ function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
     return 0
 }
 
-const ContractDialog = forwardRef((props, ref) => {
+const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
     const theme = useSelector((state) => state.user.theme)
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const symbol = currentContract?.symbol
-
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const insets = useSafeAreaInsets()
@@ -65,27 +60,8 @@ const ContractDialog = forwardRef((props, ref) => {
 
     useEffect(() => {
         setIsPollingEnabled(isShow === 0)
-
-        const closedFromOpen = prevIsShowRef.current === 0 && isShow === -1
         prevIsShowRef.current = isShow
-
-        if (!closedFromOpen || !symbol) return
-
-        let cancelled = false
-        ;(async () => {
-            try {
-                const res = await getStockContractDetailBySymbol(symbol)
-                if (cancelled) return
-                dispatch(setCurrentContract({ ...res.data }))
-            } catch (error) {
-                console.warn('获取合约详情失败:', error)
-            }
-        })()
-
-        return () => {
-            cancelled = true
-        }
-    }, [isShow, symbol, dispatch])
+    }, [isShow])
 
     useEffect(() => {
         if (!hideRwaForRegion || activeTab !== 1) return
@@ -137,6 +113,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             onSortChange={createSortChangeHandler(0)}
                             onCloseDialog={handleCloseDialog}
                             theme={theme}
+                            onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
                     ) : null,
@@ -154,6 +131,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(1)}
                             theme={theme}
+                            onSelect={onSelect}
                         />
                     ) : null,
             },
@@ -170,6 +148,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(3)}
                             theme={theme}
+                            onSelect={onSelect}
                         />
                     ) : null,
             },
@@ -186,6 +165,7 @@ const ContractDialog = forwardRef((props, ref) => {
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(4)}
                             theme={theme}
+                            onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
                     ) : null,

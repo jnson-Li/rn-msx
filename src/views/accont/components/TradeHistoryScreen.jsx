@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, TouchableOpacity } from 'react-native'
+import AppText from '@/components/AppText'
 import { Tips } from '@/assets/icon'
 import Button from '@/components/Button'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -39,17 +40,17 @@ export default function TradeHistoryScreen() {
                     </TouchableOpacity>
                 </View>
                 <View className="bg-[--color-border-header] rounded-[12px] border border-[--color-border-line] px-[16px] py-[12px]">
-                    <Text className="text-[--color-text] font-[600] text-[14px] leading-[17px]">
+                    <AppText fontFamily="medium" className="text-[--color-text] font-[600] text-[14px] leading-[17px]">
                         {t('account_asset_staking_more_rewards')}
-                    </Text>
+                    </AppText>
                     <View className="flex-row justify-between mt-2">
                         <View className="flex-col gap-1">
-                            <Text className="text-[--color-text-weak] font-[500] text-[12px] leading-[15px]">
+                            <AppText fontFamily="medium" className="text-[--color-text-weak] font-[500] text-[12px] leading-[15px]">
                                 {t('account_asset_total_staking')}
-                            </Text>
-                            <Text className="text-[--color-text-weak] font-[500] text-[12px] ">
+                            </AppText>
+                            <AppText fontFamily="medium" className="text-[--color-text-weak] font-[500] text-[12px] ">
                                 {t('account_asset_stonks_amount')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View style={{ width: '30%' }}>
                             <Button
@@ -78,17 +79,17 @@ export default function TradeHistoryScreen() {
                 >
                     <View className="flex-col gap-3">
                         <View className="flex-row">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
                                 {t('account_asset_staking_period_description')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-col gap-1">
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
                                 {t('account_asset_staking_lock_period')}
-                            </Text>
-                            <Text className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
+                            </AppText>
+                            <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[400] leading-[20px]">
                                 {t('account_asset_staking_end_date')}
-                            </Text>
+                            </AppText>
                         </View>
                     </View>
                 </View>

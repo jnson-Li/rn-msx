@@ -1,4 +1,4 @@
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native'
+import { View, Pressable, ScrollView, StyleSheet } from 'react-native'
 import { useState, useEffect, memo } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import SkeletonLoading from 'expo-skeleton-loading'
@@ -12,6 +12,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -67,9 +68,14 @@ const RenderSummaryContent = memo(({ symbol }) => {
     const renderValueOrSkeleton = (condition, value, skeletonWidth = scaleUp(80)) => {
         if (condition) {
             return (
-                <Text className="text-[--color-text]" style={styles.valueText}>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.valueText}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                >
                     {value}
-                </Text>
+                </AppText>
             )
         }
 
@@ -91,9 +97,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] border-b-0 rounded-t-[16px]"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('stonks_opening_price')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.open !== undefined,
                             `$${detailInfo.open || 0}`,
@@ -103,9 +113,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] border-b-0"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('stonks_previous_closing_price')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.preclose !== undefined,
                             `$${detailInfo.preclose || 0}`,
@@ -115,9 +129,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] border-b-0"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text] w-1/2" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text] w-1/2"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('stonks_daily_price_range')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.open !== undefined && detailInfo.preclose !== undefined,
                             `$${detailInfo.open || 0} - $${detailInfo.preclose || 0}`,
@@ -128,14 +146,22 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('commonall_text_contract_address')}`}
-                        </Text>
+                        </AppText>
                         {detailInfo.open !== undefined && detailInfo.preclose !== undefined ? (
                             <Pressable onPress={() => jumpToEtherscan(detailInfo.contract)}>
-                                <Text className="text-[--color-text]" style={styles.contractText}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.contractText}
+                                    fontFamily="regular"
+                                >
                                     {addressAbbreviationOther(detailInfo.contract)}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         ) : (
                             <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
@@ -152,9 +178,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] border-b-0 rounded-t-[16px]"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('commonall_filter_title_market_cap')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.marketcap !== undefined,
                             `$${formatNumber(detailInfo.marketcap)}`,
@@ -164,9 +194,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] border-b-0"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('stonks_shares')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.share !== undefined,
                             `${formatNumber(detailInfo.share)}`,
@@ -176,9 +210,13 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.labelText}
+                            fontFamily="regular"
+                        >
                             {`${t('commonall_filter_title_volume')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.volume !== undefined,
                             `$${formatNumber(detailInfo.volume)}`,
@@ -188,9 +226,9 @@ const RenderSummaryContent = memo(({ symbol }) => {
                         className="flex justify-between border border-[--color-border-line] rounded-b-[16px]"
                         style={styles.row}
                     >
-                        <Text className="text-[--color-text]" style={styles.labelText}>
+                        <AppText className="text-[--color-text]" style={styles.labelText} fontFamily="regular">
                             {`${t('stonks_token_circulating_supply')}`}
-                        </Text>
+                        </AppText>
                         {renderValueOrSkeleton(
                             detailInfo.volume !== undefined,
                             `${formatNumber(baseTotalSupply)}`,
@@ -199,12 +237,20 @@ const RenderSummaryContent = memo(({ symbol }) => {
                 </VStack>
                 {detailInfo?.intro && (
                     <VStack style={styles.aboutSection}>
-                        <Text className="text-[--color-text] font-[500]" style={styles.aboutTitle}>
+                        <AppText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.aboutTitle}
+                            fontFamily="medium"
+                        >
                             {`${t('stonks_about')}`}
-                        </Text>
-                        <Text className="text-[--color-text] font-[400]" style={styles.aboutBody}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] font-[400]"
+                            style={styles.aboutBody}
+                            fontFamily="regular"
+                        >
                             {detailInfo?.intro}
-                        </Text>
+                        </AppText>
                     </VStack>
                 )}
             </VStack>

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Animated, View, Text, Platform } from 'react-native'
+import { Animated, View } from 'react-native'
 import { HStack } from '@/components/ui'
 import WarningLogin from '@/assets/icon/WarningLogin'
+import AppText from '@/components/AppText'
 
 const MarqueeText = ({
     text = '未绑定钱包地址的邮箱会生成一个新的托管钱包',
@@ -19,10 +20,8 @@ const MarqueeText = ({
     const textStyle = {
         color: '#55B813',
         fontSize: 14,
-        fontWeight: '500',
         flexShrink: 0,
         includeFontPadding: false,
-        fontFamily: Platform.OS === 'android' ? 'androidFont' : undefined,
     }
 
     // ===== layout =====
@@ -80,21 +79,27 @@ const MarqueeText = ({
 
             {/* 1️⃣ 用于测量的“隐藏文本”（只渲染一次） */}
             {textWidth === 0 && (
-                <Text
+                <AppText
                     style={[textStyle, { position: 'absolute', opacity: 0 }]}
                     onLayout={onTextLayout}
+                    fontFamily="medium"
                 >
                     {text}
-                </Text>
+                </AppText>
             )}
 
             {/* 2️⃣ 正式显示区域 */}
             <View style={{ flex: 1, overflow: 'hidden' }}>
                 {!needsMarquee ? (
                     // ✅ 不滚动：普通单行文本
-                    <Text style={textStyle} numberOfLines={1} ellipsizeMode="tail">
+                    <AppText
+                        style={textStyle}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        fontFamily="medium"
+                    >
                         {text}
-                    </Text>
+                    </AppText>
                 ) : (
                     // ✅ 滚动：Animated marquee
                     <Animated.View
@@ -104,8 +109,12 @@ const MarqueeText = ({
                             transform: [{ translateX }],
                         }}
                     >
-                        <Text style={textStyle}>{text}</Text>
-                        <Text style={[textStyle, { marginLeft: spacing }]}>{text}</Text>
+                        <AppText style={textStyle} fontFamily="medium">
+                            {text}
+                        </AppText>
+                        <AppText style={[textStyle, { marginLeft: spacing }]} fontFamily="medium">
+                            {text}
+                        </AppText>
                     </Animated.View>
                 )}
             </View>

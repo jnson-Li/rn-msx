@@ -1,5 +1,5 @@
 import React from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { useDispatch } from 'react-redux'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
@@ -12,6 +12,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import Blurred3DBadge from '../Blurred3DImage'
+import AppText from '@/components/AppText'
 
 interface Props {
     title?: string
@@ -101,9 +102,9 @@ export default function FavoriteRecommendGrid({
     return (
         <View className="flex-1">
             {title && (
-                <Text style={styles.title} className="font-semibold text-[--color-text]">
+                <AppText style={styles.title} className="font-semibold text-[--color-text]" fontFamily="semibold">
                     {title}
-                </Text>
+                </AppText>
             )}
             <View style={styles.grid}>
                 {displayItems.map((item) => (
@@ -124,12 +125,13 @@ export default function FavoriteRecommendGrid({
                                             containerSize={proportionalScale(26)}
                                             size={proportionalScale(22)}
                                         />
-                                        <Text
+                                        <AppText
                                             style={styles.symbolText}
                                             className="font-medium text-[--color-text]"
+                                            fontFamily="medium"
                                         >
                                             {item.symbol}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 </View>
 
@@ -151,9 +153,9 @@ export default function FavoriteRecommendGrid({
                 {submitting ? (
                     <ActivityIndicator color="#000" />
                 ) : (
-                    <Text style={styles.submitText} className="font-medium text-black">
+                    <AppText style={styles.submitText} className="font-medium text-black" fontFamily="medium">
                         {submitText}
-                    </Text>
+                    </AppText>
                 )}
             </Pressable>
         </View>

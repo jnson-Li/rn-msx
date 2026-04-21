@@ -1,13 +1,14 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { Text, View, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
 import { useNavigation } from '@react-navigation/core'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import { getAnnouncementPage } from '@/api/announcement'
 import { jsTheme } from '@/theme/jstheme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import AppText from '@/components/AppText'
 
 const PAGE_SIZE = 10
 
@@ -158,12 +159,20 @@ const Announcement = () => {
                     onPress={handleLoadMore}
                     activeOpacity={0.8}
                 >
-                    <Text className="text-[12px]" style={{ color: colors.colorTextWeak }}>
+                    <AppText
+                        className="text-[12px]"
+                        style={{ color: colors.colorTextWeak }}
+                        fontFamily="regular"
+                    >
                         {t('market_list_error_network_retry')}
-                    </Text>
-                    <Text className="text-[13px] mt-1" style={{ color: colors.colorText }}>
+                    </AppText>
+                    <AppText
+                        className="text-[13px] mt-1"
+                        style={{ color: colors.colorText }}
+                        fontFamily="regular"
+                    >
                         {t('camera_permission_retry')}
-                    </Text>
+                    </AppText>
                 </TouchableOpacity>
             )
         }
@@ -171,9 +180,13 @@ const Announcement = () => {
         if (!hasMore && announcementList.length > 0) {
             return (
                 <View className="items-center justify-center py-4">
-                    <Text className="text-[12px]" style={{ color: colors.colorTextWeak }}>
+                    <AppText
+                        className="text-[12px]"
+                        style={{ color: colors.colorTextWeak }}
+                        fontFamily="regular"
+                    >
                         {t('no_more_data')}
-                    </Text>
+                    </AppText>
                 </View>
             )
         }
@@ -227,20 +240,28 @@ const Announcement = () => {
                         className="py-5 "
                         onPress={() => handleDetails(Number(item.id))}
                     >
-                        <Text className="text-[--color-text] text-[16px] font-medium">
+                        <AppText
+                            className="text-[--color-text] text-[16px] font-medium"
+                            fontFamily="medium"
+                        >
                             {item.actualTitle}
-                        </Text>
+                        </AppText>
                         {!!item.actualSmallTitle && (
-                            <Text
+                            <AppText
                                 className="text-[--color-text-weak] text-[13px] mt-3"
                                 numberOfLines={2}
+                                fontFamily="regular"
                             >
                                 {item.actualSmallTitle}
-                            </Text>
+                            </AppText>
                         )}
-                        <Text className="text-[--color-text-weak] text-[12px] mt-3">
+                        <AppText
+                            className="text-[--color-text-weak] text-[12px] mt-3"
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                        >
                             {formatAnnouncementTime(item.ctime)}
-                        </Text>
+                        </AppText>
                     </TouchableOpacity>
                 )}
                 onRefresh={handleRefresh}

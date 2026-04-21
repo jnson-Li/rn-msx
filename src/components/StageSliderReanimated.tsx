@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { LayoutChangeEvent, StyleSheet, Text, View, ViewStyle, PixelRatio } from 'react-native'
+import { LayoutChangeEvent, StyleSheet, View, ViewStyle, PixelRatio } from 'react-native'
 import Animated, {
     Extrapolate,
     interpolate,
@@ -11,9 +11,11 @@ import Animated, {
     withTiming,
     withDelay,
     withSequence,
+    type SharedValue,
 } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
+import AppText from './AppText'
 
 type Props = {
     stages?: number
@@ -45,7 +47,7 @@ const Segment: React.FC<{
     thickness: number
     inactiveColor: string
     activeColor: string
-    progressX: Animated.SharedValue<number>
+    progressX: SharedValue<number>
 }> = ({ startX, endX, centerY, thickness, inactiveColor, activeColor, progressX }) => {
     const segWidth = Math.max(0, endX - startX)
     const activeStyle = useAnimatedStyle(() => {
@@ -88,7 +90,7 @@ const Dot: React.FC<{
     centerY: number
     r: number
     borderWidth: number
-    progress: Animated.SharedValue<number>
+    progress: SharedValue<number>
     stages: number
     activeColor: string
     inactiveColor: string
@@ -323,9 +325,12 @@ const StageSliderReanimated: React.FC<Props> = ({
                                 tooltipStyle,
                             ]}
                         >
-                            <Text style={{ color: tooltipTextColor, fontSize: 12 }}>
+                            <AppText
+                                style={{ color: tooltipTextColor, fontSize: 12 }}
+                                useFontForAllLanguages
+                            >
                                 {percentState}%
-                            </Text>
+                            </AppText>
                         </Animated.View>
                     </Animated.View>
                 </View>
@@ -354,7 +359,7 @@ const styles = StyleSheet.create({
     },
     tooltip: {
         position: 'absolute',
-        width: 30,
+        width: 36,
         height: 24,
         justifyContent: 'center',
         alignItems: 'center',

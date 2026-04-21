@@ -7,7 +7,8 @@ import {
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
-import { Text, View, StyleSheet, ScrollView } from 'react-native'
+import { View, StyleSheet, ScrollView } from 'react-native'
+import AppText from '@/components/AppText'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -761,29 +762,35 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                         <View key={index}>
                             {section.isMainTitle ? (
                                 <View>
-                                    <Text
+                                    <AppText
                                         className="text-[28px] font-bold text-[--color-text]"
                                         style={styles.mainTitle}
+                                        fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.mainTitle}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.updateTime}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {section.updateTime}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             ) : (
                                 <View>
-                                    <Text
+                                    <AppText
                                         className="mb-[12px] mt-[20px] text-[16px] font-bold text-[--color-text]"
                                         style={styles.sectionTitle}
+                                        fontFamily="bold"
+                                        useFontForAllLanguages
                                     >
                                         {section.title}
-                                    </Text>
+                                    </AppText>
                                     {section.content.map((text, idx) => (
-                                        <Text
+                                        <AppText
                                             key={idx}
                                             className={`text-[--color-text-weak] ${
                                                 text.includes('•') ? '' : 'mb-[20px]'
@@ -792,9 +799,11 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                                 styles.bodyText,
                                                 !text.includes('•') && styles.bodyParagraph,
                                             ]}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
                                         >
                                             {text}
-                                        </Text>
+                                        </AppText>
                                     ))}
                                 </View>
                             )}

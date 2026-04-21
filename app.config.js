@@ -148,12 +148,15 @@ export default ({ config }) => {
                 'expo-splash-screen',
                 {
                     backgroundColor: '#ffffff',
-                    image: './assets/launchLightSmall.png',
+                    android: {
+                        drawable: {
+                            icon: './assets/splash-transparent.xml',
+                            darkIcon: './assets/splash-transparent.xml',
+                        },
+                    },
                     dark: {
-                        image: './assets/launchDarkSmall.png',
                         backgroundColor: '#000000',
                     },
-                    imageWidth: 150,
                 },
             ],
 
@@ -230,6 +233,8 @@ export default ({ config }) => {
                 },
             ],
             ['expo-localization'],
+            // 关闭系统导航对比度
+            ['expo-navigation-bar', { enforceContrast: false }],
             [
                 './plugins/withSumsub',
                 {

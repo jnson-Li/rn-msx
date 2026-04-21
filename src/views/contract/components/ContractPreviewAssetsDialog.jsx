@@ -2,12 +2,13 @@ import React, { forwardRef, useRef, useState } from 'react'
 import Icon from '@/components/Icon'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { proportStyles } from '@/styles/proportStyles'
+import AppText from '@/components/AppText'
 
 const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
     const { t } = useTranslation()
@@ -43,40 +44,69 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        style={proportStyles.fs16}
+                    >
                         {t('stonks_contract_asset_overview')}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
-                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_stock_account_balance')}
-                        </Text>
-                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            {assetData?.accountBalance + ' USD'}
-                        </Text>
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
+                            {(assetData?.accountBalance ? assetData?.accountBalance : '0') +
+                                ' USDT'}
+                        </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_available_balance')}
-                        </Text>
-                        <Text className="text-[--color-text] font-[600]" style={proportStyles.fs14}>
-                            {truncateDecimals(assetData?.availableBalance, 2) + ' USD'}
-                        </Text>
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
+                            {truncateDecimals(assetData?.availableBalance, 2) + ' USDT'}
+                        </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs14}
+                        >
                             {t('stonks_unrealized_pnl')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
                             className={`font-[600] ${unrealizedPnlClass}`}
                             style={proportStyles.fs14}
                         >
                             {assetData?.unrealizedPnL
-                                ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USD'
-                                : '0 USD'}
-                        </Text>
+                                ? truncateDecimals(assetData?.unrealizedPnL, 2) + ' USDT'
+                                : '0 USDT'}
+                        </AppText>
                     </View>
                 </View>
             </View>

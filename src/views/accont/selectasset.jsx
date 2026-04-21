@@ -1,20 +1,29 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
-import { View, Text, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
+import { View, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
+import AppText from '@/components/AppText'
 import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
+import { jsTheme } from '@/theme/jstheme'
 
 export default function SelectAssetScreen({ route, navigation }) {
-    const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#ffffff' : '#000000'))
+    const { theme } = useSelector((state) => state.user)
+    const fillColor = theme === 'light' ? '#ffffff' : '#000000'
     const { type } = route.params
     const { t } = useTranslation()
     const [options, setOptions] = useState(
         type === 'send'
             ? []
-            : [{ name: 'USDT', subtitle: 'Tether', logo: require('@/assets/images/chain-logo/USDT.png') }],
+            : [
+                  {
+                      name: 'USDT',
+                      subtitle: 'Tether',
+                      logo: require('@/assets/images/chain-logo/USDT.png'),
+                  },
+              ],
     )
     const [loading, setLoading] = useState(type === 'send')
 
@@ -55,7 +64,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                 ...prev,
                 {
                     name: 'USDC',
-                    subtitle: 'USD Coin',
+                    subtitle: 'USDT Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
             ])
@@ -120,15 +129,20 @@ export default function SelectAssetScreen({ route, navigation }) {
                 >
                     <Image source={item.logo} style={styles.assetIcon} />
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs16}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[500]"
+                            style={proportStyles.fs16}
+                        >
                             {item.name}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
                             {item.subtitle}
-                        </Text>
+                        </AppText>
                     </View>
                 </TouchableOpacity>
             ))
@@ -162,41 +176,47 @@ export default function SelectAssetScreen({ route, navigation }) {
                     )}
                     <View className="flex-row items-center justify-between flex-1">
                         <View className="flex-col items-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={proportStyles.fs16}
                             >
                                 {item.name}
-                            </Text>
+                            </AppText>
                             {item.subtitle && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text-subtle] font-[400]"
                                     style={proportStyles.fs12}
                                 >
                                     {item.subtitle}
-                                </Text>
+                                </AppText>
                             )}
                         </View>
                         <View className="flex-col items-end justify-center">
                             {item.balance && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
                                     style={[proportStyles.fs14, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
                                 >
                                     {truncateDecimalTrimZero(
                                         Number(item.price) * Number(item.balance),
                                         2,
                                     ) ?? '0'}
-                                </Text>
+                                </AppText>
                             )}
 
                             {item.price && (
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text-weak] font-[400]"
                                     style={[proportStyles.fs12, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
                                 >
                                     {'$' + item.price}
-                                </Text>
+                                </AppText>
                             )}
                         </View>
                     </View>
@@ -208,12 +228,16 @@ export default function SelectAssetScreen({ route, navigation }) {
     if (loading) {
         return (
             <View className="flex-1 items-center justify-center">
-                <ActivityIndicator />
+                <ActivityIndicator color={jsTheme[theme].colorTextSubtle} />
             </View>
         )
     }
 
-    return <ScrollView style={proportStyles.ph20}>{renderItems(type, options)}</ScrollView>
+    return (
+        <ScrollView style={[proportStyles.mt10, proportStyles.pb20, proportStyles.ph20]}>
+            {renderItems(type, options)}
+        </ScrollView>
+    )
 }
 
 const styles = {

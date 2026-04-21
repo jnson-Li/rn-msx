@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Input, InputField, HStack, VStack } from '@/components/ui'
-import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
-import { Text, Pressable, View } from 'react-native'
-import { useToast } from '@/hooks/useToast.jsx'
+import { HStack, VStack } from '@/components/ui'
+import { Pressable, View, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
 import iconbg from '../../../../assets/iconbg.png'
@@ -17,9 +15,65 @@ import {
     formatUpdateDisplayLabel,
     shouldShowEasUpdateIndicator,
 } from '@/utils/easUpdate'
+import * as Linking from 'expo-linking'
+import AlignAndroidText from '@/components/AlignAndroidText'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+
+const styles = StyleSheet.create({
+    headerSection: {
+        paddingBottom: proportionalVerticalScale(40),
+        marginBottom: proportionalVerticalScale(40),
+    },
+    logo: {
+        width: proportionalScale(76),
+        height: proportionalScale(76),
+        borderRadius: proportionalScale(12),
+        marginTop: proportionalVerticalScale(50),
+    },
+    appName: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+        fontWeight: '500',
+    },
+    versionText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    updateMetaText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(18),
+    },
+    updateMetaFirstText: {
+        marginTop: proportionalVerticalScale(8),
+    },
+    cardSection: {
+        borderRadius: proportionalScale(16),
+    },
+    row: {
+        minHeight: proportionalVerticalScale(56),
+        paddingHorizontal: proportionalScale(16),
+    },
+    rowTitle: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+        fontWeight: '500',
+    },
+    rowValue: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    rowIcon: {
+        marginLeft: proportionalScale(8),
+    },
+})
 
 const About = () => {
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
 
     const [confirmSendModule, setConfirmSendModule] = useState(false)
     const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
@@ -50,7 +104,9 @@ const About = () => {
             disposed = true
         }
     }, [])
-
+    const goMSX = async () => {
+        await Linking.openURL(`https://msx.com/`)
+    }
     const confirmSendModuleClose = () => {
         setConfirmSendModule(false)
     }
@@ -59,53 +115,169 @@ const About = () => {
     }
     return (
         <View className="flex-1  bg-[--bg-color]">
-            <VStack className="items-center justify-center w-full h-1/2 ">
-                <Image
-                    source={iconbg}
-                    style={{
-                        width: 100,
-                        height: 100,
-                        borderRadius: 10,
-                    }}
-                    contentFit="contain"
-                />
-                <Text className="text-[--color-text] mt-2 text-lg font-bold">MSX</Text>
-                <Text className="text-[--color-text] text-lg">version {pkg.version}</Text>
+            <VStack
+                className="items-center justify-center w-full border-b border-[--color-border-line]"
+                style={styles.headerSection}
+            >
+                <Image source={iconbg} style={styles.logo} contentFit="contain" />
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.appName}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
+                    MSX
+                </AppText>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.versionText}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                >
+                    {t('about_version', { version: pkg.version })}
+                </AppText>
                 {shouldShowEasUpdateIndicator && (
                     <>
-                        <Text className="text-[--color-text-subtle] mt-2 text-[12px]">
-                            update {formatUpdateDisplayLabel(updateInfo.current)}
-                        </Text>
-                        <Text className="text-[--color-text-subtle] text-[12px]">
-                            channel {updateInfo.current.channel || 'default'}
-                        </Text>
-                        <Text className="text-[--color-text-subtle] text-[12px]">
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={[styles.updateMetaText, styles.updateMetaFirstText]}
+                            fontFamily="regular"
+                        >
+                            {t('about_update', {
+                                label: formatUpdateDisplayLabel(updateInfo.current),
+                            })}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.updateMetaText}
+                            fontFamily="regular"
+                        >
+                            {t('about_channel', {
+                                channel: updateInfo.current.channel || 'default',
+                            })}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.updateMetaText}
+                            fontFamily="regular"
+                        >
                             {updateInfo.lastApplied?.applied
-                                ? `last applied ${formatUpdateDisplayLabel(updateInfo.lastApplied.currentInfo)}`
-                                : 'last applied none'}
-                        </Text>
+                                ? t('about_last_applied', {
+                                      label: formatUpdateDisplayLabel(
+                                          updateInfo.lastApplied.currentInfo,
+                                      ),
+                                  })
+                                : t('about_last_applied_none')}
+                        </AppText>
                     </>
                 )}
             </VStack>
+            <VStack style={styles.cardSection}>
+                <Pressable>
+                    <HStack className="items-center justify-between" style={styles.row}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
+                            {t('about_check_updates')}
+                        </AppText>
+                        <HStack className="items-center">
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.rowValue}
+                                useFontForAllLanguages
+                                fontFamily="medium"
+                            >
+                                v{pkg.version}
+                            </AppText>
+                            <Icon
+                                size={proportionalScale(20)}
+                                className="text-[--color-text-weak]"
+                                style={styles.rowIcon}
+                                icon="&#xe657;"
+                            />
+                        </HStack>
+                    </HStack>
+                </Pressable>
+                <HStack className="items-center justify-between" style={styles.row}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.rowTitle}
+                        fontFamily="medium"
+                    >
+                        {t('about_email')}
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.rowValue}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
+                        info@msx.com
+                    </AppText>
+                </HStack>
 
-            <HStack
-                className="flex-wrap items-center justify-center"
-                style={{
-                    position: 'absolute',
-                    bottom: 100,
-                    left: 14,
-                    width: '90%',
-                }}
-            >
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip1')}</Text>
-                <Pressable onPress={() => setConfirmSendModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip2')}</Text>
+                <Pressable
+                    onPress={() => {
+                        goMSX()
+                    }}
+                >
+                    <HStack className="items-center justify-between" style={styles.row}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
+                            {t('about_official_website')}
+                        </AppText>
+
+                        <Icon
+                            size={proportionalScale(20)}
+                            className="text-[--color-text-weak]"
+                            style={styles.rowIcon}
+                            icon="&#xe657;"
+                        />
+                    </HStack>
                 </Pressable>
-                <Text className="text-[--color-text-weak] text-[12px]">{t('login_foot_tip3')}</Text>
                 <Pressable onPress={() => setPrivacyProtectionModule(true)}>
-                    <Text className="text-[--color-text] text-[12px]">{t('login_foot_tip4')}</Text>
+                    <HStack className="items-center justify-between" style={styles.row}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
+                            {t('about_privacy_policy')}
+                        </AppText>
+
+                        <Icon
+                            size={proportionalScale(20)}
+                            className="text-[--color-text-weak]"
+                            style={styles.rowIcon}
+                            icon="&#xe657;"
+                        />
+                    </HStack>
                 </Pressable>
-            </HStack>
+                <Pressable onPress={() => setConfirmSendModule(true)}>
+                    <HStack className="items-center justify-between" style={styles.row}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.rowTitle}
+                            fontFamily="medium"
+                        >
+                            {t('about_terms_of_service')}
+                        </AppText>
+
+                        <Icon
+                            size={proportionalScale(20)}
+                            className="text-[--color-text-weak]"
+                            style={styles.rowIcon}
+                            icon="&#xe657;"
+                        />
+                    </HStack>
+                </Pressable>
+            </VStack>
+
             <TermService
                 confirmSendModule={confirmSendModule}
                 confirmSendModuleClose={confirmSendModuleClose}

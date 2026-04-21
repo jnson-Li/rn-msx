@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { View, Text, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -9,14 +9,20 @@ import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/co
 import { Button, ButtonText } from '@/components/ui/button'
 
 // 业务 API
-import { sendEmailCode, xcardUserRegisterV2, getUserProfile } from '@/api/auth'
-import { setUserInfo, setIsLoggedIn, setLoginOrRegister } from '@/store/slices/userslices'
+import { sendEmailCode, xcardUserRegisterV2, getUserProfile, getUserType } from '@/api/auth'
+import {
+    setUserInfo,
+    setIsLoggedIn,
+    setLoginOrRegister,
+    setUserType,
+} from '@/store/slices/userslices'
 
 import { md5Password } from '@/utils/crypto'
 import translations from './code-info'
 
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
@@ -51,7 +57,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(32),
     },
     formSection: {
-        marginTop: proportionalVerticalScale(24),
+        // marginTop: proportionalVerticalScale(24),
     },
     label: {
         fontSize: proportionalFontScale(14),
@@ -106,7 +112,7 @@ const styles = StyleSheet.create({
         marginLeft: proportionalScale(4),
     },
     descriptionText: {
-        paddingBottom: proportionalVerticalScale(32),
+        // paddingBottom: proportionalVerticalScale(32),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
@@ -135,7 +141,7 @@ const styles = StyleSheet.create({
     },
     actionButton: {
         marginTop: proportionalVerticalScale(40),
-        height: proportionalVerticalScale(48),
+        height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(999),
     },
     actionButtonText: {
@@ -199,7 +205,8 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         watch,
         setValue,
         reset,
-        formState: { errors },
+        resetField,
+        formState: { errors, submitCount },
     } = useForm({
         defaultValues: {
             email: '',
@@ -258,10 +265,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 setFirstMAC(true)
                 startCountdown()
@@ -269,30 +272,18 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t_local.stonks_account_exists_autologin,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 initForm(3)
             } else {
                 toast.show({
                     message: response.extra.msg,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
             toast.show({
                 message: t('send_code_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
             console.error('发送验证码失败:', error)
         } finally {
@@ -321,19 +312,24 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             handleFinalRegister(currentData)
         }
     }
-    const storeData = async (value) => {
+    const storeData = async (value, email) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
             const res = await getUserProfile()
             dispatch(setUserInfo(res.data))
+            if (email) {
+                const userTypeRes = await getUserType({ email })
+                if (userTypeRes?.extra?.code === 0) {
+                    dispatch(setUserType(userTypeRes.data))
+                }
+            }
             await replayPendingAction()
 
             navigation.reset({
                 index: 0,
                 routes: [{ name: 'LoginSuccess' }],
             })
-            dispatch(setLoginOrRegister('login'))
         } catch (e) {
             console.error('保存token失败:', e)
         }
@@ -344,15 +340,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             if (timerRef.current) {
                 clearInterval(timerRef.current)
             }
-            if (type === 3) {
-                dispatch(setLoginOrRegister('login'))
-            }
         } catch (err) {
             console.error('[ initForm error ]', err)
         } finally {
             setCountdown(0)
             setFirstMAC(false)
             reset()
+            dispatch(setLoginOrRegister('login'))
         }
     }
     const handleFinalRegister = async (data) => {
@@ -374,21 +368,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 toast.show({
                     message: t_local.stonks_register_success,
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
-                await storeData(res.data?.token)
+                await storeData(res.data?.token, data.email)
                 initForm()
             } else {
                 toast.show({
                     message: res.extra.msg || t_local.stonks_register_failed_retr,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (e) {
@@ -396,25 +382,26 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             toast.show({
                 message: t_local.stonks_register_failed_retr,
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setLoginLoading(false)
         }
     }
     const getFieldError = (name, value) => {
-        if (!value?.trim()) return undefined
-
         const err = errors[name]
+
+        if (!err) return undefined
+        if (!value?.trim() && submitCount === 0) return undefined
+
         return err?.message ? String(err.message) : undefined
     }
     const handleClearEmail = () => {
-        handleFieldChange('email', '')
+        resetField('email', {
+            defaultValue: '',
+        })
         setSuggestions([])
         setShowSuggestions(false)
+        setIsFocused(false)
     }
     const handleEmailChange = (text) => {
         handleFieldChange('email', text)
@@ -479,23 +466,25 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 </Pressable>
                 {step === 1 && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('login'))}>
-                        <Text
+                        <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
                             style={styles.switchText}
+                            fontFamily="medium"
                         >
                             {t_local.login}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 )}
             </HStack>
 
             <View className="flex-1">
-                <Text
+                <AppText
                     className="pt-6 text-[24px] font-semibold text-[--color-text]"
                     style={styles.title}
+                    fontFamily="semibold"
                 >
                     {titleText}
-                </Text>
+                </AppText>
 
                 <View style={styles.formSection}>
                     {step === 1 && (
@@ -504,11 +493,16 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                 control={control}
                                 name="email"
                                 rules={{
+                                    required: t_local.stonks_valid_email,
                                     validate: (value) => {
+                                        if (!value?.trim()) {
+                                            return t_local.stonks_valid_email
+                                        }
+
                                         const num =
                                             /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
-                                                value || '',
-                                            ) && (value || '').split('@')[0].length
+                                                value,
+                                            ) && value.split('@')[0].length
 
                                         return num || t_local.stonks_valid_email
                                     },
@@ -520,7 +514,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         onFocus={() => setIsFocused(true)}
                                         onBlur={() => setIsFocused(false)}
                                         onChangeText={handleEmailChange}
-                                        placeholder={t_local.stonks_input_email}
+                                        placeholder={t_local.stonks_input_email_suggestion}
                                         autoCapitalize="none"
                                         keyboardType="email-address"
                                         error={getFieldError('email', value)}
@@ -555,12 +549,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                 setShowSuggestions(false)
                                             }}
                                         >
-                                            <Text
+                                            <AppText
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
+                                                fontFamily="regular"
                                             >
                                                 {item}
-                                            </Text>
+                                            </AppText>
                                         </Pressable>
                                     ))}
                                 </View>
@@ -673,13 +668,16 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
                     {step === 2 && (
                         <>
-                            <Text
-                                className="pb-8 text-[14px] text-[--color-text-weak] leading-5"
+                            <AppText
+                                className=" text-[14px] text-[--color-text-weak] leading-5"
                                 style={styles.descriptionText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {t_local.stonks_input_email_2} {formData.email}{' '}
                                 {t_local.stonks_received_verification_code}
-                            </Text>
+                                {t_local.stonks_input_within_10_minutes}
+                            </AppText>
                             <Controller
                                 control={control}
                                 name="code"
@@ -704,6 +702,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         error={errors.code?.message}
                                         labelStyle={styles.label}
                                         inputWrapperStyle={styles.inputWrapper}
+                                        containerStyle={styles.inputTopSpacing}
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
@@ -715,21 +714,21 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                     style={styles.sendCodeButton}
                                                     onPress={() => {
                                                         if (countdown === 0) {
-                                                            // 【待标注】此处原 Web 版调用了 showCaptcha()，RN 需确认验证码方案
                                                             handleSendCode()
                                                         }
                                                     }}
                                                 >
-                                                    <AlignAndroidText
+                                                    <AppText
                                                         className={`text-[12px] ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
                                                         style={styles.sendCodeText}
+                                                        useFontForAllLanguages
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`
                                                             : !firstMAC
                                                               ? t_local.login_send_code
                                                               : t_local.login_resend_code}
-                                                    </AlignAndroidText>
+                                                    </AppText>
                                                 </Pressable>
                                             )
                                         }
@@ -759,24 +758,27 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     {step === 3 && (
                         <>
                             <VStack className="mb-6" style={styles.passwordTipList}>
-                                <Text
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_length}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_number}
-                                </Text>
-                                <Text
+                                </AppText>
+                                <AppText
                                     className="text-[14px] text-[--color-text-weak]"
                                     style={styles.passwordTipText}
+                                    fontFamily="regular"
                                 >
                                     {t_local.stonks_password_rule_letter}
-                                </Text>
+                                </AppText>
                             </VStack>
                             <Controller
                                 control={control}
@@ -798,7 +800,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         inputStyle={styles.inputText}
                                         errorStyle={styles.errorText}
                                         rightIcon={
-                                            passwordVisible ? (
+                                            !passwordVisible ? (
                                                 <Icon
                                                     size={proportionalScale(16)}
                                                     className="ml-2 text-[--color-icon-subtle]"
@@ -842,15 +844,20 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody>
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium "
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t('common_notice')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t_local.stonks_xcard_card_number_required_tip}
-                        </Text>
+                        </AppText>
                     </ModalBody>
 
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">

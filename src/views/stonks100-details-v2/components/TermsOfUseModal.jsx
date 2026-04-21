@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, StyleSheet, FlatList, ScrollView } from 'react-native'
+import { View, StyleSheet, FlatList, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import AppText from '@/components/AppText'
 
 const TermsOfUseModal = (props) => {
     const { openTermsOfUseModal, setOpenTermsOfUseModal } = props
@@ -671,27 +672,28 @@ const TermsOfUseModal = (props) => {
                     <View key={index}>
                         {section.isMainTitle ? (
                             <View>
-                                <Text className="text-[28px] font-bold text-[--color-text]">
+                                <AppText className="text-[28px] font-bold text-[--color-text]" fontFamily="bold">
                                     {section.mainTitle}
-                                </Text>
-                                <Text className="text-[--color-text-subtle]">
+                                </AppText>
+                                <AppText className="text-[--color-text-subtle]" fontFamily="regular">
                                     {section.updateTime}
-                                </Text>
+                                </AppText>
                             </View>
                         ) : (
                             <View>
-                                <Text className="text-[16px] font-bold mb-[12px] mt-[20px] text-[--color-text]">
+                                <AppText className="text-[16px] font-bold mb-[12px] mt-[20px] text-[--color-text]" fontFamily="bold">
                                     {section.title}
-                                </Text>
+                                </AppText>
                                 {section.content.map((text, idx) => (
-                                    <Text
+                                    <AppText
                                         key={idx}
                                         className={`text-[--color-text-weak] ${
                                             text.includes('•') ? '' : 'mb-[20px]'
                                         }`}
+                                        fontFamily="regular"
                                     >
                                         {text}
-                                    </Text>
+                                    </AppText>
                                 ))}
                             </View>
                         )}

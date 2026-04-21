@@ -1,8 +1,9 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
-import { Text, TouchableOpacity, View, Pressable } from 'react-native'
+import { TouchableOpacity, View, Pressable } from 'react-native'
 import BottomCard from '@/components/BottomCard'
 import { proportStyles } from '@/styles/proportStyles'
 import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
+import AppText from '@/components/AppText'
 const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
     const bottomSheetRef = useRef(null)
     const [dialogData, setDialogData] = useState({
@@ -32,7 +33,7 @@ const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
             bottomSheetRef.current?.close()
         },
     }))
-    console.log('dialogData', dialogData)
+    // console.log('dialogData', dialogData)
     return (
         <BottomCard
             ref={bottomSheetRef}
@@ -49,12 +50,12 @@ const ContractOrderCurrencyDialog = forwardRef((props, ref) => {
                             style={[proportStyles.pb20]}
                             className="w-full  flex-row items-center justify-between"
                         >
-                            <Text
+                            <AppText fontFamily="medium"
                                 style={proportStyles.fs16}
                                 className="text-[--color-text] font-[500] leading-normal"
                             >
                                 {item.label}
-                            </Text>
+                            </AppText>
                             {isActive && (
                                 <View
                                     style={[proportStyles.w16, proportStyles.h16]}

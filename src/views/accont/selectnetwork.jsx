@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useCallback, useLayoutEffect } from 'react'
-import { View, Text, TouchableOpacity, Image } from 'react-native'
+import { View, TouchableOpacity, Image } from 'react-native'
+import AppText from '@/components/AppText'
 import { Tips, RightArrow, HistoryIcon } from '@/assets/icon'
 import { useSelector } from 'react-redux'
 import BottomCard from '@/components/BottomCard'
@@ -98,40 +99,44 @@ export default function selectNetworkScreen({ route, navigation }) {
                             style={[proportStyles.gap4, proportStyles.mb8]}
                         >
                             <Tips size={proportStyles.w14.width} fill={fillColor} />
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
                                 style={[proportStyles.fs14, proportStyles.lh14]}
                             >
                                 {t('account_asset_how_to_select_network')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View
                             className="flex-row items-center justify-between"
                             style={proportStyles.pv4}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text-weak] font-[400]"
                                 style={[proportStyles.fs12, { width: '90%' }]}
                             >
                                 {t('account_asset_select_matching_network')}
-                            </Text>
+                            </AppText>
                             <RightArrow size={proportStyles.w22.width} />
                         </View>
                     </View>
                 </TouchableOpacity>
                 <View className="flex-row items-center justify-between" style={proportStyles.mb20}>
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-weak] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('account_asset_network')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-weak] font-[400]"
                         style={proportStyles.fs12}
                     >
                         {t('account_asset_arrival_time')}
-                    </Text>
+                    </AppText>
                 </View>
                 {slectNetWorkList.map((item, index) => {
                     return (
@@ -146,25 +151,29 @@ export default function selectNetworkScreen({ route, navigation }) {
                             <Image source={item.img} style={styles.networkIcon} />
                             <View className="flex-row items-center justify-between flex-1">
                                 <View className="flex-col" style={proportStyles.gap4}>
-                                    <Text
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text] font-[500]"
                                         style={proportStyles.fs16}
                                     >
                                         {item.netWork}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
                                         className="text-[--color-text-subtle] font-[400]"
                                         style={proportStyles.fs12}
                                     >
                                         {item.subtitle}
-                                    </Text>
+                                    </AppText>
                                 </View>
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="text-[--color-text] font-[600]"
                                     style={proportStyles.fs14}
+                                    useFontForAllLanguages
                                 >
                                     {item.time}
-                                </Text>
+                                </AppText>
                             </View>
                         </TouchableOpacity>
                     )
@@ -173,24 +182,27 @@ export default function selectNetworkScreen({ route, navigation }) {
             <BottomCard ref={selectNetWorkExplain}>
                 <View>
                     <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600] text-center"
                             style={[proportStyles.fs18, proportStyles.lh20]}
                         >
                             {t('account_asset_how_to_select_network')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('account_asset_network_selection_note')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('account_asset_small_test_tip')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </BottomCard>

@@ -6,8 +6,8 @@ import React, {
     forwardRef,
     useMemo,
 } from 'react'
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
-import SettingRow from '@/components/SettingRow'
+import AppText from '@/components/AppText'
+import { View, TouchableOpacity, FlatList, ActivityIndicator, Pressable } from 'react-native'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
 import { useSelector } from 'react-redux'
 import { formatTimestamp } from '@/utils/utils.js'
@@ -17,9 +17,13 @@ import { useLoadMore } from '@/hooks/useLoadMore.js'
 import { isEmpty } from '@/views/contract/utils/index.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 // 当前委托
-function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrderOnChange }, ref) {
+function CurrentCommission(
+    { loadingMoreState, currentCommissionList = [], cancleOrderOnChange },
+    ref,
+) {
     const contract = useSelector((state) => state.contract)
     const { t } = useTranslation()
     const toast = useToast()
@@ -147,131 +151,153 @@ function CurrentCommission({ loadingMoreState, currentCommissionList, cancleOrde
                     style={styles.commissionItemContainer}
                 >
                     <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center flex-1 flex-wrap gap-[8px] mb-[10px]">
+                        <View className="flex-row items-center flex-1 flex-wrap gap-[8px] ">
                             <View
                                 className={`pb-[2px] pt-[1px] px-[4px] bg-[${getPositionBgColor()}] rounded-[4px]`}
                             >
-                                <Text className="text-[#fff] text-center text-[12px] font-[600]">
+                                <AppText fontFamily="medium" className="text-[#fff] text-center text-[12px] font-[600]">
                                     {getPositionText()}
-                                </Text>
+                                </AppText>
                             </View>
 
-                            <Text className="text-[--color-text] text-[14px] font-[500]">
+                            <AppText fontFamily="medium"
+                                className="text-[--color-text] text-[14px] font-[500]"
+                                useFontForAllLanguages
+                            >
                                 {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
-                            </Text>
+                            </AppText>
 
-                            <Text className="text-[--color-text] text-[12px] font-[400]">
+                            {/* <AppText fontFamily="medium" className="text-[--color-text] text-[12px] font-[400]">
                                 {t('trade_pricelist_subtab_perpetual')}
-                            </Text>
-
-                            <Text className={`text-[${getLeverageColor()}] text-[14px] font-[500]`}>
+                            </AppText> */}
+                            <View
+                                style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                                className="bg-[--color-bg-perpetual-t16]"
+                            >
+                                <AppText fontFamily="medium"
+                                    className="text-[--color-text-perpetual] text-center font-[400]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('trade_pricelist_subtab_perpetual')}
+                                </AppText>
+                            </View>
+                            <View
+                                style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                                className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                            >
+                                <AppText fontFamily="medium"
+                                    style={proportStyles.fontSize12}
+                                    className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                                >
+                                    {item.marginMode === 1
+                                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                                        : t('trade_charts_subtitle_riskreward_isoposition')}
+                                    {item.leverage + 'X'}
+                                </AppText>
+                            </View>
+                            {/* <AppText fontFamily="medium" className={`text-[${getLeverageColor()}] text-[14px] font-[500]`} useFontForAllLanguages>
                                 {getMarginModeText()}
                                 {item.leverage}X
-                            </Text>
+                            </AppText> */}
                         </View>
 
-                        <TouchableOpacity onPress={() => cancelOrder(item.id)} activeOpacity={0.7}>
+                        <Pressable onPress={() => cancelOrder(item.id)}>
                             <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
-                                <Text className="text-[--color-text] text-[14px] font-[500] text-center">
+                                <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[500] text-center">
                                     {t('stonks_cancelled_order')}
-                                </Text>
+                                </AppText>
                             </View>
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: t('swaptrade_mid_label_price'),
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: item.price,
-                            size: 'sm',
-                            weight: '500',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {t('swaptrade_mid_label_price')}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[500]"
+                            style={proportStyles.fs12}
+                        >
+                            {item.price}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: `${t('commonall_colheader_title_amount')} (${getFilledAmountText()})`,
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: item.vol,
-                            size: 'sm',
-                            weight: '500',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {`${t('commonall_colheader_title_amount')} (${getFilledAmountText()})`}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            useFontForAllLanguages
+                            className="text-[--color-text] font-[500]"
+                            style={proportStyles.fs12}
+                        >
+                            {item.vol}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: `${t('ok_component_okline_trade_record_filled')}${t('commonall_colheader_title_amount')}(${getFilledAmountText()})`,
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: 0 + ' ' + getFilledAmountText(),
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {`${t('ok_component_okline_trade_record_filled')}${t('commonall_colheader_title_amount')}(${getFilledAmountText()})`}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs12}
+                        >
+                            {0 + ' ' + getFilledAmountText()}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_margin'),
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: item.orderMargin,
-                            weight: 'bold',
-                            size: 'sm',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {t('stonks_margin')}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            useFontForAllLanguages
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs12}
+                        >
+                            {item.orderMargin}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: t('stonks_trigger_condition'),
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: getTriggerConditionText(),
-                            size: 'sm',
-                            weight: 'bold',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {t('stonks_trigger_condition')}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs12}
+                        >
+                            {getTriggerConditionText()}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: t('commonall_enterfield_title_type'),
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value:
-                                item.orderType === 1
-                                    ? t('stonks_limit_order')
-                                    : t('stonks_market_order'),
-                            weight: 'bold',
-                            size: 'sm',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {t('commonall_enterfield_title_type')}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs12}
+                        >
+                            {item.orderType === 1
+                                ? t('stonks_limit_order')
+                                : t('stonks_market_order')}
+                        </AppText>
+                    </View>
 
-                    <SettingRow
-                        leftContent={{
-                            value: t('commonall_text_title_time'),
-                            color: 'weak',
-                        }}
-                        rightContent={{
-                            value: formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss'),
-                            weight: 'bold',
-                            size: 'sm',
-                        }}
-                        className="py-1"
-                    />
+                    <View className="flex-row items-center justify-between py-1">
+                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                            {t('commonall_text_title_time')}
+                        </AppText>
+                        <AppText fontFamily="medium"
+                            useFontForAllLanguages
+                            className="text-[--color-text] font-[600]"
+                            style={proportStyles.fs12}
+                        >
+                            {formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss')}
+                        </AppText>
+                    </View>
                 </View>
             )
         },

@@ -1,25 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
 import useDebounce from '@/hooks/useDebounce.js'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import {
-    favoriteAdd,
-    favoriteDelete,
-    getStockContractDetailBySymbol,
-    getStockContractProducts,
-} from '@/api/contract.js'
-import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
+import { favoriteAdd, favoriteDelete, getStockContractProducts } from '@/api/contract.js'
+import { setCurrentContract } from '@/store/slices/contractslices.js'
+import navigation from '@/navigation/navigation'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 
 const CryptoCurrencyListComponents = React.memo(
     ({
@@ -29,6 +27,7 @@ const CryptoCurrencyListComponents = React.memo(
         activeIndex,
         onSortChange,
         onCloseDialog,
+        onSelect,
         theme,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -38,6 +37,7 @@ const CryptoCurrencyListComponents = React.memo(
         const { t } = useTranslation()
         const toast = useToast()
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const { requireLogin } = useRequireLogin()
 
         // 防重复点击：2s 内不允许再次触发收藏/取消收藏
@@ -168,10 +168,15 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('取消收藏失败:', err)
@@ -185,10 +190,15 @@ const CryptoCurrencyListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_add_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 1,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('添加收藏失败:', err)
@@ -204,18 +214,18 @@ const CryptoCurrencyListComponents = React.memo(
         }
 
         const handleSelectContract = useCallback(
-            async (symbol) => {
-                dispatch(setContractSelected(symbol))
-                try {
-                    const res = await getStockContractDetailBySymbol(symbol)
-                    dispatch(setCurrentContract({ ...res.data }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
-                    onCloseDialog?.()
-                }
+            (symbol) => {
+                // navigation.navigate('ContractPage', { symbol })
+                // navigation.navigate('BottomTabs', {
+                //     screen: 'ContractPage',
+                //     params: {
+                //         symbol: symbol,
+                //     },
+                // })
+                onSelect && onSelect(symbol)
+                onCloseDialog?.()
             },
-            [dispatch, onCloseDialog],
+            [onCloseDialog, onSelect],
         )
 
         return (
@@ -237,27 +247,44 @@ const CryptoCurrencyListComponents = React.memo(
                             >
                                 <View className=" flex-1 flex-row items-center justify-between">
                                     <View className="flex-row items-center gap-2">
-                                        <Text className="text-[14px] font-[600] text-[--color-text]">
-                                            {item.symbol}
-                                        </Text>
-                                        <View
-                                            className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                                            style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[14px] font-[600] text-[--color-text]"
                                         >
-                                            <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                            {item.symbol}
+                                        </AppText>
+                                        <View
+                                            style={[
+                                                proportStyles.pv2,
+                                                proportStyles.ph6,
+                                                proportStyles.br4,
+                                            ]}
+                                            className="bg-[--color-bg-perpetual-t16]"
+                                        >
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[--color-text-perpetual] text-center font-[400]"
+                                                style={proportStyles.fs12}
+                                            >
                                                 {t('trade_pricelist_subtab_perpetual')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     </View>
                                     <View className="flex flex-col items-end">
-                                        <Text className="text-[14px] font-[600] text-[--color-text]">
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[14px] font-[600] text-[--color-text]"
+                                            useFontForAllLanguages
+                                        >
                                             {'$' +
                                                 truncateDecimalTrimZero(
                                                     item.price,
                                                     item.pricePrecision,
                                                 )}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                             className={
                                                 item.upDownsScope > 0
                                                     ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -265,14 +292,14 @@ const CryptoCurrencyListComponents = React.memo(
                                             }
                                         >
                                             {item.upDownsScope + '%'}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 </View>
                             </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
                                     {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -284,12 +311,15 @@ const CryptoCurrencyListComponents = React.memo(
                                                 style={styles.emptyImage}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                     />

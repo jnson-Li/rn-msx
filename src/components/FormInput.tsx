@@ -1,4 +1,4 @@
-import React, { ReactNode, useMemo, useState } from 'react'
+import React, { ReactNode, useEffect, useMemo, useState } from 'react'
 import {
     Platform,
     StyleSheet,
@@ -12,6 +12,7 @@ import {
     TextStyle,
 } from 'react-native'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import AppText, { FontFamily, useAppFontStyle } from '@/components/AppText'
 
 type FormInputProps = TextInputProps & {
     label?: string
@@ -31,11 +32,17 @@ type FormInputProps = TextInputProps & {
     containerStyle?: StyleProp<ViewStyle>
     inputWrapperStyle?: StyleProp<ViewStyle>
     inputStyle?: StyleProp<TextStyle>
+    placeholderStyle?: StyleProp<TextStyle>
     labelStyle?: StyleProp<TextStyle>
     errorStyle?: StyleProp<TextStyle>
     leftSlotStyle?: StyleProp<ViewStyle>
     rightSlotStyle?: StyleProp<ViewStyle>
+    placeholderClassName?: string
+    placeholderFontFamily?: FontFamily
+    placeholderUseFontForAllLanguages?: boolean
 }
+
+const getInputValue = (value?: string | null) => (value == null ? '' : String(value))
 
 const styles = StyleSheet.create({
     labelRow: {
@@ -59,15 +66,24 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    inputContent: {
+        flex: 1,
+        minWidth: 0,
+        height: '100%',
+        position: 'relative',
+        justifyContent: 'center',
+    },
     input: {
         flex: 1,
         minWidth: 0,
+        height: '100%',
         fontSize: proportionalScale(16),
     },
     inputSingleLine: {
         paddingTop: 0,
         paddingBottom: 0,
         paddingVertical: 0,
+        height: '100%',
         textAlignVertical: 'center',
         includeFontPadding: false,
     },
@@ -76,6 +92,24 @@ const styles = StyleSheet.create({
         paddingTop: proportionalVerticalScale(12),
         paddingBottom: proportionalVerticalScale(12),
         textAlignVertical: 'top',
+    },
+    placeholderOverlay: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+    },
+    placeholderOverlaySingleLine: {
+        justifyContent: 'center',
+    },
+    placeholderOverlayMultiline: {
+        justifyContent: 'flex-start',
+        paddingTop: proportionalVerticalScale(12),
+        paddingBottom: proportionalVerticalScale(12),
+    },
+    placeholderText: {
+        includeFontPadding: false,
     },
     rightSlot: {
         marginLeft: proportionalScale(8),
@@ -107,16 +141,37 @@ const FormInput = ({
     containerStyle,
     inputWrapperStyle,
     inputStyle,
+    placeholderStyle,
     labelStyle,
     errorStyle,
     leftSlotStyle,
     rightSlotStyle,
+    placeholder = '',
+    placeholderTextColor = '#999999',
+    placeholderClassName = 'pl-2',
+    placeholderFontFamily = 'regular',
+    placeholderUseFontForAllLanguages = true,
+    value,
+    defaultValue,
+    onChangeText,
     onFocus,
     onBlur,
     ...inputProps
 }: FormInputProps) => {
     const [focused, setFocused] = useState(false)
+    const [inputValue, setInputValue] = useState(getInputValue(value ?? defaultValue))
     const isMultiline = !!inputProps.multiline
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
+    const placeholderFontStyle = useAppFontStyle({
+        fontFamily: placeholderFontFamily,
+    })
+
+    useEffect(() => {
+        setInputValue(getInputValue(value ?? defaultValue))
+    }, [defaultValue, value])
 
     const borderClassName = useMemo(() => {
         if (error) return 'border-red-500'
@@ -127,6 +182,10 @@ const FormInput = ({
     const flattenedInputStyle = useMemo(
         () => (StyleSheet.flatten(inputStyle) as TextStyle | undefined) ?? {},
         [inputStyle],
+    )
+    const flattenedPlaceholderStyle = useMemo(
+        () => (StyleSheet.flatten(placeholderStyle) as TextStyle | undefined) ?? {},
+        [placeholderStyle],
     )
 
     const resolvedInputStyle = useMemo(() => {
@@ -146,6 +205,7 @@ const FormInput = ({
             return [
                 styles.input,
                 styles.inputMultiline,
+                inputFontStyle,
                 restInputStyle,
                 lineHeight != null ? { lineHeight } : null,
                 paddingTop != null ? { paddingTop } : null,
@@ -160,12 +220,54 @@ const FormInput = ({
         return [
             styles.input,
             styles.inputSingleLine,
+            inputFontStyle,
             restInputStyle,
-            lineHeight != null ? { lineHeight } : null,
             height != null ? { height } : null,
             Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
         ]
+    }, [flattenedInputStyle, inputFontStyle, isMultiline])
+
+    const resolvedPlaceholderContainerStyle = useMemo(() => {
+        const { paddingTop, paddingBottom, paddingVertical } = flattenedInputStyle
+
+        return [
+            styles.placeholderOverlay,
+            isMultiline ? styles.placeholderOverlayMultiline : styles.placeholderOverlaySingleLine,
+            paddingTop != null ? { paddingTop } : null,
+            paddingBottom != null ? { paddingBottom } : null,
+            paddingVertical != null ? { paddingVertical } : null,
+        ]
     }, [flattenedInputStyle, isMultiline])
+
+    const resolvedPlaceholderTextStyle = useMemo(() => {
+        const {
+            fontSize,
+            lineHeight,
+            letterSpacing,
+            textAlign,
+            fontStyle,
+            fontWeight,
+            textTransform,
+            includeFontPadding,
+        } = flattenedInputStyle
+
+        return [
+            styles.placeholderText,
+            fontSize != null ? { fontSize } : null,
+            lineHeight != null ? { lineHeight } : null,
+            letterSpacing != null ? { letterSpacing } : null,
+            textAlign != null ? { textAlign } : null,
+            fontStyle != null ? { fontStyle } : null,
+            fontWeight != null ? { fontWeight } : null,
+            textTransform != null ? { textTransform } : null,
+            Platform.OS === 'android' && includeFontPadding != null ? { includeFontPadding } : null,
+            placeholderFontStyle,
+            { color: placeholderTextColor },
+            flattenedPlaceholderStyle,
+        ]
+    }, [flattenedInputStyle, flattenedPlaceholderStyle, placeholderFontStyle, placeholderTextColor])
+
+    const shouldShowPlaceholder = !inputValue && !!placeholder
 
     return (
         <View className={containerClassName} style={containerStyle}>
@@ -189,10 +291,7 @@ const FormInput = ({
                 style={[styles.inputWrapper, inputWrapperStyle]}
                 className={`border bg-[--bg-color] ${borderClassName} ${inputWrapperClassName}`}
             >
-                <View
-                    className={leftSlotClassName}
-                    style={[styles.leftSlot, leftSlotStyle]}
-                >
+                <View className={leftSlotClassName} style={[styles.leftSlot, leftSlotStyle]}>
                     {leftIcon ? (
                         onPressLeftIcon ? (
                             <Pressable onPress={onPressLeftIcon}>{leftIcon}</Pressable>
@@ -202,25 +301,44 @@ const FormInput = ({
                     ) : null}
                 </View>
 
-                <TextInput
-                    {...inputProps}
-                    onFocus={(e) => {
-                        setFocused(true)
-                        onFocus?.(e)
-                    }}
-                    onBlur={(e) => {
-                        setFocused(false)
-                        onBlur?.(e)
-                    }}
-                    style={resolvedInputStyle}
-                    placeholderTextColor="#999999"
-                    className={`text-[--color-text] ${inputClassName}`}
-                />
+                <View style={styles.inputContent}>
+                    {shouldShowPlaceholder ? (
+                        <View pointerEvents="none" style={resolvedPlaceholderContainerStyle}>
+                            <AppText
+                                className={placeholderClassName}
+                                style={resolvedPlaceholderTextStyle}
+                                fontFamily={placeholderFontFamily}
+                                numberOfLines={isMultiline ? undefined : 1}
+                            >
+                                {placeholder}
+                            </AppText>
+                        </View>
+                    ) : null}
 
-                <View
-                    className={rightSlotClassName}
-                    style={[styles.rightSlot, rightSlotStyle]}
-                >
+                    <TextInput
+                        {...inputProps}
+                        value={value}
+                        defaultValue={defaultValue}
+                        onChangeText={(text) => {
+                            setInputValue(text)
+                            onChangeText?.(text)
+                        }}
+                        onFocus={(e) => {
+                            setFocused(true)
+                            onFocus?.(e)
+                        }}
+                        onBlur={(e) => {
+                            setFocused(false)
+                            onBlur?.(e)
+                        }}
+                        style={resolvedInputStyle}
+                        placeholder=""
+                        placeholderTextColor={placeholderTextColor}
+                        className={`text-[--color-text] ${inputClassName}`}
+                    />
+                </View>
+
+                <View className={rightSlotClassName} style={[styles.rightSlot, rightSlotStyle]}>
                     {rightIcon ? (
                         onPressRightIcon ? (
                             <Pressable onPress={onPressRightIcon}>{rightIcon}</Pressable>

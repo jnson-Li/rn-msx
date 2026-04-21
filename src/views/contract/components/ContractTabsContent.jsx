@@ -9,6 +9,7 @@ import ContractMoneyRate from '@/views/contract/components/ContractMoneyRate'
 import ContractHoldingHistory from '@/views/contract/components/ContractHoldingHistory'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import ContractTrading from '@/views/contract/components/ContractTrading'
+import ContractConfigBar from '@/views/contract/components/ContractConfigBar'
 import { getStockContractLimitOrders, getStockContractPositions } from '@/api/contract'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -21,10 +22,7 @@ import { verticalScale } from '@/utils/size-matters'
 const MemoizedContractHeader = React.memo(ContractHeader)
 const MemoizedContractTrading = React.memo(ContractTrading)
 
-export default function ContractTabsContent({
-    onPressOpen,
-    props,
-}) {
+export default function ContractTabsContent({ onPressOpen, props }) {
     const theme = useSelector((state) => state.user.theme)
     const symbol = useSelector((state) => state.contract.currentContract?.symbol)
     const [loadingMore, setLoadingMore] = useState(false)
@@ -208,7 +206,7 @@ export default function ContractTabsContent({
                 paddingBottom: verticalScale(20),
             }}
             onScroll={handleScroll}
-            scrollEventThrottle={16} // 控制滚动事件触发频率
+            scrollEventThrottle={200} // 控制滚动事件触发频率
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'on-drag' : 'none'}
             directionalLockEnabled={Platform.OS === 'ios'}
@@ -221,6 +219,10 @@ export default function ContractTabsContent({
                     isFocused={isFocused}
                     symbol={symbol}
                 />
+            </View>
+
+            <View className="px-4">
+                <ContractConfigBar />
             </View>
 
             <MemoizedContractTrading

@@ -5,7 +5,7 @@ export const dateTimeFormatter: Record<IPeriod, string> = {
     '15m': 'MM-dd HH:mm',
     '30m': 'MM-dd HH:mm',
     '1h': 'MM:dd HH:mm',
-    '2h': 'MM:dd HH:mm',
+    '4h': 'MM:dd HH:mm',
     '1d': 'yyyy-MM-dd',
     '1W': 'yyyy-MM-dd',
     '1mo': 'yyyy-MM',
@@ -18,7 +18,7 @@ export type IPeriod =
     | '15m'
     | '30m'
     | '1h'
-    | '2h'
+    | '4h'
     | '1d'
     | '1W'
     | '1mo'
@@ -36,9 +36,9 @@ export const KLINE_PERIOD_OPTIONS: KLinePeriodOption[] = [
     { period: '15m', labelKey: 'kline_period_15min' },
     { period: '30m', labelKey: 'kline_period_30min' },
     { period: '1h', labelKey: 'kline_period_1h' },
-    { period: '2h', labelKey: 'kline_period_2h' },
+    { period: '4h', labelKey: 'kline_period_4h' },
     { period: '1d', labelKey: 'kline_period_1day' },
     { period: '1W', labelKey: 'kline_period_1week' },
-    { period: '1mo', labelKey: 'kline_period_1mon' },
-    { period: '1y', labelKey: 'kline_period_1year' },
+    // { period: '1mo', labelKey: 'kline_period_1mon' },
+    // { period: '1y', labelKey: 'kline_period_1year' },
 ]

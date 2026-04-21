@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, FlatList, Platform, RefreshControl, StyleSheet, Pressable } from 'react-native'
+import { View, FlatList, Platform, RefreshControl, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
 import { stockHisOrders, stockHisLimitOrders } from '@/api/us-trade.js'
@@ -14,6 +14,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import AppText from '@/components/AppText'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -116,7 +117,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                         className="border-b border-[--color-border-line]"
                         style={styles.card}
                     >
-                        <HStack className="justify-between items-center">
+                        <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
                                     className={`flex-row items-center justify-center rounded-md ${
@@ -129,9 +130,13 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             : styles.sideBadgeDefault,
                                     ]}
                                 >
-                                    <Text className="text-[#fff]" style={styles.sideBadgeText}>
+                                    <AppText
+                                        className="text-[#fff]"
+                                        style={styles.sideBadgeText}
+                                        fontFamily="regular"
+                                    >
                                         {getSideLabel(item.side)}
-                                    </Text>
+                                    </AppText>
                                 </View>
                                 <Pressable
                                     onPress={() => navigateToStonks100Chart(navigation, item)}
@@ -139,188 +144,253 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     disabled={!canNavigateRwaSpotChart(item?.symbol)}
                                 >
                                     <HStack className="items-center">
-                                        <Text
+                                        <AppText
                                             className="font-[500] text-[--color-text]"
                                             style={styles.symbolText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {item?.symbol ? `${item.symbol}.M` : ''}
-                                        </Text>
-                                        <Text
+                                        </AppText>
+                                        <AppText
                                             className="font-[500] text-[--color-text]"
                                             style={styles.symbolText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             /USDT
-                                        </Text>
+                                        </AppText>
                                     </HStack>
                                 </Pressable>
                             </HStack>
                             {!isTradeHistoryMode &&
                                 (item.status == 4 ? (
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle] font-[500]"
                                         style={styles.statusText}
+                                        fontFamily="medium"
                                     >
                                         {`${t('swaptrade_list_colored_canceled')}`}
-                                    </Text>
+                                    </AppText>
                                 ) : item.status == 2 ? (
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-green-deep] font-[500]"
                                         style={styles.statusText}
+                                        fontFamily="medium"
                                     >
                                         {`${t('stonks_filled_full')}`}
-                                    </Text>
+                                    </AppText>
                                 ) : (
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text] font-[500]"
                                         style={styles.statusText}
+                                        fontFamily="medium"
                                     >
                                         {`${t('commonall_resultpage_tag_failed')}`}
-                                    </Text>
+                                    </AppText>
                                 ))}
                         </HStack>
                         {isTradeHistoryMode ? (
                             <>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {t('xcard_order_id')}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.orderNo ?? '--'}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {t('commonall_enterfield_title_type')}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {i18n.language.startsWith('zh') ||
                                         i18n.language.includes('hant')
                                             ? formatOrderType(item?.type).slice(0, 2)
                                             : formatOrderType(item?.type)}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {`${t('commonall_enterfield_title_price')} (USDT)`}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.price ?? '--'}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
                                     >
                                         {`${t('stonks_filled_quantity')} (${item?.symbol + '.M' || '--'})`}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.filledVol ?? '--'}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {`${t('commonall_column_tab_fees')} (USDT)`}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.fee ?? '--'}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {`${t('rwa_currency_unit_amt')} (USDT)`}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.filledAmt ?? '--'}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
                             </>
                         ) : (
                             <>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {`${t('ok_component_okline_trade_record_filled')}${t('commonall_enterfield_title_price')} (USDT)`}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="font-[500] text-[--color-text]"
                                         style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                     >
                                         {formatDealPrice(item)}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
-                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol+'.M' ?? ''})`}
-                                    </Text>
-                                    <Text className="text-[--color-text]" style={styles.valueText}>
+                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol + '.M' ?? ''})`}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
                                         {item?.volume ?? ''}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
-                                <HStack className="justify-between items-center">
-                                    <Text
+                                <HStack className="items-center justify-between">
+                                    <AppText
                                         className="text-[--color-text-weak]"
                                         style={styles.metaText}
+                                        fontFamily="regular"
                                     >
                                         {t('commonall_enterfield_title_type')}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
                                         className="font-[500] text-[--color-text]"
                                         style={styles.valueText}
+                                        fontFamily="medium"
                                     >
                                         {formatOrderType(item.type)}
-                                    </Text>
+                                    </AppText>
                                 </HStack>
                             </>
                         )}
-                        <HStack className="justify-between items-center">
-                            <Text className="text-[--color-text-weak]" style={styles.metaText}>
+                        <HStack className="items-center justify-between">
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.metaText}
+                                fontFamily="regular"
+                            >
                                 {`${t('swaptrade_home_txs_time')}`}
-                            </Text>
-                            <Text className="text-[--color-text]" style={styles.valueText}>
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.valueText}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
                                 {item?.createTime
                                     ? getFormatTimeStr(item.createTime)
                                     : isTradeHistoryMode
                                       ? '--'
                                       : ''}
-                            </Text>
+                            </AppText>
                         </HStack>
                     </View>
                 )}
                 ListEmptyComponent={
                     <View
                         style={styles.emptyStateWrap}
-                        className="flex-col flex-1 justify-center items-center"
+                        className="flex-col items-center justify-center flex-1"
                     >
                         <NoDataIcon size={108} fill={''} />
-                        <Text
+                        <AppText
                             className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
                             style={styles.noDataText}
+                            fontFamily="regular"
                         >
                             {statusFilter && statusFilter === 2
                                 ? t('stonks_new_rwa_trade_history')
                                 : t('stonks_new_rwa_no_commission_order')}
-                        </Text>
+                        </AppText>
                     </View>
                 }
                 keyExtractor={(item, index) => index.toString()}

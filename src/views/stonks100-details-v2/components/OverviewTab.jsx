@@ -1,17 +1,18 @@
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native'
+import { View, ScrollView, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useRef, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
-import { queryUsStocksDetail } from '@/api/us-trade.js'
 import { formatNumber } from '@/utils/utils.js'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import { useNavigation } from '@react-navigation/native'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { useSelector } from 'react-redux'
 
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
@@ -19,15 +20,17 @@ const pf = (n) => proportionalFontScale(n)
 
 const isZhLang = (lang) => lang === 'zh' || lang === 'zh_TW'
 
-const OverviewTab = memo(({ symbol, currentUS }) => {
+const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
-    const [detail, setDetail] = useState(null)
     const [introExpanded, setIntroExpanded] = useState(false)
     const [introNeedsTruncation, setIntroNeedsTruncation] = useState(false)
     const introMeasuredRef = useRef(false)
-    const loading = !detail
+    const detail = currentUS || {}
+    const { theme } = useSelector((state) => state.user)
 
+    const skeletonBackground = theme === 'light' ? '#FFFFFF' : '#000000'
+    const skeletonHighlight = theme === 'light' ? '#EAEAEA' : '#191919'
     useEffect(() => {
         introMeasuredRef.current = false
         setIntroNeedsTruncation(false)
@@ -42,24 +45,6 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             setIntroNeedsTruncation(true)
         }
     }
-
-    useEffect(() => {
-        if (!symbol) return
-        let cancelled = false
-        ;(async () => {
-            try {
-                const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
-                if (!cancelled && res?.extra?.code == 0) {
-                    setDetail(res.data)
-                }
-            } catch (e) {
-                console.error('OverviewTab fetch error:', e)
-            }
-        })()
-        return () => {
-            cancelled = true
-        }
-    }, [symbol, i18n.language])
 
     const formatMarketCap = (value) => {
         if (value === undefined || value === null) return '--'
@@ -84,7 +69,7 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
     const displayIntro = detail?.description || detail?.intro || '--'
 
     const renderSkeleton = (width = ps(80)) => (
-        <SkeletonLoading background={'#d9d9d9'} highlight={'#ffffff'}>
+        <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
             <View
                 className="bg-[--color-background-primary100]"
                 style={{ width, height: pv(16), borderRadius: ps(4) }}
@@ -94,15 +79,24 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
     const renderMetricItem = (label, value) => (
         <VStack style={styles.metricItem}>
-            <Text className="text-[--color-text-subtle]" style={styles.metricLabel}>
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.metricLabel}
+                fontFamily="regular"
+            >
                 {label}
-            </Text>
+            </AppText>
             {loading ? (
                 renderSkeleton(ps(70))
             ) : (
-                <Text className="text-[--color-text] font-[600]" style={styles.metricValue}>
+                <AppText
+                    className="text-[--color-text] font-[600]"
+                    style={styles.metricValue}
+                    fontFamily="semibold"
+                    useFontForAllLanguages
+                >
                     {value ?? '--'}
-                </Text>
+                </AppText>
             )}
         </VStack>
     )
@@ -112,15 +106,24 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             className={`justify-between items-center ${isLast ? '' : 'border-b border-[--color-border-line]'}`}
             style={styles.infoRow}
         >
-            <Text className="text-[--color-text-subtle]" style={styles.infoLabel}>
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.infoLabel}
+                fontFamily="regular"
+            >
                 {label}
-            </Text>
+            </AppText>
             {loading ? (
                 renderSkeleton(ps(80))
             ) : (
-                <Text className="text-[--color-text] font-[500]" style={styles.infoValue}>
+                <AppText
+                    className="text-[--color-text] font-[500]"
+                    style={styles.infoValue}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                >
                     {value ?? '--'}
-                </Text>
+                </AppText>
             )}
         </HStack>
     )
@@ -133,9 +136,13 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
             >
                 {/* 简介 */}
                 <VStack style={styles.section}>
-                    <Text className="text-[--color-text] font-[600]" style={styles.sectionTitle}>
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_intro')}
-                    </Text>
+                    </AppText>
                     {loading ? (
                         <VStack style={{ gap: pv(8) }}>
                             {renderSkeleton(ps(280))}
@@ -144,30 +151,33 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
                         </VStack>
                     ) : (
                         <View>
-                            <Text
+                            <AppText
                                 className="text-[--color-text]"
                                 style={styles.introText}
                                 numberOfLines={
                                     introExpanded || !introNeedsTruncation ? undefined : 4
                                 }
                                 onTextLayout={onIntroTextLayout}
+                                fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {displayIntro}
-                            </Text>
+                            </AppText>
                             {introNeedsTruncation && (
                                 <Pressable
                                     onPress={() => setIntroExpanded((v) => !v)}
                                     hitSlop={8}
                                     style={styles.expandBtn}
                                 >
-                                    <Text
+                                    <AppText
                                         className="text-[--color-text-subtle]"
                                         style={styles.expandText}
+                                        fontFamily="regular"
                                     >
                                         {introExpanded
                                             ? t('stonks_overview_collapse')
                                             : t('stonks_overview_expand')}
-                                    </Text>
+                                    </AppText>
                                 </Pressable>
                             )}
                         </View>
@@ -176,9 +186,13 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
                 {/* 关键指标 */}
                 <VStack style={styles.section}>
-                    <Text className="text-[--color-text] font-[600]" style={styles.sectionTitle}>
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_key_metrics')}
-                    </Text>
+                    </AppText>
                     <View style={styles.metricsGrid}>
                         <HStack style={styles.metricsRow}>
                             {renderMetricItem(
@@ -217,9 +231,13 @@ const OverviewTab = memo(({ symbol, currentUS }) => {
 
                 {/* 基本资料 */}
                 <VStack style={styles.section}>
-                    <Text className="text-[--color-text] font-[600]" style={styles.sectionTitle}>
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sectionTitle}
+                        fontFamily="semibold"
+                    >
                         {t('stonks_overview_basic_info')}
-                    </Text>
+                    </AppText>
                     <VStack
                         className="border border-[--color-border-line] rounded-[12px]"
                         style={styles.infoCard}

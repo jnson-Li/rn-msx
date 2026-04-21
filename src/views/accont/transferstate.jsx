@@ -1,5 +1,6 @@
 import React from 'react'
-import { View, Text, Image } from 'react-native'
+import { View, Image } from 'react-native'
+import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals2 } from '@/utils/utils'
@@ -8,6 +9,8 @@ import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
+import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
+import { ms, pfs, ps } from '@/utils/size-matters'
 
 const success = require('@/assets/images/assetselector/success.png')
 const other = require('@/assets/images/assetselector/other.png')
@@ -49,55 +52,58 @@ export default function TransferState({ route, navigation }) {
     }
 
     return (
-        <View className="flex-1 flex-col justify-between" style={proportStyles.ph20}>
+        <View className="flex-col justify-between flex-1" style={proportStyles.ph20}>
             <View
                 style={[proportStyles.gap32, { height: '60%' }]}
-                className="flex w-full flex-col items-center justify-center"
+                className="flex flex-col items-center justify-center w-full"
             >
                 <View className="flex flex-col items-center">
                     <View
+                        className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
                         style={[
-                            proportStyles.w70,
-                            proportStyles.h70,
+                            styles.roundFull,
                             proportStyles.mb24,
-                            styles.statusIconWrap,
+                            {
+                                width: ps(72),
+                                height: ps(72),
+                            },
                         ]}
-                        className="flex items-center justify-center bg-[--color-text-green-deep]"
                     >
-                        <Image
-                            source={record.status == '1' || record.status == '2' ? success : other}
-                            // className="h-full w-full"
-                            resizeMode="contain"
-                        />
+                        <SuccessIcon3 />
                     </View>
 
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[500] text-[--color-text]"
                         style={[proportStyles.mb16, proportStyles.fs18, proportStyles.lh20]}
+                        useFontForAllLanguages
                     >
                         {t('account_asset_transferred') +
                             ' ' +
                             truncateDecimals2(record?.toAmt, 2) +
                             ' USDT'}
-                    </Text>
+                    </AppText>
 
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="text-center font-[400] leading-normal text-[--color-text-weak]"
                         style={[proportStyles.fs16]}
                     >
                         {handleDirect(record?.fromAcctType, record?.toAcctType)}
-                    </Text>
+                    </AppText>
                 </View>
 
-                <View className="flex w-full flex-col" style={proportStyles.gap16}>
+                <View className="flex flex-col w-full" style={proportStyles.gap16}>
                     <View className="flex-row justify-between">
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] leading-normal text-[--color-text]"
                             style={proportStyles.fs16}
                         >
                             {t('account_asset_status')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className={`font-[500] leading-normal ${
                                 record.status == '1'
                                     ? 'text-[--color-text-warning]'
@@ -108,22 +114,25 @@ export default function TransferState({ route, navigation }) {
                             style={proportStyles.fs16}
                         >
                             {renderState(record?.status)}
-                        </Text>
+                        </AppText>
                     </View>
 
-                    <View className="flex-row flex justify-between">
-                        <Text
+                    <View className="flex flex-row justify-between">
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] text-[--color-text] leading-normal"
                             style={proportStyles.fs16}
                         >
                             {t('commonall_text_title_time')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="font-[500] text-[--color-text] leading-normal"
                             style={proportStyles.fs16}
+                            useFontForAllLanguages
                         >
                             {dayjs(record?.applyTime).format('YYYY/MM/DD HH:mm:ss')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </View>
@@ -136,7 +145,7 @@ export default function TransferState({ route, navigation }) {
                         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
                     }}
                     title={t('stonks_asset')}
-                    borderRadius={proportStyles.br8.borderRadius}
+                    borderRadius={proportStyles.br22.borderRadius}
                     style={{ backgroundColor: `${theme == 'dark' ? '#bcff2f' : '#000000'}` }}
                     fontColor={`${theme == 'dark' ? '#000' : '#fff'}`}
                 ></Button>

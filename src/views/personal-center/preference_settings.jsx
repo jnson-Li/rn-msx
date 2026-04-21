@@ -1,20 +1,12 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import {
-    Dimensions,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-    useColorScheme,
-} from 'react-native'
+import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { VStack } from '@/components/ui'
+import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import BottomCard from '@/components/BottomCard'
 import { languageList } from '@/assets/locales/language'
@@ -25,6 +17,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
 import { RightArrow3, SelectIcon } from '@/assets/icon'
+import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
 import darkNightWhiteSelectNo from '@/assets/images/theme/dark_night/dark_night_white_select_no.png'
@@ -39,7 +32,11 @@ import systemColorBlackSelectNo from '@/assets/images/theme/system_color/system_
 import systemColorBlackSelectYes from '@/assets/images/theme/system_color/system_color_black_select_yes.png'
 import systemColorWhiteSelectNo from '@/assets/images/theme/system_color/system_color_white_select_no.png'
 import systemColorWhiteSelectYes from '@/assets/images/theme/system_color/system_color_white_select_yes.png'
-
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 const wait = (timeout) => new Promise((resolve) => setTimeout(resolve, timeout))
 const { width } = Dimensions.get('window')
 const adaptiveFont = (size) => {
@@ -54,7 +51,7 @@ const SETTING_VALUE_FONT_SIZE = adaptiveFont(15)
 
 const styles = StyleSheet.create({
     content: {
-        paddingHorizontal: moderateScale(20, 0.9),
+        paddingHorizontal: proportionalVerticalScale(16),
         paddingTop: moderateVerticalScale(8, 0.9),
     },
     settingRow: {
@@ -78,7 +75,7 @@ const styles = StyleSheet.create({
     },
     bottomCardContent: {
         // paddingHorizontal: moderateScale(20, 0.9),
-        paddingTop: moderateVerticalScale(8, 0.9),
+        paddingTop: proportionalVerticalScale(4),
     },
     bottomCardTitle: {
         fontSize: adaptiveFont(18),
@@ -101,6 +98,11 @@ const styles = StyleSheet.create({
     themeText: {
         fontSize: adaptiveFont(15),
     },
+    loadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
 
 export default function PreferenceSettings() {
@@ -120,6 +122,7 @@ export default function PreferenceSettings() {
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
     const [loading, setLoading] = useState(false)
+    const [activeSheet, setActiveSheet] = useState(null)
 
     const themeOptions = useMemo(
         () => [
@@ -217,66 +220,89 @@ export default function PreferenceSettings() {
         [dispatch, theme, toast],
     )
     const handleFollow = async () => {
+        if (activeSheet) return
         themeCardRef.current?.open()
     }
+
+    const openLanguageSheet = useCallback(() => {
+        if (activeSheet) return
+        langCardRef.current?.open()
+    }, [activeSheet])
+
+    const openThemeSheet = useCallback(() => {
+        if (activeSheet) return
+        themeCardRef.current?.open()
+    }, [activeSheet])
+
     const settingsRows = useMemo(
         () => [
             {
                 key: 'language',
                 label: t('commonall_title_tab_language'),
                 value: language?.title ?? '',
-                onPress: () => langCardRef.current?.open(),
+                onPress: openLanguageSheet,
             },
             {
                 key: 'theme',
                 label: t('account_asset_theme'),
                 value: themeDisplayLabel,
-                onPress: () => handleFollow(),
+                onPress: openThemeSheet,
             },
         ],
-        [t, language?.title, themeDisplayLabel],
+        [t, language?.title, themeDisplayLabel, openLanguageSheet, openThemeSheet],
     )
 
     return (
         <View className="flex-1 bg-[--color-bg]" style={{ paddingBottom: insets.bottom }}>
             <VStack className="flex-1" style={styles.content}>
                 {settingsRows.map((item) => (
-                    <TouchableOpacity
+                    <Pressable
                         key={item.key}
                         activeOpacity={0.8}
                         className="flex flex-row items-center justify-between"
                         style={styles.settingRow}
                         onPress={item.onPress}
+                        disabled={loading || activeSheet !== null}
                     >
-                        <Text
+                        <AppText
                             className="font-[500] leading-normal"
                             style={[styles.settingLabel, { color: colors.colorText }]}
+                            fontFamily="medium"
                         >
                             {item.label}
-                        </Text>
+                        </AppText>
 
                         <View style={styles.rowRight}>
-                            <Text
+                            <AppText
                                 className={`${i18n.language === 'en' ? 'font-[500]' : 'font-[400]'} leading-normal`}
                                 style={[styles.settingValue, { color: colors.colorTextPrimary }]}
                                 numberOfLines={1}
+                                fontFamily={i18n.language === 'en' ? 'medium' : 'regular'}
                             >
                                 {item.value}
-                            </Text>
+                            </AppText>
                             <RightArrow3 size={16} fill={colors.colorTextSubtleWeak} />
                         </View>
-                    </TouchableOpacity>
+                    </Pressable>
                 ))}
             </VStack>
 
-            <BottomCard ref={langCardRef}>
+            <BottomCard
+                ref={langCardRef}
+                handleChanges={(isOpen) => {
+                    setActiveSheet((prev) =>
+                        isOpen ? 'language' : prev === 'language' ? null : prev,
+                    )
+                }}
+            >
                 <View style={styles.bottomCardContent}>
-                    <Text
+                    <AppText
                         className="font-[500] leading-normal text-center text-[--color-text]"
                         style={styles.bottomCardTitle}
+                        fontFamily="medium"
                     >
                         {t('account_asset_select_language')}
-                    </Text>
+                    </AppText>
                     <VStack className="gap-[0]">
                         {languageList.map((item) => (
                             <Pressable
@@ -286,28 +312,37 @@ export default function PreferenceSettings() {
                                 onPress={() => changeLanguageHandler(item)}
                                 disabled={loading}
                             >
-                                <Text
+                                <AppText
                                     className={`font-[400] leading-normal ${language?.id === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                     style={styles.languageText}
+                                    fontFamily="regular"
                                 >
                                     {item.title}
-                                </Text>
+                                </AppText>
 
-                                {language?.id === item.id && <SelectIcon size={14} />}
+                                {language?.id === item.id && (
+                                    <FavoriteCheck size={proportionalScale(16)} />
+                                )}
                             </Pressable>
                         ))}
                     </VStack>
                 </View>
             </BottomCard>
 
-            <BottomCard ref={themeCardRef}>
+            <BottomCard
+                ref={themeCardRef}
+                handleChanges={(isOpen) => {
+                    setActiveSheet((prev) => (isOpen ? 'theme' : prev === 'theme' ? null : prev))
+                }}
+            >
                 <View style={styles.bottomCardContent}>
-                    <Text
+                    <AppText
                         className="font-[500] leading-normal text-center text-[--color-text]"
                         style={styles.bottomCardTitle}
+                        fontFamily="medium"
                     >
                         {t('account_asset_select_theme')}
-                    </Text>
+                    </AppText>
                     <VStack
                         className="flex flex-row justify-between"
                         // style={{ backgroundColor: 'red' }}
@@ -332,19 +367,24 @@ export default function PreferenceSettings() {
                                     }
                                     style={{ width: 80, height: 140 }}
                                 />
-                                <Text
+                                <AppText
                                     className={`font-[500] ${followTheSystem === item.id ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                     style={styles.themeText}
+                                    fontFamily="medium"
                                 >
                                     {item.title}
-                                </Text>
+                                </AppText>
                             </Pressable>
                         ))}
                     </VStack>
                 </View>
             </BottomCard>
 
-            {loading && <Spinner size="large" color="grey" className="absolute top-1/3 left-1/2" />}
+            {loading && (
+                <View pointerEvents="none" style={styles.loadingOverlay}>
+                    <Spinner size="large" color="grey" />
+                </View>
+            )}
         </View>
     )
 }

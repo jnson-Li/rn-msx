@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Text, View, FlatList } from 'react-native'
+import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
 import useDebounce from '@/hooks/useDebounce.js'
@@ -22,6 +23,8 @@ import frameDarkPic from '@/assets/images/frame-dark.png'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
+import navigation from '@/navigation/navigation'
+import { proportStyles } from '@/styles/proportStyles'
 
 const RWAContractsListComponents = React.memo(
     ({
@@ -31,6 +34,7 @@ const RWAContractsListComponents = React.memo(
         activeIndex,
         onSortChange,
         onCloseDialog,
+        onSelect,
         theme,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -38,6 +42,7 @@ const RWAContractsListComponents = React.memo(
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
 
         const dispatch = useDispatch()
+        const currentContract = useSelector((state) => state.contract.currentContract)
         const { t } = useTranslation()
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
@@ -158,18 +163,11 @@ const RWAContractsListComponents = React.memo(
         }, [searchText, sortParams, isPollingEnabled, isInitialized])
 
         const handleSelectContract = useCallback(
-            async (symbol) => {
-                dispatch(setContractSelected(symbol))
-                try {
-                    const res = await getStockContractDetailBySymbol(symbol)
-                    dispatch(setCurrentContract({ ...res.data }))
-                } catch (error) {
-                    console.warn('获取合约详情失败:', error)
-                } finally {
-                    onCloseDialog?.()
-                }
+            (symbol) => {
+                onSelect && onSelect(symbol)
+                onCloseDialog?.()
             },
-            [dispatch, onCloseDialog],
+            [onCloseDialog, onSelect],
         )
 
         const handleAddFavoriteOrCancel = (item) => {
@@ -199,12 +197,18 @@ const RWAContractsListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 0,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
+                                //
                                 console.warn('取消收藏失败:', err)
                             })
                     } else {
@@ -216,10 +220,15 @@ const RWAContractsListComponents = React.memo(
                                 toast.show({
                                     message: t('stonks_add_favorite'),
                                     type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
+                                if (currentContract?.symbol && symbol === currentContract.symbol) {
+                                    dispatch(
+                                        setCurrentContract((prev) => ({
+                                            ...prev,
+                                            is_favorite: 1,
+                                        })),
+                                    )
+                                }
                             })
                             .catch((err) => {
                                 console.warn('添加收藏失败:', err)
@@ -255,23 +264,40 @@ const RWAContractsListComponents = React.memo(
                                 itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex-row items-center gap-2">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
-                                        {item.symbol}
-                                    </Text>
-                                    <View
-                                        className="pb-[2px] pt-[1px] px-[4px]  rounded-[4px]"
-                                        style={{ backgroundColor: 'rgba(254, 174, 43, 0.20)' }}
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
                                     >
-                                        <Text className="text-[#FEAE2B] text-center text-[12px] font-[400]">
+                                        {item.symbol}
+                                    </AppText>
+                                    <View
+                                        style={[
+                                            proportStyles.pv2,
+                                            proportStyles.ph6,
+                                            proportStyles.br4,
+                                        ]}
+                                        className="bg-[--color-bg-perpetual-t16]"
+                                    >
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[--color-text-perpetual] text-center font-[400]"
+                                            style={proportStyles.fs12}
+                                        >
                                             {t('trade_pricelist_subtab_perpetual')}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 </View>
                                 <View className="flex flex-col items-end">
-                                    <Text className="text-[14px] font-[600] text-[--color-text]">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                        useFontForAllLanguages
+                                    >
                                         {'$' + truncateDecimalTrimZero(item.price, 2)}
-                                    </Text>
-                                    <Text
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                         className={
                                             item.upDownsScope > 0
                                                 ? 'text-[--color-text-up] text-[14px] font-[400]'
@@ -279,13 +305,13 @@ const RWAContractsListComponents = React.memo(
                                         }
                                     >
                                         {item.upDownsScope + '%'}
-                                    </Text>
+                                    </AppText>
                                 </View>
                             </ContractDialogContractListItem>
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <Text className="text-[--color-text-subtle]">
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
                                     {isLoading || contractList == null ? (
                                         <ActivityIndicator size="small" color="#999" />
                                     ) : (
@@ -300,12 +326,15 @@ const RWAContractsListComponents = React.memo(
                                                 }}
                                                 contentFit="contain"
                                             />
-                                            <Text className="text-[16px] font-medium text-center text-[--color-text]">
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[16px] font-medium text-center text-[--color-text]"
+                                            >
                                                 {t('colisting_list_text_nodata')}
-                                            </Text>
+                                            </AppText>
                                         </View>
                                     )}
-                                </Text>
+                                </AppText>
                             </View>
                         }
                     />

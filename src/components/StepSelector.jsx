@@ -13,6 +13,7 @@ const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
+import { useAppFontStyle } from './AppText'
 
 const StepSelector = React.memo(
     ({
@@ -35,7 +36,10 @@ const StepSelector = React.memo(
     }) => {
         const theme = useSelector((state) => state.user.theme)
         const [trackWidth, setTrackWidth] = useState(0)
-
+        const stepStyle = useAppFontStyle({
+            fontFamily: 'regular',
+            useFontForAllLanguages: true,
+        })
         // 简化状态管理 - 只保留必要的标志
         const isUserInteracting = useSharedValue(false)
         const panWasActive = useSharedValue(false)
@@ -438,16 +442,19 @@ const StepSelector = React.memo(
                                     animatedProps={tooltipTextProps}
                                     editable={false}
                                     underlineColorAndroid="transparent"
-                                    style={{
-                                        backgroundColor: '#333',
-                                        color: 'white',
-                                        paddingHorizontal: 6,
-                                        paddingVertical: 2,
-                                        fontSize: 12,
-                                        borderRadius: 4,
-                                        textAlign: 'center',
-                                        minWidth: 30,
-                                    }}
+                                    style={[
+                                        {
+                                            backgroundColor: '#333',
+                                            color: 'white',
+                                            paddingHorizontal: 6,
+                                            paddingVertical: 2,
+                                            fontSize: 12,
+                                            borderRadius: 4,
+                                            textAlign: 'center',
+                                            minWidth: 30,
+                                        },
+                                        stepStyle,
+                                    ]}
                                 />
                             </Animated.View>
                         </Animated.View>
@@ -480,6 +487,7 @@ const StepSelector = React.memo(
                                     },
                                     labelAnimatedStyles[idx],
                                     textStyle,
+                                    stepStyle,
                                 ]}
                                 numberOfLines={1}
                                 adjustsFontSizeToFit

@@ -1,115 +1,56 @@
-import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
-import { View, Text, Pressable, TouchableOpacity, FlatList, TextInput } from 'react-native'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
+import { View, Pressable } from 'react-native'
 import ContractStopProfitDialog from '@/views/contract/components/ContractStopProfitDialog'
 import ContractPositionDialog from '@/views/contract/components/ContractPositionDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
 import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
-import SettingRow from '@/components/SettingRow'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimals } from '@/utils/utils.js'
 import Icon from '../../../components/Icon'
 import { createStockContractOrder } from '@/api/contract.js'
 import { useToast } from '@/hooks/useToast.jsx'
-import { updataContractPublicInfo } from '@/store/slices/contractslices.js'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import Animated, { useSharedValue, useAnimatedProps } from 'react-native-reanimated'
-import { scheduleOnRN } from 'react-native-worklets'
 import { jsTheme } from '@/theme/jstheme'
 import { useIsFocused } from '@react-navigation/native'
 import { proportStyles } from '@/styles/proportStyles'
 import navigation from '@/navigation/navigation'
+import AppText from '@/components/AppText'
 
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput)
-
+// PositionListItem 不再订阅实时数据，只负责展示
+// 实时数据由父组件统一订阅后通过 props 传入
 const PositionListItem = React.memo(
-    ({ item, t, handleClose, handleClosePosition, handleShare, onPnLUpdate }) => {
-        const pnlValue = useSharedValue(parseFloat(item.pnl || 0))
-        const rateValue = useSharedValue(parseFloat(item.rateReturn || 0))
-        const markPriceValue = useSharedValue(parseFloat(item.markPrice || 0))
-        const [pnlDisplayValue, setPnlDisplayValue] = useState(parseFloat(item.pnl || 0))
-        const [rateDisplayValue, setRateDisplayValue] = useState(parseFloat(item.rateReturn || 0))
-        const theme = useSelector((state) => state.user.theme)
+    ({
+        item,
+        t,
+        theme,
+        handleClose,
+        handleClosePosition,
+        handleShare,
+        realtimePnl,
+        realtimeRate,
+        realtimeMarkPrice,
+    }) => {
+        const pnlVal = realtimePnl ?? parseFloat(item.pnl || 0)
+        const rateVal = realtimeRate ?? parseFloat(item.rateReturn || 0)
+        const markPriceVal = realtimeMarkPrice ?? parseFloat(item.markPrice || 0)
+
+        const upColor = jsTheme[theme].colorTextUp
+        const downColor = jsTheme[theme].colorTextDown
+        const neutralColor = jsTheme[theme].colorText
 
         const formatPnl = (value) => {
-            'worklet'
             const absValue = Math.abs(value)
             if (value === 0) return '$0'
             return value > 0 ? `$${absValue.toFixed(2)}` : `-$${absValue.toFixed(2)}`
         }
 
         const formatRate = (value) => {
-            'worklet'
             const absValue = Math.abs(value)
             if (value === 0) return '0%'
             return value > 0 ? `+${absValue.toFixed(2)}%` : `-${absValue.toFixed(2)}%`
-        }
-
-        const formatPrice = (value) => {
-            'worklet'
-            return value.toFixed(item?.pricePrecision)
-        }
-
-        // 监听实时数据更新
-        useEffect(() => {
-            const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
-                if (!realTimeData?.mark_prices?.[item.symbol]) return
-
-                const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
-
-                const avgPrice = parseFloat(item.avgPrice)
-                const quantity = parseFloat(item.nowVolTotal)
-                const usedMargin = parseFloat(item.posMargin)
-                const isLong = item.longFlag === 1
-
-                // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
-
-                // 计算价格差
-                const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
-                // 计算未实现盈亏
-                const unrealizedPnL = priceDiff * quantity
-                // 计算回报率
-                const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
-                // 全仓模式下共享账户可用余额 更新实时数据未实现盈亏
-                if (item.marginMode === 1) {
-                    onPnLUpdate?.(item.id, unrealizedPnL)
-                }
-                markPriceValue.value = newMarkPrice
-                pnlValue.value = unrealizedPnL
-                rateValue.value = returnRate
-                setPnlDisplayValue(unrealizedPnL)
-                setRateDisplayValue(returnRate)
-            })
-
-            return () => unsubscribe()
-        }, [item.symbol, item.avgPrice, item.nowVolTotal, item.posMargin])
-
-        useEffect(() => {
-            setPnlDisplayValue(parseFloat(item.pnl || 0))
-            setRateDisplayValue(parseFloat(item.rateReturn || 0))
-            pnlValue.value = parseFloat(item.pnl || 0)
-            rateValue.value = parseFloat(item.rateReturn || 0)
-        }, [item.pnl, item.rateReturn, pnlValue, rateValue])
-
-        const upColor = jsTheme[theme].colorTextUp
-        const downColor = jsTheme[theme].colorTextDown
-        const neutralColor = jsTheme[theme].colorText
-
-        const markPriceAnimatedProps = useAnimatedProps(() => ({
-            text: formatPrice(markPriceValue.value),
-        }))
-
-        const handleSharePress = () => {
-            'worklet'
-            const shareData = {
-                ...item,
-                // avgPrice: formatPrice(markPriceValue.value, 2),
-                // pnl: formatPrice(pnlValue.value, 2),
-                // rateReturn: formatPrice(rateValue.value, 2),
-            }
-            scheduleOnRN(handleShare, shareData)
         }
 
         const handleClickSymbol = (symbol, coType) => {
@@ -121,7 +62,7 @@ const PositionListItem = React.memo(
                 },
             })
         }
-        // console.log('item>>>>>>>>>>>>>>>>', item)
+
         return (
             <View
                 className="bg-[--color-background-primary50]"
@@ -135,115 +76,136 @@ const PositionListItem = React.memo(
                     >
                         <View
                             className={`bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
-                            style={[
-                                proportStyles.pb2,
-                                proportStyles.pt1,
-                                proportStyles.ph4,
-                                proportStyles.br4,
-                            ]}
+                            style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[#fff] text-center font-[600]"
                                 style={proportStyles.fs12}
                             >
                                 {item.longFlag == 1
                                     ? t('stonks_open_long')
                                     : t('stonks_open_short')}
-                            </Text>
+                            </AppText>
                         </View>
-                        <Text className="text-[--color-text] font-[500]" style={proportStyles.fs14}>
-                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
-                        </Text>
-                        <Text className="text-[--color-text] font-[400]" style={proportStyles.fs12}>
-                            {t('commonall_filter_dropdown_perpetual')}
-                        </Text>
-                        <Text
-                            className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[500]"
                             style={proportStyles.fs14}
+                            useFontForAllLanguages
                         >
-                            {item.marginMode === 1
-                                ? t('trade_charts_subtitle_riskreward_crossposition')
-                                : t('trade_charts_subtitle_riskreward_isoposition')}
-                            {item.leverage + 'X'}
-                        </Text>
+                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
+                        </AppText>
+                        <View
+                            style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
+                            className="bg-[--color-bg-perpetual-t16]"
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-perpetual] text-center font-[400]"
+                                style={proportStyles.fs12}
+                            >
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </AppText>
+                        </View>
+                        <View
+                            style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
+                            className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                style={proportStyles.fontSize12}
+                                className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                            >
+                                {item.marginMode === 1
+                                    ? t('trade_charts_subtitle_riskreward_crossposition')
+                                    : t('trade_charts_subtitle_riskreward_isoposition')}
+                                {item.leverage + 'X'}
+                            </AppText>
+                        </View>
                     </Pressable>
-                    {/* <TouchableOpacity hitSlop={50} onPress={handleSharePress}>
-                        <Icon size={18} color="--color-text" icon="&#xe606;" />
-                    </TouchableOpacity> */}
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_unrealized_pnl'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_return_rate'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_unrealized_pnl')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_share_modal_rate')}
+                    </AppText>
+                </View>
 
                 <View className="flex-row items-center justify-between py-1">
-                    <Text
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
                         style={{
                             padding: 0,
                             width: 120,
                             ...proportStyles.fs16,
-                            fontWeight: '700',
-                            color:
-                                pnlDisplayValue > 0
-                                    ? upColor
-                                    : pnlDisplayValue < 0
-                                      ? downColor
-                                      : neutralColor,
+                            fontWeight: '600',
+                            color: pnlVal > 0 ? upColor : pnlVal < 0 ? downColor : neutralColor,
                         }}
                     >
-                        {formatPnl(pnlDisplayValue)}
-                    </Text>
-                    <Text
+                        {formatPnl(pnlVal)}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
                         style={{
                             padding: 0,
                             width: 120,
                             textAlign: 'right',
                             ...proportStyles.fs16,
-                            fontWeight: '700',
-                            color:
-                                rateDisplayValue > 0
-                                    ? upColor
-                                    : rateDisplayValue < 0
-                                      ? downColor
-                                      : neutralColor,
+                            fontWeight: '600',
+                            color: rateVal > 0 ? upColor : rateVal < 0 ? downColor : neutralColor,
                         }}
                     >
-                        {formatRate(rateDisplayValue)}
-                    </Text>
+                        {formatRate(rateVal)}
+                    </AppText>
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('commonall_enterfield_text_amount_ccy'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_margin'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: truncateDecimals(item.nowAmtTotal, 2) + ' USD',
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value: item.posMargin,
-                        weight: 'bold',
-                        icon: item.marginMode === 2 && (
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('commonall_enterfield_text_amount_ccy')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_margin')}
+                    </AppText>
+                </View>
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
+                        {truncateDecimals(item.nowAmtTotal, 2) + ' USDT'}
+                    </AppText>
+                    <View className="flex-row items-center gap-1">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600]"
+                            useFontForAllLanguages
+                        >
+                            {item.posMargin}
+                        </AppText>
+                        {item.marginMode === 2 && (
                             <Pressable onPress={() => handleClose(item, 'adjustMargin')}>
                                 <Icon
                                     size={proportStyles.w24.width}
@@ -251,110 +213,125 @@ const PositionListItem = React.memo(
                                     icon="&#xe602;"
                                 />
                             </Pressable>
-                        ),
-                    }}
-                    className="py-1"
-                />
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_opening_prices'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value: t('stonks_mark_price'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
-
+                        )}
+                    </View>
+                </View>
                 <View className="flex-row items-center justify-between py-1">
-                    <Text style={[proportStyles.fs14]} className="text-[--color-text] font-[600]">
-                        {item.avgPrice}
-                    </Text>
-                    <AnimatedTextInput
-                        className="text-[--color-text] font-[600]"
-                        editable={false}
-                        style={[proportStyles.fs14, { padding: 0, width: 120, textAlign: 'right' }]}
-                        animatedProps={markPriceAnimatedProps}
-                        defaultValue={formatPrice(parseFloat(item.markPrice || 0))}
-                    ></AnimatedTextInput>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_opening_prices')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_mark_price')}
+                    </AppText>
                 </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: t('stonks_liquidation_price'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    rightContent={{
-                        value:
-                            t('trade_stop_order_chart_tp_sl_quick_add_tp') +
-                            '/' +
-                            t('trade_stop_order_chart_tp_sl_quick_add_sl'),
-                        color: 'grey',
-                        size: 'sm',
-                    }}
-                    className="py-1"
-                />
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        style={[proportStyles.fs14]}
+                        className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
+                        {item.avgPrice}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        style={[proportStyles.fs14, { width: 120, textAlign: 'right' }]}
+                        className="text-[--color-text] font-[600]"
+                        useFontForAllLanguages
+                    >
+                        {markPriceVal.toFixed(item?.pricePrecision ?? 2)}
+                    </AppText>
+                </View>
 
-                <SettingRow
-                    leftContent={{
-                        value: item.liqPrice,
-                        weight: 'bold',
-                    }}
-                    rightContent={{
-                        value:
-                            (item.profitPrice == 0 ? '--' : item.profitPrice) +
-                            ' / ' +
-                            (item.lossPrice == 0 ? '--' : item.lossPrice),
-                        weight: 'bold',
-                        color: 'grey',
-                        icon: (
-                            <Pressable
-                                hitSlop={{
-                                    top: proportStyles.mt30.marginTop,
-                                    bottom: proportStyles.mb30.marginBottom,
-                                    left: proportStyles.ml30.marginLeft,
-                                    right: proportStyles.mr30.marginRight,
-                                }}
-                                onPress={() => handleClose(item, 'setStopProfit')}
-                            >
-                                <Icon
-                                    size={proportStyles.w24.width}
-                                    color="--color-text"
-                                    icon="&#xe630;"
-                                />
-                            </Pressable>
-                        ),
-                    }}
-                    className="py-1"
-                />
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_liquidation_price')}
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle] font-[400]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('trade_stop_order_chart_tp_sl_quick_add_tp') +
+                            '/' +
+                            t('trade_stop_order_chart_tp_sl_quick_add_sl')}
+                    </AppText>
+                </View>
+
+                <View className="flex-row items-center justify-between py-1">
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        className="text-[--color-text] font-[600]"
+                    >
+                        {item.liqPrice}
+                    </AppText>
+                    <View className="flex-row items-center gap-1">
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                            className="text-[--color-text-subtle] font-[600]"
+                        >
+                            {(item.profitPrice == 0 ? '--' : item.profitPrice) +
+                                ' / ' +
+                                (item.lossPrice == 0 ? '--' : item.lossPrice)}
+                        </AppText>
+                        <Pressable
+                            hitSlop={{
+                                top: proportStyles.mt30.marginTop,
+                                bottom: proportStyles.mb30.marginBottom,
+                                left: proportStyles.ml30.marginLeft,
+                                right: proportStyles.mr30.marginRight,
+                            }}
+                            onPress={() => handleClose(item, 'setStopProfit')}
+                        >
+                            <Icon
+                                size={proportStyles.w24.width}
+                                color="--color-text"
+                                icon="&#xe630;"
+                            />
+                        </Pressable>
+                    </View>
+                </View>
                 <HStack className="items-center justify-between pt-2">
                     <Pressable
                         onPress={() => handleClosePosition(item)}
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
                             {t('stonks_oneClick_close')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                     <Pressable
                         onPress={() => handleClose(item, 'stopLoss')}
                         className="bg-[--color-background-primary100]"
                         style={[styles.halfButton, proportStyles.br8, proportStyles.p12]}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] leading-normal text-center"
                             style={proportStyles.fs14}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 </HStack>
             </View>
@@ -381,17 +358,95 @@ export default function MyPosition({
     const shareDialogRef = useRef(null)
     const { t } = useTranslation()
     const toast = useToast()
-    const dispath = useDispatch()
-    const contractPublicInfo = useSelector((state) => state.contract.contractPublicInfo)
+    const theme = useSelector((state) => state.user.theme)
     const isFocused = useIsFocused()
-    const pnlMapRef = useRef({})
-    const updateTimerRef = useRef(null)
-    const pendingUpdateRef = useRef(false)
 
-    // const positions = useMemo(
-    //     () => contractPublicInfo?.myPositions || [],
-    //     [contractPublicInfo?.myPositions],
-    // )
+    // 存放计算好的实时数据，key 为 position.id
+    // { [id]: { pnl: number, rate: number, markPrice: number } }
+    const realtimeDataRef = useRef({})
+    const [realtimeSnapshot, setRealtimeSnapshot] = useState({})
+
+    // 用 ref 追踪最新 positions，避免订阅 useEffect 因 positions 变化频繁重建
+    const positionsRef = useRef(positions)
+    useEffect(() => {
+        positionsRef.current = positions
+    }, [positions])
+
+    // 用 ref 追踪最新的回调，同理避免重建订阅
+    const cacleRealtimePnlRef = useRef(cacleRealtimePnlAndBalance)
+    useEffect(() => {
+        cacleRealtimePnlRef.current = cacleRealtimePnlAndBalance
+    }, [cacleRealtimePnlAndBalance])
+
+    // 统一订阅一次 RealTimeData，计算所有持仓的实时数值
+    useEffect(() => {
+        if (!isFocused) return
+
+        const unsubscribe = pubSub.subscribe(
+            'RealTimeData',
+            (realTimeData) => {
+                if (!realTimeData?.mark_prices) return
+
+                let crossPnlTotal = 0
+
+                positionsRef.current.forEach((item) => {
+                    const newMarkPrice = parseFloat(realTimeData.mark_prices[item.symbol])
+                    if (!newMarkPrice) return
+
+                    const avgPrice = parseFloat(item.avgPrice)
+                    const quantity = parseFloat(item.nowVolTotal)
+                    const usedMargin = parseFloat(item.posMargin)
+                    const isLong = item.longFlag === 1
+
+                    const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
+                    const unrealizedPnL = priceDiff * quantity
+                    const returnRate = usedMargin > 0 ? (unrealizedPnL / usedMargin) * 100 : 0
+
+                    realtimeDataRef.current[item.id] = {
+                        pnl: unrealizedPnL,
+                        rate: returnRate,
+                        markPrice: newMarkPrice,
+                    }
+                    realtimeDataRef.current._lastUpdated = Date.now()
+
+                    // 全仓模式累计盈亏，用于更新账户余额显示
+                    if (item.marginMode === 1) {
+                        crossPnlTotal += unrealizedPnL
+                    }
+                })
+
+                cacleRealtimePnlRef.current(crossPnlTotal)
+            },
+            { immediate: false },
+        )
+
+        // 只有ws 推送时才会更新 每 500ms 把 ref 里的数据刷新到 state，触发子组件渲染
+        let lastFlushTime = 0
+        const batchTimer = setInterval(() => {
+            const lastUpdate = realtimeDataRef.current?._lastUpdated ?? 0
+            if (lastUpdate <= lastFlushTime) return
+            lastFlushTime = lastUpdate
+            setRealtimeSnapshot({ ...realtimeDataRef.current })
+        }, 500)
+
+        return () => {
+            unsubscribe()
+            clearInterval(batchTimer)
+        }
+    }, [isFocused])
+
+    // 进页面 / 持仓数量变化时，用接口返回的初始盈亏推算一次账户余额
+    useEffect(() => {
+        if (!isFocused) return
+
+        let initialCrossPnl = 0
+        positions.forEach((item) => {
+            if (item.marginMode === 1) {
+                initialCrossPnl += parseFloat(item.pnl || 0)
+            }
+        })
+        cacleRealtimePnlAndBalance(initialCrossPnl)
+    }, [positions.length, isFocused, cacleRealtimePnlAndBalance])
 
     const handleClose = useCallback(
         (currentPosition, modelType) => {
@@ -408,7 +463,7 @@ export default function MyPosition({
                     break
             }
         },
-        [adjustMarginRef, stopProfitRef, closeThePositionRef, stopProfitOnChange],
+        [stopProfitOnChange],
     )
 
     const handleClosePosition = useCallback(
@@ -416,8 +471,8 @@ export default function MyPosition({
             const params = {
                 symbol: currentPosition?.symbol,
                 posId: currentPosition?.id,
-                orderType: 2, // 2 市价
-                openType: 2, // 1 开仓 2 平仓
+                orderType: 2,
+                openType: 2,
                 side: currentPosition.longFlag,
                 vol: currentPosition.nowVolTotal,
                 coType: currentPosition.coType,
@@ -425,98 +480,51 @@ export default function MyPosition({
 
             try {
                 await createStockContractOrder(params)
-                myPositionList() // 更新持仓
-                // dispath(updataContractPublicInfo({ PageIndex: 1, PageSize: 10000 }))
+                myPositionList()
                 toast.show({
                     message: t('stonks_closing_successful'),
                     type: 'success',
-                    // duration: 2000,
-                    // position: 'top',
-                    // offset: -80,
                 })
             } catch (err) {
                 console.error('平仓失败:', err)
                 toast.show({
                     message: '平仓失败',
                     type: 'error',
-                    // duration: 2000,
-                    // position: 'top',
-                    // offset: -80,
                 })
             }
         },
-        [toast],
+        [toast, myPositionList, t],
     )
 
-    const handleShare = useCallback(
-        (item) => {
-            console.log('handleShare>>>', item)
-
-            shareDialogRef.current?.open({
-                ...item,
-                entrance: 'myPosition',
-            })
-        },
-        [shareDialogRef],
-    )
-
-    useEffect(() => {
-        if (!isFocused) return
-        const initialPnlMap = {}
-        positions.forEach((item) => {
-            initialPnlMap[item.id] = item.marginMode === 1 ? parseFloat(item.pnl || 0) : 0
+    const handleShare = useCallback((item) => {
+        shareDialogRef.current?.open({
+            ...item,
+            entrance: 'myPosition',
         })
-        pnlMapRef.current = initialPnlMap
-
-        // 计算初始总盈亏
-        const total = Object.values(initialPnlMap).reduce((sum, val) => sum + val, 0)
-
-        cacleRealtimePnlAndBalance(total)
-        console.log('total', total)
-
-        // 清理定时器
-        return () => {
-            if (updateTimerRef.current) {
-                clearTimeout(updateTimerRef.current)
-            }
-        }
-    }, [positions.length, isFocused, cacleRealtimePnlAndBalance])
-
-    const handlePnLUpdate = useCallback(
-        (positionId, newPnL) => {
-            pnlMapRef.current[positionId] = newPnL
-            pendingUpdateRef.current = true
-
-            if (updateTimerRef.current) {
-                clearTimeout(updateTimerRef.current)
-            }
-
-            updateTimerRef.current = setTimeout(() => {
-                const total = Object.values(pnlMapRef.current).reduce((sum, val) => sum + val, 0)
-                cacleRealtimePnlAndBalance(total)
-
-                pendingUpdateRef.current = false
-            }, 800)
-        },
-        [cacleRealtimePnlAndBalance],
-    )
+    }, [])
 
     if (positions.length === 0)
         return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
 
     return (
         <>
-            {positions.map((item) => (
-                <PositionListItem
-                    key={item.id}
-                    item={item}
-                    t={t}
-                    onPnLUpdate={handlePnLUpdate}
-                    handleClose={handleClose}
-                    handleClosePosition={handleClosePosition}
-                    handleShare={handleShare}
-                />
-            ))}
+            {positions.map((item) => {
+                const rt = realtimeSnapshot[item.id]
+                return (
+                    <PositionListItem
+                        key={item.id}
+                        item={item}
+                        t={t}
+                        theme={theme}
+                        handleClose={handleClose}
+                        handleClosePosition={handleClosePosition}
+                        handleShare={handleShare}
+                        realtimePnl={rt?.pnl}
+                        realtimeRate={rt?.rate}
+                        realtimeMarkPrice={rt?.markPrice}
+                    />
+                )
+            })}
             <ContractStopProfitDialog ref={stopProfitRef} />
             <ContractPositionDialog ref={closeThePositionRef} />
             <ContractAdjustMarginDialog ref={adjustMarginRef} />

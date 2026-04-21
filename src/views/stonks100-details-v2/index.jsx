@@ -1,4 +1,4 @@
-import { View, ScrollView, StyleSheet, Text, Pressable } from 'react-native'
+import { View, ScrollView, StyleSheet, Pressable } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ import {
 } from '@/utils/size-matters'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import ShareModal from './components/ShareModal'
+import AppText from '@/components/AppText'
 
 const scaleUpFont = (n) => proportionalFontScale(n)
 const scaleUp = (n) => proportionalScale(n)
@@ -140,18 +141,30 @@ const Stonks100Details = ({ route }) => {
         >
             {/* 顶部三 tab */}
             {/* <View style={styles.topRow}>
-                <Text className="text-[--color-text] font-bold" style={styles.topTabTextActive}>
+                <AppText
+                    className="text-[--color-text] font-bold"
+                    style={styles.topTabTextActive}
+                    fontFamily="bold"
+                >
                     RWA
-                </Text>
+                </AppText>
                 <Pressable onPress={goRwaContract}>
-                    <Text className="text-[--color-text-subtle]" style={styles.topTabText}>
+                    <AppText
+                        className="text-[--color-text-subtle]"
+                        style={styles.topTabText}
+                        fontFamily="regular"
+                    >
                         {t('personal_center_rwa_contract')}
-                    </Text>
+                    </AppText>
                 </Pressable>
                 <Pressable onPress={goCryptoContract}>
-                    <Text className="text-[--color-text-subtle]" style={styles.topTabText}>
+                    <AppText
+                        className="text-[--color-text-subtle]"
+                        style={styles.topTabText}
+                        fontFamily="regular"
+                    >
                         {t('personal_center_spot_contract')}
-                    </Text>
+                    </AppText>
                 </Pressable>
             </View> */}
 
@@ -176,32 +189,36 @@ const Stonks100Details = ({ route }) => {
                                     onPress={() => setBottomTab(0)}
                                     style={[styles.bottomTabItem]}
                                 >
-                                    <Text
+                                    <AppText
                                         className={
                                             bottomTab === 0
                                                 ? 'text-[--color-text] font-semibold'
                                                 : 'text-[--color-text-subtle]'
                                         }
                                         style={styles.bottomTabText}
+                                        fontFamily={'medium'}
+                                        useFontForAllLanguages
                                     >
                                         {t('ok_component_okline_trade_settings_show_order_line')} (
                                         {orderCount})
-                                    </Text>
+                                    </AppText>
                                 </Pressable>
                                 <Pressable
                                     onPress={() => setBottomTab(1)}
                                     style={[styles.bottomTabItem]}
                                 >
-                                    <Text
+                                    <AppText
                                         className={
                                             bottomTab === 1
                                                 ? 'text-[--color-text] font-semibold'
                                                 : 'text-[--color-text-subtle]'
                                         }
                                         style={styles.bottomTabText}
+                                        fontFamily={'medium'}
+                                        useFontForAllLanguages
                                     >
                                         {t('stonks_assets_tab_title')} ({assetCount})
-                                    </Text>
+                                    </AppText>
                                 </Pressable>
                             </View>
                             <Pressable onPress={goOrderHistory} hitSlop={8}>

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     View,
-    Text,
     Pressable,
     ActivityIndicator,
     Keyboard,
@@ -23,6 +22,7 @@ import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack } from '@/components/ui'
 import { Button, ButtonText } from '@/components/ui/button'
@@ -65,12 +65,15 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(24),
     },
     infoCard: {
-        marginBottom: proportionalVerticalScale(24),
+        width: '100%',
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(12),
         paddingVertical: proportionalVerticalScale(12),
     },
     infoText: {
+        flex: 1,
+        flexShrink: 1,
+        minWidth: 0,
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalVerticalScale(18),
     },
@@ -171,6 +174,7 @@ const styles = StyleSheet.create({
     },
     helperIcon: {
         marginLeft: proportionalScale(8),
+        flexShrink: 0,
     },
 })
 
@@ -343,10 +347,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: t_local.stonks_valid_email,
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 return
             }
@@ -360,10 +360,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
                 setFirstMAC(true)
                 startCountdown()
@@ -371,10 +367,6 @@ const VerificationCode = () => {
                 toast.show({
                     message: response.extra.msg || t('change_email_error_send_failed'),
                     type: 'error',
-                    duration: 2000,
-                    position: 'bottom',
-                    offset: 0,
-                    isLogin: true,
                 })
             }
         } catch (error) {
@@ -382,10 +374,6 @@ const VerificationCode = () => {
             toast.show({
                 message: t('change_email_error_send_failed'),
                 type: 'error',
-                duration: 2000,
-                position: 'bottom',
-                offset: 0,
-                isLogin: true,
             })
         } finally {
             setCodeLoading(false)
@@ -472,10 +460,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: t_local.security_change_login_pwd_success,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     if (navigation.canGoBack()) {
@@ -487,10 +471,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: res.extra.msg || t_local.security_change_login_pwd,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             } else {
@@ -508,10 +488,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: t_local.security_reset_login_pwd_success,
                         type: 'success',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
 
                     if (navigation.canGoBack()) {
@@ -523,10 +499,6 @@ const VerificationCode = () => {
                     toast.show({
                         message: res.extra.msg || t_local.security_reset_login_pwd,
                         type: 'error',
-                        duration: 2000,
-                        position: 'bottom',
-                        offset: 0,
-                        isLogin: true,
                     })
                 }
             }
@@ -577,7 +549,7 @@ const VerificationCode = () => {
     }, [])
 
     const renderForgetStepOne = () => (
-        <>
+        <View className="pt-6">
             <Controller
                 control={control}
                 name="email"
@@ -614,7 +586,6 @@ const VerificationCode = () => {
                             ) : null
                         }
                         onPressRightIcon={email ? handleClearEmail : undefined}
-                        containerStyle={styles.inputTopSpacing}
                         labelStyle={styles.label}
                         inputWrapperStyle={styles.inputWrapper}
                         inputStyle={styles.inputText}
@@ -636,12 +607,13 @@ const VerificationCode = () => {
                             style={styles.suggestionItem}
                             onPress={() => handleSuggestionPress(item)}
                         >
-                            <Text
+                            <AppText
                                 className="text-[14px] text-[--color-text]"
                                 style={styles.suggestionText}
+                                fontFamily="regular"
                             >
                                 {item}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     ))}
                 </View>
@@ -731,11 +703,11 @@ const VerificationCode = () => {
                     {t_local.stonks_code_not_received}
                 </AlignAndroidText>
             </Pressable>
-        </>
+        </View>
     )
 
     const renderForgetStepTwo = () => (
-        <>
+        <View className="pt-6">
             <Controller
                 control={control}
                 name="password"
@@ -759,7 +731,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password', value)}
                         rightIcon={
-                            passwordVisible ? (
+                            !passwordVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -803,7 +775,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password2', value)}
                         rightIcon={
-                            password2Visible ? (
+                            !password2Visible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -827,7 +799,7 @@ const VerificationCode = () => {
                     />
                 )}
             />
-        </>
+        </View>
     )
 
     const renderChangeStepOne = () => (
@@ -855,7 +827,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('passwordOld', value)}
                         rightIcon={
-                            passwordOldVisible ? (
+                            !passwordOldVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -903,7 +875,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password', value)}
                         rightIcon={
-                            passwordVisible ? (
+                            !passwordVisible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -948,7 +920,7 @@ const VerificationCode = () => {
                         autoCapitalize="none"
                         error={getFieldError('password2', value)}
                         rightIcon={
-                            password2Visible ? (
+                            !password2Visible ? (
                                 <Icon
                                     size={proportionalScale(16)}
                                     className="text-[--color-icon-subtle]"
@@ -977,13 +949,14 @@ const VerificationCode = () => {
 
     const renderChangeStepTwo = () => (
         <>
-            <Text
+            <AppText
                 className="pb-6 text-[14px] text-[--color-text-weak]"
                 style={styles.descriptionText}
+                fontFamily="regular"
             >
                 {t_local.stonks_input_email_2} {maskEmail(userInfo?.email || '')}{' '}
                 {t_local.stonks_received_verification_code}
-            </Text>
+            </AppText>
 
             <Controller
                 control={control}
@@ -1129,12 +1102,13 @@ const VerificationCode = () => {
                             <Pressable onPress={stepBack}>
                                 <LoginBack size={proportionalScale(26)} />
                             </Pressable>
-                            <Text
+                            <AppText
                                 className=" text-[20px] font-medium text-[--color-text]"
                                 style={styles.title}
+                                fontFamily="medium"
                             >
                                 {titleText}
-                            </Text>
+                            </AppText>
                             <View style={styles.rightSlotSmall} />
                         </HStack>
 
@@ -1147,16 +1121,17 @@ const VerificationCode = () => {
                                     >
                                         <Icon
                                             size={proportionalScale(13)}
-                                            className="ml-2 text-[--color-text-green-deep]"
+                                            className="text-[--color-text]"
                                             style={styles.helperIcon}
                                             icon="&#xe6b9;"
                                         />
-                                        <Text
-                                            className="text-[13px] font-medium text-[--color-text-green-deep]"
+                                        <AppText
+                                            className="text-[13px] font-medium text-[--color-text]"
                                             style={styles.infoText}
+                                            fontFamily="medium"
                                         >
                                             {bannerText}
-                                        </Text>
+                                        </AppText>
                                     </View>
                                 ) : null}
 
@@ -1191,27 +1166,48 @@ const VerificationCode = () => {
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
-                        <Text
+                        <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium"
                             style={styles.modalTitle}
+                            fontFamily="medium"
                         >
                             {t('login_not_code_title')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_title2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip1')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip2')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip3')}
-                        </Text>
-                        <Text className="text-[--color-text] mt-4" style={styles.modalParagraph}>
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text] mt-4"
+                            style={styles.modalParagraph}
+                            fontFamily="regular"
+                        >
                             {t('login_not_code_tip4')}
-                        </Text>
+                        </AppText>
                     </ModalBody>
                     <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
                         <Button

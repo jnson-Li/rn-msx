@@ -57,6 +57,7 @@ import HotSpotStock from './components/HotSpotStock'
 import FilterIcon from '@/assets/icon/FilterIcon'
 import { debounce } from 'lodash-es'
 import CryptocurrencyList from '@/views/market/components/CryptocurrencyList'
+import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 
 export default function HomePage() {
     const dispatch = useDispatch()
@@ -250,6 +251,7 @@ export default function HomePage() {
             className="flex-1 bg-[--bg-color] pt-4 px-4"
             // style={{ paddingBottom: insets.bottom }}
         >
+            <GlobalIpRestrictionGuard enabled={isFocused} />
             <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity onPress={() => navigation.push('PersonalCenter')}>
                     <HomeMore />

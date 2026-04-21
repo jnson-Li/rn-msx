@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Image, TouchableOpacity, Linking, Pressable } from 'react-native'
+import { View, Image, TouchableOpacity, Linking, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import dayjs from 'dayjs'
@@ -83,27 +84,30 @@ export default function TransactionDetail({ route, navigation }) {
     const Row = ({ label, value, onPressValue, valueStyle, showCopyIcon = false }) => {
         return (
             <View className="flex-row items-center justify-between" style={proportStyles.gap12}>
-                <Text
+                <AppText
+                    fontFamily="medium"
                     className="font-[400] text-[--color-text-subtle]"
                     style={[proportStyles.fs14, { width: '35%' }]}
                 >
                     {label}
-                </Text>
-                <TouchableOpacity
+                </AppText>
+                <Pressable
                     activeOpacity={onPressValue ? 0.7 : 1}
                     onPress={onPressValue}
                     disabled={!onPressValue}
                     style={[{ width: '65%' }, styles.valueWrap]}
                 >
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text] text-right"
                         style={[proportStyles.fs14, styles.valueText, valueStyle]}
                         numberOfLines={3}
+                        useFontForAllLanguages
                     >
                         {value}
-                    </Text>
+                    </AppText>
                     {showCopyIcon ? <CopyIcon size={proportStyles.w17.width} /> : null}
-                </TouchableOpacity>
+                </Pressable>
             </View>
         )
     }
@@ -237,38 +241,43 @@ export default function TransactionDetail({ route, navigation }) {
                         {record.coin === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
                         ) : (
-                            // <Text className="text-[14px] font-[600] text-[--color-text]">
+                            // <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]" useFontForAllLanguages>
                             //     {record.coin || '--'}
-                            // </Text>
+                            // </AppText>
                             <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
                         )}
                     </View>
 
                     <View className="items-center" style={styles.amountBlockGap}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[600] text-[--color-text]"
                             style={[proportStyles.fs24]}
+                            useFontForAllLanguages
                         >
                             {amountPrefix}
                             {truncateDecimalTrimZero(record.amount, 6, true)} {record.coin || ''}
-                        </Text>
+                        </AppText>
 
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             style={[proportStyles.fs14, { color: status.color }]}
                             className="font-[500]"
+                            useFontForAllLanguages
                         >
                             {status.text}
-                        </Text>
+                        </AppText>
 
                         {isWithdraw ? (
-                            <TouchableOpacity
+                            <Pressable
                                 activeOpacity={0.8}
                                 onPress={() => {
                                     setOpenDialog(true)
                                     bottomRef.current?.open?.()
                                 }}
                             >
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[500]"
                                     style={[
                                         proportStyles.fs14,
@@ -276,8 +285,8 @@ export default function TransactionDetail({ route, navigation }) {
                                     ]}
                                 >
                                     {t('stonks_withdraw_not_arrived_title')}
-                                </Text>
-                            </TouchableOpacity>
+                                </AppText>
+                            </Pressable>
                         ) : null}
                     </View>
                 </View>
@@ -287,7 +296,7 @@ export default function TransactionDetail({ route, navigation }) {
 
             {isWithdraw ? (
                 <View className="flex-1 justify-end">
-                    <TouchableOpacity
+                    <Pressable
                         activeOpacity={0.9}
                         className="items-center justify-center"
                         style={{
@@ -298,13 +307,14 @@ export default function TransactionDetail({ route, navigation }) {
                         }}
                         onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })}
                     >
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="font-[600]"
                             style={[proportStyles.fs16, { color: jsTheme[theme].colorTextBlack }]}
                         >
                             {t('stonks_submit_another')}
-                        </Text>
-                    </TouchableOpacity>
+                        </AppText>
+                    </Pressable>
                 </View>
             ) : null}
 
@@ -316,12 +326,20 @@ export default function TransactionDetail({ route, navigation }) {
                 }}
             >
                 <View style={[styles.bottomCardContent]}>
-                    <Text className="font-[600] text-[--color-text]" style={proportStyles.fs18}>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[600] text-[--color-text]"
+                        style={proportStyles.fs18}
+                    >
                         {t('stonks_withdraw_not_arrived_title')}
-                    </Text>
-                    <Text className="font-[400] text-[--color-text]" style={proportStyles.fs14}>
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[400] text-[--color-text]"
+                        style={proportStyles.fs14}
+                    >
                         {t('stonks_withdraw_not_arrived_desc')}
-                    </Text>
+                    </AppText>
                 </View>
             </BottomCard>
         </View>
@@ -346,7 +364,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
     },
-    coinIcon: { ...proportStyles.w48, ...proportStyles.h48 },
+    coinIcon: { ...proportStyles.w50, ...proportStyles.h50, ...proportStyles.br48 },
     amountBlockGap: { ...proportStyles.gap6 },
     bottomCardContent: { ...proportStyles.gap16, ...proportStyles.pt10 },
 }

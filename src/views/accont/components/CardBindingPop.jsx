@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, TouchableOpacity } from 'react-native'
+import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import { jsTheme } from '@/theme/jstheme'
@@ -39,9 +40,9 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
     return (
         <BottomCard ref={cardRef} handleChanges={handleSheetChanges}>
             <View className="flex-col gap-8" style={{ paddingTop: verticalScale(8) }}>
-                <Text className="mt-2 text-center text-[16px] font-[500] text-[--color-text]">
+                <AppText fontFamily="medium" className="mt-2 text-center text-[16px] font-[500] text-[--color-text]">
                     {content || t('xcard_bind_card_before_recharge')}
-                </Text>
+                </AppText>
                 <View className="flex-row items-center gap-4">
                     <View className="flex-1">
                         <Button
@@ -63,7 +64,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
                                 minHeight: verticalScale(44),
                             }}
                         >
-                            <Text
+                            <AppText fontFamily="medium"
                                 className="text-[14px] font-[500]"
                                 style={{
                                     color: jsTheme[theme].bgColor,
@@ -71,7 +72,7 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
                                 }}
                             >
                                 {t('xcard_bind_card')}
-                            </Text>
+                            </AppText>
                         </TouchableOpacity>
                     </View>
                 </View>

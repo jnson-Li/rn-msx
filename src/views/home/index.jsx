@@ -18,6 +18,9 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
+import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
+import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
+import { useIsFocused } from '@react-navigation/native'
 
 const styles = StyleSheet.create({
     page: {
@@ -48,6 +51,7 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
+    const isFocused = useIsFocused()
 
     useEffect(() => {
         getSearchHint()
@@ -63,9 +67,10 @@ export default function HomePage() {
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
-            <View className="flex-row justify-between items-center" style={styles.header}>
+            <EasUpdateBootstrap />
+            <GlobalIpRestrictionGuard enabled={isFocused} />
+            <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable
-                    className="bg-[--background-color-bg-rh]"
                     style={styles.avatarButton}
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
@@ -81,7 +86,7 @@ export default function HomePage() {
                     className="flex h-[36px] flex-1 flex-row items-center rounded-full bg-[--color-background-primary50]"
                     style={{ paddingHorizontal: 12 }}
                 >
-                    <SearchIcon fill='#AFAFAF' />
+                    <SearchIcon fill="#AFAFAF" />
                     <AlignAndroidText
                         className="text-[14px] text-[--color-text-subtle-weak]"
                         style={{ marginLeft: 8, flex: 1 }}

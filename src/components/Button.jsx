@@ -24,7 +24,8 @@
  * />
  */
 import React from 'react'
-import { TouchableOpacity, Text, View, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
+import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { ps } from '@/utils/size-matters'
 export default function Button({
@@ -34,7 +35,7 @@ export default function Button({
     title,
     isRounded = false,
     isOutline = false, // 新增：镂空按钮
-    height = 48,
+    height = 44,
     borderRadius = 0,
     fontColor = '--color-text',
     icon = null, // 新增：图标组件
@@ -65,7 +66,7 @@ export default function Button({
     const borderColor = borderColorMap[type]
 
     // 镂空按钮的文字颜色使用背景色
-    const textColor = isOutline ? backgroundColor : fontColor
+    const textColor = isOutline ? backgroundColor : isDisabled ? '--color-text' : fontColor
 
     // 禁用时去掉外部传入的 backgroundColor，让 className 的禁用色生效
     const { backgroundColor: _propBgColor, ...restStyle } = props.style || {}
@@ -94,12 +95,14 @@ export default function Button({
                 )}
 
                 {title && (
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className={`text-[${textColor}] font-[500]`}
-                        style={{ lineHeight: height, ...proportStyles.fontSize16 }}
+                        style={{ lineHeight: ps(height), ...proportStyles.fontSize16 }}
+                        useFontForAllLanguages={/\d/.test(String(title))}
                     >
                         {title}
-                    </Text>
+                    </AppText>
                 )}
 
                 {icon && iconPosition === 'right' && (

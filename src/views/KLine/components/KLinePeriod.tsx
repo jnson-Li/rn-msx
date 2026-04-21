@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
-import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native'
+import { View, Pressable, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { KLINE_PERIOD_OPTIONS, type IPeriod } from '../config'
 import { useDispatch } from 'react-redux'
 import { setPeriod } from '@/store/slices/userslices'
 import { setResolution } from '@/store/slices/contractslices'
+import AppText from '@/components/AppText'
 
 interface Props {
     period: IPeriod
@@ -45,15 +46,16 @@ export function KLinePeriod(props: Props) {
                         style={styles.btnPeriod}
                         onPress={() => onPress(item.period)}
                     >
-                        <Text
+                        <AppText
                             className={`${
                                 period === item.period
                                     ? 'text-[--color-text]'
                                     : 'text-[--color-text-subtle]'
                             } text-[12px]`}
+                            useFontForAllLanguages
                         >
                             {item.title}
-                        </Text>
+                        </AppText>
                     </Pressable>
                 ))}
             </ScrollView>

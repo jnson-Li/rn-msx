@@ -1,11 +1,12 @@
 import React from 'react'
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Image, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import LoginBack from '@/assets/icon/LoginBack'
 import { HStack } from '@/components/ui'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import successImg from '@/assets/images/us-trade/success-status.png'
+import AppText from '@/components/AppText'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -80,19 +81,21 @@ const LoginSuccess = () => {
             <View className="items-center justify-center flex-1">
                 <Image source={successImg} style={styles.successImage} resizeMode="contain" />
 
-                <Text
+                <AppText
                     className="mt-6 text-center text-[18px] font-medium text-[--color-text]"
                     style={styles.title}
+                    fontFamily="medium"
                 >
                     {t_local.stonks_welcome_join}
-                </Text>
+                </AppText>
 
-                <Text
+                <AppText
                     className="mt-2 text-center text-[14px] text-[--color-text-weak]"
                     style={styles.description}
+                    fontFamily="regular"
                 >
                     {t_local.stonks_account_created_success}
-                </Text>
+                </AppText>
             </View>
 
             {/* 底部按钮区 */}

@@ -1,13 +1,6 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback, useRef, use } from 'react'
-import {
-    View,
-    Text,
-    Image,
-    StyleSheet,
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-} from 'react-native'
+import { View, Image, StyleSheet, ActivityIndicator, Pressable, ScrollView } from 'react-native'
+import AppText from '@/components/AppText'
 import { getDepositAddress } from '@/api/us-trade.js'
 import QRCode from 'react-native-qrcode-svg'
 import { xcardRechargeRate } from '@/api/xcard'
@@ -26,7 +19,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
-
+import { LightningIcon } from '@/assets/icon'
 export default function rechargeScreen({ route, navigation }) {
     const iconSize14 = proportStyles.w14.width
     const iconSize16 = proportStyles.w16.width
@@ -230,43 +223,49 @@ export default function rechargeScreen({ route, navigation }) {
                         proportStyles.mb24,
                     ]}
                 >
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="text-center font-[400] leading-normal text-[--color-text-weak]"
                         style={proportStyles.fs12}
                     >
                         {t('account_asset_deposit_security_notice')}
-                    </Text>
-                    <Text
+                    </AppText>
+                    <AppText
+                        fontFamily="medium"
                         className="text-center font-[500] text-[--color-text]"
                         style={proportStyles.fs14}
+                        useFontForAllLanguages
                     >
                         {t('account_asset_address_validity_period') + ' '}
                         {countdown}
-                    </Text>
+                    </AppText>
                 </View>
 
                 <Pressable
                     className="flex-row items-center"
                     style={[proportStyles.gap4, proportStyles.mb12]}
                 >
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         className="font-[400] text-[--color-text]"
                         style={[proportStyles.fs14, styles.addressLabel]}
                     >
                         {t('account_asset_address')}
-                    </Text>
+                    </AppText>
                     {/* <RightArrow2 size={scale(14)} /> */}
                 </Pressable>
                 <View
                     className="flex-row items-center justify-between border-b border-[--color-border-line]"
                     style={[proportStyles.pb12, proportStyles.gap20]}
                 >
-                    <Text
+                    <AppText
+                        fontFamily="medium"
                         style={proportStyles.fs16}
                         className=" flex-1 font-[600] text-[--color-text]"
+                        useFontForAllLanguages
                     >
                         {address}
-                    </Text>
+                    </AppText>
                     {copySuccess ? (
                         <View
                             className="bg-[--color-text-green-deep] justify-center items-center rounded-full"
@@ -288,12 +287,13 @@ export default function rechargeScreen({ route, navigation }) {
                     {/* 网络 */}
                     <View className="flex-row items-center justify-between">
                         <View className="">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[500] text-[--color-text]"
                                 style={proportStyles.fs14}
                             >
                                 {t('account_asset_network')}
-                            </Text>
+                            </AppText>
                         </View>
                         <Pressable
                             hitSlop={10}
@@ -305,12 +305,14 @@ export default function rechargeScreen({ route, navigation }) {
                                 source={netWorkChain[rechargeInfo.netWork]}
                                 style={styles.chainIcon}
                             />
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[500] text-[--color-text]"
                                 style={proportStyles.fs14}
+                                useFontForAllLanguages
                             >
                                 {rechargeInfo.netWork}
-                            </Text>
+                            </AppText>
                             <RightArrow2 size={iconSize14} />
                         </Pressable>
                     </View>
@@ -322,21 +324,24 @@ export default function rechargeScreen({ route, navigation }) {
                             style={proportStyles.gap4}
                             onPress={handChangeVisibleMount}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[500] text-[--color-text]"
-                                style={[proportStyles.fs14, proportStyles.lh16, proportStyles.mb4]}
+                                style={[proportStyles.fs14, proportStyles.lh16]}
                             >
                                 {t('stonks_minimum_receiving_amount')}
-                            </Text>
+                            </AppText>
                             <Tips size={iconSize14} />
                         </Pressable>
                         <View className="flex-row items-center" style={proportStyles.gap4}>
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[500] text-[--color-text]"
                                 style={proportStyles.fs14}
+                                useFontForAllLanguages
                             >
                                 0.01 {rechargeInfo.name}
-                            </Text>
+                            </AppText>
                         </View>
                     </View>
                     {/* 充值费率 */}
@@ -348,25 +353,24 @@ export default function rechargeScreen({ route, navigation }) {
                                 style={proportStyles.gap4}
                                 onPress={() => rechargeFeeCardRef.current?.open()}
                             >
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[500] text-[--color-text]"
-                                    style={[
-                                        proportStyles.fs14,
-                                        proportStyles.lh16,
-                                        proportStyles.mb4,
-                                    ]}
+                                    style={[proportStyles.fs14, proportStyles.lh16]}
                                 >
                                     {t('xcard_recharge_rate')}
-                                </Text>
+                                </AppText>
                                 <Tips size={iconSize14} />
                             </Pressable>
                             <View className="flex-row items-center" style={proportStyles.gap4}>
-                                <Text
+                                <AppText
+                                    fontFamily="medium"
                                     className="font-[500] text-[--color-text]"
                                     style={proportStyles.fs14}
+                                    useFontForAllLanguages
                                 >
                                     {formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee)}
-                                </Text>
+                                </AppText>
                             </View>
                         </View>
                     )}
@@ -378,36 +382,36 @@ export default function rechargeScreen({ route, navigation }) {
                             style={proportStyles.gap4}
                             onPress={() => BottomSendSpeedCardRef.current.open()}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="font-[500] text-[--color-text]"
-                                style={[proportStyles.fs14, proportStyles.mb4, proportStyles.lh16]}
+                                style={[proportStyles.fs14, proportStyles.lh16]}
                             >
                                 {t('account_asset_estimated_arrival_time')}
-                            </Text>
+                            </AppText>
                             <Tips size={iconSize14} />
                         </Pressable>
                         <View className="flex-row items-center" style={proportStyles.gap4}>
                             {/* 根据选择的链不同  到账时间不同 */}
                             {rechargeInfo.netWork === 'SOL'
                                 ? Array.from({ length: 4 }).map((_, index) => (
-                                      <Image
-                                          key={'SOL' + index}
-                                          source={Lightning}
-                                          style={styles.lightningIcon}
-                                      />
+                                      //   <Image
+                                      //       key={'SOL' + index}
+                                      //       source={Lightning}
+                                      //       style={styles.lightningIcon}
+                                      //   />
+                                      <LightningIcon />
                                   ))
-                                : Array.from({ length: 2 }).map((_, index) => (
-                                      <Image
-                                          key={'Other' + index}
-                                          source={Lightning}
-                                          style={styles.lightningIcon}
-                                      />
-                                  ))}
+                                : Array.from({ length: 2 }).map((_, index) => <LightningIcon />)}
                         </View>
                     </View>
-                    <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle]"
+                        style={proportStyles.fs14}
+                    >
                         *{t('stonks_deposit_network_token_warning')}
-                    </Text>
+                    </AppText>
                 </View>
             </ScrollView>
             {/* 模态框 */}
@@ -419,26 +423,29 @@ export default function rechargeScreen({ route, navigation }) {
                 <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                     <View className="flex-col" style={styles.modalGap}>
                         <View className="flex-row items-center justify-center">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
                                 style={[proportStyles.fs18, proportStyles.lh18]}
                             >
                                 {t('account_asset_minimum_deposit')}
-                            </Text>
+                            </AppText>
                         </View>
                         <View className="flex-row">
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] font-[400]"
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
                                 {t('account_asset_minimum_deposit_note')}
-                            </Text>
+                            </AppText>
                         </View>
                         <Pressable
                             className="flex-row justify-center border-[--color-background-primary100] border-t"
                             onPress={handChangeVisibleMount}
                         >
-                            <Text
+                            <AppText
+                                fontFamily="medium"
                                 className=" text-[--color-text] font-[500]"
                                 style={[
                                     proportStyles.fs16,
@@ -447,7 +454,7 @@ export default function rechargeScreen({ route, navigation }) {
                                 ]}
                             >
                                 {t('account_asset_ok')}
-                            </Text>
+                            </AppText>
                         </Pressable>
                     </View>
                 </View>
@@ -455,51 +462,60 @@ export default function rechargeScreen({ route, navigation }) {
             <BottomCard ref={BottomSendSpeedCardRef}>
                 <View>
                     <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600] text-center"
                             style={[proportStyles.fs18, proportStyles.lh24]}
                         >
                             {t('account_asset_when_will_deposit_arrive')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('account_asset_common_reasons')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
+                            useFontForAllLanguages
                         >
                             {t('account_asset_reason_1')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('account_asset_reason_2')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[400]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('account_asset_deposit_time_explanation')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </BottomCard>
             <BottomCard ref={rechargeFeeCardRef}>
                 <View style={[proportStyles.pv32]}>
                     <View className="flex-col" style={proportStyles.gap24}>
-                        <Text
+                        <AppText
+                            fontFamily="medium"
                             className="text-center font-[600] text-[--color-text]"
                             style={proportStyles.fs18}
                         >
                             {t('xcard_recharge_rate')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
+                            useFontForAllLanguages
                         >
                             {t('xcard_recharge_fee_description')
                                 .replace(
@@ -510,16 +526,19 @@ export default function rechargeScreen({ route, navigation }) {
                                     '${fee}%',
                                     formatFeeDisplay(receiveFreeInfo.rate, receiveFreeInfo.fixFee),
                                 )}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('xcard_recharge_fee_exemption')}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
+                            useFontForAllLanguages
                         >
                             {t('xcard_calculation_example')
                                 .replace(
@@ -554,13 +573,14 @@ export default function rechargeScreen({ route, navigation }) {
                                         1000,
                                     ).received,
                                 )}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
                             className="font-[400] text-[--color-text-subtle]"
                             style={[proportStyles.fs14, proportStyles.lh20]}
                         >
                             {t('xcard_fee_notice')}
-                        </Text>
+                        </AppText>
                     </View>
                 </View>
             </BottomCard>

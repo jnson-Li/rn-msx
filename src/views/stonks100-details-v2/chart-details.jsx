@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +26,9 @@ import {
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
+import { useDispatch } from 'react-redux'
+import { setStonk100ListStore } from '@/store/slices/dealslices'
+import AppText from '@/components/AppText'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const styles = StyleSheet.create({
@@ -36,9 +39,14 @@ const styles = StyleSheet.create({
     chartContainer: {
         flex: 1,
     },
+    tabPanel: {
+        flex: 1,
+    },
+    hiddenTabPanel: {
+        flex: 1,
+        display: 'none',
+    },
     tabScrollContainer: {
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#F2F2F2',
         marginBottom: proportionalVerticalScale(16),
     },
     tabRow: {
@@ -77,7 +85,8 @@ const styles = StyleSheet.create({
         borderRadius: proportionalVerticalScale(22),
     },
     authButtonText: {
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
     },
     dragIndicator: {
         width: proportionalScale(40),
@@ -161,7 +170,9 @@ const Stonks100ChartDetails = ({ route }) => {
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
+    const [detailLoading, setDetailLoading] = useState(true)
     const tickerRef = useRef({})
+    const dispatch = useDispatch()
 
     useEffect(() => {
         const onKline = (message) => {
@@ -205,52 +216,249 @@ const Stonks100ChartDetails = ({ route }) => {
         }
     }, [searchListModelOpen, isFocused])
 
-    const getStockDetail = async () => {
+    const warmStonksListCache = useCallback(async () => {
         try {
-            const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
-            if (res.extra.code == 0) {
-                setCurrentUS(res.data)
-                return true
-            }
-            return false
+            const res = await queryUsStocksList({
+                page: 1,
+                pageSize: 500,
+            })
+            dispatch(setStonk100ListStore(res?.data?.data ?? []))
         } catch (error) {
-            console.error('Error fetching stock details:', error)
-            return false
+            console.error('Error warming stonks list cache:', error)
         }
-    }
-
-    const getStock = async () => {
-        queryUsStocksList({
-            page: 1,
-            pageSize: 2,
-        }).then((res) => {
-            if (res.data.data) {
-                setCurrentUS(res.data.data[0])
-            } else {
-                setCurrentUS({ symbol: 'AAPL' })
-            }
-        })
-    }
-
-    const fetchData = async () => {
-        if (detailInfo && typeof detailInfo === 'object') {
-            if (Object.keys(detailInfo)?.length > 1) {
-                setCurrentUS(detailInfo)
-                return
-            }
-
-            if (Object.keys(detailInfo)?.length === 1 && detailInfo.symbol) {
-                const res = await getStockDetail()
-                if (res) return
-            }
-        }
-
-        await getStock()
-    }
+    }, [dispatch])
 
     useEffect(() => {
-        fetchData()
-    }, [detailInfo?.symbol, i18n.language])
+        let cancelled = false
+
+        const fetchCurrentStock = async () => {
+            setDetailLoading(true)
+
+            try {
+                let baseData = {}
+                let symbol = detailInfo?.symbol
+
+                if (detailInfo && typeof detailInfo === 'object' && Object.keys(detailInfo).length > 1) {
+                    baseData = detailInfo
+                    if (!cancelled) {
+                        setCurrentUS(detailInfo)
+                    }
+                }
+
+                if (!symbol) {
+                    const listRes = await queryUsStocksList({
+                        page: 1,
+                        pageSize: 2,
+                    })
+                    const fallbackStock = listRes?.data?.data?.[0]
+
+                    if (fallbackStock) {
+                        baseData = fallbackStock
+                        symbol = fallbackStock.symbol
+                        if (!cancelled) {
+                            setCurrentUS(fallbackStock)
+                        }
+                    } else if (!cancelled) {
+                        setCurrentUS({ symbol: 'AAPL' })
+                        symbol = 'AAPL'
+                    }
+                }
+
+                if (!symbol) return
+
+                const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
+                if (!cancelled && detailRes?.extra?.code == 0) {
+                    setCurrentUS((prev) => ({
+                        ...(prev?.symbol === symbol ? prev : {}),
+                        ...baseData,
+                        ...detailRes.data,
+                    }))
+                }
+            } catch (error) {
+                console.error('Error fetching stock details:', error)
+            } finally {
+                if (!cancelled) {
+                    setDetailLoading(false)
+                }
+            }
+        }
+
+        fetchCurrentStock()
+        warmStonksListCache()
+
+        return () => {
+            cancelled = true
+        }
+    }, [detailInfo?.symbol, i18n.language, warmStonksListCache])
+
+    const renderActiveTabPanel = () => {
+        if (activeTab === CHART_TABS.QUOTE) {
+            return (
+                <View style={styles.tabPanel}>
+                    <>
+                        <View style={styles.tickerContainer} className="items-start">
+                            <VStack style={styles.tickerLeft}>
+                                <AppText
+                                    className="text-[--color-text] font-[500]"
+                                    style={styles.tickerPrice}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    {displayPrice ?? '--'}
+                                </AppText>
+                                <HStack style={styles.tickerSubRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.tickerSubText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
+                                    </AppText>
+                                    {displayChangePrec !== undefined && (
+                                        <AppText
+                                            className={
+                                                isNegative
+                                                    ? 'text-[--color-text-down]'
+                                                    : 'text-[--color-text-up]'
+                                            }
+                                            style={styles.tickerSubText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
+                                        >
+                                            {Number(displayChangePrec) > 0 ? '+' : ''}
+                                            {truncateDecimals(displayChangePrec, 2)}%
+                                        </AppText>
+                                    )}
+                                </HStack>
+                            </VStack>
+                            <VStack style={styles.tickerRight}>
+                                <HStack style={styles.tickerRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.tickerLabel}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
+                                        {t('stonks_24h_high')}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.tickerValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        ${tickerData.high ?? '--'}
+                                    </AppText>
+                                </HStack>
+                                <HStack style={styles.tickerRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.tickerLabel}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
+                                        {t('stonks_24h_low')}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.tickerValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        ${tickerData.low ?? '--'}
+                                    </AppText>
+                                </HStack>
+                                <HStack style={styles.tickerRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.tickerLabel}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
+                                        {t('stonks_24h_vol')} (
+                                        {currentUS?.symbol ? `${currentUS.symbol}.M` : '--'})
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.tickerValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {tickerData.volume
+                                            ? `$${formatNumber(tickerData.volume)}`
+                                            : '--'}
+                                    </AppText>
+                                </HStack>
+                                <HStack style={styles.tickerRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.tickerLabel}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
+                                        {t('stonks_24h_turnover')} (USDT)
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.tickerValue}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {currentUS?.volume ? formatNumber(currentUS.volume) : '--'}
+                                    </AppText>
+                                </HStack>
+                            </VStack>
+                        </View>
+                        <View style={styles.chartContainer}>
+                            <KLinePage symbol={currentUS?.symbol} type={1} />
+                        </View>
+                        <AppButton
+                            style={styles.authButton}
+                            textStyle={styles.authButtonText}
+                            textClassName=""
+                            onPress={() => {
+                                navigation.navigate('Stonks100DetailsV2', currentUS)
+                            }}
+                            type="green"
+                        >
+                            {t('commonall_enterfield_btn_trade')}
+                        </AppButton>
+                    </>
+                </View>
+            )
+        }
+
+        if (activeTab === CHART_TABS.OVERVIEW) {
+            return (
+                <View style={styles.tabPanel}>
+                    <OverviewTab
+                        symbol={currentUS?.symbol}
+                        currentUS={currentUS}
+                        loading={detailLoading}
+                    />
+                </View>
+            )
+        }
+
+        return (
+            <View style={styles.tabPanel}>
+                <View
+                    style={styles.emptyStateWrap}
+                    className="flex-col items-center justify-center"
+                >
+                    <NoDataIcon size={108} fill={''} />
+                    <AppText
+                        className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                        style={styles.noDataText}
+                        fontFamily="regular"
+                    >
+                        {t('colisting_list_text_nodata')}
+                    </AppText>
+                </View>
+            </View>
+        )
+    }
 
     return (
         <SafeAreaView
@@ -259,7 +467,10 @@ const Stonks100ChartDetails = ({ route }) => {
             style={styles.safeArea}
         >
             <DetailHeader currentUS={currentUS} showChartButton={false} />
-            <View style={styles.tabScrollContainer}>
+            <View
+                style={styles.tabScrollContainer}
+                className="border-b border-[--color-border-line]"
+            >
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -271,16 +482,17 @@ const Stonks100ChartDetails = ({ route }) => {
                             onPress={() => setActiveTab(tab.key)}
                             style={styles.tabItem}
                         >
-                            <Text
+                            <AppText
                                 className={
                                     activeTab === tab.key
                                         ? 'text-[--color-text]'
                                         : 'text-[--color-text-subtle]'
                                 }
                                 style={styles.tabText}
+                                fontFamily="medium"
                             >
                                 {t(tab.labelKey)}
-                            </Text>
+                            </AppText>
                             {activeTab === tab.key ? (
                                 <View style={styles.tabActiveDash} className="bg-[--color-text]" />
                             ) : null}
@@ -288,119 +500,7 @@ const Stonks100ChartDetails = ({ route }) => {
                     ))}
                 </ScrollView>
             </View>
-            {activeTab === CHART_TABS.QUOTE ? (
-                <>
-                    <View style={styles.tickerContainer} className='items-start'>
-                        <VStack style={styles.tickerLeft} >
-                            <Text
-                                className="text-[--color-text] font-[700]"
-                                style={styles.tickerPrice}
-                            >
-                                {displayPrice ?? '--'}
-                            </Text>
-                            <HStack style={styles.tickerSubRow}>
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.tickerSubText}
-                                >
-                                    ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
-                                </Text>
-                                {displayChangePrec !== undefined && (
-                                    <Text
-                                        className={
-                                            isNegative
-                                                ? 'text-[--color-text-down]'
-                                                : 'text-[--color-text-up]'
-                                        }
-                                        style={styles.tickerSubText}
-                                    >
-                                        {Number(displayChangePrec) > 0 ? '+' : ''}
-                                        {truncateDecimals(displayChangePrec, 2)}%
-                                    </Text>
-                                )}
-                            </HStack>
-                        </VStack>
-                        <VStack style={styles.tickerRight}>
-                            <HStack style={styles.tickerRow}>
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.tickerLabel}
-                                >
-                                    {t('stonks_24h_high')}
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
-                                    ${tickerData.high ?? '--'}
-                                </Text>
-                            </HStack>
-                            <HStack style={styles.tickerRow}>
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.tickerLabel}
-                                >
-                                    {t('stonks_24h_low')}
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
-                                    ${tickerData.low ?? '--'}
-                                </Text>
-                            </HStack>
-                            <HStack style={styles.tickerRow}>
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.tickerLabel}
-                                >
-                                    {t('stonks_24h_vol')} (
-                                    {currentUS?.symbol ? `${currentUS.symbol}.M` : '--'})
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
-                                    {tickerData.volume
-                                        ? `$${formatNumber(tickerData.volume)}`
-                                        : '--'}
-                                </Text>
-                            </HStack>
-                            <HStack style={styles.tickerRow}>
-                                <Text
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.tickerLabel}
-                                >
-                                    {t('stonks_24h_turnover')} (USDT)
-                                </Text>
-                                <Text className="text-[--color-text]" style={styles.tickerValue}>
-                                    {currentUS?.volume ? formatNumber(currentUS.volume) : '--'}
-                                </Text>
-                            </HStack>
-                        </VStack>
-                    </View>
-                    <View style={styles.chartContainer}>
-                        <KLinePage symbol={currentUS?.symbol} type={1} />
-                    </View>
-                    <AppButton
-                        style={styles.authButton}
-                        textStyle={styles.authButtonText}
-                        textClassName=""
-                        onPress={() => {
-                            navigation.navigate('Stonks100DetailsV2', currentUS)
-                        }}
-                        type="green"
-                    >
-                        {t('commonall_enterfield_btn_trade')}
-                    </AppButton>
-                </>
-            ) : activeTab === CHART_TABS.OVERVIEW ? (
-                <OverviewTab symbol={currentUS?.symbol} currentUS={currentUS} />
-            ) : (
-                <View
-                    style={styles.emptyStateWrap}
-                    className="flex-col justify-center items-center"
-                >
-                    <NoDataIcon size={108} fill={''} />
-                    <Text
-                        className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                        style={styles.noDataText}
-                    >
-                        {t('colisting_list_text_nodata')}
-                    </Text>
-                </View>
-            )}
+            {renderActiveTabPanel()}
 
             <Actionsheet
                 isOpen={searchListModel}
@@ -416,13 +516,15 @@ const Stonks100ChartDetails = ({ route }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="justify-between items-center w-full">
-                            <Text
+                        <HStack className="items-center justify-between w-full">
+                            <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
+                                fontFamily="medium"
+                                useFontForAllLanguages
                             >
                                 RWA
-                            </Text>
+                            </AppText>
                         </HStack>
                         <Separator />
                         <SearchStonksList

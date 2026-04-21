@@ -114,7 +114,7 @@ export const xcardUserRegister = (data) => {
 // 注册v2
 export const xcardUserRegisterV2 = (data) => {
     return service({
-        url: `/api/v1/xcard/user/v2/register`,
+        url: `/api/v1/xcard/user/v3/register`,
         method: 'post',
         data,
     })
@@ -130,7 +130,7 @@ export const xcardUserLogin = (data) => {
 // 登陆V2
 export const xcardUserLoginV2 = (data) => {
     return service({
-        url: `/api/v1/xcard/user/v2/login`,
+        url: `/api/v1/xcard/user/v3/login`,
         method: 'post',
         data,
     })
@@ -138,7 +138,7 @@ export const xcardUserLoginV2 = (data) => {
 // 登陆验证密码
 export const xcardUserLoginV2VerifyPassword = (data) => {
     return service({
-        url: `/api/v1/xcard/user/v2/check-pwd`,
+        url: `/api/v1/xcard/user/v3/check-pwd`,
         method: 'post',
         data,
     })

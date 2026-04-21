@@ -1,3 +1,5 @@
+import { AppState } from 'react-native'
+
 class SocketService {
     constructor() {
         this.ws = null
@@ -11,6 +13,38 @@ class SocketService {
         this.maxReconnectAttempts = 5
         this.reconnectInterval = 10000
         this.url = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=0`
+        this._prevAppState = AppState.currentState
+        this._setupAppStateListener()
+    }
+
+    _setupAppStateListener() {
+        AppState.addEventListener('change', (nextState) => {
+            const prev = this._prevAppState
+            this._prevAppState = nextState
+
+            if (nextState === 'background' || nextState === 'inactive') {
+                // 进入后台：立刻关闭连接，禁止在后台发起无效重连，重置计数
+                console.log('[TradingWebSocket] app backgrounded, closing connection')
+                this.manuallyClosed = true
+                this.clearReconnectTimer()
+                this.reconnectAttempts = 0
+                this.isConnecting = false
+                this.pendingConnectPromise = null
+                if (this.ws) {
+                    this.ws.close(1000, 'App backgrounded')
+                    this.ws = null
+                }
+                this.isConnected = false
+            } else if (nextState === 'active' && prev !== 'active') {
+                // 回到前台：重置状态并重新连接
+                console.log('[TradingWebSocket] app foregrounded, reconnecting')
+                this.manuallyClosed = false
+                this.reconnectAttempts = 0
+                this.connect().catch((error) => {
+                    console.error('[TradingWebSocket] foreground reconnect failed', error)
+                })
+            }
+        })
     }
 
     static PAGE_SIZE = 600

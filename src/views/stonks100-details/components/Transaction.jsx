@@ -601,7 +601,7 @@ const Transaction = memo(({ currentUS }) => {
                                             className="text-[--color-text] font-[600]"
                                             style={styles.currencyText}
                                         >
-                                            USD
+                                            USDT
                                         </Text>
                                     </HStack>
                                     <Text className="text-[--color-text-subtle]">
@@ -728,7 +728,7 @@ const Transaction = memo(({ currentUS }) => {
                                     style={styles.quoteText}
                                 >
                                     {isSwapped ? legalTenderInput : usSharesInput}{' '}
-                                    {isSwapped ? 'USD' : usSharesObj.symbol + '.M'}
+                                    {isSwapped ? 'USDT' : usSharesObj.symbol + '.M'}
                                 </Text>
                             </View>
                             <View className="flex-row items-center justify-between">

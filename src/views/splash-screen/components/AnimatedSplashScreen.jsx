@@ -1,17 +1,16 @@
-import React, { useEffect, useCallback, useRef, useMemo, useState } from 'react'
-import { Text, View } from 'react-native'
+import React, { useEffect, useCallback, useRef, useState } from 'react'
+import { Text, View, useColorScheme } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
-import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import LottieView from 'lottie-react-native'
 import launchDark from '@/assets/images/homeImgs/launchDark.json'
 import launchLight from '@/assets/images/homeImgs/launchLight.json'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { setSplashDelayLastShownAt } from '@/store/slices/app-slice'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
-const SPLASH_DELAY_MS = 2000
-const SPLASH_DELAY_COOLDOWN_MS = 12 * 60 * 60 * 1000
+import { jsTheme } from '@/theme/jstheme'
+
+const SPLASH_DELAY_MS = 1000
 const SPLASH_READY_FALLBACK_MS = 1500
 
 function AnimatedSplashScreen() {
@@ -19,25 +18,21 @@ function AnimatedSplashScreen() {
     const [isSplashImageReady, setIsSplashImageReady] = useState(false)
     const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
-    const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
+    const colorScheme = useColorScheme()
+    const theme = colorScheme === 'dark' ? 'dark' : 'light'
+    const palette = jsTheme[theme]
 
-    const { theme, isFirstLaunch } = useSelector((state) => state.user)
-    const { splashDelayLastShownAt } = useSelector((state) => state.appFlags)
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
         androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
         androidFontMedium: require('@/assets/fonts/NotoSansSCVariableFontwght.ttf'),
+        TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn.otf'),
         MaisonNeueMedium: require('@/assets/fonts/MaisonNeueMedium.otf'),
         MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
         MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
-        TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn-Bold.otf'),
     })
     const { t } = useTranslation()
-    const shouldShowAnimatedSplash = useMemo(() => {
-        if (!splashDelayLastShownAt) return true
-        return Date.now() - splashDelayLastShownAt >= SPLASH_DELAY_COOLDOWN_MS
-    }, [splashDelayLastShownAt])
 
     const onImageLoaded = useCallback(async () => {
         try {
@@ -64,15 +59,6 @@ function AnimatedSplashScreen() {
     }, [isSplashImageReady])
 
     const launch = useCallback(() => {
-        // 暂时关闭首次启动引导页
-        // if (isFirstLaunch) {
-        //     navigation.reset({
-        //         index: 0,
-        //         routes: [{ name: 'Guide' }],
-        //     })
-        //     return
-        // }
-
         if (adConfig) {
             navigation.reset({
                 index: 0,
@@ -84,25 +70,14 @@ function AnimatedSplashScreen() {
                 routes: [{ name: 'BottomTabs' }],
             })
         }
-    }, [adConfig, isFirstLaunch, navigation])
-
-    useEffect(() => {
-        if (!shouldShowAnimatedSplash) {
-            setIsSplashImageReady(true)
-        }
-    }, [shouldShowAnimatedSplash])
+    }, [adConfig, navigation])
 
     useEffect(() => {
         async function prepare() {
             try {
                 if ((loaded || error) && isSplashImageReady && !hasPreparedRef.current) {
                     hasPreparedRef.current = true
-
-                    if (shouldShowAnimatedSplash) {
-                        await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
-                        dispatch(setSplashDelayLastShownAt(Date.now()))
-                    }
-
+                    await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
                     launch()
                 }
             } catch (e) {
@@ -111,11 +86,7 @@ function AnimatedSplashScreen() {
             }
         }
         prepare()
-    }, [dispatch, error, isSplashImageReady, launch, loaded, shouldShowAnimatedSplash])
-
-    if (!shouldShowAnimatedSplash) {
-        return null
-    }
+    }, [error, isSplashImageReady, launch, loaded])
 
     return (
         <View className="relative flex-1">
@@ -127,8 +98,8 @@ function AnimatedSplashScreen() {
                     bottom: 0,
                     left: 0,
                     zIndex: 999,
+                    backgroundColor: palette.bgColor,
                 }}
-                className=" bg-[--bg-color]"
             >
                 <LottieView
                     source={theme === 'dark' ? launchDark : launchLight}
@@ -142,8 +113,8 @@ function AnimatedSplashScreen() {
                     onAnimationLoaded={onImageLoaded}
                 />
                 <Text
-                    className="text-[--color-text]"
                     style={{
+                        color: palette.colorText,
                         fontSize: 14,
                         position: 'absolute',
                         bottom: 44 + insets.bottom,

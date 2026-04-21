@@ -9,10 +9,7 @@ import useMarketPolling from '@/hooks/useMarketPolling'
 import type { RankingMainTabKey } from '@/types/market'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import {
-    proportionalScale,
-    proportionalVerticalScale,
-} from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     screenContainer: {
@@ -43,9 +40,9 @@ export default function RankingScreen() {
         () =>
             [
                 { key: 'hot', title: t('swaptrade_market_segmentedctl_trending') },
+                { key: 'new', title: t('stonks_new_coin_ranking') },
                 { key: 'gainers', title: t('stonks_top_gainers') },
                 { key: 'losers', title: t('stonks_top_losers') },
-                { key: 'new', title: t('stonks_new_coin_ranking') },
             ].filter((item) => visibleMainTabs.includes(item.key)),
         [t, visibleMainTabs],
     )

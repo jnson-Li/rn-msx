@@ -7,11 +7,12 @@ import React, {
     useCallback,
     useImperativeHandle,
 } from 'react'
+import AppText, { useAppFontStyle } from '@/components/AppText'
 import Icon from '@/components/Icon'
 import SettingRow from '@/components/SettingRow'
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
-import { Pressable, Text, View, TouchableOpacity, TouchableWithoutFeedback, Keyboard } from 'react-native'
+import { Pressable, View, TouchableOpacity, TouchableWithoutFeedback, Keyboard } from 'react-native'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import DropdownSelector from '@/components/DropdownSelector'
 import { pubSub } from '@/views/contract/utils/pubsub'
@@ -34,13 +35,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         price: '',
         quantity: '',
     })
+    const inputFontStyle = useAppFontStyle({
+        fontFamily: 'regular',
+        useFontForAllLanguages: true,
+    })
     // 委托类型
     const [entrustType, setEntrustType] = useState(options[0])
     const [currentPosition, setCurrentPosition] = useState({})
     const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
     const [positionNumber, setPositionNumber] = useState(0)
     const [inputSource, setInputSource] = useState('manual') // 'manual' 手动输入 或 'slider' 滑块触发
-    const [subscribed, setSubscribed] = useState(null)
+    const subscribedRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const isManualInputRef = useRef(false)
     const bottomSheetRef = useRef(null)
@@ -245,13 +250,17 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         setPositionNumber(100)
     }
 
+    // 组件卸载时清理订阅
+    useEffect(() => {
+        return () => {
+            subscribedRef.current?.()
+            subscribedRef.current = null
+        }
+    }, [])
+
     const handleBottomChanges = useCallback((visible) => {
         if (visible) {
             // 更新价格，保留已有数量
-            // setClosePositionData((prev) => ({
-            //     closePrice: currentPosition.markPrice || '',
-            //     closeQuantity: prev.closeQuantity || '',
-            // }))
         } else {
             // 重置所有状态
             setClosePositionData({
@@ -262,7 +271,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             setInputSource('manual') // 重置输入来源
             setEntrustType(options[0]) // 重置委托类型
             setRealTimeMarkPrice(0) // 重置实时标记价格
-            subscribed && subscribed() // 取消订阅
+            subscribedRef.current?.() // 取消订阅
+            subscribedRef.current = null
         }
     }, [])
 
@@ -341,15 +351,16 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             // 初始化实时价格
             setRealTimeMarkPrice(parseFloat(data.markPrice) || 0)
 
+            // 先取消上一次订阅，避免重复订阅叠加
+            subscribedRef.current?.()
             const unsubscribe = pubSub.subscribe('RealTimeData', (realTimeData) => {
                 if (realTimeData && realTimeData.mark_prices[data.symbol]) {
                     const newMarkPrice = parseFloat(realTimeData.mark_prices[data.symbol])
-                    // console.log('newMarkPrice', newMarkPrice)
                     // 只更新实时标记价格
                     setRealTimeMarkPrice(newMarkPrice)
                 }
             })
-            setSubscribed(() => unsubscribe)
+            subscribedRef.current = unsubscribe
             bottomSheetRef.current?.open()
         },
     }))
@@ -362,56 +373,89 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     return (
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View>
-                {/* <Text className="text-[--color-text] text-[12px] font-[400] leading-[20px] ">{pnlInfo?.pnl} {pnlInfo?.rateReturn}</Text> */}
-                <View
-                    className="border-b border-[--color-background-primary100]"
-                    style={proportStyles.pb12}
-                >
-                    <Text
-                        className="text-[--color-text]"
-                        style={[proportStyles.fs16, { fontWeight: '600' }]}
+                <View>
+                    {/* <AppText fontFamily="medium" className="text-[--color-text] text-[12px] font-[400] leading-[20px] " useFontForAllLanguages>{pnlInfo?.pnl} {pnlInfo?.rateReturn}</AppText> */}
+                    <View
+                        className="border-b border-[--color-background-primary100]"
+                        style={proportStyles.pb12}
                     >
-                        {t('trade_stop_order_chart_tp_sl_hover_close')}
-                    </Text>
-                </View>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text]"
+                            style={[proportStyles.fs16, { fontWeight: '600' }]}
+                        >
+                            {t('trade_stop_order_chart_tp_sl_hover_close')}
+                        </AppText>
+                    </View>
 
-                <View className="flex-col" style={[proportStyles.mt20, proportStyles.gap8]}>
-                    <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center" style={proportStyles.gap8}>
-                            <View
-                                className={`bg-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
-                                style={[
-                                    proportStyles.pb2,
-                                    proportStyles.pt1,
-                                    proportStyles.ph4,
-                                    proportStyles.br4,
-                                ]}
-                            >
-                                <Text
-                                    className="text-[#fff] text-center font-[600]"
-                                    style={proportStyles.fs12}
+                    <View className="flex-col" style={[proportStyles.mt20, proportStyles.gap8]}>
+                        <View className="flex-row items-center justify-between">
+                            <View className="flex-row items-center" style={proportStyles.gap8}>
+                                <View
+                                    className={`bg-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
+                                    style={[
+                                        proportStyles.pb2,
+                                        proportStyles.pt1,
+                                        proportStyles.ph4,
+                                        proportStyles.br4,
+                                    ]}
                                 >
-                                    {currentPosition.longFlag == 1
-                                        ? `${t('stonks_open_long')}`
-                                        : `${t('stonks_open_short')}`}
-                                </Text>
-                            </View>
-                            <Text
-                                className="text-[--color-text] font-[500]"
-                                style={[proportStyles.fs14, proportStyles.lh20]}
-                            >
-                                {currentPosition.coType === 1
-                                    ? currentPosition.symbol + 'USDT'
-                                    : currentPosition.symbol}
-                            </Text>
-                            <Text
-                                className="text-[--color-text] font-[400]"
-                                style={[proportStyles.fs12, proportStyles.lh20]}
-                            >
-                                {t('commonall_filter_dropdown_perpetual')}
-                            </Text>
-                            <Text
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[#fff] text-center font-[600]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {currentPosition.longFlag == 1
+                                            ? `${t('stonks_open_long')}`
+                                            : `${t('stonks_open_short')}`}
+                                    </AppText>
+                                </View>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs14, proportStyles.lh20]}
+                                >
+                                    {currentPosition.coType === 1
+                                        ? currentPosition.symbol + 'USDT'
+                                        : currentPosition.symbol}
+                                </AppText>
+                                <View
+                                    style={[
+                                        proportStyles.pv2,
+                                        proportStyles.ph6,
+                                        proportStyles.br4,
+                                    ]}
+                                    className="bg-[--color-bg-perpetual-t16]"
+                                >
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text-perpetual] text-center font-[400]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {t('trade_pricelist_subtab_perpetual')}
+                                    </AppText>
+                                </View>
+                                <View
+                                    style={[
+                                        proportStyles.ph6,
+                                        proportStyles.pv2,
+                                        proportStyles.br4,
+                                    ]}
+                                    className={`${currentPosition.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
+                                >
+                                    <AppText
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        style={proportStyles.fontSize12}
+                                        className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                                    >
+                                        {currentPosition.marginMode === 1
+                                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                                            : t('trade_charts_subtitle_riskreward_isoposition')}
+                                        {currentPosition.leverage + 'X'}
+                                    </AppText>
+                                </View>
+                                {/* <AppText fontFamily="medium"
                                 className={`text-[${currentPosition.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                                 style={[proportStyles.fs14, proportStyles.lh20]}
                             >
@@ -419,227 +463,260 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     ? t('trade_charts_subtitle_riskreward_crossposition')
                                     : t('trade_charts_subtitle_riskreward_isoposition')}
                                 {currentPosition.leverage + 'X'}
-                            </Text>
-                        </View>
-                        {/* ✅ 显示预期回报率 */}
-                        <Text
-                            className={`text-[${calculateExpectedPnL.rateReturn > 0 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
-                            style={[proportStyles.fs16, proportStyles.lh20]}
-                        >
-                            {calculateExpectedPnL.rateReturn < 0
-                                ? '-' + Math.abs(calculateExpectedPnL.rateReturn) + '%'
-                                : calculateExpectedPnL.rateReturn > 0
-                                  ? '+' + calculateExpectedPnL.rateReturn + '%'
-                                  : '0%'}
-                        </Text>
-                    </View>
-                    <View className="flex-row items-center justify-between">
-                        <View className="flex-col w-[65%]" style={proportStyles.gap8}>
-                            <Text
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs14}
-                            >
-                                {t('investment_price')}(USD)
-                            </Text>
-
-                            <View
-                                className="bg-[--color-background-primary50]"
-                                style={[proportStyles.p12, proportStyles.h48, proportStyles.br5]}
-                            >
-                                {entrustType.key === 'limitPrice' && (
-                                    <Input
-                                        variant="outline"
-                                        isDisabled={
-                                            entrustType.key === 'marketPrice' ? true : false
-                                        }
-                                        isInvalid={false}
-                                        isReadOnly={false}
-                                        className="w-full border-0 h-[20px] ml-[-8px]"
-                                    >
-                                        <InputField
-                                            placeholder={'输入金额'}
-                                            keyboardType="numeric"
-                                            maxLength={15}
-                                            placeholderTextColor="#afafaf"
-                                            className="text-[--color-text]"
-                                            value={closePositionData.price}
-                                            onChangeText={(text) => {
-                                                setClosePositionData((prev) => ({
-                                                    ...prev,
-                                                    price: formatDecimalInput(
-                                                        text,
-                                                        currentContract?.pricePrecision,
-                                                    ),
-                                                }))
-                                            }}
-                                        />
-                                    </Input>
-                                )}
-
-                                {entrustType.key === 'marketPrice' && (
-                                    <Text
-                                        className="text-[--color-text-subtle] font-[400] text-center"
-                                        style={proportStyles.fs14}
-                                    >
-                                        {t('swaptrade_modal_dialog_option_market')}
-                                    </Text>
-                                )}
+                            </AppText> */}
                             </View>
-                        </View>
-                        <View className="flex-col w-[30%]" style={proportStyles.gap8}>
-                            <Text
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs14}
+                            {/* ✅ 显示预期回报率 */}
+                            <AppText
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                className={`text-[${calculateExpectedPnL.rateReturn > 0 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
+                                style={[proportStyles.fs16, proportStyles.lh20]}
                             >
-                                {t('stonks_order_type')}
-                            </Text>
-                            <DropdownSelector
-                                renderTrigger={() => (
-                                    <View
-                                        className="flex-row items-center justify-between bg-[--color-background-primary50]"
-                                        style={[
-                                            proportStyles.p12,
-                                            proportStyles.br5,
-                                            proportStyles.h48,
-                                        ]}
-                                    >
-                                        <Text
-                                            className="text-[--color-text] font-[500]"
-                                            style={[proportStyles.fs14, proportStyles.lh16]}
+                                {calculateExpectedPnL.rateReturn < 0
+                                    ? '-' + Math.abs(calculateExpectedPnL.rateReturn) + '%'
+                                    : calculateExpectedPnL.rateReturn > 0
+                                      ? '+' + calculateExpectedPnL.rateReturn + '%'
+                                      : '0%'}
+                            </AppText>
+                        </View>
+                        <View className="flex-row items-center justify-between">
+                            <View className="flex-col w-[65%]" style={proportStyles.gap8}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {t('investment_price')}(USDT)
+                                </AppText>
+
+                                <View
+                                    className="bg-[--color-background-primary50] justify-center"
+                                    style={[
+                                        proportStyles.p12,
+                                        proportStyles.h48,
+                                        proportStyles.br5,
+                                    ]}
+                                >
+                                    {entrustType.key === 'limitPrice' && (
+                                        <Input
+                                            variant="outline"
+                                            isDisabled={
+                                                entrustType.key === 'marketPrice' ? true : false
+                                            }
+                                            isInvalid={false}
+                                            isReadOnly={false}
+                                            className="w-full border-0 h-[20px] ml-[-8px]"
                                         >
-                                            {entrustType.label}
-                                        </Text>
-                                        <Icon size={16} color="--color-text" icon="&#xe638;" />
-                                    </View>
-                                )}
-                                renderItem={(item) => (
-                                    <View
-                                        className="w-[100%] flex-row justify-center items-center"
-                                        style={[proportStyles.ph8, proportStyles.pv8]}
-                                    >
-                                        <Text
-                                            className="text-[--color-text] font-[400]"
+                                            <InputField
+                                                placeholder={
+                                                    t('commonall_enterfield_text_please_enter') +
+                                                    t('commonall_enterfield_text_amount_ccy')
+                                                }
+                                                keyboardType="numeric"
+                                                maxLength={15}
+                                                placeholderTextColor="#afafaf"
+                                                className="text-[--color-text]"
+                                                value={closePositionData.price}
+                                                style={[inputFontStyle]}
+                                                onChangeText={(text) => {
+                                                    setClosePositionData((prev) => ({
+                                                        ...prev,
+                                                        price: formatDecimalInput(
+                                                            text,
+                                                            currentContract?.pricePrecision,
+                                                        ),
+                                                    }))
+                                                }}
+                                            />
+                                        </Input>
+                                    )}
+
+                                    {entrustType.key === 'marketPrice' && (
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[--color-text-subtle] font-[400] text-center"
                                             style={proportStyles.fs14}
                                         >
-                                            {item.label}
-                                        </Text>
-                                    </View>
-                                )}
-                                dropdownStyle={{
-                                    top: 40,
-                                    left: 0,
-                                    minWidth: 70,
-                                }}
-                                options={options}
-                                defaultSelectedKey={entrustType.key}
-                                onSelect={(opction) => {
-                                    setEntrustType(opction)
-                                    // console.log('选中:', key, opction)
-                                }}
-                            />
+                                            {t('swaptrade_modal_dialog_option_market')}
+                                        </AppText>
+                                    )}
+                                </View>
+                            </View>
+                            <View className="flex-col w-[30%]" style={proportStyles.gap8}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {t('stonks_order_type')}
+                                </AppText>
+                                <DropdownSelector
+                                    renderTrigger={() => (
+                                        <View
+                                            className="flex-row items-center justify-between bg-[--color-background-primary50]"
+                                            style={[
+                                                proportStyles.p12,
+                                                proportStyles.br5,
+                                                proportStyles.h48,
+                                            ]}
+                                        >
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[--color-text] font-[500]"
+                                                style={[proportStyles.fs14, proportStyles.lh16]}
+                                            >
+                                                {entrustType.label}
+                                            </AppText>
+                                            <Icon size={16} color="--color-text" icon="&#xe638;" />
+                                        </View>
+                                    )}
+                                    renderItem={(item) => (
+                                        <View
+                                            className="w-[100%] flex-row justify-center items-center"
+                                            style={[proportStyles.ph8, proportStyles.pv8]}
+                                        >
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[--color-text] font-[400]"
+                                                style={proportStyles.fs14}
+                                            >
+                                                {item.label}
+                                            </AppText>
+                                        </View>
+                                    )}
+                                    dropdownStyle={{
+                                        top: 40,
+                                        left: 0,
+                                        minWidth: 70,
+                                    }}
+                                    options={options}
+                                    defaultSelectedKey={entrustType.key}
+                                    onSelect={(opction) => {
+                                        setEntrustType(opction)
+                                        // console.log('选中:', key, opction)
+                                    }}
+                                />
+                            </View>
+                        </View>
+
+                        {/* <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[14px] font-[500]">
+                        数量(USD)
+                    </AppText> */}
+                        <HStack className="justify-between">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-subtle]"
+                                style={proportStyles.fs14}
+                            >
+                                {t('swaptrade_input_placeholder_label_amount')} (USDT)
+                            </AppText>
+                            <VStack className="flex-row items-center">
+                                <Icon size={14} color="--color-text" icon="&#xe653;" />
+                                <AppText
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                    className="text-[--color-text] font-[500]"
+                                    style={[
+                                        proportStyles.ml4,
+                                        proportStyles.fs12,
+                                        proportStyles.lh14,
+                                    ]}
+                                >
+                                    {truncateDecimals(currentPosition.nowAmtTotal, 4)}{' '}
+                                    {t('commonall_enterfield_btn_max')}
+                                </AppText>
+                            </VStack>
+                        </HStack>
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
+                            <Input
+                                variant="outline"
+                                isDisabled={false}
+                                isInvalid={false}
+                                isReadOnly={false}
+                                className="w-full border-0 h-[20px] ml-[-8px] flex-1"
+                            >
+                                <InputField
+                                    placeholder={
+                                        t('commonall_enterfield_text_please_enter') +
+                                        t('commonall_enterfield_text_quantity')
+                                    }
+                                    keyboardType="numeric"
+                                    // maxLength={11}
+                                    style={[inputFontStyle]}
+                                    value={getDisplayText()}
+                                    placeholderTextColor="#afafaf"
+                                    onChangeText={handleQuantityChange}
+                                    className="text-[--color-text]"
+                                />
+                            </Input>
+                            <Pressable onPress={handleMaxAmount}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[#4A99E9] font-[400]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {' '}
+                                    {t('commonall_column_tab_all')}
+                                </AppText>
+                            </Pressable>
                         </View>
                     </View>
+                    <View style={[proportStyles.mb30, proportStyles.mt10]}>
+                        <StepSelector
+                            steps={numbersteps}
+                            value={positionNumber}
+                            onValueChange={setPositionNumber}
+                            customSymbol="%"
+                        />
+                        {/* ✅ 显示预期盈亏 */}
 
-                    {/* <Text className="text-[--color-text-subtle] text-[14px] font-[500]">
-                        数量(USD)
-                    </Text> */}
-                    <HStack className="justify-between">
-                        <Text className="text-[--color-text-subtle]" style={proportStyles.fs14}>
-                            {t('swaptrade_input_placeholder_label_amount')} (USD)
-                        </Text>
-                        <VStack className="flex-row items-center">
-                            <Icon size={14} color="--color-text" icon="&#xe653;" />
-                            <Text
-                                className="text-[--color-text] font-[500]"
-                                style={[proportStyles.ml4, proportStyles.fs12, proportStyles.lh14]}
+                        <View
+                            className="flex-row items-center justify-between"
+                            style={proportStyles.pt12}
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-subtle] font-[400]"
+                                style={proportStyles.fs14}
                             >
-                                {truncateDecimals(currentPosition.nowAmtTotal, 4)}{' '}
-                                {t('commonall_enterfield_btn_max')}
-                            </Text>
-                        </VStack>
-                    </HStack>
+                                {t('stonks_pnL_estimated')}
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                className={`text-[${calculateExpectedPnL.pnl > 0 ? '--color-text-up' : calculateExpectedPnL.pnl === 0 ? '--color-text-subtle' : '--color-text-down'}] font-[600]`}
+                                style={proportStyles.fs14}
+                            >
+                                {calculateExpectedPnL.pnl > 0 ? '+' : ''}
+                                {calculateExpectedPnL.pnl} USDT
+                            </AppText>
+                        </View>
+                    </View>
                     <View
-                        className="bg-[--color-background-primary50] flex-row items-center justify-between"
-                        style={[proportStyles.p12, proportStyles.br5]}
-                    >
-                        <Input
-                            variant="outline"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            className="w-full border-0 h-[20px] ml-[-8px] flex-1"
-                        >
-                            <InputField
-                                placeholder={
-                                    t('commonall_enterfield_text_please_enter') +
-                                    t('commonall_enterfield_text_amount_ccy')
-                                }
-                                keyboardType="numeric"
-                                // maxLength={11}
-                                value={getDisplayText()}
-                                placeholderTextColor="#afafaf"
-                                onChangeText={handleQuantityChange}
-                                className="text-[--color-text]"
-                            />
-                        </Input>
-                        <Pressable onPress={handleMaxAmount}>
-                            <Text className="text-[#4A99E9] font-[400]" style={proportStyles.fs14}>
-                                {' '}
-                                {t('commonall_column_tab_all')}
-                            </Text>
-                        </Pressable>
+                        className="border-b border-[--color-background-primary100]"
+                        style={[proportStyles.mt20, proportStyles.mb20]}
+                    ></View>
+                    <View style={proportStyles.mb20}>
+                        <Button
+                            title={t('commonall_filter_btn_apply')}
+                            type={isButtonEnabled ? 'black' : 'disable'}
+                            isRounded
+                            isDisabled={!isButtonEnabled}
+                            fontColor={'#000000'}
+                            style={
+                                isButtonEnabled
+                                    ? {
+                                          backgroundColor: '#BCFF2F',
+                                      }
+                                    : undefined
+                            }
+                            onPress={clickPositionButton}
+                        ></Button>
                     </View>
                 </View>
-                <View style={[proportStyles.mb30, proportStyles.mt10]}>
-                    <StepSelector
-                        steps={numbersteps}
-                        value={positionNumber}
-                        onValueChange={setPositionNumber}
-                        customSymbol="%"
-                    />
-                    {/* ✅ 显示预期盈亏 */}
-
-                    <View
-                        className="flex-row items-center justify-between"
-                        style={proportStyles.pt12}
-                    >
-                        <Text
-                            className="text-[--color-text-subtle] font-[400]"
-                            style={proportStyles.fs14}
-                        >
-                            {t('stonks_pnL_estimated')}
-                        </Text>
-                        <Text
-                            className={`text-[${calculateExpectedPnL.pnl > 0 ? '--color-text-up' : calculateExpectedPnL.pnl === 0 ? '--color-text-subtle' : '--color-text-down'}] font-[600]`}
-                            style={proportStyles.fs14}
-                        >
-                            {calculateExpectedPnL.pnl > 0 ? '+' : ''}
-                            {calculateExpectedPnL.pnl} USD
-                        </Text>
-                    </View>
-                </View>
-                <View
-                    className="border-b border-[--color-background-primary100]"
-                    style={[proportStyles.mt20, proportStyles.mb20]}
-                ></View>
-                <View style={proportStyles.mb20}>
-                    <Button
-                        title={t('commonall_filter_btn_apply')}
-                        type={isButtonEnabled ? 'black' : 'disable'}
-                        isRounded
-                        isDisabled={!isButtonEnabled}
-                        fontColor={'#000000'}
-                        style={
-                            isButtonEnabled
-                                ? {
-                                      backgroundColor: '#BCFF2F',
-                                  }
-                                : undefined
-                        }
-                        onPress={clickPositionButton}
-                    ></Button>
-                </View>
-            </View>
             </TouchableWithoutFeedback>
         </BottomCard>
     )

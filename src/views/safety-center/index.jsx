@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -6,6 +6,7 @@ import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import translations from '@/views/login/components/code-info'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 
 const SafetyCenter = () => {
     const { t, i18n } = useTranslation()
@@ -26,12 +27,19 @@ const SafetyCenter = () => {
         <View className="flex-1 bg-[--bg-color] pt-4">
             <VStack className="rounded-2xl">
                 <HStack className="items-center justify-between px-4 h-14">
-                    <Text className="text-[14px] font-medium text-[--color-text]">
+                    <AppText
+                        className="text-[14px] font-medium text-[--color-text]"
+                        fontFamily="medium"
+                    >
                         {t('commonall_enterfield_title_email')}
-                    </Text>
-                    <Text className="text-[14px] font-normal text-[--color-text-weak]">
+                    </AppText>
+                    <AppText
+                        className="text-[14px] font-normal text-[--color-text-weak]"
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
                         {userInfo?.email || '--'}
-                    </Text>
+                    </AppText>
                 </HStack>
 
                 <Pressable
@@ -40,9 +48,12 @@ const SafetyCenter = () => {
                     }}
                 >
                     <HStack className="items-center justify-between px-4 h-14">
-                        <Text className="text-[14px] font-medium text-[--color-text]">
+                        <AppText
+                            className="text-[14px] font-medium text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t_local.security_login_password}
-                        </Text>
+                        </AppText>
                         <HStack className="items-center">
                             <AlignAndroidText className="text-[14px]  text-[--color-text-weak]">
                                 {t('commonall_action_modify')}
@@ -54,9 +65,12 @@ const SafetyCenter = () => {
 
                 <Pressable onPress={googleverificationHandler}>
                     <HStack className="items-center justify-between px-4 h-14">
-                        <Text className="text-[14px] font-medium text-[--color-text]">
+                        <AppText
+                            className="text-[14px] font-medium text-[--color-text]"
+                            fontFamily="medium"
+                        >
                             {t_local.stonks_authenticator_app}
-                        </Text>
+                        </AppText>
                         <HStack className="items-center">
                             <AlignAndroidText className="text-[14px]  text-[--color-text-weak]">
                                 {userInfo?.two_fa_enabled

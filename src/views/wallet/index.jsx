@@ -42,10 +42,10 @@ export default function Wallet() {
                     style={{ width: 130, height: 130 }}
                     resizeMode="contain"
                 /> */}
-                <ComingSoonIcon size={115} />
+                <ComingSoonIcon />
                 <Text
-                    style={{ width: '70%', ...proportStyles.fontSize14 }}
-                    className="text-center font-[400] text-[--color-icon-subtle]"
+                    style={{ width: '70%', ...proportStyles.fontSize14, ...proportStyles.mt23 }}
+                    className="text-center font-[400] text-[--color-text-subtle]"
                 >
                     {t('stonks_service_not_activated')}
                 </Text>
