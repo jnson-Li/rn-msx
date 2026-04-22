@@ -24,7 +24,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-
+import { xcardRechargeRate } from '@/api/xcard.js'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 const styles = StyleSheet.create({
     guestImage: {
@@ -102,6 +102,7 @@ const HomeHead = ({ navigation }) => {
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
+    const xcardHasBindCardRef = useRef(null)
 
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
@@ -113,7 +114,13 @@ const HomeHead = ({ navigation }) => {
 
     useEffect(() => {
         isMountedRef.current = true
-
+        xcardRechargeRate()
+            .then((res) => {
+                xcardHasBindCardRef.current = res?.data?.hasBindCard
+            })
+            .catch(() => {
+                xcardHasBindCardRef.current = null
+            })
         return () => {
             isMountedRef.current = false
         }
@@ -168,7 +175,7 @@ const HomeHead = ({ navigation }) => {
     }, [setCurrentAmount])
 
     const handleDeposit = useCallback(() => {
-        if (userType?.userType === 1) {
+        if (userType?.userType === 1 || xcardHasBindCardRef.current) {
             navigation.navigate('SelectAssetScreen', { type: 'receive' })
             return
         }
