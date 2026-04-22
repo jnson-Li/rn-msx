@@ -781,7 +781,7 @@ const Order = ({
                     title={
                         isLoggedIn
                             ? validatePayment(currencyTypeSelect.key)
-                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                ? 'USDT' + t('stonks_insufficient_balance')
                                 : t('stonks_buy_long')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
@@ -803,7 +803,7 @@ const Order = ({
                     title={
                         isLoggedIn
                             ? validatePayment(currencyTypeSelect.key)
-                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                ? 'USDT' + t('stonks_insufficient_balance')
                                 : t('stonks_sell_short')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }

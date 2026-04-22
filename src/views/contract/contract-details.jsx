@@ -52,7 +52,7 @@ export default function ContractDetails({ route }) {
     }, [headerContract])
 
     const handleTradePress = useCallback(() => {
-        navigation.navigate('BottomTabs', {
+        navigation.replace('BottomTabs', {
             screen: 'ContractPage',
             params: {
                 symbol: detailSymbol,

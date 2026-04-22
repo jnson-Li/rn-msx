@@ -269,7 +269,7 @@ const ContractHeader = ({
                                         <Pressable
                                             onPress={() => {
                                                 // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
-                                                navigation.navigate('ContractDetails', {
+                                                navigation.replace('ContractDetails', {
                                                     symbol: currentContract?.symbol,
                                                     type: currentContract?.type,
                                                     contractInfo: currentContract,
