@@ -34,6 +34,7 @@ const ContractDialogContractListItem = React.memo(
                 <TouchableOpacity
                     onPress={() => onPressItem?.(item)}
                     className={itemContainerClassName}
+                    style={{ paddingRight: 0 }}
                 >
                     {children}
                 </TouchableOpacity>

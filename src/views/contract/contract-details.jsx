@@ -2,9 +2,9 @@ import { View, Pressable, ScrollView } from 'react-native'
 import { HStack } from '@/components/ui'
 import TabView from '@/components/TabView'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
-import { useSelector, useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
-import navigation, { navigationRef } from '@/navigation/navigation'
+import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import { useTranslation } from 'react-i18next'
@@ -15,14 +15,30 @@ import { setCurrentContract } from '@/store/slices/contractslices'
 import BackIcon from '@/assets/icon/BackIcon'
 
 export default function ContractDetails({ route }) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
     const fetchSeqRef = useRef(0)
-    const [detailContract, setDetailContract] = useState(null)
+    const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
+    const [detailContract, setDetailContract] = useState(
+        routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(detailSymbol)
+            ? routeContractInfo
+            : null,
+    )
+    const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
+    const detailContractRef = useRef(detailContract)
+    const headerContract = useMemo(
+        () =>
+            detailContract
+                ? {
+                      ...detailContract,
+                      is_favorite: isFavorite ?? detailContract.is_favorite,
+                  }
+                : null,
+        [detailContract, isFavorite],
+    )
     // const headerContract = useMemo(() => {
     //     if (detailContract?.symbol === detailSymbol) return detailContract
     //     if (currentContract?.symbol === detailSymbol) return currentContract
@@ -31,11 +47,16 @@ export default function ContractDetails({ route }) {
 
     useTradingData([])
 
+    useEffect(() => {
+        detailContractRef.current = headerContract
+    }, [headerContract])
+
     const handleTradePress = useCallback(() => {
         navigation.navigate('BottomTabs', {
             screen: 'ContractPage',
             params: {
                 symbol: detailSymbol,
+                contractInfo: detailContractRef.current,
             },
         })
     }, [detailSymbol])
@@ -54,12 +75,27 @@ export default function ContractDetails({ route }) {
 
         const fetchSeq = ++fetchSeqRef.current
         let isActive = true
+
+        if (
+            routeContractInfo?.symbol &&
+            String(routeContractInfo.symbol) === String(detailSymbol)
+        ) {
+            setDetailContract(routeContractInfo)
+            setIsFavorite(routeContractInfo.is_favorite)
+            dispatch(setCurrentContract({ ...routeContractInfo }))
+            return () => {
+                isActive = false
+            }
+        }
+
         setDetailContract(null)
+        setIsFavorite(undefined)
 
         getStockContractDetailBySymbol(detailSymbol)
             .then((res) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
                 setDetailContract({ ...res.data })
+                setIsFavorite(res.data?.is_favorite)
                 dispatch(setCurrentContract({ ...res.data }))
             })
             .catch((err) => {
@@ -70,7 +106,7 @@ export default function ContractDetails({ route }) {
         return () => {
             isActive = false
         }
-    }, [dispatch, detailSymbol])
+    }, [dispatch, detailSymbol, routeContractInfo])
 
     const tabsConfig = useMemo(
         () => [
@@ -96,7 +132,8 @@ export default function ContractDetails({ route }) {
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
-                            contractInfo={detailContract}
+                            contractInfo={headerContract}
+                            onFavoriteChange={setIsFavorite}
                             onPressOpen={() => {
                                 bottomCardRef.current?.present()
                             }}

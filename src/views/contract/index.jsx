@@ -14,6 +14,8 @@ import { useIsFocused } from '@react-navigation/native'
 
 export default function ContractPage({ route, navigation }) {
     const currentContract = useSelector((state) => state.contract.currentContract)
+    const routeContractInfo = route.params?.contractInfo
+    const targetSymbol = route.params?.symbol || routeContractInfo?.symbol
     const bottomCardRef = useRef(null)
     const isFocused = useIsFocused()
 
@@ -67,7 +69,7 @@ export default function ContractPage({ route, navigation }) {
     // 重点  清空路由参数
     useEffect(() => {
         const unsubscribe = navigation.addListener('blur', () => {
-            navigation.setParams({ symbol: undefined })
+            navigation.setParams({ symbol: undefined, contractInfo: undefined })
         })
         return unsubscribe
     }, [navigation])
@@ -75,13 +77,18 @@ export default function ContractPage({ route, navigation }) {
     // 重点：只依赖路由参数变化，不依赖 currentContract?.symbol
     // 否则 fetchContractDetail 更新 Redux 后 currentContract.symbol 变化会再次触发本 effect
     useEffect(() => {
-        const symbol = route.params?.symbol || currentContract?.symbol || 'BTCUSDT'
+        const symbol = targetSymbol || currentContract?.symbol || 'BTCUSDT'
+
+        if (routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(symbol)) {
+            dispatch(setCurrentContract({ ...routeContractInfo, _fetchedAt: Date.now() }))
+            return
+        }
 
         // console.log('initialSymbolRef', symbol, currentContract?.symbol)
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [fetchContractDetail, route.params?.symbol])
+    }, [dispatch, fetchContractDetail, routeContractInfo, targetSymbol])
 
     // 实时获取合约持仓信息
     // useEffect(() => {
@@ -99,6 +106,8 @@ export default function ContractPage({ route, navigation }) {
     return (
         <>
             <ContractTabsContent
+                targetSymbol={targetSymbol}
+                initialContractInfo={routeContractInfo}
                 onPressOpen={() => {
                     bottomCardRef.current?.present()
                 }}

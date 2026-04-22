@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
-import { useSelector } from 'react-redux'
 import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -12,8 +11,7 @@ import { scale, verticalScale } from '@/utils/size-matters'
 
 export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     const { t } = useTranslation()
-    const storeCurrentContract = useSelector((state) => state.contract.currentContract)
-    const currentContract = contractInfo || storeCurrentContract
+    const currentContract = contractInfo
     const insets = useSafeAreaInsets()
     useEffect(() => {
         const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {

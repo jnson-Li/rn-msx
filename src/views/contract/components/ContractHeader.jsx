@@ -26,6 +26,7 @@ const ContractHeader = ({
     useInternalData = true,
     marklist = [],
     contractInfo = null,
+    onFavoriteChange,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -33,8 +34,7 @@ const ContractHeader = ({
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const favoriteClickAtRef = useRef(0)
 
-    const storeCurrentContract = useSelector((state) => state.contract.currentContract)
-    const currentContract = contractInfo || storeCurrentContract
+    const currentContract = contractInfo
     const [realtimeVersion, setRealtimeVersion] = useState(0)
     const { t } = useTranslation()
     const toast = useToast()
@@ -102,6 +102,7 @@ const ContractHeader = ({
 
                 const newFavorite = isCollection ? 0 : 1
                 dispatch(setCurrentContract((prev) => ({ ...prev, is_favorite: newFavorite })))
+                onFavoriteChange?.(newFavorite)
                 setIsCollection(!isCollection)
             } catch (error) {
                 console.error('Toggle favorite error:', error)
@@ -110,7 +111,7 @@ const ContractHeader = ({
                 })
             }
         })
-    }, [requireLogin, currentContract, isCollection, toast, t, dispatch])
+    }, [requireLogin, currentContract, isCollection, toast, t, dispatch, onFavoriteChange])
 
     useEffect(() => {
         setIsCollection(currentContract?.is_favorite === 1)
@@ -138,7 +139,7 @@ const ContractHeader = ({
     }, [currentChange, currentChangePercent])
 
     // 没获取到 当前的实时价格时应该也加载骨架屏
-    if (!currentContract?.symbol) {
+    if (!currentContract?.symbol || !currentContract?.type) {
         return (
             <View className="">
                 <HStack
@@ -271,6 +272,7 @@ const ContractHeader = ({
                                                 navigation.navigate('ContractDetails', {
                                                     symbol: currentContract?.symbol,
                                                     type: currentContract?.type,
+                                                    contractInfo: currentContract,
                                                 })
                                             }}
                                         >

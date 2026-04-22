@@ -10,6 +10,7 @@ import {
     Platform,
     InteractionManager,
     FlatList,
+    Pressable,
     VirtualizedList,
 } from 'react-native'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
@@ -142,6 +143,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
+    const tabHorizontalPadding = 8
 
     // Reanimated shared values
     const leftShared = useSharedValue(0)
@@ -157,7 +159,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         let left = 0
         state.routes.forEach((route) => {
             const textWidth = textWidths[route.key] || 0
-            const padding = 16
+            const padding = tabHorizontalPadding * 2
             layouts[route.key] = {
                 left,
                 width: textWidth,
@@ -169,7 +171,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             left += textWidth + padding
         })
         return layouts
-    }, [state.routes, textWidths])
+    }, [state.routes, textWidths, tabHorizontalPadding])
 
     const allMeasured = state.routes.every((r) => textWidths[r.key])
 
@@ -266,8 +268,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
             borderBottomWidth: 1,
             borderColor: jsTheme[theme].colorBorderLine,
         },
-        tabsWrapper: { flexDirection: 'row', position: 'relative' },
-        tabItem: { paddingVertical: 12, paddingHorizontal: 8 },
+        tabsWrapper: {
+            flexDirection: 'row',
+            position: 'relative',
+            marginLeft: -tabHorizontalPadding,
+            paddingRight: tabHorizontalPadding,
+        },
+        tabItem: { paddingVertical: 12, paddingHorizontal: tabHorizontalPadding },
         tabLabel: {
             fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,
@@ -303,7 +310,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                     const label = options.tabBarLabel ?? options.title ?? route.name
                     const isFocused = state.index === index
                     return (
-                        <TouchableOpacity
+                        <Pressable
                             key={route.key}
                             style={styles.tabItem}
                             onPress={() => onPress(route, index, isFocused)}
@@ -315,7 +322,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
                             >
                                 {label}
                             </Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     )
                 })}
 
