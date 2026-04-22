@@ -63,6 +63,10 @@ const styles = StyleSheet.create({
     },
     eyeIcon: {
         marginLeft: proportionalScale(4),
+        width: proportionalScale(20),
+        height: proportionalScale(32),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     balanceValue: {
         fontSize: proportionalFontScale(32),
@@ -300,7 +304,13 @@ const HomeHead = ({ navigation }) => {
                             {t('stonks_stock_account_balance')}
                         </AlignAndroidText>
                         <Pressable
-                            onPress={() => {
+                            hitSlop={8}
+                            pressRetentionOffset={12}
+                            onStartShouldSetResponder={() => true}
+                            onMoveShouldSetResponder={() => true}
+                            onResponderTerminationRequest={() => false}
+                            onPress={(event) => {
+                                event.stopPropagation?.()
                                 dispatch(setShowBalance(!showBalance))
                             }}
                             style={styles.eyeIcon}

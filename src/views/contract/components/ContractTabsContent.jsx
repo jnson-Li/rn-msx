@@ -33,7 +33,8 @@ export default function ContractTabsContent({
     const symbol = currentContract?.symbol
     const headerContract =
         targetSymbol && String(currentContract?.symbol) !== String(targetSymbol)
-            ? initialContractInfo?.symbol && String(initialContractInfo.symbol) === String(targetSymbol)
+            ? initialContractInfo?.symbol &&
+              String(initialContractInfo.symbol) === String(targetSymbol)
                 ? initialContractInfo
                 : null
             : currentContract
@@ -126,8 +127,9 @@ export default function ContractTabsContent({
             return Promise.resolve()
         }
         return getStockContractLimitOrders({ page: 1, pageSize: 100 }).then((res) => {
-            setBadge1Count(res.data?.length || 0)
-            setCurrentCommissionList(res.data || [])
+            const nextCurrentCommissionList = Array.isArray(res?.data) ? res.data : []
+            setBadge1Count(nextCurrentCommissionList.length)
+            setCurrentCommissionList(nextCurrentCommissionList)
             return res
         })
     }, [isLoggedIn])
