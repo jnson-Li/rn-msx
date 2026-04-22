@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, StyleSheet, Pressable } from 'react-native'
+import { TouchableOpacity, View, StyleSheet, Pressable, Platform } from 'react-native'
 import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
@@ -101,7 +101,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
     /** UI 线程可读，避免 worklet 内读到过期的 isActive（布局变化时误把余额写成曲线上的数） */
     const isChartActiveSV = useSharedValue(false)
     const { state, isActive } = useChartPressState({ x: 0, y: { amount: 0 } })
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
 
     useEffect(() => {
         isChartPressActiveRef.current = isActive
@@ -273,9 +273,16 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
                 <View style={styles.earningsRow}>
                     <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
-                        <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={{
+                                paddingBottom:
+                                    i18n.language === 'zh' ? (Platform.OS === 'ios' ? 2 : 4) : 0,
+                            }}
+                            useFontForAllLanguages
+                        >
                             {t('stonks_assets_today_earnings')}
-                        </DottedUnderlineText>
+                        </AppText>
                     </Pressable>
                     <View style={styles.earningsValueWrap}>
                         <AppText

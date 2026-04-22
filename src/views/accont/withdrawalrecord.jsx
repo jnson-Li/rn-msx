@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import { proportStyles } from '@/styles/proportStyles'
-
+import EmptyDataComponent from '@/components/EmptyDataComponent'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 export default function WithdrawalRecord() {
@@ -151,28 +151,6 @@ export default function WithdrawalRecord() {
 
     const colors = jsTheme[theme]
 
-    if (Array.isArray(recodeList) && recodeList.length === 0 && !loading) {
-        return (
-            <View
-                style={{ height: '80%' }}
-                className="items-center justify-center bg-[--color-background]"
-            >
-                <Image
-                    source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    style={[styles.emptyImage, proportStyles.mb12]}
-                    resizeMode="contain"
-                />
-                <AppText
-                    fontFamily="medium"
-                    className="text-[--color-text-subtle]"
-                    style={proportStyles.fs14}
-                >
-                    {t('colisting_list_text_nodata')}
-                </AppText>
-            </View>
-        )
-    }
-
     return (
         <View
             className="flex-1 bg-[--color-background]"
@@ -182,10 +160,23 @@ export default function WithdrawalRecord() {
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}
                 renderItem={renderItem}
-                contentContainerStyle={proportStyles.pb16}
+                contentContainerStyle={[proportStyles.pb16, { flexGrow: 1 }]}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                    !loading ? (
+                        <View
+                            style={{ flex: 1 }}
+                            className="items-center justify-center bg-[--color-background]"
+                        >
+                            <EmptyDataComponent
+                                showEmpty={true}
+                                customText={t('common_no_related_data')}
+                            />
+                        </View>
+                    ) : null
+                }
                 ListFooterComponent={
                     loading && hasMore ? (
                         <View className="items-center justify-center" style={proportStyles.pv12}>

@@ -18,6 +18,7 @@ import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
 import { proportStyles } from '@/styles/proportStyles'
+import EmptyDataComponent from '@/components/EmptyDataComponent'
 
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
@@ -301,7 +302,7 @@ export default function RechargeRecord() {
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}
                 renderItem={renderItem}
-                contentContainerStyle={proportStyles.pb16}
+                contentContainerStyle={[proportStyles.pb16, { flexGrow: 1 }]}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
@@ -317,8 +318,8 @@ export default function RechargeRecord() {
                 }
                 ListEmptyComponent={
                     !loading ? (
-                        <View style={{ height: 400 }} className="items-center justify-center">
-                            <Image
+                        <View style={{ flex: 1 }} className="items-center justify-center">
+                            {/* <Image
                                 source={theme === 'dark' ? EmptyDark : EmptyLight}
                                 style={[styles.emptyImage, proportStyles.mb12]}
                                 resizeMode="contain"
@@ -329,7 +330,11 @@ export default function RechargeRecord() {
                                 style={proportStyles.fs14}
                             >
                                 {t('colisting_list_text_nodata')}
-                            </AppText>
+                            </AppText> */}
+                            <EmptyDataComponent
+                                showEmpty={true}
+                                customText={t('common_no_related_data')}
+                            />
                         </View>
                     ) : null
                 }
