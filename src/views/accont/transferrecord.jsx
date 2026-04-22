@@ -75,15 +75,17 @@ export default function TransferRecord() {
         // 1  交易账户
         // 5  X Card账户
         if (from == '3' && to == '1')
-            return `(${t('xcard_funds')} > ${t('tradechart_header_nav_btn_trade')})`
-        if (from == '3' && to == '5') return `(${t('xcard_funds')} > ${t('account_asset_xcard')})`
+            return `(${t('xcard_funding_account')} -> ${t('account_asset_trading_account')})`
+        if (from == '3' && to == '5')
+            return `(${t('xcard_funding_account')} -> ${t('account_asset_xcard')})`
         if (from == '1' && to == '3')
-            return `(${t('tradechart_header_nav_btn_trade')} > ${t('xcard_funds')})`
-        if (from == '5' && to == '3') return `(${t('account_asset_xcard')} > ${t('xcard_funds')})`
+            return `(${t('account_asset_trading_account')} -> ${t('xcard_funding_account')})`
+        if (from == '5' && to == '3')
+            return `(${t('account_asset_xcard')} -> ${t('xcard_funding_account')})`
         if (from == '1' && to == '5')
-            return `(${t('tradechart_header_nav_btn_trade')} > ${t('account_asset_xcard')})`
+            return `(${t('account_asset_trading_account')} -> ${t('account_asset_xcard')})`
         if (from == '5' && to == '1')
-            return `(${t('account_asset_xcard')} > ${t('tradechart_header_nav_btn_trade')})`
+            return `(${t('account_asset_xcard')} -> ${t('account_asset_trading_account')})`
         return ''
     }
 
@@ -180,7 +182,7 @@ export default function TransferRecord() {
 
     return (
         <View
-            className="flex-1 bg-[--color-background]"
+            className="flex-1 mt-4 bg-[--color-background]"
             style={[proportStyles.ph20, proportStyles.pb16]}
         >
             <FlatList

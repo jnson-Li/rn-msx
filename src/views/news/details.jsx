@@ -1,13 +1,87 @@
-import { getMointArticleDetail, getMointArticleRelated } from '@/api/news.js'
+import { getMointArticleDetail } from '@/api/news.js'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { View, TouchableOpacity, ScrollView, FlatList, useWindowDimensions } from 'react-native'
+import { useEffect, useState, useRef } from 'react'
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
 import AppText from '@/components/AppText'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+        paddingTop: proportionalVerticalScale(16),
+    },
+    skeletonColumn: {
+        width: '100%',
+        height: '100%',
+        gap: proportionalVerticalScale(8),
+    },
+    skeletonTitleRow: {
+        width: '100%',
+        height: proportionalVerticalScale(32),
+    },
+    skeletonMetaRow: {
+        width: proportionalScale(160),
+        height: proportionalVerticalScale(16),
+        marginTop: proportionalVerticalScale(32),
+        alignSelf: 'flex-start',
+    },
+    skeletonContentRow: {
+        width: '100%',
+        height: proportionalVerticalScale(24),
+    },
+    skeletonContentRowFirst: {
+        marginTop: proportionalVerticalScale(32),
+    },
+    skeletonContentRowSpacing: {
+        marginTop: proportionalVerticalScale(8),
+    },
+    title: {
+        fontSize: proportionalFontScale(20),
+        lineHeight: proportionalFontScale(28),
+    },
+    publishTime: {
+        marginTop: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+    summary: {
+        marginVertical: proportionalVerticalScale(40),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(24),
+    },
+    htmlParagraph: {
+        lineHeight: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(16),
+    },
+    htmlHeading: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+    },
+    htmlHeadingLarge: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(28),
+        marginTop: proportionalVerticalScale(24),
+        marginBottom: proportionalVerticalScale(12),
+    },
+    htmlList: {
+        lineHeight: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(16),
+        marginBottom: proportionalVerticalScale(8),
+    },
+})
+
 const NewsDetails = ({ route }) => {
     const newsDetailsRef = useRef({})
     const [newsDetails, setNewsDetails] = useState({})
@@ -17,6 +91,7 @@ const NewsDetails = ({ route }) => {
     const { width } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
+    const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
     // 时间格式化函数
     const formatArticleTime = (timestamp) => {
         if (!timestamp) return ''
@@ -70,80 +145,113 @@ const NewsDetails = ({ route }) => {
         getNewsDetails()
     }, [id, i18n.language])
     return (
-        <View
-            style={{
-                flex: 1,
-                paddingHorizontal: 16,
-                paddingTop: 16,
-                paddingBottom: insets.bottom,
-            }}
-        >
+        <View style={[styles.container, { paddingBottom: insets.bottom }]}>
             {loading ? (
                 <SkeletonLoading
                     background={theme === 'light' ? '#d9d9d9' : '#555555'}
                     highlight={theme === 'light' ? '#ffffff' : '#666666'}
                 >
-                    <View className="flex-col w-full h-full gap-2">
-                        <View className="w-full h-8 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full h-8 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full h-8 bg-[--color-background-primary100] rounded"></View>
+                    <View style={styles.skeletonColumn}>
                         <View
-                            className="w-40 mt-8 h-4 bg-[--color-background-primary100] rounded"
-                            style={{ alignSelf: 'flex-start' }}
+                            className="bg-[--color-background-primary100] rounded"
+                            style={styles.skeletonTitleRow}
                         ></View>
-                        <View className="w-full mt-8 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
-                        <View className="w-full mt-2 h-6 bg-[--color-background-primary100] rounded"></View>
+                        <View
+                            className="bg-[--color-background-primary100] rounded"
+                            style={styles.skeletonTitleRow}
+                        ></View>
+                        <View
+                            className="bg-[--color-background-primary100] rounded"
+                            style={styles.skeletonTitleRow}
+                        ></View>
+                        <View
+                            className="bg-[--color-background-primary100] rounded"
+                            style={styles.skeletonMetaRow}
+                        ></View>
+                        <View
+                            className="bg-[--color-background-primary100] rounded"
+                            style={[styles.skeletonContentRow, styles.skeletonContentRowFirst]}
+                        ></View>
+                        {Array.from({ length: 14 }).map((_, index) => (
+                            <View
+                                key={index}
+                                className="bg-[--color-background-primary100] rounded"
+                                style={[
+                                    styles.skeletonContentRow,
+                                    styles.skeletonContentRowSpacing,
+                                ]}
+                            ></View>
+                        ))}
                     </View>
                 </SkeletonLoading>
             ) : (
                 <ScrollView>
                     <AppText
-                        className="text-[--color-text] text-[20px] font-medium"
+                        className="text-[--color-text] font-medium"
                         fontFamily="medium"
+                        style={styles.title}
                     >
                         {newsDetails?.title?.[0]?.content ?? ''}
                     </AppText>
                     <AppText
-                        className="text-[--color-text-weak] mt-6 text-[14px]"
+                        className="text-[--color-text-weak]"
                         fontFamily="regular"
                         useFontForAllLanguages
+                        style={styles.publishTime}
                     >
                         {formatArticleTime(newsDetails?.ctime)}
                     </AppText>
-                    <AppText className="text-[--color-text] text-[16px] my-10" fontFamily="regular">
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="regular"
+                        style={styles.summary}
+                    >
                         {t('stonks_summary')}: {newsDetails?.abstract?.[0]?.content ?? ''}
                     </AppText>
                     <RenderHTML
                         contentWidth={width}
                         source={{ html: decodeHtml(newsDetails?.content?.[0]?.content ?? '') }}
+                        baseStyle={{ color: htmlTextColor }}
                         tagsStyles={{
                             p: {
-                                color: theme == 'dark' ? '#fff' : '#000',
+                                color: htmlTextColor,
+                                ...styles.htmlParagraph,
                             },
-
+                            li: {
+                                color: htmlTextColor,
+                                ...styles.htmlList,
+                            },
+                            ul: {
+                                color: htmlTextColor,
+                                ...styles.htmlList,
+                            },
+                            ol: {
+                                color: htmlTextColor,
+                                ...styles.htmlList,
+                            },
+                            h1: {
+                                color: htmlTextColor,
+                                ...styles.htmlHeadingLarge,
+                            },
+                            h2: {
+                                color: htmlTextColor,
+                                ...styles.htmlHeadingLarge,
+                            },
+                            h3: {
+                                color: htmlTextColor,
+                                ...styles.htmlHeading,
+                            },
                             h6: {
-                                color: theme == 'dark' ? '#fff' : '#000',
+                                color: htmlTextColor,
+                                ...styles.htmlHeading,
                             },
-
                             h5: {
-                                color: theme == 'dark' ? '#fff' : '#000',
+                                color: htmlTextColor,
+                                ...styles.htmlHeading,
                             },
-
                             h4: {
-                                color: theme == 'dark' ? '#fff' : '#000',
+                                color: htmlTextColor,
+                                ...styles.htmlHeading,
                             },
                         }}
                     />

@@ -1116,7 +1116,7 @@ const VerificationCode = () => {
                             <View className="w-full" style={styles.formSection}>
                                 {bannerText ? (
                                     <View
-                                        className="flex-row items-center gap-1 border border-[--color-border-line] bg-[--color-border-header]"
+                                        className="flex-row gap-3 items-center border border-[--color-border-line] bg-[--color-border-header]"
                                         style={styles.infoCard}
                                     >
                                         <Icon

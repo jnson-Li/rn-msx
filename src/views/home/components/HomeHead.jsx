@@ -5,7 +5,7 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { StyleSheet, View, Pressable } from 'react-native'
+import { InteractionManager, StyleSheet, View, Pressable } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
@@ -103,6 +103,8 @@ const HomeHead = ({ navigation }) => {
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
     const xcardHasBindCardRef = useRef(null)
+    const guestAnimationRef = useRef(null)
+    const [guestAnimationLayoutReady, setGuestAnimationLayoutReady] = useState(false)
 
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
@@ -184,14 +186,50 @@ const HomeHead = ({ navigation }) => {
         setBindCardPresentKey((k) => k + 1)
         setBindCardPopVisible(true)
     }, [navigation, userType?.userType])
+
+    const playGuestAnimation = useCallback(() => {
+        if (isLoggedIn) return
+
+        guestAnimationRef.current?.reset?.()
+        guestAnimationRef.current?.play?.()
+    }, [isLoggedIn])
+
+    useEffect(() => {
+        if (isLoggedIn || !isFocused || !guestAnimationLayoutReady) {
+            guestAnimationRef.current?.pause?.()
+            return
+        }
+
+        let cancelled = false
+        const task = InteractionManager.runAfterInteractions(() => {
+            requestAnimationFrame(() => {
+                if (cancelled) return
+                playGuestAnimation()
+            })
+        })
+
+        return () => {
+            cancelled = true
+            task.cancel?.()
+            guestAnimationRef.current?.pause?.()
+        }
+    }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
+
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
                     <LottieView
+                        ref={guestAnimationRef}
                         source={theme === 'light' ? homeLogin_ligth : homeLogin}
                         style={styles.guestImage}
                         resizeMode="contain"
+                        onLayout={() => {
+                            setGuestAnimationLayoutReady(true)
+                            requestAnimationFrame(() => {
+                                playGuestAnimation()
+                            })
+                        }}
                         autoPlay
                         loop
                     />

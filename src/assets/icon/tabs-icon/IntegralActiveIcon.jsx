@@ -6,12 +6,11 @@ const IntegralActiveIcon = ({ size = 18, fill }) => {
     const theme = useSelector((state) => state.user.theme)
 
     const fillColor = fill ?? (theme === 'light' ? '#000000' : '#BCFF2F')
-    const width = (size * 20) / 17
 
     return (
-        <Svg width={width} height={size} viewBox="0 0 20 17" fill="none">
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <Path
-                d="M20 4.5V15.5C20 16.0523 19.5523 16.5 19 16.5H1C0.447715 16.5 0 16.0523 0 15.5V4.5H20ZM10 7.95312L12.5459 10.499L10 13.0449L11.4541 14.5L14 11.9541L16.5459 14.499L18.001 13.0449L15.4541 10.499L18 7.95312L16.5459 6.49902L14 9.04492L11.4551 6.49805L10 7.95312ZM19 0C19.5523 0 20 0.447715 20 1V3H0V1C0 0.447715 0.447715 2.73808e-08 1 0H19Z"
+                d="M22 8.25V19.25C22 19.8023 21.5523 20.25 21 20.25H3C2.44772 20.25 2 19.8023 2 19.25V8.25H22ZM12 11.7031L14.5459 14.249L12 16.7949L13.4541 18.25L16 15.7041L18.5459 18.249L20.001 16.7949L17.4541 14.249L20 11.7031L18.5459 10.249L16 12.7949L13.4551 10.248L12 11.7031ZM21 3.75C21.5523 3.75 22 4.19772 22 4.75V6.75H2V4.75C2 4.19772 2.44772 3.75 3 3.75H21Z"
                 fill={fillColor}
             />
         </Svg>

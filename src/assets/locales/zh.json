@@ -584,7 +584,7 @@
     "account_asset_estimated_fee": "预计手续费",
     "account_asset_actual_arrival": "实际到账",
     "account_asset_transfer_min_amount": "划转金额不能小于{num} USD",
-    "account_asset_enter_transfer_amount": "请输入划转金额,最低划转{num}",
+    "account_asset_enter_transfer_amount": "请输入划转金额，最低{num}",
     "account_asset_from": "从",
     "account_asset_to": "到",
     "account_asset_go": "去",

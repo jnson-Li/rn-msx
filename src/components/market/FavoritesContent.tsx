@@ -30,6 +30,7 @@ interface Props {
     contentContainerStyle?: any
     onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
+    showCategoryTabs?: boolean
 }
 
 const styles = StyleSheet.create({
@@ -77,6 +78,7 @@ export default function FavoritesContent({
     contentContainerStyle,
     onPressMore,
     onCategoryTabsInteractionChange,
+    showCategoryTabs = true,
 }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const favoriteState = useSelector((state: RootState) => state.favorite)
@@ -178,12 +180,14 @@ export default function FavoritesContent({
 
     return (
         <View style={[styles.fullHeight, scene === 'market' ? styles.marketContent : null]}>
-            <MarketCategoryTabs
-                value={activeCategory}
-                options={activeCategoryConfig}
-                onChange={onChangeCategory}
-                onInteractionChange={onCategoryTabsInteractionChange}
-            />
+            {showCategoryTabs ? (
+                <MarketCategoryTabs
+                    value={activeCategory}
+                    options={activeCategoryConfig}
+                    onChange={onChangeCategory}
+                    onInteractionChange={onCategoryTabsInteractionChange}
+                />
+            ) : null}
 
             <MarketList
                 scrollEnabled={scrollEnabled}

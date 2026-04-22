@@ -1,5 +1,13 @@
 import React, { ReactNode, useMemo } from 'react'
-import { Pressable, ActivityIndicator, ViewStyle, StyleProp, Text, TextStyle } from 'react-native'
+import {
+    Pressable,
+    ActivityIndicator,
+    View,
+    ViewStyle,
+    StyleProp,
+    Text,
+    TextStyle,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'deal' | 'withdraw'
@@ -120,7 +128,7 @@ const AppButton = ({
         const bgClass = isDisabled ? colorConfig.disabledBg : colorConfig.bg
         const radiusClass = HAS_ROUNDED_CLASS_REGEX.test(className) ? '' : 'rounded-xl'
 
-        return `h-12 items-center justify-center ${radiusClass} ${bgClass} ${className}`
+        return `h-12 items-center justify-center overflow-hidden ${radiusClass} ${bgClass} ${className}`
     }, [isDisabled, colorConfig, className])
 
     const textColorClass = isDisabled ? colorConfig.disabledText : colorConfig.text
@@ -132,18 +140,30 @@ const AppButton = ({
             disabled={isDisabled}
             style={style}
         >
-            {loading ? (
-                <ActivityIndicator />
-            ) : typeof children === 'string' || typeof children === 'number' ? (
-                <AppText
-                    style={[textStyle]}
-                    className={` ${textColorClass} ${textClassName}`}
-                    fontFamily="medium"
-                >
-                    {children}
-                </AppText>
-            ) : (
-                children
+            {({ pressed }) => (
+                <>
+                    {loading ? (
+                        <ActivityIndicator />
+                    ) : typeof children === 'string' || typeof children === 'number' ? (
+                        <AppText
+                            style={[textStyle]}
+                            className={` ${textColorClass} ${textClassName}`}
+                            fontFamily="medium"
+                        >
+                            {children}
+                        </AppText>
+                    ) : (
+                        children
+                    )}
+
+                    {pressed && !isDisabled ? (
+                        <View
+                            pointerEvents="none"
+                            className="absolute inset-0 bg-[#000000]"
+                            style={{ opacity: 0.2 }}
+                        />
+                    ) : null}
+                </>
             )}
         </Pressable>
     )

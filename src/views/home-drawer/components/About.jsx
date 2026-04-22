@@ -191,12 +191,6 @@ const About = () => {
                             >
                                 v{pkg.version}
                             </AppText>
-                            <Icon
-                                size={proportionalScale(20)}
-                                className="text-[--color-text-weak]"
-                                style={styles.rowIcon}
-                                icon="&#xe657;"
-                            />
                         </HStack>
                     </HStack>
                 </Pressable>
