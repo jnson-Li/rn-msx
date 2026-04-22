@@ -114,7 +114,7 @@
     "account_asset_estimated_fee": "Taxa Estimada",
     "account_asset_actual_arrival": "Chegada Real",
     "account_asset_transfer_min_amount": "O valor da transferência não pode ser menor que {num} USD",
-    "account_asset_enter_transfer_amount": "Por favor, insira o valor da transferência, transferência mínima {num}",
+    "account_asset_enter_transfer_amount": "Valor mínimo de transferência {num} USDT",
     "account_asset_from": "De",
     "account_asset_to": "Para",
     "account_asset_go": "Ir",

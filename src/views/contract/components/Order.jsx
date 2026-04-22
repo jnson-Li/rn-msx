@@ -338,6 +338,7 @@ const Order = ({
 
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
     const [scroolValue, setScroolValue] = useState(0)
+
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
 
@@ -348,11 +349,12 @@ const Order = ({
 
     useEffect(() => {
         setScroolValue(0) // 重置滑块
+        updateInputField('number', '')
 
         if (orderType === 'limit') {
             limitFirstTime.current = true
         }
-    }, [orderType, symbol])
+    }, [orderType, symbol, updateInputField])
 
     // 抽离的价格更新函数
     const updatePriceBasedOnOrderType = useCallback(
@@ -583,13 +585,18 @@ const Order = ({
         [isLoggedIn, userInputInfo.number, userInputInfo.price, leverage, balance],
     )
 
+    const resetSliderAndInput = useCallback(() => {
+        setScroolValue(0)
+        updateInputField('number', '')
+    }, [updateInputField])
+
     const handleBuyClick = useCallback(() => {
         requireLogin(() => {
             verifyFunc() &&
                 closeThePositionBuyRef.current?.open(
                     userSelectMode,
                     totalAmount,
-                    setScroolValue,
+                    resetSliderAndInput,
                     limitOrderChange,
                     posListChange,
                 )
@@ -599,6 +606,7 @@ const Order = ({
         closeThePositionBuyRef,
         userSelectMode,
         totalAmount,
+        resetSliderAndInput,
         limitOrderChange,
         posListChange,
     ])
@@ -609,7 +617,7 @@ const Order = ({
                 closeThePositionSellRef.current?.open(
                     userSelectMode,
                     totalAmount,
-                    setScroolValue,
+                    resetSliderAndInput,
                     limitOrderChange,
                     posListChange,
                 )
@@ -619,6 +627,7 @@ const Order = ({
         closeThePositionSellRef,
         userSelectMode,
         totalAmount,
+        resetSliderAndInput,
         limitOrderChange,
         posListChange,
     ])

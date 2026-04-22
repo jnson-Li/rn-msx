@@ -573,7 +573,7 @@
     "account_asset_estimated_fee": "Estimated Fee",
     "account_asset_actual_arrival": "Actual Arrival",
     "account_asset_transfer_min_amount": "Transfer amount cannot be less than {num} USD",
-    "account_asset_enter_transfer_amount": "Transfer amount min {num}",
+    "account_asset_enter_transfer_amount": "Minimum transfer amount {num} USDT",
     "account_asset_from": "From",
     "account_asset_to": "To",
     "account_asset_go": "Go",
