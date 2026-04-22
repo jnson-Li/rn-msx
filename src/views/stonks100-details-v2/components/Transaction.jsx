@@ -58,40 +58,6 @@ const ENABLE_NEW_KYC_CHECK = true
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
-const MarketAmountInput = memo(
-    ({ inputKey, label, value, currencyText, onOpenCurrency, onChangeText }) => (
-        <FloatingTextInput
-            key={inputKey}
-            label={label}
-            value={value}
-            onChangeText={onChangeText}
-            style={styles.marketAmountInput}
-            className="!bg-[--background-color-bg-rh]"
-            rightElement={
-                <Pressable onPress={onOpenCurrency} style={styles.currencySelector}>
-                    <AppText
-                        className="text-[--color-text] font-[400]"
-                        style={styles.currencySelectorText}
-                        fontFamily="regular"
-                    >
-                        {currencyText}
-                    </AppText>
-                    <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
-                </Pressable>
-            }
-        />
-        // <Input
-        //     value={value}
-        //     onChangeText={onChangeText}
-        //     className="!bg-[--background-color-bg-rh]"
-        // />
-    ),
-    (prev, next) =>
-        prev.inputKey === next.inputKey &&
-        prev.label === next.label &&
-        prev.value === next.value &&
-        prev.currencyText === next.currencyText,
-)
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -917,7 +883,7 @@ const Transaction = memo(({ currentUS }) => {
                     )}
 
                     {/* 可用 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -944,7 +910,7 @@ const Transaction = memo(({ currentUS }) => {
                                     hitSlop={8}
                                     onPress={handleDeposit}
                                     style={styles.plusBtn}
-                                    className="items-center justify-center"
+                                    className="justify-center items-center"
                                 >
                                     <DepositIcon size={scaleUp(16)} />
                                 </Pressable>
@@ -953,7 +919,7 @@ const Transaction = memo(({ currentUS }) => {
                     </HStack>
 
                     {/* 可买/可卖 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -977,7 +943,7 @@ const Transaction = memo(({ currentUS }) => {
                             className=" bg-[--background-color-bg-tip]"
                             style={styles.tradeTimeBanner}
                         >
-                            <View className="flex-row items-center gap-2">
+                            <View className="flex-row gap-2 items-center">
                                 <Icon
                                     size={scaleUp(16)}
                                     className="text-[#FDBE54]"
@@ -1222,7 +1188,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -1257,7 +1223,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="items-center justify-between w-full"
+                            className="justify-between items-center w-full"
                             style={styles.sheetHeader}
                         >
                             <AppText
@@ -1396,6 +1362,7 @@ const styles = StyleSheet.create({
     },
     infoValue: {
         fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(18),
         fontWeight: '400',
     },
     plusBtn: {
@@ -1466,7 +1433,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        paddingHorizontal: scaleUp(16),
         paddingVertical: scaleUpVertical(14),
         // borderBottomWidth: StyleSheet.hairlineWidth,
         // borderBottomColor: 'rgba(255,255,255,0.06)',
