@@ -308,11 +308,8 @@ export const RWAContract = React.memo(function RWAContract({ item, handleShare, 
 
     const handleClickSymbol = (symbol, coType) => {
         const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: {
-                symbol: filterSymbol,
-            },
+        navigation.navigate('ContractDetails', {
+            symbol: filterSymbol,
         })
     }
 

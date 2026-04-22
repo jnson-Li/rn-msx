@@ -290,7 +290,13 @@ const Order = ({
     const options = useMemo(
         () => [
             { key: 'amount', label: 'USDT' },
-            { key: 'number', label: currentContract?.type === 1 ? symbol + '.M' : symbol },
+            {
+                key: 'number',
+                label:
+                    currentContract?.type === 1
+                        ? symbol + '.M'
+                        : String(symbol).replace('USDT', ''),
+            },
         ],
         [symbol, currentContract?.type],
     )

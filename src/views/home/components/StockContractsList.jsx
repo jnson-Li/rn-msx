@@ -228,7 +228,7 @@ const StockContractsList = ({
                             <TouchableOpacity
                                 onPress={() => {
                                     close && close()
-                                    navigation.navigate('ContractPage', item)
+                                    navigation.navigate('ContractDetails', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"
                             >

@@ -1,24 +1,21 @@
 import React from 'react'
-import { TouchableOpacity, View } from 'react-native'
+import { TouchableOpacity, View, Pressable } from 'react-native'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { scale } from '@/utils/size-matters'
+import { scale, ps } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 const ContractDialogContractListItem = React.memo(
     ({
         item,
         onPressFavorite,
         onPressItem,
-        itemContainerClassName = 'py-2.5 px-2 flex-1',
+        itemContainerClassName = 'py-2.5 flex-1',
         children,
     }) => {
         const theme = useSelector((state) => state.user.theme)
         // console.log('item>>>>>>>>>>>>', item)
         return (
             <View className="flex-row items-center">
-                <TouchableOpacity
-                    hitSlop={styles.favoriteHitSlop}
-                    onPress={() => onPressFavorite?.(item)}
-                >
+                <Pressable hitSlop={styles.favoriteHitSlop} onPress={() => onPressFavorite?.(item)}>
                     <FavoriteIcon
                         borderColor={item.is_favorite || item.isFavorite ? '#FEAE2B' : '#afafaf'}
                         fill={
@@ -30,13 +27,14 @@ const ContractDialogContractListItem = React.memo(
                         }
                         size={scale(22)}
                     />
-                </TouchableOpacity>
-                <TouchableOpacity
+                </Pressable>
+                <Pressable
                     onPress={() => onPressItem?.(item)}
                     className={itemContainerClassName}
+                    style={{ paddingRight: 0, paddingHorizontal: ps(12) }}
                 >
                     {children}
-                </TouchableOpacity>
+                </Pressable>
             </View>
         )
     },

@@ -1,84 +1,128 @@
-import { View, Text, TouchableOpacity, Pressable, ScrollView } from 'react-native'
-import { HStack, VStack } from '@/components/ui'
+import { View, Pressable, ScrollView } from 'react-native'
+import { HStack } from '@/components/ui'
 import TabView from '@/components/TabView'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
-import Stonk100Abstract from '@/views/contract/components/Stonk100Abstract'
-import Stonk100About from '@/views/contract/components/Stonk100About'
-import { useSelector, useDispatch } from 'react-redux'
-import { useRef, useState, useEffect, useMemo } from 'react'
+import { useDispatch } from 'react-redux'
+import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import { queryContractDetail } from '@/api/contract'
 import ContractDialog from '@/views/contract/components/ContractDialog'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
-import { scale, verticalScale } from '@/utils/size-matters'
 import BackIcon from '@/assets/icon/BackIcon'
 
 export default function ContractDetails({ route }) {
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    // const resolution = useSelector((state) => state.contract.resolution || '15m')
-    const language = useSelector((state) => state.user.language)
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
-    const [contractSummary, setContractSummary] = useState({})
-    const [constractDetail, setConstractDetail] = useState('')
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
+    const fetchSeqRef = useRef(0)
+    const routeContractInfo = route.params?.contractInfo
+    const detailSymbol = route.params?.symbol
+    const [detailContract, setDetailContract] = useState(
+        routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(detailSymbol)
+            ? routeContractInfo
+            : null,
+    )
+    const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
+    const detailContractRef = useRef(detailContract)
+    const headerContract = useMemo(
+        () =>
+            detailContract
+                ? {
+                      ...detailContract,
+                      is_favorite: isFavorite ?? detailContract.is_favorite,
+                  }
+                : null,
+        [detailContract, isFavorite],
+    )
+    // const headerContract = useMemo(() => {
+    //     if (detailContract?.symbol === detailSymbol) return detailContract
+    //     if (currentContract?.symbol === detailSymbol) return currentContract
+    //     return { symbol: detailSymbol, type: route.params?.type }
+    // }, [currentContract, detailContract, detailSymbol, route.params?.type])
 
-    // 注意：socketservice 是全局单例，不要在详情页 useEffect 里手动 disconnect/connect，
-    // 否则从合约页跳转过来时，前一个页面的 disconnect 可能会把这里刚建立的连接断掉（竞态）。
-    // 这里依赖 useTradingData 内部的 subscribe/unsubscribe 去触发连接与退订。
     useTradingData([])
 
     useEffect(() => {
-        const symbol = route.params?.symbol || currentContract?.symbol
+        detailContractRef.current = headerContract
+    }, [headerContract])
 
-        getStockContractDetailBySymbol(symbol)
+    const handleTradePress = useCallback(() => {
+        navigation.navigate('BottomTabs', {
+            screen: 'ContractPage',
+            params: {
+                symbol: detailSymbol,
+                contractInfo: detailContractRef.current,
+            },
+        })
+    }, [detailSymbol])
+
+    // const handleBackPress = useCallback(() => {
+    //     if (navigationRef.isReady() && navigationRef.canGoBack()) {
+    //         navigation.goBack()
+    //         return
+    //     }
+
+    //     handleTradePress()
+    // }, [handleTradePress])
+
+    useEffect(() => {
+        if (!detailSymbol) return
+
+        const fetchSeq = ++fetchSeqRef.current
+        let isActive = true
+
+        if (
+            routeContractInfo?.symbol &&
+            String(routeContractInfo.symbol) === String(detailSymbol)
+        ) {
+            setDetailContract(routeContractInfo)
+            setIsFavorite(routeContractInfo.is_favorite)
+            dispatch(setCurrentContract({ ...routeContractInfo }))
+            return () => {
+                isActive = false
+            }
+        }
+
+        setDetailContract(null)
+        setIsFavorite(undefined)
+
+        getStockContractDetailBySymbol(detailSymbol)
             .then((res) => {
+                if (!isActive || fetchSeq !== fetchSeqRef.current) return
+                setDetailContract({ ...res.data })
+                setIsFavorite(res.data?.is_favorite)
                 dispatch(setCurrentContract({ ...res.data }))
             })
             .catch((err) => {
-                console.log('获取币种详情接口失败', err)
+                if (!isActive || fetchSeq !== fetchSeqRef.current) return
+                console.log('getStockContractDetailBySymbol error:', err)
             })
-        // try {
-        //                const res = await getStockContractDetailBySymbol(symbol)
-        //                dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
-        //                // console.log('setCurrentContract>>>>>>>>>>>>>>', res.data)
-        //            } catch (err) {
-        //                console.log('setCurrentContract>>>>>>>>>>>>>>', err)
-        //            }
-    }, [dispatch, route?.params?.symbol, currentContract?.symbol])
 
-    const handleTradePress = () => {
-        navigation.goBack()
-        // navigation.navigate('TestComponents')
-    }
-
-    useEffect(() => {
-        queryContractDetail(String(currentContract?.symbol).replace('USDT', ''), {
-            lang: language,
-        }).then((res) => {
-            setContractSummary(res.data)
-            setConstractDetail(res.data.intro)
-        })
-    }, [currentContract])
+        return () => {
+            isActive = false
+        }
+    }, [dispatch, detailSymbol, routeContractInfo])
 
     const tabsConfig = useMemo(
         () => [
             {
                 title: t('commonall_resultpage_title_details'),
-                component: () => <Stonk100Details onChangeTradePress={handleTradePress} />,
+                component: () => (
+                    <Stonk100Details
+                        contractInfo={detailContract}
+                        onChangeTradePress={handleTradePress}
+                    />
+                ),
             },
-
-            // t('stonks_summary'),
-            // t('stonks_about')
         ],
-        [t],
+        [t, detailContract, handleTradePress],
     )
+
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
@@ -88,10 +132,9 @@ export default function ContractDetails({ route }) {
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
-                            symbol={currentContract?.symbol}
+                            contractInfo={headerContract}
+                            onFavoriteChange={setIsFavorite}
                             onPressOpen={() => {
-                                console.log('打印哈哈哈')
-
                                 bottomCardRef.current?.present()
                             }}
                             previewContractAssetsRef={bottomCardRef}
@@ -108,23 +151,12 @@ export default function ContractDetails({ route }) {
                     className="px-4"
                     border="partial"
                     disabledScroll={false}
-                >
-                    {/* <Stonk100Abstract
-                        handleTradePress={handleTradePress}
-                        summary={contractSummary || {}}
-                    /> */}
-                    {/* {constractDetail && (
-                        <Stonk100About
-                            handleTradePress={handleTradePress}
-                            detailinfo={constractDetail}
-                        />
-                    )} */}
-                </TabView>
+                />
             </ScrollView>
             <ContractDialog
                 ref={bottomCardRef}
                 onSelect={(symbol) => {
-                    navigation.navigate('ContractDetails', { symbol: symbol })
+                    navigation.navigate('ContractDetails', { symbol })
                 }}
             />
         </>

@@ -261,7 +261,7 @@ const RWAContractsListComponents = React.memo(
                                         String(clickedItem.symbol).replace('USDT', ''),
                                     )
                                 }
-                                itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                                itemContainerClassName="py-2.5 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex-row items-center gap-2">
                                     <AppText

@@ -498,7 +498,7 @@ export default function MarketScreen({ route }: Props) {
                     } else if (category === 'contract') {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
-                            'ContractPage',
+                            'ContractDetails',
                             isRwaContract
                                 ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
                                 : { ...item, symbol: item.symbol + item.sub_symbol },

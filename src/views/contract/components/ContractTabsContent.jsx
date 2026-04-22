@@ -22,9 +22,21 @@ import { verticalScale } from '@/utils/size-matters'
 const MemoizedContractHeader = React.memo(ContractHeader)
 const MemoizedContractTrading = React.memo(ContractTrading)
 
-export default function ContractTabsContent({ onPressOpen, props }) {
+export default function ContractTabsContent({
+    onPressOpen,
+    targetSymbol,
+    initialContractInfo,
+    props,
+}) {
     const theme = useSelector((state) => state.user.theme)
-    const symbol = useSelector((state) => state.contract.currentContract?.symbol)
+    const currentContract = useSelector((state) => state.contract.currentContract)
+    const symbol = currentContract?.symbol
+    const headerContract =
+        targetSymbol && String(currentContract?.symbol) !== String(targetSymbol)
+            ? initialContractInfo?.symbol && String(initialContractInfo.symbol) === String(targetSymbol)
+                ? initialContractInfo
+                : null
+            : currentContract
     const [loadingMore, setLoadingMore] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
     const [currentTab, setCurrentTab] = useState(0)
@@ -218,6 +230,7 @@ export default function ContractTabsContent({ onPressOpen, props }) {
                     onPressOpen={onPressOpen}
                     isFocused={isFocused}
                     symbol={symbol}
+                    contractInfo={headerContract}
                 />
             </View>
 

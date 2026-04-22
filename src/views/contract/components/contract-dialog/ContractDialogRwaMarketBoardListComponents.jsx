@@ -287,7 +287,7 @@ const RwaMarketBoardListComponents = React.memo(
                                 }
                                 // 保持当前行为一致：RWA 列表暂不启用收藏点击
                                 onPressFavorite={handleAddFavoriteOrCancel}
-                                itemContainerClassName="py-2.5 px-2 flex-1 flex-row items-center justify-between"
+                                itemContainerClassName="py-2.5 flex-1 flex-row items-center justify-between"
                             >
                                 <View className="flex flex-row items-center">
                                     <AppText

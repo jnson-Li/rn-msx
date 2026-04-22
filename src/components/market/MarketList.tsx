@@ -211,10 +211,7 @@ const MarketRow = memo(function MarketRow({
                         symbol: item.symbol,
                     })
                 } else {
-                    navigation.navigate('BottomTabs', {
-                        screen: 'ContractPage',
-                        params: { symbol: item.symbol },
-                    })
+                    navigation.navigate('ContractDetails', { symbol: item.symbol })
                 }
             }}
         >

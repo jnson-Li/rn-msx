@@ -11,26 +11,63 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import { scale } from '@/utils/size-matters'
+import { proportStyles } from '@/styles/proportStyles'
 import FavoritesListComponentsNew from './contract-dialog/ContractDialogFavoritesListComponents'
 import RWAContractsListComponentsNew from './contract-dialog/ContractDialogRWAContractsListComponents'
 import CryptoCurrencyListComponentsNew from './contract-dialog/ContractDialogCryptoCurrencyListComponents'
 import RwaMarketBoardListComponentsNew from './contract-dialog/ContractDialogRwaMarketBoardListComponents'
 
+const CONTRACT_DIALOG_REDUX_TAB = {
+    FAVORITES: 0,
+    RWA_FUTURES: 1,
+    CRYPTO_FUTURES: 2,
+}
+
+const CONTRACT_DIALOG_TAB_KEY = {
+    FAVORITES: 'contract_tab_favorites',
+    RWA_MARKET: 'contract_tab_rwa_market_board',
+    RWA_FUTURES: 'contract_tab_rwa_futures',
+    CRYPTO_FUTURES: 'contract_tab_crypto_futures',
+}
+
+const VISIBLE_TAB_ORDER = [
+    CONTRACT_DIALOG_TAB_KEY.FAVORITES,
+    CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
+    CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
+    CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+]
+
+const HIDE_RWA_VISIBLE_TAB_ORDER = [
+    CONTRACT_DIALOG_TAB_KEY.FAVORITES,
+    CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+]
+
+const TAB_KEY_TO_REDUX_TAB = {
+    [CONTRACT_DIALOG_TAB_KEY.FAVORITES]: CONTRACT_DIALOG_REDUX_TAB.FAVORITES,
+    [CONTRACT_DIALOG_TAB_KEY.RWA_MARKET]: CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+    [CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES]: CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES,
+    [CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES]: CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+}
+
+const REDUX_TAB_TO_VISIBLE_TAB_KEY = {
+    [CONTRACT_DIALOG_REDUX_TAB.FAVORITES]: CONTRACT_DIALOG_TAB_KEY.FAVORITES,
+    [CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES]: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
+    [CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES]: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+}
+
 function contractDialogReduxTabToVisibleIndex(activeTab, hideRwa) {
-    if (!hideRwa) return activeTab
-    if (activeTab === 0) return 0
-    if (activeTab === 1) return 1
-    if (activeTab === 2) return 1
-    return 0
+    const visibleOrder = hideRwa ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER
+    const tabKey = REDUX_TAB_TO_VISIBLE_TAB_KEY[activeTab] ?? CONTRACT_DIALOG_TAB_KEY.FAVORITES
+    const index = visibleOrder.indexOf(tabKey)
+
+    return index >= 0 ? index : 0
 }
 
 function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
-    if (!hideRwa) {
-        return visibleIndex === 3 ? 2 : visibleIndex
-    }
-    if (visibleIndex === 0) return 0
-    if (visibleIndex === 1) return 2
-    return 0
+    const visibleOrder = hideRwa ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER
+    const tabKey = visibleOrder[visibleIndex] ?? CONTRACT_DIALOG_TAB_KEY.FAVORITES
+
+    return TAB_KEY_TO_REDUX_TAB[tabKey] ?? CONTRACT_DIALOG_REDUX_TAB.FAVORITES
 }
 
 const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
@@ -64,8 +101,8 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
     }, [isShow])
 
     useEffect(() => {
-        if (!hideRwaForRegion || activeTab !== 1) return
-        dispatch(setContractHeaderActiveTab(2))
+        if (!hideRwaForRegion || activeTab !== CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES) return
+        dispatch(setContractHeaderActiveTab(CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES))
     }, [hideRwaForRegion, activeTab, dispatch])
 
     useEffect(() => {
@@ -101,13 +138,16 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
     const tabs = useMemo(() => {
         const tabDefinitions = [
             {
-                key: 'contract_tab_favorites',
+                key: CONTRACT_DIALOG_TAB_KEY.FAVORITES,
                 title: t('swaptrade_market_item_favorites'),
                 component: () =>
                     isShow === 0 ? (
                         <FavoritesListComponentsNew
                             searchText={searchContract}
-                            isPollingEnabled={isPollingEnabled && activeTab === 0}
+                            isPollingEnabled={
+                                isPollingEnabled &&
+                                activeTab === CONTRACT_DIALOG_REDUX_TAB.FAVORITES
+                            }
                             coType={tabSortStates[0].coType}
                             activeIndex={tabSortStates[0].activeIndex}
                             onSortChange={createSortChangeHandler(0)}
@@ -119,47 +159,16 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
                     ) : null,
             },
             {
-                key: 'contract_tab_rwa_futures',
-                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
-                component: () =>
-                    isShow === 0 ? (
-                        <RWAContractsListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={isPollingEnabled && activeTab === 1}
-                            sortParams={tabSortStates[1].sortParams}
-                            activeIndex={tabSortStates[1].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(1)}
-                            theme={theme}
-                            onSelect={onSelect}
-                        />
-                    ) : null,
-            },
-            {
-                key: 'contract_tab_crypto_futures',
-                title: t('market_category_crypto_futures'),
-                component: () =>
-                    isShow === 0 ? (
-                        <CryptoCurrencyListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={isPollingEnabled && activeTab === 2}
-                            sortParams={tabSortStates[3].sortParams}
-                            activeIndex={tabSortStates[3].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(3)}
-                            theme={theme}
-                            onSelect={onSelect}
-                        />
-                    ) : null,
-            },
-            {
-                key: 'contract_tab_rwa_market_board',
+                key: CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
                 title: t('market_category_rwa'),
                 component: () =>
                     isShow === 0 ? (
                         <RwaMarketBoardListComponentsNew
                             searchText={searchContract}
-                            isPollingEnabled={isPollingEnabled && activeTab === 2}
+                            isPollingEnabled={
+                                isPollingEnabled &&
+                                activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES
+                            }
                             sortParams={tabSortStates[4].sortParams}
                             activeIndex={tabSortStates[4].activeIndex}
                             onCloseDialog={handleCloseDialog}
@@ -170,13 +179,53 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
                         />
                     ) : null,
             },
+            {
+                key: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
+                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+                component: () =>
+                    isShow === 0 ? (
+                        <RWAContractsListComponentsNew
+                            searchText={searchContract}
+                            isPollingEnabled={
+                                isPollingEnabled &&
+                                activeTab === CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES
+                            }
+                            sortParams={tabSortStates[1].sortParams}
+                            activeIndex={tabSortStates[1].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(1)}
+                            theme={theme}
+                            onSelect={onSelect}
+                        />
+                    ) : null,
+            },
+            {
+                key: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+                title: t('market_category_crypto_futures'),
+                component: () =>
+                    isShow === 0 ? (
+                        <CryptoCurrencyListComponentsNew
+                            searchText={searchContract}
+                            isPollingEnabled={
+                                isPollingEnabled &&
+                                activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES
+                            }
+                            sortParams={tabSortStates[3].sortParams}
+                            activeIndex={tabSortStates[3].activeIndex}
+                            onCloseDialog={handleCloseDialog}
+                            onSortChange={createSortChangeHandler(3)}
+                            theme={theme}
+                            onSelect={onSelect}
+                        />
+                    ) : null,
+            },
         ]
 
         return hideRwaForRegion
             ? tabDefinitions.filter(
                   (tab) =>
-                      tab.key !== 'contract_tab_rwa_futures' &&
-                      tab.key !== 'contract_tab_rwa_market_board',
+                      tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES &&
+                      tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
               )
             : tabDefinitions
     }, [
@@ -229,7 +278,7 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
             }}
         >
             <View className="flex-1" style={{ paddingBottom: insets.bottom }}>
-                <View className="px-3 mt-[20px]">
+                <View className="mt-[20px]" style={[proportStyles.ph20]}>
                     <View className="py-2 bg-[--color-background-primary50] rounded-[8px]">
                         <Input
                             variant="outline"
@@ -254,7 +303,7 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
                         </Input>
                     </View>
                 </View>
-                <View className="w-full px-3" style={{ flex: 1 }}>
+                <View className="w-full" style={[proportStyles.ph20, { flex: 1 }]}>
                     <TabView
                         tabs={tabs}
                         border="partial"

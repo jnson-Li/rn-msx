@@ -129,17 +129,11 @@ const Stonks100Details = ({ route }) => {
     }, [fetchOrderCount])
 
     const goRwaContract = useCallback(() => {
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: { symbol: currentUS?.symbol || 'TSLA' },
-        })
+        navigation.navigate('ContractDetails', { symbol: currentUS?.symbol || 'TSLA' })
     }, [navigation, currentUS?.symbol])
 
     const goCryptoContract = useCallback(() => {
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: { symbol: 'BTCUSDT' },
-        })
+        navigation.navigate('ContractDetails', { symbol: 'BTCUSDT' })
     }, [navigation])
 
     const goOrderHistory = useCallback(() => {
