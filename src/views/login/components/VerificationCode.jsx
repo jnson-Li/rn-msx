@@ -611,6 +611,7 @@ const VerificationCode = () => {
                                 className="text-[14px] text-[--color-text]"
                                 style={styles.suggestionText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {item}
                             </AppText>

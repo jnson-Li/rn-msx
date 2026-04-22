@@ -13,7 +13,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
-import { useNavigation, StackActions, useRoute } from '@react-navigation/native'
+import { useNavigation, StackActions } from '@react-navigation/native'
 import Icon from '@/components/Icon'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
@@ -48,7 +48,6 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const isFocused = useIsFocused()
     const { period, theme } = useSelector((state) => state.user)
     const navigation = useNavigation()
-    const route = useRoute()
 
     const { t } = useTranslation()
     const { requireLogin } = useRequireLogin()
@@ -65,9 +64,9 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
         (symbol) => {
             contractDialogRef.current?.close()
             if (!symbol) return
-            navigation.dispatch(StackActions.replace(route.name, { symbol }))
+            navigation.navigate('ContractDetails', { symbol })
         },
-        [navigation, route.name],
+        [navigation],
     )
 
     useEffect(() => {
@@ -303,104 +302,104 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
     return (
         <>
-        <HStack className="justify-between items-center w-full" style={styles.container}>
-            <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
-                <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
-            </Pressable>
-            <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
-                <VStack style={styles.headerInfo}>
-                    {hasDisplaySymbol ? (
-                        <Pressable onPress={openContractDialog} style={styles.symbolRow}>
-                            <AppText
-                                className="font-[500] text-[--color-text]"
-                                style={styles.symbolText}
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                {`${currentUS.symbol + '.M'}`}
-                            </AppText>
-                            <AppText
-                                className="font-[500] text-[--color-text]"
-                                style={styles.symbolText}
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                /USDT
-                            </AppText>
-                            <Icon
-                                size={scaleUp(18)}
-                                className="text-[--color-text]"
-                                icon="&#xe62a;"
-                            />
-                        </Pressable>
-                    ) : (
-                        renderSkeleton(styles.headerTitleSkeleton)
-                    )}
-                    {showChartButton && (
-                        <HStack className="" style={styles.priceBlock}>
-                            {hasDisplayPrice ? (
+            <HStack className="items-center justify-between w-full" style={styles.container}>
+                <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
+                    <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
+                </Pressable>
+                <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
+                    <VStack style={styles.headerInfo}>
+                        {hasDisplaySymbol ? (
+                            <Pressable onPress={openContractDialog} style={styles.symbolRow}>
                                 <AppText
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.changeText}
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {'$' + displayPrice}
+                                    {`${currentUS.symbol + '.M'}`}
                                 </AppText>
-                            ) : (
-                                renderSkeleton(styles.priceSkeleton)
-                            )}
-                            {hasDisplayChange ? (
-                                <HStack className="flex-row items-center">
-                                    <Icon
-                                        size={scaleUp(18)}
-                                        className={`font-[500] mt-0.5 ${
-                                            isNegativeChange
-                                                ? 'text-[--color-text-down]'
-                                                : 'rotate-180 text-[--color-text-up]'
-                                        }`}
-                                        icon="&#xe62a;"
-                                    />
+                                <AppText
+                                    className="font-[500] text-[--color-text]"
+                                    style={styles.symbolText}
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    /USDT
+                                </AppText>
+                                <Icon
+                                    size={scaleUp(18)}
+                                    className="text-[--color-text]"
+                                    icon="&#xe62a;"
+                                />
+                            </Pressable>
+                        ) : (
+                            renderSkeleton(styles.headerTitleSkeleton)
+                        )}
+                        {showChartButton && (
+                            <HStack className="" style={styles.priceBlock}>
+                                {hasDisplayPrice ? (
                                     <AppText
-                                        className={`font-[500] flex flex-row items-center text-right ${
-                                            isNegativeChange
-                                                ? 'text-[--color-text-down]'
-                                                : 'text-[--color-text-up]'
-                                        }`}
+                                        className="text-[--color-text] font-[500]"
                                         style={styles.changeText}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals(displayChangePrec, 2) + '%'}
+                                        {'$' + displayPrice}
                                     </AppText>
-                                </HStack>
-                            ) : (
-                                renderSkeleton(styles.changeSkeleton)
-                            )}
-                        </HStack>
-                    )}
-                </VStack>
-                <HStack className="gap-2 justify-end items-center">
-                    {showChartButton ? (
+                                ) : (
+                                    renderSkeleton(styles.priceSkeleton)
+                                )}
+                                {hasDisplayChange ? (
+                                    <HStack className="flex-row items-center">
+                                        <Icon
+                                            size={scaleUp(18)}
+                                            className={`font-[500] mt-0.5 ${
+                                                isNegativeChange
+                                                    ? 'text-[--color-text-down]'
+                                                    : 'rotate-180 text-[--color-text-up]'
+                                            }`}
+                                            icon="&#xe62a;"
+                                        />
+                                        <AppText
+                                            className={`font-[500] flex flex-row items-center text-right ${
+                                                isNegativeChange
+                                                    ? 'text-[--color-text-down]'
+                                                    : 'text-[--color-text-up]'
+                                            }`}
+                                            style={styles.changeText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
+                                        >
+                                            {truncateDecimals(displayChangePrec, 2) + '%'}
+                                        </AppText>
+                                    </HStack>
+                                ) : (
+                                    renderSkeleton(styles.changeSkeleton)
+                                )}
+                            </HStack>
+                        )}
+                    </VStack>
+                    <HStack className="items-center justify-end gap-2">
+                        {showChartButton ? (
+                            <Pressable
+                                onPress={handleChartPress}
+                                className="flex-row items-center justify-center"
+                                style={styles.favoriteButton}
+                            >
+                                <KlineIcon size={scaleUp(16)} />
+                            </Pressable>
+                        ) : null}
                         <Pressable
-                            onPress={handleChartPress}
-                            className="flex-row justify-center items-center"
+                            onPress={handleFollow}
+                            className="flex-row items-center justify-center"
                             style={styles.favoriteButton}
                         >
-                            <KlineIcon size={scaleUp(16)} />
+                            <FavoriteIcon isCheck={isFavorite} />
                         </Pressable>
-                    ) : null}
-                    <Pressable
-                        onPress={handleFollow}
-                        className="flex-row justify-center items-center"
-                        style={styles.favoriteButton}
-                    >
-                        <FavoriteIcon isCheck={isFavorite} />
-                    </Pressable>
+                    </HStack>
                 </HStack>
             </HStack>
-        </HStack>
-        <ContractDialog ref={contractDialogRef} onSelect={handleContractSelect} />
+            <ContractDialog ref={contractDialogRef} onSelect={handleContractSelect} />
         </>
     )
 }

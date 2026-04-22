@@ -143,7 +143,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
     const theme = useSelector((state) => state.user.theme)
     const scrollViewRef = useRef(null)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
-    const tabHorizontalPadding = 8
+    const tabHorizontalPadding = 16
 
     // Reanimated shared values
     const leftShared = useSharedValue(0)
