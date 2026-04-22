@@ -287,7 +287,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         >
                             {showBalance ? (
                                 <AppText fontFamily="medium" className="text-[--color-text-subtle]">
-                                    **********
+                                    ******
                                 </AppText>
                             ) : (
                                 ` ${displayConfig.earnings} (${displayConfig.percent})`

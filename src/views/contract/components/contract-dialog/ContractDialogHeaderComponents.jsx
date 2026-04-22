@@ -1,6 +1,6 @@
 import React from 'react'
-import { View, Pressable } from 'react-native'
-import SettingRow from '@/components/SettingRow'
+import { View, Pressable, Text } from 'react-native'
+import { proportStyles } from '@/styles/proportStyles'
 import { t } from 'i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
@@ -90,16 +90,20 @@ const HeaderComponents = React.memo(
                     ))}
                 </View>
                 <View style={styles.rowBottomSpace}>
-                    <SettingRow
-                        leftContent={{
-                            value: '#' + t('swaptrade_market_item_name'),
-                            size: 'sm',
-                        }}
-                        rightContent={{
-                            value: t('swaptrade_market_price_24hchange'),
-                            size: 'sm',
-                        }}
-                    />
+                    <View className="flex-row items-center justify-between">
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {'#' + t('swaptrade_market_item_name')}
+                        </Text>
+                        <Text
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={proportStyles.fs12}
+                        >
+                            {t('swaptrade_market_price_24hchange')}
+                        </Text>
+                    </View>
                 </View>
             </View>
         )
@@ -114,7 +118,7 @@ const styles = {
         right: scale(10),
     },
     rowBottomSpace: {
-        paddingBottom: verticalScale(10),
+        // paddingBottom: verticalScale(10),
     },
 }
 
