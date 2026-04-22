@@ -24,6 +24,15 @@ export const sendEmailCode = (data) => {
         data,
     })
 }
+
+// 校验邮箱验证码
+export const checkEmailCode = (data) => {
+    return service({
+        url: `/api/v1/auth/email/check-code`,
+        method: 'post',
+        data,
+    })
+}
 // 发送邮箱验证码
 export const versionSwitch = (data) => {
     return service({

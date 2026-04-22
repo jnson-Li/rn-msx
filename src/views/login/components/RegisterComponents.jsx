@@ -9,7 +9,13 @@ import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/co
 import { Button, ButtonText } from '@/components/ui/button'
 
 // 业务 API
-import { sendEmailCode, xcardUserRegisterV2, getUserProfile, getUserType } from '@/api/auth'
+import {
+    sendEmailCode,
+    checkEmailCode,
+    xcardUserRegisterV2,
+    getUserProfile,
+    getUserType,
+} from '@/api/auth'
 import {
     setUserInfo,
     setIsLoggedIn,
@@ -203,6 +209,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         clearErrors,
         handleSubmit,
         watch,
+        setError,
         setValue,
         reset,
         resetField,
@@ -307,7 +314,38 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         if (step === 1) {
             setStep(2)
         } else if (step === 2) {
-            setStep(3)
+            setLoginLoading(true)
+            try {
+                Keyboard.dismiss()
+                const res = await checkEmailCode({
+                    email: currentData.email,
+                    email_code: currentData.code,
+                    code_type: 'register',
+                })
+
+                if (res?.extra?.code === 0 && res?.data?.valid) {
+                    setStep(3)
+                    return
+                }
+
+                const errorMessage = res?.extra?.msg || t_local.login_code_check
+                setError('code', {
+                    type: 'manual',
+                    message: errorMessage,
+                })
+                toast.show({
+                    message: errorMessage,
+                    type: 'error',
+                })
+            } catch (error) {
+                console.error('校验注册验证码失败:', error)
+                toast.show({
+                    message: t_local.stonks_register_failed_retr,
+                    type: 'error',
+                })
+            } finally {
+                setLoginLoading(false)
+            }
         } else if (step === 3) {
             handleFinalRegister(currentData)
         }

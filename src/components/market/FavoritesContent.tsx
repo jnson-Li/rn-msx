@@ -180,14 +180,12 @@ export default function FavoritesContent({
 
     return (
         <View style={[styles.fullHeight, scene === 'market' ? styles.marketContent : null]}>
-            {showCategoryTabs ? (
-                <MarketCategoryTabs
-                    value={activeCategory}
-                    options={activeCategoryConfig}
-                    onChange={onChangeCategory}
-                    onInteractionChange={onCategoryTabsInteractionChange}
-                />
-            ) : null}
+            <MarketCategoryTabs
+                value={activeCategory}
+                options={activeCategoryConfig}
+                onChange={onChangeCategory}
+                onInteractionChange={onCategoryTabsInteractionChange}
+            />
 
             <MarketList
                 scrollEnabled={scrollEnabled}

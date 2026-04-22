@@ -173,7 +173,7 @@ const About = () => {
                 )}
             </VStack>
             <VStack style={styles.cardSection}>
-                <Pressable>
+                {/* <Pressable>
                     <HStack className="items-center justify-between" style={styles.row}>
                         <AppText
                             className="text-[--color-text]"
@@ -193,7 +193,7 @@ const About = () => {
                             </AppText>
                         </HStack>
                     </HStack>
-                </Pressable>
+                </Pressable> */}
                 <HStack className="items-center justify-between" style={styles.row}>
                     <AppText
                         className="text-[--color-text]"

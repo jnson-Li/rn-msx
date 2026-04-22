@@ -5,7 +5,7 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { InteractionManager, StyleSheet, View, Pressable } from 'react-native'
+import { InteractionManager, StyleSheet, View, Pressable, Platform } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
@@ -68,6 +68,10 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(32),
         lineHeight: proportionalFontScale(38),
     },
+    balanceValue2: {
+        // fontSize: proportionalFontScale(14),
+        // lineHeight: proportionalFontScale(20),
+    },
     balanceRow: {
         gap: proportionalScale(8),
     },
@@ -113,7 +117,6 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-
     useEffect(() => {
         isMountedRef.current = true
         xcardRechargeRate()
@@ -332,9 +335,20 @@ const HomeHead = ({ navigation }) => {
                                 style={styles.todayProfitRow}
                                 // onPress={() => setVisible(true)}
                             >
-                                <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={{
+                                        paddingBottom:
+                                            i18n.language === 'zh'
+                                                ? Platform.OS === 'ios'
+                                                    ? 2
+                                                    : 4
+                                                : 0,
+                                    }}
+                                    useFontForAllLanguages
+                                >
                                     {t('stonks_assets_today_earnings')}
-                                </DottedUnderlineText>
+                                </AppText>
                                 <AppText
                                     className={`ml-2 ${
                                         showBalance
@@ -373,7 +387,7 @@ const HomeHead = ({ navigation }) => {
                                     useFontForAllLanguages
                                 >
                                     {showBalance
-                                        ? '******'
+                                        ? '**'
                                         : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
                                 </AppText>
                             </Pressable>
