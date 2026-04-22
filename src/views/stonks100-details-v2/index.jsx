@@ -99,7 +99,23 @@ const Stonks100Details = ({ route }) => {
     }
 
     useEffect(() => {
-        fetchData()
+        let cancelled = false
+
+        const load = async () => {
+            try {
+                await fetchData()
+            } catch (error) {
+                if (!cancelled) {
+                    console.error('Error fetching stonks detail page data:', error)
+                }
+            }
+        }
+
+        load()
+
+        return () => {
+            cancelled = true
+        }
     }, [detailInfo?.symbol])
     useEffect(() => {
         if (!isFocused) return

@@ -1,5 +1,5 @@
 import { View, StyleSheet, Pressable } from 'react-native'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -28,6 +28,19 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
+const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+const isKlineMessageForSymbol = (message, symbol) => {
+    const targetSymbol = normalizeSymbol(symbol)
+    const messageSymbol = String(message?.symbol || '')
+
+    if (!targetSymbol || !messageSymbol) return false
+
+    return (
+        messageSymbol.includes(`_${targetSymbol}_`) ||
+        normalizeSymbol(messageSymbol) === targetSymbol ||
+        messageSymbol.includes(targetSymbol)
+    )
+}
 
 const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const [goodsRWA, setGoodsRWA] = useState({})
@@ -39,6 +52,11 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
+    const currentSymbolRef = useRef('')
+
+    useEffect(() => {
+        currentSymbolRef.current = currentUS?.symbol || ''
+    }, [currentUS?.symbol])
 
     useEffect(() => {
         setIsFavorite(currentUS?.is_favorite || false)
@@ -115,18 +133,32 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
         navigation.navigate('Stonks100ChartDetailsV2', payload)
     }
 
-    const { isConnected, connect, send, resetReconnectAttempts } = useWebSocket({
+    const { isConnected, connect, disconnect, send, resetReconnectAttempts } = useWebSocket({
         onMessage: (message) => {
+            if (!isKlineMessageForSymbol(message, currentSymbolRef.current)) return
+
             const hasQuoteFields =
                 hasValue(message?.close) ||
                 hasValue(message?.change) ||
                 hasValue(message?.change_prec)
 
             if (hasQuoteFields) {
-                setGoodsRWA((prev) => ({
-                    ...prev,
-                    ...message,
-                }))
+                setGoodsRWA((prev) => {
+                    const next = {
+                        ...prev,
+                        ...message,
+                    }
+                    const hasChanged =
+                        prev?.close !== next.close ||
+                        prev?.change !== next.change ||
+                        prev?.change_prec !== next.change_prec ||
+                        prev?.high !== next.high ||
+                        prev?.low !== next.low ||
+                        prev?.volume !== next.volume ||
+                        prev?.timestamp !== next.timestamp
+
+                    return hasChanged ? next : prev
+                })
             }
             emitter.emit('kline', message)
         },
@@ -170,26 +202,42 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     }
 
     useEffect(() => {
+        if (!currentUS?.symbol) return
+
+        if (!isFocused) {
+            handleSendUnsubscribe()
+            disconnect(1000, 'Screen unfocused')
+            return
+        }
+
         if (!isConnected) {
             resetReconnectAttempts()
             connect()
         }
-        let isMounted = true
+
         let timerId = null
 
-        if (isMounted && isFocused) {
+        if (isConnected) {
             timerId = setTimeout(() => {
                 handleSendSubscribe()
             }, 500)
         }
+
         return () => {
-            isMounted = false
             if (timerId) {
                 clearTimeout(timerId)
             }
             handleSendUnsubscribe()
         }
-    }, [currentUS?.symbol, isConnected, isFocused, period])
+    }, [
+        currentUS?.symbol,
+        isConnected,
+        isFocused,
+        period,
+        connect,
+        disconnect,
+        resetReconnectAttempts,
+    ])
 
     useEffect(() => {
         if (!currentUS?.symbol) {
