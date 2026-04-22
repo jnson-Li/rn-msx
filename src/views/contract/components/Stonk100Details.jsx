@@ -1,21 +1,19 @@
-import React, { useEffect, useState } from 'react'
-import { View, Text, Platform } from 'react-native'
+import React, { useEffect } from 'react'
+import { View } from 'react-native'
 // import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
 import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
-import { setGoodsRWA } from '@/store/slices/dealslices'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
 
-export default function Stonk100Details({ onChangeTradePress }) {
-    const dispatch = useDispatch()
+export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     const { t } = useTranslation()
-    const currentContract = useSelector((state) => state.contract.currentContract)
-    const theme = useSelector((state) => state.user.theme)
+    const storeCurrentContract = useSelector((state) => state.contract.currentContract)
+    const currentContract = contractInfo || storeCurrentContract
     const insets = useSafeAreaInsets()
     useEffect(() => {
         const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
@@ -30,12 +28,17 @@ export default function Stonk100Details({ onChangeTradePress }) {
     }, [])
     return (
         <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-            <KLinePage
-                symbol={currentContract.symbol}
-                type={currentContract.type}
-                isContract={true}
-                pricePrecision={currentContract?.pricePrecision}
-            />
+            {currentContract?.symbol && currentContract?.type ? (
+                <KLinePage
+                    key={`${currentContract.symbol}-${currentContract.type}`}
+                    symbol={currentContract.symbol}
+                    type={currentContract.type}
+                    isContract={true}
+                    pricePrecision={currentContract?.pricePrecision}
+                />
+            ) : (
+                <View style={{ flex: 1 }} />
+            )}
             <View
                 className="border-t border-[--color-border-line]"
                 style={{ paddingTop: verticalScale(16), paddingHorizontal: scale(16) }}

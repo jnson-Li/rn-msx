@@ -106,12 +106,13 @@ export default function ContractPage({ route, navigation }) {
             <ContractDialog
                 ref={bottomCardRef}
                 onSelect={(symbol) => {
-                    navigation.navigate('BottomTabs', {
-                        screen: 'ContractPage',
-                        params: {
-                            symbol: symbol,
-                        },
-                    })
+                    // navigation.navigate('BottomTabs', {
+                    //     screen: 'ContractPage',
+                    //     params: {
+                    //         symbol: symbol,
+                    //     },
+                    // })
+                    navigation.navigate('ContractDetails', { symbol })
                 }}
             />
         </>

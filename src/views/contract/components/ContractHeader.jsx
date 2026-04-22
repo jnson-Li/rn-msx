@@ -25,6 +25,7 @@ const ContractHeader = ({
     realTimeData: externalRealTimeData = null, // 外部传入的实时数据
     useInternalData = true,
     marklist = [],
+    contractInfo = null,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -32,7 +33,8 @@ const ContractHeader = ({
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const favoriteClickAtRef = useRef(0)
 
-    const currentContract = useSelector((state) => state.contract.currentContract)
+    const storeCurrentContract = useSelector((state) => state.contract.currentContract)
+    const currentContract = contractInfo || storeCurrentContract
     const [realtimeVersion, setRealtimeVersion] = useState(0)
     const { t } = useTranslation()
     const toast = useToast()
@@ -61,7 +63,7 @@ const ContractHeader = ({
         return () => {
             unsubscribe && unsubscribe()
         }
-    }, [])
+    }, [currentContract?.symbol])
 
     useEffect(() => {
         // 切币种时先清空旧tick，避免短时间展示上一币种价格

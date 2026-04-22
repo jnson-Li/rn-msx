@@ -271,7 +271,7 @@ const CryptocurrencyList = ({
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => {
-                                    navigation.navigate('ContractPage', item)
+                                    navigation.navigate('ContractDetails', item)
                                 }}
                                 className="flex-row items-center justify-between flex-1"
                             >
