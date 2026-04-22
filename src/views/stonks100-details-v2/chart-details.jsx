@@ -1,4 +1,4 @@
-import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +29,12 @@ import OverviewTab from './components/OverviewTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 
@@ -50,17 +56,27 @@ const styles = StyleSheet.create({
     tabScrollContainer: {
         marginBottom: proportionalVerticalScale(16),
     },
+    tabViewport: {
+        width: '100%',
+        overflow: 'hidden',
+    },
+    tabContent: {
+        alignSelf: 'flex-start',
+    },
     tabRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: proportionalScale(24),
         paddingHorizontal: proportionalScale(16),
+        alignSelf: 'flex-start',
     },
     tabItem: {
         position: 'relative',
         paddingTop: proportionalVerticalScale(12),
         paddingBottom: proportionalVerticalScale(12),
         alignItems: 'center',
+    },
+    tabItemSpacing: {
+        marginRight: proportionalScale(24),
     },
     tabText: {
         fontSize: proportionalFontScale(16),
@@ -187,8 +203,59 @@ const Stonks100ChartDetails = ({ route }) => {
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
     const [detailLoading, setDetailLoading] = useState(true)
+    const [tabLayouts, setTabLayouts] = useState({})
+    const [tabViewportWidth, setTabViewportWidth] = useState(0)
+    const [tabContentWidth, setTabContentWidth] = useState(0)
     const tickerRef = useRef({})
+    const tabTranslateX = useSharedValue(0)
+    const hasTabPositionInitializedRef = useRef(false)
     const dispatch = useDispatch()
+
+    const animateActiveTabIntoView = useCallback(
+        (tabKey, animated = true) => {
+            const layout = tabLayouts[tabKey]
+            if (!layout || !tabViewportWidth || !tabContentWidth) return
+
+            const centerOffset = layout.x + layout.width / 2 - tabViewportWidth / 2
+            const maxOffset = Math.max(tabContentWidth - tabViewportWidth, 0)
+            const nextOffset = -Math.min(Math.max(centerOffset, 0), maxOffset)
+
+            if (!animated) {
+                tabTranslateX.value = nextOffset
+                return
+            }
+
+            tabTranslateX.value = withTiming(nextOffset, {
+                duration: 320,
+                easing: Easing.bezier(0.22, 1, 0.36, 1),
+            })
+        },
+        [tabContentWidth, tabLayouts, tabTranslateX, tabViewportWidth],
+    )
+
+    const animatedTabContentStyle = useAnimatedStyle(() => ({
+        transform: [{ translateX: tabTranslateX.value }],
+    }))
+
+    useEffect(() => {
+        if (!tabLayouts[activeTab] || !tabViewportWidth || !tabContentWidth) return
+
+        if (hasTabPositionInitializedRef.current) return
+
+        requestAnimationFrame(() => {
+            animateActiveTabIntoView(activeTab, false)
+            hasTabPositionInitializedRef.current = true
+        })
+    }, [activeTab, tabLayouts, tabViewportWidth, tabContentWidth, animateActiveTabIntoView])
+
+    useEffect(() => {
+        if (!hasTabPositionInitializedRef.current) return
+        if (!tabLayouts[activeTab] || !tabViewportWidth || !tabContentWidth) return
+
+        requestAnimationFrame(() => {
+            animateActiveTabIntoView(activeTab, true)
+        })
+    }, [activeTab, animateActiveTabIntoView])
 
     useEffect(() => {
         const onKline = (message) => {
@@ -515,37 +582,57 @@ const Stonks100ChartDetails = ({ route }) => {
                 style={styles.tabScrollContainer}
                 className="border-b border-[--color-border-line]"
             >
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.tabRow}
+                <View
+                    style={styles.tabViewport}
+                    onLayout={(event) => {
+                        setTabViewportWidth(event.nativeEvent.layout.width)
+                    }}
                 >
-                    {TAB_LIST.map((tab) => (
-                        <Pressable
-                            key={tab.key}
-                            onPress={() => setActiveTab(tab.key)}
-                            style={styles.tabItem}
+                    <Animated.View style={[styles.tabContent, animatedTabContentStyle]}>
+                        <View
+                            style={styles.tabRow}
+                            onLayout={(event) => {
+                                setTabContentWidth(event.nativeEvent.layout.width)
+                            }}
                         >
-                            <AppText
-                                className={
-                                    activeTab === tab.key
-                                        ? 'text-[--color-text]'
-                                        : 'text-[--color-text-subtle]'
-                                }
-                                style={styles.tabText}
-                                fontFamily="medium"
-                            >
-                                {t(tab.labelKey)}
-                            </AppText>
-                            {activeTab === tab.key ? (
-                                <View
-                                    style={styles.tabActiveDash}
-                                    className="bg-[--color-text]"
-                                />
-                            ) : null}
-                        </Pressable>
-                    ))}
-                </ScrollView>
+                            {TAB_LIST.map((tab, index) => (
+                                <Pressable
+                                    key={tab.key}
+                                    onPress={() => setActiveTab(tab.key)}
+                                    onLayout={(event) => {
+                                        const { x, width } = event.nativeEvent.layout
+                                        setTabLayouts((prev) => ({
+                                            ...prev,
+                                            [tab.key]: { x, width },
+                                        }))
+                                    }}
+                                    style={[
+                                        styles.tabItem,
+                                        index < TAB_LIST.length - 1 && styles.tabItemSpacing,
+                                    ]}
+                                >
+                                    <AppText
+                                        className={
+                                            activeTab === tab.key
+                                                ? 'text-[--color-text]'
+                                                : 'text-[--color-text-subtle]'
+                                        }
+                                        style={styles.tabText}
+                                        fontFamily="medium"
+                                    >
+                                        {t(tab.labelKey)}
+                                    </AppText>
+                                    {activeTab === tab.key ? (
+                                        <View
+                                            style={styles.tabActiveDash}
+                                            className="bg-[--color-text]"
+                                        />
+                                    ) : null}
+                                </Pressable>
+                            ))}
+                        </View>
+                    </Animated.View>
+                </View>
             </View>
             {renderActiveTabPanel()}
 

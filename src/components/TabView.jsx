@@ -159,14 +159,16 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         let left = 0
         state.routes.forEach((route) => {
             const textWidth = textWidths[route.key] || 0
-            const padding = tabHorizontalPadding * 2
+            const paddingLeft = 0
+            const paddingRight = tabHorizontalPadding
+            const padding = paddingLeft + paddingRight
             layouts[route.key] = {
                 left,
                 width: textWidth,
                 padding,
-                textLeft: left + padding / 2,
-                textCenter: left + padding / 2 + textWidth / 2,
-                textRight: left + padding / 2 + textWidth,
+                textLeft: left + paddingLeft,
+                textCenter: left + paddingLeft + textWidth / 2,
+                textRight: left + paddingLeft + textWidth,
             }
             left += textWidth + padding
         })
@@ -271,10 +273,9 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }
         tabsWrapper: {
             flexDirection: 'row',
             position: 'relative',
-            marginLeft: -tabHorizontalPadding,
             paddingRight: tabHorizontalPadding,
         },
-        tabItem: { paddingVertical: 12, paddingHorizontal: tabHorizontalPadding },
+        tabItem: { paddingVertical: 12, paddingRight: tabHorizontalPadding },
         tabLabel: {
             fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,

@@ -995,12 +995,14 @@ const VerificationCode = () => {
                                         handleSendCode()
                                     }}
                                 >
-                                    <AlignAndroidText
-                                        className={`text-[12px] ${
+                                    <AppText
+                                        className={`text-[12px] font-medium ${
                                             countdown > 0
                                                 ? 'text-[--color-text-subtle]'
                                                 : 'text-[#000]'
                                         }`}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                         style={styles.sendCodeText}
                                     >
                                         {countdown > 0
@@ -1008,7 +1010,7 @@ const VerificationCode = () => {
                                             : !firstMAC
                                               ? t_local.login_send_code
                                               : t_local.login_resend_code}
-                                    </AlignAndroidText>
+                                    </AppText>
                                 </Pressable>
                             )
                         }

@@ -757,9 +757,10 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                     }}
                                                 >
                                                     <AppText
-                                                        className={`text-[12px] ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
+                                                        className={`text-[12px] font-medium ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
                                                         style={styles.sendCodeText}
                                                         useFontForAllLanguages
+                                                        fontFamily="medium"
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`

@@ -57,12 +57,12 @@ const styles = StyleSheet.create({
         flexShrink: 0,
         marginTop: proportionalVerticalScale(12),
         marginBottom: proportionalVerticalScale(10),
-        paddingHorizontal: proportionalScale(16),
     },
     secondaryTabsContent: {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
         gap: proportionalScale(20),
+        paddingHorizontal: proportionalScale(16),
     },
     secondaryTab: {
         paddingVertical: proportionalVerticalScale(2),
@@ -71,12 +71,12 @@ const styles = StyleSheet.create({
         flexGrow: 0,
         flexShrink: 0,
         marginBottom: proportionalVerticalScale(14),
-        paddingHorizontal: proportionalScale(16),
     },
     tertiaryTabsContent: {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
         gap: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
     },
     tertiaryTab: {
         borderRadius: proportionalScale(999),
@@ -385,7 +385,6 @@ export default function MarketScreen({ route }: Props) {
                     contentContainerStyle={styles.favoritesContentContainer}
                     onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
-                    showCategoryTabs={false}
                 />
             )
         }
