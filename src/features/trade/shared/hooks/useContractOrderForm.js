@@ -5,6 +5,8 @@ export function useContractOrderForm({ bestPrice = '26.15' } = {}) {
     const { t } = useTranslation()
     const [orderType, setOrderType] = useState('market')
     const [price, setPrice] = useState('')
+    const [quantity, setQuantity] = useState('')
+    const [quantityUnit, setQuantityUnit] = useState('USDT')
     const [amountPercent, setAmountPercent] = useState(0)
 
     const orderTypeOptions = useMemo(
@@ -36,6 +38,10 @@ export function useContractOrderForm({ bestPrice = '26.15' } = {}) {
         setOrderType,
         price,
         setPrice,
+        quantity,
+        setQuantity,
+        quantityUnit,
+        setQuantityUnit,
         amountPercent,
         setAmountPercent,
         orderTypeOptions,

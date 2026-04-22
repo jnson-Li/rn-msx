@@ -9,6 +9,7 @@ import TradeAmountSlider from '@/features/trade/shared/components/TradeAmountSli
 import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
 import TradeOrderTypeSelect from '@/features/trade/shared/components/TradeOrderTypeSelect'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
+import TradeQuantityInputRow from '@/features/trade/shared/components/TradeQuantityInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
@@ -20,6 +21,7 @@ export default function ContractOrderPanel({
     availableText = '0.00 USDT',
     bestPrice = '26.15',
     orderBook,
+    quantityUnit,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
@@ -66,6 +68,19 @@ export default function ContractOrderPanel({
                             </AppText>
                         </View>
                     )}
+
+                    <TradeQuantityInputRow
+                        value={form.quantity}
+                        unit={form.quantityUnit}
+                        unitOptions={quantityUnit ? ['USDT', quantityUnit] : ['USDT']}
+                        label={
+                            form.quantityUnit === 'USDT'
+                                ? t('rwa_currency_unit_amt')
+                                : t('rwa_currency_unit_qty')
+                        }
+                        onChangeText={form.setQuantity}
+                        onUnitChange={form.setQuantityUnit}
+                    />
 
                     <View style={styles.infoWrap}>
                         <TradeBalanceRow

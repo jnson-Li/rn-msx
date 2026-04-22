@@ -21,10 +21,10 @@ export default function TradePage({ route }) {
         if (activeMode === 'rwaContract') {
             return <RwaContractView symbol={symbol} />
         }
-
-        if (activeMode === 'cryptoContract') {
-            return <CryptoContractView symbol={symbol} />
-        }
+        // 目前先不做币币合约
+        // if (activeMode === 'cryptoContract') {
+        //     return <CryptoContractView symbol={symbol} />
+        // }
 
         return <SpotTradeView symbol={symbol} />
     }, [activeMode, symbol])

@@ -9,11 +9,11 @@ export const TRADE_MODES = [
         label: 'RWA合约',
         defaultSymbol: 'TSLA',
     },
-    {
-        key: 'cryptoContract',
-        label: '币币合约',
-        defaultSymbol: 'BTCUSDT',
-    },
+    // {
+    //     key: 'cryptoContract',
+    //     label: '币币合约',
+    //     defaultSymbol: 'BTCUSDT',
+    // },
 ]
 
 export const DEFAULT_TRADE_MODE = TRADE_MODES[0]

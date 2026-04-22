@@ -24,7 +24,11 @@ export default function RwaContractView({ symbol }) {
                 badge={<TradePerpetualBadge />}
             />
 
-            <ContractOrderPanel bestPrice={market.latestPrice} orderBook={market.orderBook} />
+            <ContractOrderPanel
+                bestPrice={market.latestPrice}
+                orderBook={market.orderBook}
+                quantityUnit={displaySymbol}
+            />
 
             <View style={styles.placeholder}>
                 <AppText className="text-[--color-text-subtle]" style={styles.desc}>

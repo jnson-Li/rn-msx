@@ -23,7 +23,11 @@ export default function CryptoContractView({ symbol }) {
                 badge={<TradePerpetualBadge />}
             />
 
-            <ContractOrderPanel bestPrice={market.latestPrice} orderBook={market.orderBook} />
+            <ContractOrderPanel
+                bestPrice={market.latestPrice}
+                orderBook={market.orderBook}
+                quantityUnit={symbol}
+            />
 
             <View style={styles.placeholder}>
                 <AppText className="text-[--color-text-subtle]" style={styles.desc}>
