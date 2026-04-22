@@ -32,12 +32,12 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
 
     return (
         <View
-            style={[proportStyles.mb24, proportStyles.p12, proportStyles.br8]}
+            style={[proportStyles.mb24, proportStyles.mt16, proportStyles.p12, proportStyles.br8]}
             className="flex-row items-center justify-between border border-[--color-border-line] bg-[--color-border-header]"
         >
             <View
                 className="flex-row items-center flex-1"
-                style={[proportStyles.gap4, { marginRight: 8 }]}
+                style={[proportStyles.gap8, { marginRight: 8 }]}
             >
                 <Tips size={proportStyles.w14.width} fill={fillColor} />
                 <AppText

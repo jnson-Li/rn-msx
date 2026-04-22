@@ -10,7 +10,7 @@ export default function selectNetworkScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
     const selectNetWorkExplain = useRef(null)
     const { name } = route.params
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
 
     const slectNetWorkList = useMemo(
         () => [
@@ -98,11 +98,13 @@ export default function selectNetworkScreen({ route, navigation }) {
                             className="flex-row items-center"
                             style={[proportStyles.gap4, proportStyles.mb8]}
                         >
-                            <Tips size={proportStyles.w14.width} fill={fillColor} />
+                            <View style={{ paddingBottom: i18n.language === 'en' ? 2 : 0 }}>
+                                <Tips size={proportStyles.w14.width} fill={fillColor} />
+                            </View>
                             <AppText
                                 fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
-                                style={[proportStyles.fs14, proportStyles.lh14]}
+                                style={[proportStyles.fs14]}
                             >
                                 {t('account_asset_how_to_select_network')}
                             </AppText>
