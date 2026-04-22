@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import { proportStyles } from '@/styles/proportStyles'
+import EmptyDataComponent from '@/components/EmptyDataComponent'
 
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
@@ -75,17 +76,15 @@ export default function TransferRecord() {
         // 1  交易账户
         // 5  X Card账户
         if (from == '3' && to == '1')
-            return `(${t('xcard_funding_account')} -> ${t('account_asset_trading_account')})`
-        if (from == '3' && to == '5')
-            return `(${t('xcard_funding_account')} -> ${t('account_asset_xcard')})`
+            return `${t('xcard_funding')} -> ${t('account_asset_trading')}`
+        if (from == '3' && to == '5') return `${t('xcard_funding')} -> ${t('account_asset_xcard')}`
         if (from == '1' && to == '3')
-            return `(${t('account_asset_trading_account')} -> ${t('xcard_funding_account')})`
-        if (from == '5' && to == '3')
-            return `(${t('account_asset_xcard')} -> ${t('xcard_funding_account')})`
+            return `${t('account_asset_trading')} -> ${t('xcard_funding')}`
+        if (from == '5' && to == '3') return `${t('account_asset_xcard')} -> ${t('xcard_funding')}`
         if (from == '1' && to == '5')
-            return `(${t('account_asset_trading_account')} -> ${t('account_asset_xcard')})`
+            return `${t('account_asset_trading')} -> ${t('account_asset_xcard')}`
         if (from == '5' && to == '1')
-            return `(${t('account_asset_xcard')} -> ${t('account_asset_trading_account')})`
+            return `${t('account_asset_xcard')} -> ${t('account_asset_trading')}`
         return ''
     }
 
@@ -116,8 +115,7 @@ export default function TransferRecord() {
                         className="font-[500] text-[--color-text]"
                         style={proportStyles.fs14}
                     >
-                        {t('account_asset_transfer') +
-                            handleDirect(item.fromAcctType, item.toAcctType)}
+                        {handleDirect(item.fromAcctType, item.toAcctType)}
                     </AppText>
                     <AppText
                         fontFamily="medium"
@@ -158,27 +156,27 @@ export default function TransferRecord() {
 
     const colors = jsTheme[theme]
 
-    if (Array.isArray(recordList) && recordList.length === 0 && !loading) {
-        return (
-            <View
-                style={{ height: '80%' }}
-                className="items-center justify-center bg-[--color-background]"
-            >
-                <Image
-                    source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    style={[styles.emptyImage, proportStyles.mb12]}
-                    resizeMode="contain"
-                />
-                <AppText
-                    fontFamily="medium"
-                    className="text-[--color-text-subtle]"
-                    style={proportStyles.fs14}
-                >
-                    {t('common_no_related_data')}
-                </AppText>
-            </View>
-        )
-    }
+    // if (Array.isArray(recordList) && recordList.length === 0 && !loading) {
+    //     return (
+    //         <View
+    //             style={{ height: '80%' }}
+    //             className="items-center justify-center bg-[--color-background]"
+    //         >
+    //             <Image
+    //                 source={theme === 'dark' ? EmptyDark : EmptyLight}
+    //                 style={[styles.emptyImage, proportStyles.mb12]}
+    //                 resizeMode="contain"
+    //             />
+    //             <AppText
+    //                 fontFamily="medium"
+    //                 className="text-[--color-text-subtle]"
+    //                 style={proportStyles.fs14}
+    //             >
+    //                 {t('common_no_related_data')}
+    //             </AppText>
+    //         </View>
+    //     )
+    // }
 
     return (
         <View
@@ -189,10 +187,23 @@ export default function TransferRecord() {
                 data={recordList}
                 keyExtractor={(_, index) => `transfer-${index}`}
                 renderItem={renderItem}
-                contentContainerStyle={proportStyles.pb16}
+                contentContainerStyle={[proportStyles.pb16, { flexGrow: 1 }]}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                    !loading ? (
+                        <View
+                            style={{ flex: 1 }}
+                            className="items-center justify-center bg-[--color-background]"
+                        >
+                            <EmptyDataComponent
+                                showEmpty={true}
+                                customText={t('common_no_related_data')}
+                            />
+                        </View>
+                    ) : null
+                }
                 ListFooterComponent={
                     loading && hasMore ? (
                         <View className="items-center justify-center" style={proportStyles.pv12}>

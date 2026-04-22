@@ -121,9 +121,9 @@ const MarginBalanceCard = ({}) => {
                     >
                         {showBalance
                             ? '***'
-                            : '$' + Number.isFinite(Number(transferInfo?.fundAcctBal))
-                              ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
-                              : '--'}
+                            : Number.isFinite(Number(transferInfo?.fundAcctBal))
+                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
+                              : '0'}
                     </AppText>
                 </View>
                 {/* 交易账户余额 */}
@@ -149,9 +149,9 @@ const MarginBalanceCard = ({}) => {
                     >
                         {showBalance
                             ? '***'
-                            : '$' + Number.isFinite(Number(transferInfo?.tradeAcctBal))
-                              ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
-                              : '--'}
+                            : Number.isFinite(Number(transferInfo?.tradeAcctBal))
+                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
+                              : '0'}
                     </AppText>
                 </View>
             </View>
