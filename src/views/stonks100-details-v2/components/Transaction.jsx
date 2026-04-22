@@ -58,7 +58,6 @@ const ENABLE_NEW_KYC_CHECK = true
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
-
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
     const isScreenFocused = useIsFocused()
@@ -468,14 +467,14 @@ const Transaction = memo(({ currentUS }) => {
                 // }
                 // if (biometricIdentification) authentication()
                 try {
-                    if (ENABLE_NEW_KYC_CHECK) {
-                        const kycPassed = await ensureKycPassed()
-                        console.log('[ kycPassed ] >', kycPassed)
-                        if (!kycPassed) {
-                            setBuyLoading(false)
-                            return
-                        }
-                    }
+                    // if (ENABLE_NEW_KYC_CHECK) {
+                    //     const kycPassed = await ensureKycPassed()
+                    //     console.log('[ kycPassed ] >', kycPassed)
+                    //     if (!kycPassed) {
+                    //         setBuyLoading(false)
+                    //         return
+                    //     }
+                    // }
 
                     if (isSwapped) {
                         if (!usSharesInput || Number(usSharesInput) <= 0) {
@@ -883,7 +882,7 @@ const Transaction = memo(({ currentUS }) => {
                     )}
 
                     {/* 可用 */}
-                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
+                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -910,7 +909,7 @@ const Transaction = memo(({ currentUS }) => {
                                     hitSlop={8}
                                     onPress={handleDeposit}
                                     style={styles.plusBtn}
-                                    className="justify-center items-center"
+                                    className="items-center justify-center"
                                 >
                                     <DepositIcon size={scaleUp(16)} />
                                 </Pressable>
@@ -919,7 +918,7 @@ const Transaction = memo(({ currentUS }) => {
                     </HStack>
 
                     {/* 可买/可卖 */}
-                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
+                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -943,7 +942,7 @@ const Transaction = memo(({ currentUS }) => {
                             className=" bg-[--background-color-bg-tip]"
                             style={styles.tradeTimeBanner}
                         >
-                            <View className="flex-row gap-2 items-center">
+                            <View className="flex-row items-center gap-2">
                                 <Icon
                                     size={scaleUp(16)}
                                     className="text-[#FDBE54]"
@@ -1188,7 +1187,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="justify-between items-center w-full">
+                        <HStack className="items-center justify-between w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -1223,7 +1222,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="justify-between items-center w-full"
+                            className="items-center justify-between w-full"
                             style={styles.sheetHeader}
                         >
                             <AppText

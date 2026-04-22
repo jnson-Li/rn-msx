@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef, useCallback, useMemo } from 'react'
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
-import { View } from 'react-native'
+import { View, Keyboard } from 'react-native'
 import { Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TabView from '@/components/TabView'
@@ -93,6 +93,11 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
 
     const handleSearchChange = useCallback((text) => {
         setSearchContract(text)
+    }, [])
+
+    const handleDismiss = useCallback(() => {
+        Keyboard.dismiss()
+        setSearchContract('')
     }, [])
 
     useEffect(() => {
@@ -267,6 +272,7 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
             ref={ref}
             snapPoints={snapPoints}
             onChange={setIsShow}
+            onDismiss={handleDismiss}
             handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
             backdropComponent={renderBackdrop}
             enablePanDownToClose={true}

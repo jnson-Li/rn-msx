@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(16),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: proportionalScale(32),
     },
     modalButton: {
         height: proportionalVerticalScale(44),
@@ -585,6 +585,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                             onPress={() => {
                                                 setValue('email', item, { shouldValidate: true })
                                                 setShowSuggestions(false)
+                                                useFontForAllLanguages
                                             }}
                                         >
                                             <AppText

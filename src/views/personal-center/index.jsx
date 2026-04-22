@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
     },
     section: {
-        marginBottom: moderateVerticalScale(40, 0.9),
+        marginBottom: moderateVerticalScale(10, 0.9),
     },
     sectionTitle: {
         fontSize: adaptiveFont(16),
