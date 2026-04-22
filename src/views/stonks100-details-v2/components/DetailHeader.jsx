@@ -1,5 +1,5 @@
 import { View, StyleSheet, Pressable } from 'react-native'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -13,7 +13,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, StackActions, useRoute } from '@react-navigation/native'
 import Icon from '@/components/Icon'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
 import AppText from '@/components/AppText'
+import ContractDialog from '@/views/contract/components/ContractDialog'
 // import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -47,12 +48,27 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const isFocused = useIsFocused()
     const { period, theme } = useSelector((state) => state.user)
     const navigation = useNavigation()
+    const route = useRoute()
 
     const { t } = useTranslation()
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
     const currentSymbolRef = useRef('')
+    const contractDialogRef = useRef(null)
+
+    const openContractDialog = useCallback(() => {
+        contractDialogRef.current?.present()
+    }, [])
+
+    const handleContractSelect = useCallback(
+        (symbol) => {
+            contractDialogRef.current?.close()
+            if (!symbol) return
+            navigation.dispatch(StackActions.replace(route.name, { symbol }))
+        },
+        [navigation, route.name],
+    )
 
     useEffect(() => {
         currentSymbolRef.current = currentUS?.symbol || ''
@@ -130,7 +146,22 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
         if (!payload?.symbol) return
 
-        navigation.navigate('Stonks100ChartDetailsV2', payload)
+        // 如果栈里已经有相同标的的 K 线页，直接回退过去，避免来回切换导致栈无限增长
+        const navState = navigation.getState?.()
+        const routes = navState?.routes || []
+        for (let i = routes.length - 2; i >= 0; i--) {
+            const r = routes[i]
+            if (
+                r?.name === 'Stonks100ChartDetailsV2' &&
+                (r?.params?.symbol === payload.symbol ||
+                    r?.params?.detailInfo?.symbol === payload.symbol)
+            ) {
+                navigation.dispatch(StackActions.pop(routes.length - 1 - i))
+                return
+            }
+        }
+
+        navigation.dispatch(StackActions.replace('Stonks100ChartDetailsV2', payload))
     }
 
     const { isConnected, connect, disconnect, send, resetReconnectAttempts } = useWebSocket({
@@ -271,17 +302,15 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     )
 
     return (
-        <HStack className="items-center justify-between w-full" style={styles.container}>
+        <>
+        <HStack className="justify-between items-center w-full" style={styles.container}>
             <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
                 <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
             </Pressable>
-            <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
+            <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
-                        <Pressable
-                            onPress={() => emitter.emit('OPEN_RWA_SEARCH')}
-                            style={styles.symbolRow}
-                        >
+                        <Pressable onPress={openContractDialog} style={styles.symbolRow}>
                             <AppText
                                 className="font-[500] text-[--color-text]"
                                 style={styles.symbolText}
@@ -351,11 +380,11 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                         </HStack>
                     )}
                 </VStack>
-                <HStack className="items-center justify-end gap-2">
+                <HStack className="gap-2 justify-end items-center">
                     {showChartButton ? (
                         <Pressable
                             onPress={handleChartPress}
-                            className="flex-row items-center justify-center"
+                            className="flex-row justify-center items-center"
                             style={styles.favoriteButton}
                         >
                             <KlineIcon size={scaleUp(16)} />
@@ -363,7 +392,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                     ) : null}
                     <Pressable
                         onPress={handleFollow}
-                        className="flex-row items-center justify-center"
+                        className="flex-row justify-center items-center"
                         style={styles.favoriteButton}
                     >
                         <FavoriteIcon isCheck={isFavorite} />
@@ -371,6 +400,8 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                 </HStack>
             </HStack>
         </HStack>
+        <ContractDialog ref={contractDialogRef} onSelect={handleContractSelect} />
+        </>
     )
 }
 

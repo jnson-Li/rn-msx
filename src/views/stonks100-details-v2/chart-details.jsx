@@ -11,7 +11,7 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation, useIsFocused } from '@react-navigation/native'
+import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
@@ -31,6 +31,7 @@ import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
+
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
@@ -177,7 +178,9 @@ const isKlineMessageForSymbol = (message, symbol) => {
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
     const { i18n, t } = useTranslation()
-    const [currentUS, setCurrentUS] = useState({})
+    const [currentUS, setCurrentUS] = useState(() =>
+        detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
+    )
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const [searchListModel, setSearchListModel] = useState(false)
@@ -224,9 +227,6 @@ const Stonks100ChartDetails = ({ route }) => {
     const displayPrice = tickerData.close
     const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
-    console.log('[ detailInfo ] >', detailInfo)
-    console.log('[ displayPrice ] >', displayPrice)
-    console.log('[ currentUS ] >', currentUS)
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)
     }, [])
@@ -275,7 +275,6 @@ const Stonks100ChartDetails = ({ route }) => {
                         setCurrentUS(detailInfo)
                     }
                 }
-
                 if (!symbol) {
                     const listRes = await queryUsStocksList({
                         page: 1,
@@ -449,6 +448,20 @@ const Stonks100ChartDetails = ({ route }) => {
                             textStyle={styles.authButtonText}
                             textClassName=""
                             onPress={() => {
+                                if (!currentUS?.symbol) return
+                                const navState = navigation.getState?.()
+                                const routes = navState?.routes || []
+                                for (let i = routes.length - 2; i >= 0; i--) {
+                                    const r = routes[i]
+                                    if (
+                                        r?.name === 'Stonks100DetailsV2' &&
+                                        (r?.params?.symbol === currentUS.symbol ||
+                                            r?.params?.detailInfo?.symbol === currentUS.symbol)
+                                    ) {
+                                        navigation.dispatch(StackActions.pop(routes.length - 1 - i))
+                                        return
+                                    }
+                                }
                                 navigation.navigate('Stonks100DetailsV2', currentUS)
                             }}
                             type="green"
@@ -476,7 +489,7 @@ const Stonks100ChartDetails = ({ route }) => {
             <View style={styles.tabPanel}>
                 <View
                     style={styles.emptyStateWrap}
-                    className="flex-col items-center justify-center"
+                    className="flex-col justify-center items-center"
                 >
                     <NoDataIcon size={108} fill={''} />
                     <AppText
@@ -525,7 +538,10 @@ const Stonks100ChartDetails = ({ route }) => {
                                 {t(tab.labelKey)}
                             </AppText>
                             {activeTab === tab.key ? (
-                                <View style={styles.tabActiveDash} className="bg-[--color-text]" />
+                                <View
+                                    style={styles.tabActiveDash}
+                                    className="bg-[--color-text]"
+                                />
                             ) : null}
                         </Pressable>
                     ))}
@@ -547,7 +563,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -562,6 +578,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             navigation={navigation}
                             close={searchListModelClose}
                             detailsRouteName="Stonks100ChartDetailsV2"
+                            useReplace
                         />
                     </View>
                 </ActionsheetContent>

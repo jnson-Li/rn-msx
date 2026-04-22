@@ -46,7 +46,7 @@ const isKlineMessageForSymbol = (message: any, symbol?: string) => {
 
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     // const [period, setPeriod] = useState<IPeriod>('15m')
     const { theme, period } = useSelector((state) => state.user)
 
@@ -109,6 +109,10 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     }
 
     const initKLineList = async () => {
+        if (!symbol) {
+            setLoading(true)
+            return
+        }
         setLoading(true)
         try {
             // const res = await fetch_kline_list(period)

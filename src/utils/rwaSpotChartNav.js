@@ -1,5 +1,7 @@
 import { StackActions } from '@react-navigation/native'
 
+const STONKS100_CHART_ROUTE = 'Stonks100ChartDetailsV2'
+
 /**
  * RWA 现货 K 线页（Stonks100ChartDetailsV2）导航参数
  * 资产里 USDT/USD 不跳转（由调用方判断，此处仅做 symbol 归一化）
@@ -32,10 +34,27 @@ export const buildStonks100ChartNavParams = (item) => {
 export const navigateToStonks100Chart = (navigation, item) => {
     const params = buildStonks100ChartNavParams(item)
     if (!params) return
-    // 避免连续点击把页面栈越堆越深：优先替换当前页
+
+    // 如果栈里已经存在 K 线页，先把它上面的页面都 pop 掉再替换成新标的，
+    // 保证栈里始终只有一个 K 线页，避免返回时回到旧标的的 K 线页
+    if (typeof navigation?.getState === 'function' && typeof navigation?.dispatch === 'function') {
+        const state = navigation.getState()
+        const routes = state?.routes || []
+        const existingIndex = routes.findIndex((r) => r?.name === STONKS100_CHART_ROUTE)
+        if (existingIndex !== -1) {
+            const popCount = routes.length - 1 - existingIndex
+            if (popCount > 0) {
+                navigation.dispatch(StackActions.pop(popCount))
+            }
+            navigation.dispatch(StackActions.replace(STONKS100_CHART_ROUTE, params))
+            return
+        }
+    }
+
+    // 栈里没有 K 线页时，直接替换当前页，避免连续点击把页面栈越堆越深
     if (typeof navigation?.dispatch === 'function') {
-        navigation.dispatch(StackActions.replace('Stonks100ChartDetailsV2', params))
+        navigation.dispatch(StackActions.replace(STONKS100_CHART_ROUTE, params))
         return
     }
-    navigation.navigate('Stonks100ChartDetailsV2', params)
+    navigation.navigate(STONKS100_CHART_ROUTE, params)
 }
