@@ -95,7 +95,7 @@ const HeaderComponents = React.memo(
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs12}
                         >
-                            {'#' + t('swaptrade_market_item_name')}
+                            {t('swaptrade_market_item_name')}
                         </Text>
                         <Text
                             className="text-[--color-text-subtle] font-[400]"

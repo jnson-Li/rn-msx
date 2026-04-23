@@ -30,6 +30,12 @@ const CONTRACT_DIALOG_TAB_KEY = {
     CRYPTO_FUTURES: 'contract_tab_crypto_futures',
 }
 
+export const CONTRACT_DIALOG_INITIAL_TAB = {
+    RWA: 'rwa',
+    RWA_FUTURES: 'rwa_futures',
+    CRYPTO_FUTURES: 'crypto_futures',
+}
+
 const VISIBLE_TAB_ORDER = [
     CONTRACT_DIALOG_TAB_KEY.FAVORITES,
     CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
@@ -55,6 +61,12 @@ const REDUX_TAB_TO_VISIBLE_TAB_KEY = {
     [CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES]: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
 }
 
+const INITIAL_TAB_TO_TAB_KEY = {
+    [CONTRACT_DIALOG_INITIAL_TAB.RWA]: CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
+    [CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES]: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
+    [CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES]: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+}
+
 function contractDialogReduxTabToVisibleIndex(activeTab, hideRwa) {
     const visibleOrder = hideRwa ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER
     const tabKey = REDUX_TAB_TO_VISIBLE_TAB_KEY[activeTab] ?? CONTRACT_DIALOG_TAB_KEY.FAVORITES
@@ -70,7 +82,15 @@ function contractDialogVisibleIndexToRedux(visibleIndex, hideRwa) {
     return TAB_KEY_TO_REDUX_TAB[tabKey] ?? CONTRACT_DIALOG_REDUX_TAB.FAVORITES
 }
 
-const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
+function contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwa) {
+    const visibleOrder = hideRwa ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER
+    const tabKey = INITIAL_TAB_TO_TAB_KEY[initialActiveTab]
+    const index = visibleOrder.indexOf(tabKey)
+
+    return index >= 0 ? index : null
+}
+
+const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
@@ -247,8 +267,10 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
     ])
 
     const contractDialogVisibleTabIndex = useMemo(
-        () => contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
-        [activeTab, hideRwaForRegion],
+        () =>
+            contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwaForRegion) ??
+            contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
+        [activeTab, hideRwaForRegion, initialActiveTab],
     )
 
     const snapPoints = useMemo(() => ['90%'], [])
@@ -283,7 +305,7 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
                 borderRadius: scale(25),
             }}
         >
-            <View className="flex-1" style={{ paddingBottom: insets.bottom }}>
+            <View className="flex-1">
                 <View className="mt-[20px]" style={[proportStyles.ph20]}>
                     <View className="py-2 bg-[--color-background-primary50] rounded-[8px]">
                         <Input
@@ -311,6 +333,7 @@ const ContractDialog = forwardRef(({ onSelect } = {}, ref) => {
                 </View>
                 <View className="w-full" style={[proportStyles.ph20, { flex: 1 }]}>
                     <TabView
+                        key={`contract-dialog-tabs-${contractDialogVisibleTabIndex}-${hideRwaForRegion}`}
                         tabs={tabs}
                         border="partial"
                         independent={true}

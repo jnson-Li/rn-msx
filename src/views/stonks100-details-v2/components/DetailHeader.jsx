@@ -22,7 +22,9 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
 import AppText from '@/components/AppText'
-import ContractDialog from '@/views/contract/components/ContractDialog'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
 // import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -399,7 +401,11 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                     </HStack>
                 </HStack>
             </HStack>
-            <ContractDialog ref={contractDialogRef} onSelect={handleContractSelect} />
+            <ContractDialog
+                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
+                ref={contractDialogRef}
+                onSelect={handleContractSelect}
+            />
         </>
     )
 }
