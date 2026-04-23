@@ -91,6 +91,7 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
         createStockContractOrder(params)
             .then((res) => {
                 if (res.extra.code === 0) {
+                    console.log('[ res ] >', res)
                     if (contract.contractOrderType === 'limit') {
                         toast.show({
                             message: t('stonks_order_placed'),
@@ -108,7 +109,9 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                             // offset: -80,
                         })
                     }
+                    showdata.resetSliderAndInput?.()
                 } else {
+                    console.log('[ res ] >', res)
                     toast.show({
                         message: res.extra.msg,
                         // type: 'error',
@@ -131,18 +134,17 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                 })
             })
             .finally((err) => {
-                console.log('err', err)
+                console.error('err', err)
             })
-        showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块
         bottomSheetRef.current?.close()
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue, limitOrderChange, posListChange) => {
+        open: (mode, totalAmount, resetSliderAndInput, limitOrderChange, posListChange) => {
             setShowdata({
                 mode,
                 totalAmount,
-                setScroolValue,
+                resetSliderAndInput,
                 limitOrderChange,
                 posListChange,
             })
