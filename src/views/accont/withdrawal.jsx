@@ -815,7 +815,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             <AppText
                                 fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
-                                style={[proportStyles.fs18, proportStyles.lh18]}
+                                style={[proportStyles.fs18]}
                             >
                                 {t('account_asset_withdraw_fee_title')}
                             </AppText>

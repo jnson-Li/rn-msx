@@ -187,7 +187,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text] font-[600] text-center"
-                            style={[proportStyles.fs18, proportStyles.lh20]}
+                            style={[proportStyles.fs18]}
                         >
                             {t('account_asset_how_to_select_network')}
                         </AppText>

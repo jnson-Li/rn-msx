@@ -75,17 +75,12 @@ export default function TransferRecord() {
         // 3  资金账户
         // 1  交易账户
         // 5  X Card账户
-        if (from == '3' && to == '1')
-            return `${t('xcard_funding')} -> ${t('account_asset_trading')}`
-        if (from == '3' && to == '5') return `${t('xcard_funding')} -> ${t('account_asset_xcard')}`
-        if (from == '1' && to == '3')
-            return `${t('account_asset_trading')} -> ${t('xcard_funding')}`
-        if (from == '5' && to == '3') return `${t('account_asset_xcard')} -> ${t('xcard_funding')}`
-        if (from == '1' && to == '5')
-            return `${t('account_asset_trading')} -> ${t('account_asset_xcard')}`
-        if (from == '5' && to == '1')
-            return `${t('account_asset_xcard')} -> ${t('account_asset_trading')}`
-        return ''
+        const map = {
+            3: t('xcard_funding'),
+            1: t('account_asset_trading'),
+            5: t('account_asset_xcard'),
+        }
+        return { from: map[from] ?? '', to: map[to] ?? '' }
     }
 
     const renderState = (state) => {
@@ -100,6 +95,7 @@ export default function TransferRecord() {
     }
 
     const renderItem = ({ item }) => {
+        const direction = handleDirect(item.fromAcctType, item.toAcctType)
         return (
             <TouchableOpacity
                 activeOpacity={0.8}
@@ -110,13 +106,30 @@ export default function TransferRecord() {
                 }}
             >
                 <View className="flex-row justify-between">
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                    >
-                        {handleDirect(item.fromAcctType, item.toAcctType)}
-                    </AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {direction.from}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {' -> '}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {direction.to}
+                        </AppText>
+                    </View>
                     <AppText
                         fontFamily="medium"
                         className="font-[500] text-[--color-text]"

@@ -841,7 +841,7 @@
     "account_asset_available": "Available",
     "account_asset_withdraw_network_warning": "Please select a network consistent with the asset receiving platform, otherwise assets may be lost",
     "account_asset_withdraw_fee_title": "Withdrawal Fee Information",
-    "account_asset_withdraw_fee_content": "When withdrawing, the platform will pay the on-chain Gas fee on your behalf, so the corresponding network fee will be deducted directly when you submit the withdrawal. If you select the ETH mainnet, the current fee is 3 USDT; if you select BSC, BASE, or SOL network, the fee is 0.5 USDT",
+    "account_asset_withdraw_fee_content": "When withdrawing, the platform will pay the on-chain Gas fee on your behalf, so the corresponding network fee will be deducted directly when you submit the withdrawal",
     "account_asset_withdraw_submitted": "Withdrawal request submitted",
     "account_asset_withdraw_confirmation": "Withdrawal will be confirmed within 1 minute\nDelays may occur due to on-chain congestion. If funds do not arrive, please provide your login email and contact customer service - we will immediately verify and process it",
     "stonks_invest_simple": "Investing Made Simple: Buy & Sell Points",
