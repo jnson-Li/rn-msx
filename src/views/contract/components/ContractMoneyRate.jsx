@@ -31,10 +31,15 @@ const MoneyRateItem = ({ item, t }) => {
     return (
         <View className="bg-[--color-background-primary50]" style={styles.moneyRateItemContainer}>
             <View className="flex-row items-center justify-between py-2">
-                <AppText fontFamily="medium" className="text-[--color-text] font-[400]" style={proportStyles.fs16}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text] font-[400]"
+                    style={proportStyles.fs16}
+                >
                     USDT
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text-subtle] font-[400]"
                     style={proportStyles.fs12}
@@ -47,9 +52,13 @@ const MoneyRateItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('trade_chart_function_filter_options_futures')}
                 </AppText>
-                <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs12}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text] font-[600]"
+                    style={proportStyles.fs12}
+                >
                     {/* value: `${item.symbol}.M-${item.settleCoin}`, */}
-                    {item.symbol}
+                    {item.symbol.replace(/USDT/g, '') + 'USDT'}
                 </AppText>
             </View>
 
@@ -57,7 +66,8 @@ const MoneyRateItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('stonks_total_amount')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className={`text-[${getAmountColor(item.fundAmt) === 'green' ? '--color-text-up' : '--color-text-down'}] font-[600]`}
                     style={proportStyles.fs12}
