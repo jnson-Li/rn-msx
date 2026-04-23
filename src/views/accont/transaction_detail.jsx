@@ -328,8 +328,8 @@ export default function TransactionDetail({ route, navigation }) {
                 <View style={[styles.bottomCardContent]}>
                     <AppText
                         fontFamily="medium"
-                        className="font-[600] text-[--color-text]"
-                        style={proportStyles.fs18}
+                        className="font-[600] text-[--color-text] leading-normal"
+                        style={[proportStyles.fs18]}
                     >
                         {t('stonks_withdraw_not_arrived_title')}
                     </AppText>

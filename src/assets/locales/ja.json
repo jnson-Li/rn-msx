@@ -513,7 +513,7 @@
     "account_asset_available": "利用可能",
     "account_asset_withdraw_network_warning": "資産を受け取るプラットフォームと一致するネットワークを選択してください。そうしないと資産が失われる可能性があります",
     "account_asset_withdraw_fee_title": "出金手数料について",
-    "account_asset_withdraw_fee_content": "出金時、プラットフォームが代わりにオンチェーンGas手数料を支払うため、出金申請時に該当するネットワーク手数料が直接差し引かれます。ETHメインネットを選択した場合、現在の手数料は3 USDTです。BSC、BASE、またはSOLネットワークを選択した場合、手数料は0.5 USDTです",
+    "account_asset_withdraw_fee_content": "出金時、プラットフォームが代わりにオンチェーンGas手数料を支払うため、出金申請時に該当するネットワーク手数料が直接差し引かれます",
     "account_asset_withdraw_risk_title": "出金リスク警告",
     "account_asset_withdraw_risk_content": "現在フルポジションモードで、保有中の契約注文があります。出金操作により口座の利用可能証拠金が減少し、証拠金率の低下や強制決済（ロスカット）のリスクがあります。\n引き続き出金しますか？",
     "account_asset_withdraw_risk_continue": "続けて出金",
