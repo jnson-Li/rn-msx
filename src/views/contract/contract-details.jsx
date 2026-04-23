@@ -6,7 +6,9 @@ import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import ContractDialog from '@/views/contract/components/ContractDialog'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import ContractHeader from '@/views/contract/components/ContractHeader'
@@ -123,6 +125,7 @@ export default function ContractDetails({ route }) {
         [t, detailContract, handleTradePress],
     )
 
+    console.log('headerContract.coType', headerContract)
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
@@ -155,6 +158,11 @@ export default function ContractDetails({ route }) {
             </ScrollView>
             <ContractDialog
                 ref={bottomCardRef}
+                initialActiveTab={
+                    headerContract && headerContract.type == 1
+                        ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
+                        : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+                }
                 onSelect={(symbol) => {
                     navigation.navigate('ContractDetails', { symbol })
                 }}

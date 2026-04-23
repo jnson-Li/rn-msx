@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react'
-import ContractDialog from '@/views/contract/components/ContractDialog'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
 import ContractTabsContent from '@/views/contract/components/ContractTabsContent'
 import { useDispatch, useSelector } from 'react-redux'
 import {
@@ -123,6 +125,11 @@ export default function ContractPage({ route, navigation }) {
                     // })
                     navigation.navigate('ContractDetails', { symbol })
                 }}
+                initialActiveTab={
+                    currentContract && currentContract.type == 1
+                        ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
+                        : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+                }
             />
         </>
     )
