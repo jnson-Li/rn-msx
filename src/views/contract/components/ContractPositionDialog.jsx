@@ -317,20 +317,36 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     }, [])
 
     const clickPositionButton = () => {
-        const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
-        const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
-        const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
+        // const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
+        // const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
+        // const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
 
-        // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
-        let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
-        if (closeRatio > 0.999999) {
-            closeRatio = 1
-        } else if (closeRatio < 0) {
-            closeRatio = 0
-        }
+        // // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
+        // let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // if (closeRatio > 0.999999) {
+        //     closeRatio = 1
+        // } else if (closeRatio < 0) {
+        //     closeRatio = 0
+        // }
 
-        //  实际平仓数量 = 总持仓数量 × 平仓比例
-        const closeQuantity = totalVolume * closeRatio
+        // //  实际平仓数量 = 总持仓数量 × 平仓比例
+        // const closeQuantity = totalVolume * closeRatio
+        const inputAmount = Number(closePositionData.quantity)
+        const totalVolume = currentPosition.nowVolTotal
+        const maxAmount = Number(currentPosition.nowAmtTotal)
+
+        const orderPrice =
+            entrustType.key === 'limitPrice'
+                ? Number(closePositionData.price)
+                : Number(realTimeMarkPrice)
+
+        const isCloseAll = positionNumber === 100 || inputAmount >= maxAmount * 0.9999
+
+        const closeQuantity = isCloseAll
+            ? totalVolume
+            : orderPrice > 0
+              ? inputAmount / orderPrice
+              : 0
 
         let params = {
             symbol: currentPosition?.symbol,

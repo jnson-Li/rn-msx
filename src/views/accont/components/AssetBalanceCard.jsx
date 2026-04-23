@@ -3,7 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberMany } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
@@ -192,9 +192,12 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             }
         }
 
-        const changeAmount = parseFloat(todayEarnings)
+        const amountValue = Number(String(todayEarnings).replace(/[$,%\s,]/g, ''))
+        const percentValue = Number(String(todayEarningsPercent).replace(/[%\s,]/g, ''))
+        const changeAmount = Number.isFinite(amountValue) ? amountValue : 0
+        const changePercent = Number.isFinite(percentValue) ? percentValue : 0
         const isNegative = changeAmount < 0
-        const isZero = changeAmount === 0
+        const isZero = !changeAmount
 
         const colorClass = isNegative
             ? 'text-[--color-text-down]'
@@ -210,7 +213,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
 
         const sign = isNegative ? '-' : isZero ? '' : '+'
         const formattedEarnings = `${sign}$${truncateDecimalTrimZero(Math.abs(changeAmount))}`
-        const formattedPercent = `${sign}${truncateDecimalTrimZero(Math.abs(todayEarningsPercent))}%`
+        const formattedPercent = `${sign}${truncateDecimalTrimZero(Math.abs(changePercent))}%`
 
         return {
             earnings: formattedEarnings,
@@ -267,7 +270,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                 ******
                             </AppText>
                         ) : (
-                            '$' + formatBalance(truncateDecimalTrimZero(displayValue, 2, true))
+                            '$' + formatBalance(formatNumberMany(displayValue))
                         )}
                     </AppText>
                 </View>
@@ -294,7 +297,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         >
                             {showBalance ? (
                                 <AppText fontFamily="medium" className="text-[--color-text-subtle]">
-                                    ******
+                                    ********
                                 </AppText>
                             ) : (
                                 ` ${displayConfig.earnings} (${displayConfig.percent})`

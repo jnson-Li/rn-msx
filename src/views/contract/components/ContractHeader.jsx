@@ -234,10 +234,7 @@ const ContractHeader = ({
                             </Pressable>
                             <View className="flex-row items-center" style={proportStyles.gap16}>
                                 {isLoggedIn && (
-                                    <Pressable
-                                        hitSlop={styles.favoriteHitSlop}
-                                        onPress={handleToggleFavorite}
-                                    >
+                                    <Pressable hitSlop={8} onPress={handleToggleFavorite}>
                                         <FavoriteIcon isCheck={isCollection} />
                                     </Pressable>
                                 )}

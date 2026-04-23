@@ -35,6 +35,7 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import { TopTabsBar } from '@/components/Toptabs'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
+import { assetSnapshot } from '@/api/accont'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { proportStyles } from '@/styles/proportStyles'
@@ -76,13 +77,20 @@ const MarginBalanceCard = ({}) => {
     // 页面聚焦时重新拉取划转信息
     useEffect(() => {
         if (!isFocused) return
-        getTransferInfo()
+        // getTransferInfo()
+        //     .then((res) => {
+        //         console.log('res.data>>>>>>>>>>>>', res.data)
+        //         setTransferInfo(res.data)
+        //     })
+        //     .catch((err) => {
+        //         console.log('获取划转信息失败', err)
+        //     })
+        assetSnapshot()
             .then((res) => {
-                console.log('res.data>>>>>>>>>>>>', res.data)
                 setTransferInfo(res.data)
             })
             .catch((err) => {
-                console.log('获取划转信息失败', err)
+                console.log('获取资产信息失败', err)
             })
     }, [isFocused])
 

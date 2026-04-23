@@ -183,7 +183,7 @@
     "stonks_please_enter_bnb_address": "有効なBNBアドレスを入力してください",
     "stonks_please_enter_amount_send": "有効な送金額を入力してください",
     "stonks_please_enter_amount": "有効な金額を入力してください",
-    "stonks_insufficient_balance": "残高不足です",
+    "stonks_insufficient_balance": " 残高不足です",
     "stonks_invalid_token_amount": "入力が正しくありません。トークン数量を再入力してください",
     "stonks_trade_input_us_stock_quantity": "米国株の数量を入力してください",
     "stonks_trade_input_price": "価格を入力してください",
