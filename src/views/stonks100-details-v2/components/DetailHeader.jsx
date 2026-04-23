@@ -304,11 +304,11 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
     return (
         <>
-            <HStack className="items-center justify-between w-full" style={styles.container}>
+            <HStack className="justify-between items-center w-full" style={styles.container}>
                 <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
                     <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
-                <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
+                <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
                     <VStack style={styles.headerInfo}>
                         {hasDisplaySymbol ? (
                             <Pressable onPress={openContractDialog} style={styles.symbolRow}>
@@ -381,23 +381,24 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                             </HStack>
                         )}
                     </VStack>
-                    <HStack className="items-center justify-end gap-2">
+                    <HStack className="gap-2 justify-end items-center">
+                        <Pressable
+                            onPress={handleFollow}
+                            className="flex-row justify-center items-center"
+                            style={styles.favoriteButton}
+                        >
+                            <FavoriteIcon isCheck={isFavorite} />
+                        </Pressable>
+
                         {showChartButton ? (
                             <Pressable
                                 onPress={handleChartPress}
-                                className="flex-row items-center justify-center"
+                                className="flex-row justify-center items-center"
                                 style={styles.favoriteButton}
                             >
                                 <KlineIcon size={scaleUp(16)} />
                             </Pressable>
                         ) : null}
-                        <Pressable
-                            onPress={handleFollow}
-                            className="flex-row items-center justify-center"
-                            style={styles.favoriteButton}
-                        >
-                            <FavoriteIcon isCheck={isFavorite} />
-                        </Pressable>
                     </HStack>
                 </HStack>
             </HStack>
