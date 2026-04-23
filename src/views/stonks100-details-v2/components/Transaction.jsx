@@ -1,4 +1,4 @@
-import { View, Pressable, Platform, StyleSheet } from 'react-native'
+import { View, Pressable, Platform, StyleSheet, Keyboard } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -457,6 +457,7 @@ const Transaction = memo(({ currentUS }) => {
     }, [isSwapped, usSharesInput, effectivePriceNum])
 
     const handlePlaceOrder = () => {
+        Keyboard.dismiss()
         requireLogin(
             async () => {
                 setBuyLoading(true)
@@ -488,7 +489,7 @@ const Transaction = memo(({ currentUS }) => {
                     } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                         setBuyLoading(false)
                         toast.show({
-                            message: t('stonks_please_enter_amount_send'),
+                            message: t('stonks_please_enter_amount'),
                             type: 'error',
                         })
                         return
@@ -882,7 +883,7 @@ const Transaction = memo(({ currentUS }) => {
                     )}
 
                     {/* 可用 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -909,7 +910,7 @@ const Transaction = memo(({ currentUS }) => {
                                     hitSlop={8}
                                     onPress={handleDeposit}
                                     style={styles.plusBtn}
-                                    className="items-center justify-center"
+                                    className="justify-center items-center"
                                 >
                                     <DepositIcon size={scaleUp(16)} />
                                 </Pressable>
@@ -918,7 +919,7 @@ const Transaction = memo(({ currentUS }) => {
                     </HStack>
 
                     {/* 可买/可卖 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -942,7 +943,7 @@ const Transaction = memo(({ currentUS }) => {
                             className=" bg-[--background-color-bg-tip]"
                             style={styles.tradeTimeBanner}
                         >
-                            <View className="flex-row items-center gap-2">
+                            <View className="flex-row gap-2 items-center">
                                 <Icon
                                     size={scaleUp(16)}
                                     className="text-[#FDBE54]"
@@ -1187,7 +1188,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -1222,7 +1223,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="items-center justify-between w-full"
+                            className="justify-between items-center w-full"
                             style={styles.sheetHeader}
                         >
                             <AppText

@@ -182,6 +182,7 @@
     "stonks_please_enter_solana_address": "유효한 Solana 주소를 입력하세요",
     "stonks_please_enter_bnb_address": "유효한 BNB 주소를 입력하세요",
     "stonks_please_enter_amount_send": "유효한 전송 금액을 입력하세요",
+    "stonks_please_enter_amount": "유효한 금액을 입력하세요",
     "stonks_insufficient_balance": "잔액이 부족합니다",
     "stonks_invalid_token_amount": "입력이 올바르지 않습니다. 토큰 수량을 다시 입력하세요",
     "stonks_trade_input_us_stock_quantity": "미국 주식 수량을 입력하세요",

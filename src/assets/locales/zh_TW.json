@@ -182,6 +182,7 @@
     "stonks_please_enter_solana_address": "請輸入有效的Solana地址",
     "stonks_please_enter_bnb_address": "請輸入有效的BNB地址",
     "stonks_please_enter_amount_send": "請輸入有效的發送金額",
+    "stonks_please_enter_amount": "請輸入有效金額",
     "stonks_insufficient_balance": "餘額不足",
     "stonks_invalid_token_amount": "输入不正确请重新输入代币数量",
     "stonks_trade_input_us_stock_quantity": "請輸入RWA數量",
