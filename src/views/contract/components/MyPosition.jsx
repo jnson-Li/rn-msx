@@ -456,11 +456,14 @@ export default function MyPosition({
                     stopProfitRef.current?.open(currentPosition, stopProfitOnChange)
                     break
                 case 'stopLoss':
-                    closeThePositionRef.current?.open(currentPosition, stopProfitOnChange)
+                    closeThePositionRef.current?.open(currentPosition, () => {
+                        stopProfitOnChange?.()
+                        myPositionList?.()
+                    })
                     break
             }
         },
-        [stopProfitOnChange],
+        [stopProfitOnChange, myPositionList],
     )
 
     const handleClosePosition = useCallback(

@@ -314,7 +314,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         // position: 'top',
                         // offset: -80,
                     })
-                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange() // 刷新当前委托
+                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange()
                 } else {
                     toast.show({
                         message: t('stonks_closing_successful'),
@@ -323,6 +323,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         // position: 'top',
                         // offset: -80,
                     })
+                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange()
                 }
             })
             .catch(() => {
