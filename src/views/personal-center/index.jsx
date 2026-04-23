@@ -146,8 +146,14 @@ const styles = StyleSheet.create({
     gridText: {
         fontSize: adaptiveFont(12),
     },
-    logoutTip: {
+    logoutTitle: {
         fontSize: adaptiveFont(18),
+    },
+    logoutTip: {
+        fontSize: adaptiveFont(14),
+    },
+    logoutBtn: {
+        fontSize: adaptiveFont(16),
     },
 })
 
@@ -804,44 +810,54 @@ export default function PersonalCenter({ navigation }) {
                 onClose={() => {
                     setLogOutModal(false)
                 }}
-                size="sm"
             >
                 <ModalBackdrop />
-                <ModalContent className="p-5">
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('log_out')}
-                        </Heading>
-                    </ModalHeader>
-                    <ModalBody className="py-6">
-                        <AppText
-                            className="text-[--color-text] font-bold"
-                            style={styles.logoutTip}
-                            fontFamily="bold"
-                        >
-                            {t('log_out_tip')}
-                        </AppText>
+                <ModalContent>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-medium text-center"
+                        style={styles.logoutTitle}
+                    >
+                        {t('log_out')}
+                    </AppText>
+                    <ModalBody className="p-6">
+                        <View className="flex-row items-center justify-center">
+                            <AppText
+                                className="text-[--color-text] text-center "
+                                style={styles.logoutTip}
+                            >
+                                {t('log_out_tip')}
+                            </AppText>
+                        </View>
                     </ModalBody>
-                    <ModalFooter>
-                        <UIButton
+                    <ModalFooter className="flex-row items-center justify-center h-16 border-t border-[--color-border-line]">
+                        <Pressable
+                            className="items-center justify-center flex-1"
                             onPress={() => {
                                 setLogOutModal(false)
                             }}
                         >
-                            <ButtonText className="text-[--color-text]">
+                            <AppText
+                                className="text-[--color-text] font-medium"
+                                style={styles.logoutBtn}
+                            >
                                 {t('colisting_general_btn_cancel')}
-                            </ButtonText>
-                        </UIButton>
-                        <UIButton
-                            className="ml-2 rounded-full"
+                            </AppText>
+                        </Pressable>
+                        <View className="border-r border-[--color-border-line] h-full" />
+                        <Pressable
+                            className="items-center justify-center flex-1"
                             onPress={() => {
                                 logOut()
                             }}
                         >
-                            <ButtonText className="text-[--color-text-error]">
-                                {t('ok_component_okline_common_confirm')}
-                            </ButtonText>
-                        </UIButton>
+                            <AppText
+                                className="text-[--color-text-error] font-medium"
+                                style={styles.logoutBtn}
+                            >
+                                {t('log_out_confirm')}
+                            </AppText>
+                        </Pressable>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

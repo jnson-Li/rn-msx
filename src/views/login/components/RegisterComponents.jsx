@@ -212,7 +212,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         setError,
         setValue,
         reset,
-        resetField,
         formState: { errors, submitCount },
     } = useForm({
         defaultValues: {
@@ -434,12 +433,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         return err?.message ? String(err.message) : undefined
     }
     const handleClearEmail = () => {
-        resetField('email', {
-            defaultValue: '',
-        })
+        handleFieldChange('email', '')
         setSuggestions([])
         setShowSuggestions(false)
-        setIsFocused(false)
     }
     const handleEmailChange = (text) => {
         handleFieldChange('email', text)
@@ -585,13 +581,13 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                             onPress={() => {
                                                 setValue('email', item, { shouldValidate: true })
                                                 setShowSuggestions(false)
-                                                useFontForAllLanguages
                                             }}
                                         >
                                             <AppText
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
                                                 fontFamily="regular"
+                                                useFontForAllLanguages
                                             >
                                                 {item}
                                             </AppText>
