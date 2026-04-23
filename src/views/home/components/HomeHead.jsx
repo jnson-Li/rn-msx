@@ -372,7 +372,7 @@ const HomeHead = ({ navigation }) => {
                                     useFontForAllLanguages
                                 >
                                     {showBalance
-                                        ? '******'
+                                        ? '****'
                                         : (Number(currentAmount?.daily_change_amount) || 0) < 0
                                           ? '-$' +
                                             Math.abs(

@@ -56,16 +56,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            console.log(
-                [
-                    '[HTTP Request]',
-                    `method: ${(config.method || 'get').toUpperCase()}`,
-                    `url: ${buildFullUrl(config)}`,
-                    `params: ${safeStringify(config.params ?? null)}`,
-                    `data: ${safeStringify(config.data ?? null)}`,
-                    `headers: ${safeStringify(config.headers ?? null)}`,
-                ].join('\n'),
-            )
+            // console.log(
+            //     [
+            //         '[HTTP Request]',
+            //         `method: ${(config.method || 'get').toUpperCase()}`,
+            //         `url: ${buildFullUrl(config)}`,
+            //         `params: ${safeStringify(config.params ?? null)}`,
+            //         `data: ${safeStringify(config.data ?? null)}`,
+            //         `headers: ${safeStringify(config.headers ?? null)}`,
+            //     ].join('\n'),
+            // )
             PendingQueen.addPending(config)
 
             return config
@@ -120,15 +120,15 @@ service.interceptors.response.use(
 
     async (error) => {
         try {
-            // console.log(
-            //     [
-            //         '[HTTP Error]',
-            //         `method: ${(error?.config?.method || 'get').toUpperCase()}`,
-            //         `url: ${buildFullUrl(error?.config)}`,
-            //         `message: ${error?.message || 'Unknown error'}`,
-            //         `response: ${safeStringify(error?.response?.data ?? null)}`,
-            //     ].join('\n'),
-            // )
+            console.log(
+                [
+                    '[HTTP Error]',
+                    `method: ${(error?.config?.method || 'get').toUpperCase()}`,
+                    `url: ${buildFullUrl(error?.config)}`,
+                    `message: ${error?.message || 'Unknown error'}`,
+                    `response: ${safeStringify(error?.response?.data ?? null)}`,
+                ].join('\n'),
+            )
             // console.error('[ 请求error ] >', error?.response)
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)

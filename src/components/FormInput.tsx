@@ -267,7 +267,8 @@ const FormInput = ({
         ]
     }, [flattenedInputStyle, flattenedPlaceholderStyle, placeholderFontStyle, placeholderTextColor])
 
-    const shouldShowPlaceholder = !inputValue && !!placeholder
+    const currentInputValue = value != null ? getInputValue(value) : inputValue
+    const shouldShowPlaceholder = !currentInputValue && !!placeholder
 
     return (
         <View className={containerClassName} style={containerStyle}>

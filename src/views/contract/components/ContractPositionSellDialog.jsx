@@ -95,6 +95,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             // offset: -80,
                         })
                     }
+                    showdata.resetSliderAndInput?.()
                 } else {
                     console.log('合约交易失败', res)
                     toast.show({
@@ -125,16 +126,15 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     // offset: -80,
                 })
             })
-        showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块
         bottomSheetRef.current?.close()
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue, limitOrderChange, posListChange) => {
+        open: (mode, totalAmount, resetSliderAndInput, limitOrderChange, posListChange) => {
             setShowdata({
                 mode,
                 totalAmount,
-                setScroolValue,
+                resetSliderAndInput,
                 limitOrderChange,
                 posListChange,
             })
