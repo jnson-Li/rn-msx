@@ -48,6 +48,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const subscribedRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const isManualInputRef = useRef(false)
+    const clearQuantityOnNextChangeRef = useRef(false) //
     const bottomSheetRef = useRef(null)
 
     const toast = useToast()
@@ -204,9 +205,48 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         // 否则直接返回数字
         return currentAmount
     }
+    //
+    const handleQuantityFocus = useCallback(() => {
+        // 滑块选择后输入框会展示“百分比 + 数量”；聚焦编辑时改为和余额展示一致的真实金额。
+        if (inputSource === 'slider') {
+            setInputSource('manual')
+            isManualInputRef.current = true
+            setClosePositionData((prev) => ({
+                ...prev,
+                quantity: String(truncateDecimals(currentPosition.nowAmtTotal, 4)),
+            }))
+            setPositionNumber(100)
+        }
+    }, [currentPosition.nowAmtTotal, inputSource])
+
+    const clearQuantityInput = useCallback(() => {
+        setInputSource('manual')
+        isManualInputRef.current = true
+        setClosePositionData((prev) => ({
+            ...prev,
+            quantity: '',
+        }))
+        setPositionNumber(0)
+    }, [])
+
+    const handleQuantityKeyPress = useCallback(
+        ({ nativeEvent }) => {
+            if (nativeEvent?.key !== 'Backspace') return
+            clearQuantityOnNextChangeRef.current = true
+            clearQuantityInput()
+        },
+        [clearQuantityInput],
+    )
 
     // 输入框变化 - 手动输入
     const handleQuantityChange = (text) => {
+        if (clearQuantityOnNextChangeRef.current) {
+            clearQuantityOnNextChangeRef.current = false
+            clearQuantityInput()
+            return
+        }
+        //
+
         // 标记为手动输入
         setInputSource('manual')
         isManualInputRef.current = true // 标记接下来的滑块变化不要触发
@@ -218,7 +258,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         const maxAmount = parseFloat(currentPosition.nowAmtTotal)
 
         if (!isNaN(inputAmount) && !isNaN(maxAmount) && inputAmount > maxAmount) {
-            formattedText = String(maxAmount)
+            formattedText = String(truncateDecimals(currentPosition.nowAmtTotal, 4))
         }
 
         setClosePositionData((prev) => ({
@@ -649,6 +689,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     style={[inputFontStyle]}
                                     value={getDisplayText()}
                                     placeholderTextColor="#afafaf"
+                                    onFocus={handleQuantityFocus}
+                                    onKeyPress={handleQuantityKeyPress}
                                     onChangeText={handleQuantityChange}
                                     className="text-[--color-text]"
                                 />
