@@ -56,6 +56,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const lastId = useRef<number>(null)
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
+    const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
 
     const klineDataFormatter = (res: any) => {
         const arr = res.data
@@ -273,13 +274,14 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         } else {
             setKLineState(KLineState.TIME_LINE)
         }
+        setGoodsRWA({})
         initKLineList()
 
         // const interval = setInterval(simulationUpdate, 25000)
         // return () => {
         //     clearInterval(interval)
         // }
-    }, [period, symbol])
+    }, [period, symbol, type])
     useEffect(() => {
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
@@ -360,6 +362,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             )}
             <View style={styles.kline}>
                 <KLineChart
+                    key={chartKey}
                     ref={kLineRef}
                     loading={loading}
                     style={styles.kline}

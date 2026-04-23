@@ -89,7 +89,7 @@ service.interceptors.response.use(
         //         `status: ${status}`,
         //         `method: ${(response.config.method || 'get').toUpperCase()}`,
         //         `url: ${buildFullUrl(response.config)}`,
-        //         `data: ${safeStringify(data?.data.length ?? null)}`,
+        //         `data: ${safeStringify(data?.data ?? null)}`,
         //     ].join('\n'),
         // )
         // httpMetric.setHttpResponseCode(response.status)

@@ -18,6 +18,7 @@ import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPre
 import AppText from '@/components/AppText'
 import KLineIcon from '@/assets/icon/share/KLineIcon'
 import FundIcon from '@/assets/icon/share/FundIcon'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const ContractHeader = ({
     onPressOpen,
@@ -43,7 +44,8 @@ const ContractHeader = ({
 
     const RealTimeDataRef = useRef(null)
     const lastHeaderCloseRef = useRef(null)
-
+    const backgroundColor = theme === 'light' ? '#d9d9d9' : '#555555'
+    const highlightColor = theme === 'light' ? '#ffffff' : '#666666'
     useEffect(() => {
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
@@ -146,55 +148,38 @@ const ContractHeader = ({
                     className="items-center justify-between"
                     style={[proportStyles.pt16, proportStyles.pb16]}
                 >
-                    <SkeletonLoading background="#adadad" highlight="#ffffff">
+                    <SkeletonLoading background={backgroundColor} highlight={highlightColor}>
                         <View style={proportStyles.gap8}>
                             <View className="flex-row items-center justify-between w-full">
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
-                                    <View
-                                        className="bg-[#adadad]"
-                                        style={[
-                                            { width: 60 },
-                                            proportStyles.h24,
-                                            proportStyles.br4,
-                                        ]}
-                                    />
-                                    <View
-                                        className="bg-[#adadad]"
-                                        style={[
-                                            proportStyles.w32,
-                                            proportStyles.h18,
-                                            proportStyles.br4,
-                                        ]}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh16}
-                                    />
+                                    <View className="bg-[#adadad]" style={styles.skeletonSymbol} />
+                                    <View className="bg-[#adadad]" style={styles.skeletonTag} />
+                                    <View className="bg-[#adadad]" style={styles.skeletonArrow} />
                                 </View>
                                 <View className="flex-row items-center" style={proportStyles.gap16}>
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
+                                    {isLoggedIn ? (
+                                        <View
+                                            className="rounded-full bg-[#adadad]"
+                                            style={styles.skeletonFavoriteIcon}
+                                        />
+                                    ) : null}
+                                    {isShow ? (
+                                        <>
+                                            <View
+                                                className="rounded-full bg-[#adadad]"
+                                                style={styles.skeletonToolIcon}
+                                            />
+                                            <View
+                                                className="rounded-full bg-[#adadad]"
+                                                style={styles.skeletonToolIcon}
+                                            />
+                                        </>
+                                    ) : null}
                                 </View>
                             </View>
                             <View className="flex-row items-center" style={proportStyles.gap4}>
-                                <View
-                                    className="bg-[#adadad]"
-                                    style={[{ width: 80 }, proportStyles.h16, proportStyles.br4]}
-                                />
-                                <View
-                                    className="bg-[#adadad]"
-                                    style={[{ width: 100 }, proportStyles.h14, proportStyles.br4]}
-                                />
+                                <View className="bg-[#adadad]" style={styles.skeletonPrice} />
+                                <View className="bg-[#adadad]" style={styles.skeletonChange} />
                             </View>
                         </View>
                     </SkeletonLoading>
@@ -317,5 +302,38 @@ const styles = {
         bottom: proportStyles.h40.height,
         left: proportStyles.w40.width,
         right: proportStyles.w40.width,
+    },
+    skeletonSymbol: {
+        width: proportionalScale(88),
+        height: proportionalVerticalScale(24),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonTag: {
+        width: proportionalScale(54),
+        height: proportionalVerticalScale(20),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonArrow: {
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(16),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonFavoriteIcon: {
+        width: proportionalScale(20),
+        height: proportionalVerticalScale(20),
+    },
+    skeletonToolIcon: {
+        width: proportionalScale(20),
+        height: proportionalVerticalScale(20),
+    },
+    skeletonPrice: {
+        width: proportionalScale(92),
+        height: proportionalVerticalScale(16),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonChange: {
+        width: proportionalScale(128),
+        height: proportionalVerticalScale(14),
+        borderRadius: proportStyles.br4.borderRadius,
     },
 }
