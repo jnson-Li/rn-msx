@@ -189,7 +189,7 @@
     "stonks_please_enter_bnb_address": "Please enter a valid BNB address",
     "stonks_please_enter_amount_send": "Please enter a valid amount to send",
     "stonks_please_enter_amount": "Please enter a valid amount",
-    "stonks_insufficient_balance": "Insufficient balance",
+    "stonks_insufficient_balance": " Insufficient balance",
     "stonks_invalid_token_amount": "Invalid input, please re-enter the token amount",
     "stonks_trade_input_us_stock_quantity": "Please enter RWA quantity",
     "stonks_trade_input_price": "Please enter price",

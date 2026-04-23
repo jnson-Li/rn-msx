@@ -229,7 +229,7 @@ const CryptoCurrencyListComponents = React.memo(
         )
 
         return (
-            <View>
+            <View className="flex-1">
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
                 <View style={{ height: '88%' }}>
                     <FlatList

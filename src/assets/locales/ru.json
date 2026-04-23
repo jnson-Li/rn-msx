@@ -183,7 +183,7 @@
     "stonks_please_enter_bnb_address": "Пожалуйста, введите действительный адрес BNB",
     "stonks_please_enter_amount_send": "Пожалуйста, введите действительную сумму для отправки",
     "stonks_please_enter_amount": "Пожалуйста, введите действительную сумму",
-    "stonks_insufficient_balance": "Недостаточно средств",
+    "stonks_insufficient_balance": " Недостаточно средств",
     "stonks_invalid_token_amount": "Неверный ввод, пожалуйста, введите количество токенов заново",
     "stonks_trade_input_us_stock_quantity": "Введите количество RWA",
     "stonks_trade_input_price": "Введите цену",

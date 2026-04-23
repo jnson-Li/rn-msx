@@ -201,7 +201,7 @@
     "stonks_please_enter_bnb_address": "请输入有效的BNB地址",
     "stonks_please_enter_amount_send": "请输入有效的发送金额",
     "stonks_please_enter_amount": "请输入有效金额",
-    "stonks_insufficient_balance": "余额不足",
+    "stonks_insufficient_balance": " 余额不足",
     "stonks_invalid_token_amount": "输入不正确请重新输入代币数量",
     "stonks_trade_input_us_stock_quantity": "请输入RWA数量",
     "stonks_trade_input_price": "请输入价格",

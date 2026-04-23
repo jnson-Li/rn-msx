@@ -10,9 +10,8 @@ import Button from '@/components/Button'
 import { proportStyles } from '@/styles/proportStyles'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
-import { formatDecimalInput } from '@/utils/utils'
+import { formatDecimalInput, truncateDecimals, truncateDecimals2 } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
-import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
@@ -130,7 +129,7 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
                 className="text-[--color-text] ml-2 font-[500] text-[12px]"
                 useFontForAllLanguages
             >
-                {availableBalance} USDT
+                {truncateDecimals2(availableBalance, 2)} USDT
             </AppText>
         </VStack>
     )
@@ -490,6 +489,14 @@ const Order = ({
                 newTotalAmount = isScroolValueChange
                     ? truncateDecimals(balance * (scroolValue / 100) * leverage, 2)
                     : truncateDecimals(totalAmount, 2)
+
+                if (!Number(newTotalAmount)) {
+                    setTotalAmount(0)
+                    setUserSelectMode(isAmountMode ? 'amount' : 'number')
+                    handleLeargeChange('')
+                    return
+                }
+
                 caculateNumber = truncateDecimals(newTotalAmount / (price || 1), 9)
                 setTotalAmount(truncateDecimals(newTotalAmount, 2))
             } else {
@@ -587,6 +594,14 @@ const Order = ({
 
     const resetSliderAndInput = useCallback(() => {
         setScroolValue(0)
+        setTotalAmount(0)
+        updateMultipleInputFields({
+            number: '',
+        })
+        changeOrderInputInfo?.({
+            ...userInputInfo,
+            number: '',
+        })
         updateInputField('number', '')
     }, [updateInputField])
 
@@ -735,7 +750,7 @@ const Order = ({
                                 placeholder={t('swaptrade_input_placeholder_label_amount')}
                                 keyboardType="numeric"
                                 style={[inputFontStyle]}
-                                value={userInputInfo.number}
+                                value={userInputInfo.number ?? ''}
                                 placeholderTextColor="#afafaf"
                                 onChangeText={handleInputChange}
                                 className="text-[--color-text] text-[14px] font-[500]"
