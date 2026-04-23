@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
         height: proportionalScale(74),
     },
     downloadButton: {
+        paddingHorizontal: proportionalScale(12),
         marginTop: proportionalVerticalScale(12),
         minWidth: proportionalScale(132),
         height: proportionalVerticalScale(40),

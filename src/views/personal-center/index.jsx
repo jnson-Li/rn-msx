@@ -804,6 +804,7 @@ export default function PersonalCenter({ navigation }) {
                 onClose={() => {
                     setLogOutModal(false)
                 }}
+                size="sm"
             >
                 <ModalBackdrop />
                 <ModalContent className="p-5">

@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
-import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager-view'
+import PagerView, {
+    type PageScrollStateChangedNativeEvent,
+    type PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view'
 import { proportionalVerticalScale } from '@/utils/size-matters'
 import type { CustomTabBarRoute } from './CustomTabBar'
 
@@ -12,6 +15,7 @@ interface Props {
     minHeight?: number
     fillHeight?: boolean
     shouldBlockSwipe?: () => boolean
+    onSwipeStateChange?: (swiping: boolean) => void
 }
 
 export default function MarketScreenSwipeTabs({
@@ -22,6 +26,7 @@ export default function MarketScreenSwipeTabs({
     minHeight = proportionalVerticalScale(400),
     fillHeight = false,
     shouldBlockSwipe,
+    onSwipeStateChange,
 }: Props) {
     const pagerRef = useRef<PagerView>(null)
     const pendingIndexRef = useRef<number | null>(null)
@@ -104,6 +109,13 @@ export default function MarketScreenSwipeTabs({
         [ensureRouteRendered, index, onIndexChange],
     )
 
+    const handlePageScrollStateChanged = useCallback(
+        (event: PageScrollStateChangedNativeEvent) => {
+            onSwipeStateChange?.(event.nativeEvent.pageScrollState !== 'idle')
+        },
+        [onSwipeStateChange],
+    )
+
     if (!activeRoute) return null
 
     return (
@@ -120,6 +132,7 @@ export default function MarketScreenSwipeTabs({
                 overdrag={false}
                 scrollEnabled={pagerScrollEnabled}
                 onPageSelected={handlePageSelected}
+                onPageScrollStateChanged={handlePageScrollStateChanged}
             >
                 {routes.map((route) => {
                     const shouldRenderScene = renderedRouteKeys.includes(route.key)

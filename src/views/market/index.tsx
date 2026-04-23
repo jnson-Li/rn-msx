@@ -172,6 +172,7 @@ export default function MarketScreen({ route }: Props) {
     const navigation = useNavigation<any>()
     const hasConsumedInitialTabRef = useRef(false)
     const isInteractingWithCategoryTabsRef = useRef(false)
+    const isPagerSwipingRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -362,6 +363,12 @@ export default function MarketScreen({ route }: Props) {
         [activeTab, setActiveTab],
     )
 
+    const shouldDisableMarketItemPress = useCallback(() => isPagerSwipingRef.current, [])
+
+    const handlePagerSwipeStateChange = useCallback((swiping: boolean) => {
+        isPagerSwipingRef.current = swiping
+    }, [])
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
         const baseTabState = getTabState(sceneTab)
@@ -385,6 +392,7 @@ export default function MarketScreen({ route }: Props) {
                     contentContainerStyle={styles.favoritesContentContainer}
                     onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
+                    shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             )
         }
@@ -402,6 +410,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     onPressMore={() => setSearchVisible(true)}
+                    shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             </View>
         )
@@ -478,6 +487,7 @@ export default function MarketScreen({ route }: Props) {
                             minHeight={proportionalVerticalScale(420)}
                             fillHeight
                             shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
+                            onSwipeStateChange={handlePagerSwipeStateChange}
                         />
                     </View>
                 </>
