@@ -307,20 +307,23 @@ const Transaction = memo(({ currentUS }) => {
     const handleDeposit = useCallback(() => {
         requireLogin(
             () => {
-                // 1: 老用户 2: Xcard 用户（与资产页充值逻辑一致）
-                if (depositUserType == null) return
-                if (depositUserType === 1) {
+                // 1: 老用户 2: Xcard 用户（与资产页充值逻辑一致）统一充值逻辑
+                // if (depositUserType == null) return
+                if (depositUserType === 1 || xcardHasBindCardRef.current) {
                     navigation.navigate('SelectAssetScreen', { type: 'receive' })
                     return
                 }
-                if (xcardHasBindCardRef.current === null) return
-                if (xcardHasBindCardRef.current) {
-                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                } else {
-                    setBindCardContentKey('xcard_bind_card_before_recharge')
-                    setBindCardPresentKey((k) => k + 1)
-                    setBindCardPopVisible(true)
-                }
+                setBindCardContentKey('xcard_bind_card_before_recharge')
+                setBindCardPresentKey((k) => k + 1)
+                setBindCardPopVisible(true)
+                // if (xcardHasBindCardRef.current === null) return
+                // if (xcardHasBindCardRef.current) {
+                //     navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                // } else {
+                //     setBindCardContentKey('xcard_bind_card_before_recharge')
+                //     setBindCardPresentKey((k) => k + 1)
+                //     setBindCardPopVisible(true)
+                // }
             },
             { stack: 'Stonks100DetailsV2' },
         )
