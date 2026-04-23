@@ -368,21 +368,25 @@ export default function AccountPage({ route, navigation }) {
                         {/* 充值 */}
                         <Pressable
                             onPress={() => {
-                                if (!userType) return
+                                // if (!userType) return
                                 // userType 1=老用户（走旧充值流程）2=xcard用户（需判断是否绑卡）
-                                if (userType === 1) {
+                                if (userType === 1 || isUserRechageRef.current) {
                                     navigation.navigate('SelectAssetScreen', { type: 'receive' })
                                     return
                                 }
-                                if (isUserRechageRef.current === null) return
-                                if (isUserRechageRef.current) {
-                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                                } else {
-                                    // 未绑卡，弹出绑卡引导
-                                    setBindcardcontent('xcard_bind_card_before_recharge')
-                                    setBindCardPresentKey((k) => k + 1)
-                                    setBindCardPopVisible(true)
-                                }
+
+                                setBindcardcontent('xcard_bind_card_before_recharge')
+                                setBindCardPresentKey((k) => k + 1)
+                                setBindCardPopVisible(true)
+                                // if (isUserRechageRef.current === null) return
+                                // if (isUserRechageRef.current) {
+                                //     navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                // } else {
+                                //     // 未绑卡，弹出绑卡引导
+                                //     setBindcardcontent('xcard_bind_card_before_recharge')
+                                //     setBindCardPresentKey((k) => k + 1)
+                                //     setBindCardPopVisible(true)
+                                // }
                             }}
                             className="flex-col items-center"
                             style={proportStyles.gap4}

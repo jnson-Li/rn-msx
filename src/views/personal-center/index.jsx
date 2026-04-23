@@ -336,28 +336,31 @@ export default function PersonalCenter({ navigation }) {
         (item) => {
             switch (item.key) {
                 case 'recharge':
-                    if (userType == null) return
-                    console.log('[ userType ] >', userType)
+                    // if (userType == null) return
                     // 判断当前用户来源 1:老用户 2:xcard用户
-                    if (userType && userType === 1) {
+                    if ((userType && userType === 1) || isUserRechageRef.current) {
                         navigation.navigate('SelectAssetScreen', {
                             type: 'receive',
                         })
                         return
                     }
-                    if (isUserRechageRef.current === null) {
-                        return
-                    }
-                    console.log('[ isUserRechageRef ] >', isUserRechageRef.current, userType)
-                    if (isUserRechageRef.current) {
-                        navigation.navigate('SelectAssetScreen', {
-                            type: 'receive',
-                        })
-                    } else {
-                        setBindcardcontent('xcard_bind_card_before_recharge')
-                        setBindCardPresentKey((k) => k + 1)
-                        setBindCardPopVisible(true)
-                    }
+
+                    setBindcardcontent('xcard_bind_card_before_recharge')
+                    setBindCardPresentKey((k) => k + 1)
+                    setBindCardPopVisible(true)
+                    // if (isUserRechageRef.current === null) {
+                    //     return
+                    // }
+                    // if (isUserRechageRef.current) {
+                    //     navigation.navigate('SelectAssetScreen', {
+                    //         type: 'receive',
+                    //     })
+                    // } else {
+                    //     setBindcardcontent('xcard_bind_card_before_recharge')
+                    //     setBindCardPresentKey((k) => k + 1)
+                    //     setBindCardPopVisible(true)
+                    // }
+
                     break
                 case 'withdrawal':
                     navigation.navigate('SelectAssetScreen', {
