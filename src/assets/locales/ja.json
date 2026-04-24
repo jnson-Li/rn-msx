@@ -361,6 +361,8 @@
     "bind_the_identity_verification_app": "バインディング認証App",
     "verification_code_error": " 認証コードエラー",
     "verification_bind_the_identity": "新しい認証アプリを認証します。",
+    "verification_setup_identity_app": "本人確認アプリを設定する",
+    "verification_bind_the_identity_tip": "この操作には認証アプリの連携が必要です。認証アプリを連携しに行きますか？",
     "input_verification_code_the_identity": "このアプリで生成された6ビットの認証コードを入力してください",
     "input_verification_code_the_identity_login": " id認証pp生成の6ビット認証コードを入力してください",
     "input_email_code1": "メールに送信すると入力してください",
